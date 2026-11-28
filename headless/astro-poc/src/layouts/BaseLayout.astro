@@ -62,6 +62,9 @@ const resolvedTitle = approvedCopy?.title || title;
 const resolvedDescription = approvedCopy?.description || description;
 const robots = robotsOverride ?? robotsContent(Astro.url.hostname);
 const canonical = canonicalUrl(Astro.url.pathname, Astro.url.search);
+// GA4 only on the production host — never on preview/dev deployments.
+const productionHosts = new Set(['www.noamdoronmath.co.il', 'noamdoronmath.co.il']);
+const showAnalytics = productionHosts.has(Astro.url.hostname);
 const showPreviewNote = isPreviewHost(Astro.url.hostname);
 const social = buildSocialMeta({
   title: resolvedTitle,
@@ -87,6 +90,20 @@ const breadcrumbLd = breadcrumbList(crumbItems);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {showAnalytics && (
+      <>
+        {/* Google Analytics 4 (gtag.js) */}
+        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-6NF6B915E2"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-6NF6B915E2');
+        </script>
+      </>
+    )}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
