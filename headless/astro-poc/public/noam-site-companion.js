@@ -147,8 +147,16 @@
   var style = document.createElement("style");
   style.textContent = [
     "#noam-site-companion{position:fixed;z-index:9990;right:8px;bottom:8px;left:auto;font-family:" + SITE_FONT + ";color:#22305a}",
-    "#noam-site-companion-launch{width:48px;height:48px;padding:4px;border:2px solid #22305a;border-radius:16px 6px 18px 7px;background:#2a7c7a;box-shadow:3px 3px 0 #e6a534;cursor:pointer}",
-    "#noam-site-companion-launch img{width:32px;height:32px;display:block;border-radius:50%;background:#fff}",
+    "[data-noam-ai-launch-slot]{position:relative;display:inline-flex;flex:none;align-items:center;vertical-align:middle}",
+    "[data-noam-ai-launch-slot][hidden],#noam-ai-launch-tip[hidden]{display:none!important}",
+    "#noam-site-companion-launch{box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:44px;min-width:44px;margin:0;padding:2px 8px;border:2px solid #22305a;border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;background:#fff;box-shadow:3px 3px 0 #22305a;color:#22305a;font:700 15px/1.1 " + SITE_FONT + ";white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}",
+    "#noam-site-companion-launch:focus-visible{outline:3px solid #1e605e;outline-offset:3px}",
+    "#noam-site-companion-launch .noam-ai-name{display:flex;align-items:center;gap:5px}",
+    "#noam-site-companion-launch img{width:22px;height:22px;display:block}",
+    "#noam-site-companion-launch small{display:none;font:500 12px/1.1 " + SITE_FONT + "}",
+    "@media(max-width:767px){#noam-site-companion-launch small{display:block}#noam-site-companion-launch img{width:19px;height:19px}}",
+    "#noam-ai-launch-tip{box-sizing:border-box;position:absolute;z-index:10;top:calc(100% + 5px);width:max-content;max-width:min(230px,calc(100vw - 20px));padding:7px 11px;border-radius:9px;background:#22305a;color:white;font:500 14px/1.45 " + SITE_FONT + ";text-align:start;direction:rtl;white-space:normal}",
+    "#noam-ai-launch-tip::before{content:'';position:absolute;inset: -6px 0 100%}",
     "#noam-site-companion-panel :focus-visible{outline:3px solid #1e605e;outline-offset:2px}",
     "#noam-site-companion-panel{display:flex;flex-direction:column;gap:6px;box-sizing:border-box;overflow:auto;background:#fbfaf5;color:#22305a;border:2px solid #22305a;border-radius:16px 6px 18px 7px;box-shadow:3px 3px 0 #e6a534;padding:8px;font-size:16px;line-height:1.35;font-family:" + SITE_FONT + ";direction:rtl;text-align:right}",
     "#noam-site-companion-panel[hidden]{display:none!important}",
@@ -225,18 +233,37 @@
     "html:not(.nd-motion-enabled).noam-ai-engaged,html:not(.nd-motion-enabled).noam-ai-engaged body,html:not(.nd-motion-enabled) #noam-site-companion-panel{scroll-behavior:auto;transition:none;animation:none}",
     "html:not(.nd-motion-enabled) #noam-site-companion-thinking .noam-think-dots i{animation:none;opacity:1}",
     "}",
-    "@media print{#noam-site-companion,#noam-site-companion-panel{display:none!important}html.noam-ai-engaged{display:block!important;height:auto!important;overflow:visible!important}html.noam-ai-engaged body{max-height:none!important;overflow:visible!important}}",
+    "@media print{[data-noam-ai-launch-slot],#noam-site-companion,#noam-site-companion-panel{display:none!important}html.noam-ai-engaged{display:block!important;height:auto!important;overflow:visible!important}html.noam-ai-engaged body{max-height:none!important;overflow:visible!important}}",
     "#noam-site-companion,#noam-site-companion *,#noam-site-companion-panel,#noam-site-companion-panel *{font-family:" + SITE_FONT + " !important}",
   ].join("");
   document.head.appendChild(style);
 
+  var slot = document.querySelector("[data-noam-ai-launch-slot]");
+  if (!slot) {
+    // The standalone PDF viewer and older static headers have no named slot.
+    var anchor = document.querySelector(".exact-viewer-header > nav, [data-nav-toggle], .topline .nav-toggle");
+    if (!anchor) return;
+    slot = document.createElement("span");
+    slot.setAttribute("data-noam-ai-launch-slot", "");
+    anchor.before(slot);
+  }
+
+  var launchHelp = "Noam AI — חפשו דפי עבודה, משחקים וכלים באתר";
+  slot.innerHTML =
+    '<button type="button" id="noam-site-companion-launch" aria-expanded="false" aria-controls="noam-site-companion-panel">' +
+    '<span class="noam-ai-name"><img alt="" width="22" height="22" draggable="false"><bdi dir="ltr" lang="en">Noam AI</bdi></span>' +
+    '<small aria-hidden="true">מה תרצו למצוא באתר?</small></button>' +
+    '<span id="noam-ai-launch-tip" role="tooltip" hidden></span>';
+  var launch = slot.querySelector("button");
+  var tip = slot.querySelector('[role="tooltip"]');
+  launch.setAttribute("aria-label", launchHelp);
+  launch.querySelector("img").src = avatarSrc;
+  tip.textContent = launchHelp;
+
   var root = document.createElement("div");
   root.id = "noam-site-companion";
-  root.innerHTML =
-    '<button type="button" id="noam-site-companion-launch" aria-expanded="false" aria-controls="noam-site-companion-panel" aria-label="פתיחת נועם AI"><img alt="" width="32" height="32"></button>';
+  root.hidden = true;
   document.body.appendChild(root);
-  var launch = document.getElementById("noam-site-companion-launch");
-  launch.querySelector("img").src = avatarSrc;
 
   var panel = document.createElement("section");
   panel.id = "noam-site-companion-panel";
@@ -254,8 +281,8 @@
     '<div id="noam-site-companion-chips" role="group" aria-label="הצעות"></div>' +
     '<button type="button" id="noam-site-companion-more" aria-expanded="false" aria-controls="noam-site-companion-details">עוד פרטים</button>' +
     '<p id="noam-site-companion-details" hidden tabindex="0"></p>' +
-    '<form id="noam-site-companion-form"><label for="noam-site-companion-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">מה אתם מחפשים?</label>' +
-    '<input id="noam-site-companion-input" type="text" maxlength="700" autocomplete="off" aria-label="מה אתם מחפשים?">' +
+    '<form id="noam-site-companion-form"><label for="noam-site-companion-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">מה תרצו למצוא באתר?</label>' +
+    '<input id="noam-site-companion-input" type="text" maxlength="700" autocomplete="off" placeholder="מה תרצו למצוא באתר?" aria-label="מה תרצו למצוא באתר?">' +
     '<button type="submit" aria-label="שליחה">שליחה</button></form>' +
     '<p id="noam-site-companion-privacy" data-ai-privacy-note>נועם AI הוא בינה מלאכותית, לא אדם, ועלול לטעות. מה שכותבים נשלח לעיבוד אצל ספק AI חיצוני. לא לכתוב פרטים אישיים. <a href="/privacy#ai">מה קורה למידע?</a></p>';
   root.appendChild(panel);
@@ -491,25 +518,6 @@
     }
   }
 
-  function rectsOverlap(a, b) {
-    return a.width > 0 && b.width > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-  }
-
-  function placeLauncher() {
-    root.style.right = "8px";
-    root.style.left = "auto";
-    root.style.bottom = "8px";
-    var a11y = document.getElementById("noam-accessibility");
-    if (!a11y) return;
-    var box = a11y.getBoundingClientRect();
-    var mine = root.getBoundingClientRect();
-    if (!rectsOverlap(mine, box)) return;
-    root.style.bottom = Math.round(window.innerHeight - box.top + 8) + "px";
-    mine = root.getBoundingClientRect();
-    if (!rectsOverlap(mine, box)) return;
-    root.style.right = Math.round(window.innerWidth - box.left + 8) + "px";
-  }
-
   function layoutCompact(force) {
     if (ramziCoversPage()) return;
     document.documentElement.classList.remove("noam-ai-engaged");
@@ -589,9 +597,10 @@
   function paintChrome(force) {
     if (!force && (panelFocused() || streaming)) return;
     var covered = ramziCoversPage();
-    root.hidden = covered;
+    root.hidden = covered || mode === "closed";
+    slot.hidden = covered;
     panel.hidden = covered || mode === "closed";
-    launch.hidden = mode !== "closed" || covered;
+    if (covered || mode !== "closed") tip.hidden = true;
     launch.setAttribute("aria-expanded", mode === "closed" ? "false" : "true");
     document.documentElement.dataset.noamAiMode = covered ? "suspended" : mode;
     if (covered) {
@@ -606,7 +615,6 @@
       panel.classList.remove("is-compact");
       panel.classList.remove("is-tight");
       panel.classList.remove("is-xtight");
-      placeLauncher();
     }
   }
 
@@ -639,7 +647,43 @@
     else closer.focus();
   }
 
-  launch.addEventListener("click", openCompact);
+  function showTip() {
+    if (slot.hidden || mode !== "closed") return;
+    tip.hidden = false;
+    var box = slot.getBoundingClientRect();
+    var width = tip.offsetWidth;
+    var left = Math.max(8, Math.min(box.left + (box.width - width) / 2, document.documentElement.clientWidth - width - 8));
+    tip.style.left = (left - box.left) + "px";
+  }
+
+  var holdTimer;
+  var held = false;
+  function cancelHold() { window.clearTimeout(holdTimer); }
+  slot.addEventListener("pointerenter", function (event) { if (event.pointerType === "mouse") showTip(); });
+  slot.addEventListener("pointerleave", function (event) {
+    cancelHold();
+    if (event.pointerType === "mouse" && !launch.matches(":focus-visible")) tip.hidden = true;
+  });
+  launch.addEventListener("focus", function () { if (launch.matches(":focus-visible")) showTip(); });
+  launch.addEventListener("blur", function () { tip.hidden = true; });
+  launch.addEventListener("pointerdown", function (event) {
+    held = false;
+    if (event.pointerType === "touch") {
+      holdTimer = window.setTimeout(function () { held = true; showTip(); }, 550);
+    }
+  });
+  launch.addEventListener("pointerup", cancelHold);
+  launch.addEventListener("pointercancel", cancelHold);
+  launch.addEventListener("contextmenu", function (event) { if (held) event.preventDefault(); });
+  document.addEventListener("pointerdown", function (event) {
+    if (!slot.contains(event.target)) tip.hidden = true;
+  });
+  launch.addEventListener("click", function (event) {
+    if (held && event.detail !== 0) { held = false; return; }
+    tip.hidden = true;
+    if (mode === "closed") openCompact();
+    else setMode("closed");
+  });
   expandEl.addEventListener("click", function () { engage("expand"); });
   collapseEl.addEventListener("click", compact);
   closer.addEventListener("click", function () { setMode("closed"); launch.focus(); });
@@ -758,19 +802,20 @@
     });
   });
   document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape" || mode === "closed") return;
+    if (event.key !== "Escape") return;
+    tip.hidden = true;
+    if (mode === "closed") return;
     if (document.querySelector("dialog[open]")) return;
     event.preventDefault();
     if (mode === "engaged") compact();
-    else setMode("closed");
+    else { setMode("closed"); launch.focus(); }
   });
   window.addEventListener("resize", function () {
     if (panelFocused() || streaming) return;
     if (mode === "compact") layoutCompact(false);
-    if (mode === "closed") placeLauncher();
+    if (!tip.hidden) showTip();
   });
   window.setInterval(function () { paintChrome(false); }, 1000);
   showIdle();
-  placeLauncher();
-  window.requestAnimationFrame(placeLauncher);
+  paintChrome(true);
 })();
