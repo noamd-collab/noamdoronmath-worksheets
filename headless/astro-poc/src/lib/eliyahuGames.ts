@@ -1055,7 +1055,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     theme: PLUM,
     kind: 'engine',
     playPath: '/games/zchuchit-hamagdelet/play'
-  },,
+  },
   {
     slug: 'mishvaot-mavo',
     title: 'משחק מאזני המשוואות — מבוא עם אליהו | נועם דורון',
