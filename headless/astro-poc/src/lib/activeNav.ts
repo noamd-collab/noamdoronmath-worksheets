@@ -55,7 +55,7 @@ export function resolveActiveNav(pathname: string): ActiveNavKey | null {
 
   if (path === '/') return 'home';
   if (path === '/aboutus') return 'about';
-  // Eliyahu's games corner is the משחקים item. /math-tools is תוספים.
+  // Eliyahu's games corner is the משחקים item. /math-tools is כלים.
   if (path === '/games' || path.startsWith('/games/')) return 'games';
   if (path === '/math-tools') return 'tools';
   if (path === '/search') return 'search';
