@@ -1055,7 +1055,41 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     theme: PLUM,
     kind: 'engine',
     playPath: '/games/zchuchit-hamagdelet/play'
+  },,
+  {
+    slug: 'mishvaot-mavo',
+    title: 'משחק מאזני המשוואות — מבוא עם אליהו | נועם דורון',
+    h1: 'משחק מאזני המשוואות — מבוא עם אליהו',
+    description: 'שיעור קצר עם אליהו: משוואה היא מאזניים מאוזנים. מסירים את אותו מספר משני האגפים, מחלקים במקדם, בודקים את הפתרון בהצבה ומגלים את העברת האגף.',
+    short: 'מאזניים מאוזנים: אותה פעולה בשני האגפים, ו־x נשאר לבד.',
+    grade: 'כיתות ז׳',
+    gradeOrder: 7,
+    emoji: '⚖️',
+    links: [
+      { href: '/equations-introduction-equivalence-grade-7', label: 'משוואות ופתרונן לכיתה ז׳ — מבוא ושקילות' }
+    ],
+    topics: [{ grade: 7, topic: 33, coverage: 'full' }],
+    theme: INDIGO,
+    kind: 'engine',
+    playPath: '/games/mishvaot-mavo/play'
   },
+  {
+    slug: 'nekkudot-bagraf',
+    title: 'משחק נקודות על הגרף ברביע הראשון עם אליהו | נועם דורון',
+    h1: 'משחק נקודות על הגרף ברביע הראשון עם אליהו',
+    description: 'שיעור קצר עם אליהו: קוראים זוג סדור, מסמנים נקודה לפי x ו־y, משלימים מלבן על הגרף ומתארים תהליך של נקודה שזזה.',
+    short: 'קודם ימינה על x, אחר כך למעלה על y — ומשלימים מלבן.',
+    grade: 'כיתות ז׳',
+    gradeOrder: 7,
+    emoji: '📍',
+    links: [
+      { href: '/patterns-and-graphs-grade-7', label: 'חוקיות ונקודות על גרף לכיתה ז׳' }
+    ],
+    topics: [{ grade: 7, topic: 31, coverage: 'full' }],
+    theme: TEAL,
+    kind: 'engine',
+    playPath: '/games/nekkudot-bagraf/play'
+  }
 ];
 
 /** The two hand-written games that already live on the site. */
