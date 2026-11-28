@@ -114,7 +114,11 @@ describe('exact-design protected live-baseline boundaries', () => {
     // PR223-on-233: title/description resolve through approvedSeoProposal.
     // Head tags, fonts, canonical, and Wix-dupe strip stay in place.
     // Explicit SEO cut-over, not a silent regen.
-    assert.equal(sha256(head), '97ad7597489241c3478c4e978ee84dc0d3ca081fc5488e06eb43aba838ae9435');
+    // 2026-11-29: Noam approved installing Google Analytics 4 (gtag.js,
+    // G-6NF6B915E2) for the NoamDoronMath web stream. The tag renders only on
+    // the production hosts (showAnalytics guard), never on preview or dev.
+    // Explicit analytics addition — reviewed, not a silent regen.
+    assert.equal(sha256(head), '80d8834433c5d0b0ff32483630c0b16016e2a4127d2ca54758bd7b60037f9a29');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {
