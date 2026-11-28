@@ -313,6 +313,19 @@ test('the grade 8 non-routine problems landing pairs all three 111 PDFs with the
     original.flatMap(edition => edition.levels.map(level => level.href)));
 });
 
+test('the number-line landing links all 77 printed parts across its three current PDFs', async () => {
+  const doc = await renderTopic('number-line-absolute-value-grade-7');
+  const group = doc.querySelector('#topic-levels')!;
+  const pairs = [
+    ['9bbe74b00dd84b70957934d25886c099', 27],
+    ['aef807ca2bdf40b89a2b79ab40d37a60', 25],
+    ['79552e1ba9aa4920af9e00a2b9c5c1f8', 25],
+  ] as const;
+  assert.deepEqual([...group.querySelectorAll('a.partial-ramzi-link')].map(link =>
+    [link.getAttribute('href'), link.textContent?.trim()]),
+    pairs.map(([pdf, count]) => ['/ramzi-partial?pdf='+pdf, 'רמזי ל־'+count+' סעיפים']));
+});
+
 test('the composite-area landing pairs package 092 with each reviewed reader and preserves both topic groups', async () => {
   const catalog = loadCatalog();
   const doc = await renderTopic('area-parallelogram-trapezoid-composite-grade-7');
@@ -323,7 +336,9 @@ test('the composite-area landing pairs package 092 with each reviewed reader and
   assert.deepEqual(pdfLinks.map(link => [link.getAttribute('href'), link.nextElementSibling?.getAttribute('href')]),
     pdfIds.map(id => [`${catalog.config.pdfBase}${id}.pdf`, `/ramzi-partial?pdf=${id}`]));
   assert.equal(primary.querySelectorAll('a.partial-ramzi-link').length, 3);
-  assert.equal(secondary.querySelectorAll('a.partial-ramzi-link').length, 0);
+  assert.deepEqual([...secondary.querySelectorAll('a.partial-ramzi-link')].map(link =>
+    [link.getAttribute('href'), link.textContent?.trim()]),
+    [['/ramzi-partial?pdf=c88fd53420e3453faa750d2bef87606b', 'רמזי ל־17 סעיפים']]);
   for (const [topicId, group] of [[46, primary], [45, secondary]] as const) {
     const original = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
     assert.deepEqual([...group.querySelectorAll('a[data-edition-id]')].map(link => link.getAttribute('href')),
