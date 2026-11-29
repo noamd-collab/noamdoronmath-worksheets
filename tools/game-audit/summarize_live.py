@@ -35,6 +35,10 @@ for s in a.slugs:
         errs.append("missing shots summary.json")
     if not audit_path.exists():
         errs.append("missing audit-live json")
+    drag_texts = {}
+    for st in (1, 3, 5):
+        p = T / "verify-live" / f"{s}.drag{st}.txt"
+        drag_texts[st] = p.read_text(encoding="utf-8") if p.exists() else ""
     for vp, v in shots["viewports"].items():
         errs += [f"{vp}: {e}" for e in v.get("errors") or []]
         for r in v.get("steps") or []:
@@ -45,7 +49,10 @@ for s in a.slugs:
             small += len(r.get("smallTargets") or [])
             svgout += len(r.get("svgTextOutside") or [])
             if r.get("mode") == "scene" and (r.get("keyboardHandles") or 0) < 1:
-                kb.append(f"{vp}-{r['step']}")
+                dtxt = drag_texts.get(r["step"], "")
+                has_drag = "no drag handle on this view" not in dtxt
+                if has_drag or (r.get("controls") or 0) < 1:
+                    kb.append(f"{vp}-{r['step']}")
     aprops = 0
     for key, page in audit["pages"].items():
         errs += [f"{key}: {e}" for e in page.get("errors") or []]

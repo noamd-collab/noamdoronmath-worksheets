@@ -27,7 +27,20 @@ export APP_DIR="$APP"   # shots-live.mjs resolves puppeteer-core from here
 OUT="$TOOLS/verify-live"
 mkdir -p "$OUT" "$TOOLS/audit-live" "$TOOLS/shots-live"
 cd "$TOOLS" || exit 1
-for s in "$@"; do
+DEFAULT_SLUGS=(
+  mad-hazavit chukiyot-vedfusim model-hashetach tavlat-hashkichut
+  merchav-hatotsaot ee-shivyon-batsir chafifat-meshulashim yesharim-makbilim
+  diagramat-haouga mechonat-hahatsava
+  bonim-minsara galgal-haigul gozrim-umadbikim maazan-hamemutsa
+  mishpachat-hamerubaim motsim-et-hayashar shinui-baachuzim zchuchit-hamagdelet
+  kefel-bezek tzir-hazman maznayim-2
+)
+if [ "$#" -gt 0 ]; then
+  SLUGS_TO_RUN=("$@")
+else
+  SLUGS_TO_RUN=("${DEFAULT_SLUGS[@]}")
+fi
+for s in "${SLUGS_TO_RUN[@]}"; do
   url=$(printf "$BASE$PLAY" "$s")
   echo "=== $s  $url"
   script="$TOOLS/flows/$s.mjs"
@@ -53,5 +66,5 @@ for s in "$@"; do
   done
 done
 echo
-echo "summary: python3 $TOOLS/summarize_live.py --tools $TOOLS $*"
+echo "summary: python3 $TOOLS/summarize_live.py --tools $TOOLS ${SLUGS_TO_RUN[*]}"
 exit $rc
