@@ -52,6 +52,11 @@ export default defineConfig({
       // when either is missing, rather than trusting an unsigned notification.
       GROW_IPN_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_TEACHER_GRANT_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // The IPN route writes the entitlement through the Supabase RPC, and the
+      // Worker has no process.env. Without these two the route verified a
+      // signature and then answered NOT_CONFIGURED in production (2026-11-29).
+      SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });
