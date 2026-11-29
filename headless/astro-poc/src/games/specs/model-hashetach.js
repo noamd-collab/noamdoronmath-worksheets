@@ -201,9 +201,9 @@
     var round = 0, s1 = 1, s2 = 1, solvedRound = [false, false], doneOnce = false;
     ctx.draw('<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
       + '<rect width="8" height="8" fill="#fff"/><line x1="0" y1="0" x2="0" y2="8" stroke="' + CB + '" stroke-width="3"/></pattern></defs>'
-      + '<g id="pic"></g>');
+      + '<g id="pic" tabindex="0" role="group" aria-label="מודל החיסור. חצים שמאלה וימינה מחליפים את הסימן הראשון והשני, אנטר או רווח בודקים"><rect x="0" y="0" width="402" height="240" fill="transparent"/><g id="picIn"></g></g>');
     var box = ctx.extra('<div id="mExpr" dir="ltr" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:' + FM + ';font-size:20px;color:' + INK + '"></div>');
-    var pic = ctx.el('pic');
+    var pic = ctx.el('picIn'), picRoot = ctx.el('pic');
     var chk = null;
     function tgBtn(id, label) {
       return '<button type="button" id="' + id + '" aria-label="' + label + '" style="min-height:44px;min-width:44px;border:2.5px solid ' + INK
@@ -266,6 +266,7 @@
         ctx.caption(m('\u2212(x \u2212 5) = ' + (s1 < 0 ? '\u2212' : '') + 'x ' + (s2 < 0 ? '\u2212' : '+') + ' 5'));
       }
       pic.innerHTML = s;
+      picRoot.setAttribute('aria-label', 'מודל החיסור: סימן ראשון ' + (s1 > 0 ? 'פלוס' : 'מינוס') + ', סימן שני ' + (s2 > 0 ? 'פלוס' : 'מינוס') + ', תוצאה ' + signStr(val) + '. חצים שמאלה וימינה מחליפים את הסימנים, אנטר או רווח בודקים');
     }
     function check() {
       var R = ROUNDS[round];
@@ -308,6 +309,11 @@
       if (round === 0 && solvedRound[0]) { next(); return; }
       check();
     }, { id: 'chkBtn', target: 'check' });
+    picRoot.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); s1 = -s1; ctx.sfx('tick'); render(); free(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); s2 = -s2; ctx.sfx('tick'); render(); free(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chk.click(); }
+    });
     ctx.register('controls', box);
     buildExpr();
     render();

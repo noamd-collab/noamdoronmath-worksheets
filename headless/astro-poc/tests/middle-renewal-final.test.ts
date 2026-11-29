@@ -102,13 +102,23 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       if (pack.number === 111) {
         assert.equal(added.levels[i].partialHints?.href, '/ramzi-partial?pdf=' + level.pdfId);
         assert.equal(added.levels[i].partialHints?.label, 'רמזי ל־60 סעיפים');
-      } else if (pack.number === 112) {
+      } else if (pack.number === 112 || pack.number === 113) {
         assert.deepEqual(added.levels[i].partialHints, {
           href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
           label: 'רמזי',
         });
       } else {
         assert.equal(added.levels[i].partialHints, undefined);
+      }
+      if (pack.number === 113) {
+        const index = parsePartialHintIndex(
+          read('headless/astro-poc/public/noam-ai/partial-hints/' + level.pdfId + '.json'), level.pdfId);
+        assert.ok(index);
+        assert.equal(index.editionId, edition.editionId);
+        assert.equal(index.pdfSha256, level.pdfSha256);
+        assert.equal(index.levelCode, level.viewerLevel);
+        assert.equal(index.items.length, file.items);
+        assert.ok(index.items.every(item => item.pin.page < 13), 'Grade 8 review answer pages start at page 13');
       }
       assert.ok(parts.some(part => part.contentUrl === activeDownload));
       media.add(activeLevel.pdfId);
