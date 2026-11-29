@@ -17,7 +17,7 @@ for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.respo
 const owner = access.userId === TEACHER_ACCESS_CONFIG.ownerUserId;
 const trial = owner ? null : await readPublicGenerationTrial();
 ---
-<BaseLayout title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-start" noindex>
+<BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-start" noindex>
   <div class="teacher-private-access" data-teacher-auth="workspace">
     <span>אזור המורים · כלי עבודה</span>
     <a href="/teachers/generate?view=history#generation-history">הדפים שיצרתי</a>

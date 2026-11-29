@@ -85,6 +85,10 @@ export function familyOf(grade: number): readonly GradeNum[] {
     : ELEMENTARY_GRADES;
 }
 
+export function isMiddleSchoolGrade(grade: number | null | undefined): boolean {
+  return MIDDLE_GRADES.some(value => value === grade);
+}
+
 export function schoolFamilyOf(grade: number): SchoolFamily {
   return MIDDLE_GRADES.includes(grade as (typeof MIDDLE_GRADES)[number])
     ? 'middle'

@@ -13,9 +13,9 @@ function definition(name: string) {
 }
 
 for (let grade = 1; grade <= 9; grade += 1) {
-  test(`grade ${grade} loads every level and offers all full-question cards and AI counts`, async () => {
+  test(`grade ${grade} loads every level retains all manual question cards and gates AI by grade`, async () => {
     const app = new Function('grade', 'groupWholeQuestions', `
-      const state = { grade: String(grade), filter: 'all', selected: [], blocks: [], lastAiPickCount: 0, expanded: false };
+      const state = { grade: String(grade), confirmedGrade: String(grade), filter: 'all', selected: [], blocks: [], lastAiPickCount: 0, expanded: false };
       const sheet = { pdfId: 'grade-' + grade, pdfUrl: 'https://example.invalid/source.pdf', level: 'a', levelLabel: 'רמה א׳' };
       const pool = Array.from({ length: 20 }, (_, i) => ({ id: String(i + 1), q: i + 1, page: Math.floor(i / 5) + 1, source: sheet }));
       const currentExercises = () => pool;
@@ -32,7 +32,7 @@ for (let grade = 1; grade <= 9; grade += 1) {
       const buttons = [5, 10, 15].map(count => ({ dataset: { aiPick: count }, setAttribute() {}, removeAttribute() {} }));
       const controls = { 'ai-pick-group': { hidden: true, querySelectorAll: () => buttons }, 'ai-suggest-status': { hidden: true } };
       const $ = (id) => controls[id];
-      ${['exKey', 'questionPreviewGroup', 'currentQuestions', 'carriedKeys', 'escapeHTML', 'questionCard', 'wholeQuestionPickCards', 'paintAiPickButtons', 'loadCurrentTopic'].map(definition).join('\n')}
+      ${['exKey', 'questionPreviewGroup', 'currentQuestions', 'carriedKeys', 'escapeHTML', 'questionCard', 'wholeQuestionPickCards', 'teacherAiAllowed', 'paintAiPickButtons', 'loadCurrentTopic'].map(definition).join('\n')}
       return { state, loaded, previewed, controls, buttons, load: loadCurrentTopic,
         cards: () => wholeQuestionPickCards(currentQuestions()), paintAi: paintAiPickButtons };
     `)(grade, groupWholeQuestions);
@@ -45,9 +45,9 @@ for (let grade = 1; grade <= 9; grade += 1) {
     assert.equal((html.match(/טוענים את השאלה המלאה מדף המקור/g) || []).length, 20);
     assert.match(html, /aria-label="בחירת שאלה 20 רמה א׳"/);
     app.paintAi();
-    assert.equal(app.controls['ai-pick-group'].hidden, false);
-    assert.equal(app.controls['ai-suggest-status'].hidden, false);
-    assert.deepEqual(app.buttons.map((button: { disabled: boolean }) => button.disabled), [false, false, false]);
+    assert.equal(app.controls['ai-pick-group'].hidden, grade < 7);
+    assert.equal(app.controls['ai-suggest-status'].hidden, grade < 7);
+    assert.deepEqual(app.buttons.map((button: { disabled: boolean }) => button.disabled), [grade < 7, grade < 7, grade < 7]);
   });
 }
 
@@ -87,10 +87,11 @@ test('short topics explain availability visibly before clicking AI, with an acce
   const note = { hidden: true, textContent: '' };
   const buttons = [5, 10, 15].map(count => ({ dataset: { aiPick: count }, title: '', setAttribute() {}, removeAttribute() {} }));
   const paint = new Function('note', 'buttons', `
-    const state = { selected: [], lastAiPickCount: 0 }, aiPickPending = 0, AI_QUESTION_COUNTS = [5, 10, 15];
+    const state = { grade: '8', confirmedGrade: '8', selected: [], lastAiPickCount: 0 }, aiPickPending = 0, AI_QUESTION_COUNTS = [5, 10, 15];
     const currentQuestions = () => Array.from({length: 8}, (_, i) => ({ keys: ['ex:source:' + (i + 1)] }));
     const carriedKeys = () => new Set();
     const $ = id => id === 'ai-available-note' ? note : id === 'ai-pick-group' ? { querySelectorAll: () => buttons } : {};
+    ${definition('teacherAiAllowed')}
     ${definition('paintAiPickButtons')}
     return paintAiPickButtons;
   `)(note, buttons);

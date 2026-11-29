@@ -1,14 +1,15 @@
 import type { APIRoute } from 'astro';
 import matcher from '../../../../noam-ai/site-companion/student-worksheet.js?raw';
+import { isMiddleSchoolGrade } from '../lib/grades';
 import { loadCatalog } from '../lib/catalog/loadCatalog';
 import { buildStudentWorksheetRows } from '../lib/studentWorksheetLookup';
 
-// Ship the same student-visible editions as the catalog, including local print PDFs.
+// Expose the middle-school editions from the public catalog, including local print PDFs.
 // This static module is lazy-loaded by both versions of the public navigation widget.
 export const prerender = true;
 
 export const GET: APIRoute = () => {
-  const rows = buildStudentWorksheetRows(loadCatalog());
+  const rows = buildStudentWorksheetRows(loadCatalog()).filter(row => isMiddleSchoolGrade(row.grade));
   const module = `${matcher}
 const rows = ${JSON.stringify(rows)};
 export function lookupStudentWorksheet(message) {

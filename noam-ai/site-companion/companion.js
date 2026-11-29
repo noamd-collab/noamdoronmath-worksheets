@@ -1,10 +1,11 @@
+import { companionGrade, middleSchoolData, middleSchoolOnly } from "./middle-school.js";
 /**
  * Site companion for Noam AI. Separate role from Ramzi.
  * Retrieval is limited to the verified catalog. The model may only rank and explain those records.
  * qwen3.8-flash is called server-side. This module never reads a key from the browser.
  */
 import { fetchWithTimeout, isOutboundTimeout, OutboundTimeoutError } from "./bot-guard.js";
-import { buildCatalogRecords, gradeMentioned, retrieveGuide, retrieveRecords } from "./retrieve.js";
+import { buildCatalogRecords, gradeMentioned, pageGrade, retrieveGuide, retrieveRecords } from "./retrieve.js";
 import { isRoleQuestion, SOLVE_REQUEST_SOURCE } from "./role.js";
 export { isRoleQuestion, SOLVE_REQUEST_SOURCE } from "./role.js";
 const SOLVE_REQUEST = new RegExp(SOLVE_REQUEST_SOURCE, "i");
@@ -187,7 +188,7 @@ export const ROLE_TEXT =
   "נועם AI מוצא דפי עבודה ודפי נושא שכבר קיימים באתר, ונותן קישור אליהם. למורים הוא עוזר לבחור תרגילים שכבר כתובים בדפים.";
 
 export const SYSTEM_PROMPT = [
-  "אתה נועם AI, המלווה של האתר. אתה לא רמזי.",
+  "אתה נועם AI, המלווה של חטיבת הביניים בכיתות ז׳–ט׳. אתה לא רמזי.",
   "רמזי נותן רמזים ושרטוט לשאלה בדף עבודה. אסור לך לתת רמז, פתרון, תשובה סופית או שרטוט.",
   "התפקיד שלך: להבין צורך, לבחור רק מתוך הרשומות שסופקו, להסביר איפה ללחוץ, ולכוון לדפים קיימים.",
   "כל רשומה מציינת מה יש בה, למי היא, ואיך משתמשים. הסבר רק מתוך השדות האלה.",
@@ -226,6 +227,7 @@ export function boundCompanionInput(input) {
       kind: clip(page.kind, 32),
       path: clip(page.path, MAX_PAGE_PATH_CHARS),
       title: clip(page.title, MAX_PAGE_TITLE_CHARS),
+      ...(page.grade == null ? {} : { grade: Number(page.grade) }),
     },
     teacher: teacher
       ? {
@@ -481,13 +483,14 @@ export function conversationRecords(guide, input) {
     grade = gradeMentioned(text);
     if (grade != null) break;
   }
-  if (grade == null) grade = Number((safe.page.path.match(/(?:grade-|[?&](?:grade|g)=)([1-9])(?:\D|$)/) || [])[1]) || null;
+  if (grade == null) grade = pageGrade(safe.page);
   const intent = resolveNavigationIntent(safe);
   return ((guide && guide.records) || []).filter((row) => row.type !== "worksheet" || (Number(row.grade) === grade && (!intent.useLevel || levelKeyFromRecord(row) === intent.level)));
 }
 
 export async function handleCompanionTurn(input, options) {
-  const settings = options || {};
+  if (!companionGrade(input, options)) return middleSchoolOnly();
+  const settings = middleSchoolData(options || {});
   const safe = boundCompanionInput(input);
   const pageKind = safe.page && safe.page.kind;
   const message = String((input && input.message) || "");

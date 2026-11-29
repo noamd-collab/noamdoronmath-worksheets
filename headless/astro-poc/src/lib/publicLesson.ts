@@ -6,6 +6,7 @@
  * page at /math-tools. `kefel-mekutsar` is the topic name from the handoff,
  * and `-2` is the second short-multiplication formula (שנייה) without a token.
  */
+import { LEGACY_GAMES, middleSchoolGameGrade } from './eliyahuGames';
 import { canonicalUrl, robotsContent, SITE_CANONICAL_ORIGIN } from './siteSeo';
 
 export const PUBLIC_LESSON_PATH = '/games/kefel-mekutsar-2';
@@ -29,9 +30,10 @@ export function renderPublicLesson(lessonHtml: string, hostname: string): string
   const withAccessibility = lessonHtml.includes('noam-accessibility.js')
     ? lessonHtml
     : lessonHtml.replace('</body>', '<script src="/noam-accessibility.js" defer></script>\n</body>');
-  const withCompanion = withAccessibility.includes('noam-site-companion.js')
+  const grade = middleSchoolGameGrade(LEGACY_GAMES.find(game => game.playPath === PUBLIC_LESSON_PATH));
+  const withCompanion = !grade || withAccessibility.includes('noam-site-companion.js')
     ? withAccessibility
-    : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js?v=20261129-header-launch" defer></script>\n</body>');
+    : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js?v=20261130-middle-grades" data-noam-ai-grade="' + grade + '" defer></script>\n</body>');
   return withCompanion
     .replaceAll('content="noindex, nofollow"', `content="${robots}"`)
     .replace(

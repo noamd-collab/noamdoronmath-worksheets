@@ -6,7 +6,7 @@ import { classifierRequestBody, CLASSIFIER_MAX_TOKENS, parseClassifier, selectTe
 
 const pdfId = 'a'.repeat(32);
 const row = {
-  pdfId, grade: 3, gradeLabel: 'כיתה ג׳', topicId: '11', topic: 'שברים', band: 'elementary',
+  pdfId, grade: 8, gradeLabel: 'כיתה ח׳', topicId: '11', topic: 'שברים', band: 'middle',
   level: 'a', levelLabel: 'רמה א׳', mode: 'exercise', title: 'שברים',
   pdfUrl: `https://static.wixstatic.com/ugd/d8e7ad_${pdfId}.pdf`,
   questions: Array.from({ length: 20 }, (_, index) => String(index + 1)),
@@ -14,12 +14,12 @@ const row = {
 const ids = (labels: string[], source = pdfId) => labels.map((label) => `ex:${source}:${label.replace(/^(?:[abc]|c2):/, '')}`);
 const labels = (start: number, count: number, level = 'a') => Array.from({ length: count }, (_, index) => `${level}:${start + index}`);
 const plans = { '5': labels(16, 5), '10': labels(2, 10), '15': labels(1, 15) };
-const classification = () => ({ grade: 3, level: 'a', exerciseLabels: labels(4, 5), exerciseLabelsByCount: plans });
+const classification = () => ({ grade: 8, level: 'a', exerciseLabels: labels(4, 5), exerciseLabelsByCount: plans });
 function payload(count = 5, questions = row.questions) {
   return {
     message: `בחר ${count} שאלות שלמות עם AI`,
-    page: { kind: 'teachers', path: '/teachers?grade=3&topic=11&level=a', title: 'למורים' },
-    teacher: { grade: '3', topic: '11', level: 'a', count, planCounts: [5, 10, 15], goal: 'first', style: 'scaffold', note: '',
+    page: { kind: 'teachers', path: '/teachers?grade=8&topic=11&level=a', title: 'למורים' },
+    teacher: { grade: '8', topic: '11', level: 'a', count, planCounts: [5, 10, 15], goal: 'first', style: 'scaffold', note: '',
       candidates: questions.map((label) => ({ id: `a:${label}`, label, text: `שאלה ${parseInt(label, 10)}` })) },
     botVerification: { provider: 'recaptcha-v3', token: 'synthetic-single-use-plan-token' },
   };
@@ -157,7 +157,7 @@ test('nested arrays, objects, nulls and numbers cannot be coerced into reusable 
 test('two different parts of the same question cannot count as two questions in a reusable plan', async () => {
   const source = { ...row, questions: ['1א', '1ב', '2א', '3א', '4א', '5א', '6א'] };
   const input = payload(5, source.questions);
-  const { body } = await request({ input, teacherIndex: [source], model: { grade: 3, level: 'a', exerciseLabels: ['a:1א'],
+  const { body } = await request({ input, teacherIndex: [source], model: { grade: 8, level: 'a', exerciseLabels: ['a:1א'],
     exerciseLabelsByCount: { '5': ['a:1א', 'a:1ב', 'a:2א', 'a:3א', 'a:4א'] } } });
   assert.equal(body.teacherPlans, undefined);
 });
@@ -166,7 +166,7 @@ test('a shortage keeps the original 15-plan key with exactly the available twelv
   const source = { ...row, questions: row.questions.slice(0, 12) };
   const input = payload(12, source.questions);
   const { body, modelRequests } = await request({ input, teacherIndex: [source], model: {
-    grade: 3, level: 'a', exerciseLabels: labels(1, 12), exerciseLabelsByCount: { '5': labels(8, 5), '10': labels(2, 10), '15': labels(1, 12) },
+    grade: 8, level: 'a', exerciseLabels: labels(1, 12), exerciseLabelsByCount: { '5': labels(8, 5), '10': labels(2, 10), '15': labels(1, 12) },
   } });
   assert.equal(body.exerciseIds.length, 12);
   assert.equal(body.teacherPlans['5'].exerciseIds.length, 5);

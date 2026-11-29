@@ -100,8 +100,8 @@ describe('Noam AI catalog grounding', () => {
 
   it('says the catalog has no match instead of inventing a sheet', async () => {
     const result = await handleCompanionTurn(
-      { message: 'xxxxqqqq yyyywwww', page: { kind: 'home', path: '/', title: 'בית' }, teacher: null },
-      { catalog, apiKey: 'test', fetch: async () => { throw new Error('should not call'); } }
+      { message: 'xxxxqqqq yyyywwww', page: { kind: 'other', path: '/worksheets?grade=8', title: 'דפי עבודה' }, teacher: null },
+      { catalog: { grades: [] }, apiKey: 'test', fetch: async () => { throw new Error('should not call'); } }
     );
     assert.equal(result.source, 'catalog-gap');
     assert.equal(result.links.length, 0);
@@ -236,7 +236,7 @@ describe('Noam AI site manual', () => {
     assert.ok(rows.some((row) => row.href.includes(pdfId) || row.href === '/factoring-grade-9'));
     let called = 0;
     const result = await handleCompanionTurn(
-      { message: 'xxxxqqqq yyyywwww', page: { kind: 'home', path: '/', title: 'בית' } },
+      { message: 'xxxxqqqq yyyywwww', page: { kind: 'other', path: '/worksheets?grade=8', title: 'דפי עבודה' } },
       { guide, catalog, apiKey: 'test', fetch: async () => { called += 1; return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ answer: 'באיזו כיתה ובאיזה נושא לחפש?' }) } }] }) }; } }
     );
     assert.equal(called, 1);
@@ -285,7 +285,7 @@ describe('Noam AI model role', () => {
     const result = await handleCompanionTurn(
       {
         message: 'צריך דף לפירוק לגורמים',
-        page: { kind: 'teachers', path: '/demo', title: 'מורים' },
+        page: { kind: 'teachers', path: '/teachers/app', title: 'מורים', grade: 9 },
         teacher: { gradeLabel: 'כיתה ט׳', topicLabel: 'פירוק לגורמים', goalLabel: 'מפגש ראשון' },
       },
       {
@@ -336,7 +336,7 @@ describe('Noam AI model role', () => {
     assert.equal(isWorksheetSolveRequest('home', 'תן לי רמז'), false);
     let called = 0;
     const result = await handleCompanionTurn(
-      { message: 'איך פותרים את שאלה 4?', page: { kind: 'worksheet', path: '/worksheet-viewer-noam.html', title: 'דף' } },
+      { message: 'איך פותרים את שאלה 4?', page: { kind: 'worksheet', path: '/worksheet-viewer-noam.html?g=9&pdf=2a6385d4e649433e89a2636d05be7e99', title: 'דף' } },
       { catalog, apiKey: 'server-side', fetch: async () => { called += 1; return { ok: false }; } }
     );
     assert.equal(called, 0);
@@ -361,7 +361,7 @@ describe('Noam AI model role', () => {
     assert.equal(isRoleQuestion('פירוק לגורמים לכיתה ט'), false);
     let called = 0;
     const result = await handleCompanionTurn(
-      { message: 'במה אתה עוזר לי באתר?', page: { kind: 'home', path: '/', title: 'בית' } },
+      { message: 'במה אתה עוזר לי באתר?', page: { kind: 'other', path: '/worksheets?grade=8', title: 'דפי עבודה' } },
       { catalog, apiKey: 'server-side', fetch: async () => { called += 1; throw new Error('should not call'); } }
     );
     assert.equal(called, 0);
@@ -374,7 +374,7 @@ describe('Noam AI model role', () => {
     assert.equal(result.chips.length, 0);
     assert.equal(result.model, null);
     const teacher = await runCompanionTurn(
-      { message: 'במה אתה עוזר לי באתר?', page: { kind: 'teachers', path: '/teachers', title: 'מורים' } },
+      { message: 'במה אתה עוזר לי באתר?', page: { kind: 'teachers', path: '/teachers', title: 'מורים' }, teacher: { grade: '8' } },
       { catalog, apiKey: 'server-side', fetch: async () => { called += 1; throw new Error('should not call'); } }
     );
     assert.equal(called, 0);
@@ -385,7 +385,7 @@ describe('Noam AI model role', () => {
   it('returns the safe fallback when the model call fails', async () => {
     const result = await handleCompanionTurn(
       { message: 'פירוק לגורמים', page: { kind: 'topic', path: '/factoring-grade-9', title: 'פירוק' } },
-      { catalog, apiKey: 'server-side', fetch: async () => { throw new Error('down'); } }
+      { catalog, guide, apiKey: 'server-side', fetch: async () => { throw new Error('down'); } }
     );
     assert.equal(result.ok, false);
     assert.equal(result.source, 'fallback');

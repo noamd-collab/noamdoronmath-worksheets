@@ -48,7 +48,7 @@ test('OPTIONS, inactive, origin denial, rate probes and rate denial never decode
  const store=new Map();for(let i=0;i<12;i++)await handleNoamSiteCompanion({method:'POST'},settings({store,payload:{rateProbe:true}}));const denied=await handleNoamSiteCompanion({method:'POST'},settings({store,loadStaticData,payload:{message:'hello'}}));assert.equal(denied.status,429);assert.equal(loads,0);
 });
 test('decode failure returns bounded availability without a model or CAPTCHA call',async()=>{
- const r=await handleNoamSiteCompanion({method:'POST'},settings({payload:{message:'test'},loadStaticData:async()=>{throw Error('private secret');},fetch:async()=>{throw Error('must not call');}}));assert.equal(r.status,503);assert.equal(r.body.code,'UNAVAILABLE');assert(!JSON.stringify(r).includes('private secret'));
+ const r=await handleNoamSiteCompanion({method:'POST'},settings({payload:{message:'test', page:{kind:'topic', path:'/grade-8'}},loadStaticData:async()=>{throw Error('private secret');},fetch:async()=>{throw Error('must not call');}}));assert.equal(r.status,503);assert.equal(r.body.code,'UNAVAILABLE');assert(!JSON.stringify(r).includes('private secret'));
 });
 test('teacher access and private headers stay before the endpoint boundary',()=>{
  const route=readFileSync(new URL('../src/pages/api/noamSiteCompanion.ts',import.meta.url),'utf8');assert(route.indexOf('await requireGoogleTeacher')<route.indexOf('await handleNoamSiteCompanion'));assert(route.includes('if (!access.ok) return teacherAccessFailure(access);'));assert(route.includes('Object.entries(TEACHER_PRIVATE_HEADERS)'));assert(!route.includes('import guide from'));assert(!route.includes('import teacherIndex from'));
