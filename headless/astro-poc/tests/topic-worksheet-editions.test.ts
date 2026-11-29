@@ -442,7 +442,9 @@ test('actual SAO/WPC pages expose six PDFs while preserving legacy 38 and 41/40/
       assert.equal(target, i === 0 ? '#topic-levels' : `#topic-levels-hero-${topicId}`);
       const control = hero.querySelector(target)!;
       const expected = topicWorksheetEditionLinks(catalog, addition.grade, topicId, `/worksheets?grade=${addition.grade}&topic=${topicId}`);
-      assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), expected.flatMap(e => e.levels.map(l => l.href)));
+      const hrefs = expected.flatMap(e => e.levels.flatMap(level =>
+        level.partialHints ? [level.href, level.partialHints.href] : [level.href]));
+      assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), hrefs);
       const legacy = [...control.querySelectorAll('a[data-edition-id="legacy"]')];
       assert.equal(legacy.length, 0); legacyLinks += legacy.length;
       assert.equal(control.querySelectorAll(`a[data-edition-id="${addition.editionId}"]`).length, i === 0 ? 3 : 0);
@@ -962,6 +964,13 @@ for (const [slug, editionId, expectedCounts] of [
   ['area-rectangle-perimeter-grade-7', 'ms-20261115-per-01-r1', [24, 24, 24]],
   ['pythagoras-applications-grade-7', 'ms-20261115-pya-01-r1', [18, 18, 18]],
   ['pythagorean-theorem-grade-7', 'ms-20261115-pyt-01-r1', [18, 18, 18]],
+  ['patterns-and-graphs-grade-7', 'ms-20261115-q1g-01-r1', [22, 20, 19]],
+  ['rectangle-grade-9', 'ms-20261115-rec-01-r1', [24, 24, 24]],
+  ['rectangle-square-area-grade-7', 'ms-20261115-rsc-01-r1', [24, 24, 24]],
+  ['triangle-sides-angles-grade-9', 'ms-20261115-sao-01-r1', [24, 24, 24]],
+  ['similar-triangles-grade-9', 'ms-20261115-sim9-01-r1', [24, 24, 24]],
+  ['equations-both-sides-word-problems-grade-7', 'ms-20261115-wpc-01-r1', [24, 24, 24]],
+  ['probability-grade-9', 'ms-20261116-prc-01-r1', [19, 18, 18]],
 ] as const) {
   test(`${slug} pairs every worksheet level with its full set of section hints`, async () => {
     const doc = await renderTopic(slug);
