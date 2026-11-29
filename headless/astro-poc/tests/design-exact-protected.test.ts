@@ -700,7 +700,11 @@ describe('exact-design protected live-baseline boundaries', () => {
     // Authored metadata gains ownership markers; server-seo.test.ts verifies
     // removal of matching Wix defaults before delivery instead of client JS.
     // Existing fonts, icons, schema and metadata values remain protected here.
-    assert.equal(sha256(head), 'dc55bfedb5005d62e74aa6bd198f92ef02eaeeadf1f9a5002e1c8d5d2cc242d8');
+    // 2026-11-29: Noam approved installing Google Analytics 4 (gtag.js,
+    // G-6NF6B915E2) for the NoamDoronMath web stream. The tag renders only on
+    // the production hosts (showAnalytics guard), never on preview or dev.
+    // Explicit analytics addition — reviewed, not a silent regen.
+    assert.equal(sha256(head), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {
