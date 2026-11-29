@@ -964,6 +964,10 @@ for (const [slug, editionId, expectedCounts] of [
   ['area-rectangle-perimeter-grade-7', 'ms-20261115-per-01-r1', [24, 24, 24]],
   ['pythagoras-applications-grade-7', 'ms-20261115-pya-01-r1', [18, 18, 18]],
   ['pythagorean-theorem-grade-7', 'ms-20261115-pyt-01-r1', [18, 18, 18]],
+  ['two-data-sources-grade-8', 'ms-20261117-dat-02-r1', [18, 18, 18]],
+  ['distributive-law-grade-9', 'ms-20261117-dis-01-r1', [24, 24, 24]],
+  ['distributive-law-grade-9', 'ms-20261117-eqd-01-r1', [19, 19, 20]],
+  ['equations-parentheses-grade-7', 'ms-20261117-eqn-02-r1', [24, 24, 24]],
   ['algebraic-language-grade-7', 'ms-20261117-alg-05-r1', [43, 43, 47]],
   ['data-collection-reading-grade-7', 'ms-20261117-dat-01-r1', [18, 18, 18]],
   ['combining-like-terms-grade-7', 'ms-20261117-alg-02-r1', [24, 24, 24]],
@@ -997,3 +1001,15 @@ for (const [slug, editionId, expectedCounts] of [
     }
   });
 }
+
+test('the Grade 7 catalog card for topic 9 exposes the three reviewed worksheet hint links', () => {
+  const rows = topicWorksheetEditionLinks(loadCatalog(), 7, 9, '/');
+  const edition = rows.find(row => row.editionId === 'ms-20261117-crd-01-r1');
+  assert.ok(edition);
+  assert.deepEqual(edition.levels.map(level => level.partialHints?.label), [24, 24, 24].map(n => `רמזי ל־${n} סעיפים`));
+  for (const level of edition.levels) {
+    const pdf = level.href.match(/d8e7ad_([0-9a-f]{32})\.pdf$/)?.[1];
+    assert.ok(pdf);
+    assert.equal(level.partialHints?.href, `/ramzi-partial?pdf=${pdf}`);
+  }
+});
