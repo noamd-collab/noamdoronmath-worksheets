@@ -29,13 +29,7 @@ const worksheetsBand: WorksheetsNavBand | null =
         <a aria-current={worksheetsBand === 'hatzava' ? 'page' : undefined} data-peek="ws-hatzava" href="/worksheets?level=hatzava" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-15">דפי עבודה לחטיבת הביניים</a>
         <a aria-current={active === 'blog' ? 'page' : undefined} data-peek="blog" href="/blog" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-16">בלוג</a>
         <a class="exact-nav-games" aria-current={active === 'games' ? 'page' : undefined} aria-label="משחקים" href={GAMES_INDEX_PATH} data-exact-hover="exact-hover-17"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
-        <div class="exact-nav-tools">
-          <button type="button" class="exact-nav-tools__btn" data-tools-toggle data-exact-hover="exact-hover-17" aria-expanded="false" aria-controls="addons-menu" aria-haspopup="true" aria-current={active === 'tools' ? 'page' : undefined}>תוספים</button>
-          <div id="addons-menu" class="exact-nav-drop">
-            <a aria-current={active === 'tools' ? 'page' : undefined} href="/math-tools">מחשבון מדעי</a>
-            <a href="/math-tools#practice-tools">כלי תרגול</a>
-          </div>
-        </div>
+        <a aria-current={active === 'tools' ? 'page' : undefined} href="/math-tools" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-17">כלים</a>
         <a class="exact-nav-external" aria-current={active === 'highschool' ? 'page' : undefined} data-peek="hs" href="/high-school-math" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-18">מתמטיקה לתיכון<span class="exact-nav-ext">↗</span></a>
         <a class="exact-nav-teachers" aria-current={active === 'teachers' ? 'page' : undefined} aria-label="למורים, Beta" data-peek="teachers" href="/teachers" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-15">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>
         <a class="exact-nav-search-mobile" aria-current={active === 'search' ? 'page' : undefined} href="/search" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-13">חיפוש באתר</a>
@@ -77,60 +71,4 @@ const worksheetsBand: WorksheetsNavBand | null =
   }
   initExactNavToggle();
   document.addEventListener('astro:page-load', initExactNavToggle);
-
-  function initExtrasMenu() {
-    const root = document.querySelector<HTMLElement>('.exact-nav-tools');
-    const toggle = root?.querySelector<HTMLButtonElement>('[data-tools-toggle]');
-    if (!root || !toggle || toggle.dataset.toolsReady) return;
-    toggle.dataset.toolsReady = '1';
-    const menuToggle = root.closest('header')?.querySelector('[data-nav-toggle]');
-    const desktop = () => menuToggle?.getClientRects().length === 0;
-    const menuOpen = () =>
-      !root.hasAttribute('data-shut') &&
-      (root.hasAttribute('data-open') ||
-        (desktop() && (root.matches(':hover') || root.matches(':focus-within'))));
-    const syncExpanded = () => toggle.setAttribute('aria-expanded', String(menuOpen()));
-    const closeMenu = () => {
-      root.removeAttribute('data-open');
-      if (root.matches(':focus-within')) root.setAttribute('data-shut', '');
-      else root.removeAttribute('data-shut');
-      syncExpanded();
-    };
-    toggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (root.hasAttribute('data-open')) closeMenu();
-      else {
-        root.removeAttribute('data-shut');
-        root.setAttribute('data-open', '');
-        syncExpanded();
-      }
-    });
-    root.addEventListener('mouseenter', () => {
-      if (!desktop()) return;
-      root.removeAttribute('data-shut');
-      syncExpanded();
-    });
-    root.addEventListener('mouseleave', syncExpanded);
-    root.addEventListener('focusin', syncExpanded);
-    root.addEventListener('focusout', (e) => {
-      const next = e.relatedTarget;
-      if (next instanceof Node && root.contains(next)) return;
-      root.removeAttribute('data-open');
-      root.removeAttribute('data-shut');
-      syncExpanded();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !menuOpen()) return;
-      closeMenu();
-      toggle.focus();
-    });
-    document.addEventListener('click', (e) => {
-      if (root.contains(e.target as Node | null)) return;
-      root.removeAttribute('data-open');
-      root.removeAttribute('data-shut');
-      syncExpanded();
-    });
-  }
-  initExtrasMenu();
-  document.addEventListener('astro:page-load', initExtrasMenu);
 </script>
