@@ -478,7 +478,10 @@ const protectedFiles: Record<string, string> = {
   // and anon key were never in the schema. Add only those two optional
   // server-secret fields and their three comment lines; removing them restores
   // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
-  'astro.config.mjs': 'a8c19bca9864ac41b6c9473a22f4610c260e01fcadf0e619f3bbcb7a5bd86972',
+  // 2026-11-29: opening /payment to the public needs the two Grow plan links
+  // at runtime. Add only GROW_PAYMENT_URL_MONTHLY and GROW_PAYMENT_URL_YEARLY
+  // and their three comment lines; removing them restores a8c19bca above.
+  'astro.config.mjs': '8f173cfeaf02782f2d3aa7f5e2f1b1ee656d8633ed0a68771dfd8ff5f4796b88',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.

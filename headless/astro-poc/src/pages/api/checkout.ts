@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { buildPaymentRedirect, validateCheckout, type CheckoutInput } from '../../lib/checkout';
-import { allowPaymentTesting } from '../../lib/paymentAccess';
+import { allowPaymentTesting, paymentFormVisible } from '../../lib/paymentAccess';
 import { runtimeProcessEnv } from '../../lib/runtimeEnv';
 
 export const prerender = false;
@@ -22,8 +22,30 @@ const closed = () =>
     403
   );
 
-export const POST: APIRoute = async ({ request }) => {
-  if (!(await allowPaymentTesting(request))) return closed();
+// The two plan links arrive through locals, set by middleware from
+// astro:env/server, because the worker has no process.env and a route that
+// imports astro:env cannot be imported by the unit tests. process.env stays as
+// the local/test fallback.
+const paymentEnv = (locals?: App.Locals) => {
+  const fallback = runtimeProcessEnv();
+  return {
+    ...fallback,
+    GROW_PAYMENT_URL_MONTHLY: locals?.growPaymentUrls?.monthly || fallback.GROW_PAYMENT_URL_MONTHLY,
+    GROW_PAYMENT_URL_YEARLY: locals?.growPaymentUrls?.yearly || fallback.GROW_PAYMENT_URL_YEARLY,
+  };
+};
+
+const paymentOpen = async (request: Request, locals?: App.Locals) => {
+  const env = paymentEnv(locals);
+  return paymentFormVisible({
+    owner: await allowPaymentTesting(request),
+    monthlyUrl: env.GROW_PAYMENT_URL_MONTHLY,
+    yearlyUrl: env.GROW_PAYMENT_URL_YEARLY,
+  });
+};
+
+export const POST: APIRoute = async ({ request, locals }) => {
+  if (!(await paymentOpen(request, locals))) return closed();
 
   let body: CheckoutInput = {};
   try {
@@ -37,7 +59,7 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, code: result.code, message: result.message }, 400);
   }
 
-  const redirectUrl = buildPaymentRedirect(result.value, runtimeProcessEnv());
+  const redirectUrl = buildPaymentRedirect(result.value, paymentEnv(locals));
   if (!redirectUrl) {
     return json(
       {
@@ -53,11 +75,12 @@ export const POST: APIRoute = async ({ request }) => {
   return json({ ok: true, plan: result.value.plan, redirectUrl });
 };
 
-export const GET: APIRoute = async ({ request }) => {
-  if (!(await allowPaymentTesting(request))) return closed();
+export const GET: APIRoute = async ({ request, locals }) => {
+  if (!(await paymentOpen(request, locals))) return closed();
+  const env = paymentEnv(locals);
   return json({
     ok: true,
-    configured: Boolean(runtimeProcessEnv().GROW_PAYMENT_URL_MONTHLY || runtimeProcessEnv().GROW_PAYMENT_URL_YEARLY),
+    configured: Boolean(env.GROW_PAYMENT_URL_MONTHLY && env.GROW_PAYMENT_URL_YEARLY),
     plans: ['monthly', 'yearly'],
   });
 };

@@ -57,6 +57,11 @@ export default defineConfig({
       // signature and then answered NOT_CONFIGURED in production (2026-11-29).
       SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Grow's hosted payment page, one link per plan. Server-only because the
+      // endpoint appends the price and the customer details; the browser never
+      // needs the bare link. Empty until the merchant account is approved.
+      GROW_PAYMENT_URL_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

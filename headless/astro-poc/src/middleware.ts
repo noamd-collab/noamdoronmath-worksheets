@@ -15,7 +15,7 @@
  */
 import { defineMiddleware } from 'astro:middleware';
 import { deduplicateSeoResponse } from './lib/serverSeo';
-import { OTTERLY_API_KEY } from 'astro:env/server';
+import { GROW_PAYMENT_URL_MONTHLY, GROW_PAYMENT_URL_YEARLY, OTTERLY_API_KEY } from 'astro:env/server';
 import { redirectTargetForSiteUgdPath } from './lib/wixMedia';
 import { retiredJuniorRequestTarget } from './lib/retiredJuniorWorksheets';
 import { replacedPartialHintTarget } from './lib/replacedPartialHints';
@@ -25,6 +25,14 @@ import { secretFromEnv } from './lib/noamSecrets';
 import { OTTERLY_API_KEY_NAME, scheduleOtterlyPageLog } from './lib/otterlyAiLogs';
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // The worker has no process.env, and importing astro:env/server inside a route
+  // breaks the unit tests that import that route in plain Node. Resolve the two
+  // Grow plan links here, where astro:env already lives, and hand them to the
+  // page and the checkout endpoint through locals.
+  context.locals.growPaymentUrls = {
+    monthly: secretFromEnv('GROW_PAYMENT_URL_MONTHLY', GROW_PAYMENT_URL_MONTHLY),
+    yearly: secretFromEnv('GROW_PAYMENT_URL_YEARLY', GROW_PAYMENT_URL_YEARLY),
+  };
   // AI-crawler log only. waitUntil on Cloudflare, otherwise a detached promise.
   // A secret or logging failure must not change the page response.
   try {
