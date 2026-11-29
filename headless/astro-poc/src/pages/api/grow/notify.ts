@@ -1,5 +1,10 @@
 import type { APIRoute } from 'astro';
-import { GROW_IPN_SECRET, NOAM_TEACHER_GRANT_SECRET } from 'astro:env/server';
+import {
+  GROW_IPN_SECRET,
+  NOAM_TEACHER_GRANT_SECRET,
+  SUPABASE_ANON_KEY,
+  SUPABASE_URL,
+} from 'astro:env/server';
 import {
   GROW_CONTRACT,
   grantGrowEntitlement,
@@ -35,6 +40,10 @@ export const POST: APIRoute = async ({ request }) => {
     ...runtimeProcessEnv(),
     GROW_IPN_SECRET: secretFromEnv('GROW_IPN_SECRET', GROW_IPN_SECRET),
     NOAM_TEACHER_GRANT_SECRET: secretFromEnv('NOAM_TEACHER_GRANT_SECRET', NOAM_TEACHER_GRANT_SECRET),
+    // The grant is written through the Supabase RPC, so the worker needs the
+    // project URL and anon key too; process.env is empty there.
+    SUPABASE_URL: secretFromEnv('SUPABASE_URL', SUPABASE_URL),
+    SUPABASE_ANON_KEY: secretFromEnv('SUPABASE_ANON_KEY', SUPABASE_ANON_KEY),
   };
   const secret = env.GROW_IPN_SECRET || '';
   if (!secret) {

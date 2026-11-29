@@ -473,7 +473,12 @@ const protectedFiles: Record<string, string> = {
   // two exact lines and their three comment lines restores 2b0d764b above; no
   // value is committed, and tests/env-schema-parity.test.ts keeps the preview
   // config in step. This is a reviewed configuration change, not a regen.
-  'astro.config.mjs': 'b564cc861f982b0fe384e44c157a31ae064f2dc9d7d5bdae8accb779d86d9a64',
+  // 2026-11-29: the live IPN verified a signature and then answered
+  // NOT_CONFIGURED, because the worker has no process.env and the Supabase URL
+  // and anon key were never in the schema. Add only those two optional
+  // server-secret fields and their three comment lines; removing them restores
+  // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
+  'astro.config.mjs': 'a8c19bca9864ac41b6c9473a22f4610c260e01fcadf0e619f3bbcb7a5bd86972',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.

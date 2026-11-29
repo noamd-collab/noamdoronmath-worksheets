@@ -70,6 +70,8 @@ export default defineConfig({
       // astro:env/server", because this config builds the same pages.
       GROW_IPN_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_TEACHER_GRANT_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });
