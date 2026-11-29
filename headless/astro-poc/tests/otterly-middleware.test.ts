@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 it('the merged middleware emits exactly one Otterly event per crawler page request', async () => {
   const mocks: Record<string, string> = {
     'astro:middleware': 'export const defineMiddleware = (handler) => handler;',
-    'astro:env/server': 'export const OTTERLY_API_KEY = "test-key";',
+    'astro:env/server': 'export const OTTERLY_API_KEY = "test-key"; export const GROW_PAYMENT_URL_MONTHLY = ""; export const GROW_PAYMENT_URL_YEARLY = "";',
     './lib/wixMedia': 'export const redirectTargetForSiteUgdPath = () => null;',
     './lib/redirects': 'export const resolveRedirect = () => null;',
     './lib/publicHtmlShells': 'export const PUBLIC_HTML_SHELLS = {"/viewer.html": "<html>viewer</html>"};',
