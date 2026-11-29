@@ -478,7 +478,8 @@ const protectedFiles: Record<string, string> = {
   // and anon key were never in the schema. Add only those two optional
   // server-secret fields and their three comment lines; removing them restores
   // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
-  'astro.config.mjs': 'a8c19bca9864ac41b6c9473a22f4610c260e01fcadf0e619f3bbcb7a5bd86972',
+  // Add only the two optional server-side contact queue credentials.
+  'astro.config.mjs': '8331e58ee13d9b6fd563bb9a2bf47c0b90315d29bd2b8455fa8fdc6b086f3819',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
