@@ -414,10 +414,9 @@ describe('teacher catalog picker', () => {
     assert.equal(preview.includes('function readingOrder'), false);
     assert.equal(preview.includes('function paintExtract'), false);
     assert.equal(preview.includes('function hasHebrew'), false);
-    assert.match(html, /container:\s*teacher-header\s*\/\s*inline-size/);
-    assert.match(html, /@container teacher-header \(min-width:\s*1024px\)\s*\{\s*\.topline\s*\{[^}]*height:\s*88px/);
-    assert.match(html, /@container teacher-header \(min-width:\s*1024px\) and \(max-width:\s*1279px\)/);
-    assert.match(html, /@container teacher-header \(max-width:\s*1023\.98px\)/);
+    assert.match(html, /<link rel="stylesheet" href="\/noam-header-menu\.css">/);
+    assert.match(html, /<script src="\/noam-header-menu\.js" defer>/);
+    assert.match(html, /<header[^>]+noam-main-header/);
     assert.match(preview, /class="q-thumb"/);
     assert.match(preview, /paintSourceLine/);
     assert.match(preview, /IntersectionObserver/);
@@ -430,12 +429,10 @@ describe('teacher catalog picker', () => {
     assert.ok(fraction.srcY / 1000 + fraction.srcH / 1000 < 0.47);
     const tight = thumbSlice({ row: { x: 0, y: 0.5, w: 1, h: 0.02 }, line: 0.025 }, { width: 1000, height: 1000 });
     assert.ok(0.5 - tight.srcY / 1000 < 0.002);
-    const css = readFileSync(new URL('../src/styles/exact-site.css', import.meta.url), 'utf8');
-    assert.match(css, /container:\s*site-header\s*\/\s*inline-size/);
-    assert.match(css, /@container site-header \(min-width:\s*1024px\)\s*\{\s*\.exact-header__row\s*\{[^}]*height:\s*60px/);
-    assert.match(css, /\.exact-header nav\[data-nav-panel\] \{flex-wrap:nowrap!important/);
-    assert.match(css, /@container site-header \(min-width:\s*1024px\) and \(max-width:\s*1279px\)/);
-    assert.match(css, /@container site-header \(max-width:\s*1023\.98px\)/);
+    const css = readFileSync(new URL('../public/noam-header-menu.css', import.meta.url), 'utf8');
+    assert.match(css, /container:\s*noam-header\s*\/\s*inline-size/);
+    assert.match(css, /\[data-nav-panel\]\[data-open\]\s*\{display:grid/);
+    assert.match(css, /@container noam-header \(min-width:\s*1024px\)\s*\{\s*\.noam-header-row\s*\{[^}]*height:60px/);
   });
 
   it('prints one crop when consecutive parts share a drawing', () => {

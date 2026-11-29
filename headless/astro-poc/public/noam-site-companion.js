@@ -149,12 +149,10 @@
     "#noam-site-companion{position:fixed;z-index:9990;right:8px;bottom:8px;left:auto;font-family:" + SITE_FONT + ";color:#22305a}",
     "[data-noam-ai-launch-slot]{position:relative;display:inline-flex;flex:none;align-items:center;vertical-align:middle}",
     "[data-noam-ai-launch-slot][hidden],#noam-ai-launch-tip[hidden]{display:none!important}",
-    "#noam-site-companion-launch{box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:44px;min-width:44px;margin:0;padding:2px 8px;border:2px solid #22305a;border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;background:#fff;box-shadow:3px 3px 0 #22305a;color:#22305a;font:700 15px/1.1 " + SITE_FONT + ";white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}",
+    "#noam-site-companion-launch{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:44px;min-width:44px;margin:0;padding:2px 8px;border:2px solid #22305a;border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;background:#fff;box-shadow:3px 3px 0 #22305a;color:#22305a;font:700 15px/1.1 " + SITE_FONT + ";white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}",
     "#noam-site-companion-launch:focus-visible{outline:3px solid #1e605e;outline-offset:3px}",
     "#noam-site-companion-launch .noam-ai-name{display:flex;align-items:center;gap:5px}",
     "#noam-site-companion-launch img{width:22px;height:22px;display:block}",
-    "#noam-site-companion-launch small{display:none;font:500 12px/1.1 " + SITE_FONT + "}",
-    "@media(max-width:767px){#noam-site-companion-launch small{display:block}#noam-site-companion-launch img{width:19px;height:19px}}",
     "#noam-ai-launch-tip{box-sizing:border-box;position:absolute;z-index:10;top:calc(100% + 5px);width:max-content;max-width:min(230px,calc(100vw - 20px));padding:7px 11px;border-radius:9px;background:#22305a;color:white;font:500 14px/1.45 " + SITE_FONT + ";text-align:start;direction:rtl;white-space:normal}",
     "#noam-ai-launch-tip::before{content:'';position:absolute;inset: -6px 0 100%}",
     "#noam-site-companion-panel :focus-visible{outline:3px solid #1e605e;outline-offset:2px}",
@@ -229,6 +227,13 @@
     "#noam-site-companion-thinking .noam-think-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:noam-think-dot 1.2s infinite}",
     "#noam-site-companion-thinking .noam-think-dots i:nth-child(2){animation-delay:.2s}",
     "#noam-site-companion-thinking .noam-think-dots i:nth-child(3){animation-delay:.4s}",
+    "#noam-site-companion-panel .noam-ai-open-prompt{display:none}",
+    "@media(max-width:767px){",
+    "#noam-site-companion-panel.is-compact:not(.has-answer) header{min-height:44px}",
+    "#noam-site-companion-panel.is-compact:not(.has-answer) h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}",
+    "#noam-site-companion-panel.is-compact:not(.has-answer) #noam-site-companion-input::placeholder{color:transparent}",
+    "#noam-site-companion-panel.is-compact:not(.has-answer) .noam-ai-open-prompt{display:block;flex:1;min-width:0;font:600 14px/1.2 " + SITE_FONT + ";text-align:start}",
+    "}",
     "@media (prefers-reduced-motion:reduce){",
     "html:not(.nd-motion-enabled).noam-ai-engaged,html:not(.nd-motion-enabled).noam-ai-engaged body,html:not(.nd-motion-enabled) #noam-site-companion-panel{scroll-behavior:auto;transition:none;animation:none}",
     "html:not(.nd-motion-enabled) #noam-site-companion-thinking .noam-think-dots i{animation:none;opacity:1}",
@@ -251,8 +256,7 @@
   var launchHelp = "Noam AI — חפשו דפי עבודה, משחקים וכלים באתר";
   slot.innerHTML =
     '<button type="button" id="noam-site-companion-launch" aria-expanded="false" aria-controls="noam-site-companion-panel">' +
-    '<span class="noam-ai-name"><img alt="" width="22" height="22" draggable="false"><bdi dir="ltr" lang="en">Noam AI</bdi></span>' +
-    '<small aria-hidden="true">מה תרצו למצוא באתר?</small></button>' +
+    '<span class="noam-ai-name"><img alt="" width="22" height="22" draggable="false"><bdi dir="ltr" lang="en">Noam AI</bdi></span></button>' +
     '<span id="noam-ai-launch-tip" role="tooltip" hidden></span>';
   var launch = slot.querySelector("button");
   var tip = slot.querySelector('[role="tooltip"]');
@@ -272,6 +276,7 @@
   panel.setAttribute("aria-labelledby", "noam-site-companion-title");
   panel.innerHTML =
     '<header><img alt="" width="24" height="24"><h2 id="noam-site-companion-title">נועם AI</h2>' +
+    '<label class="noam-ai-open-prompt" for="noam-site-companion-input">מה תרצו למצוא באתר?</label>' +
     '<button type="button" id="noam-ai-expand" aria-expanded="false" aria-label="הרחבה">הרחבה</button>' +
     '<button type="button" id="noam-ai-collapse" hidden>צמצום</button>' +
     '<button type="button" id="noam-site-companion-close" aria-label="סגירת נועם AI">×</button></header>' +

@@ -47,34 +47,27 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
     }
   });
 
-  it('learning.html uses the same per-letter משחקים link as SiteHeader', () => {
-    const html = readFileSync(join(pub, 'learning.html'), 'utf8');
-    const css = readFileSync(join(pub, 'noam-learning.css'), 'utf8');
-    const games = html.match(/<a\b([^>]*\bclass="exact-nav-games"[^>]*)>([\s\S]*?)<\/a>/);
-    assert.ok(games, 'learning games control is a direct link');
-    assert.match(games[1], /href="\/games"/);
-    assert.match(games[1], /aria-label="משחקים"/);
-    assert.equal(games[1].includes('aria-haspopup'), false);
-    assert.match(games[2], /<span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span>/);
-    assert.match(html, /data-tools-toggle[^>]*>תוספים</);
-    assert.match(html, /href="\/math-tools">מחשבון מדעי</);
-    assert.match(html, /href="\/math-tools#practice-tools">כלי תרגול</);
-    assert.equal(html.includes('פינת המשחקים של אליהו'), false);
-    assert.equal(html.includes('משחקים וכלים'), false);
-    assert.equal(html.includes('/games/kefel-mekutsar-2'), false);
-    assert.equal(html.includes('/games/eliyahu-pythagoras'), false);
-    assert.equal(html.includes('>משחקים</button>'), false);
-    for (const rule of ['#c92f55', '#b85513', '#3f7f2a', '#2a60a7', 'exact-nav-games .exact-nav-rainbow']) {
-      assert.ok(css.includes(rule), rule);
+  it('retains a direct rainbow games link on desktop and inside the compact menu', () => {
+    const sharedCss = readFileSync(join(pub, 'noam-header-menu.css'), 'utf8');
+    for (const shell of [join(pub, 'learning.html'), join(src, 'teacher-pages', 'wizard.html')]) {
+      const html = readFileSync(shell, 'utf8');
+      const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+      const links = [...header.matchAll(/<a\b([^>]*\bhref="\/games"[^>]*)>([\s\S]*?)<\/a>/g)];
+      assert.equal(links.length, 2, shell);
+      assert.match(links[0][1], /data-header-shortcut/);
+      assert.match(links[1][1], /data-menu-shortcut/);
+      for (const [, attrs, label] of links) {
+        assert.match(attrs, /aria-label="משחקים"/);
+        assert.ok(!attrs.includes('aria-haspopup'));
+        assert.equal(label.match(/<span>.<\/span>/gu)?.join('').replace(/<[^>]+>/g, ''), 'משחקים');
+      }
+      assert.match(header, /href="(?:https:\/\/www\.noamdoronmath\.co\.il)?\/math-tools">מחשבון מדעי</);
+      assert.match(header, /href="(?:https:\/\/www\.noamdoronmath\.co\.il)?\/math-tools#practice-tools">כלי תרגול</);
+      assert.ok(!header.includes('data-tools-toggle'));
+      assert.match(html, /href="\/noam-header-menu\.css"/);
     }
-  });
-
-  it('teacher workspace nav uses the same per-letter משחקים label', () => {
-    const html = readFileSync(join(src, 'teacher-pages', 'wizard.html'), 'utf8');
-    assert.match(
-      html,
-      /href="https:\/\/www\.noamdoronmath\.co\.il\/math-tools" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span><\/a>/
-    );
-    assert.match(html, /\.exact-nav-rainbow>span:nth-child\(4n\+1\)\{color:#c92f55\}/);
+    for (const color of ['#c92f55', '#b85513', '#3f7f2a', '#2a60a7']) {
+      assert.ok(sharedCss.includes(color));
+    }
   });
 });

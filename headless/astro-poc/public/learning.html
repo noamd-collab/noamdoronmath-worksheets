@@ -1,40 +1,52 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="referrer" content="strict-origin-when-cross-origin"><title>הלמידה שלי — נועם דורון מתמטיקה</title><link rel="stylesheet" href="/fonts/site-fonts.css"><link rel="stylesheet" href="noam-learning.css?v=20261129-header-launch"><style id="nl-basad-headless">/* M37 Headless-only בס״ד — physical top-right; do not redesign learning layout */.nl-basad{position:absolute;top:8px;right:12px;left:auto;z-index:40;font-size:13px;font-weight:600;color:#1a2b4a;line-height:1;pointer-events:none}body.nl-page{position:relative}.nl-header .nl-brand{display:inline-flex;align-items:center;line-height:0;text-decoration:none;color:inherit}.nl-brand__logo{display:block;width:min(168px,42vw);height:auto;border-radius:0;background:transparent;box-shadow:none}.nl-header{padding-top:14px}@media(max-width:650px){.nl-basad{top:6px;right:10px;font-size:12px}.nl-brand__logo{width:min(148px,46vw)}.nl-header{padding-top:16px}}</style><link rel="icon" href="/favicon.ico" sizes="48x48">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="referrer" content="strict-origin-when-cross-origin"><title>הלמידה שלי — נועם דורון מתמטיקה</title><link rel="stylesheet" href="/fonts/site-fonts.css"><link rel="stylesheet" href="noam-learning.css?v=20261129-header-menu"><style id="nl-basad-headless">/* M37 Headless-only בס״ד — physical top-right; do not redesign learning layout */.nl-basad{position:absolute;top:8px;right:12px;left:auto;z-index:40;font-size:13px;font-weight:600;color:#1a2b4a;line-height:1;pointer-events:none}body.nl-page{position:relative}.nl-header .nl-brand{display:inline-flex;align-items:center;line-height:0;text-decoration:none;color:inherit}.nl-brand__logo{display:block;width:min(168px,42vw);height:auto;border-radius:0;background:transparent;box-shadow:none}.nl-header{padding-top:14px}@media(max-width:650px){.nl-basad{top:6px;right:10px;font-size:12px}.nl-brand__logo{width:min(148px,46vw)}.nl-header{padding-top:16px}}</style><link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#fbfaf5">
+<link rel="stylesheet" href="/noam-header-menu.css">
+<script src="/noam-header-menu.js" defer></script>
 </head>
 <body class="nl-page exact-site"><div class="nl-basad" lang="he" data-basad>בס״ד</div>
-<header class="nl-header exact-header">
-  <div class="nl-header__row exact-header__row">
-    <a class="nl-brand" href="/"><img class="nl-brand__logo" src="/brand/noam-doron-math-logo-cropped.png" alt="נועם דורון מתמטיקה" width="573" height="243"></a>
+<header class="nl-header exact-header noam-main-header">
+  <div class="nl-header__row exact-header__row noam-header-row">
+    <a class="nl-brand noam-header-brand" href="/"><img class="nl-brand__logo" src="/brand/noam-doron-math-logo-cropped.png" alt="נועם דורון מתמטיקה" width="573" height="243"></a>
+    <a class="exact-nav-games" data-header-shortcut href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
     <button class="exact-nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
       <span class="exact-nav-toggle__bars" aria-hidden="true"></span>
       <span>תפריט</span>
     </button>
     <span data-noam-ai-launch-slot></span>
-    <nav id="primary-nav" aria-label="ניווט ראשי" data-nav-panel class="nl-primary-nav">
-      <a href="/">בית</a>
-      <a href="/aboutus">אודותינו</a>
-      <a href="/worksheets?level=ysodi">דפי עבודה ליסודי</a>
-      <a href="/worksheets?level=hatzava">דפי עבודה לחטיבת הביניים</a>
-      <a href="/blog">בלוג</a>
-      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
-      <div class="exact-nav-tools">
-        <button type="button" class="exact-nav-tools__btn" data-tools-toggle aria-expanded="false" aria-controls="addons-menu" aria-haspopup="true">תוספים</button>
-        <div id="addons-menu" class="exact-nav-drop">
+    <nav id="primary-nav" aria-label="ניווט ראשי" data-nav-panel>
+      <div class="noam-menu-group">
+        <p class="noam-menu-title">לימודים</p>
+        <div class="noam-menu-links">
+          <a href="/worksheets?level=ysodi">דפי עבודה ליסודי</a>
+          <a href="/worksheets?level=hatzava">דפי עבודה לחטיבת הביניים</a>
+          <a href="/high-school-math">מתמטיקה לתיכון ↗</a>
+          <a href="/teachers" class="exact-nav-teachers" aria-label="למורים, Beta">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>
+          <a href="/learning.html" aria-current="page">הלמידה שלי</a>
+        </div>
+      </div>
+      <div class="noam-menu-group">
+        <p class="noam-menu-title">תרגול וכלים</p>
+        <div class="noam-menu-links">
+          <a class="exact-nav-games" data-menu-shortcut href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
           <a href="/math-tools">מחשבון מדעי</a>
           <a href="/math-tools#practice-tools">כלי תרגול</a>
         </div>
       </div>
-      <a href="/high-school-math">מתמטיקה לתיכון ↗</a>
-      <a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>
-      <a class="exact-nav-search-mobile" href="/search">חיפוש באתר</a>
-      <a class="exact-nav-learn-mobile" aria-current="page" href="/learning.html">הלמידה שלי</a>
+      <div class="noam-menu-group">
+        <p class="noam-menu-title">על האתר</p>
+        <div class="noam-menu-links">
+          <a href="/search">חיפוש באתר</a>
+          <a href="/">בית</a>
+          <a href="/blog">בלוג</a>
+          <a href="/aboutus">אודותינו</a>
+        </div>
+      </div>
     </nav>
-    <a class="exact-header__learn" aria-current="page" href="/learning.html">הלמידה שלי</a>
   </div>
 </header>
 <div class="nl-shell">
@@ -78,35 +90,5 @@
   </div>
   <div class="nl-footer__copy">© 2026 נועם דורון מתמטיקה. כל הזכויות שמורות.</div>
 </footer>
-<script>
-(function(){
-  var toggle=document.querySelector('[data-nav-toggle]');
-  var panel=document.getElementById('primary-nav');
-  if(toggle&&panel){
-    var setOpen=function(open){
-      toggle.setAttribute('aria-expanded',String(open));
-      if(open)panel.setAttribute('data-open','');
-      else panel.removeAttribute('data-open');
-    };
-    toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(!panel.hasAttribute('data-open'));});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.hasAttribute('data-open'))setOpen(false);});
-    document.addEventListener('click',function(e){if(panel.hasAttribute('data-open')&&!e.target.closest('.exact-header'))setOpen(false);});
-  }
-  var tools=document.querySelector('.exact-nav-tools');
-  var toolsBtn=tools&&tools.querySelector('[data-tools-toggle]');
-  if(tools&&toolsBtn){
-    toolsBtn.addEventListener('click',function(e){
-      e.stopPropagation();
-      var open=tools.hasAttribute('data-open');
-      if(open)tools.removeAttribute('data-open');
-      else tools.setAttribute('data-open','');
-      toolsBtn.setAttribute('aria-expanded',String(!open));
-    });
-    document.addEventListener('click',function(e){
-      if(!tools.contains(e.target)){tools.removeAttribute('data-open');toolsBtn.setAttribute('aria-expanded','false');}
-    });
-  }
-})();
-</script>
 <script src="noam-learning-catalog.js?v=20261114-edition-learning1" defer></script><script src="noam-learning-config.js?v=20260924-m35-1" defer></script><script src="noam-learning-core.js?v=20260908-1" defer></script><script src="noam-learning-boot.js?v=20261114-edition-learning1" defer></script><script src="/noam-accessibility.js" defer></script><script src="noam-site-companion.js?v=20261129-header-launch" defer></script>
 </body></html>
