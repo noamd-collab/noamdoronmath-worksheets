@@ -1,5 +1,5 @@
 import { dismissTeacherHumanVerification, requestTeacherHumanVerification } from './teacher-human-verification.js?v=20261030-stepup-error-detail';
-import { replaceWizardScopeUrl, wizardPrefillFromSearch } from './wizard-prefill.js?v=20261108-teacher-editions';
+import { replaceWizardScopeUrl, wizardPrefillFromSearch } from './wizard-prefill.js?v=20261130-teacher-scope-url';
 import { expandToWholeQuestionKeys, groupWholeQuestions, mulberry32, pickWholeQuestions, randomSeed } from './teacher-question-pick.js';
 import { PICK_HEADING, SECTION_KINDS, needsSectionHeadings, pointsLabel, scoreLabel, sectionKind, sectionTitle, testPoints, TEST_TOTAL_POINTS } from './teacher-page-sections.js?v=20261103-add-topic-button';
 import { buildTeacherReview, renderTeacherReview, renderTeacherPageCount } from './teacher-review-summary.js?v=20261103-page-count';
@@ -94,6 +94,7 @@ let state = {
   filter: 'all',
   expanded: false,
   grade: '9',
+  confirmedGrade: '',
   topic: '2',
   level: 'a',
   edition: 'all',
@@ -173,9 +174,28 @@ function confirmTeacherReplacement(message, includeBlocks = false) {
   return (!state.selected.length && (!includeBlocks || !state.blocks.length)) || window.confirm(message);
 }
 
+function teacherAiAllowed() {
+  return String(state.grade) === state.confirmedGrade && ['7', '8', '9'].includes(state.confirmedGrade);
+}
+
+function setTeacherScopeGrade(grade) {
+  const value = /^[1-9]$/.test(String(grade)) ? String(grade) : '';
+  const previouslyAllowed = teacherAiAllowed();
+  state.confirmedGrade = value;
+  if (value) document.body.dataset.noamAiGrade = value;
+  else delete document.body.dataset.noamAiGrade;
+  document.dispatchEvent(new Event('noam-companion-gradechange'));
+  if (teacherAiAllowed() && !previouslyAllowed) {
+    void ensureTeacherBotClient().then(client => client.prepare?.()).catch(() => {});
+  }
+}
+
 async function changeTeacherScope(grade, topic) {
   const gradeChanged = String(grade) !== String(state.grade);
-  if (!gradeChanged && String(topic) === String(state.topic)) return;
+  if (!gradeChanged && String(topic) === String(state.topic)) {
+    setTeacherScopeGrade(state.grade);
+    return;
+  }
   const accepted = confirmTeacherReplacement(gradeChanged
     ? 'שינוי הכיתה יאפס את כל השאלות והמקטעים בדף. להמשיך ולאפס?'
     : 'שינוי הנושא יאפס את הבחירה בנושא הנוכחי. המקטעים שכבר נשמרו יישארו. אפשר לבטל ולשמור את הבחירה באמצעות הוספת נושא. להמשיך ולאפס?', gradeChanged);
@@ -183,9 +203,11 @@ async function changeTeacherScope(grade, topic) {
     $('grade').value = String(state.grade);
     $('topic').value = String(state.topic);
     topicSearch?.sync();
+    setTeacherScopeGrade(state.confirmedGrade || '');
     return;
   }
   state.grade = String(grade);
+  setTeacherScopeGrade(state.grade);
   state.topic = String(topic || '');
   state.level = 'a';
   state.edition = 'all';
@@ -408,7 +430,7 @@ function rememberTeacherPlans(result, context, groups) {
 
 async function pickWithAi(rawCount) {
   const count = Number(rawCount);
-  if (!AI_QUESTION_COUNTS.includes(count) || aiPickPending) return [];
+  if (!teacherAiAllowed() || !AI_QUESTION_COUNTS.includes(count) || aiPickPending) return [];
   if (!confirmTeacherReplacement('הצעת ה־AI תחליף את השאלות שסימנתם בנושא הנוכחי. המקטעים השמורים יישארו. להמשיך?')) return [];
   dismissTeacherHumanVerification(document);
   const saved = carriedKeys();
@@ -457,7 +479,7 @@ async function pickWithAi(rawCount) {
   const requestStillCurrent = () => {
     const savedNow = carriedKeys();
     const groupsNow = currentQuestions().filter((group) => !group.keys.some((key) => savedNow.has(key)));
-    return teacherAiContext(groupsNow, savedNow) === context && selectionKey() === beforeRequest && JSON.stringify(state.blocks) === beforeBlocks;
+    return teacherAiAllowed() && teacherAiContext(groupsNow, savedNow) === context && selectionKey() === beforeRequest && JSON.stringify(state.blocks) === beforeBlocks;
   };
   const startedAt = Date.now();
   const timer = preparedPlan ? null : globalThis.setInterval(() => {
@@ -501,7 +523,7 @@ async function pickWithAi(rawCount) {
   }
   const nowSaved = carriedKeys();
   const nowGroups = currentQuestions().filter((group) => !group.keys.some((key) => nowSaved.has(key)));
-  if (teacherAiContext(nowGroups, nowSaved) !== context || selectionKey() !== beforeRequest || JSON.stringify(state.blocks) !== beforeBlocks) {
+  if (!teacherAiAllowed() || teacherAiContext(nowGroups, nowSaved) !== context || selectionKey() !== beforeRequest || JSON.stringify(state.blocks) !== beforeBlocks) {
     paintAiPickButtons();
     if (status) status.textContent = 'הנושא או הבחירה השתנו בזמן שה-AI עבד. הבחירה שלכם נשמרה; אפשר לבקש שוב.';
     return [];
@@ -585,13 +607,19 @@ function paintAiPickButtons() {
   if (next && nextCta && nextCta.classList) nextCta.classList.toggle('cta-on', state.wizard === 'pick' && !next.hidden && !next.disabled);
   const group = $('ai-pick-group');
   if (!group) return;
-  group.hidden = false;
+  const allowed = teacherAiAllowed();
+  group.hidden = !allowed;
   const status = $('ai-suggest-status');
-  if (status) status.hidden = false;
+  if (status) status.hidden = !allowed;
+  const availability = $('ai-available-note');
+  if (!allowed) {
+    if (availability) availability.hidden = true;
+    group.querySelectorAll('[data-ai-pick]').forEach(button => { button.disabled = true; });
+    return;
+  }
   const saved = carriedKeys();
   const groups = currentQuestions().filter((item) => !item.keys.some((key) => saved.has(key)));
   const total = groups.length;
-  const availability = $('ai-available-note');
   if (availability) {
     availability.hidden = total >= 15 || total === 0;
     availability.textContent = total > 0 && total < 15
@@ -860,13 +888,14 @@ function syncLevels() {
   const help = $('level-help');
   if (help) help.textContent = !choices.length
     ? 'בנושא הזה אין חלוקה לרמות. כל שאלות הנושא זמינות לבחירה.'
+    : !teacherAiAllowed() ? 'מוצגות שאלות מתוך הרמות שבחרתם.'
     : state.level === 'all' && choices.length > 1
       ? 'בחרתם לשלב את כל הרמות: ה־AI ישלב שאלות מכל רמה זמינה, לפי מטרת השיעור. אפשר לבחור ולשנות גם ידנית.'
       : 'מוצגות רק שאלות מהרמה שנבחרה. גם ה־AI יבחר מתוך הרמה הזו.';
 }
 
 function syncWizardUrl() {
-  if (currentTopic()) replaceWizardScopeUrl(window, state);
+  if (state.confirmedGrade && currentTopic()) replaceWizardScopeUrl(window, state);
 }
 
 function visibleSelectionKeys() {
@@ -3170,7 +3199,7 @@ async function downloadTeacherWord() {
       }
       throw new Error('WORD_REQUEST');
     }
-    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261108-teacher-editions');
+    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261130-teacher-scope-url');
     const questions = result.questions.map((question) => {
       const meta = byPdf.get(String(question.id).split(':')[0]);
       return meta?.editionLabel ? { ...question, editionLabel: meta.editionLabel } : question;
@@ -3581,6 +3610,7 @@ function bind() {
       document.querySelectorAll('[name=level]').forEach((input) => { input.checked = input.value === previousLevel; });
       return;
     }
+    setTeacherScopeGrade(state.grade);
     if (!next.length && state.scenario !== 'other') {
       if (state.pickMode !== 'manual') next = assignWholeQuestions(state.lastQuestionCount || 5);
     } else {
@@ -3603,6 +3633,7 @@ function bind() {
       $('edition').value = previousEdition;
       return;
     }
+    setTeacherScopeGrade(state.grade);
     if (next.join('\n') !== selectionKey()) snapshot();
     state.selected = next;
     state.expanded = false;
@@ -3699,6 +3730,7 @@ function bind() {
     $('wizard-next').disabled = true;
     if ($('wizard-next-cta') && $('wizard-next-cta').classList) $('wizard-next-cta').classList.remove('cta-on');
     try {
+      if (state.wizard === 'setup') setTeacherScopeGrade(state.grade);
       const index = WIZARD_ORDER.indexOf(state.wizard || 'setup');
       state.wizard = WIZARD_ORDER[Math.min(WIZARD_ORDER.length - 1, index + 1)];
       if (state.wizard === 'pick') {
@@ -3744,6 +3776,7 @@ function bind() {
     window.print();
   });
   document.addEventListener('noam-teacher-option', (event) => {
+    if (!teacherAiAllowed()) return;
     const goal = event.detail && event.detail.goal;
     const input = document.querySelector('input[name="scenario"][value="' + goal + '"]');
     if (!input) return;
@@ -3751,11 +3784,11 @@ function bind() {
     applyScenario(goal);
   });
   document.addEventListener('noam-teacher-prefill', (event) => {
-    if (appState !== 'ready') return;
+    if (appState !== 'ready' || !teacherAiAllowed()) return;
     const detail = event.detail || {};
     const prefill = detail.exerciseIds ? detail : wizardPrefillFromSearch(detail.href || '');
     const grade = prefill && gradeRecord(prefill.grade);
-    if (!grade || !grade.topics.some((topic) => String(topic.id) === String(prefill.topic))
+    if (!grade || !['7', '8', '9'].includes(String(grade.grade)) || !grade.topics.some((topic) => String(topic.id) === String(prefill.topic))
       || (prefill.exerciseIds && (!Array.isArray(prefill.exerciseIds) || prefill.exerciseIds.some((id) => typeof id !== 'string')))) return;
     if (!confirmTeacherReplacement('הבחירה שהתקבלה תחליף את השאלות והמקטעים בדף. להמשיך?', true)) return;
     const apply = async () => {
@@ -3782,6 +3815,7 @@ function applyWizardPrefill(prefill) {
   if (!prefill || !prefill.grade || !prefill.topic) return;
   state.aiPickReasons = {};
   state.grade = String(prefill.grade);
+  setTeacherScopeGrade(state.grade);
   state.topic = String(prefill.topic);
   state.level = prefill.level || 'a';
   state.edition = prefill.edition || 'all';
@@ -3802,7 +3836,7 @@ function applyWizardPrefill(prefill) {
     render();
     state.wizard = 'pick';
     applyWizard();
-    announce(prefill.exerciseIds && prefill.exerciseIds.length ? 'הבחירה מנועם AI נטענה לאשף.' : 'הכיתה, הנושא והרמה נטענו לאשף.');
+    announce(teacherAiAllowed() && prefill.exerciseIds && prefill.exerciseIds.length ? 'הבחירה מנועם AI נטענה לאשף.' : 'הכיתה, הנושא והרמה נטענו לאשף.');
     const picked = document.querySelector('#questions input:checked');
     const card = picked && picked.closest('.q-card');
     if (card && typeof card.scrollIntoView === 'function') {
@@ -3828,18 +3862,24 @@ async function start() {
     });
     appBound = true;
   }
-  // Load configuration and the SDK early. prepare() never creates a token or
-  // submits a model request; postJson still performs fresh guarded verification.
-  void ensureTeacherBotClient().then((client) => typeof client.prepare === 'function' ? client.prepare() : null).catch(() => {});
   try {
     const response = await fetch(CATALOG_URL);
     if (!response.ok) throw new Error('CATALOG');
     CATALOG = await response.json();
     indexCatalog();
-    const prefill = wizardPrefillFromSearch(location.search);
-    if (prefill) {
+    const params = new URLSearchParams(location.search);
+    const grades = [...params.getAll('grade'), ...params.getAll('g')];
+    const linkedGrade = grades.length && grades.every(value => value === grades[0]) && gradeRecord(grades[0])
+      ? grades[0] : '';
+    const prefill = linkedGrade ? wizardPrefillFromSearch(location.search) : null;
+    if (prefill && gradeRecord(prefill.grade)?.topics.some(topic => String(topic.id) === String(prefill.topic))) {
       await applyWizardPrefill(prefill);
     } else {
+      if (linkedGrade) {
+        state.grade = linkedGrade;
+        state.topic = '';
+        setTeacherScopeGrade(linkedGrade);
+      }
       fillGrades();
       fillTopics();
       await loadCurrentTopic();

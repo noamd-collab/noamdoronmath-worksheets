@@ -88,7 +88,7 @@ const feedback: Record<string, string> = {
 };
 
 async function request(defect: Defect, correctSecond = true, count = 5) {
-  const f = fixture(6, '12', count);
+  const f = fixture(7, '12', count);
   const calls: string[] = [], requests: any[] = [], logs: any[] = [];
   const first = { exerciseLabels: defect.mutate(f.labels), privateOutput: 'PRIVATE_MODEL_OUTPUT_SENTINEL' };
   const result = await handleNoamSiteCompanion({ method: 'POST', url: 'https://www.noamdoronmath.co.il/api/noamSiteCompanion' }, {
@@ -126,7 +126,7 @@ for (const defect of defects) test(`existing single correction receives the prec
   assert.doesNotMatch(JSON.stringify(run.logs), /PRIVATE_|exerciseLabels|exerciseIds|Bearer/);
 });
 
-for (const count of [10, 15]) test(`G6/T12 precise count feedback still accepts only a complete model correction of ${count}`, async () => {
+for (const count of [10, 15]) test(`G7/T12 precise count feedback still accepts only a complete model correction of ${count}`, async () => {
   const defect: Defect = { name: 'one too few', reason: 'wrong-count', mutate: labels => labels.slice(0, -1), count: count - 1, invalid: 1 };
   const run = await request(defect, true, count);
   assert.deepEqual(run.calls, ['rate', 'verify', 'model', 'model']);

@@ -69,6 +69,19 @@ function beforeScaleFeedback(content: string): string {
 
 // Restore the single GET and its two stale-response guards from f25bd4798.
 function beforeManifestRecovery(content: string): string {
+  const reviewedScope = [
+    '      if(editionRequested){',
+    '        hydrateEditionState(data);',
+    '        document.body.dataset.noamCompanionEditionSearch=requestedSearch;',
+    '        document.body.dataset.noamAiGrade=String(g);',
+    '        document.dispatchEvent(new Event("noam-companion-gradechange"));',
+    '      }',
+  ].join('\n');
+  assert.equal(content.split(reviewedScope).length, 2, 'one scope notification after edition binding');
+  content = content.replace(reviewedScope, '      if(editionRequested){hydrateEditionState(data);}');
+  const launcher = 'src="noam-site-companion.js?v=20261130-middle-grades"';
+  assert.equal(content.split(launcher).length, 2, 'one versioned middle-school navigation widget');
+  content = content.replace(launcher, 'src="noam-site-companion.js?v=20261101-sdk-lifecycle"');
   // Restore only the obsolete launcher positioning rule before comparing historic viewer hashes.
   const adjacent = '  .fab.hidden,.panel.hidden{display:none}';
   assert.equal(content.split(adjacent).length, 2, 'one reviewed mobile viewer CSS location');
@@ -213,7 +226,7 @@ function beforeWhatsappRemoval(file: string, content: string): string {
     const headerChanges = [
       ['    <span data-noam-ai-launch-slot></span>\n', ''],
       ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
-      ['noam-site-companion.js?v=20261129-header-launch', 'noam-site-companion.js'],
+      ['noam-site-companion.js?v=20261130-middle-grades', 'noam-site-companion.js'],
     ];
     for (const [current, previous] of headerChanges) {
       assert.equal(content.split(current).length, 2, 'one exact Noam AI header change');

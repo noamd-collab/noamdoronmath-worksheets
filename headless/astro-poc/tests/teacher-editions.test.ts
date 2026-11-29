@@ -109,10 +109,12 @@ function picker() {
   const elements=new Map();
   const $=(id:string)=>{if(!elements.has(id)){const e=document.createElement(id==='edition'?'select':'div');e.id=id;if(id==='edition')Object.defineProperty(e,'value',{value:'all',writable:true});document.body.append(e);elements.set(id,e);}return elements.get(id);};
   const window={confirm:()=>true,location:{href:'https://example.invalid/teachers?tag=keep'},history:{state:{},replaceState(_s:any,_t:any,url:string){window.location.href=url;}}};
-  const names=['bind','gradeRecord','currentTopic','topicLevelChoices','resolveTopicLevel','syncLevels','syncWizardUrl','topicSheets','currentExercises','exKey','visibleSelectionKeys','keepVisible','selectionKey','snapshot','carriedKeys','levelAllows'];
+  const names=['bind','gradeRecord','currentTopic','topicLevelChoices','resolveTopicLevel','teacherAiAllowed','setTeacherScopeGrade','syncLevels','syncWizardUrl','topicSheets','currentExercises','exKey','visibleSelectionKeys','keepVisible','selectionKey','snapshot','carriedKeys','levelAllows'];
   const api=new Function('CATALOG','sheets','$','document','window','expandToWholeQuestionKeys','replaceWizardScopeUrl',`
     let state={grade:'1',topic:'5',level:'a',edition:'all',selected:[],blocks:[],pickMode:'manual'},history=[];
     const clearPreparedPrint=()=>{},confirmTeacherReplacement=()=>window.confirm(),render=()=>{syncLevels();syncWizardUrl();},announce=()=>{},escapeHTML=v=>String(v),topicSearch=null;
+    const Event = document.defaultView.Event;
+    const ensureTeacherBotClient = async () => ({});
     ${names.map(definition).join('\n')}
     bind();render();
     return {state,topicSheets,currentExercises,levelAllows,render,history,window,

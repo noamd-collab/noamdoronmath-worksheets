@@ -21,7 +21,7 @@ function definition(name: string) {
 }
 
 type Payload = { teacher: { level: string; count: number; note: string; planCounts: number[]; candidates: { id: string; label: string }[] } };
-type State = { grade: string; topic: string; level: string; scenario: string; style: string; selected: string[]; blocks: { kind: string; title: string; keys: string[] }[]; sectionKind: string; pickMode: string; filter: string; lastAiPickCount: number; pickNote?: string };
+type State = { grade: string; confirmedGrade: string; topic: string; level: string; scenario: string; style: string; selected: string[]; blocks: { kind: string; title: string; keys: string[] }[]; sectionKind: string; pickMode: string; filter: string; lastAiPickCount: number; pickNote?: string };
 const successfulReply = (payload: Payload) => ({
   source: 'classifier', model: 'qwen3.8-flash',
   exerciseIds: payload.teacher.candidates.slice(-payload.teacher.count).map((candidate) => `ex:${source.pdfId}:${candidate.label}`),
@@ -31,7 +31,7 @@ type ChallengeHandler = { isCurrent: () => boolean; onChallenge: (challenge: unk
 type HumanRequest = { isCurrent: () => boolean; onSubmitting: () => void; challenge: unknown; client: unknown; anchor: unknown };
 function harness(reply: (payload: Payload, state: State, requestOptions: ChallengeHandler) => unknown = successfulReply, options: { confirmReplacement?: boolean; pool?: unknown[]; grade?: string; scenario?: string; style?: string; savedKeys?: string[]; humanVerification?: (request: HumanRequest) => Promise<string>; clock?: { now: () => number }; timers?: { setInterval: (fn: () => void) => number; clearInterval: () => void } } = {}) {
   return new Function('pool', 'groupWholeQuestions', 'savedKeys', 'reply', 'options', 'Date', 'globalThis', `
-    let state = { grade: '9', topic: '2', level: 'a', scenario: 'other', style: 'blended',
+    let state = { confirmedGrade: String(options.grade ?? '9'), grade: '9', topic: '2', level: 'a', scenario: 'other', style: 'blended',
       selected: [], blocks: [{ kind: 'test', title: 'נושא קודם', keys: savedKeys }],
       sectionKind: 'review', lastAiPickCount: 0, pickMode: 'manual', filter: 'selected', expanded: false,
       ...Object.fromEntries(['grade', 'scenario', 'style'].filter(key => options[key] != null).map(key => [key, options[key]])) };
@@ -55,7 +55,7 @@ function harness(reply: (payload: Payload, state: State, requestOptions: Challen
     };
     const $ = (id) => controls[id] || null;
     const document = { title: 'בוחרים מה לתרגל' };
-    const location = { pathname: '/teachers', search: '?grade=9&topic=2&level=a' };
+    const location = { pathname: '/teachers/app', get search() { return '?grade=' + state.grade + '&topic=' + state.topic + '&level=' + state.level; } };
     const currentExercises = () => pool;
     const band = () => 'middle';
     const paintAiPickButtons = () => {};
@@ -73,7 +73,7 @@ function harness(reply: (payload: Payload, state: State, requestOptions: Challen
       requests.push({ path, payload });
       return await reply(payload, state, requestOptions);
     } });
-    ${['exKey', 'questionPreviewGroup', 'currentQuestions', 'keysOfQuestions', 'rolePlan', 'interleaveSheets', 'planOrder', 'smartQuestionPick', 'carriedKeys', 'selectionKey', 'snapshot', 'teacherAiNote', 'teacherAiSelectionIsFocused', 'teacherAiContext', 'teacherLevelsCovered', 'verifiedTeacherPlan', 'rememberTeacherPlans', 'confirmTeacherReplacement', 'pickWithAi'].map(definition).join('\n')}
+    ${['exKey', 'questionPreviewGroup', 'currentQuestions', 'keysOfQuestions', 'rolePlan', 'interleaveSheets', 'planOrder', 'smartQuestionPick', 'carriedKeys', 'selectionKey', 'snapshot', 'teacherAiNote', 'teacherAiSelectionIsFocused', 'teacherAiContext', 'teacherLevelsCovered', 'verifiedTeacherPlan', 'rememberTeacherPlans', 'confirmTeacherReplacement', 'teacherAiAllowed', 'pickWithAi'].map(definition).join('\n')}
     return { pick: pickWithAi, state, requests, status, attrs, controls, announcements, confirmations, renders: () => renderCount, dismisses: () => dismissedPanels };
   `)(options.pool || source.questions, groupWholeQuestions, options.savedKeys || groupKeys(groups[0]), reply, options, options.clock || Date, options.timers || globalThis) as {
     pick: (count: number) => Promise<string[]>;
@@ -270,10 +270,17 @@ for (const count of [5, 10, 15]) {
 
 for (const grade of ['1', '2', '3', '4', '5', '6', '7', '8', '9']) {
   for (const count of [5, 10, 15]) {
-    test(`grade ${grade} accepts AI ${count} with numeric question labels and preserves every selected question`, async () => {
+    test(`grade ${grade} enforces AI availability for ${count} questions and preserves manual selections`, async () => {
       const pool = numberedPool(20, `grade-${grade}`);
       const chosen = pool.slice(-count).map((question) => `ex:${question.source.pdfId}:${question.id}`);
       const app = harness(() => ({ source: 'classifier', model: 'test-model', exerciseIds: chosen, modelExerciseIds: chosen }), { pool, grade, savedKeys: [], scenario: 'first', style: 'scaffold' });
+      if (Number(grade) < 7) {
+        const before = JSON.stringify(app.state);
+        assert.deepEqual(await app.pick(count), []);
+        assert.equal(app.requests.length, 0);
+        assert.equal(JSON.stringify(app.state), before);
+        return;
+      }
       assert.deepEqual(await app.pick(count), chosen);
       assert.equal(app.requests[0].payload.teacher.candidates.length, 20);
       assert.equal(app.state.filter, 'all');
@@ -323,7 +330,7 @@ test('requesting 15 from a topic with eight questions sends eight and explicitly
   const app = harness((payload) => {
     assert.equal(payload.teacher.count, 8);
     return { source: 'classifier', model: 'test-model', exerciseIds: chosen, modelExerciseIds: chosen };
-  }, { pool, grade: '1', savedKeys: [] });
+  }, { pool, grade: '7', savedKeys: [] });
   assert.deepEqual(await app.pick(15), chosen);
   assert.match(app.status.textContent, /^נבחרו 8 שאלות/);
   assert.match(app.status.textContent, /התבקשו 15 שאלות, אך בנושא וברמה האלה זמינות רק 8; כולן נבחרו/);
@@ -476,7 +483,7 @@ test('plan reuse is invalidated by every model input, source hash, full question
   await app.pick(5);
   assert.equal(app.requests.length, 1);
   const changes = [
-    () => { app.state.grade = '8'; },
+    () => { app.state.grade = '8'; app.state.confirmedGrade = '8'; },
     () => { app.state.topic = '46'; },
     () => { app.state.level = 'all'; },
     () => { app.state.scenario = 'exam'; },
@@ -840,7 +847,7 @@ for (const invalid of ['missing family', 'duplicate', 'partial']) {
 
 test('shortage plans retain each requested count and honestly reuse the eight available questions', async () => {
   const pool = numberedPool(8);
-  const app = harness((payload) => replyWithPlans(payload, pool), { pool, grade: '1', savedKeys: [] });
+  const app = harness((payload) => replyWithPlans(payload, pool), { pool, grade: '8', savedKeys: [] });
   assert.equal((await app.pick(5)).length, 5);
   assert.equal((await app.pick(10)).length, 8);
   assert.match(app.status.textContent, /התבקשו 10 שאלות.*זמינות רק 8/);
@@ -850,7 +857,7 @@ test('shortage plans retain each requested count and honestly reuse the eight av
   assert.equal(app.requests.length, 1);
 });
 
-test('teacher startup prepares the shared client once without posting and remains usable if preparation fails', async () => {
+test('unscoped startup keeps the manual workspace usable without preparing or posting to AI', async () => {
   for (const failPrepare of [false, true]) {
     const boot = new Function('failPrepare', `
       const events = [];
@@ -868,10 +875,21 @@ test('teacher startup prepares the shared client once without posting and remain
       ${definition('start').split('\nstart().catch')[0]}
       return start().then(() => Promise.resolve()).then(() => events);
     `);
-    assert.deepEqual(await boot(failPrepare), ['prepare', 'ready']);
+    assert.deepEqual(await boot(failPrepare), ['ready']);
   }
 });
 
+
+test('a direct AI pick preserves a manual selection and sends no request outside middle school', async () => {
+  for (const grade of ['1','6','10','']) {
+    const app = harness(successfulReply, { grade });
+    const previous = JSON.stringify(app.state);
+    assert.deepEqual(await app.pick(5), []);
+    assert.equal(JSON.stringify(app.state), previous);
+    assert.equal(app.requests.length, 0);
+    assert.equal(app.confirmations.length, 0);
+  }
+});
 
 test('cancelling AI replacement preserves the selection without a model request', async () => {
   const app = harness(successfulReply, { confirmReplacement: false });

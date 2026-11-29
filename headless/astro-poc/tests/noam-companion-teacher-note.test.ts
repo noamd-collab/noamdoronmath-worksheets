@@ -47,10 +47,11 @@ function ordinaryRequest(source: string, aiNote: string | null, printedNote: str
   const submitEnd = source.indexOf('  document.addEventListener("keydown"', submitAt);
   assert.ok(submitAt >= 0 && submitEnd > submitAt, 'Exercise the shipped ordinary companion submit handler');
   const bind = new Function('document', 'capture', `
-    const location = { pathname: ${JSON.stringify(teachers ? '/teachers/' : '/')}, search: '?grade=9&topic=7' };
+    const location = { pathname: ${JSON.stringify(teachers ? '/teachers/' : '/grade-9')}, search: '?grade=9&topic=7' };
     const form = document.getElementById('request'), input = document.getElementById('message');
     const answerEl = document.createElement('p');
     const API = '/api/noamSiteCompanion', FALLBACK = 'unavailable', EXPORT_NOTE = '';
+    const activeGrade = 9, scopeRevision = 0, scopedGrade = () => activeGrade;
     let streaming = false;
     const isLocalSolve = () => false, showThinking = () => {}, showResult = () => {}, siteHref = path => path;
     const lookupStudentWorksheet = async () => null;
@@ -90,7 +91,7 @@ for (const [name, path] of clients) {
 
   test(`${name} companion leaves ordinary non-teacher requests without teacher context`, async () => {
     const payload = await ordinaryRequest(source, 'AI_CONTEXT_ONLY', 'PRINT_ONLY_SENTINEL', false).submitted;
-    assert.equal(payload.page.kind, 'home');
+    assert.equal(payload.page.kind, 'topic');
     assert.equal(payload.teacher, null);
   });
 }

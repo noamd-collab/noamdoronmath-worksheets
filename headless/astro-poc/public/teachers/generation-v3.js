@@ -35,6 +35,7 @@
   if(!uuid(owner) || saved.owner!==owner || saved.curriculumHash!==curriculumHash || !saved.values || !Array.isArray(saved.checked)){forgetDraft();return;}
   const value=name=>typeof saved.values[name]==='string'?saved.values[name].slice(0,1200):'';
   field('gradeNumber').value=value('gradeNumber');updateTopics();
+  document.dispatchEvent(new window.Event('noam-companion-gradechange'));
   field('topicId').value=value('topicId');updateTopicSettings(false);
   for(const name of draftFields.slice(2))field(name).value=value(name);
   updateTopicSettings(true);

@@ -43,6 +43,8 @@ function navigation() {
     let wizardNavigating = false, aiPickPending = 0;
     const WIZARD_ORDER = ${order[1]};
     const topicSearch = null;
+    const Event = document.defaultView.Event;
+    const ensureTeacherBotClient = async () => ({});
     const $ = id => document.getElementById(id);
     let topicLoadPromise = null;
     const library = new Map([
@@ -55,7 +57,7 @@ function navigation() {
     const showWizardResult = async () => { resultPreparations += 1; };
     const render = () => applyWizard();
     const applyScenario = () => render();
-    ${['levelPrintName','allSelectedKeys','blockQuestionCount'].map(definition).join('\n')}
+    ${['levelPrintName','allSelectedKeys','blockQuestionCount','teacherAiAllowed','setTeacherScopeGrade'].map(definition).join('\n')}
     ${definition('applyWizard')}
     ${definition('bind')}
     bind();

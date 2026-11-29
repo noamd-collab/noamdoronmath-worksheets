@@ -95,8 +95,9 @@ for (const [name, alter] of invalidCases) {
     assert.deepEqual(selectTeacherPicks([source], input, classification).exerciseIds, []);
     assert.deepEqual(selectTeacherPlans([source], input, classification, 'offline-model'), {});
     const response = await run(input);
-    assert.deepEqual(response.calls, ['rate', 'verify']);
-    assert.equal(response.body.code, 'TEACHER_CANDIDATES_INVALID');
+    const invalidGrade = name === 'fractional grade';
+    assert.deepEqual(response.calls, invalidGrade ? ['rate'] : ['rate', 'verify']);
+    assert.equal(response.body.code, invalidGrade ? 'MIDDLE_SCHOOL_ONLY' : 'TEACHER_CANDIDATES_INVALID');
     assert.equal(response.body.model, null);
     assert.deepEqual(response.body.exerciseIds, []);
     assert.deepEqual(response.body.modelExerciseIds, []);

@@ -11,7 +11,7 @@ const siteKey = 'synthetic-public-v2-site-key';
 const secret = 'synthetic-private-v2-secret-key';
 const pdfId = 'a'.repeat(32);
 const row = {
-  pdfId, grade: 3, gradeLabel: 'כיתה ג׳', topicId: '11', topic: 'שברים', band: 'elementary',
+  pdfId, grade: 8, gradeLabel: 'כיתה ח׳', topicId: '11', topic: 'שברים', band: 'middle',
   level: 'a', levelLabel: 'רמה א׳', mode: 'exercise', title: 'שברים',
   pdfUrl: `https://static.wixstatic.com/ugd/d8e7ad_${pdfId}.pdf`,
   questions: Array.from({ length: 20 }, (_, index) => String(index + 1)),
@@ -20,8 +20,8 @@ const labels = (count: number) => row.questions.slice(-count).map(label => `a:${
 function payload(): any {
   return {
     message: 'בחר 5 שאלות שלמות עם AI',
-    page: { kind: 'teachers', path: '/teachers?grade=3&topic=11&level=a', title: 'למורים' },
-    teacher: { grade: '3', topic: '11', level: 'a', count: 5, planCounts: [5, 10, 15], goal: 'first', style: 'scaffold', note: '',
+    page: { kind: 'teachers', path: '/teachers?grade=8&topic=11&level=a', title: 'למורים' },
+    teacher: { grade: '8', topic: '11', level: 'a', count: 5, planCounts: [5, 10, 15], goal: 'first', style: 'scaffold', note: '',
       candidates: row.questions.map(label => ({ id: `a:${label}`, label, text: `שאלה ${label}` })) },
     botVerification: { provider: 'recaptcha-v3', token: 'synthetic-v3-proof' },
   };
@@ -55,7 +55,7 @@ function fixture() {
     calls.push('model');
     assert.ok(used.size > 0 || v3.score >= 0.5, 'The model must follow nonce consumption or the original v3 success');
     return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({
-      grade: 3, level: 'a', exerciseLabels: labels(5),
+      grade: 8, level: 'a', exerciseLabels: labels(5),
       exerciseLabelsByCount: { '5': labels(5), '10': labels(10), '15': labels(15) },
     }) } }] }) };
   };

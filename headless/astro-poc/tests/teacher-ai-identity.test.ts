@@ -65,7 +65,7 @@ test('the numeric-only regression preserves the actual model choice of 16–20',
   assert.match(sent.messages[1].content, /b:20/);
 });
 
-for (const grade of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+for (const grade of [7, 8, 9]) {
   for (const count of [5, 10, 15]) {
     test(`grade ${grade}: mapped questions use the model's ${count} choices, not sheet selection`, async () => {
       const row = sheet(grade);
@@ -126,7 +126,7 @@ test('server completion uses whole-question candidates, not different sections o
 });
 
 test('available counts below 15 and duplicate source identifiers cannot inflate selection', async () => {
-  const row = sheet(2, 8);
+  const row = sheet(8, 8);
   row.questions.push('8', '8');
   const input = payload(row, 15);
   // The browser offers each whole question once even if a source repeats an ID.
@@ -136,7 +136,7 @@ test('available counts below 15 and duplicate source identifiers cannot inflate 
   assert.equal(body.source, 'classifier');
   assert.equal(body.exerciseIds.length, 8);
   assert.equal(new Set(body.exerciseIds).size, 8);
-  const exact = await response(sheet(2, 8), 8, labels);
+  const exact = await response(sheet(8, 8), 8, labels);
   assert.equal(exact.body.exerciseIds.length, 8, 'The frontend may submit the available target, not just a button count');
 });
 

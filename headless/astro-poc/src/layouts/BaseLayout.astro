@@ -4,6 +4,7 @@ import '../styles/catalog.css';
 import '../styles/design-v2.css';
 import '../styles/exact-site.css';
 import '../styles/exact-reference-hover.css';
+import { isMiddleSchoolGrade } from '../lib/grades';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteDevelopmentNotice from '../components/SiteDevelopmentNotice.astro';
 import ExactMotion from '../components/ExactMotion.astro';
@@ -26,6 +27,8 @@ import { breadcrumbList, type Crumb } from '../lib/structuredData';
 import { approvedSeoProposal } from '../lib/seoProposals';
 
 interface Props {
+  companionGrade?: number | null;
+  companionTeacher?: boolean;
   title?: string;
   description?: string;
   ogImage?: string;
@@ -54,6 +57,8 @@ const {
   seoPath,
   activeNav,
   compactBrand = false,
+  companionGrade,
+  companionTeacher = false,
   skipHref = '#topic-list',
   noindex = false,
   noindexFollow = false,
@@ -155,7 +160,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
       document.documentElement.classList.add('doodles-pending');
     </script>
   </head>
-  <body class="exact-site">
+  <body class="exact-site" data-noam-companion={companionTeacher ? 'teacher' : undefined} data-noam-ai-grade={isMiddleSchoolGrade(companionGrade) ? companionGrade : undefined}>
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
     <div class="exact-frame">
     <a class="skip-link" href={skipHref}>דילוג לתוכן</a>
@@ -170,7 +175,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     <LinkPeek />
     <!-- The development notice is non-blocking; legal links remain in the footer. -->
     <script src="/noam-accessibility.js" defer></script>
-    <script src="/noam-site-companion.js?v=20261129-header-launch" defer></script>
+    {(companionTeacher || isMiddleSchoolGrade(companionGrade)) && <script is:inline src="/noam-site-companion.js?v=20261130-middle-grades" defer></script>}
     </div>
   </body>
 </html>
