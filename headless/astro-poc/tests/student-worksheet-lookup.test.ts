@@ -25,6 +25,24 @@ test('first student request opens the current published grade/topic/level PDF', 
   }
 });
 
+test('conversational first-turn requests select their published grade, topic and level', () => {
+  for (const [message, grade, topicId, level] of [
+    ['אפשר לקבל דף עבודה לכיתה א׳ בנושא ריבוע ומלבן ברמה א׳?', 1, 18, 'a'],
+    ['אני בכיתה ב׳. יש לכם דף עבודה בנושא עשרות ויחידות בתחום 100 ברמת מצוינות?', 2, 2, 'c'],
+    ['אשמח לקישור לדף עבודה לכיתה ג׳ בנושא בונים ומפרקים צורות, ברמה ב׳.', 3, 23, 'b'],
+    ['אפשר דף לתרגול בנושא בחירת מדד לכיתה ח׳ ברמת מצוינות?', 8, 25, 'c'],
+    ['אני מחפש דף עבודה ברמה א׳ לכיתה ט׳ על מעבר לחטיבה העליונה.', 9, 20, 'a'],
+    ['שלום, האם יש אצלכן במקרה דף עבודה לכיתה ב׳ בנושא עשרות ויחידות בתחום 100 ברמת מצוינות?', 2, 2, 'c'],
+    ['בעיות אחוזים לכיתה ח׳ — תוכלו לשלוח לי קישור לדף עבודה ברמה ב׳?', 8, 7, 'b'],
+  ] as const) {
+    const expected = rows.find(row => row.grade === grade && row.topicId === topicId)!.levels.find(entry => entry.key === level)!;
+    assert.equal(findStudentWorksheet(message, rows)?.primary.href, expected.href, message);
+  }
+  assert.match(findStudentWorksheet('היי, יש לכם דף עבודה לכיתה ב׳?', rows)?.answer, /באיזה נושא/);
+  const unknown = 'יש לכם דף עבודה לכיתה ב׳ בנושא עשרות ויחידות בתחום 999 ברמת מצוינות?';
+  assert.match(findStudentWorksheet(unknown, rows)?.answer, /לא מצאתי התאמה ברורה/);
+});
+
 test('a request naming a published topic opens its public worksheet, including titles about solutions and construction', () => {
   for (const row of rows) {
     const expected = row.levels.find(level => level.key === 'a') || row.levels[0];

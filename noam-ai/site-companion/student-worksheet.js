@@ -5,6 +5,9 @@ const levelPattern = /(?:[בל]?רמ[הת]\s*([אב])(?=$|[^\p{L}\p{N}])|(?:[ב�
 const worksheet = /(?:^|[^\p{L}\p{N}])[ובלמה]?(?:דף|דפי|דפים)(?=$|[^\p{L}\p{N}])|\bworksheets?\b/iu;
 const requestWords = new Set(('אני אנחנו תלמיד תלמידה תלמידים תלמידות בכיתה לכיתה אפשר אשמח בבקשה רוצה רוצים צריכה צריך אפשרי לקבל שלח תשלח תני תן תנו לי לנו לפתוח מצא למצוא מחפש מחפשת איפה היכן יש מה הדף דף דפי דפים עבודה העבודה הקיים קיים קיימים מתאים מתאימים קישור לינק ישיר להורדה להדפסה pdf רמה ברמה תרגול תרגילי לתרגול לתרגל לתלמידים כדי בנושא נושא של על את מתוך מאגר המאגר באתר').split(' '));
 
+// Conversation around the request (e.g. "האם יש לכם" or "תוכלו לשלוח לי").
+const requestIntroWords = new Set('היי שלום האם אולי במקרה לך לכם לכן אצלך אצלכם אצלכן אתה את אתם אתן יכול יכולה יכולים יכולות תוכל תוכלי תוכלו לשלוח לתת להראות'.split(' '));
+
 function clean(value) {
   return String(value || '').slice(0, 700).toLowerCase().replace(/־/g, ' ')
     .replace(/[\u0591-\u05C7׳״"']/g, '').replace(/\s+/g, ' ').trim();
@@ -59,7 +62,11 @@ export function findStudentWorksheet(message, rows) {
     return words(value.replace(gradePattern, ' ').replace(levelPattern, ' '))
       .filter(word => !requestWords.has(word) && !requestWords.has(word.replace(/^[ובלמה]/u, '')));
   }
-  const query = subjectWords(text);
+  // Keep topic qualifiers on either side of the worksheet noun, including numbers.
+  // Only the introduction can discard pronouns and other conversational wording.
+  const worksheetStart = text.search(worksheet);
+  const introduction = subjectWords(text.slice(0, worksheetStart)).filter(word => !requestIntroWords.has(word));
+  const query = introduction.concat(subjectWords(text.slice(worksheetStart)));
   const catalogLink = { label: 'מאגר דפי העבודה', href: grade ? '/worksheets?grade=' + grade : '/worksheets' };
   const candidates = grade ? rows.filter(row => row.grade === grade) : rows;
   if (!query.length) return choices(grade ? 'באיזה נושא תרצו דף עבודה?' : 'לאיזו כיתה ובאיזה נושא תרצו דף עבודה?', [catalogLink]);
