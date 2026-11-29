@@ -467,7 +467,18 @@ const protectedFiles: Record<string, string> = {
   // Removing those two exact lines restores ee86254e above; all other config
   // bytes stay unchanged. Auth/API tests and the client bundle scan preserve
   // owner-only generation and keep both fields out of browser assets.
-  'astro.config.mjs': '2b0d764bd82c356ee210b9ed80941192a7748c8141440d3a5ec8420a00aff707',
+  // 2026-11-28: Grow merchant review. Add only the optional server-secret
+  // GROW_IPN_SECRET and NOAM_TEACHER_GRANT_SECRET schemas, so the IPN route can
+  // verify a signature instead of trusting the browser redirect. Removing those
+  // two exact lines and their three comment lines restores 2b0d764b above; no
+  // value is committed, and tests/env-schema-parity.test.ts keeps the preview
+  // config in step. This is a reviewed configuration change, not a regen.
+  // 2026-11-29: the live IPN verified a signature and then answered
+  // NOT_CONFIGURED, because the worker has no process.env and the Supabase URL
+  // and anon key were never in the schema. Add only those two optional
+  // server-secret fields and their three comment lines; removing them restores
+  // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
+  'astro.config.mjs': 'a8c19bca9864ac41b6c9473a22f4610c260e01fcadf0e619f3bbcb7a5bd86972',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
@@ -700,7 +711,11 @@ describe('exact-design protected live-baseline boundaries', () => {
     // Authored metadata gains ownership markers; server-seo.test.ts verifies
     // removal of matching Wix defaults before delivery instead of client JS.
     // Existing fonts, icons, schema and metadata values remain protected here.
-    assert.equal(sha256(head), 'dc55bfedb5005d62e74aa6bd198f92ef02eaeeadf1f9a5002e1c8d5d2cc242d8');
+    // 2026-11-29: Noam approved installing Google Analytics 4 (gtag.js,
+    // G-6NF6B915E2) for the NoamDoronMath web stream. The tag renders only on
+    // the production hosts (showAnalytics guard), never on preview or dev.
+    // Explicit analytics addition — reviewed, not a silent regen.
+    assert.equal(sha256(head), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {
