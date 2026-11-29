@@ -69,6 +69,10 @@ function beforeScaleFeedback(content: string): string {
 
 // Restore the single GET and its two stale-response guards from f25bd4798.
 function beforeManifestRecovery(content: string): string {
+  // Restore only the obsolete launcher positioning rule before comparing historic viewer hashes.
+  const adjacent = '  .fab.hidden,.panel.hidden{display:none}';
+  assert.equal(content.split(adjacent).length, 2, 'one reviewed mobile viewer CSS location');
+  content = content.replace(adjacent, '  #noam-accessibility{right:max(10px,env(safe-area-inset-right))!important;bottom:calc(10px + var(--noam-tools-height) + var(--noam-badge-height) + env(safe-area-inset-bottom))!important}\n' + adjacent);
   content = beforeScaleFeedback(content);
   const requests = content.match(/^  function isCurrentLoad\(\)\{\n[\s\S]*?^  return fetchManifest\(\)$/gm) || [];
   assert.equal(requests.length, 1, 'one manifest retry block');
