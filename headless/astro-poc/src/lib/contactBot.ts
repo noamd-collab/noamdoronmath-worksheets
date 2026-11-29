@@ -2,6 +2,7 @@ type Data = Record<string, unknown>;
 export type Queue = (action: string, data: Data) => Promise<Data | null>;
 export type ContactBotDeps = {
   queue?: Queue;
+  processPending?: (ticketId: string) => Promise<void>;
   workerToken: string;
   visitorSalt: string;
   siteKey: string;
@@ -109,7 +110,9 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
       const result = await queue('read', id);
       if (result?.error === 'missing') return error('MISSING', 404);
       if (result?.status === 'done' && typeof result.answer === 'string') return reply({ status: 'done', answer: result.answer });
-      return result?.status === 'pending' ? reply({ status: 'pending' }, 200, { 'Retry-After': '4' }) : error('UNAVAILABLE', 503);
+      if (result?.status !== 'pending') return error('UNAVAILABLE', 503);
+      await deps.processPending?.(id.ticketId);
+      return reply({ status: 'pending' }, 200, { 'Retry-After': '4' });
     }
     const question = typeof b.message === 'string' ? b.message.trim() : '';
     if (!question || [...question].length > 2000 || b.company || typeof b.allowOwnerHandoff !== 'boolean') return error('INVALID', 400);
@@ -122,6 +125,8 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
     const result = await queue('enqueue', { ...id, visitorHash, message: question, allowOwnerHandoff: b.allowOwnerHandoff });
     if (result?.error === 'rate_limited') return error('RATE_LIMIT', 429, 600);
     if (result?.error === 'conflict') return error('INVALID', 409);
-    return result?.ok === true ? reply({ ok: true }, 202) : error('UNAVAILABLE', 503);
+    if (result?.ok !== true) return error('UNAVAILABLE', 503);
+    await deps.processPending?.(id.ticketId);
+    return reply({ ok: true }, 202);
   } catch { return error('UNAVAILABLE', 503); }
 }

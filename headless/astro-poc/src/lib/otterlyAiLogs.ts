@@ -289,7 +289,7 @@ function isIpv6(value: string): boolean {
   return /^[0-9a-fA-F:.]+$/.test(value) && !value.includes('..');
 }
 
-function readWaitUntil(locals: unknown): WaitUntil | undefined {
+export function readWaitUntil(locals: unknown): WaitUntil | undefined {
   if (!locals || typeof locals !== 'object') return undefined;
   const ctx = (locals as { runtime?: { ctx?: { waitUntil?: unknown } } }).runtime?.ctx;
   return typeof ctx?.waitUntil === 'function' ? (ctx.waitUntil as WaitUntil).bind(ctx) : undefined;
