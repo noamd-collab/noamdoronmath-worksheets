@@ -1,9 +1,9 @@
 /**
  * Private-lesson offer. Change the Calendly URL, price, or duration here only.
- * The Calendly slug may move from the 30-minute event to a 60-minute event.
+ * Live event «שיעור פרטי עם נועם»: slug shiur, 60 minutes.
  */
 export const PRIVATE_LESSON = {
-  bookingUrl: 'https://calendly.com/noamd-noamdoronmath/30min',
+  bookingUrl: 'https://calendly.com/noamd-noamdoronmath/shiur',
   /** Shekels, VAT included. */
   priceIls: 180,
   /** Shown length of the lesson. Independent of the Calendly event slug. */

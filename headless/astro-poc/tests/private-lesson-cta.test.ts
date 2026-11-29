@@ -23,7 +23,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('private lesson offer', () => {
   it('keeps the booking URL, price and duration in one config', () => {
-    assert.equal(PRIVATE_LESSON.bookingUrl, 'https://calendly.com/noamd-noamdoronmath/30min');
+    assert.equal(PRIVATE_LESSON.bookingUrl, 'https://calendly.com/noamd-noamdoronmath/shiur');
     assert.equal(PRIVATE_LESSON.priceIls, 180);
     assert.equal(PRIVATE_LESSON.durationLabel, 'שעה שלמה');
     assert.equal(
