@@ -964,6 +964,8 @@ for (const [slug, editionId, expectedCounts] of [
   ['area-rectangle-perimeter-grade-7', 'ms-20261115-per-01-r1', [24, 24, 24]],
   ['pythagoras-applications-grade-7', 'ms-20261115-pya-01-r1', [18, 18, 18]],
   ['pythagorean-theorem-grade-7', 'ms-20261115-pyt-01-r1', [18, 18, 18]],
+  ['algebraic-language-grade-7', 'ms-20261117-alg-05-r1', [43, 43, 47]],
+  ['data-collection-reading-grade-7', 'ms-20261117-dat-01-r1', [18, 18, 18]],
   ['combining-like-terms-grade-7', 'ms-20261117-alg-02-r1', [24, 24, 24]],
   ['combining-like-terms-grade-7', 'ms-20261117-alg-03-r1', [24, 24, 24]],
   ['combining-like-terms-grade-7', 'ms-20261117-alg-04-r1', [24, 24, 24]],
