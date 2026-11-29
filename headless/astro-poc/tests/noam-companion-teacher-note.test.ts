@@ -53,6 +53,7 @@ function ordinaryRequest(source: string, aiNote: string | null, printedNote: str
     const API = '/api/noamSiteCompanion', FALLBACK = 'unavailable', EXPORT_NOTE = '';
     let streaming = false;
     const isLocalSolve = () => false, showThinking = () => {}, showResult = () => {}, siteHref = path => path;
+    const lookupStudentWorksheet = async () => null;
     const ensureBotClient = async () => ({ postJson: async (url, payload) => { capture(payload); return { answer: 'ok' }; } });
     ${definition(source, 'pageKind')}
     ${definition(source, 'teacherContext')}
