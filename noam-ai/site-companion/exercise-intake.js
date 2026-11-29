@@ -6,6 +6,7 @@
  */
 import { pageGrade } from "./retrieve.js";
 import { dedupeActions } from "./topic-order.js";
+import { isStudentWorksheetQuery, isWorksheetAuthoringRequest } from "./student-worksheet.js";
 
 export const LEVELS = [
   { key: "a", label: "רמה א׳" },
@@ -68,7 +69,7 @@ function clipState(prior) {
 
 const TRIANGLE_TRIPLE = /30\s*[-–—]\s*60\s*[-–—]\s*90/;
 const STUDENT_QUESTION = /מה זה|איך(?![\u0590-\u05FF])|למה(?![\u0590-\u05FF])/;
-const LESSON_CUE = /שיעור|להרכיב|דף עבודה לכיתה|\blesson\b/i;
+const LESSON_CUE = /שיעור|להרכיב|\blesson\b/i;
 
 function isStudentQuestion(text) {
   return STUDENT_QUESTION.test(String(text || ""));
@@ -93,7 +94,9 @@ export function isExercisePickRequest(message, intake) {
   // "מה זה" / "איך" / "למה" are student questions, not a request to build a lesson.
   if (isStudentQuestion(text)) return false;
   if (PICK_INTENT.test(text)) return true;
-  // שיעור / להרכיב / דף עבודה לכיתה / lesson starts the builder.
+  if (isWorksheetAuthoringRequest(text)) return true;
+  if (isStudentWorksheetQuery(text)) return false;
+  // Creating a lesson starts the builder.
   // A bare 30-60-90 request still does, so the topic is found on the first sentence.
   if (hasLessonCue(text)) return true;
   if (mentionsTriangleTriple(text)) return true;
