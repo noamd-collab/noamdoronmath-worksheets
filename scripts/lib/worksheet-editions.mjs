@@ -204,6 +204,11 @@ function mergeWorksheetEditions(catalog, registry, readiness, hintCorrection) {
         const [pdf, source] = printSource.files[level.key];
         requireValue(level.pdfSha256 === pdf && level.sourceSha256 === source &&
           !ramzi.has(row.editionId + ':' + level.key), 'print PDF differs from its signed source');
+        const corrected = printSource.correctedLevel;
+        if (corrected?.key === level.key) {
+          requireValue(Object.entries(corrected).every(([field, value]) => level[field] === value),
+            'corrected print PDF must match its reviewed level identity');
+        }
       }
       if (middle && !printSource) requireValue(typeof level.nativeExportSha256 === 'string' && SHA.test(level.nativeExportSha256),
         'invalid nativeExportSha256');
