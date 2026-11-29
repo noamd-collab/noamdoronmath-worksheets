@@ -25,6 +25,15 @@ test('first student request opens the current published grade/topic/level PDF', 
   }
 });
 
+test('a request naming a published topic opens its public worksheet, including titles about solutions and construction', () => {
+  for (const row of rows) {
+    const expected = row.levels.find(level => level.key === 'a') || row.levels[0];
+    const level = expected.key === 'a' ? ' ברמה א׳' : '';
+    const message = `דף עבודה לכיתה ${row.grade} בנושא ${row.title}${level}`;
+    assert.equal(findStudentWorksheet(message, rows)?.primary?.href, expected.href, message);
+  }
+});
+
 test('selects B, excellence and the print edition that the elementary topic page exposes', () => {
   const print = catalog.elementaryPrintTopics!.find(row => row.levels.includes('b') && row.levels.includes('c'))!;
   const topic = catalog.grades.find(g => g.grade === print.grade)!.topics.find(t => t.id === print.topicId)!;

@@ -14,12 +14,12 @@ function words(text) {
   return text.match(/[\p{L}\p{N}]+/gu) || [];
 }
 
-const creationVerb = /(?:^|[^\p{L}])(?:להכין|תכינ[וי]?|תכין|הכן|הכנת|ליצור|תיצור|צרי|צור|יצירת|לבנות|תבנ[הוי]|בנה|בני|בנו|בניית|לייצר|תייצר[וי]?|ייצור|להפיק|תפיק[וי]?|הפקת|להרכיב|תרכיב[וי]?|כתוב|תכתוב|compose|generate|create|build|make)(?=$|[^\p{L}])/iu;
+const creationVerb = /(?:^|[^\p{L}])(?:להכין|תכינ[וי]?|תכין|הכן|ליצור|תיצור|צרי|צור|לבנות|תבנ[הוי]|בנה|בני|בנו|לייצר|תייצר[וי]?|להפיק|תפיק[וי]?|הפק|להרכיב|תרכיב[וי]?|כתוב|תכתוב|compose|generate|create|build|make)(?=$|[^\p{L}])/iu;
 
 /** Worksheet creation and picking exercises use the separate teacher workflow. */
 export function isWorksheetAuthoringRequest(message) {
   const text = clean(message);
-  return worksheet.test(text) && creationVerb.test(text);
+  return worksheet.test(text) && (creationVerb.test(text) || /(?:הכנת|יצירת|בניית|ייצור|הפקת|כתיבת)\s+(?:דף|דפי|דפים)/u.test(text));
 }
 
 export function isStudentWorksheetQuery(message) {
@@ -28,7 +28,7 @@ export function isStudentWorksheetQuery(message) {
   const schoolSheet = /(?:דף|דפי|דפים)\s+(?:[הל]?(?:עבודה|תרגול)|קיי[םמ]|בנושא)|\bworksheets?\b/i.test(text);
   if (!schoolSheet && !text.match(gradePattern) && !text.match(levelPattern)) return false;
   if (isWorksheetAuthoringRequest(text)) return false;
-  return !/שיעור(?!י בית)|(?:דף|עמוד) (?:הבית|המשחקים|המורים|הבלוג)|תבחר|בחרו לי|בחר לי|לבחור (?:תרגיל|שאל|סעיף)|(?:\d+|כמה)\s+(?:תרגילים|שאלות|סעיפים)|פתרו|תפתור|לפתור|פותרים|רמז|מה התשובה|מבחן חדש|לדף מורים|אזור המורים|\b(?:lesson|solve|hint)\b/i.test(text);
+  return !/שיעור(?!י בית)|(?:דף|עמוד) (?:הבית|המשחקים|המורים|הבלוג)|תבחר|בחרו לי|בחר לי|לבחור (?:תרגיל|שאל|סעיף)|(?:\d+|כמה)\s+(?:תרגילים|שאלות|סעיפים)|פתרו(?![א-ת])|תפתור|לפתור|איך פותרים|רמז|מה התשובה|מבחן חדש|לדף מורים|אזור המורים|\b(?:lesson|solve|hint)\b/i.test(text);
 }
 
 function matchesWord(asked, catalogWord) {
@@ -49,12 +49,17 @@ function choices(answer, links) {
 export function findStudentWorksheet(message, rows) {
   if (!isStudentWorksheetQuery(message)) return null;
   const text = clean(message);
-  const gradeMatch = [...text.matchAll(gradePattern)].at(-1);
+  const mentionedGrades = [...text.matchAll(gradePattern)];
+  // A review title can also name the earlier grade ("חזרה מכיתה ז׳").
+  const gradeMatch = mentionedGrades.find(match => !match[0].startsWith('מכיתה')) || mentionedGrades[0];
   const grade = gradeMatch ? Number(gradeMatch[1]) || grades.indexOf(gradeMatch[1]) + 1 : null;
   const levelMatch = [...text.matchAll(levelPattern)].at(-1);
   const level = levelMatch && (levelMatch[2] || (levelMatch[1] === 'א' ? 'a' : levelMatch[1] === 'ב' ? 'b' : 'c'));
-  const query = words(text.replace(gradePattern, ' ').replace(levelPattern, ' '))
-    .filter(word => !requestWords.has(word) && !requestWords.has(word.replace(/^[ובלמה]/u, '')));
+  function subjectWords(value) {
+    return words(value.replace(gradePattern, ' ').replace(levelPattern, ' '))
+      .filter(word => !requestWords.has(word) && !requestWords.has(word.replace(/^[ובלמה]/u, '')));
+  }
+  const query = subjectWords(text);
   const catalogLink = { label: 'מאגר דפי העבודה', href: grade ? '/worksheets?grade=' + grade : '/worksheets' };
   const candidates = grade ? rows.filter(row => row.grade === grade) : rows;
   if (!query.length) return choices(grade ? 'באיזה נושא תרצו דף עבודה?' : 'לאיזו כיתה ובאיזה נושא תרצו דף עבודה?', [catalogLink]);
@@ -64,11 +69,11 @@ export function findStudentWorksheet(message, rows) {
     const title = words(clean(row.title));
     return query.every(q => title.some(t => matchesWord(q, t)));
   });
-  const exact = titleMatches.filter(row => {
-    const mainTitle = words(clean(row.title.split(/[—–:]/u)[0]));
-    return mainTitle.every(t => query.some(q => matchesWord(q, t)));
-  });
-  const matches = exact.length ? exact : titleMatches.length ? titleMatches : candidates.filter(row => {
+  const covered = title => subjectWords(clean(title)).every(t => query.some(q => matchesWord(q, t)));
+  const fullTitle = titleMatches.filter(row => covered(row.title));
+  const mainTitle = titleMatches.filter(row => covered(row.title.split(/[—–:]/u)[0]));
+  const bestTitle = fullTitle.length ? fullTitle : mainTitle.length ? mainTitle : titleMatches;
+  const matches = bestTitle.length ? bestTitle : candidates.filter(row => {
     const terms = words(clean(row.title + ' ' + (row.terms || '')));
     return query.every(q => terms.some(t => matchesWord(q, t)));
   });
