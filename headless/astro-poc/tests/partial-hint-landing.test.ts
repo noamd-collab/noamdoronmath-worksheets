@@ -2,9 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import type { CatalogV1 } from '../src/lib/catalog/types';
+import { studentWorksheetHintLabel } from '../src/lib/catalog/editions';
 import { partialHintCount } from '../src/lib/catalog/partialHints';
 import { parsePartialHintIndex } from '../src/lib/partialWorksheetHints';
 import { topicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
+
+test('the catalog counts only displayed sheets when describing hint coverage', () => {
+  const catalog: CatalogV1 = JSON.parse(readFileSync(new URL('../src/data/catalog.v1.json', import.meta.url), 'utf8'));
+  const topic = catalog.grades.find(g => g.grade === 8)!.topics.find(t => t.id === 6)!;
+  const covered = topic.editions!.find(e => e.editionId === 'ms-20261119-prp-01-r1')!;
+  const uncovered = { ...covered, editionId: 'unbound-edition' };
+  assert.equal(studentWorksheetHintLabel({ ...topic, editions: [covered] }, 8), '✦ רמזי זמין בכל הדפים');
+  assert.equal(studentWorksheetHintLabel({ ...topic, editions: [covered, uncovered] }, 8), '✦ רמזי זמין בחלק מהדפים');
+});
 
 test('every partial link matches the published edition, PDF bytes and indexed exercises', () => {
   const catalog: CatalogV1 = JSON.parse(readFileSync(new URL('../src/data/catalog.v1.json', import.meta.url), 'utf8'));
