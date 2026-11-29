@@ -132,12 +132,18 @@ export const reviewedStudentPrint = [
     "nativePrefix": "G8-T158",
     "evidence": {
       "kind": "reviewed-student-print",
-      "freezeSha256": "0cbece773eb3f4efb0e0a2e62b779c4cd1e63515bb6524688bf5e9fd22640313",
-      "independentReviewSha256": "23b6cb2ae3b8a92f849474dedd6bff79ef394543838baacf10532b61381c80c4"
+      "freezeSha256": "eb383a127ffc3e0d9f8f0c38e9fa6b310a46bd981c9655c96f526c1098d64c2f",
+      "independentReviewSha256": "47c008dcc31ed6bc9a84aa37cfd370f496da32e3ca293624aea752504e977d85"
+    },
+    "correctedLevel": {
+      "key": "a",
+      "pdfId": "a91231a6fc69420baec9ae6b92c1a0d0",
+      "worksheetId": "ms-g8-inv-01-a-r1",
+      "revision": 2
     },
     "files": {
       "a": [
-        "114451e395a950fcab607e216ad900035d184219b04a5cdfa703dd87a516bec1",
+        "6169f3309d3f54dda14a3d8c4cff64d58ad8ebd9d389009b79e786eda03e78ed",
         "6aef715ba81387d5de0051c0be831fc91f1e6296a672e14294f2403f40375e1a"
       ],
       "b": [
