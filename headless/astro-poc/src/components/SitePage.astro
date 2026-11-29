@@ -1,6 +1,8 @@
 ---
 import { wixFillSize } from '../lib/wixMedia';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactBot from './ContactBot.astro';
+import { formsCredentialStatus } from '../lib/wixContactForm';
 import LineArtDoodles from './LineArtDoodles.astro';
 import LandingLoop from './LandingLoop.astro';
 import { marketingLandingLoop } from '../lib/landingLoops';
@@ -231,15 +233,18 @@ const marketingLoop = marketingLandingLoop(page.slug);
           }
           if (block.type === 'contact') {
             const wf = block.wixForm;
-            const mode = wf?.submitMode || 'dry-run';
+            const liveHumanForm = formsCredentialStatus().readyForLive;
             return (
+              <>
+              <ContactBot />
+              {liveHumanForm && <details>
+              <summary>שליחת פנייה אישית לנועם דרך הטופס</summary>
               <div
                 class="site-page__contact"
                 data-contact-form
-                data-contact-fallback={mode === 'dry-run' || mode === 'mock' ? '1' : undefined}
                 data-note={block.note}
                 data-form-id={wf?.formId || ''}
-                data-submit-mode={mode}
+                data-submit-mode="live"
               >
                 <form class="site-page__contact-form" novalidate aria-label="צור קשר">
                   {/* Honeypot — hidden from humans; bots that fill it are rejected server-side. */}
@@ -271,14 +276,14 @@ const marketingLoop = marketingLandingLoop(page.slug);
                   <button type="submit">שליחה</button>
                 </form>
                 <p class="site-page__contact-status" data-contact-status role="status" aria-live="polite" />
-                <p class="site-page__contact-note">
-                  בתצוגה זו הטופס במצב בדיקה בלבד וההודעה אינה נמסרת לבעל האתר. אפשר גם לפנות ישירות:
-                </p>
+
                 <p>
                   <a href={block.mailto}>{block.mailtoLabel}</a>
                 </p>
                 <script src="/nd-contact-form.js" defer />
               </div>
+              </details>}
+              </>
             );
           }
           return null;
