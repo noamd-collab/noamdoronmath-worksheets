@@ -65,8 +65,9 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
   }
   if (route === 'work') {
     if (!token.test(workerToken)) return error('UNAVAILABLE', 503);
-    const candidate = request.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
-    if (!candidate || !await acceptsWorkerToken(workerToken, candidate)) return error('DENIED', 401);
+    // Wix authenticates standard bearer credentials before routing to the website.
+    const candidate = request.headers.get('X-Noam-Contact-Worker');
+    if (!matches(candidate, token) || !await acceptsWorkerToken(workerToken, candidate)) return error('DENIED', 401);
   } else if (!['www.noamdoronmath.co.il', 'noamdoronmath.co.il'].includes(deps.siteHost)
              || request.headers.get('origin') !== 'https://' + deps.siteHost) {
     return error('DENIED', 403);
