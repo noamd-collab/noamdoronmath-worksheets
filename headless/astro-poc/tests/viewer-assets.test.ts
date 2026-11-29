@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parseHTML } from 'linkedom';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -31,7 +32,9 @@ describe('copied viewer assets (HEADLESS-MIGRATION-12)', () => {
     assert.ok(html.includes('הלמידה שלי'));
     assert.ok(!html.includes('href="./"'));
     assert.ok(html.includes('href="/worksheets"'));
-    assert.ok(html.includes('class="nl-brand" href="/"'));
+    const { document } = parseHTML(html);
+    const logo = document.querySelector('header .nl-brand__logo');
+    assert.equal(logo?.closest('a')?.getAttribute('href'), '/');
   });
 
   it('sibling catalog fetch uses HEADLESS_LEGACY_INDEX (local or GitHub rollback)', () => {
