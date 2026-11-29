@@ -70,7 +70,7 @@ function beforeScaleFeedback(content: string): string {
 // Keep the historical whole-file hashes while accepting only the exact worksheet cache URLs.
 function beforeWorksheetLearningCache(content: string, scripts: string[]): string {
   for (const script of scripts) {
-    const current = script + '.js?v=20261129-worksheet-pdf-corrections-2';
+    const current = script + '.js?v=20261129-worksheet-pdf-corrections-3';
     const previous = script + '.js?v=20261114-edition-learning1';
     assert.equal(content.split(current).length, 2, 'one updated script URL for ' + script);
     content = content.replace(current, previous);

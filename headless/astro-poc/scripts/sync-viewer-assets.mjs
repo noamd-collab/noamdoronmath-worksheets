@@ -48,7 +48,7 @@ export function applyLearningPdfCorrections(source) {
 export function ensureHeadlessLearningBootVersion(source) {
   const script = /(['"])noam-learning\.js(?:\?v=[A-Za-z0-9._-]+)?\1/g;
   if (!script.test(source)) throw new Error('Learning boot script reference missing');
-  return source.replace(script, "'noam-learning.js?v=20261129-worksheet-pdf-corrections-2'");
+  return source.replace(script, "'noam-learning.js?v=20261129-worksheet-pdf-corrections-3'");
 }
 
 const FILES = [
