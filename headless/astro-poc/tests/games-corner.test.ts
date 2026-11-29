@@ -269,8 +269,11 @@ describe('games corner in nav, sitemap and link resolver', () => {
     for (const game of ENGINE_GAMES) assert.equal(resolveActiveNav(gamePath(game)), 'games');
     assert.ok(header.includes('GAMES_INDEX_PATH'));
     assert.ok(header.includes('aria-label="משחקים"'));
-    assert.ok(header.includes('תוספים'));
-    assert.ok(header.includes('מחשבון מדעי'));
+    assert.ok(header.includes('>כלים</a>'));
+    assert.ok(header.includes('href="/math-tools"'));
+    assert.equal(header.includes('תוספים'), false);
+    assert.equal(header.includes('aria-haspopup'), false);
+    assert.equal(header.includes('data-tools-toggle'), false);
     assert.equal(header.includes('משחקים וכלים'), false);
     assert.equal(header.includes('aria-haspopup="true" aria-label="משחקים"'), false);
     assert.equal(header.includes('PUBLIC_LESSON_PATH'), false);
