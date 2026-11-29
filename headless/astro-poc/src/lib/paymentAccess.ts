@@ -19,3 +19,18 @@ export async function allowPaymentTesting(
   const access = await requireGoogleTeacher(request, options);
   return access.ok && isPaymentTestOwnerEmail(access.email);
 }
+
+/**
+ * One rule for the page and the endpoint. The owner may always test the form;
+ * everyone else sees it only once both plan links exist. A half-configured
+ * pair is treated as closed, because the form would render and then answer
+ * PAYMENT_NOT_CONFIGURED at submit time.
+ */
+export function paymentFormVisible(input: {
+  owner: boolean;
+  monthlyUrl?: string | null;
+  yearlyUrl?: string | null;
+}): boolean {
+  if (input.owner) return true;
+  return Boolean(input.monthlyUrl?.trim() && input.yearlyUrl?.trim());
+}

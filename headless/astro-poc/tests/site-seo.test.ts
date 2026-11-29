@@ -380,7 +380,7 @@ describe('SEO-1: worksheet viewer is noindex,follow without a canonical', () => 
   it('middleware serves the tagged shell for viewer URLs with a query', async () => {
     const mocks: Record<string, string> = {
       'astro:middleware': 'export const defineMiddleware = (handler) => handler;',
-      'astro:env/server': 'export const OTTERLY_API_KEY = "";',
+      'astro:env/server': 'export const OTTERLY_API_KEY = ""; export const GROW_PAYMENT_URL_MONTHLY = ""; export const GROW_PAYMENT_URL_YEARLY = "";',
       './lib/wixMedia': 'export const redirectTargetForSiteUgdPath = () => null;',
       './lib/redirects': 'export const resolveRedirect = () => null;',
     };

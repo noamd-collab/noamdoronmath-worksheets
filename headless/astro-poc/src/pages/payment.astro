@@ -2,10 +2,17 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
-import { allowPaymentTesting } from '../lib/paymentAccess';
+import { allowPaymentTesting, paymentFormVisible } from '../lib/paymentAccess';
 export const prerender = false;
 
-const paymentOpen = await allowPaymentTesting(Astro.request);
+// The owner always sees the form; everyone else sees it once both plan links
+// exist. The endpoint applies the same rule, so the page and the POST cannot
+// disagree about whether checkout is open.
+const paymentOpen = paymentFormVisible({
+  owner: await allowPaymentTesting(Astro.request),
+  monthlyUrl: Astro.locals.growPaymentUrls?.monthly,
+  yearlyUrl: Astro.locals.growPaymentUrls?.yearly,
+});
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 if (!paymentOpen) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');

@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { GET, POST } from '../src/pages/api/checkout.ts';
-import { allowPaymentTesting, isPaymentTestOwnerEmail } from '../src/lib/paymentAccess';
+import { allowPaymentTesting, isPaymentTestOwnerEmail, paymentFormVisible } from '../src/lib/paymentAccess';
 import { TEACHER_ACCESS_CONFIG } from '../src/lib/teacherAccessConfig';
 import { TEACHER_SESSION_COOKIE } from '../src/lib/teacherAccess';
 import { listMainPagePaths, renderPagesSitemapXml } from '../src/lib/siteSitemaps';
@@ -165,4 +165,60 @@ test('sitemap-pages leaves /payment out', () => {
   const paths = listMainPagePaths(keys);
   assert.equal(paths.includes('/payment'), false);
   assert.equal(renderPagesSitemapXml(keys).includes('/payment'), false);
+});
+
+test('one plan link is not enough to show the form to a stranger', () => {
+  assert.equal(paymentFormVisible({ owner: false, monthlyUrl: '', yearlyUrl: '' }), false);
+  assert.equal(paymentFormVisible({ owner: false, monthlyUrl: 'https://pay.grow.business/m', yearlyUrl: '' }), false);
+  assert.equal(paymentFormVisible({ owner: false, monthlyUrl: '', yearlyUrl: 'https://pay.grow.business/y' }), false);
+  assert.equal(paymentFormVisible({ owner: false, monthlyUrl: '   ', yearlyUrl: 'https://pay.grow.business/y' }), false);
+  assert.equal(
+    paymentFormVisible({ owner: false, monthlyUrl: 'https://pay.grow.business/m', yearlyUrl: 'https://pay.grow.business/y' }),
+    true
+  );
+  // The owner keeps the form while the links are still missing, so checkout can
+  // be rehearsed before the merchant account exists.
+  assert.equal(paymentFormVisible({ owner: true, monthlyUrl: '', yearlyUrl: '' }), true);
+});
+
+test('an anonymous visitor reaches checkout once both plan links are set', async () => {
+  const locals = {
+    growPaymentUrls: {
+      monthly: 'https://pay.grow.business/monthly-example',
+      yearly: 'https://pay.grow.business/yearly-example',
+    },
+  };
+  const anonymous = () => new Request('https://www.noamdoronmath.co.il/api/checkout');
+  const listing = await GET({ request: anonymous(), locals } as Parameters<typeof GET>[0]);
+  assert.equal(listing.status, 200, 'the listing opens without a session');
+  assert.equal((await listing.json()).configured, true);
+
+  const posted = await POST({
+    request: new Request('https://www.noamdoronmath.co.il/api/checkout', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        plan: 'monthly',
+        firstName: 'דנה',
+        lastName: 'כהן',
+        phone: '501234567',
+        country: 'ישראל',
+        email: 'buyer@example.test',
+        terms: true,
+      }),
+    }),
+    locals,
+  } as Parameters<typeof POST>[0]);
+  assert.equal(posted.status, 200, 'no session is required once checkout is open');
+  assert.match((await posted.json()).redirectUrl, /^https:\/\/pay\.grow\.business\/monthly-example\?/);
+});
+
+test('a stranger still gets the closed answer while a plan link is missing', async () => {
+  const locals = { growPaymentUrls: { monthly: '', yearly: 'https://pay.grow.business/yearly-example' } };
+  const listing = await GET({
+    request: new Request('https://www.noamdoronmath.co.il/api/checkout'),
+    locals,
+  } as Parameters<typeof GET>[0]);
+  assert.equal(listing.status, 403);
+  assert.equal((await listing.json()).code, 'PAYMENT_CLOSED');
 });

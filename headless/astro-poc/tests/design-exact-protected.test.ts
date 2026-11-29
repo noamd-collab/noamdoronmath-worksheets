@@ -478,8 +478,13 @@ const protectedFiles: Record<string, string> = {
   // and anon key were never in the schema. Add only those two optional
   // server-secret fields and their three comment lines; removing them restores
   // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
-  // Add only the two optional server-side contact queue credentials.
-  'astro.config.mjs': '8331e58ee13d9b6fd563bb9a2bf47c0b90315d29bd2b8455fa8fdc6b086f3819',
+  // 2026-11-29 merge: this branch added the two Grow plan links
+  // (GROW_PAYMENT_URL_MONTHLY, GROW_PAYMENT_URL_YEARLY) while the base added the
+  // two optional contact queue credentials (CONTACT_BOT_QUEUE_KEY,
+  // CONTACT_BOT_WORKER_TOKEN). Both pairs are present, so the hash below covers
+  // the union; removing either pair changes it. This is a reviewed merge of two
+  // configuration changes, not a regen.
+  'astro.config.mjs': 'c0b33822020d5d56c5285402c9d8770874a9fa0071bdad4413d3d22af273b710',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
