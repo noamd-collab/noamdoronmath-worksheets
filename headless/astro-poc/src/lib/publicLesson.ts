@@ -31,7 +31,7 @@ export function renderPublicLesson(lessonHtml: string, hostname: string): string
     : lessonHtml.replace('</body>', '<script src="/noam-accessibility.js" defer></script>\n</body>');
   const withCompanion = withAccessibility.includes('noam-site-companion.js')
     ? withAccessibility
-    : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js" defer></script>\n</body>');
+    : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js?v=20261129-header-launch" defer></script>\n</body>');
   return withCompanion
     .replaceAll('content="noindex, nofollow"', `content="${robots}"`)
     .replace(

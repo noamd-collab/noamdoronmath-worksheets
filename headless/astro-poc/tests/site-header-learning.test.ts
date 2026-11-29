@@ -34,6 +34,19 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
     assert.ok(html.includes('href="/math-tools"'));
   });
 
+  it('gives the site, learning and teacher menus exactly one adjacent Noam AI launcher slot', () => {
+    const shells = [
+      join(src, 'components', 'SiteHeader.astro'),
+      join(pub, 'learning.html'),
+      join(src, 'teacher-pages', 'wizard.html'),
+    ];
+    for (const shell of shells) {
+      const header = readFileSync(shell, 'utf8').match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+      assert.equal(header.match(/data-noam-ai-launch-slot/g)?.length, 1, shell);
+      assert.match(header, /<\/button>\s*<span data-noam-ai-launch-slot><\/span>\s*<nav\b/, shell);
+    }
+  });
+
   it('learning.html uses the same per-letter משחקים link as SiteHeader', () => {
     const html = readFileSync(join(pub, 'learning.html'), 'utf8');
     const css = readFileSync(join(pub, 'noam-learning.css'), 'utf8');

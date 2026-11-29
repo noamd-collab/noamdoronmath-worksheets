@@ -71,18 +71,11 @@ export const prerender = false;
     position: relative;
     height: calc(76px + env(safe-area-inset-bottom, 0px));
   }
-  /* Closed launchers live in the dock, under the iframe, and scroll with it. */
+  /* The accessibility launcher scrolls with the dock below the game. */
   :global(html:not(.noam-ai-engaged) .eliyahu-game__dock #noam-accessibility) {
     position: absolute !important;
     left: 8px !important;
     right: auto !important;
-    bottom: 8px !important;
-    top: auto !important;
-  }
-  :global(html:not(.noam-ai-engaged) .eliyahu-game__dock #noam-site-companion) {
-    position: absolute !important;
-    right: 8px !important;
-    left: auto !important;
     bottom: 8px !important;
     top: auto !important;
   }
@@ -145,20 +138,18 @@ export const prerender = false;
     if (doc && doc.fonts) doc.fonts.ready.then(scheduleEliyahuFit);
     scheduleEliyahuFit();
   }
-  function parkEliyahuLaunchers() {
+  function parkEliyahuAccessibility() {
     var dock = document.querySelector('[data-eliyahu-dock]');
     if (!dock) return;
     var a11y = document.getElementById('noam-accessibility');
-    var buddy = document.getElementById('noam-site-companion');
     if (a11y && a11y.parentElement !== dock) dock.appendChild(a11y);
-    if (buddy && buddy.parentElement !== dock) dock.appendChild(buddy);
     fitEliyahuGame();
   }
-  parkEliyahuLaunchers();
+  parkEliyahuAccessibility();
   fitEliyahuGame();
   window.addEventListener('resize', scheduleEliyahuFit);
   window.addEventListener('load', function () {
-    parkEliyahuLaunchers();
+    parkEliyahuAccessibility();
     observeEliyahuGame();
   });
   var gameFrame = document.querySelector('.eliyahu-game__frame iframe');
@@ -167,7 +158,7 @@ export const prerender = false;
     observeEliyahuGame();
   }
   if (typeof MutationObserver === 'function') {
-    var mo = new MutationObserver(parkEliyahuLaunchers);
+    var mo = new MutationObserver(parkEliyahuAccessibility);
     mo.observe(document.body, { childList: true });
     setTimeout(function () { mo.disconnect(); }, 4000);
   }
