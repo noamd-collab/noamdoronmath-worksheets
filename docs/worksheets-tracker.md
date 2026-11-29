@@ -1036,3 +1036,7 @@ Packages 103, 104, 107, 108, 109 and 111–117 contribute 36 printable worksheet
 ### Grade 8 non-routine problems with Ramzi, 23 November 2026
 
 Package 111 (G8-T157) pairs each of its three PDFs with a Ramzi reader. The 180 subsection markers were measured on the published student PDFs. Each marker binds three text hints written by ZCode to the matching edition, PDF and native subsection. At the owner's request, the intake check verifies all 540 strings against the original return and checks source identities and completeness. The six answer pages have no markers.
+
+### Grade 8 investigation and generalization with Ramzi, 29 November 2026
+
+Package 112 (G8-T158) uses the [corrected level A worksheet](middle-112-pdf-correction-20261129.json), with C marked beside the upper vertex in exercise 14. Ramzi binds the text hints to the printed section labels at each level. The answer pages have no markers.

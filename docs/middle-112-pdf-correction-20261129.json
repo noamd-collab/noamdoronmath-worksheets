@@ -1,0 +1,40 @@
+{
+  "package": "G8-T158",
+  "editionId": "ms-20261123-g8-inv-01-r1",
+  "grade": 8,
+  "topicId": 57,
+  "levelKey": "a",
+  "studentRevision": "r05",
+  "scope": "Restore the label C by the upper vertex in exercise 14 on page 8. The printed question text and the answer appendix remain as in r04.",
+  "freeze": "submissions/Codex/MS-PROD-CODEX-112-r05/FREEZE.json",
+  "independentReview": "reports/CODEX-RAMZI-112-20261129/independent-print-r05.json",
+  "fields": [
+    {
+      "field": "pdfId",
+      "before": "9d0dd2fbdb7f4b8c988d4281b7d67d13",
+      "after": "a91231a6fc69420baec9ae6b92c1a0d0"
+    },
+    {
+      "field": "pdfSha256",
+      "before": "114451e395a950fcab607e216ad900035d184219b04a5cdfa703dd87a516bec1",
+      "after": "6169f3309d3f54dda14a3d8c4cff64d58ad8ebd9d389009b79e786eda03e78ed"
+    },
+    {
+      "field": "revision",
+      "before": 1,
+      "after": 2
+    }
+  ],
+  "studentPrintEvidence": {
+    "before": {
+      "kind": "reviewed-student-print",
+      "freezeSha256": "0cbece773eb3f4efb0e0a2e62b779c4cd1e63515bb6524688bf5e9fd22640313",
+      "independentReviewSha256": "23b6cb2ae3b8a92f849474dedd6bff79ef394543838baacf10532b61381c80c4"
+    },
+    "after": {
+      "kind": "reviewed-student-print",
+      "freezeSha256": "eb383a127ffc3e0d9f8f0c38e9fa6b310a46bd981c9655c96f526c1098d64c2f",
+      "independentReviewSha256": "47c008dcc31ed6bc9a84aa37cfd370f496da32e3ca293624aea752504e977d85"
+    }
+  }
+}
