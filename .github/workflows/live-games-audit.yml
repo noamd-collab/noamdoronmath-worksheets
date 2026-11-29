@@ -25,6 +25,9 @@ on:
         description: 'Live origin'
         required: false
         default: 'https://www.noamdoronmath.co.il'
+  workflow_run:
+    workflows: ['publish-baseline']
+    types: [completed]
   schedule:
     - cron: '0 4 * * 0'
 
@@ -47,10 +50,13 @@ env:
 
 jobs:
   audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: headless/astro-poc-baseline
 
       - uses: actions/setup-node@v4
         with:
@@ -61,6 +67,16 @@ jobs:
       - name: Install app dependencies (puppeteer-core)
         working-directory: headless/astro-poc
         run: npm ci --no-audit --no-fund
+
+      - name: Build local bundles for post-deploy integrity comparison
+        working-directory: headless/astro-poc
+        run: |
+          npm run prebuild
+          npx astro build --config astro.config.preview.mjs
+
+      - name: Run 14 post-deploy integrity checks (search index, packed base64, live chunks, payload gate)
+        run: |
+          node "$TOOLS/post-deploy-audit.mjs" "$GITHUB_WORKSPACE" "$BASE" | tee post-deploy-audit.txt
 
       - name: Every live page must answer 200 before anything is audited
         run: |
@@ -78,7 +94,17 @@ jobs:
         if: always()
         run: |
           python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" ${SLUGS//,/ } > summary.md || true
-          { echo '## Live games audit'; echo; cat summary.md; } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '## Post-deploy integrity audit (14 checks)'
+            echo
+            echo '```text'
+            cat post-deploy-audit.txt 2>/dev/null || true
+            echo '```'
+            echo
+            echo '## Live games audit'
+            echo
+            cat summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep screenshots and reports
         if: always()
@@ -90,5 +116,6 @@ jobs:
             tools/game-audit/audit-live
             tools/game-audit/verify-live
             tools/game-audit/contact
+            post-deploy-audit.txt
             summary.md
           retention-days: 14

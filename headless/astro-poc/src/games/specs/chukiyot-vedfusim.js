@@ -167,7 +167,7 @@
     var a = 1, b = 0, doneOnce = false, touched = false;
     var ACT = [4, 7, 10, 13, 16];
     var CX = function (i) { return 44 + i * 62; };
-    ctx.draw('<g id="tb"></g>');
+    ctx.draw('<g id="tb" tabindex="0" role="group" aria-label="טבלת ההשוואה לנוסחה. חצים ימינה ושמאלה משנים את ההפרש a, חצים למעלה ולמטה משנים את ההתחלה b"><rect x="0" y="0" width="402" height="224" fill="transparent"/></g>');
     var box = ctx.extra('<div class="sceneStrip" style="grid-template-columns:repeat(2,1fr)">'
       + '<div><b>ההפרש בין איברים סמוכים</b><span class="math" dir="ltr" style="color:' + NEW + '">+3</span></div>'
       + '<div><b>הנוסחה שלך</b><span class="math" dir="ltr" data-v="f" style="color:' + BLUE + '"></span></div></div>'
@@ -214,6 +214,7 @@
     }
     function render() {
       var okAll = rows();
+      ctx.el('tb').setAttribute('aria-label', 'טבלת ההשוואה לנוסחה ' + expr(a, b) + ', ' + okAll + ' מתוך 5 שורות מתאימות. חצים ימינה ושמאלה משנים את ההפרש a, חצים למעלה ולמטה משנים את ההתחלה b');
       box.querySelector('[data-value="a"]').textContent = f(a);
       box.querySelector('[data-value="b"]').textContent = f(b);
       box.querySelector('[data-v="f"]').textContent = expr(a, b);
@@ -230,6 +231,12 @@
     }
     box.querySelectorAll('[data-delta]').forEach(function (bt) {
       bt.addEventListener('click', function () { set(bt.getAttribute('data-key'), Number(bt.getAttribute('data-delta'))); });
+    });
+    ctx.el('tb').addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); set('a', 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); set('a', -1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); set('b', 1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); set('b', -1); }
     });
     render();
     ctx.note('בטבלה ' + m('+3') + ' בין כל שני איברים. קבע את ' + m('a') + ' ואת ' + m('b') + ' עד שהנוסחה ' + m('a\u00B7n + b') + ' תתאים לכל שורה.');
@@ -249,8 +256,8 @@
       '',
       'חיברת ' + m('3 + 50 + 1') + '. צריך להכפיל: ' + m('3\u00B750') + ' ואז להוסיף ' + m('1') + '.'
     ];
-    var t = 0, answered = false, doneOnce = false, wrongSet = {};
-    ctx.draw('<g id="sc"></g>');
+    var t = 0, answered = false, doneOnce = false, wrongSet = {}, cur = 0;
+    ctx.draw('<g id="sc" tabindex="0" role="group" aria-label="סרט הסדרה והמשימה. חצים עוברים בין התשובות, אנטר או רווח בוחרים או עוברים למשימה הבאה"><rect x="0" y="0" width="402" height="190" fill="transparent"/></g>');
     var box = ctx.extra('<div id="prompt" style="text-align:center;font-weight:800;line-height:1.7;margin-bottom:8px"></div>'
       + '<div id="choices" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div>'
       + '<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" id="cn" hidden></button></div>');
@@ -318,8 +325,10 @@
         btns[i].removeAttribute('aria-disabled');
       }
       if (T.kind === 'term') for (i = 0; i < 4; i++) btns[i].style.fontFamily = 'Secular One,sans-serif';
+      cur = 0;
       cn.hidden = true;
       draw();
+      ctx.el('sc').setAttribute('aria-label', (T.kind === 'term' ? 'האיבר במקום 50 בסדרה 3n+1' : 'האם ' + T.x + ' נמצא בסדרה 3n+1') + '. חצים עוברים בין התשובות, אנטר או רווח בוחרים');
       ctx.caption(m('3\u00B7n + 1'));
     }
     function choose(k) {
@@ -365,6 +374,16 @@
       var T = TASKS[t];
       ctx.note(T.kind === 'mem' ? 'בדוק אם יש מקום שלם: חסר ' + m('1') + ' מהמספר וחלק ב־' + m('3') + '.' : '');
       btns[0].focus();
+    });
+    ctx.el('sc').addEventListener('keydown', function (e) {
+      var nOpt = TASKS[t].kind === 'term' ? 4 : 2;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); cur = (cur + 1) % nOpt; btns[cur].focus(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur + nOpt - 1) % nOpt; btns[cur].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (answered && !cn.hidden) cn.click();
+        else choose(cur);
+      }
     });
     render();
     ctx.note('הכלל ' + m('3\u00B7n + 1') + ' עובד בשני הכיוונים: ממקום לאיבר, ומאיבר בחזרה למקום. קודם האיבר ה־' + m('50') + '.');

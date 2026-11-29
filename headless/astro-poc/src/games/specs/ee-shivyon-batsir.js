@@ -161,11 +161,14 @@
     return h;
   }
   function solveScene(ctx) {
-    var line = { a: ORIG.a, c: ORIG.c, s: ORIG.s, r: ORIG.r }, hist = [], done = false;
+    var line = { a: ORIG.a, c: ORIG.c, s: ORIG.s, r: ORIG.r }, hist = [], done = false, opIdx = 0;
+    ctx.draw('<g id="solveSvg" tabindex="0" role="group" aria-label="השוואת קבוצת הפתרונות על הציר. חצים עוברים בין פעולות הפתרון, אנטר או רווח מפעילים את הפעולה"><rect x="0" y="0" width="' + W + '" height="160" fill="transparent"/><g id="solvePic"></g></g>');
+    var solveSvg = ctx.el('solveSvg'), solvePic = ctx.el('solvePic');
     var box = ctx.extra('<div class="sceneStrip"><b>השורה שלך</b><bdi class="math" dir="ltr" data-line style="font-size:22px;font-family:Secular One,sans-serif" aria-live="polite"></bdi></div>');
     ctx.register('ops', box);
     function paintLine(acted) {
-      ctx.draw(solveDrawing(line));
+      solvePic.innerHTML = solveDrawing(line);
+      solveSvg.setAttribute('aria-label', 'השורה שלך: ' + fmt(line) + '. חצים עוברים בין פעולות הפתרון, אנטר או רווח מפעילים את הפעולה');
       box.querySelector('[data-line]').textContent = fmt(line);
       ctx.caption('כל פעולה נעשית בשני האגפים · עיגול מלא = הערך מקיים את אי־השוויון');
       var ok = same(line);
@@ -213,6 +216,12 @@
     ctx.button('כפול ב־' + m('(\u22121)'), mulNeg, { id: 'opMulN1', ghost: true }).setAttribute('aria-label', 'כפול את שני האגפים במינוס אחד');
     ctx.button('הפוך סימן ⇄', flip, { id: 'flipSign', target: 'flip' }).setAttribute('aria-label', 'הפוך את כיוון סימן אי־השוויון');
     ctx.button('בטל צעד ↶', undo, { id: 'undoStep', ghost: true });
+    var opActions = [function () { addK(-4); }, function () { addK(4); }, function () { divK(3); }, function () { divK(-3); }, mulNeg, flip, undo];
+    solveSvg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); opIdx = (opIdx + 1) % opActions.length; }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); opIdx = (opIdx + opActions.length - 1) % opActions.length; }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opActions[opIdx](); }
+    });
     paintLine(false);
     ctx.note('המטרה: להשאיר ' + m('x') + ' לבד. אל תשכח מה קורה לסימן כשפועלים במספר שלילי.');
   }
