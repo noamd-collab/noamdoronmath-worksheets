@@ -1,11 +1,14 @@
-import { CONTACT_BOT_QUEUE_KEY, CONTACT_BOT_WORKER_TOKEN, NOAM_RECAPTCHA_SECRET_KEY, SUPABASE_URL, SUPABASE_ANON_KEY } from 'astro:env/server';
+import { CONTACT_BOT_INKBOX_KEY, CONTACT_BOT_QUEUE_KEY, CONTACT_BOT_WORKER_TOKEN, NOAM_RECAPTCHA_SECRET_KEY, SUPABASE_URL, SUPABASE_ANON_KEY } from 'astro:env/server';
 import { secretFromEnv } from './noamSecrets';
 import { TEACHER_ACCESS_CONFIG } from './teacherAccessConfig';
 import { publicRequestHost, verifyRecaptcha } from '../../../../noam-ai/site-companion/bot-guard.js';
 import { PUBLIC_RECAPTCHA_SITE_KEY, visitorIpFrom } from '../../../../noam-ai/site-companion/endpoint.js';
 import { handleContactBot, type ContactBotRoute, type Queue } from './contactBot';
 
-export function contactBotRequest(route: ContactBotRoute, request: Request) {
+import { processCloudContact, sendContactToOwner } from './contactCloud';
+import { readWaitUntil } from './otterlyAiLogs';
+
+export function contactBotRequest(route: ContactBotRoute, request: Request, locals?: unknown) {
   const queueKey = secretFromEnv('CONTACT_BOT_QUEUE_KEY', CONTACT_BOT_QUEUE_KEY);
   const workerToken = secretFromEnv('CONTACT_BOT_WORKER_TOKEN', CONTACT_BOT_WORKER_TOKEN);
   const captchaSecret = secretFromEnv('NOAM_RECAPTCHA_SECRET_KEY', NOAM_RECAPTCHA_SECRET_KEY);
@@ -26,7 +29,18 @@ export function contactBotRequest(route: ContactBotRoute, request: Request) {
       return JSON.parse(payload);
     };
   }
+  const workQueue = queue;
+  const waitUntil = readWaitUntil(locals);
   return handleContactBot(route, request, {
+    processPending: workQueue ? async ticketId => {
+      const job = processCloudContact(workQueue, ticketId, ticket => sendContactToOwner(
+        ticket, secretFromEnv('CONTACT_BOT_INKBOX_KEY', CONTACT_BOT_INKBOX_KEY),
+      )).catch(() => { console.warn('Website contact processing deferred until the next private poll'); });
+      if (waitUntil) {
+        try { waitUntil(job); return; } catch { /* Some Astro adapters expose an inactive context. */ }
+      }
+      await job;
+    } : undefined,
     queue, workerToken, visitorSalt: queueKey, siteKey: PUBLIC_RECAPTCHA_SITE_KEY, siteHost, visitorIp: visitorIpFrom(request.headers),
     verify: captchaSecret ? async token => {
       const result = await verifyRecaptcha({ token, secret: captchaSecret, fetch, action: 'noam_website_contact', timeoutMs: 5500 });
