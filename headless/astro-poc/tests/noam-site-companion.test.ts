@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { companionPanelSize } from '../../../noam-ai/site-companion/panel-size.js';
@@ -235,6 +237,44 @@ describe('Noam AI site manual', () => {
       const legacy = standalone.find((record) => record.id === row.id);
       assert.equal(legacy?.href, 'https://www.noamdoronmath.co.il/worksheets?grade=' + row.grade + '&topic=' + row.topicId);
     }
+  });
+
+  it('refreshes only the PDF links in the standalone catalog and preserves its shipped engine', (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'noam-companion-pdf-sync-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const source = new URL('../../../noam-ai/site-companion/', import.meta.url);
+    const work = join(root, 'noam-ai/site-companion');
+    const backend = join(work, 'DEPLOY_WIX/backend');
+    const data = join(root, 'headless/astro-poc/src/data');
+    mkdirSync(backend, { recursive: true });
+    mkdirSync(data, { recursive: true });
+    for (const name of ['package.json', 'build-wix-deploy.mjs', 'worksheet-pdf-links.mjs']) {
+      copyFileSync(new URL(name, source), join(work, name));
+    }
+    const pdfId = Object.keys(corrections)[0];
+    const snapshot = { historical: true, grades: [{ grade: 5, topics: [{ id: 12, levels: [{ pdfId }] }] }] };
+    const moduleText = (value: object) => '/** Verified page catalog. Do not replace this object with an empty list. */\nexport const catalog = ' + JSON.stringify(value, null, 2) + ';\n';
+    const output = join(backend, 'noam-site-catalog.js');
+    writeFileSync(output, moduleText(snapshot));
+    writeFileSync(join(data, 'worksheet-pdf-corrections.json'), JSON.stringify(corrections));
+    const engine = join(backend, 'noam-site-companion-retrieve.js');
+    const originalBuilder = "export function worksheetHref() {\n  return 'old';\n}\n";
+    const updatedBuilder = "export function worksheetHref() {\n  return 'current';\n}\n";
+    writeFileSync(engine, originalBuilder);
+    const expected = moduleText({ ...snapshot, worksheetPdfHrefs: { [pdfId]: 'https://www.noamdoronmath.co.il/worksheets?grade=5&topic=12' } });
+    for (let run = 0; run < 2; run++) {
+      const result = spawnSync(process.execPath, [join(work, 'build-wix-deploy.mjs'), '--pdf-links-only'], { encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(output, 'utf8'), expected);
+      assert.equal(readFileSync(engine, 'utf8'), originalBuilder);
+    }
+    const latest = { ...snapshot, historical: false };
+    writeFileSync(join(data, 'catalog.v1.json'), JSON.stringify(latest));
+    writeFileSync(join(work, 'retrieve.js'), updatedBuilder);
+    const normal = spawnSync(process.execPath, [join(work, 'build-wix-deploy.mjs'), '--catalog-only'], { encoding: 'utf8' });
+    assert.equal(normal.status, 0, normal.stderr);
+    assert.equal(readFileSync(output, 'utf8'), moduleText({ ...latest, worksheetPdfHrefs: { [pdfId]: 'https://www.noamdoronmath.co.il/worksheets?grade=5&topic=12' } }));
+    assert.equal(readFileSync(engine, 'utf8'), updatedBuilder);
   });
 
   it('fails when the committed guide differs from a fresh build', () => {

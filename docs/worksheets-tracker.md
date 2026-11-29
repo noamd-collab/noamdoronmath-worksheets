@@ -1,3 +1,7 @@
+## 2026-11-29 — Second worksheet correction batch, grades 5 and 6
+
+Five corrected PDFs cover three topics. The grade 5 decimal challenge fixes the order of operations and provides examples of finite decimals with equal differences. The three grade 5 mixed-number sheets correct subtraction order, answer lists and regrouping instructions. Grade 6 measurements now names the objects whose units a student must identify and asks for a 120 cm³ box with surface area below 150 cm². A 4 cm by 5 cm by 6 cm box has surface area 148 cm². Audit IDs L003–L005, L008–L010 and L462–L463 identify the source questions and answer keys.
+
 ## 2026-11-29 — Grade 5 worksheet corrections
 
 Corrected six student PDFs linked from five topics. The corrections cover subtraction of decimals and fractions, the mediant question, division with remainder, fractions of a discrete quantity, and an aligned cutout in a square. Catalog grade, topic and level IDs stay the same. The reviewed files are under `headless/astro-poc/public/worksheet-pdfs/corrections/` with their SHA-256 digests in `headless/astro-poc/src/data/worksheet-pdf-corrections.json`.

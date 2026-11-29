@@ -49,7 +49,7 @@
  function openPdf(item){
   var raw=item.pdf,full=/^https:\/\//.test(raw)?raw:'https://static.wixstatic.com/ugd/d8e7ad_'+raw+'.pdf';
   if(item.g<7||!item.x){
-   if(["047b3cf13c684c76a7a130f8e66a94e2","5eb8668453e84edf873af87c12dccec6","78519b006ef14eb08824825e7dc11888","bd52f3b243d640d4aaaff6bd545875da","c959c7a8f4064a0db9dc7b9b3af42a09","e403744f65f64642aa9228e059ed6afb"].includes(raw))return '/worksheet-pdfs/corrections/'+raw+'.pdf';
+   if(["047b3cf13c684c76a7a130f8e66a94e2","37bd6cb1cf224c10bb5c352731e2bd5d","5eb8668453e84edf873af87c12dccec6","60e91f28456d49cabe5bca5a95bf1cc2","78519b006ef14eb08824825e7dc11888","a3b676973d404e52abf3a94a02527040","bd52f3b243d640d4aaaff6bd545875da","c959c7a8f4064a0db9dc7b9b3af42a09","d81a4bd4b7c34662a7a968ddb23831d5","e403744f65f64642aa9228e059ed6afb","e5be02dde9a4485ea3cfd2977e5c4987"].includes(raw))return '/worksheet-pdfs/corrections/'+raw+'.pdf';
    return full;
   }
   var u=new URL('worksheet-viewer-noam.html',location.href),p=u.searchParams;

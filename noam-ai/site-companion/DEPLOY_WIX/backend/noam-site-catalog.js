@@ -12481,7 +12481,12 @@ export const catalog = {
     "047b3cf13c684c76a7a130f8e66a94e2": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=11",
     "78519b006ef14eb08824825e7dc11888": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=11",
     "e403744f65f64642aa9228e059ed6afb": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=12",
+    "e5be02dde9a4485ea3cfd2977e5c4987": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=14",
+    "d81a4bd4b7c34662a7a968ddb23831d5": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=14",
+    "60e91f28456d49cabe5bca5a95bf1cc2": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=14",
     "bd52f3b243d640d4aaaff6bd545875da": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=26",
-    "c959c7a8f4064a0db9dc7b9b3af42a09": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=30"
+    "c959c7a8f4064a0db9dc7b9b3af42a09": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=30",
+    "a3b676973d404e52abf3a94a02527040": "https://www.noamdoronmath.co.il/worksheets?grade=5&topic=30",
+    "37bd6cb1cf224c10bb5c352731e2bd5d": "https://www.noamdoronmath.co.il/worksheets?grade=6&topic=17"
   }
 };

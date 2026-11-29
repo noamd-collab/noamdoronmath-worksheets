@@ -131,5 +131,5 @@ test('viewer and learning entry points refresh catalog, boot and client as one c
   const text=fs.readFileSync(path.join(root,rel),'utf8'),matches=[...text.matchAll(/noam-learning\.js\?v=([A-Za-z0-9._-]+)/g)];
   assert.equal(matches.length,1,rel);versions.push(matches[0][1]);
  }
- assert.deepEqual([...new Set(versions)],['20261129-worksheet-pdf-corrections']);
+ assert.deepEqual([...new Set(versions)],['20261129-worksheet-pdf-corrections-2']);
 });
