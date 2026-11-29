@@ -1,0 +1,90 @@
+/* Private-lesson offer on topic cards and topic landings.
+   Same language as the topic worksheet buttons: navy border, hand-drawn
+   radius, solid offset shadow, Heebo. Quiet beside the worksheet links. */
+.private-lesson {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 34rem;
+  margin-block-start: 16px;
+  padding: 14px 16px;
+  background: #fff;
+  color: #22305a;
+  border: 2px solid #22305a;
+  border-radius: 18px 6px 20px 8px / 8px 20px 6px 18px;
+  box-shadow: 4px 4px 0 #e6a534;
+}
+
+.private-lesson__title {
+  margin: 0;
+  font: 700 17px/1.45 Heebo, 'Heebo Fallback', sans-serif;
+  color: #22305a;
+  text-wrap: balance;
+}
+
+.private-lesson__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 15px/1.4 Heebo, 'Heebo Fallback', sans-serif;
+  color: #22305a;
+}
+
+.private-lesson__badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #e6a534;
+  color: #22305a;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.private-lesson__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  padding: 10px 18px;
+  background: #22305a;
+  color: #fbfaf5;
+  font: 700 16px/1 Heebo, 'Heebo Fallback', sans-serif;
+  text-decoration: none;
+  border: 2px solid #22305a;
+  border-radius: 14px 6px 16px 8px / 8px 16px 6px 14px;
+  box-shadow: 3px 3px 0 #22305a;
+}
+
+.private-lesson__button:hover {
+  background: #1a2748;
+  color: #fff;
+  border-color: #1a2748;
+}
+
+.private-lesson__button:focus-visible {
+  outline: 3px solid #2a7c7a;
+  outline-offset: 3px;
+}
+
+.private-lesson__note {
+  margin: 0;
+  font: 400 14px/1.45 Heebo, 'Heebo Fallback', sans-serif;
+  color: #3d4870;
+}
+
+@media (max-width: 480px) {
+  .private-lesson {
+    padding: 12px;
+  }
+
+  .private-lesson__button {
+    width: 100%;
+  }
+}
