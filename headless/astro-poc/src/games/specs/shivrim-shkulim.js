@@ -102,6 +102,7 @@
       if (busy) return;
       p = 2;
       done = false;
+      ctx.solved(false);
       cutBtn.disabled = false;
       resetBtn.disabled = true;
       ctx.sfx('click');
@@ -151,16 +152,21 @@
     }
     function set(nk) {
       nk = Math.max(0, Math.min(8, nk));
-      if (nk !== k) { k = nk; ctx.sfx('tick'); render(); }
+      if (nk === k) return;
+      k = nk;
+      if (k !== 6) ctx.solved(false);
+      ctx.sfx('tick');
+      render();
     }
     function check() {
-      if (done || k !== 6) return;
+      if (k !== 6) return;
+      ctx.solved();
+      if (done) return;
       done = true;
       ctx.sfx('correct');
       ctx.burst(18);
       ctx.note('שישה משמונה וגם שלושה מארבעה: שני הפסים מסתיימים באותה נקודה. אלה שברים שקולים.', 'good');
       ctx.say('כפלנו את שלוש וארבע בשתיים, וקיבלנו שש ושמונה. אותה כמות בדיוק.', { mood: 'happy', attn: true });
-      ctx.solved();
     }
     ctx.drag(ctx.el('botBar'), {
       move: function (x) { set(Math.round((x - X0) / CW)); },
@@ -222,6 +228,7 @@
     var b3 = ctx.button('חלק ב־3 ÷', function () { divide(3); }, { target: 'div3' });
     ctx.button('התחל מחדש', function () {
       n = 24; d = 36; last = 0; done = false;
+      ctx.solved(false);
       ctx.sfx('click');
       render();
       ctx.note('חזרנו לשבר הגדול. נסה שוב לחלק ב־' + m('2') + ' או ב־' + m('3') + '.');

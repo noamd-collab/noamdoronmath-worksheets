@@ -172,7 +172,7 @@
       ctx.el('knobG').setAttribute('aria-valuenow', A);
       ctx.el('knobG').setAttribute('aria-valuetext', 'הזווית הכתומה ' + A + ' מעלות');
       ctx.caption(m(A + '° + ' + B + '° = 180°'));
-      if (!done) ctx.note('הזווית הכתומה היא ' + m(A + '°') + '. הצמודה לה היא ' + m(B + '°') + '.');
+      ctx.note('הזווית הכתומה היא ' + m(A + '°') + '. הצמודה לה היא ' + m(B + '°') + '.', done ? 'good' : null);
     }
 
     function finish() {
@@ -180,7 +180,7 @@
       done = true;
       ctx.sfx('correct');
       ctx.burst(18);
-      ctx.note('הזווית הכתומה היא ' + m(rot + '°') + ', והכחולה ' + m((180 - rot) + '°') + '. שים לב שהזוויות שבאותו צבע תמיד שוות.', 'good');
+      render();
       ctx.say('כל שתי זוויות צמודות נותנות ' + m('180°') + ', וזוויות קודקודיות שוות זו לזו.', { mood: 'happy', attn: true });
       ctx.solved();
     }
@@ -272,8 +272,8 @@
     ctx.el('w0').addEventListener('click', function () { if (!revealed) collect(0, A); });
     ctx.el('w2').addEventListener('click', function () { if (!revealed) collect(2, C); });
     ctx.el('w1').addEventListener('click', reveal);
-    ctx.button('אסוף זווית כחולה שמאלית', function () { if (!revealed) collect(0, A); }, { id: 'pickLeft', ghost: true });
-    ctx.button('אסוף זווית כחולה ימנית', function () { if (!revealed) collect(2, C); }, { id: 'pickRight', ghost: true });
+    ctx.button('אסוף זווית כחולה שמאלית', function () { if (!revealed) collect(2, C); }, { id: 'pickLeft', ghost: true });
+    ctx.button('אסוף זווית כחולה ימנית', function () { if (!revealed) collect(0, A); }, { id: 'pickRight', ghost: true });
     ctx.button('חשב את הכתומה', reveal, { id: 'pickMid' });
   }
 
@@ -379,11 +379,11 @@
     {
       mode: 'intro',
       tA: 'ציד הזוויות', tM: '70° + ? = 180°',
-      sub: 'אין לך מד זווית? לא צריך. מזווית אחת אפשר לגלות את כל השאר.',
+      sub: 'איך מגלים זווית חסרה בלי מד זווית? נשתמש בזוויות הנתונות ובקשרים ביניהן.',
       tip: 'שלום, אני אליהו. בוא נצא לציד זוויות, בלי מד זווית ובלי למדוד כלום.',
       emoji: '📐',
       eq: m('a + b = 180°'),
-      note: 'אליהו יראה לך שלושה כללים קטנים שמגלים זוויות נסתרות, וכל אחד מהם מתחיל מזווית אחת שאתה כבר מכיר.',
+      note: 'בשני ישרים נחתכים נתחיל מזווית אחת. בשרשרת של שלוש זוויות על ישר נשתמש בשתי הזוויות הידועות כדי לחשב את השלישית.',
       cue: 'לחץ כדי להתחיל',
       btn: 'בוא נתחיל ←'
     },
@@ -518,12 +518,12 @@
     {
       mode: 'finish',
       tA: 'סיימת את ציד הזוויות',
-      sub: 'מזווית אחת גזרת זוויות צמודות, קודקודיות, מתאימות ושרשרת שלמה.',
-      tip: 'כל הכבוד. מעכשיו כל זווית נסתרת היא רק שאלה של כלל אחד.',
+      sub: 'בשני ישרים נחתכים, וגם בשני ישרים מקבילים וישר חותך, זווית אחת נתונה מספיקה לחישוב שאר הזוויות.',
+      tip: 'בשרשרת חיברת את שתי הזוויות הנתונות וחישבת כמה חסר לזווית שטוחה.',
       cue: 'אפשר לשחק שוב',
       btn: 'שחק שוב ↻',
-      finalLead: 'החוק שגילית: מזווית אחת אפשר לגזור את כולן.',
-      formula: m('a + b = 180°')
+      finalLead: 'בשרשרת של שלוש זוויות על ישר, שתי המידות הידועות קובעות את השלישית.',
+      formula: m('a + b + c = 180°')
     }
   ];
 

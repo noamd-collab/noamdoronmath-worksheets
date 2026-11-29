@@ -79,7 +79,7 @@ for (const file of ["demos/teacher-practice-picker-site-style.html", "headless/a
     const html = read(file);
     for (const [asset, expectedVersion] of [
       // Page assets have advanced independently of the shared SDK version.
-      ["teacher-factoring-print.js", "20261118-teacher-cta-arrows"],
+      ["teacher-factoring-print.js", "20261129-worksheet-corrections"],
       ["noam-site-companion.js", file.startsWith("demos/") ? "20261103-note-separation" : "20261129-header-launch"]
     ]) {
       const escaped = asset.replaceAll(".", "\\.");

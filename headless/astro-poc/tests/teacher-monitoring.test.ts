@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import { companionPdfCatalog } from '../../../noam-ai/site-companion/worksheet-pdf-links.mjs';
 import * as endpoint from '../../../noam-ai/site-companion/endpoint.js';
 import * as guard from '../../../noam-ai/site-companion/bot-guard.js';
 import { logTeacherSelection } from '../../../noam-ai/site-companion/teacher-pick.js';
@@ -39,7 +40,8 @@ function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' |
       } };
     } } },
     'astro:env/server': keys,
-    '../../data/catalog.v1.json': { grades: [] },
+    '../../data/catalog.v1.json': { default: { grades: [] } },
+    '../../../../../noam-ai/site-companion/worksheet-pdf-links.mjs': { companionPdfCatalog },
     '../../lib/companionWorkerData': {
       loadCompanionWorkerData: async () => ({ guide: {}, teacherIndex: [] }),
     },

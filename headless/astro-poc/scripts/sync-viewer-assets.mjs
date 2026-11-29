@@ -30,10 +30,25 @@ export function ensureHeadlessLearningSessionLogout(source) {
   return result.replace(listener, listener + "if(event==='SIGNED_OUT')" + request + '.catch(function(){});');
 }
 
+// The standalone catalog shares progress IDs with Headless. Change only where
+// Headless opens a direct PDF, using the same correction manifest as Astro.
+export function applyLearningPdfCorrections(source) {
+  const original = '  if(item.g<7||!item.x)return full;';
+  if (source.split(original).length !== 2) throw new Error('Direct learning PDF branch missing or duplicated');
+  const corrections = JSON.parse(readFileSync(join(pocRoot, 'src/data/worksheet-pdf-corrections.json'), 'utf8'));
+  const ids = JSON.stringify(Object.keys(corrections).sort());
+  return source.replace(original, [
+    '  if(item.g<7||!item.x){',
+    '   if(' + ids + ".includes(raw))return '/worksheet-pdfs/corrections/'+raw+'.pdf';",
+    '   return full;',
+    '  }',
+  ].join('\n'));
+}
+
 export function ensureHeadlessLearningBootVersion(source) {
   const script = /(['"])noam-learning\.js(?:\?v=[A-Za-z0-9._-]+)?\1/g;
   if (!script.test(source)) throw new Error('Learning boot script reference missing');
-  return source.replace(script, "'noam-learning.js?v=20261114-edition-learning1'");
+  return source.replace(script, "'noam-learning.js?v=20261129-worksheet-pdf-corrections-3'");
 }
 
 const FILES = [
@@ -448,9 +463,9 @@ learningJs = learningJs.replaceAll(
   "https://www.noamdoronmath.co.il/_files/ugd/d8e7ad_",
   'https://static.wixstatic.com/ugd/d8e7ad_'
 );
-writeFileSync(learningJsPath, learningJs);
+writeFileSync(learningJsPath, applyLearningPdfCorrections(learningJs));
 // FILES also copies the upstream boot loader. Keep its Headless script version
-// aligned so a later sync cannot restore a cached pre-logout-bridge client.
+// aligned with the HTML entry points so cached clients cannot restore old PDF routes.
 const learningBootPath = join(pub, 'noam-learning-boot.js');
 writeFileSync(learningBootPath, ensureHeadlessLearningBootVersion(readFileSync(learningBootPath, 'utf8')));
 

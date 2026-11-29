@@ -7,7 +7,8 @@
 import type { APIRoute } from 'astro';
 import { monitoring } from '@wix/essentials';
 import { NOAM_RECAPTCHA_SECRET_KEY, NOAM_RECAPTCHA_V2_SITE_KEY, NOAM_RECAPTCHA_V2_SECRET_KEY, QWEN_API_KEY, QWEN_BASE_URL, QWEN_MODEL } from 'astro:env/server';
-import catalog from '../../data/catalog.v1.json';
+import rawCatalog from '../../data/catalog.v1.json';
+import { companionPdfCatalog } from '../../../../../noam-ai/site-companion/worksheet-pdf-links.mjs';
 import { loadCompanionWorkerData } from '../../lib/companionWorkerData';
 import {
   NOAM_RECAPTCHA_SECRET_NAME,
@@ -30,6 +31,7 @@ import { isTeacherToolRequest } from '../../lib/teacherRequest';
 
 export const prerender = false;
 
+const catalog = companionPdfCatalog(rawCatalog);
 const sharedRate = createWixRateBackend();
 const captchaUses = createWixCaptchaUseStore();
 

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { resolveActiveNav } from '../src/lib/activeNav';
 import {
@@ -155,8 +156,49 @@ describe('eliyahu pythagoras game page', () => {
     assert.ok(card?.explainers.some((item) => item.href === PYTHAGORAS_GAME_PATH && item.title === PYTHAGORAS_GAME_H1));
   });
 
-  it('keeps non-integer hypotenuse slivers visible and explains the gN×gN whole-square grid in step 7', () => {
-    assert.ok(gameHtml.includes('const fVis = cInt ? 0 : Math.max(c - gN, .42);'));
+  it('preserves unit squares and the area of every cut tile for every allowed pair of legs', () => {
+    type Geometry = { gN: number; c: number; ux: number; uy: number; vx: number; vy: number };
+    type Sliver = { t: number; w: number; h: number; x: number; y: number };
+    type Game = {
+      state: { a: number };
+      _chkN: Geometry;
+      chkDst(i: number): { x: number; y: number };
+      chkSlivers(a: number, geometry: Geometry, left: number): Sliver[];
+    };
+    const script = [...gameHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+      .map((match) => match[1]).find((source) => source.includes('window.__lesson = app;'));
+    assert.ok(script);
+    const window = {} as { __lesson: Game };
+    runInNewContext(script.replace('app.boot();', ''), { window });
+    const game = window.__lesson;
+    const eps = 1e-8;
+    for (let a = 2; a <= 8; a++) {
+      for (let b = 2; b <= 8; b++) {
+        const total = a * a + b * b, c = Math.sqrt(total), gN = Math.floor(c);
+        const geometry = { gN, c, ux: -a / c, uy: b / c, vx: b / c, vy: a / c };
+        game.state.a = a;
+        game._chkN = geometry;
+        const first = game.chkDst(0);
+        for (const next of [game.chkDst(1), game.chkDst(gN)]) {
+          assert.ok(Math.abs(Math.hypot(next.x - first.x, next.y - first.y) - 1) < eps);
+        }
+        const left = total - gN * gN;
+        const pieces = game.chkSlivers(a, geometry, left);
+        const areas = Array<number>(left).fill(0);
+        for (const piece of pieces) {
+          const { w, h, x, y, t } = piece;
+          assert.ok(w > 0 && h > 0 && w <= 1 + eps && h <= 1 + eps);
+          assert.ok(Number.isInteger(t) && t >= 0 && t < left);
+          const u = (x - a) * geometry.ux + y * geometry.uy;
+          const v = (x - a) * geometry.vx + y * geometry.vy;
+          assert.ok(u - w / 2 >= -eps && u + w / 2 <= c + eps);
+          assert.ok(v - h / 2 >= -eps && v + h / 2 <= c + eps);
+          assert.ok(u - w / 2 >= gN - eps || v - h / 2 >= gN - eps);
+          areas[t] += w * h;
+        }
+        assert.ok(areas.every((area) => Math.abs(area - 1) < eps), `legs ${a},${b}`);
+      }
+    }
     assert.ok(gameHtml.includes("שלמות של <bdi class=\"math\" dir=\"ltr\">' + gN + '×' + gN"));
     assert.ok(gameHtml.includes("ברשת נכנסו ' + m(N.gN + '×' + N.gN + ' = ' + slots) + ' משבצות שלמות"));
   });

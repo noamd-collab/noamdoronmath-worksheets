@@ -1,3 +1,20 @@
+## 2026-11-29 — Third worksheet correction batch, grades 3 and 5
+
+Seven student PDFs and the grade 5 order-of-operations topic page cover audit findings L276–L283, L505, L532–L534 and L585–L586.
+
+- All three grade 5 equivalent-fractions sheets use unreduced numerators and denominators where the task asks students to expand or simplify. The keys distinguish examples from complete lists. The shaded regions and the number of equal parts agree with their answers.
+- The grade 3 number-line challenge has an aligned 20-item key. The first ten entries give both the step and the missing number. The next five name and explain the two bounding hundreds. The teacher print view uses the corrected first answer from the same PDF.
+- The grade 5 order-of-operations sheets give attainable targets with worked expressions. The division exercises now have whole-number intermediate results. The topic page explains left-to-right evaluation within each precedence level and illustrates it with division followed by multiplication.
+- On the grade 5 geometry sheet, endpoint labels identify both perpendicular segments. The parallel diagram asks for its one pair. The answer key includes examples of different rectangles with the same perimeter and explains which sides count toward a composite perimeter.
+
+## 2026-11-29 — Second worksheet correction batch, grades 5 and 6
+
+Five corrected PDFs cover three topics. The grade 5 decimal challenge fixes the order of operations and provides examples of finite decimals with equal differences. The three grade 5 mixed-number sheets correct subtraction order, answer lists and regrouping instructions. Grade 6 measurements now names the objects whose units a student must identify and asks for a 120 cm³ box with surface area below 150 cm². A 4 cm by 5 cm by 6 cm box has surface area 148 cm². Audit IDs L003–L005, L008–L010 and L462–L463 identify the source questions and answer keys.
+
+## 2026-11-29 — Grade 5 worksheet corrections
+
+Corrected six student PDFs linked from five topics. The corrections cover subtraction of decimals and fractions, the mediant question, division with remainder, fractions of a discrete quantity, and an aligned cutout in a square. Catalog grade, topic and level IDs stay the same. The reviewed files are under `headless/astro-poc/public/worksheet-pdfs/corrections/` with their SHA-256 digests in `headless/astro-poc/src/data/worksheet-pdf-corrections.json`.
+
 ## 2026-11-25 — old junior-high sheets removed from the public site
 
 Noam approved deleting old junior-high worksheets and keeping sheets created from generator/skill version 7 and up. Public lists for grades 7–9 (including the reduced grade-9 track) no longer show the pre-generator "דפים קודמים" set when a later edition exists. Editions without a recorded skill version stay. Four grade-9 topics that have no later edition keep their only sheets. Grades 1–6, the teacher area, games, and Noam AI / Ramzi stay as they were. Removed viewer and `/_files/ugd/` URLs 301 to the topic landing.

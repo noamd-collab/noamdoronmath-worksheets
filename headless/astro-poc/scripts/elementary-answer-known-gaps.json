@@ -2,15 +2,6 @@
   "version": 1,
   "verification": "Original source PDFs visually inspected; missing rows contain only their blue question number. Placeholder rows were compared with actual question requests: G5 fa859 q15b and q16–20c require checks, G4 c165 q20 requires a general reason, G5 279ea q20 requires an explanation. No answers are fabricated. Grade 2 93ebe q1 and q11 explicitly request a written check, but source answers contain only the numeric result followed by the word בדיקה.",
   "sources": {
-    "24aebdcd8b344b14bd27b9c4cb441325": {
-      "sourceSha256": "142f934de0bf733bfa9309e8ae6d3d2dcb5d752b9352ac7866acd2dec2dc6758",
-      "questions": [
-        {
-          "q": 1,
-          "unavailableReason": "missing-answer-body"
-        }
-      ]
-    },
     "c74090e51f8747bdb43cba6c9690ce73": {
       "sourceSha256": "bc034a5ebe7a736fcbbeff73d70c528005aac4877af064967e87162198606466",
       "questions": [

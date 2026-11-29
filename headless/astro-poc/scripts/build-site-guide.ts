@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { companionPdfCatalog } from '../../../noam-ai/site-companion/worksheet-pdf-links.mjs';
 import { worksheetHref, worksheetVariants } from '../../../noam-ai/site-companion/retrieve.js';
 import { buildGradeLoopPool, gradeLoopCopy } from '../src/lib/gradeLoopPools';
 import { cssLoopIdea, topicLandingLoop } from '../src/lib/landingLoops';
@@ -164,7 +165,7 @@ function push(records: GuideRecord[], record: GuideRecord) {
 }
 
 function main() {
-  const catalog = readJson(join(root, 'src/data/catalog.v1.json'));
+  const catalog = companionPdfCatalog(readJson(join(root, 'src/data/catalog.v1.json')));
   const home = readJson(join(root, 'src/data/home-page.json'));
   const manifests = loadManifests();
   const viewerHtml = readFileSync(join(root, 'public/worksheet-viewer-noam.html'), 'utf8');
@@ -446,6 +447,7 @@ function main() {
     schemaVersion: 1,
     builtFrom: [
       'src/data/catalog.v1.json',
+      'src/data/worksheet-pdf-corrections.json',
       'public/noam-ai/manifests',
       'src/data/topic-pages',
       'src/data/grade-hubs',

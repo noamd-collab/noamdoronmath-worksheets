@@ -44,6 +44,20 @@ function supplementalSource() {
   return s;
 }
 
+test('grade 3 number-line excellence prints the twenty corrected rows from its own answer page', () => {
+  const pdfId = '24aebdcd8b344b14bd27b9c4cb441325';
+  const file = new URL('../public/teachers/sheets/' + pdfId + '.json', import.meta.url);
+  const source = JSON.parse(readFileSync(file, 'utf8'));
+  assert.equal(source.pdfUrl, '/worksheet-pdfs/corrections/' + pdfId + '.pdf');
+  const rows = api.selectedAnswerCrops({ source, questions: source.questions });
+  assert.deepEqual(rows.map((row: any) => row.q), Array.from({ length: 20 }, (_, i) => i + 1));
+  assert.ok(rows.every((row: any) => row.page === 6 && row.source === undefined));
+  const obsolete = JSON.parse(readFileSync(new URL('../scripts/elementary-answer-known-gaps.json', import.meta.url), 'utf8'));
+  const supplements = JSON.parse(readFileSync(new URL('../src/data/teacher-answer-supplements.json', import.meta.url), 'utf8'));
+  assert.ok(!Object.hasOwn(obsolete.sources, pdfId));
+  assert.ok(!supplements.answers.some((entry: any) => entry.pdfId === pdfId));
+});
+
 test('prints only selected whole answers, preserving every subpart and the source rectangle', async () => {
   const s = source();
   const slices = await api.answerMeasured([group(s, [1, 3])]);

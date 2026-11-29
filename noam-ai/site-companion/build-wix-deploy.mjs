@@ -6,19 +6,26 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { companionPdfCatalog } from "./worksheet-pdf-links.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
 const out = join(here, "DEPLOY_WIX/backend");
 mkdirSync(out, { recursive: true });
 
-const catalog = readFileSync(join(root, "headless/astro-poc/src/data/catalog.v1.json"), "utf8");
-JSON.parse(catalog);
+// A PDF-only refresh keeps the standalone catalog paired with its shipped engine.
+const pdfLinksOnly = process.argv.includes("--pdf-links-only");
+const catalog = pdfLinksOnly
+  ? (await import("./DEPLOY_WIX/backend/noam-site-catalog.js")).catalog
+  : JSON.parse(readFileSync(join(root, "headless/astro-poc/src/data/catalog.v1.json"), "utf8"));
 writeFileSync(
   join(out, "noam-site-catalog.js"),
   "/** Verified page catalog. Do not replace this object with an empty list. */\nexport const catalog = " +
-    catalog.trim() +
+    JSON.stringify(companionPdfCatalog(catalog, true), null, 2) +
     ";\n"
 );
+
+if (pdfLinksOnly) process.exit(0);
 
 // Catalog-only refresh updates the link builder and leaves the reviewed engine intact.
 if (process.argv.includes("--catalog-only")) {

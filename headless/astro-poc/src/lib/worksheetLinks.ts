@@ -1,5 +1,13 @@
+import corrections from '../data/worksheet-pdf-corrections.json';
 import type { CatalogTopic, CatalogV1 } from './catalog/types';
 import { resolveEdition } from './catalog/editions';
+
+/** A corrected print file keeps its catalog identity and is served with the site. */
+export function worksheetPdfHref(pdfBase: string, pdfId: string): string {
+  return Object.hasOwn(corrections, pdfId)
+    ? `/worksheet-pdfs/corrections/${pdfId}.pdf`
+    : `${pdfBase}${pdfId}.pdf`;
+}
 
 /** Verified public GitHub Pages base for the live catalog + viewer. */
 export const PUBLIC_WORKSHEETS_BASE =
@@ -78,7 +86,6 @@ export function buildWorksheetHref(input: WorksheetLinkInput): string {
     throw new Error(`Missing level ${input.levelKey} on topic ${topic.id}`);
   }
 
-  const pdfDirect = catalog.config.pdfBase + level.pdfId + '.pdf';
   const viewerEnabled = !!catalog.config.viewer.enabled;
   const middle = (catalog.config.middleGrades || []).map(Number);
   const prefix = routing.resolvedNoamPrefix;
@@ -88,7 +95,7 @@ export function buildWorksheetHref(input: WorksheetLinkInput): string {
     (isNewEdition || middle.includes(Number(grade))) &&
     !!routing.usesViewer;
 
-  if (!usesViewer) return pdfDirect;
+  if (!usesViewer) return worksheetPdfHref(catalog.config.pdfBase, level.pdfId);
 
   const declaredLevel = level.viewerLevel || (level.key === 'one' ? 'b' : level.key);
   const viewerLevel = ({ A: 'a', B: 'b', E: 'c' } as Record<string, string>)[declaredLevel] || declaredLevel;

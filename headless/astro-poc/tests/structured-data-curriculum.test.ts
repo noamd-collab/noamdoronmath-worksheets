@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import corrections from '../src/data/worksheet-pdf-corrections.json';
 import elementaryPrintWorksheets from '../src/data/elementary-print-worksheets.json';
 import { SITE_CANONICAL_ORIGIN } from '../src/lib/siteSeo.ts';
 import alignmentFile from '../src/data/curriculum-alignment.v1.json';
@@ -338,7 +339,11 @@ describe('topic-page JSON-LD (SEO-4)', () => {
           expected.add(`${SITE_CANONICAL_ORIGIN}/worksheet-pdfs/elementary/${printed.slug}/level-${key}.pdf`);
         }
         for (const edition of studentFacingEditions(topic, page.grade)) {
-          for (const level of edition.levels) expected.add(`${catalog.config.pdfBase}${level.pdfId}.pdf`);
+          for (const level of edition.levels) {
+            const prefix = Object.hasOwn(corrections, level.pdfId)
+              ? SITE_CANONICAL_ORIGIN + '/worksheet-pdfs/corrections/' : catalog.config.pdfBase;
+            expected.add(`${prefix}${level.pdfId}.pdf`);
+          }
         }
       }
       const parts = (resource.hasPart as Node[] | undefined) || [];
@@ -347,7 +352,10 @@ describe('topic-page JSON-LD (SEO-4)', () => {
       for (const part of parts) {
         assert.equal(part.encodingFormat, 'application/pdf');
         const file = new URL(String(part.contentUrl));
-        if (file.origin === SITE_CANONICAL_ORIGIN) {
+        if (file.origin === SITE_CANONICAL_ORIGIN && file.pathname.startsWith('/worksheet-pdfs/corrections/')) {
+          const id = file.pathname.slice('/worksheet-pdfs/corrections/'.length, -4);
+          assert.equal(Object.hasOwn(corrections, id), true);
+        } else if (file.origin === SITE_CANONICAL_ORIGIN) {
           assert.match(file.pathname, /^\/worksheet-pdfs\/elementary\/[a-z0-9-]+\/level-[abc]\.pdf$/);
         } else {
           assert.equal(file.origin, 'https://static.wixstatic.com');
@@ -365,7 +373,7 @@ describe('topic-page JSON-LD (SEO-4)', () => {
     assert.match(template, /topicPageJsonLdBlocks\(page, catalog, ctaWalk\)/);
     const pdfId = (url: string) => {
       const file = new URL(url, SITE_CANONICAL_ORIGIN);
-      if (file.pathname.startsWith('/worksheet-pdfs/elementary/')) return file.pathname;
+      if (file.pathname.startsWith('/worksheet-pdfs/')) return file.pathname;
       return (/[?&]pdf=(?:d8e7ad_)?([0-9a-f]{32})/.exec(url) || /\/ugd\/(?:d8e7ad_)?([0-9a-f]{32})\.pdf/.exec(url))?.[1];
     };
     for (const page of pages) {

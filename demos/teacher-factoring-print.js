@@ -3379,13 +3379,19 @@ function applyScenario(value, options) {
 
 async function loadExerciseSheet(pdfId) {
   if (sheets.has(pdfId)) return sheets.get(pdfId);
+  const meta = byPdf.get(pdfId);
+  const correctedDigest = meta && !meta.editionId && meta.expectedSha256;
   const sheetUrl = new URL('./sheets/' + pdfId + '.json', import.meta.url);
-  sheetUrl.searchParams.set('v', '20261104-word-export');
+  sheetUrl.searchParams.set('v', correctedDigest || '20261104-word-export');
   const response = await fetch(sheetUrl);
   if (!response.ok) throw new Error('SHEET_' + pdfId);
   const source = await response.json();
   source.mode = source.mode || 'exercise';
-  const meta = byPdf.get(pdfId);
+  if (correctedDigest && (source.pdfId !== pdfId || source.pdfUrl !== meta.pdfUrl
+    || source.expectedSha256 !== correctedDigest || source.answerSourceSha256 !== correctedDigest
+    || source.answerMap?.sourceSha256 !== correctedDigest)) {
+    throw new Error('SHEET_CORRECTION_BINDING_' + pdfId);
+  }
   if (meta) {
     if (meta.editionId && (source.editionId !== meta.editionId || source.pdfId !== meta.pdfId
       || source.sourceSha256 !== meta.expectedSha256 || source.canonicalSourceSha256 !== meta.canonicalSourceSha256
@@ -3832,7 +3838,7 @@ async function start() {
   // submits a model request; postJson still performs fresh guarded verification.
   void ensureTeacherBotClient().then((client) => typeof client.prepare === 'function' ? client.prepare() : null).catch(() => {});
   try {
-    const response = await fetch(CATALOG_URL);
+    const response = await fetch(CATALOG_URL, { cache: 'no-cache' });
     if (!response.ok) throw new Error('CATALOG');
     CATALOG = await response.json();
     indexCatalog();

@@ -67,8 +67,20 @@ function beforeScaleFeedback(content: string): string {
   return content;
 }
 
+// Keep the historical whole-file hashes while accepting only the exact worksheet cache URLs.
+function beforeWorksheetLearningCache(content: string, scripts: string[]): string {
+  for (const script of scripts) {
+    const current = script + '.js?v=20261129-worksheet-pdf-corrections-3';
+    const previous = script + '.js?v=20261114-edition-learning1';
+    assert.equal(content.split(current).length, 2, 'one updated script URL for ' + script);
+    content = content.replace(current, previous);
+  }
+  return content;
+}
+
 // Restore the single GET and its two stale-response guards from f25bd4798.
 function beforeManifestRecovery(content: string): string {
+  content = beforeWorksheetLearningCache(content, ['noam-learning-catalog', 'noam-learning-boot']);
   // Restore only the obsolete launcher positioning rule before comparing historic viewer hashes.
   const adjacent = '  .fab.hidden,.panel.hidden{display:none}';
   assert.equal(content.split(adjacent).length, 2, 'one reviewed mobile viewer CSS location');
@@ -195,6 +207,7 @@ function beforeAddonsNav(file: string, content: string): string {
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
+    content = beforeWorksheetLearningCache(content, ['noam-learning-catalog', 'noam-learning-boot']);
     const toolsLink = [
       [
         '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <a href="/math-tools">כלים</a>',
@@ -312,6 +325,20 @@ function beforeAdditionalProjection(file: string, content: string): string {
       ['return mergeReviewedCatalog(data, editionRegistry, data.ramziActivation, data.ramziHintCorrection, data.reviewedRamziActivations, additionalTrust)', 'return mergeWorksheetEditions(data, editionRegistry, data.ramziActivation, data.ramziHintCorrection)'],
     ],
     'src/lib/worksheetLinks.ts': [
+      ["import corrections from '../data/worksheet-pdf-corrections.json';\n", ''],
+      [[
+        '/** A corrected print file keeps its catalog identity and is served with the site. */',
+        'export function worksheetPdfHref(pdfBase: string, pdfId: string): string {',
+        '  return Object.hasOwn(corrections, pdfId)',
+        '    ? `/worksheet-pdfs/corrections/${pdfId}.pdf`',
+        '    : `${pdfBase}${pdfId}.pdf`;',
+        '}',
+        '',
+        '',
+      ].join('\n'), ''],
+      ['  const viewerEnabled = !!catalog.config.viewer.enabled;',
+        "  const pdfDirect = catalog.config.pdfBase + level.pdfId + '.pdf';\n  const viewerEnabled = !!catalog.config.viewer.enabled;"],
+      ['  if (!usesViewer) return worksheetPdfHref(catalog.config.pdfBase, level.pdfId);', '  if (!usesViewer) return pdfDirect;'],
       ["  const viewerEditionId = edition.viewerEditionId || (isNewEdition ? edition.editionId : undefined);\n  if (viewerEditionId) viewerUrl.searchParams.set('edition', viewerEditionId);", "  if (isNewEdition) viewerUrl.searchParams.set('edition', edition.editionId);"],
     ],
   };
@@ -351,7 +378,17 @@ function beforeElementaryPrintIndex(content: string): string {
 }
 
 function beforeActivation(file: string, content: string): string {
+  if (file === 'public/noam-learning-boot.js') content = beforeWorksheetLearningCache(content, ['noam-learning']);
   if (file === 'public/noam-learning.js') {
+    const ids = Object.keys(JSON.parse(read('src/data/worksheet-pdf-corrections.json'))).sort();
+    const correctedPdfBranch = [
+      '  if(item.g<7||!item.x){',
+      '   if(' + JSON.stringify(ids) + ".includes(raw))return '/worksheet-pdfs/corrections/'+raw+'.pdf';",
+      '   return full;',
+      '  }',
+    ].join('\n');
+    assert.equal(content.split(correctedPdfBranch).length, 2, 'one manifest-scoped change to direct learning PDFs');
+    content = content.replace(correctedPdfBranch, '  if(item.g<7||!item.x)return full;');
     // Only the shared worksheet's progress lookup changed for grade 9 review.
     const selectPlacement = [
       "  var topic=Number(params.get('topic'));",
