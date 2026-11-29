@@ -49,23 +49,26 @@ export function worksheetEditionNote(edition: CatalogEdition): string | null {
 
 /** Keep the legacy badge precise when additional editions also supply hints. */
 export function worksheetTopicHintLabel(topic: CatalogTopic): string | null {
-  return hintLabelForEditions(topic, resolveEdition(topic), topicEditions(topic));
+  return hintLabelForEditions(resolveEdition(topic), topicEditions(topic));
 }
 
 /** Public catalog badge after old junior-high sheets are hidden. */
 export function studentWorksheetHintLabel(topic: CatalogTopic, grade: number): string | null {
   const editions = studentFacingEditions(topic, grade);
-  return hintLabelForEditions(topic, editions[0], editions);
+  return hintLabelForEditions(editions[0], editions);
 }
 
 function hintLabelForEditions(
-  topic: CatalogTopic,
   selected: CatalogEdition | undefined,
   editions: CatalogEdition[],
 ): string | null {
   if (!selected) return null;
-  if (topic.editions?.some(e => e.status === 'published' && e.levels.some(l => partialHintCount(e, l) > 0))) {
-    return '✦ רמזי זמין בחלק מהדפים';
+  if (editions.some(edition => edition.levels.some(level => partialHintCount(edition, level) > 0))) {
+    const everySheetHasHints = editions.every(edition => edition.levels.length > 0 && (
+      (edition.routing.usesViewer && edition.routing.aiHintShown) ||
+      edition.levels.every(level => partialHintCount(edition, level) > 0)
+    ));
+    return everySheetHasHints ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
   }
   if (!selected.routing.aiHintShown) return null;
   if (editions.length === 1) return '✦ רמזי AI זמין בדף הזה';
