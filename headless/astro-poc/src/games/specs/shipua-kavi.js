@@ -126,10 +126,12 @@
       setStrip('rise', num(rise));
       setStrip('slope', (exact ? '' : '\u2248 ') + num(val));
       ctx.caption(m('m = ' + num(rise) + ' \u00F7 ' + run + (exact ? ' = ' : ' \u2248 ') + num(val)));
-      if (!done) {
-        if (sl === 2) ctx.note('השיפוע הוא ' + m('2') + '. על כל צעד ימינה אתה עולה שניים.', 'good');
-        else if (sl < 0) ctx.note('הישר יורד. בינתיים חפש ישר שעולה.');
-        else ctx.note('בינתיים השיפוע הוא ' + m(String(exact ? val : '\u2248 ' + val)) + '. צריך ' + m('2') + '.');
+      if (sl === 2) {
+        ctx.note('השיפוע הוא ' + m('2') + '. על כל צעד ימינה אתה עולה שניים.', 'good');
+      } else {
+        var note = 'השיפוע כעת ' + m((exact ? '' : '≈ ') + num(val)) + '.';
+        if (!done) note += ' נסה להגיע לשיפוע ' + m('2') + '.';
+        ctx.note(note);
       }
       return sl;
     }
@@ -161,7 +163,7 @@
         done = true;
         ctx.sfx('correct');
         ctx.burst(18);
-        ctx.say('מצוין. שיפוע ' + m('2') + ' אומר: על כל צעד ימינה, שני צעדים למעלה.', { mood: 'happy', attn: true });
+        ctx.say('השיפוע אומר בכמה הגובה משתנה כשמתקדמים יחידה אחת ימינה.', { mood: 'happy', attn: true });
         ctx.solved();
       }
     }
@@ -252,21 +254,19 @@
       ctx.caption(m(eqText(cm, cb)));
       if (cm === TM && cb === TB) {
         ctx.el('mine').setAttribute('stroke', GOOD);
+        ctx.note('הישר שלך יושב בדיוק על הישר המקווקו. השיפוע ' + m(num(cm)) + ' והחיתוך ' + m(num(cb)) + '.', 'good');
         if (!done) {
           done = true;
           ctx.sfx('correct');
           ctx.burst(18);
-          ctx.note('הישר שלך יושב בדיוק על הישר המקווקו. השיפוע ' + m('3') + ' והחיתוך ' + m('\u22122') + '.', 'good');
-          ctx.say('בדיוק. ' + m('m') + ' קובע את התלילות, ו־' + m('b') + ' קובע איפה הישר חוצה את ציר ' + m('y') + '.', { mood: 'happy', attn: true });
+          ctx.say(m('m') + ' קובע את התלילות, ו־' + m('b') + ' קובע איפה הישר חוצה את ציר ' + m('y') + '.', { mood: 'happy', attn: true });
           ctx.solved();
         }
       } else {
         ctx.el('mine').setAttribute('stroke', MAIN);
-        if (!done) {
-          if (cm === TM) ctx.note('התלילות כבר נכונה. עכשיו הזז את הישר למעלה או למטה עם הסרגל של ' + m('b') + '.');
-          else if (cb === TB) ctx.note('נקודת החיתוך נכונה. עכשיו שנה את התלילות עם הסרגל של ' + m('m') + '.');
-          else ctx.note('התאם את שני הסרגלים עד שהישר הכחול יתכסה על הישר המקווקו.');
-        }
+        if (cm === TM) ctx.note('התלילות כבר נכונה. עכשיו הזז את הישר למעלה או למטה עם הסרגל של ' + m('b') + '.');
+        else if (cb === TB) ctx.note('נקודת החיתוך נכונה. עכשיו שנה את התלילות עם הסרגל של ' + m('m') + '.');
+        else ctx.note('התאם את שני הסרגלים עד שהישר הכחול יתכסה על הישר המקווקו.');
       }
     }
     box.querySelectorAll('input').forEach(function (inp) {
@@ -398,7 +398,7 @@
       sub: 'הסרגל של ' + m('m') + ' משנה את התלילות. הסרגל של ' + m('b') + ' מזיז את הישר למעלה ולמטה.',
       tip: 'יש ישר מקווקו אדום. התאם אליו את הישר הכחול בעזרת שני הסרגלים.',
       cue: 'כסה את הישר המקווקו',
-      cueDone: 'התאמה מושלמת. אפשר להמשיך ←',
+      cueDone: 'השלמת את המשימה. אפשר להמשיך ←',
       btn: 'המשך ←',
       aspect: [W, H],
       alt: 'מערכת צירים עם ישר מקווקו אדום ועם ישר כחול שמשנים בעזרת שני סרגלים',
@@ -507,7 +507,7 @@
       closeLabel: 'סגור את המכונה',
       hint: 'קבל שתי נקודות וחשב את השיפוע של הישר שעובר דרכן.',
       setup: function (box, ctx) {
-        var p, guess = 0, solved = false;
+        var p, guess = 0;
         function roll() {
           var sl = Math.floor(Math.random() * 7) - 3;
           if (sl === 0) sl = 2;
@@ -536,7 +536,6 @@
           gEl.textContent = num(guess);
           sol.hidden = true;
           ok.hidden = true;
-          solved = false;
         }
         function reveal() {
           sol.innerHTML = '<div>' + num(p.y2 - p.y1) + ' \u00F7 ' + p.dx + ' = ' + num(p.sl) + '</div>';
@@ -544,9 +543,11 @@
         }
         box.querySelectorAll('[data-d]').forEach(function (b) {
           b.addEventListener('click', function () {
-            guess = clamp(guess + Number(b.getAttribute('data-d')), -9, 9);
+            var next = clamp(guess + Number(b.getAttribute('data-d')), -9, 9);
+            if (next === guess) return;
+            guess = next;
             ctx.sfx('click');
-            gEl.textContent = num(guess);
+            draw();
           });
         });
         box.querySelector('[data-check]').addEventListener('click', function () {
@@ -554,7 +555,6 @@
             ctx.sfx('correct');
             ok.textContent = 'נכון. עלייה חלקי צעד ימינה נותנת את השיפוע.';
             ok.hidden = false;
-            solved = true;
           } else {
             ctx.sfx('error');
             ok.hidden = true;

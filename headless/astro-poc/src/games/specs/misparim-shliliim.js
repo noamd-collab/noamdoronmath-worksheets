@@ -1,8 +1,7 @@
 /**
  * מספרים שליליים — the number line is an elevator.
  *
- * The idea: adding goes up, subtracting goes down, and a minus in front of a
- * minus turns the direction around.
+ * The sign of the number being added or subtracted determines the direction.
  */
 (function () {
   'use strict';
@@ -14,6 +13,8 @@
   var INK = P.ink, MAIN = P.main, SOFT = P.soft, LINE = P.line;
   var WARM = '#f59e0b', WARM_SOFT = '#fdf0d8', GOOD = '#1d7a46', GOOD_SOFT = '#e9f9ef';
   var FONT = 'Secular One, sans-serif';
+
+  var directionRule = 'חיבור מספר חיובי מעלה וחיבור מספר שלילי מוריד. חיסור מספר חיובי מוריד וחיסור מספר שלילי מעלה. חיבור או חיסור של אפס משאירים את המעלית באותה קומה.';
 
   /** A number with a real minus sign. */
   function fmt(n) { return n < 0 ? '\u2212' + (-n) : String(n); }
@@ -91,7 +92,7 @@
         if (cur === 2) {
           ctx.sfx('correct'); ctx.burst(16);
           ctx.note('הגעת לקומה ' + m('2') + '. עלית ' + m('5') + ' קומות, ולכן ' + m('\u22123 + 5 = 2') + '.', 'good');
-          ctx.say('חיבור מעלה את המעלית. ככה זה עובד גם עם מספרים שליליים.', { mood: 'happy', attn: true });
+          ctx.say('עלית חמש קומות בסך הכול, מקומה מינוס שלוש לקומה שתיים.', { mood: 'happy', attn: true });
           ctx.solved();
         } else {
           ctx.sfx(d > 0 ? 'tick' : 'error');
@@ -124,7 +125,7 @@
     setEnabled();
   }
 
-  /* ---------- step 3: subtraction as distance ---------- */
+  /* ---------- step 3: signed difference and distance ---------- */
   var AX0 = 201, AU = 21.375, AY = 190;
   function dx(v) { return AX0 + AU * v; }
 
@@ -159,7 +160,7 @@
       var peak = AY - (AY - ctrl) / 2;
       var d = ctx.el('dist');
       d.setAttribute('x', (xa + xb) / 2); d.setAttribute('y', peak - 8); d.setAttribute('fill', col);
-      d.textContent = n === 0 ? '0' : (a > b ? '+' : '\u2212') + n;
+      d.textContent = String(n);
       ctx.el('pA').setAttribute('aria-valuenow', a);
       ctx.el('pB').setAttribute('aria-valuenow', b);
       ctx.caption(m(fmt(a) + ' \u2212 ' + par(b) + ' = ' + fmt(a - b)));
@@ -173,7 +174,7 @@
       done = true;
       ctx.sfx('correct'); ctx.burst(18);
       ctx.note('מצאת! המרחק מ־' + m('\u22125') + ' עד ' + m('2') + ' הוא ' + m('7') + ', ולכן ' + m('2 \u2212 (\u22125) = 7') + '.', 'good');
-      ctx.say('חיסור הוא המרחק בין שני מספרים. ' + 'כשהראשון גדול יותר, התוצאה חיובית.', { mood: 'happy', attn: true });
+      ctx.say('ההפרש תלוי בסדר הנקודות. אם נחליף ביניהן, המרחק יישאר אותו מרחק.', { mood: 'happy', attn: true });
       ctx.solved();
     }
     ctx.drag(ctx.el('pA'), {
@@ -224,13 +225,13 @@
       + '<line x1="0" y1="140" x2="' + (len - 10) + '" y2="140" stroke="' + WARM + '" stroke-width="6" stroke-linecap="round"/>'
       + '<polygon points="' + len + ',140 ' + (len - 16) + ',129 ' + (len - 16) + ',151" fill="' + WARM + '"/></g>';
     s += '<line x1="' + x0 + '" y1="146" x2="' + x0 + '" y2="' + (TY - 8) + '" stroke="' + LINE + '" stroke-width="1.5" stroke-dasharray="4 3"/>';
-    s += HT(201, 96, 'חיסור הולך שמאלה', 14, WARM, 'middle', 'say1');
+    s += HT(201, 96, 'חיסור של שש מזיז שמאלה', 14, WARM, 'middle', 'say1');
     s += '<g id="dot"><circle cx="' + x0 + '" cy="' + TY + '" r="11" fill="' + MAIN + '" stroke="#fff" stroke-width="2"/>'
       + T(x0, TY + 4.5, fmt(-4), 11, '#fff', 'middle', 'dotT') + '</g>';
     ctx.draw(s);
 
     ctx.caption(m('\u22124 \u2212 (\u22126)'));
-    ctx.note('החץ הכתום אומר: מחסרים, ולכן הולכים שמאלה. אבל מחסרים ' + m('\u22126') + '.');
+    ctx.note('כשמחסרים שש, זזים שמאלה. כאן מחסרים את המספר הנגדי, ' + m('\u22126') + '.');
 
     var go;
     var bFlip = ctx.button('שלב 1: הפוך את הכיוון', function () {
@@ -245,7 +246,7 @@
         }
       }).then(function () {
         flipped = true; busy = false; ctx.busy(false);
-        ctx.el('say1').textContent = 'מינוס על מינוס הולך ימינה';
+        ctx.el('say1').textContent = 'חיסור של מינוס שש מזיז ימינה';
         ctx.el('say1').setAttribute('fill', GOOD);
         bFlip.disabled = true; go.disabled = false;
         ctx.sfx('correct');
@@ -285,7 +286,7 @@
       tip: 'שלום, אני אליהו. מספרים שליליים הם סתם קומות מתחת לאדמה, ואני מזמין אותך למעלית.',
       emoji: '🛗',
       eq: m('\u22123 + 5 = 2'),
-      note: 'חיבור מעלה, חיסור מוריד, ומינוס של מינוס הופך כיוון. עם שלושת הדברים האלה אתה פותר כל תרגיל.',
+      note: directionRule,
       cue: 'לחץ כדי להתחיל',
       btn: 'בוא נתחיל ←'
     },
@@ -308,7 +309,7 @@
       sub: 'המעלית מתחילה בקומה מינוס שלוש ועולה חמש קומות.',
       tip: 'עלה חמש קומות מהקומה ' + m('\u22123') + ' וראה איפה אתה נעצר.',
       btn: 'המשך ←',
-      win: 'נכון. חיבור מעלה, גם כשמתחילים מתחת לאפס.',
+      win: 'נכון. הוספת חמש מעלה את המעלית בחמש קומות, גם כשהיא מתחילה מתחת לאפס.',
       wrongSay: 'עלה צעד אחר צעד: קודם עד האפס, ואז הלאה.',
       opts: [
         { t: '2', c: true, f: 'שלוש קומות עד האפס, ועוד שתיים, ביחד חמש. התשובה ' + m('2') + '.' },
@@ -323,9 +324,9 @@
     },
     {
       mode: 'scene',
-      tA: 'חיסור הוא מרחק',
+      tA: 'הפרש ומרחק על הציר',
       sub: 'גרור את שתי הנקודות על הציר, או הזז אותן בכפתורים ובחיצים, וראה מה קורה לקשת שביניהן.',
-      tip: 'חיסור הוא בעצם מרחק. הבא את הכחולה ל־' + m('2') + ' ואת הכתומה ל־' + m('\u22125') + '.',
+      tip: 'הקשת מראה מרחק. בתרגיל מחסרים את ערך הנקודה הכתומה מערך הכחולה. הבא את הכחולה ל־' + m('2') + ' ואת הכתומה ל־' + m('\u22125') + '.',
       cue: 'הבא את הכחולה ל־' + m('2') + ' ואת הכתומה ל־' + m('\u22125'),
       cueDone: 'ראית את ההפרש. אפשר להמשיך ←',
       btn: 'המשך ←',
@@ -378,7 +379,7 @@
         { t: '2', c: true, f: m('\u22124 \u2212 (\u22126) = \u22124 + 6') + ', וזה ' + m('2') + '.' },
         { t: '\u221210', f: 'זה ' + m('\u22124 \u2212 6') + '. שכחת שהמספר שמחסרים הוא שלילי.' },
         { t: '10', f: 'זה ' + m('4 + 6') + '. התעלמת מהסימן של ' + m('\u22124') + '.' },
-        { t: '\u22122', f: 'ההפרש נכון, אבל הכיוון לא. אחרי ההיפוך נוסעים ימינה והתוצאה חיובית.' }
+        { t: '\u22122', f: 'שים לב לסימן: מתחילים במינוס ארבע ונעים שש יחידות ימינה, עד שתיים.' }
       ],
       hints: [
         'שני מינוסים ברצף הופכים לפלוס. מה התרגיל החדש?',
@@ -407,7 +408,7 @@
     {
       mode: 'finish',
       tA: 'סיימת את המעלית',
-      sub: 'חיבור מעלה, חיסור מוריד, ומינוס על מינוס הופך כיוון.',
+      sub: directionRule,
       tip: 'כל הכבוד. עכשיו אתה יודע לנסוע במעלית גם מתחת לאפס.',
       cue: 'אפשר לשחק שוב',
       btn: 'שחק שוב ↻',
@@ -451,8 +452,8 @@
         function draw() {
           chip.textContent = expr() + ' = ?';
           sol.textContent = expr() + ' = ' + fmt(kind === 1 ? a - b : a + b);
-          if (kind === 0) why.innerHTML = 'חיבור מעלה ' + m(String(b)) + ' קומות.';
-          else if (kind === 1) why.innerHTML = 'חיסור מוריד ' + m(String(b)) + ' קומות.';
+          if (kind === 0) why.innerHTML = 'מוסיפים מספר חיובי, ולכן עולים ' + m(String(b)) + ' קומות.';
+          else if (kind === 1) why.innerHTML = 'מחסרים מספר חיובי, ולכן יורדים ' + m(String(b)) + ' קומות.';
           else why.innerHTML = 'מינוס על מינוס הופך כיוון, ולכן מעלים ' + m(String(b)) + ' קומות.';
           sol.hidden = !open; why.hidden = !open;
         }

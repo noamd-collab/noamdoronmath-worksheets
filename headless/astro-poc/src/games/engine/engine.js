@@ -812,10 +812,12 @@
         set: function (patch) {
           self.setState(function (s) { return { scene: Object.assign({}, s.scene, patch) }; });
         },
-        /** Mark the step solved so "next" unlocks. */
-        solved: function () {
-          if (self.state.sceneReady) return;
-          self.setState({ sceneReady: true });
+        /** Mark a success, or revoke it when the learner changes the solution. */
+        solved: function (value) {
+          var ready = value !== false;
+          if (self.state.sceneReady === ready) return;
+          self.setState({ sceneReady: ready });
+          if (!ready) self.say(S.tip, { mood: 'idle' });
         },
         isActive: function () { return self.steps[self.state.idx] === S; },
         /** Replace the scene drawing. */

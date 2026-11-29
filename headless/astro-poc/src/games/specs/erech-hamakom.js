@@ -61,7 +61,7 @@
       ctx.el('d4').setAttribute('x', colAt(2 - q));
       ctx.el('d7').setAttribute('x', colAt(3 - q));
     }
-    var CAP = { '-1': '4.7 ÷ 10 = 0.47', '0': '4.7', '1': '4.7 × 10 = 47', '2': '4.7 × 10 × 10 = 470' };
+    var values = ['0.47', '4.7', '47', '470'];
 
     var mul = ctx.button('כפול בעשר ' + m('×10'), function () { go(1); }, { target: 'mul', id: 'mulBtn' });
     var div = ctx.button('חלק בעשר ' + m('÷10'), function () { go(-1); }, { ghost: true, target: 'div', id: 'divBtn' });
@@ -71,12 +71,11 @@
     function refresh() {
       mul.disabled = busy || p >= 2;
       div.disabled = busy || p <= -1;
-      ctx.caption(m(CAP[String(p)]));
       ctx.el('z0').setAttribute('opacity', (p === 2 || p === -1) ? '1' : '0');
     }
 
     function go(d) {
-      if (busy) return;
+      if (busy || p + d < -1 || p + d > 2) return;
       var from = p;
       busy = true;
       ctx.busy(true);
@@ -92,26 +91,23 @@
         ctx.busy(false);
         place(p);
         refresh();
-        if (p === 2) {
-          if (!done) {
-            done = true;
-            ctx.sfx('correct');
-            ctx.burst(16);
-            ctx.note('הגעת ל־' + m('470') + '. שים לב: הנקודה לא זזה בכלל, והספרות עברו שתי עמודות. '
-              + 'האפס ביחידות שומר את המקום.', 'good');
-            ctx.say('הספרות זזו, לא הנקודה. ככה כופלים בעשר.', { mood: 'happy', attn: true });
-            ctx.solved();
-          }
-        } else if (p === -1) {
-          ctx.note('חילקת בעשר, והספרות זזו עמודה אחת ימינה. עכשיו יש ' + m('0.47') + '. הנקודה נשארה במקומה.');
-        } else if (p === 1) {
-          ctx.note('כל ספרה זזה עמודה אחת שמאלה. ' + m('4') + ' כבר בעשרות. הנקודה נשארה במקומה.');
-        } else {
-          ctx.note('הספרות ' + m('4') + ' ו־' + m('7') + ' חזרו למקום המקורי. הנקודה לא זזה.');
+        ctx.caption(m(values[from + 1] + (d > 0 ? ' × 10 = ' : ' ÷ 10 = ') + values[p + 1]));
+        var direction = d > 0 ? 'שמאלה' : 'ימינה';
+        var note = 'כל ספרה זזה עמודה אחת ' + direction + '. הספרה ' + m('4') + ' בעמודת ה' + COL_NAMES[2 - p]
+          + ' והספרה ' + m('7') + ' בעמודת ה' + COL_NAMES[3 - p] + '. הנקודה נשארה במקומה.';
+        if (p === 2) note += ' האפס ביחידות שומר את המקום.';
+        ctx.note(note, p === 2 ? 'good' : '');
+        if (p === 2 && !done) {
+          done = true;
+          ctx.sfx('correct');
+          ctx.burst(16);
+          ctx.say('הספרות זזו, לא הנקודה. ככה כופלים בעשר.', { mood: 'happy', attn: true });
+          ctx.solved();
         }
       });
     }
 
+    ctx.caption(m(values[p + 1]));
     ctx.note('הספרה ' + m('4') + ' ביחידות והספרה ' + m('7') + ' בעשיריות. אתה רואה את ' + m('4.7') + '.');
     refresh();
   }
@@ -159,7 +155,7 @@
       return true;
     }
 
-    var render = function () {
+    function render() {
       var count = 0, S = 0, cc, k;
       for (cc = 0; cc < 10; cc++) {
         var full = colFull(cc);
@@ -175,6 +171,12 @@
       strip.querySelector('[data-s]').textContent = String(S);
       strip.querySelector('[data-l]').textContent = String(L);
       strip.querySelector('[data-n]').textContent = dec(count);
+      strip.querySelector('[data-v="strip"]').textContent = String(S);
+      strip.querySelector('[data-v="sq"]').textContent = String(L);
+      strip.querySelector('#stripPlus').disabled = count > 90;
+      strip.querySelector('#stripMinus').disabled = S === 0;
+      strip.querySelector('#sqPlus').disabled = count === 100;
+      strip.querySelector('#sqMinus').disabled = L === 0;
       ctx.caption(m(dec(count)));
       if (count === 35) {
         if (!done) {
@@ -190,7 +192,7 @@
       } else {
         ctx.note('עכשיו זה ' + m(dec(count)) + '. אפשר לחזור ל־' + m('0.35') + ' או להמשיך הלאה.', 'good');
       }
-    };
+    }
 
     function toggleCell(idx) {
       filled[idx] = !filled[idx];
@@ -224,24 +226,15 @@
     steppers.insertAdjacentHTML('beforeend', '<div class="stepper" dir="ltr" style="direction:ltr;align-self:stretch;margin-top:8px">'
       + stepMarkup('strip', 'רצועות', 'הסר רצועה של עשיריות', 'הוסף רצועה של עשיריות')
       + stepMarkup('sq', 'משבצות', 'הסר משבצת אחת', 'הוסף משבצת אחת') + '</div>');
-    function stepCount() {
-      var cc, k, S = 0, n = 0;
-      for (cc = 0; cc < 10; cc++) { if (colFull(cc)) S++; for (k = 0; k < 10; k++) if (filled[cc * 10 + k]) n++; }
-      return { S: S, L: n - S * 10 };
-    }
-    var baseRender = render;
-    render = function () {
-      baseRender();
-      var q = stepCount();
-      steppers.querySelector('[data-v="strip"]').textContent = String(q.S);
-      steppers.querySelector('[data-v="sq"]').textContent = String(q.L);
-      steppers.querySelector('#stripPlus').disabled = q.S >= 10;
-      steppers.querySelector('#stripMinus').disabled = q.S <= 0;
-      steppers.querySelector('#sqPlus').disabled = q.S >= 10 || (q.S * 10 + q.L) >= 99;
-      steppers.querySelector('#sqMinus').disabled = q.L <= 0;
-    };
     function addStrip() {
-      for (var cc = 0; cc < 10; cc++) if (!colFull(cc)) { toggleCol(cc); return; }
+      var empty = [];
+      for (var idx = 0; idx < filled.length && empty.length < 10; idx++) {
+        if (!filled[idx]) empty.push(idx);
+      }
+      if (empty.length !== 10) return;
+      empty.forEach(function (idx) { filled[idx] = true; });
+      ctx.sfx('click');
+      render();
     }
     function removeStrip() {
       for (var cc = 9; cc >= 0; cc--) if (colFull(cc)) { toggleCol(cc); return; }
@@ -325,9 +318,9 @@
       if (lineBox) {
         lineBox.querySelector('[data-v="' + key + '"]').textContent = dec(h);
         lineBox.querySelector('#' + key + 'M1').disabled = h <= 0;
-        lineBox.querySelector('#' + key + 'M10').disabled = h <= 0;
+        lineBox.querySelector('#' + key + 'M10').disabled = h < 10;
         lineBox.querySelector('#' + key + 'P1').disabled = h >= 100;
-        lineBox.querySelector('#' + key + 'P10').disabled = h >= 100;
+        lineBox.querySelector('#' + key + 'P10').disabled = h > 90;
       }
       ctx.el('d' + key + 't').setAttribute('x', x);
       ctx.el('r' + key).textContent = dec(h);
@@ -388,8 +381,8 @@
 
     function nudge(key, d) {
       var cur = key === 'A' ? vA : vB;
-      var h = Math.max(0, Math.min(100, cur + d));
-      if (h === cur) return;
+      var h = cur + d;
+      if (h < 0 || h > 100 || h === cur) return;
       if (key === 'A') vA = h; else vB = h;
       ctx.sfx('tick');
       setDot(key, h);
@@ -412,7 +405,8 @@
       lineBox.querySelector('#' + key + 'P1').addEventListener('click', function () { nudge(key, 1); });
       lineBox.querySelector('#' + key + 'P10').addEventListener('click', function () { nudge(key, 10); });
       ctx.el('d' + key).addEventListener('keydown', function (event) {
-        var d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -100, End: 100 }[event.key];
+        var cur = key === 'A' ? vA : vB;
+        var d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -cur, End: 100 - cur }[event.key];
         if (d === undefined) return;
         event.preventDefault();
         nudge(key, d);

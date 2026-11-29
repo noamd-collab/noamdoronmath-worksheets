@@ -360625,7 +360625,7 @@
       "source_pdf_hash": "b57712d1f0cc47d1ad85c57d2ecdb384",
       "source_native_sha256": "bb947b8219bb9ee9ed368ca547150a4b819748be13c73d6d4b24d5db360d9b53",
       "source_exercise_sha256": "451e9dd5bc27eb09b4aaf5393f24ead2d19f26f6c20a22ca92e6d434a28db0b6",
-      "hints_sha256": "f87b5d43d029f8448d4f94bb1a7f3ef8ab1bab021489143e76d5e45ecee3f95c",
+      "hints_sha256": "f71cd11bd4756a2f5e2b52375de3a5036f34d879125ff0fce5cc27e7d9428478",
       "review": "machine_generated_flash_automatic_checks_no_model_review",
       "authoring_model": "qwen3.8-flash",
       "approval": "noam_20261031_flash_authoring_and_builder_checks_without_model_review",
@@ -360640,6 +360640,17 @@
           "question_pages_identical": true,
           "hints_changed": false,
           "model_calls": 0
+        }
+      ],
+      "editorial_revisions": [
+        {
+          "date": "2026-11-29",
+          "editor": "Codex",
+          "kind": "mathematical_hint_correction",
+          "finding": "L438",
+          "hint": 3,
+          "previous_hints_sha256": "f87b5d43d029f8448d4f94bb1a7f3ef8ab1bab021489143e76d5e45ecee3f95c",
+          "hints_sha256": "f71cd11bd4756a2f5e2b52375de3a5036f34d879125ff0fce5cc27e7d9428478"
         }
       ]
     },
@@ -421108,7 +421119,7 @@
       "source_pdf_hash": "ab9f9a9beeae48a080936b7a305c2928",
       "source_native_sha256": "abe6879747df5f9e9a8c10ca05ff568e8559b37d8fc6ecfd1c63f12127077340",
       "source_exercise_sha256": "0cfa6a4460c40e47c914e9b783f9c7483a6833b2a892ad519ef1662216216fbd",
-      "hints_sha256": "762c0d763b57ef4bcdf1d688fcb33bcc029af7af300a0e05639c26793c5ea2f1",
+      "hints_sha256": "ff6dec33a15e976ae8b9440f01a875d57068a5d5f93cba946d22febe94c171dd",
       "review": "machine_generated_flash_automatic_checks_no_model_review",
       "authoring_model": "qwen3.8-flash",
       "approval": "noam_20261031_flash_authoring_and_builder_checks_without_model_review",
@@ -421123,6 +421134,17 @@
           "question_pages_identical": true,
           "hints_changed": false,
           "model_calls": 0
+        }
+      ],
+      "editorial_revisions": [
+        {
+          "date": "2026-11-29",
+          "editor": "Codex",
+          "kind": "mathematical_hint_correction",
+          "finding": "L456",
+          "hint": 3,
+          "previous_hints_sha256": "762c0d763b57ef4bcdf1d688fcb33bcc029af7af300a0e05639c26793c5ea2f1",
+          "hints_sha256": "ff6dec33a15e976ae8b9440f01a875d57068a5d5f93cba946d22febe94c171dd"
         }
       ]
     },
@@ -567563,7 +567585,7 @@
       "source_pdf_hash": "50a26e70686441ddb056a5a3a17d99ce",
       "source_native_sha256": "057c61e991affa4e2b1ba1c3d252106398a608f522e5daa6632a5ab8b11b758e",
       "source_exercise_sha256": "095cd9861f5e9e23e0c1b4503c77b145f84d60a7184b0ff437d18aef23842c90",
-      "hints_sha256": "8c032785a5e63507706595822da578ce7bb12a2b1a6e7bf37f499e19d3a70dd4",
+      "hints_sha256": "945f0aa7e6c9bc24fcb48645d7a1f9de574e66159db79558aa315266b38d91b0",
       "review": "machine_generated_flash_automatic_checks_no_model_review",
       "authoring_model": "qwen3.8-flash",
       "approval": "noam_20261031_flash_authoring_and_builder_checks_without_model_review",
@@ -567578,6 +567600,17 @@
           "question_pages_identical": true,
           "hints_changed": false,
           "model_calls": 0
+        }
+      ],
+      "editorial_revisions": [
+        {
+          "date": "2026-11-29",
+          "editor": "Codex",
+          "kind": "mathematical_hint_correction",
+          "finding": "L564",
+          "hint": 3,
+          "previous_hints_sha256": "8c032785a5e63507706595822da578ce7bb12a2b1a6e7bf37f499e19d3a70dd4",
+          "hints_sha256": "945f0aa7e6c9bc24fcb48645d7a1f9de574e66159db79558aa315266b38d91b0"
         }
       ]
     },

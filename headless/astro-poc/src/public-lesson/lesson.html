@@ -278,25 +278,25 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
   const STEPS = [
     { mode: 'intro', tA: 'למה ', tM: '(a + b)² ≠ a² + b²', tB: '?', sub: 'זו הטעות הכי נפוצה.', tip: 'הרבה חושבים שרק מעלים בריבוע. בוא נראה למה זה לא נכון.', btn: 'בוא נחקור ←', cue: 'לחץ כדי להתחיל' },
     { mode: 'explore', tA: 'בנה את הריבוע', sub: 'שנה את ' + m('a') + ' ו־' + m('b') + ' בגרירה, בכפתורים או בחיצים.', tip: 'הצלע כולה היא ' + m('a + b') + '. שים לב לשני המלבנים הצהובים.', btn: 'הבנתי ←', cue: 'שנה את המספרים כדי להמשיך', cueDone: 'כל הכבוד! אפשר להמשיך ←' },
-    { mode: 'quiz', tA: 'מה שטח הריבוע הטורקיז?', sub: 'החלק למעלה־שמאל.', tip: 'צלע ' + m('a') + ' לאורך ולרוחב. מה השטח?', hl: ['a2'], btn: 'המשך ←', win: 'יש! צלע כפול צלע.',
+    { mode: 'quiz', tA: 'מה שטח הריבוע הטורקיז?', sub: 'איזה ביטוי נותן את השטח לכל ערך של ' + m('a') + ' ו־' + m('b') + '?', tip: 'צלע ' + m('a') + ' לאורך ולרוחב. מה השטח?', hl: ['a2'], btn: 'המשך ←', win: 'יש! צלע כפול צלע.',
       opts: [
         { t: 'a²', c: true, f: 'נכון! ' + m('a · a = a²') + '.' },
         { t: '2a', f: m('2a') + ' זה סכום. שטח הוא מכפלה.', show: { sides: true } },
         { t: 'a + a', f: 'זה לא שטח. שטח = ' + m('a · a') + '.', show: { sides: true } },
-        { t: 'b²', f: 'כאן הצלע היא ' + m('a') + ', לא ' + m('b') + '.', show: { tiles: ['b2'] } }],
+        { t: 'b²', f: m('b²') + ' הוא שטח הריבוע הכתום. רק כאשר ' + m('a = b') + ' שטחו שווה לשטח הריבוע הטורקיז.', show: { tiles: ['b2'] } }],
       hints: ['הסתכל על צלעות הריבוע הטורקיז — לאורך ולרוחב.', 'שתי הצלעות שוות, ושתיהן ' + m('a') + '. שטח ריבוע הוא מכפלת הצלעות.'] },
-    { mode: 'quiz', tA: 'מה שטח שני המלבנים?', sub: 'שני החלקים הצהובים.', tip: 'לכל מלבן יש צלע ' + m('a') + ' וצלע ' + m('b') + '. יש שניים כאלה.', hl: ['ab1', 'ab2'], btn: 'המשך ←', win: 'מעולה. שני מלבנים, לא אחד.',
+    { mode: 'quiz', tA: 'מה שטח שני המלבנים?', sub: 'איזה ביטוי נותן את סכום השטחים לכל ערך של ' + m('a') + ' ו־' + m('b') + '?', tip: 'לכל מלבן יש צלע ' + m('a') + ' וצלע ' + m('b') + '. יש שניים כאלה.', hl: ['ab1', 'ab2'], btn: 'המשך ←', win: 'מעולה. שני מלבנים, לא אחד.',
       opts: [
         { t: '2ab', c: true, f: 'מעולה! ' + m('ab + ab = 2ab') + '.' },
         { t: 'ab', f: 'זה מלבן אחד. יש שניים.', show: { tiles: ['ab1'] } },
-        { t: 'a² + b²', f: 'אלו הריבועים, לא המלבנים.', show: { tiles: ['a2', 'b2'] } },
-        { t: '2(a + b)', f: 'זה היקף, לא שטח.', show: { perim: true } }],
+        { t: 'a² + b²', f: 'זה סכום שטחי הריבועים. הוא שווה לשטח שני המלבנים רק כאשר ' + m('a = b') + '.', show: { tiles: ['a2', 'b2'] } },
+        { t: '2(a + b)', f: 'זה היקפו של מלבן צהוב אחד. כדי לחשב את שטחי שני המלבנים, כפלו אורך ברוחב וחברו את השטחים.', show: { tiles: ['ab1'], kind: 'perimeter' } }],
       hints: ['כל מלבן צהוב בנוי מצלע ' + m('a') + ' וצלע ' + m('b') + '.', 'יש שני מלבנים זהים. חבר את שני השטחים — בלי לשכוח אף אחד.'] },
     { mode: 'quiz', tA: 'מהו ', tM: '(a + b)²', tB: '?', sub: 'חבר את ארבעת החלקים.', tip: 'צלע גדולה = ' + m('a + b') + '. שטח = ' + m('(a + b)²') + '. זה סכום ארבעת החלקים.', hl: ['a2', 'ab1', 'ab2', 'b2'], synth: true, btn: 'בדיקה במספרים ←', win: 'בינגו! זה ה־' + m('2ab') + ' שכולם שוכחים.',
       opts: [
         { t: 'a² + 2ab + b²', c: true, f: 'בינגו! ' + m('a² + 2ab + b²') + '.' },
         { t: 'a² + b²', f: 'חסרים שני המלבנים ' + m('(2ab)') + '.', show: { tiles: ['ab1', 'ab2'], kind: 'miss' } },
-        { t: '(a+b) · 2', f: 'שטח ריבוע הוא צלע בריבוע.', show: { perim: true } },
+        { t: '(a+b) · 2', f: 'זה היקפו של מלבן צהוב אחד. שטח הריבוע הגדול הוא אורך צלעו בריבוע.', show: { tiles: ['ab1'], kind: 'perimeter' } },
         { t: 'ab²', f: 'אין לנו שטח כזה.' }],
       hints: ['צלע הריבוע הגדול היא ' + m('a + b') + '. השטח הוא צלע בריבוע — חבר את ארבעת החלקים.', 'יש ריבוע של ' + m('a') + ', ריבוע של ' + m('b') + ', ושני מלבנים זהים באמצע. חבר את כולם.'] },
     { mode: 'numeric', tA: 'בדיקה עם מספרים', sub: m('a = 3') + ' ו־' + m('b = 2') + '.', tip: m('(3+2)² = 25') + '. גם הנוסחה נותנת 25. זה עובד!', btn: 'סיום 🏆', cue: 'קרא ולחץ להמשך' },
@@ -941,7 +941,6 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       ids.forEach((id) => { h += '<g id="tile-' + id + '" data-tile="' + id + '"><rect rx="6"></rect><text data-lbl="t_' + id + '" text-anchor="middle" dominant-baseline="central"></text></g>'; });
       ids.forEach((id) => { h += '<rect id="hl-' + id + '" rx="6" fill="none" style="pointer-events:none"></rect>'; });
       ids.forEach((id) => { h += '<rect id="fx-' + id + '" rx="6" style="pointer-events:none"></rect>'; });
-      h += '<rect id="perim" x="86" y="50" width="262" height="262" rx="11" fill="none" style="pointer-events:none"></rect>';
       h += '<rect id="sideH" x="92" y="52" height="6" rx="3" style="pointer-events:none"></rect><rect id="sideV" x="88" y="56" width="6" rx="3" style="pointer-events:none"></rect>';
       h += '<g id="brackets">';
       [['top', 92, 18, 342, 18], ['tickL', 92, 13, 92, 23], ['tickR', 342, 13, 342, 23]].forEach(() => {});
@@ -1154,7 +1153,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         const fx = $('fx-' + id);
         fx.setAttribute('x', x); fx.setAttribute('y', y); fx.setAttribute('width', w); fx.setAttribute('height', h);
         fx.style.display = fOn ? 'inline' : 'none';
-        fx.style.fill = miss ? 'rgba(240,180,41,.3)' : 'rgba(225,29,72,.2)';
+        fx.style.fill = fOn && fl.kind === 'perimeter' ? 'none' : miss ? 'rgba(240,180,41,.3)' : 'rgba(225,29,72,.2)';
         fx.style.stroke = miss ? '#d4930d' : '#e11d48';
         fx.style.strokeWidth = '3'; fx.style.strokeDasharray = '7 5';
         fx.style.animation = flName + ' 1.7s ease forwards';
@@ -1187,7 +1186,6 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       const pr = $('demoPillRect'); pr.setAttribute('x', 112); pr.setAttribute('y', dpy); pr.setAttribute('fill', solved ? '#eafaf1' : '#fff'); pr.setAttribute('stroke', solved ? '#1f9d61' : '#d4930d'); pr.setAttribute('stroke-width', '2');
       const demoFs = this.legible(16);
       const dt = $('demoText'); dt.setAttribute('x', 217); dt.setAttribute('y', dpy + 15); dt.style.fill = solved ? '#146c43' : '#8a5a00'; dt.style.fontFamily = '"Secular One",sans-serif'; dt.style.fontSize = demoFs + 'px';
-      const per = $('perim'); per.style.display = fl && fl.perim ? 'inline' : 'none'; per.style.stroke = '#e11d48'; per.style.strokeWidth = '4'; per.style.strokeDasharray = '10 6'; per.style.animation = flName + ' 1.7s ease forwards';
       const sideH = $('sideH'), sideV = $('sideV');
       sideH.setAttribute('width', s); sideV.setAttribute('height', s);
       sideH.style.display = sideV.style.display = fl && fl.sides ? 'inline' : 'none';

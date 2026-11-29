@@ -175,6 +175,41 @@ test('edition source loading refuses stale binding before caching questions or s
   }
 });
 
+test('corrected worksheets bind the picker, the printable PDF and its answer map to the same revision', async () => {
+  const catalog = JSON.parse(read('../public/teachers/teacher-catalog.json'));
+  const corrections = JSON.parse(read('../src/data/worksheet-pdf-corrections.json'));
+  const metas = catalogSheets(catalog).filter(sheet => corrections[sheet.pdfId]);
+  for (const meta of metas) {
+    const original = JSON.parse(read('../public/teachers/sheets/' + meta.pdfId + '.json'));
+    const load = (source: any) => {
+      const sheets = new Map(), library = new Map();
+      const fetchSheet = async (url: URL) => {
+        assert.equal(url.searchParams.get('v'), corrections[meta.pdfId]);
+        return { ok: true, json: async () => source };
+      };
+      const method = new Function('byPdf', 'sheets', 'library', 'fetch', `
+        const FACTORING_PDF = 'unused'; let SOURCE = null;
+        ${definition('exKey')}
+        ${definition('loadExerciseSheet').replaceAll('import.meta.url', "'https://example.invalid/teachers/app.js'")}
+        return loadExerciseSheet;
+      `)(new Map([[meta.pdfId, meta]]), sheets, library, fetchSheet);
+      return { promise: method(meta.pdfId), sheets, library };
+    };
+    const correct = load(clone(original));
+    await correct.promise;
+    assert.equal(correct.library.size, original.questions.length);
+    for (const changes of [
+      { pdfId: 'other' }, { pdfUrl: 'old.pdf' }, { expectedSha256: undefined },
+      { answerSourceSha256: original.sourceSha256 }, { answerMap: { sourceSha256: original.sourceSha256 } },
+    ]) {
+      const stale = load({ ...original, ...changes });
+      await assert.rejects(stale.promise, /SHEET_CORRECTION_BINDING/);
+      assert.equal(stale.library.size, 0);
+      assert.equal(stale.sheets.size, 0);
+    }
+  }
+});
+
 test('question cards distinguish the same question number in two editions using escaped public labels', () => {
   const render=new Function('const questionPreviewGroup=g=>g,previewManifests=new Map(),QUESTION_ROLES={},state={}; const escapeHTML=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll(\'"\',"&quot;");\n'+definition('questionCard')+'\nreturn questionCard;')();
   const group={q:1,key:'test-key',parts:[{id:'1א',part:'א',page:1}],source:{pdfId:'a'.repeat(32),pdfUrl:'https://example.invalid/test.pdf',levelLabel:'רמה א׳',editionLabel:'דפים <חדשים>'}};

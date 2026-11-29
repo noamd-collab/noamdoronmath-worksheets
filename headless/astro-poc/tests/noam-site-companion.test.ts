@@ -4,7 +4,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { companionPanelSize } from '../../../noam-ai/site-companion/panel-size.js';
-import { retrieveGuide, retrieveRecords } from '../../../noam-ai/site-companion/retrieve.js';
+import { buildCatalogRecords as standaloneRecords } from '../../../noam-ai/site-companion/DEPLOY_WIX/backend/noam-site-companion-retrieve.js';
+import { catalog as standaloneCatalog } from '../../../noam-ai/site-companion/DEPLOY_WIX/backend/noam-site-catalog.js';
+import { companionPdfCatalog } from '../../../noam-ai/site-companion/worksheet-pdf-links.mjs';
+import corrections from '../src/data/worksheet-pdf-corrections.json';
+import { buildCatalogRecords, retrieveGuide, retrieveRecords } from '../../../noam-ai/site-companion/retrieve.js';
 import {
   FALLBACK_TEXT,
   ROLE_TEXT,
@@ -216,6 +220,21 @@ describe('Noam AI site manual', () => {
     assert.equal(guide.builtFrom.includes('public/teachers/index.html'), false);
     assert.ok(guide.records.some((row) => row.type === 'game' && row.href === '/games/kefel-mekutsar-2'));
     assert.ok(guide.records.some((row) => row.id === 'game-pythagoras' && row.href === '/games/eliyahu-pythagoras'));
+  });
+
+  it('opens the corrected PDFs in the site guide and keeps standalone links on the matching topic', () => {
+    const headless = buildCatalogRecords(companionPdfCatalog(catalog));
+    const standalone = standaloneRecords(standaloneCatalog);
+    assert.deepEqual(standaloneCatalog.worksheetPdfHrefs, companionPdfCatalog(standaloneCatalog, true).worksheetPdfHrefs);
+    for (const pdfId of Object.keys(corrections)) {
+      const row = headless.find((record) => record.pdfId === pdfId);
+      assert.ok(row, pdfId);
+      const actual = '/worksheet-pdfs/corrections/' + pdfId + '.pdf';
+      assert.equal(row.href, actual);
+      assert.equal(guide.records.find((record) => record.id === row.id)?.href, actual);
+      const legacy = standalone.find((record) => record.id === row.id);
+      assert.equal(legacy?.href, 'https://www.noamdoronmath.co.il/worksheets?grade=' + row.grade + '&topic=' + row.topicId);
+    }
   });
 
   it('fails when the committed guide differs from a fresh build', () => {

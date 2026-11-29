@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive answer rectangles from unchanged cached source PDFs; fail on ambiguity.
+"""Derive answer rectangles from verified worksheet PDFs; fail on ambiguity.
 
 With --ink-edges, every final crop edge is also checked for clipped ink on a 4x
 raster (answer_ink_edges.py); table borders, rules and tints are not ink."""
@@ -146,8 +146,13 @@ def patch_crops(page,anchors,ds,outlined=False):
 
 def runone(source):
  pid=source['pdfId'];p=CACHE/f'{pid}.pdf'
+ expected_hash=source.get('sourceSha256')
+ if source.get('pdfUrl') == f'/worksheet-pdfs/corrections/{pid}.pdf':
+  p=W/'headless/astro-poc/public/worksheet-pdfs/corrections'/f'{pid}.pdf'
+  expected_hash=source.get('expectedSha256')
+  assert re.fullmatch(r'[0-9a-f]{64}',expected_hash or ''),'missing corrected PDF digest'
  sourcehash=hashlib.sha256(p.read_bytes()).hexdigest()
- assert not source.get('sourceSha256') or sourcehash==source['sourceSha256'],'cached PDF hash differs from source catalog'
+ assert not expected_hash or sourcehash==expected_hash,'PDF hash differs from source catalog'
  doc=pdf.open(p);expected=sorted({int(q['q'])for q in source['questions']}); entries={};methods=[]
  start=source.get('answerStartPage');assert isinstance(start,int)and 1<=start<=len(doc),'invalid answer start'
  producer=doc.metadata.get('producer','')

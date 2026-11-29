@@ -83,7 +83,11 @@
       box.querySelector('[data-v="p"]').textContent = count + '%';
       box.querySelector('[data-v="a"]').textContent = (count * SUM / N) + ' ₪';
       ctx.caption(m(count + '%') + ' מתוך ' + m(String(SUM)) + ' = ' + m(String(count * SUM / N)));
-      if (!done) ctx.note('צבעת ' + m(String(count)) + ' משבצות. צריך ' + m('25') + '.');
+      var target = count === 25;
+      var note = 'צבעת ' + m(String(count)) + ' משבצות מתוך ' + m(String(N)) + '. זה ' + pct(count)
+        + ', כלומר ' + shekel(count * SUM / N) + ' מתוך ' + shekel(SUM) + '.';
+      if (!done && !target) note += ' היעד הוא ' + pct(25) + '.';
+      ctx.note(note, target ? 'good' : '');
     }
     function at(x, y) {
       var c = Math.max(0, Math.min(9, Math.floor((x - OX) / CS)));
@@ -96,8 +100,6 @@
         done = true;
         ctx.sfx('correct');
         ctx.burst(18);
-        ctx.note('צבעת ' + m('25') + ' משבצות מתוך ' + m('100') + '. זה ' + pct(25)
-          + ', וזה ' + shekel(50) + ' מתוך ' + shekel(200) + '.', 'good');
         ctx.say('כל משבצת היא אחוז אחד, וכל אחוז הוא ' + shekel(2) + ' מתוך ' + shekel(200) + '.',
           { mood: 'happy', attn: true });
         ctx.solved();
@@ -176,9 +178,9 @@
       box.querySelector('[data-v="s"]').textContent = save + ' ₪';
       box.querySelector('[data-v="a"]').textContent = pay + ' ₪';
       ctx.caption(m(PRICE + ' − ' + save + ' = ' + pay));
-      if (!done) {
-        ctx.note('ההנחה היא ' + pct(p) + ', ואתה משלם ' + shekel(pay) + '. צריך ' + pct(20) + '.');
-      }
+      var note = pct(p) + ' מ־' + shekel(PRICE) + ' הם ' + shekel(save) + '. לכן אתה משלם ' + shekel(pay) + '.';
+      if (!done && p !== 20) note += ' היעד הוא הנחה של ' + pct(20) + '.';
+      ctx.note(note, p === 20 ? 'good' : '');
     }
     function at(x) {
       var raw = (x - TX) / TW * 50;
@@ -190,7 +192,6 @@
         done = true;
         ctx.sfx('correct');
         ctx.burst(18);
-        ctx.note(pct(20) + ' מ־' + shekel(150) + ' הם ' + shekel(30) + '. לכן אתה משלם ' + shekel(120) + '.', 'good');
         ctx.say('מצאת. המחיר שירד הוא החלק הכתום, והכחול הוא מה שנשאר לשלם.', { mood: 'happy', attn: true });
         ctx.solved();
     }
@@ -274,9 +275,9 @@
       box.querySelector('[data-v="p"]').textContent = p + '%';
       box.querySelector('[data-v="s"]').textContent = String(s);
       ctx.caption(m(String(s)) + ' מתוך ' + m(String(TOTAL)) + ' = ' + m(p + '%'));
-      if (!done) {
-        ctx.note('צבעת ' + m(String(s)) + ' תלמידים. צריך להגיע לעיגולים הכתומים, ' + m(String(CHOSEN)) + ' תלמידים.');
-      }
+      var note = m(String(s)) + ' מתוך ' + m(String(TOTAL)) + ' תלמידים הם ' + pct(p) + '.';
+      if (!done && s !== CHOSEN) note += ' היעד הוא ' + m(String(CHOSEN)) + ' התלמידים המסומנים בכתום.';
+      ctx.note(note, s === CHOSEN ? 'good' : '');
     }
     function at(x) {
       var raw = (x - SX) / SW * 100;
@@ -288,8 +289,7 @@
         done = true;
         ctx.sfx('correct');
         ctx.burst(18);
-        ctx.note(m('15') + ' מתוך ' + m('60') + ' הם ' + pct(25) + '. כל ' + m('15') + ' תלמידים הם רבע מהכיתה.', 'good');
-        ctx.say('כשהכיתה מחולקת לארבע קבוצות שוות, כל קבוצה היא רבע. וזה בדיוק ' + pct(25) + '.',
+        ctx.say('כל משבצת ברשת היא אחוז אחד מהכיתה. הזז את הסרגל כדי לראות כמה תלמידים צבועים בכל אחוז שבחרת.',
           { mood: 'happy', attn: true });
         ctx.solved();
     }

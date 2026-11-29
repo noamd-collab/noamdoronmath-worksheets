@@ -6,17 +6,18 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { companionPdfCatalog } from "./worksheet-pdf-links.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
 const out = join(here, "DEPLOY_WIX/backend");
 mkdirSync(out, { recursive: true });
 
-const catalog = readFileSync(join(root, "headless/astro-poc/src/data/catalog.v1.json"), "utf8");
-JSON.parse(catalog);
+const catalog = JSON.parse(readFileSync(join(root, "headless/astro-poc/src/data/catalog.v1.json"), "utf8"));
 writeFileSync(
   join(out, "noam-site-catalog.js"),
   "/** Verified page catalog. Do not replace this object with an empty list. */\nexport const catalog = " +
-    catalog.trim() +
+    JSON.stringify(companionPdfCatalog(catalog, true), null, 2) +
     ";\n"
 );
 

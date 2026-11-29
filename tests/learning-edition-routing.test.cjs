@@ -7,6 +7,27 @@ function functions(source,catalog){
  return vm.runInNewContext(source.slice(start,end)+';({openPdf,viewerLearningItem:typeof viewerLearningItem===\'function\'?viewerLearningItem:null})',
   {catalog,URL,location:{href:'https://www.noamdoronmath.co.il/learning.html'}});
 }
+const corrections=JSON.parse(fs.readFileSync(path.join(root,'headless/astro-poc/src/data/worksheet-pdf-corrections.json'),'utf8'));
+
+test('only the corrected direct PDFs take a new route in the Headless learning catalog', () => {
+ const env={window:{}};
+ vm.runInNewContext(fs.readFileSync(path.join(root,'noam-learning-catalog.js'),'utf8'),env);
+ const rows=env.window.NOAM_LEARNING_CATALOG;
+ const standalone=functions(fs.readFileSync(path.join(root,'noam-learning.js'),'utf8'),rows);
+ const headless=functions(fs.readFileSync(path.join(root,'headless/astro-poc/public/noam-learning.js'),'utf8'),rows);
+ const seen=new Set();
+ for (const row of rows) {
+  const source=standalone.openPdf(row);
+  if (Object.hasOwn(corrections,row.pdf)) {
+   assert.equal(source,'https://www.noamdoronmath.co.il/_files/ugd/d8e7ad_'+row.pdf+'.pdf',row.id);
+   assert.equal(headless.openPdf(row),'/worksheet-pdfs/corrections/'+row.pdf+'.pdf',row.id);
+   seen.add(row.pdf);
+  } else {
+   assert.equal(headless.openPdf(row),source.replace('https://www.noamdoronmath.co.il/_files/ugd/d8e7ad_','https://static.wixstatic.com/ugd/d8e7ad_'),row.id);
+  }
+ }
+ assert.deepEqual([...seen].sort(),Object.keys(corrections).sort());
+});
 function fixture(){return [undefined,'edition-one','edition-two'].flatMap(editionId=>['a','b','c'].map(l=>({id:`g9-t7-${l}${editionId?'-e-'+editionId:''}`,g:9,t:7,parent:7,title:'מקבילית',label:l,l,viewerLevel:l,pdf:(editionId||'legacy')+'-'+l,x:editionId==='edition-one'?'G9-T85':editionId==='edition-two'?'G9-T88':'G9-T17',...(editionId?{editionId}:{})})));}
 for(const rel of ['noam-learning.js','headless/astro-poc/public/noam-learning.js']){
  const source=fs.readFileSync(path.join(root,rel),'utf8');
@@ -85,7 +106,10 @@ for(const rel of ['noam-learning.js','headless/astro-poc/public/noam-learning.js
    const reviewed=new Set(JSON.parse(fs.readFileSync(path.join(root,'headless/catalog/ramzi-additional-trust.v1.json'),'utf8')).scopes.map(s=>s.scopeId));assert(extras.slice(12).every(r=>reviewed.has(r.editionId)));}
   const before=cp.execFileSync('git',['show','36910380:'+rel],{cwd:root,encoding:'utf8'});
   const old=functions(before,rows),now=functions(source,current);
-  for(const row of rows)assert.equal(now.openPdf(row),old.openPdf(row),row.id);
+  for(const row of rows){
+   const corrected=rel.startsWith('headless/')&&Object.hasOwn(corrections,row.pdf);
+   assert.equal(now.openPdf(row),corrected?'/worksheet-pdfs/corrections/'+row.pdf+'.pdf':old.openPdf(row),row.id);
+  }
  });
 }
 test('unknown learning ID cannot write guest or account progress',async()=>{
@@ -107,5 +131,5 @@ test('viewer and learning entry points refresh catalog, boot and client as one c
   const text=fs.readFileSync(path.join(root,rel),'utf8'),matches=[...text.matchAll(/noam-learning\.js\?v=([A-Za-z0-9._-]+)/g)];
   assert.equal(matches.length,1,rel);versions.push(matches[0][1]);
  }
- assert.deepEqual([...new Set(versions)],['20261114-edition-learning1']);
+ assert.deepEqual([...new Set(versions)],['20261129-worksheet-pdf-corrections']);
 });

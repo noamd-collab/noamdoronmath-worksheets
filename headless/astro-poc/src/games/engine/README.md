@@ -80,7 +80,7 @@ solving.
 | `ctx.extra(html)` | arbitrary markup between the drawing and the buttons |
 | `ctx.caption(text)` | the formula line under the drawing |
 | `ctx.note(text, tone)` | the status line; `tone: 'good'` turns it green |
-| `ctx.solved()` | unlocks the forward button |
+| `ctx.solved()` / `ctx.solved(false)` | unlocks the forward button, or restores the step prompt and locks it after editing or resetting a solution |
 | `ctx.drag(el, { start, move, end })` | pointer drag, reported in viewBox units |
 | `ctx.tween(ms, fn)` | animation loop; `fn(l)` with `l` from 0 to 1 |
 | `ctx.say(text, opts)` / `ctx.point(target, text)` | the mascot speaks or points |

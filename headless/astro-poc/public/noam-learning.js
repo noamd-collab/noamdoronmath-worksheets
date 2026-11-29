@@ -48,7 +48,10 @@
  }
  function openPdf(item){
   var raw=item.pdf,full=/^https:\/\//.test(raw)?raw:'https://static.wixstatic.com/ugd/d8e7ad_'+raw+'.pdf';
-  if(item.g<7||!item.x)return full;
+  if(item.g<7||!item.x){
+   if(["047b3cf13c684c76a7a130f8e66a94e2","5eb8668453e84edf873af87c12dccec6","78519b006ef14eb08824825e7dc11888","bd52f3b243d640d4aaaff6bd545875da","c959c7a8f4064a0db9dc7b9b3af42a09","e403744f65f64642aa9228e059ed6afb"].includes(raw))return '/worksheet-pdfs/corrections/'+raw+'.pdf';
+   return full;
+  }
   var u=new URL('worksheet-viewer-noam.html',location.href),p=u.searchParams;
   p.set('g',item.sourceGrade||item.g);p.set('x',item.sourcePrefix||item.x);p.set('lv',item.viewerLevel||(item.l==='one'?'b':item.l));p.set('pdf',raw);p.set('t',item.sourceTitle||item.title);p.set('topic',item.parent);p.set('back',new URL('learning.html',location.href).pathname);
   var edition=item.editionId||'legacy';

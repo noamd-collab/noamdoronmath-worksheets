@@ -15,7 +15,7 @@ export function worksheetHref(catalog, grade, topic, level) {
     !!prefix &&
     middle.includes(Number(grade.grade)) &&
     !!(topic.routing && topic.routing.usesViewer);
-  if (!usesViewer) return pdfDirect;
+  if (!usesViewer) return (catalog.worksheetPdfHrefs && catalog.worksheetPdfHrefs[level.pdfId]) || pdfDirect;
 
   const viewerLevel = level.viewerLevel || (level.key === "one" ? "b" : level.key);
   const params = new URLSearchParams();
