@@ -53,6 +53,7 @@ function widget(source: string, teacher: boolean) {
     const showThinking = () => {}, stopThinking = () => {}, fitCompact = () => {};
     // A preview must not inherit siteHref's production-origin fallback for login.
     const siteHref = path => 'https://www.noamdoronmath.co.il' + path;
+    const lookupStudentWorksheet = async () => null;
     const ensureBotClient = async () => ({ postJson: async (url, payload) => {
       requests.push({url, payload});
       const reply = replies.shift();

@@ -753,6 +753,17 @@
     return botClientPromise;
   }
 
+  async function lookupStudentWorksheet(message) {
+    if (pageKind() === "teachers") return null;
+    // The public catalog is the same for all visitors. The search text stays in the browser.
+    try {
+      var directory = await import("/student-worksheet-directory.js");
+      return directory.lookupStudentWorksheet(message);
+    } catch (_) {
+      return null;
+    }
+  }
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var message = input.value.trim();
@@ -765,7 +776,9 @@
     }
     streaming = true;
     showThinking();
-    ensureBotClient().then(function (client) {
+    lookupStudentWorksheet(message).then(async function (match) {
+      if (match) return match;
+      var client = await ensureBotClient();
       return client.postJson(API, {
         message: message.slice(0, 700),
         page: { kind: pageKind(), path: location.pathname + location.search, title: document.title },
