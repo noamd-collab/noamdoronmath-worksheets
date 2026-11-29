@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { handleContactBot, type ContactBotDeps, type Queue } from '../src/lib/contactBot';
 
@@ -30,7 +30,7 @@ describe('private website contact', () => {
     assert.deepEqual(Object.keys(calls[0].data).sort(), ['allowOwnerHandoff', 'message', 'readHash', 'ticketId', 'visitorHash']);
     assert.equal(calls[0].data.readHash, createHash('sha256').update(readToken).digest('hex'));
     assert.equal(calls[0].data.allowOwnerHandoff, false);
-    assert.match(String(calls[0].data.visitorHash), /^[a-f0-9]{64}$/);
+    assert.equal(calls[0].data.visitorHash, createHmac('sha256', d.visitorSalt).update('contact-bot-ip/192.0.2.1').digest('hex'));
   });
   it('keeps a queued answer private and reports a full queue without echoing the question', async () => {
     const d = deps(async (action, data) => {
@@ -56,6 +56,8 @@ describe('private website contact', () => {
       return { ok: true, reserved: true };
     });
     assert.equal((await handleContactBot('work', post({ action: 'claim' }), d)).status, 401);
+    const differentToken = workerToken.slice(0, -1) + (workerToken.endsWith('a') ? 'b' : 'a');
+    assert.equal((await handleContactBot('work', post({ action: 'claim' }, { authorization: 'Bearer ' + differentToken }), d)).status, 401);
     assert.deepEqual(calls, []);
     assert.deepEqual(await (await handleContactBot('work', new Request(origin, { headers: auth }), d)).json(), { ok: true, service: 'website-contact', version: 1 });
     assert.deepEqual(await (await handleContactBot('work', post({ action: 'claim' }, auth), d)).json(),

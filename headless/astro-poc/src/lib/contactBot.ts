@@ -1,5 +1,3 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-
 type Data = Record<string, unknown>;
 export type Queue = (action: string, data: Data) => Promise<Data | null>;
 export type ContactBotDeps = {
@@ -18,7 +16,19 @@ const token = /^[a-f0-9]{64}$/;
 const secureHeaders = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' };
 const object = (v: unknown): v is Data => !!v && typeof v === 'object' && !Array.isArray(v);
 const matches = (v: unknown, re: RegExp): v is string => typeof v === 'string' && re.test(v);
-const hash = (s: string) => createHash('sha256').update(s).digest('hex');
+const utf8 = new TextEncoder();
+const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('');
+const hmacKey = (secret: string) => crypto.subtle.importKey(
+  'raw', utf8.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'],
+);
+
+async function acceptsWorkerToken(configured: string, supplied: string): Promise<boolean> {
+  // Verify a fixed-size authentication tag in native Web Crypto, without comparing bearer strings in JS.
+  const challenge = utf8.encode('website-contact:worker-token:v1');
+  const [serverKey, requestKey] = await Promise.all([hmacKey(configured), hmacKey(supplied)]);
+  const suppliedTag = await crypto.subtle.sign('HMAC', requestKey, challenge);
+  return crypto.subtle.verify('HMAC', serverKey, suppliedTag, challenge);
+}
 const reply = (body: Data | null, status = 200, headers: Record<string, string> = {}) =>
   new Response(body === null ? null : JSON.stringify(body), {
     status, headers: { ...secureHeaders, 'Content-Type': 'application/json; charset=utf-8', ...headers },
@@ -56,7 +66,7 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
   if (route === 'work') {
     if (!token.test(workerToken)) return error('UNAVAILABLE', 503);
     const candidate = request.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
-    if (!candidate || !timingSafeEqual(Buffer.from(workerToken), Buffer.from(candidate))) return error('DENIED', 401);
+    if (!candidate || !await acceptsWorkerToken(workerToken, candidate)) return error('DENIED', 401);
   } else if (!['www.noamdoronmath.co.il', 'noamdoronmath.co.il'].includes(deps.siteHost)
              || request.headers.get('origin') !== 'https://' + deps.siteHost) {
     return error('DENIED', 403);
@@ -93,7 +103,7 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
     }
 
     if (!matches(b.ticketId, ticket) || !matches(b.readToken, token)) return error('INVALID', 400);
-    const id = { ticketId: b.ticketId, readHash: hash(b.readToken) };
+    const id = { ticketId: b.ticketId, readHash: hex(await crypto.subtle.digest('SHA-256', utf8.encode(b.readToken))) };
     if (route === 'read') {
       const result = await queue('read', id);
       if (result?.error === 'missing') return error('MISSING', 404);
@@ -106,7 +116,8 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
     const proof = b.botVerification;
     if (!object(proof) || proof.provider !== 'recaptcha-v3' || typeof proof.token !== 'string'
       || !proof.token || proof.token.length > 8192 || !await deps.verify(proof.token)) return error('BOT_VERIFICATION_FAILED', 403);
-    const visitorHash = createHmac('sha256', deps.visitorSalt).update('contact-bot-ip/' + (deps.visitorIp || 'unavailable')).digest('hex');
+    const visitorHash = hex(await crypto.subtle.sign('HMAC', await hmacKey(deps.visitorSalt),
+      utf8.encode('contact-bot-ip/' + (deps.visitorIp || 'unavailable'))));
     const result = await queue('enqueue', { ...id, visitorHash, message: question, allowOwnerHandoff: b.allowOwnerHandoff });
     if (result?.error === 'rate_limited') return error('RATE_LIMIT', 429, 600);
     if (result?.error === 'conflict') return error('INVALID', 409);
