@@ -35,11 +35,15 @@
     const host = document.createElement('div');
     host.id = 'noam-accessibility';
     // Shadow DOM keeps site-wide button rules from changing the menu.
-    host.style.cssText = 'position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:10000;width:48px;height:48px;';
     const root = host.attachShadow({mode:'open'});
     root.innerHTML = `
       <style>
-        :host { color-scheme:light; font:16px Arial,sans-serif; }
+        :host {
+          position:fixed; z-index:10000; width:max-content; height:max-content;
+          left:calc(var(--a11y-left,0px) + max(calc(.06 * var(--a11y-width,100vw)), calc(26px + env(safe-area-inset-left,0px))));
+          top:calc(var(--a11y-top,0px) + .4 * var(--a11y-height,100dvh));
+          translate:-50% -50%;
+          color-scheme:light; font:16px Arial,sans-serif; }
         * { box-sizing:border-box; }
         button { font:700 16px Arial,sans-serif; cursor:pointer; color:#14213d; background:#fff; border:2px solid #14213d; border-radius:10px; min-height:44px; padding:8px 12px; }
         button:focus-visible,a:focus-visible { outline:3px solid #005fcc; outline-offset:3px; }
@@ -53,7 +57,12 @@
           border-radius:12px; background:#fbfaf5; color:#1e605e; box-shadow:none;
         }
         :host-context(body.exact-viewer) #launch svg { width:24px; height:24px; }
-        dialog { direction:rtl; position:fixed; inset:auto 14px calc(140px + env(safe-area-inset-bottom)) auto; margin:0; width:min(330px,calc(100vw - 28px)); max-height:calc(100dvh - 165px); overflow:auto; background:#fff; color:#14213d; border:2px solid #14213d; border-radius:18px; padding:16px; box-shadow:0 8px 30px #14213d40; font:16px/1.5 Arial,sans-serif; }
+        dialog { direction:rtl; position:fixed; inset:auto; margin:0;
+          --panel-left:max(12px, env(safe-area-inset-left,0px), calc(.06 * var(--a11y-width,100vw) - 24px));
+          left:calc(var(--a11y-left,0px) + var(--panel-left));
+          top:calc(var(--a11y-top,0px) + .5 * var(--a11y-height,100dvh)); translate:0 -50%;
+          width:min(330px, calc(var(--a11y-width,100vw) - var(--panel-left) - max(12px,env(safe-area-inset-right,0px))));
+          max-height:calc(var(--a11y-height,100dvh) - 2 * max(12px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px))); overflow:auto; background:#fff; color:#14213d; border:2px solid #14213d; border-radius:18px; padding:16px; box-shadow:0 8px 30px #14213d40; font:16px/1.5 Arial,sans-serif; }
         dialog::backdrop { background:#14213d26; }
         header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
         h2 { font-size:21px; margin:0; }
@@ -64,7 +73,6 @@
         .option { display:block; width:100%; margin:8px 0; text-align:right; }
         #reset { width:100%; margin-top:8px; }
         p { margin:12px 0 0; font-size:13px; }
-        @media(max-height:500px) { dialog { inset:10px 10px auto auto; max-height:calc(100dvh - 20px); } }
         @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto; } }
       </style>
       <button id="launch" type="button" aria-label="פתיחת תפריט נגישות" title="נגישות" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">
@@ -88,6 +96,19 @@
         <p>ההעדפות נשמרות בדפדפן עבור אתר זה. להגדלת דף העבודה עצמו השתמשו בסליידר הזום של הדף.</p>
       </dialog>
     `;
+    // Pinch zoom and the software keyboard change the visible part of the layout viewport.
+    const viewport = window.visualViewport;
+    if (viewport) {
+      function syncViewport() {
+        host.style.setProperty('--a11y-left', viewport.offsetLeft + 'px');
+        host.style.setProperty('--a11y-top', viewport.offsetTop + 'px');
+        host.style.setProperty('--a11y-width', viewport.width + 'px');
+        host.style.setProperty('--a11y-height', viewport.height + 'px');
+      }
+      syncViewport();
+      viewport.addEventListener('resize', syncViewport);
+      viewport.addEventListener('scroll', syncViewport);
+    }
     document.body.appendChild(host);
     const dialog = root.getElementById('menu');
     const launch = root.getElementById('launch');

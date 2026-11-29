@@ -1,17 +1,10 @@
 /* Shared accessibility preferences for Noam's Wix site and worksheet pages. */
 (function () {
   'use strict';
-  // Astro shell only. The catalog and the worksheet viewer load this file
-  // with a relative src, and keep the original launcher placement.
+  // The Astro shell has its own button styling and document padding.
   var scriptSrc = '';
   try { scriptSrc = (document.currentScript && document.currentScript.getAttribute('src')) || ''; } catch (_) {}
   var astroShell = scriptSrc === '/noam-accessibility.js';
-  var narrowQuery = window.matchMedia('(max-width: 800px)');
-
-  function docked() {
-    return astroShell && narrowQuery.matches;
-  }
-
   function init() {
     if (document.getElementById('noam-accessibility')) return;
     const defaults = { text: 100, contrast: false, links: false, motion: false };
@@ -107,31 +100,16 @@
     document.head.appendChild(style);
     const host = document.createElement('div');
     host.id = 'noam-accessibility';
-    // Shadow DOM keeps site-wide button rules from changing the menu.
-    // The concept-loop pause control sits on the physical right. On the Astro
-    // shell, park the launcher in the lowest corner that does not cover text
-    // or a control, then lift it if both corners are taken.
-    function launcherMetrics() {
-      var narrow = docked();
-      return { size: narrow ? 44 : 48, edge: narrow ? 8 : 14 };
-    }
-    function applyHostBox(side, edge, bottomPx, size) {
-      var other = side === 'right' ? 'left' : 'right';
-      host.style.cssText = 'position:fixed;' + side + ':' + edge + 'px;' + other + ':auto;bottom:calc(' + bottomPx + 'px + env(safe-area-inset-bottom, 0px));z-index:10000;width:' + size + 'px;height:' + size + 'px;';
-    }
-    function placeLauncher() {
-      document.documentElement.classList.toggle('noam-a11y-pad', astroShell);
-      if (!astroShell) {
-        host.style.cssText = 'position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom, 0px));z-index:10000;width:48px;height:48px;';
-        return;
-      }
-      settleLauncher();
-    }
-    if (astroShell) narrowQuery.addEventListener('change', placeLauncher);
+    document.documentElement.classList.toggle('noam-a11y-pad', astroShell);
     const root = host.attachShadow({mode:'open'});
     root.innerHTML = `
       <style>
-        :host { color-scheme:light; font:16px Arial,sans-serif; }
+        :host {
+          position:fixed; z-index:10000; width:max-content; height:max-content;
+          left:calc(var(--a11y-left,0px) + max(calc(.06 * var(--a11y-width,100vw)), calc(26px + env(safe-area-inset-left,0px))));
+          top:calc(var(--a11y-top,0px) + .4 * var(--a11y-height,100dvh));
+          translate:-50% -50%;
+          color-scheme:light; font:16px Arial,sans-serif; }
         * { box-sizing:border-box; }
         button { font:700 16px Heebo,Arial,sans-serif; cursor:pointer; color:#22305a; background:#fff; border:2px solid #22305a; border-radius:18px 6px 20px 8px / 8px 20px 6px 18px; min-height:44px; padding:8px 12px; box-shadow:3px 3px 0 #e6a534; }
         button:focus-visible,a:focus-visible { outline:3px solid #1e605e; outline-offset:3px; }
@@ -157,7 +135,12 @@
           border-radius:12px; background:#fbfaf5; color:#1e605e; box-shadow:none;
         }
         :host-context(body.exact-viewer) #launch svg { width:24px; height:24px; }
-        dialog { direction:rtl; position:fixed; inset:auto 14px calc(140px + env(safe-area-inset-bottom)) auto; margin:0; width:min(330px,calc(100vw - 28px)); max-height:calc(100dvh - 165px); overflow:auto; background:#fbfaf5; color:#22305a; border:2px solid #22305a; border-radius:22px 8px 26px 10px / 10px 26px 8px 22px; padding:16px; box-shadow:6px 6px 0 #e6a534; font:16px/1.5 Heebo,Arial,sans-serif; }
+        dialog { direction:rtl; position:fixed; inset:auto; margin:0;
+          --panel-left:max(12px, env(safe-area-inset-left,0px), calc(.06 * var(--a11y-width,100vw) - 24px));
+          left:calc(var(--a11y-left,0px) + var(--panel-left));
+          top:calc(var(--a11y-top,0px) + .5 * var(--a11y-height,100dvh)); translate:0 -50%;
+          width:min(330px, calc(var(--a11y-width,100vw) - var(--panel-left) - max(12px,env(safe-area-inset-right,0px))));
+          max-height:calc(var(--a11y-height,100dvh) - 2 * max(12px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px))); overflow:auto; background:#fbfaf5; color:#22305a; border:2px solid #22305a; border-radius:22px 8px 26px 10px / 10px 26px 8px 22px; padding:16px; box-shadow:6px 6px 0 #e6a534; font:16px/1.5 Heebo,Arial,sans-serif; }
         dialog::backdrop { background:rgba(34,48,90,0.35); }
         header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
         h2 { font-size:21px; margin:0; }
@@ -168,7 +151,6 @@
         .option { display:block; width:100%; margin:8px 0; text-align:right; }
         #reset { width:100%; margin-top:8px; }
         p { margin:12px 0 0; font-size:13px; }
-        @media(max-height:500px) { dialog { inset:10px 10px auto auto; max-height:calc(100dvh - 20px); } }
         @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto; } }
       </style>
       <button id="launch" type="button" aria-label="פתיחת תפריט נגישות" title="נגישות" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">
@@ -193,148 +175,24 @@
         <p>ההעדפות נשמרות בדפדפן עבור אתר זה. להגדלת דף העבודה עצמו השתמשו בסליידר הזום של הדף.</p>
       </dialog>
     `;
-    placeLauncher();
+    // Pinch zoom and the software keyboard change the visible part of the layout viewport.
+    const viewport = window.visualViewport;
+    if (viewport) {
+      function syncViewport() {
+        host.style.setProperty('--a11y-left', viewport.offsetLeft + 'px');
+        host.style.setProperty('--a11y-top', viewport.offsetTop + 'px');
+        host.style.setProperty('--a11y-width', viewport.width + 'px');
+        host.style.setProperty('--a11y-height', viewport.height + 'px');
+      }
+      syncViewport();
+      viewport.addEventListener('resize', syncViewport);
+      viewport.addEventListener('scroll', syncViewport);
+    }
     document.body.appendChild(host);
     const dialog = root.getElementById('menu');
     const launch = root.getElementById('launch');
 
-    function obstacleRects() {
-      var rects = [];
-      var interactive = document.querySelectorAll('a,button,input,select,textarea,summary,[role="button"],.exact-topic-demo,.concept-loop__card,.ka-film,.grade-loop');
-      for (var i = 0; i < interactive.length; i++) {
-        var el = interactive[i];
-        if (el.closest('#noam-accessibility,#noam-site-companion,#ndGateOverlay,.site-doodles,[data-doodle]')) continue;
-        var st = getComputedStyle(el);
-        if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) continue;
-        var r = el.getBoundingClientRect();
-        if (r.width < 2 || r.height < 2) continue;
-        if (r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth) continue;
-        rects.push(r);
-      }
-      var textEls = document.querySelectorAll('p,h1,h2,h3,h4,h5,h6,span,strong,b,em,small,label,li,dt,dd,th,td,figcaption');
-      var range = typeof document.createRange === 'function' ? document.createRange() : null;
-      for (var t = 0; t < textEls.length; t++) {
-        var tel = textEls[t];
-        if (tel.closest('#noam-accessibility,#noam-site-companion,#ndGateOverlay,.site-doodles,[data-doodle]')) continue;
-        var tst = getComputedStyle(tel);
-        if (tst.display === 'none' || tst.visibility === 'hidden' || Number(tst.opacity) === 0) continue;
-        var trBox = tel.getBoundingClientRect();
-        if (trBox.width < 2 || trBox.height < 2) continue;
-        if (trBox.bottom <= 0 || trBox.top >= window.innerHeight || trBox.right <= 0 || trBox.left >= window.innerWidth) continue;
-        if (range) {
-          for (var c = 0; c < tel.childNodes.length; c++) {
-            var child = tel.childNodes[c];
-            if (child.nodeType === 3 && child.nodeValue && child.nodeValue.trim()) {
-              range.selectNodeContents(child);
-              var crects = range.getClientRects();
-              for (var k = 0; k < crects.length; k++) {
-                var cr = crects[k];
-                if (cr.width > 1 && cr.height > 1) rects.push(cr);
-              }
-            }
-          }
-        } else {
-          rects.push(trBox);
-        }
-      }
-      var fixedNodes = document.body.querySelectorAll('*');
-      for (var j = 0; j < fixedNodes.length; j++) {
-        var fixedEl = fixedNodes[j];
-        if (fixedEl.closest('#noam-accessibility,#ndGateOverlay,.site-doodles')) continue;
-        var fixedStyle = getComputedStyle(fixedEl);
-        if (fixedStyle.position !== 'fixed' && fixedStyle.position !== 'sticky') continue;
-        if (fixedStyle.pointerEvents === 'none' || fixedStyle.display === 'none' || fixedStyle.visibility === 'hidden') continue;
-        var fr = fixedEl.getBoundingClientRect();
-        if (fr.width < 2 || fr.height < 2) continue;
-        if (fr.width >= window.innerWidth - 4 && fr.height >= window.innerHeight - 4) continue;
-        if (fr.bottom <= 0 || fr.top >= window.innerHeight || fr.right <= 0 || fr.left >= window.innerWidth) continue;
-        rects.push(fr);
-      }
-      return rects;
-    }
-    function boxHits(box, rects) {
-      if (box.width < 2 || box.bottom < 0 || box.top > window.innerHeight) return true;
-      for (var i = 0; i < rects.length; i++) {
-        var r = rects[i];
-        var ix = Math.min(box.right, r.right + 4) - Math.max(box.left, r.left - 4);
-        var iy = Math.min(box.bottom, r.bottom + 4) - Math.max(box.top, r.top - 4);
-        if (ix > 0.5 && iy > 0.5) return true;
-      }
-      return false;
-    }
-    function settleLauncher() {
-      if (!astroShell || !host.isConnected || dialog.open) return;
-      var metrics = launcherMetrics();
-      if (document.documentElement.classList.contains('noam-ai-engaged')) {
-        applyHostBox('left', metrics.edge, 8, metrics.size);
-        return;
-      }
-      var hdr = document.querySelector('.exact-header,.nl-header,.topbar');
-      var hdrBot = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 88;
-      var maxBottom = Math.max(metrics.edge, Math.floor(window.innerHeight - hdrBot - metrics.size - 8));
-      var rects = obstacleRects();
-      for (var bottom = metrics.edge; bottom <= maxBottom; bottom += 4) {
-        applyHostBox('left', metrics.edge, bottom, metrics.size);
-        if (!boxHits(host.getBoundingClientRect(), rects)) return;
-      }
-      if (parkOffLessonCard(metrics)) return;
-      applyHostBox('left', metrics.edge, metrics.edge, metrics.size);
-    }
-    function parkOffLessonCard(metrics) {
-      var cardEl = document.querySelector('.exact-topic-demo,.concept-loop__card,.ka-film');
-      if (!cardEl) return false;
-      var card = cardEl.getBoundingClientRect();
-      if (card.width < 2 || card.height < 2) return false;
-      var rects = obstacleRects();
-      var safeCap = Math.max(14, Math.min(110, Math.round(window.innerHeight - 140)));
-      var belowCard = Math.max(8, Math.min(safeCap, Math.round(window.innerHeight - card.bottom - metrics.size - 8)));
-      var spots = [
-        ['left', 14],
-        ['left', 8],
-        ['left', belowCard],
-        ['left', safeCap],
-      ];
-      for (var i = 0; i < spots.length; i++) {
-        applyHostBox(spots[i][0], metrics.edge, spots[i][1], metrics.size);
-        var box = host.getBoundingClientRect();
-        var onCard = box.left < card.right && box.right > card.left && box.top < card.bottom && box.bottom > card.top;
-        if (!onCard && !boxHits(box, rects)) return true;
-      }
-      applyHostBox('left', metrics.edge, 14, metrics.size);
-      return true;
-    }
-    function placeDialogNearLauncher() {
-      if (!astroShell) return;
-      var b = host.getBoundingClientRect();
-      var onLeft = (b.left + b.width / 2) < window.innerWidth / 2;
-      dialog.style.left = onLeft ? '14px' : 'auto';
-      dialog.style.right = onLeft ? 'auto' : '14px';
-      var spaceAbove = b.top - 16;
-      var spaceBelow = window.innerHeight - b.bottom - 16;
-      if (spaceAbove >= 200 || spaceAbove >= spaceBelow) {
-        dialog.style.top = 'auto';
-        dialog.style.bottom = Math.round(window.innerHeight - b.top + 12) + 'px';
-        dialog.style.maxHeight = Math.max(160, Math.floor(spaceAbove - 8)) + 'px';
-      } else {
-        dialog.style.bottom = 'auto';
-        dialog.style.top = Math.round(b.bottom + 12) + 'px';
-        dialog.style.maxHeight = Math.max(160, Math.floor(spaceBelow - 8)) + 'px';
-      }
-    }
-    if (astroShell) {
-      settleLauncher();
-      window.addEventListener('resize', settleLauncher);
-      var scrollTimer = 0;
-      window.addEventListener('scroll', function () {
-        window.clearTimeout(scrollTimer);
-        scrollTimer = window.setTimeout(settleLauncher, 160);
-      }, { passive: true });
-      window.addEventListener('load', settleLauncher, { once: true });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { settleLauncher(); });
-      window.setTimeout(settleLauncher, 500);
-    }
     launch.addEventListener('click', () => {
-      placeDialogNearLauncher();
       dialog.showModal();
       launch.setAttribute('aria-expanded','true');
       root.getElementById('close').focus();
@@ -396,7 +254,6 @@
       root.getElementById('increase').disabled = prefs.text >= 150;
       root.getElementById('decrease').disabled = prefs.text <= 100;
       scaleText();
-      if (astroShell && host.isConnected && !dialog.open) settleLauncher();
       if (save) {
         try {
           var stored = { text: prefs.text, contrast: prefs.contrast, links: prefs.links, motion: prefs.motion };
