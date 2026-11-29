@@ -190,6 +190,18 @@ function beforeAddonsNav(file: string, content: string): string {
   return content;
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
+  if (file === 'public/learning.html') {
+    // Only undo the header mount and the two cache keys before applying the historical checks.
+    const headerChanges = [
+      ['    <span data-noam-ai-launch-slot></span>\n', ''],
+      ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
+      ['noam-site-companion.js?v=20261129-header-launch', 'noam-site-companion.js'],
+    ];
+    for (const [current, previous] of headerChanges) {
+      assert.equal(content.split(current).length, 2, 'one exact Noam AI header change');
+      content = content.replace(current, previous);
+    }
+  }
   content = beforeGrowLegalLinks(file, content);
   content = beforeAddonsNav(file, content);
   content = beforeLearningNavRainbow(file, content);
