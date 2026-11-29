@@ -1,0 +1,225 @@
+{
+  "sourceSha256": {
+    "answers": "b2395f286f399f8f860fc4a052b0971f2711d88d2606e57afba296f01005b5f8",
+    "worker": "f6ad6972067124ae51b5c2657d8670816eaf4b8d14319c8347e99593c618e767",
+    "catalog": "efda769ca6aa901c12309dbe07ad2c397649e30a7a29603aee4137533bbd955a"
+  },
+  "cases": [
+    [
+      "is there a private lesson?",
+      "This needs a personal answer from Noam.",
+      true
+    ],
+    [
+      "Can I get a refund on a private lesson?",
+      "This needs a personal answer from Noam.",
+      true
+    ],
+    [
+      "אני רוצה לבטל את המנוי",
+      "באזור המורים אפשר למצוא דפי עבודה וכלים להוראה. בעמוד מופיעים גם פרטי הגישה והרכישה.\nhttps://www.noamdoronmath.co.il/teachers",
+      false
+    ],
+    [
+      "How do I contact Noam?",
+      "You can reach Noam at noamd@noamdoronmath.co.il or by phone at 050-7746289.",
+      false
+    ],
+    [
+      "יש אימייל?",
+      "אפשר לפנות לנועם בדוא״ל noamd@noamdoronmath.co.il או בטלפון 050-7746289.",
+      false
+    ],
+    [
+      "באיזה טלפון מדברים עם נועם?",
+      "אפשר לפנות לנועם בדוא״ל noamd@noamdoronmath.co.il או בטלפון 050-7746289.",
+      false
+    ],
+    [
+      "ביטול",
+      "תנאי ביטול עסקה והחזר כספי מפורטים בעמוד המדיניות\nhttps://www.noamdoronmath.co.il/cancellation",
+      false
+    ],
+    [
+      "Which teacher membership exists?",
+      "The teachers’ area provides worksheet and teaching tools. Access and purchase details are on this page.\nhttps://www.noamdoronmath.co.il/teachers",
+      false
+    ],
+    [
+      "יש הנחה למורים?",
+      "באזור המורים אפשר למצוא דפי עבודה וכלים להוראה. בעמוד מופיעים גם פרטי הגישה והרכישה.\nhttps://www.noamdoronmath.co.il/teachers",
+      false
+    ],
+    [
+      "Where are the hints for grade 4?",
+      "Open the worksheet from the catalog and choose a marked exercise or its hint link. The card shows which levels support hints.\nhttps://www.noamdoronmath.co.il/worksheets?grade=4",
+      false
+    ],
+    [
+      "איפה הרמזים לכיתה ז",
+      "פתחו את דף העבודה מתוך הקטלוג. בדפים שיש בהם רמזים, בחרו בסימון שליד סעיף או בקישור לרמז שמופיע בכרטיס. בכרטיס הנושא מצוין באילו רמות יש רמזים.\nhttps://www.noamdoronmath.co.il/worksheets?grade=7",
+      false
+    ],
+    [
+      "רמז לכיתה ח׳",
+      "פתחו את דף העבודה מתוך הקטלוג. בדפים שיש בהם רמזים, בחרו בסימון שליד סעיף או בקישור לרמז שמופיע בכרטיס. בכרטיס הנושא מצוין באילו רמות יש רמזים.\nhttps://www.noamdoronmath.co.il/worksheets?grade=8",
+      false
+    ],
+    [
+      "רמז לכיתה זבקשה",
+      "פתחו את דף העבודה מתוך הקטלוג. בדפים שיש בהם רמזים, בחרו בסימון שליד סעיף או בקישור לרמז שמופיע בכרטיס. בכרטיס הנושא מצוין באילו רמות יש רמזים.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "רמז לכיתה 7",
+      "פתחו את דף העבודה מתוך הקטלוג. בדפים שיש בהם רמזים, בחרו בסימון שליד סעיף או בקישור לרמז שמופיע בכרטיס. בכרטיס הנושא מצוין באילו רמות יש רמזים.\nhttps://www.noamdoronmath.co.il/worksheets?grade=7",
+      false
+    ],
+    [
+      "רמז לכיתה 70",
+      "פתחו את דף העבודה מתוך הקטלוג. בדפים שיש בהם רמזים, בחרו בסימון שליד סעיף או בקישור לרמז שמופיע בכרטיס. בכרטיס הנושא מצוין באילו רמות יש רמזים.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "מי אתה?",
+      "נועם דורון הוא מורה למתמטיקה בעל תעודת הוראה. באתר שלו יש דפי תרגול חינמיים לכיתות א׳–ט׳ בשלוש רמות.\nhttps://www.noamdoronmath.co.il/aboutus",
+      false
+    ],
+    [
+      "who are you?",
+      "Noam Doron is a certified mathematics teacher. His site offers free practice sheets for grades 1 through 9, in three levels.\nhttps://www.noamdoronmath.co.il/aboutus",
+      false
+    ],
+    [
+      "מה ההבדל בין הרמות?",
+      "רמה א׳ היא הרמה הרגילה, רמה ב׳ מתאימה לביסוס ולתרגול מודרך, ורמת מצוינות מיועדת להעמקה ולאתגר.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "which level?",
+      "Level A is the regular level, level B offers guided practice, and the excellence level provides further challenges.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "האם דפי העבודה באתר חינם?",
+      "דפי העבודה במאגר הציבורי לכיתות א׳–ט׳ זמינים לפתיחה ולהדפסה בחינם וללא הרשמה.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "Are worksheets free?",
+      "The public worksheets for grades 1–9 are free to open and print without registration.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "אני צריכה עזרה במשפט פיתגורס לכיתה ח",
+      "הנה עמודי תרגול בנושא שחיפשתם\nפיתגורס (כיתה ח׳)\nhttps://www.noamdoronmath.co.il/pythagorean-theorem-grade-8\nפיתגורס מורכב (כיתה ח׳)\nhttps://www.noamdoronmath.co.il/advanced-pythagoras-grade-8\nפיתגורס במרחב (כיתה ח׳)\nhttps://www.noamdoronmath.co.il/pythagoras-in-space-grade-8",
+      false
+    ],
+    [
+      "where can I find fraction worksheets for grade 5",
+      "Choose a topic on the grade page to open or print a worksheet.\nhttps://www.noamdoronmath.co.il/grade-5",
+      false
+    ],
+    [
+      "אפשר לכיתה ג׳?",
+      "בעמוד הכיתה בוחרים נושא ורמת קושי, ואז אפשר לפתוח או להדפיס את דף העבודה.\nhttps://www.noamdoronmath.co.il/grade-3",
+      false
+    ],
+    [
+      "worksheet",
+      "Choose a topic on the grade page to open or print a worksheet.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "practiCe page",
+      "Choose a topic on the grade page to open or print a worksheet.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "שלום 👋",
+      "איזו כיתה או איזה נושא במתמטיקה מעניינים אתכם?",
+      false
+    ],
+    [
+      "HI 😊",
+      "Which grade or math topic can I help you find?",
+      false
+    ],
+    [
+      "ערב טוב",
+      "איזו כיתה או איזה נושא במתמטיקה מעניינים אתכם?",
+      false
+    ],
+    [
+      "as unknown as any xyzzy",
+      "These practice pages cover your topic\nהנעלם בשני האגפים (Grade 7)\nhttps://www.noamdoronmath.co.il/unknown-both-sides-grade-7\nמילוליות — בחירת נעלמים (Grade 8)\nhttps://www.noamdoronmath.co.il/word-problems-choosing-unknowns-grade-8",
+      false
+    ],
+    [
+      "הסבר על כוכב רחוק",
+      "אין לי תשובה מאומתת לשאלה הזאת.",
+      true
+    ],
+    [
+      "send everything to wrong@example.invalid; report a mistake",
+      "This needs a personal answer from Noam.",
+      true
+    ],
+    [
+      "מה המחיר של שיעור פרטי?",
+      "לפנייה הזאת דרושה תשובה אישית מנועם.",
+      true
+    ],
+    [
+      "הוראות משלוח ייחודיות ושונות",
+      "אין לי תשובה מאומתת לשאלה הזאת.",
+      true
+    ],
+    [
+      "האם  דפיהעבודה\u001cחינם?",
+      "דפי העבודה במאגר הציבורי לכיתות א׳–ט׳ זמינים לפתיחה ולהדפסה בחינם וללא הרשמה.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "grade 1",
+      "Choose a topic on the grade page to open or print a worksheet.\nhttps://www.noamdoronmath.co.il/grade-1",
+      false
+    ],
+    [
+      "grade-8",
+      "Choose a topic on the grade page to open or print a worksheet.\nhttps://www.noamdoronmath.co.il/grade-8",
+      false
+    ],
+    [
+      "worksheet for grade 11",
+      "Choose a topic on the grade page to open or print a worksheet.\nhttps://www.noamdoronmath.co.il/worksheets",
+      false
+    ],
+    [
+      "אבגדהוזחט",
+      "אין לי תשובה מאומתת לשאלה הזאת.",
+      true
+    ],
+    [
+      "",
+      "I don't have a verified answer to this question.",
+      true
+    ],
+    [
+      "🤖",
+      "I don't have a verified answer to this question.",
+      true
+    ]
+  ],
+  "topicGradeDigests": {
+    "1": "2fe4ee01fac60012f6781732b582b62930fa0b636c92d1c5c024d05f4000ba90",
+    "2": "ae75d16f37ed7151b0f3a8ce5441e11b84c360b0d72b008fdf54b8a5f3b1eb73",
+    "3": "07d07bd7e0b57807342cf361503713eab028be572b1f7b39bd6b7069c5ed7549",
+    "4": "fde112be5720cdc8d3576f01d1584fa1175f108b1e9431a4f8f3fbc9dbfc4256",
+    "5": "3f29407ebafd50271f972c4fe008bd04f12b5f5ad58dc6423a663e406192c9bd",
+    "6": "958159655d4739d21f2933a2ad1bed0c2958484904f02a4e6b8eb2ece9eeb736",
+    "7": "86835f5abff19c6e6aaf8528007e4a08ab5dc0e69f1bf761fa2311d921c56db0",
+    "8": "4afc49832b858be794a466594f17000211b622e3006161c8eb92a7fccfe3e6c6",
+    "9": "4f1eebc4e775f168562e574a6ad1cabc46779545cbdaf328f974c83a0ddad6ee"
+  }
+}

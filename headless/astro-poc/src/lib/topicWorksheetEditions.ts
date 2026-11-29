@@ -15,6 +15,8 @@ const printLevelLabels = { a: 'רמה א׳', b: 'רמה ב׳', c: 'מצוינו�
 const editionsWithPlainRamziLabel = new Set([
   'ms-20261123-g8-inv-01-r1',
   'ms-20261123-g8-sum-01-r1',
+  'ms-20261123-g8-sas-01-r1',
+  'ms-20261123-g8-eyd-01-r1',
 ]);
 
 /** Reviewed elementary PDFs hosted alongside their topic landing pages. */

@@ -479,7 +479,8 @@ const protectedFiles: Record<string, string> = {
   // server-secret fields and their three comment lines; removing them restores
   // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
   // Add only the two optional server-side contact queue credentials.
-  'astro.config.mjs': '8331e58ee13d9b6fd563bb9a2bf47c0b90315d29bd2b8455fa8fdc6b086f3819',
+  // The cloud contact responder adds one optional server-side Inkbox credential.
+  'astro.config.mjs': 'c10cfa340df680464af9fc4b7336a1b67889dbdf51b162a32cdc37510b024baa',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.

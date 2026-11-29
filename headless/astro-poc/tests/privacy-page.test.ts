@@ -51,6 +51,15 @@ describe('privacy policy page (/privacy)', () => {
     }
   });
 
+  it('explains where contact questions are processed, when replies expire, and who may receive them', () => {
+    const contact = loadSitePage('privacy').blocks.find(b => b.type === 'p' && b.text.startsWith('בבוט הקשר'));
+    assert.ok(contact && contact.type === 'p');
+    for (const detail of ['בשרתי Wix', 'במחשב של נועם', 'תור פרטי ב־Supabase',
+      'עד 15 דקות', 'אם בחרתם במפורש', 'נוסח השאלה ומספר פנייה', 'Inkbox']) {
+      assert.ok(contact.text.includes(detail), detail);
+    }
+  });
+
   it('has a stable #ai anchor for the AI notices', () => {
     const ai = loadSitePage('privacy').blocks.find((b) => b.type === 'h2' && 'id' in b && b.id === 'ai');
     assert.ok(ai, 'h2 with id "ai"');

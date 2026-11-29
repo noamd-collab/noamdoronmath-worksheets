@@ -2,4 +2,4 @@ import type { APIRoute } from 'astro';
 import { contactBotRequest } from '../../../lib/contactBotRuntime';
 
 export const prerender = false;
-export const POST: APIRoute = ({ request }) => contactBotRequest('ask', request);
+export const POST: APIRoute = ({ request, locals }) => contactBotRequest('ask', request, locals);
