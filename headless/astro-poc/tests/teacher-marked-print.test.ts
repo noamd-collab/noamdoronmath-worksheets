@@ -414,9 +414,10 @@ describe('teacher catalog picker', () => {
     assert.equal(preview.includes('function readingOrder'), false);
     assert.equal(preview.includes('function paintExtract'), false);
     assert.equal(preview.includes('function hasHebrew'), false);
-    assert.match(html, /@media\(min-width:900px\)\{\s*\.topbar\{height:90px/);
-    assert.match(html, /@media\(min-width:900px\) and \(max-width:1279px\)/);
-    assert.match(html, /@media\(max-width:899\.98px\)/);
+    assert.match(html, /container:\s*teacher-header\s*\/\s*inline-size/);
+    assert.match(html, /@container teacher-header \(min-width:\s*1024px\)\s*\{\s*\.topline\s*\{[^}]*height:\s*88px/);
+    assert.match(html, /@container teacher-header \(min-width:\s*1024px\) and \(max-width:\s*1279px\)/);
+    assert.match(html, /@container teacher-header \(max-width:\s*1023\.98px\)/);
     assert.match(preview, /class="q-thumb"/);
     assert.match(preview, /paintSourceLine/);
     assert.match(preview, /IntersectionObserver/);
@@ -430,12 +431,11 @@ describe('teacher catalog picker', () => {
     const tight = thumbSlice({ row: { x: 0, y: 0.5, w: 1, h: 0.02 }, line: 0.025 }, { width: 1000, height: 1000 });
     assert.ok(0.5 - tight.srcY / 1000 < 0.002);
     const css = readFileSync(new URL('../src/styles/exact-site.css', import.meta.url), 'utf8');
-    assert.match(css, /@media \(min-width: 900px\) \{\s*\.exact-header \{height:90px/);
+    assert.match(css, /container:\s*site-header\s*\/\s*inline-size/);
+    assert.match(css, /@container site-header \(min-width:\s*1024px\)\s*\{\s*\.exact-header__row\s*\{[^}]*height:\s*60px/);
     assert.match(css, /\.exact-header nav\[data-nav-panel\] \{flex-wrap:nowrap!important/);
-    assert.match(css, /@media \(min-width: 900px\) and \(max-width: 1279px\)/);
-    assert.match(css, /@media \(max-width: 899\.98px\)/);
-    assert.match(css, /@media \(min-width: 900px\) and \(max-width: 1023\.98px\)[\s\S]*?font-size:12px!important/);
-    assert.match(html, /@media\(min-width:900px\) and \(max-width:1023\.98px\)\{[\s\S]*?font-size:12px/);
+    assert.match(css, /@container site-header \(min-width:\s*1024px\) and \(max-width:\s*1279px\)/);
+    assert.match(css, /@container site-header \(max-width:\s*1023\.98px\)/);
   });
 
   it('prints one crop when consecutive parts share a drawing', () => {

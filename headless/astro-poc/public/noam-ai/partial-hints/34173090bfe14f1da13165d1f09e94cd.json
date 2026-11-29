@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "editionId": "ms-20261115-apt-01-r1",
+  "nativePrefix": "G7-T58",
+  "level": "c",
+  "levelCode": "E",
+  "title": "שטח מקבילית וטרפז — תרגול וצורות מורכבות",
+  "pdfId": "34173090bfe14f1da13165d1f09e94cd",
+  "pdfSha256": "a1adc7fe6198c9af512f3763633403d44645838006ba6283a58d4a000408b758",
+  "canonicalSourceSha256": "0838932ae945754166f587de776dc57dc3ccf319bbbfc3727cdbcf74eab52672",
+  "items": [
+    {
+      "exerciseId": "G7-T58-E-Q01א",
+      "canonicalQuestionSha256": "72b0a2d94719a481aff59df2de2a071463c747c7f25c26ed84757be19e4a40e9",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.01.item.01",
+      "sourceExerciseSha256": "00b5438432004e4bf97a0f2f3baebd3f38d1d566893c16f04674b490d55bc639",
+      "q": 1,
+      "part": "א",
+      "pin": {
+        "page": 1,
+        "x": 0.8452388984101806,
+        "y": 0.4458343199075624
+      },
+      "hintSha256": [
+        "4d32f9a54aa98936cd2ee2b4506448277906926cd8236758764792408250a7a2",
+        "9244732a812da6c56fe42f4463fa4dbd0e7c1101cec42e750b03dafbd198c7e0",
+        "fefb0e3fb54f57982874e0c3846c0a56de83df1825493b76b36f78db47b4e5a4"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q01ב",
+      "canonicalQuestionSha256": "72b0a2d94719a481aff59df2de2a071463c747c7f25c26ed84757be19e4a40e9",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.01.item.02",
+      "sourceExerciseSha256": "5d794c2fe956b09bb1613137d390f742974c4bda8aa4a0611586a694b2be574c",
+      "q": 1,
+      "part": "ב",
+      "pin": {
+        "page": 1,
+        "x": 0.8465953791630161,
+        "y": 0.5379390049908935
+      },
+      "hintSha256": [
+        "db86f35daeeb619be35241f1fba8df0ac969b6486d04c39325f9c58552c1fee2",
+        "e229d459b5d2c026aea0dea4e0462e36591fe4ab50471334ee523863b018b836",
+        "085a2a5c87364586ea85507a73b96b6dd706b479dbd7682ae4cc9e684275687e"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q01ג",
+      "canonicalQuestionSha256": "72b0a2d94719a481aff59df2de2a071463c747c7f25c26ed84757be19e4a40e9",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.01.item.03",
+      "sourceExerciseSha256": "fcfed5fcf53d785a2c948365a12536814400bdae0765ec6ce0c5fe28a4ec60d2",
+      "q": 1,
+      "part": "ג",
+      "pin": {
+        "page": 1,
+        "x": 0.8478882128002732,
+        "y": 0.6347949421474806
+      },
+      "hintSha256": [
+        "1f48701860de869fbd310c80eb3fa70173540cfb376aa1edbaa496fc1337e281",
+        "3bc85db1131d8bea39243bb0b0c1c62572811798967b822d14193e6bf37cb4c0",
+        "e82d8596a4740d93dec57e961ab6e57d2aacd728d1ee2789db1de8d651e121e3"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q02א",
+      "canonicalQuestionSha256": "3b58ab1cb5de0aebc4e75e8499dab1be24490c6953c1d491f098b1639a238d07",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.02.item.01",
+      "sourceExerciseSha256": "b423b4fc0403dbd6c7fecca0e17cd682e581479f1e90f35e851d834658d7fdd0",
+      "q": 2,
+      "part": "א",
+      "pin": {
+        "page": 2,
+        "x": 0.8452388984101806,
+        "y": 0.26760736851690237
+      },
+      "hintSha256": [
+        "5f9a3d41281e169ff6b2d354788243a9fa90efa0f7e591707a74e739149986bb",
+        "3281358b3835c616125d725873588152f11c3e4b21c180767c18caf33a5433ee",
+        "791b7670ab8f2c1f66ed3f36347e4314a74b8e80bc9771564940a73f015501dc"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q02ב",
+      "canonicalQuestionSha256": "3b58ab1cb5de0aebc4e75e8499dab1be24490c6953c1d491f098b1639a238d07",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.02.item.02",
+      "sourceExerciseSha256": "9b52ff8a44c11a525b86f4c815e5ca2b599f6f40b69ed143cefd682ed8c00bc3",
+      "q": 2,
+      "part": "ב",
+      "pin": {
+        "page": 2,
+        "x": 0.8465953791630161,
+        "y": 0.3597120445380085
+      },
+      "hintSha256": [
+        "107bf748bffbd37e29d3ae0babfe94849193db2e62f1c3969be8649b6fc8ad8d",
+        "30551cd1a2180ab1e522954dfcd962ab5fe9f24c133635d8b26be6266be08a23",
+        "60734c3ca3a8c3efe67b4b25eb5d7aa8ce5f15aba91835701aaf6d77faf161c2"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q02ג",
+      "canonicalQuestionSha256": "3b58ab1cb5de0aebc4e75e8499dab1be24490c6953c1d491f098b1639a238d07",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.02.item.03",
+      "sourceExerciseSha256": "4952a20c109856fd179f8983df6f9e093fea15d653ea247d7c047dd529f761f9",
+      "q": 2,
+      "part": "ג",
+      "pin": {
+        "page": 2,
+        "x": 0.8478882128002732,
+        "y": 0.45656794544569546
+      },
+      "hintSha256": [
+        "32e60e80d98fc239a6a8576b17f596e2d800b21de4054fb099738514cefbdccb",
+        "3870297bbfadfd92b2638dc290d19aa2bc155af57589572492a134d54c454022",
+        "b977b05ff4f2c3ff7ea8aabfa632176954b879d32e01a272939f9c9c405eb5f4"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q03א",
+      "canonicalQuestionSha256": "b7c00846f9fc8882ed07c0f769bdd51849a03fc6ce361b5a078d2fce4c1e0175",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.03.item.01",
+      "sourceExerciseSha256": "eb952e2426d202641d302a049af1ee5ca4d5b3d937884ba611f6fa394e362002",
+      "q": 3,
+      "part": "א",
+      "pin": {
+        "page": 3,
+        "x": 0.8452388984101806,
+        "y": 0.267696468313169
+      },
+      "hintSha256": [
+        "5f5a173239af7ee8e9025d2aeb994897cb3fd05514dafc3c0db8a1b4a46ea50f",
+        "3bbe9f7ceedb8962037048af9d19e5baaf84e5b22f7eccc87e0309a132fc07a6",
+        "0ef96e2a0c4e0b5393cedd4325988edd48e090af20bdcfd7d92f7ba24e2ff6fe"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q03ב",
+      "canonicalQuestionSha256": "b7c00846f9fc8882ed07c0f769bdd51849a03fc6ce361b5a078d2fce4c1e0175",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.03.item.02",
+      "sourceExerciseSha256": "4e44de24a25c758c38e6466bd0d93ea2048f0b2c35bb5918aaeecada8362ba1a",
+      "q": 3,
+      "part": "ב",
+      "pin": {
+        "page": 3,
+        "x": 0.8465953791630161,
+        "y": 0.3598011443342752
+      },
+      "hintSha256": [
+        "694b0d1805309146184b6d76d47951cf7461a730692ed48c18634ddc9d64858c",
+        "738e41bd002b75b0ae774f8e9e94384a925bd8b225aa3bfe5cf849f561bd6aed",
+        "c56ebe2f4478ac30ab1b732a0f476c8c9e0f25f68b3b6d9a2872c08c9e279153"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q03ג",
+      "canonicalQuestionSha256": "b7c00846f9fc8882ed07c0f769bdd51849a03fc6ce361b5a078d2fce4c1e0175",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.03.item.03",
+      "sourceExerciseSha256": "9a850bd62e668f3ff73c258d5fa1c34ef3cf9593cb13bb161b04b75a638f49f8",
+      "q": 3,
+      "part": "ג",
+      "pin": {
+        "page": 3,
+        "x": 0.8478882128002732,
+        "y": 0.45665708149086215
+      },
+      "hintSha256": [
+        "2e0457cc1d26e538e46acc7fdfb26b67b1e698dfd9d56c243b2665c36ef6f541",
+        "f1f1531300451f0703e8cc5ea299b3b4d7730c1adf967faaeb150b5d0a80f8de",
+        "f5827ea33d09a7d17c18a6cc44f6984b0a2856ce00644acd1b696ebb1fd3be1c"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q04א",
+      "canonicalQuestionSha256": "a109acdd1d3d74901c1cdf4276960d805f362d4208cf272b0ce1f892f1db10b5",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.04.item.01",
+      "sourceExerciseSha256": "617d3444115446cf69a054d05065868e6ba56a6bfcf263027c98e4c92bc31f7b",
+      "q": 4,
+      "part": "א",
+      "pin": {
+        "page": 4,
+        "x": 0.8452388984101806,
+        "y": 0.3333523156739809
+      },
+      "hintSha256": [
+        "8efd2d5efd880947bb11113b2112b94651a592f8c13cb1a0131931be4d41890e",
+        "719617f7a689408358dba9f727533f94167398f3581ca7d50c907323b5cad7dd",
+        "7cba3f52663c253932bdd8acb9f933afe4a483255189ba5fc85900bc306b6ff9"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q04ב",
+      "canonicalQuestionSha256": "a109acdd1d3d74901c1cdf4276960d805f362d4208cf272b0ce1f892f1db10b5",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.04.item.02",
+      "sourceExerciseSha256": "71eee7f031d41fb763120e4a444447666534e90cbdb0b6d698c0b18c2770ad6e",
+      "q": 4,
+      "part": "ב",
+      "pin": {
+        "page": 4,
+        "x": 0.8465953791630161,
+        "y": 0.425457000757312
+      },
+      "hintSha256": [
+        "d82e0480f4f092423d0837f2b3259ca4dc563457be19b77963d8c68dac959cc5",
+        "7975a7fc628260b283ac76d0ed7426cd8807432df052fefb3745a9c6d02b6953",
+        "9e1cce5fedf98096444f625305a3d7949639149b4b441a36b5b7be460fb43f09"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q04ג",
+      "canonicalQuestionSha256": "a109acdd1d3d74901c1cdf4276960d805f362d4208cf272b0ce1f892f1db10b5",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.04.item.03",
+      "sourceExerciseSha256": "4b4a9b22abc2e4e8430fa8357529fbef77b40c810d5ec0568b25dcd45d483086",
+      "q": 4,
+      "part": "ג",
+      "pin": {
+        "page": 4,
+        "x": 0.8478882128002732,
+        "y": 0.522312937913899
+      },
+      "hintSha256": [
+        "7306c8dd4159d6e41b083bad3b82b46d81c54cddf0ade904a2c7d1384374ee6d",
+        "f76dccb91e5e4089f5250247641c1d4199ee7213dfa6354fc127038330ccb00e",
+        "86ae5d325b23763bea0e93b6c3b352fe3503e779fd57e54473d9d3c18e842a62"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q05א",
+      "canonicalQuestionSha256": "842bb08e81556416c28637e66274dce4f5de447e8e429e1463d467547f8a2b1d",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.05.item.01",
+      "sourceExerciseSha256": "216166e98baed8bc35255f47585b6215bc0d13495d2b890f96ab7849b7c5df34",
+      "q": 5,
+      "part": "א",
+      "pin": {
+        "page": 5,
+        "x": 0.8452388984101806,
+        "y": 0.291699619937533
+      },
+      "hintSha256": [
+        "2569847043ae2360dd30b0db5343d1a4eadcef13b55a2b16d50619c0b7fd3dfc",
+        "35860f6fd1cabb473e7d58651d9bd0915f6fb2b9ff83c728a0160157c1c3c2ec",
+        "cdf19a519a650151d005708d49c2ebe35380decf78e1d775a17bf874830beb16"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q05ב",
+      "canonicalQuestionSha256": "842bb08e81556416c28637e66274dce4f5de447e8e429e1463d467547f8a2b1d",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.05.item.02",
+      "sourceExerciseSha256": "7c23c6aa9c512a947ad50918c382f461821274d8de483f5ba573ae183f31b519",
+      "q": 5,
+      "part": "ב",
+      "pin": {
+        "page": 5,
+        "x": 0.8465953791630161,
+        "y": 0.3838042597097391
+      },
+      "hintSha256": [
+        "2444a6c794bf6b333d31bb251b9407d486a44585e54a3946be6e22928c67c2fc",
+        "ec5148854b7a09af0222edb108231316d754ee8f922d12c97003ce4f45a07ee1",
+        "97ecffe2e2fd44f2bb62fa4aedd9281e5bd2f53c37336587732f2115f829ccaa"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q05ג",
+      "canonicalQuestionSha256": "842bb08e81556416c28637e66274dce4f5de447e8e429e1463d467547f8a2b1d",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.05.item.03",
+      "sourceExerciseSha256": "17784d4df195485a62d32f2a11c6a8ed26d23339c0ece2de4f7660f04055aba4",
+      "q": 5,
+      "part": "ג",
+      "pin": {
+        "page": 5,
+        "x": 0.8478882128002732,
+        "y": 0.48066016061742606
+      },
+      "hintSha256": [
+        "f82ddfe8ac3c7856c4d57cb3b79cc2e47cceef229dbab4774338a74c67187cbb",
+        "83ea1078f4e03c7baa7451972350475e43f3b5ab360e6c0132a1256ea96da475",
+        "4262e259c132b9a7c06759d0d5418b8f289c5ae5780344a4351324744ca786c4"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q06א",
+      "canonicalQuestionSha256": "c822a0d4dacbbff80400633e7d33f6fff4b787dfe036a4c197d2ea433b870cf5",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.06.item.01",
+      "sourceExerciseSha256": "7731cd0cffdf63816299124d04107b9b34387aa98778966958eaadf4fd25c406",
+      "q": 6,
+      "part": "א",
+      "pin": {
+        "page": 6,
+        "x": 0.8452388984101806,
+        "y": 0.291699619937533
+      },
+      "hintSha256": [
+        "c51d5b3d63a5b1233129b8eab04a341e43b366c4cd901c458a548b2e344435b0",
+        "0a7d4d4df5959aad48729c20c2a09fc0ddeaffd7194d7e48239ae86612efb9f1",
+        "083a3d933a5f64e421a1829279dfa1fe64156facf623ed6f8878bd35251fbbc8"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q06ב",
+      "canonicalQuestionSha256": "c822a0d4dacbbff80400633e7d33f6fff4b787dfe036a4c197d2ea433b870cf5",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.06.item.02",
+      "sourceExerciseSha256": "5e0a09a9904d7faca72ff70cadc9e06b92e320173658afb1668ac224482b1606",
+      "q": 6,
+      "part": "ב",
+      "pin": {
+        "page": 6,
+        "x": 0.8465953791630161,
+        "y": 0.3838042597097391
+      },
+      "hintSha256": [
+        "4d5252cbf7ce0c5556e1bda1df83a8a3363672d814225d35ed932d47e13de7c9",
+        "0fc73b9483518c0b551e010056079683482b4fc1b4a9a5908c81bfd15634fa13",
+        "77c223992f76062abc8af4e5f3cac5b21cc66cd382438f40fa1f48e3308243d5"
+      ]
+    },
+    {
+      "exerciseId": "G7-T58-E-Q06ג",
+      "canonicalQuestionSha256": "c822a0d4dacbbff80400633e7d33f6fff4b787dfe036a4c197d2ea433b870cf5",
+      "canonicalItemId": "ms-g7-apt-01-c-r1.question.06.item.03",
+      "sourceExerciseSha256": "0b7bdd16824fb9c3cb6f5ea1c908741d74246eb4df950705bc93513113aba01d",
+      "q": 6,
+      "part": "ג",
+      "pin": {
+        "page": 6,
+        "x": 0.8478882128002732,
+        "y": 0.48066016061742606
+      },
+      "hintSha256": [
+        "796c2da9d9090a31aad318b9a2f76ac05f7a5ca88bdf7c455dc1ede57bcb19d9",
+        "88f2e62a29a094dcd11f7b1a7c869160f07f68733119df1edc7c68b1266b5c75",
+        "b31fcf5adb6a817710226adcb9547bfd2a81f34c7613232f1a4ea07dfde3c411"
+      ]
+    }
+  ]
+}
