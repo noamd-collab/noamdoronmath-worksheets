@@ -467,7 +467,13 @@ const protectedFiles: Record<string, string> = {
   // Removing those two exact lines restores ee86254e above; all other config
   // bytes stay unchanged. Auth/API tests and the client bundle scan preserve
   // owner-only generation and keep both fields out of browser assets.
-  'astro.config.mjs': '2b0d764bd82c356ee210b9ed80941192a7748c8141440d3a5ec8420a00aff707',
+  // 2026-11-28: Grow merchant review. Add only the optional server-secret
+  // GROW_IPN_SECRET and NOAM_TEACHER_GRANT_SECRET schemas, so the IPN route can
+  // verify a signature instead of trusting the browser redirect. Removing those
+  // two exact lines and their three comment lines restores 2b0d764b above; no
+  // value is committed, and tests/env-schema-parity.test.ts keeps the preview
+  // config in step. This is a reviewed configuration change, not a regen.
+  'astro.config.mjs': 'b564cc861f982b0fe384e44c157a31ae064f2dc9d7d5bdae8accb779d86d9a64',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
