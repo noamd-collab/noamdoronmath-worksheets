@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'Comma-separated slugs; empty uses the default 20-game live suite'
+        description: 'Comma-separated slugs; empty uses the default 21-game live suite (20 catalog games + maznayim-2)'
         required: false
         default: ''
       base_url:
@@ -35,7 +35,7 @@ concurrency:
 env:
   BASE: ${{ github.event.inputs.base_url || 'https://www.noamdoronmath.co.il' }}
   LIVE_BASE: ${{ github.event.inputs.base_url || 'https://www.noamdoronmath.co.il' }}
-  SLUGS: ${{ github.event.inputs.slugs || 'mad-hazavit,chukiyot-vedfusim,model-hashetach,tavlat-hashkichut,merchav-hatotsaot,ee-shivyon-batsir,chafifat-meshulashim,yesharim-makbilim,diagramat-haouga,mechonat-hahatsava,bonim-minsara,galgal-haigul,gozrim-umadbikim,maazan-hamemutsa,mishpachat-hamerubaim,motsim-et-hayashar,shinui-baachuzim,zchuchit-hamagdelet,kefel-bezek,tzir-hazman' }}
+  SLUGS: ${{ github.event.inputs.slugs || 'mad-hazavit,chukiyot-vedfusim,model-hashetach,tavlat-hashkichut,merchav-hatotsaot,ee-shivyon-batsir,chafifat-meshulashim,yesharim-makbilim,diagramat-haouga,mechonat-hahatsava,bonim-minsara,galgal-haigul,gozrim-umadbikim,maazan-hamemutsa,mishpachat-hamerubaim,motsim-et-hayashar,shinui-baachuzim,zchuchit-hamagdelet,kefel-bezek,tzir-hazman,maznayim-2' }}
   TOOLS: ${{ github.workspace }}/tools/game-audit
   APP: ${{ github.workspace }}/headless/astro-poc
   A11Y: ${{ github.workspace }}/tools/game-audit
@@ -59,8 +59,10 @@ jobs:
           git fetch origin main
           RELEASE_SHA=$(git show origin/main:.github/workflows/publish-baseline.yml | awk '/RELEASE_SHA:/ {print $2; exit}')
           echo "Resolved RELEASE_SHA from main: $RELEASE_SHA"
+          mkdir -p /tmp/game-audit-latest
+          cp -R tools/game-audit/* /tmp/game-audit-latest/ 2>/dev/null || true
+          git checkout origin/main -- tools/game-audit 2>/dev/null && cp -R tools/game-audit/* /tmp/game-audit-latest/ || true
           if [ -n "$RELEASE_SHA" ] && git cat-file -e "$RELEASE_SHA^{commit}" 2>/dev/null; then
-            cp -R tools/game-audit /tmp/game-audit-latest
             git checkout "$RELEASE_SHA"
             mkdir -p tools/game-audit
             cp -R /tmp/game-audit-latest/* tools/game-audit/
