@@ -959,6 +959,9 @@ for (const [slug, editionId, expectedCounts] of [
   ['parallelogram-trapezoid-area-grade-7', 'ms-20261115-apt-01-r1', [18, 18, 18]],
   ['triangle-area-grade-7', 'ms-20261115-atq-01-r1', [19, 19, 18]],
   ['triangle-calculations-grade-9', 'ms-20261115-ctm-01-r1', [24, 24, 24]],
+  ['area-rectangle-perimeter-grade-7', 'ms-20261115-per-01-r1', [24, 24, 24]],
+  ['pythagoras-applications-grade-7', 'ms-20261115-pya-01-r1', [18, 18, 18]],
+  ['pythagorean-theorem-grade-7', 'ms-20261115-pyt-01-r1', [18, 18, 18]],
 ] as const) {
   test(`${slug} pairs every worksheet level with its full set of section hints`, async () => {
     const doc = await renderTopic(slug);
