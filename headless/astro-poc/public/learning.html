@@ -22,13 +22,7 @@
       <a href="/worksheets?level=hatzava">דפי עבודה לחטיבת הביניים</a>
       <a href="/blog">בלוג</a>
       <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
-      <div class="exact-nav-tools">
-        <button type="button" class="exact-nav-tools__btn" data-tools-toggle aria-expanded="false" aria-controls="addons-menu" aria-haspopup="true">תוספים</button>
-        <div id="addons-menu" class="exact-nav-drop">
-          <a href="/math-tools">מחשבון מדעי</a>
-          <a href="/math-tools#practice-tools">כלי תרגול</a>
-        </div>
-      </div>
+      <a href="/math-tools">כלים</a>
       <a href="/high-school-math">מתמטיקה לתיכון ↗</a>
       <a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>
       <a class="exact-nav-search-mobile" href="/search">חיפוש באתר</a>
@@ -91,20 +85,6 @@
     toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(!panel.hasAttribute('data-open'));});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.hasAttribute('data-open'))setOpen(false);});
     document.addEventListener('click',function(e){if(panel.hasAttribute('data-open')&&!e.target.closest('.exact-header'))setOpen(false);});
-  }
-  var tools=document.querySelector('.exact-nav-tools');
-  var toolsBtn=tools&&tools.querySelector('[data-tools-toggle]');
-  if(tools&&toolsBtn){
-    toolsBtn.addEventListener('click',function(e){
-      e.stopPropagation();
-      var open=tools.hasAttribute('data-open');
-      if(open)tools.removeAttribute('data-open');
-      else tools.setAttribute('data-open','');
-      toolsBtn.setAttribute('aria-expanded',String(!open));
-    });
-    document.addEventListener('click',function(e){
-      if(!tools.contains(e.target)){tools.removeAttribute('data-open');toolsBtn.setAttribute('aria-expanded','false');}
-    });
   }
 })();
 </script>
