@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { handleContactBot, type ContactBotDeps, type Queue } from '../src/lib/contactBot';
 
 const origin = 'https://www.noamdoronmath.co.il';
@@ -46,7 +47,7 @@ describe('private website contact', () => {
   });
   it('authorizes the worker before reaching the queue and scopes claims, reservations and completion', async () => {
     const claimToken = capability();
-    const auth = { authorization: 'Bearer ' + workerToken };
+    const auth = { 'X-Noam-Contact-Worker': workerToken };
     const calls: string[] = [];
     const d = deps(async (action, data) => {
       calls.push(action);
@@ -57,7 +58,13 @@ describe('private website contact', () => {
     });
     assert.equal((await handleContactBot('work', post({ action: 'claim' }), d)).status, 401);
     const differentToken = workerToken.slice(0, -1) + (workerToken.endsWith('a') ? 'b' : 'a');
-    assert.equal((await handleContactBot('work', post({ action: 'claim' }, { authorization: 'Bearer ' + differentToken }), d)).status, 401);
+    for (const headers of [
+      { authorization: 'Bearer ' + workerToken },
+      { 'X-Noam-Contact-Worker': 'Bearer ' + workerToken },
+      { 'X-Noam-Contact-Worker': differentToken },
+    ] as Array<Record<string, string>>) {
+      assert.equal((await handleContactBot('work', post({ action: 'claim' }, headers), d)).status, 401);
+    }
     assert.deepEqual(calls, []);
     assert.deepEqual(await (await handleContactBot('work', new Request(origin, { headers: auth }), d)).json(), { ok: true, service: 'website-contact', version: 1 });
     assert.deepEqual(await (await handleContactBot('work', post({ action: 'claim' }, auth), d)).json(),
@@ -66,5 +73,13 @@ describe('private website contact', () => {
     assert.equal((await handleContactBot('work', post({ action: 'reserveHandoff', ticketId, claimToken }, auth), d)).status, 200);
     assert.equal((await handleContactBot('work', post({ action: 'complete', ticketId, claimToken, answer: 'test' }, auth), d)).status, 200);
     assert.equal((await handleContactBot('work', post({ action: 'claim' }, auth), deps(async () => null))).status, 204);
+  });
+  it('keeps the Wix-reserved Authorization header out of the private server handler and credentials out of browser code', () => {
+    const handler = readFileSync(new URL('../src/lib/contactBot.ts', import.meta.url), 'utf8');
+    assert.doesNotMatch(handler, /headers\s*\.\s*get\s*\(\s*['"]authorization['"]/i);
+    assert.match(handler, /headers\.get\('X-Noam-Contact-Worker'\)/);
+    for (const asset of ['../public/nd-contact-bot.js', '../src/components/ContactBot.astro']) {
+      assert.doesNotMatch(readFileSync(new URL(asset, import.meta.url), 'utf8'), /X-Noam-Contact-Worker|CONTACT_BOT_WORKER_TOKEN/i);
+    }
   });
 });
