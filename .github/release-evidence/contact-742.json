@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "failedDeploymentId": 8152724032,
+  "failedRunId": 46319994188,
+  "failedSha": "85b97aee741c8793df49434f61d1cb5171e61063",
+  "previousDeploymentId": 8152306029,
+  "confirmedLiveSha": "84fa55aed9c3f63c72dc66711518a9726a3c59bd",
+  "observedAt": "2026-11-29T22:54:17.988466+00:00",
+  "prePromotionFailureVerified": true,
+  "fullSourceShaProven": false,
+  "observationConclusion": "consistent-with-previous-confirmed-live",
+  "evidenceSummary": "The publish job reached Wix app deployment finalization and ended with FailedFinalizingAppDeployment after the HTTPS connection was refused. It did not report a successful finalization or production release. The preceding guarded deployment succeeded. Two fresh production /privacy responses contained the three previous Git text blocks and none of the three candidate replacements. The live public index matched the predecessor and is identical in these two source trees. These observations support the previous guarded SHA within the scope of the checks.",
+  "evidenceUrl": "https://github.com/noamd-collab/noamdoronmath-worksheets/actions/runs/46319994188/job/141525762076",
+  "publicIndexSha256": "f8586a9b23dd93f0770e725ae8073213db0585502297936262ce44ac62bad985",
+  "privacyBlockOrder": [
+    "last-updated paragraph",
+    "contact-bot processing paragraph",
+    "Wix service provider list item"
+  ],
+  "privacyBlocks": {
+    "previous": [
+      "dceb969236c8c6a1e332fbd9aa7b6ab6abd257bcf2d3ffc5844e00d0eda979f8",
+      "d056e18084b227935a137f07b48f3b6300c34e1e94b30559e81073489f2d81ea",
+      "b53814799c58643ebc55ee23be0ae39fe4cd36ef9383ecbafb20cccaf607bfa7"
+    ],
+    "candidate": [
+      "5805896d3bb8feede0b42cb25639854825fe5295f65021d15e8b8a16ddf173d3",
+      "0d6ca06b125dce3246fa5a12a69eedae7c442ef95e478f8502b9a5cfc0f85370",
+      "e0d005a922589833313873abb3dcff98cf45c80e1524d0ce4309748336e8cd8d"
+    ]
+  },
+  "publicPrivacyObservations": [
+    {
+      "observedAt": "2026-11-29T22:54:17.963657+00:00",
+      "httpStatus": 200,
+      "htmlSha256": "1b5f5e668e6b31fa36322ccea9a4127d3e95be14a55d0b4b93fa56ed12e22080",
+      "previousExactBlocks": 3,
+      "candidateExactBlocks": 0
+    },
+    {
+      "observedAt": "2026-11-29T22:54:17.988466+00:00",
+      "httpStatus": 200,
+      "htmlSha256": "1b5f5e668e6b31fa36322ccea9a4127d3e95be14a55d0b4b93fa56ed12e22080",
+      "previousExactBlocks": 3,
+      "candidateExactBlocks": 0
+    }
+  ],
+  "failureEvidence": {
+    "failedControllerSha": "f824611c03c34de61e461d276baacd7857ad3c05",
+    "failedJobId": 141525762076,
+    "failedStatusId": 23456298060,
+    "failedDeploymentState": "error",
+    "previousSuccessfulRunId": 46316814812,
+    "previousSuccessStatusId": 23454892867,
+    "classification": "FailedFinalizingAppDeployment",
+    "underlyingError": "ECONNREFUSED",
+    "phase": "completeAppDeployment",
+    "failureObservedAt": "2026-11-29T22:52:43.3580448Z"
+  },
+  "proofLimits": [
+    "The public fingerprints distinguish the two privacy documents at the sampled edge and time. They do not attest all site resources, origin nodes, or a complete source commit.",
+    "No Wix-reported production revision identifier was available for an independent full deployment lookup.",
+    "Any write needs separate explicit approval of the exact subsequent main-workflow dry-run plan."
+  ]
+}

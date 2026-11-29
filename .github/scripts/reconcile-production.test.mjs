@@ -5,7 +5,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INCIDENT, EVIDENCE_PATH, reconcileProduction, validateEvidence, writeConfirmation } from './reconcile-production.mjs';
+import { INCIDENT, EVIDENCE_PATH, incidentByDeploymentId, reconcileProduction, validateEvidence, writeConfirmation } from './reconcile-production.mjs';
+import { CONTACT, verifyContactPrivacy } from './reconcile-contact-742.mjs';
 import { readLiveDeployment, publicationRequested, readApprovedSha } from './production-release.mjs';
 
 const NOW = Date.parse('2026-11-11T10:00:00Z');
@@ -263,4 +264,31 @@ test('CLI refuses execution outside a manual main workflow before touching APIs'
   const script = new URL('./reconcile-production.mjs', import.meta.url);
   const result = spawnSync(process.execPath, [script.pathname], { env: { PATH: process.env.PATH }, encoding: 'utf8' });
   assert.equal(result.status, 1); assert.match(result.stderr, /only from the reviewed main workflow/);
+});
+
+test('the contact reconciliation selects only reviewed IDs and all six distinguishing blocks', async () => {
+  assert.equal(incidentByDeploymentId('8152724032'), CONTACT);
+  assert.equal(incidentByDeploymentId(INCIDENT.failedDeploymentId), INCIDENT);
+  assert.throws(() => incidentByDeploymentId(8152724033), /Unknown reconciliation incident/);
+  const evidence = JSON.parse(readFileSync(new URL('../release-evidence/contact-742.json', import.meta.url)));
+  assert.equal(evidence.failureEvidence.failedJobId, CONTACT.failedJobId);
+  assert.equal(evidence.failureEvidence.previousSuccessStatusId, CONTACT.previousStatusId);
+  assert.equal(new Set([...evidence.privacyBlocks.previous, ...evidence.privacyBlocks.candidate]).size, 6);
+  const markers = { previous: ['Date A', 'Local handling', 'Wix: "A"'], candidate: ['Date B', 'Cloud handling', 'Wix B'] };
+  const old = '<p>Date A</p><p>Local <strong>handling</strong></p><ul><li>Wix: &quot;A&quot;</li></ul>';
+  const urls = new Set();
+  const serve = (body, status = 200) => async (url, init) => {
+    assert.equal(new URL(url).origin + new URL(url).pathname, 'https://www.noamdoronmath.co.il/privacy');
+    assert.ok(!urls.has(url)); urls.add(url);
+    assert.equal(init.method, 'GET'); assert.equal(init.redirect, 'error'); assert.equal(init.cache, 'no-store');
+    return new Response(body, { status, headers: { 'content-type': 'text/html' } });
+  };
+  await verifyContactPrivacy(serve(old), markers);
+  await assert.rejects(verifyContactPrivacy(serve('<!--' + old + '-->'), markers), /no longer uniquely/);
+  await assert.rejects(verifyContactPrivacy(serve('<script>' + old + '</script>'), markers), /no longer uniquely/);
+  for (const text of markers.candidate) {
+    await assert.rejects(verifyContactPrivacy(serve(old + '<p>' + text + '</p>'), markers), /no longer uniquely/);
+  }
+  await assert.rejects(verifyContactPrivacy(serve(old.replace('Date A', 'Date B')), markers), /no longer uniquely/);
+  await assert.rejects(verifyContactPrivacy(serve(old, 503), markers), /unavailable/);
 });
