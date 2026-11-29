@@ -102,7 +102,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       if (pack.number === 111) {
         assert.equal(added.levels[i].partialHints?.href, '/ramzi-partial?pdf=' + level.pdfId);
         assert.equal(added.levels[i].partialHints?.label, 'רמזי ל־60 סעיפים');
-      } else if (pack.number === 112 || pack.number === 113) {
+      } else if ([112, 113, 114].includes(pack.number)) {
         assert.deepEqual(added.levels[i].partialHints, {
           href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
           label: 'רמזי',
@@ -110,7 +110,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       } else {
         assert.equal(added.levels[i].partialHints, undefined);
       }
-      if (pack.number === 113) {
+      if (pack.number === 113 || pack.number === 114) {
         const index = parsePartialHintIndex(
           read('headless/astro-poc/public/noam-ai/partial-hints/' + level.pdfId + '.json'), level.pdfId);
         assert.ok(index);
@@ -118,7 +118,8 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
         assert.equal(index.pdfSha256, level.pdfSha256);
         assert.equal(index.levelCode, level.viewerLevel);
         assert.equal(index.items.length, file.items);
-        assert.ok(index.items.every(item => item.pin.page < 13), 'Grade 8 review answer pages start at page 13');
+        const firstAnswerPage = pack.number === 113 ? 13 : 9;
+        assert.ok(index.items.every(item => item.pin.page < firstAnswerPage), pack.slug);
       }
       assert.ok(parts.some(part => part.contentUrl === activeDownload));
       media.add(activeLevel.pdfId);

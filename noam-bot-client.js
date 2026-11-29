@@ -11,6 +11,7 @@
 
   var VERIFY_MESSAGE = "לא הצלחנו להשלים את בדיקת האבטחה. נסו שוב בעוד רגע.";
   var ACTIONS = {
+    ask: "noam_website_contact",
     noamImageAnalyze: "noam_image_analyze",
     noamImageSolve: "noam_image_solve",
     noamDiagramPlan: "noam_diagram_plan",
