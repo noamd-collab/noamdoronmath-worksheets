@@ -10,6 +10,7 @@ Exit status is 1 when any game has a finding, so it can gate a fix.
 """
 import argparse
 import json
+import os
 import pathlib
 import re
 import sys
@@ -17,15 +18,23 @@ import sys
 ap = argparse.ArgumentParser()
 ap.add_argument("--tools", required=True, type=pathlib.Path)
 ap.add_argument("--shots-root", default="shots-live")
+ap.add_argument("--step-summary", action="store_true",
+                help="Also append the Markdown table to $GITHUB_STEP_SUMMARY if set")
 ap.add_argument("slugs", nargs="+")
 a = ap.parse_args()
 T = a.tools
 
 rows = []
 for s in a.slugs:
-    shots = json.load(open(T / a.shots_root / s / "summary.json", encoding="utf-8"))
-    audit = json.load(open(T / "audit-live" / f"{s}.json", encoding="utf-8"))
+    shots_path = T / a.shots_root / s / "summary.json"
+    audit_path = T / "audit-live" / f"{s}.json"
+    shots = json.load(open(shots_path, encoding="utf-8")) if shots_path.exists() else {"viewports": {}}
+    audit = json.load(open(audit_path, encoding="utf-8")) if audit_path.exists() else {"pages": {}}
     errs, overflow, small, svgout, steps, kb = [], 0, 0, 0, 0, []
+    if not shots_path.exists():
+        errs.append("missing shots summary.json")
+    if not audit_path.exists():
+        errs.append("missing audit-live json")
     for vp, v in shots["viewports"].items():
         errs += [f"{vp}: {e}" for e in v.get("errors") or []]
         for r in v.get("steps") or []:
@@ -51,13 +60,24 @@ for s in a.slugs:
     rows.append(dict(slug=s, steps=steps, errors=len(errs), auditProblems=aprops, overflow=overflow,
                      small=small, svgout=svgout, noKeyboard=kb, flow=sorted(set(flow)), drag=drags))
 
-print("| game | steps | console errors | audit problems | overflow | small targets | svg text out | scenes without keyboard | zero-pointer flow | drag |")
-print("|---|---|---|---|---|---|---|---|---|---|")
+lines = [
+    "| game | steps | console errors | audit problems | overflow | small targets | svg text out | scenes without keyboard | zero-pointer flow | drag |",
+    "|---|---|---|---|---|---|---|---|---|---|",
+]
 for r in rows:
-    print(f"| {r['slug']} | {r['steps']} | {r['errors']} | {r['auditProblems']} | {r['overflow']} | "
-          f"{r['small']} | {r['svgout']} | {len(r['noKeyboard'])} | {','.join(r['flow']) or '-'} | "
-          f"{'/'.join(r['drag'])} |")
+    lines.append(
+        f"| {r['slug']} | {r['steps']} | {r['errors']} | {r['auditProblems']} | {r['overflow']} | "
+        f"{r['small']} | {r['svgout']} | {len(r['noKeyboard'])} | {','.join(r['flow']) or '-'} | "
+        f"{'/'.join(r['drag'])} |"
+    )
 issues = [r for r in rows if r["errors"] or r["auditProblems"] or r["overflow"] or r["small"]
           or r["svgout"] or r["noKeyboard"] or any(x != "OK" for x in r["drag"])]
-print("\nissues:", json.dumps(issues, ensure_ascii=False, indent=1) if issues else "none")
+lines.append("")
+lines.append("issues: " + (json.dumps(issues, ensure_ascii=False, indent=1) if issues else "none"))
+output = "\n".join(lines)
+print(output)
+summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+if a.step_summary and summary_file:
+    with open(summary_file, "a", encoding="utf-8") as fh:
+        fh.write(output + "\n")
 sys.exit(1 if issues else 0)
