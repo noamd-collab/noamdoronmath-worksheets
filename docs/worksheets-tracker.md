@@ -1044,3 +1044,7 @@ Package 112 (G8-T158) uses the [corrected level A worksheet](middle-112-pdf-corr
 ### Grade 8 summary review with Ramzi, 29 November 2026
 
 Package 113 (G8-T159) links the existing grade 8 summary review PDFs to Ramzi from the catalog and topic page. Each reader opens the printed worksheet with text hints beside the matching sections. The answer appendix stays free of hint markers.
+
+### Grade 8 summative assessment with Ramzi, 29 November 2026
+
+Package 114 (G8-T160) connects the grade 8 summative assessment PDFs to Ramzi at all three levels. Each reader links text hints to the corresponding printed subsection. The answer appendix starts on page 9 at every level.
