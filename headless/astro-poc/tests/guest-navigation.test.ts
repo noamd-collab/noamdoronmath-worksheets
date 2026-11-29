@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parseHTML } from 'linkedom';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog.ts';
 import {
   buildWorksheetHref,
@@ -27,8 +28,10 @@ function topicByPrefix(grade: number, prefix: string) {
 describe('guest navigation routing (HEADLESS-MIGRATION-14)', () => {
   it('learning.html brand/home points at preview root, catalog at /worksheets', () => {
     const html = readFileSync(join(pub, 'learning.html'), 'utf8');
-    assert.ok(html.includes('class="nl-brand" href="/"'));
-    assert.ok(!html.includes('class="nl-brand" href="https://www.noamdoronmath.co.il/"'));
+    const { document } = parseHTML(html);
+    const brands = document.querySelectorAll('header a.nl-brand');
+    assert.equal(brands.length, 1);
+    assert.equal(brands[0].getAttribute('href'), '/');
     assert.ok(html.includes('href="/worksheets">לכל דפי העבודה'));
     // Policy mailto / accessibility may remain production; brand must not.
   });

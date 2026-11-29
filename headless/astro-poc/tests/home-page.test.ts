@@ -137,13 +137,14 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
       'href="/teachers"',
       'למורים',
       'aria-label="למורים, Beta"',
-      'data-peek="teachers"',
       '<span class="exact-nav-new" aria-hidden="true">Beta</span>',
     ]) {
       assert.ok(html.includes(needle), `missing ${needle}`);
     }
     assert.match(html, /href="\/high-school-math"[^>]*>\s*מתמטיקה לתיכון\s*(?:<span[^>]*>\s*)?(?:↗|\(חיצוני\))\s*(?:<\/span>\s*)?<\/a>/,
       'high-school destination retains its visible external indicator');
+    const menu = html.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    assert.doesNotMatch(menu, /data-peek=/, 'page previews must not cover the open navigation menu');
     assert.equal(html.includes('הביינים'), false, 'must use הביניים spelling');
     assert.doesNotMatch(html, /href="\/worksheets"[^>]*>\s*דפי עבודה\s*</,
       'single worksheets nav item must be split');

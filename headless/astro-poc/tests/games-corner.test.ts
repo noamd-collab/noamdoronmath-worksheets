@@ -269,7 +269,7 @@ describe('games corner in nav, sitemap and link resolver', () => {
     for (const game of ENGINE_GAMES) assert.equal(resolveActiveNav(gamePath(game)), 'games');
     assert.ok(header.includes('GAMES_INDEX_PATH'));
     assert.ok(header.includes('aria-label="משחקים"'));
-    assert.ok(header.includes('תוספים'));
+    assert.ok(header.includes('תרגול וכלים'));
     assert.ok(header.includes('מחשבון מדעי'));
     assert.equal(header.includes('משחקים וכלים'), false);
     assert.equal(header.includes('aria-haspopup="true" aria-label="משחקים"'), false);

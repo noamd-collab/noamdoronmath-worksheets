@@ -195,15 +195,22 @@ function beforeAddonsNav(file: string, content: string): string {
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
-    // Only undo the header mount and the two cache keys before applying the historical checks.
-    const headerChanges = [
-      ['    <span data-noam-ai-launch-slot></span>\n', ''],
-      ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
+    // The shared menu replaced only the header, its inline handler, and asset tags.
+    // Reconstruct the previous document before checking its historical content hashes.
+    const priorMenu = JSON.parse(read('tests/fixtures/learning-header-before-site-menu.json'));
+    const header = content.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header);
+    assert.equal(sha256(header), '6d27942c3113e95645756ebd666e0adb14b3e485c53d0cb70972c36b6c49367b', 'reviewed learning menu markup');
+    content = content.replace(header, () => priorMenu.header);
+    const assetChanges = [
+      ['noam-learning.css?v=20261129-header-menu', 'noam-learning.css?v=20261125-addons-1'],
+      ['<link rel="stylesheet" href="/noam-header-menu.css">\n<script src="/noam-header-menu.js" defer></script>\n', ''],
       ['noam-site-companion.js?v=20261129-header-launch', 'noam-site-companion.js'],
+      ['</footer>\n', '</footer>\n' + priorMenu.inlineMenu],
     ];
-    for (const [current, previous] of headerChanges) {
-      assert.equal(content.split(current).length, 2, 'one exact Noam AI header change');
-      content = content.replace(current, previous);
+    for (const [current, previous] of assetChanges) {
+      assert.equal(content.split(current).length, 2, 'one exact header update');
+      content = content.replace(current, () => previous);
     }
   }
   content = beforeGrowLegalLinks(file, content);
@@ -686,7 +693,10 @@ describe('exact-design protected live-baseline boundaries', () => {
     // Authored metadata gains ownership markers; server-seo.test.ts verifies
     // removal of matching Wix defaults before delivery instead of client JS.
     // Existing fonts, icons, schema and metadata values remain protected here.
-    assert.equal(sha256(head), 'dc55bfedb5005d62e74aa6bd198f92ef02eaeeadf1f9a5002e1c8d5d2cc242d8');
+    const menuAssets = '    <link rel="stylesheet" href="/noam-header-menu.css" />\n' +
+      '    <script is:inline src="/noam-header-menu.js" defer></script>\n';
+    assert.equal(head.split(menuAssets).length, 2);
+    assert.equal(sha256(head.replace(menuAssets, '')), 'dc55bfedb5005d62e74aa6bd198f92ef02eaeeadf1f9a5002e1c8d5d2cc242d8');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {
