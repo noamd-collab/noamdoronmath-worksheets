@@ -74,6 +74,7 @@ body.nl-page .nl-shell{
   padding:28px 72px 88px;
 }
 body.nl-page .nl-header.exact-header{
+  container:learning-header / inline-size;
   position:sticky;
   top:0;
   z-index:20;
@@ -86,7 +87,7 @@ body.nl-page .nl-header.exact-header{
 }
 body.nl-page .nl-header__row{
   width:100%;
-  max-width:1200px;
+  max-width:1320px;
   margin:0 auto;
   padding:10px 24px;
   display:flex;
@@ -95,7 +96,9 @@ body.nl-page .nl-header__row{
   flex-wrap:wrap;
   box-sizing:border-box;
 }
+body.nl-page .nl-header .nl-brand{min-width:0;}
 body.nl-page .nl-header .nl-brand__logo{
+  max-width:100%;object-fit:contain;
   height:68px!important;
   width:auto!important;
   display:block;
@@ -224,39 +227,28 @@ body.nl-page .nl-all-worksheets{
 body.nl-page .exact-nav-toggle,
 body.nl-page .exact-nav-learn-mobile,
 body.nl-page .exact-nav-search-mobile{display:none!important;}
-@media (min-width: 900px) {
-  body.nl-page .nl-header.exact-header {height:90px;box-sizing:border-box;}
-  body.nl-page .nl-header__row {flex-wrap:nowrap!important;gap:8px!important;height:100%;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;padding-inline:12px!important;}
-  body.nl-page .nl-primary-nav {flex-wrap:nowrap!important;justify-content:space-between;gap:4px!important;min-width:0;font-size:14px;}
+@container learning-header (min-width: 1024px) {
+  body.nl-page .nl-header__row {flex-wrap:nowrap!important;gap:10px!important;height:60px;box-sizing:border-box;padding-block:0!important;padding-inline:12px!important;}
+  body.nl-page .nl-primary-nav {flex:1 0 max-content;flex-wrap:nowrap!important;justify-content:space-between;gap:4px!important;font-size:14px;}
   body.nl-page .nl-primary-nav > a,
   body.nl-page .nl-primary-nav > .exact-nav-tools {flex:0 0 auto;}
   body.nl-page .nl-primary-nav > a,
   body.nl-page .exact-nav-tools__btn {padding:6px 7px!important;white-space:nowrap;}
-  body.nl-page .exact-header__learn {padding:8px 12px!important;font-size:14px!important;white-space:nowrap;}
+  body.nl-page .exact-header__learn {flex:none;padding:8px 12px!important;font-size:14px!important;white-space:nowrap;}
 }
-@media (min-width: 900px) and (max-width: 1279px) {
-  body.nl-page .nl-header__row {gap:6px!important;padding-inline:8px!important;}
-  body.nl-page .nl-primary-nav {font-size:13px!important;}
+@container learning-header (min-width: 1024px) and (max-width: 1279px) {
+  body.nl-page .nl-header__row {gap:4px!important;padding-inline:8px!important;}
+  body.nl-page .nl-header__row > [data-noam-ai-launch-slot] {margin-inline-end:6px;}
+  body.nl-page .nl-primary-nav {font-size:13px!important;gap:2px!important;}
   body.nl-page .nl-primary-nav > a,
-  body.nl-page .exact-nav-tools__btn {padding:6px 3px!important;}
-  body.nl-page .exact-header__learn {padding:8px 8px!important;font-size:13px!important;}
+  body.nl-page .exact-nav-tools__btn {padding:6px 2px!important;}
+  body.nl-page .exact-header__learn {padding:8px 6px!important;font-size:13px!important;}
   body.nl-page .exact-nav-new {padding:0 4px;}
-}
-@media (min-width: 900px) and (max-width: 1023.98px) {
-  body.nl-page .nl-header__row {gap:6px!important;padding-inline:6px!important;}
-  body.nl-page .nl-primary-nav {font-size:12px!important;}
-  /* 1.2em rainbow label needs 1px less padding here so למורים does not cover הלמידה שלי. */
-  body.nl-page .nl-primary-nav > a,
-  body.nl-page .exact-nav-tools__btn {padding:6px 4px!important;}
-  body.nl-page .exact-header__learn {padding:8px 8px!important;font-size:12px!important;}
-}
-@media (min-width: 1100px) and (max-width: 1279px) {
-  body.nl-page .nl-primary-nav {font-size:15px!important;}
-  body.nl-page .nl-primary-nav > a,
-  body.nl-page .exact-nav-tools__btn {padding:6px 7px!important;}
 }
 @media(max-width:899.98px){
   body.nl-page .nl-shell{padding:20px 60px 88px;}
+}
+@container learning-header (max-width:1023.98px){
   body.nl-page .nl-header__row{flex-wrap:nowrap!important;gap:10px!important;padding:8px 14px!important;position:relative;}
   body.nl-page .nl-header .nl-brand__logo{height:52px!important;width:auto!important;}
   body.nl-page .exact-header__learn{display:none!important;}

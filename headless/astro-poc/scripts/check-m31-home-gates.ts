@@ -89,7 +89,7 @@ async function checkViewport(label: string, width: number, height: number) {
         middle: document.body.innerText.includes('חטיבת ביניים'),
         elem: document.body.innerText.includes('יסודי ומוכנות'),
         challenge: document.body.innerText.includes('אתגר והעשרה'),
-        tools: document.body.innerText.includes('תוספים'),
+        tools: document.body.innerText.includes('כלים'),
         highschool: document.body.innerText.includes('מתמטיקה לתיכון'),
         a11y: document.body.innerText.includes('הצהרת נגישות'),
         privacyLinked: !![...document.querySelectorAll('.site-footer__legal a')].some(

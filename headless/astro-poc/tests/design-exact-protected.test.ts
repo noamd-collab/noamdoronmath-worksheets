@@ -69,6 +69,10 @@ function beforeScaleFeedback(content: string): string {
 
 // Restore the single GET and its two stale-response guards from f25bd4798.
 function beforeManifestRecovery(content: string): string {
+  // Restore only the obsolete launcher positioning rule before comparing historic viewer hashes.
+  const adjacent = '  .fab.hidden,.panel.hidden{display:none}';
+  assert.equal(content.split(adjacent).length, 2, 'one reviewed mobile viewer CSS location');
+  content = content.replace(adjacent, '  #noam-accessibility{right:max(10px,env(safe-area-inset-right))!important;bottom:calc(10px + var(--noam-tools-height) + var(--noam-badge-height) + env(safe-area-inset-bottom))!important}\n' + adjacent);
   content = beforeScaleFeedback(content);
   const requests = content.match(/^  function isCurrentLoad\(\)\{\n[\s\S]*?^  return fetchManifest\(\)$/gm) || [];
   assert.equal(requests.length, 1, 'one manifest retry block');
@@ -190,6 +194,32 @@ function beforeAddonsNav(file: string, content: string): string {
   return content;
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
+  if (file === 'public/learning.html') {
+    const toolsLink = [
+      [
+        '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <a href="/math-tools">כלים</a>',
+        '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <div class="exact-nav-tools">\n        <button type="button" class="exact-nav-tools__btn" data-tools-toggle aria-expanded="false" aria-controls="addons-menu" aria-haspopup="true">תוספים</button>\n        <div id="addons-menu" class="exact-nav-drop">\n          <a href="/math-tools">מחשבון מדעי</a>\n          <a href="/math-tools#practice-tools">כלי תרגול</a>\n        </div>\n      </div>',
+      ],
+      [
+        "    document.addEventListener('click',function(e){if(panel.hasAttribute('data-open')&&!e.target.closest('.exact-header'))setOpen(false);});\n  }\n})();",
+        "    document.addEventListener('click',function(e){if(panel.hasAttribute('data-open')&&!e.target.closest('.exact-header'))setOpen(false);});\n  }\n  var tools=document.querySelector('.exact-nav-tools');\n  var toolsBtn=tools&&tools.querySelector('[data-tools-toggle]');\n  if(tools&&toolsBtn){\n    toolsBtn.addEventListener('click',function(e){\n      e.stopPropagation();\n      var open=tools.hasAttribute('data-open');\n      if(open)tools.removeAttribute('data-open');\n      else tools.setAttribute('data-open','');\n      toolsBtn.setAttribute('aria-expanded',String(!open));\n    });\n    document.addEventListener('click',function(e){\n      if(!tools.contains(e.target)){tools.removeAttribute('data-open');toolsBtn.setAttribute('aria-expanded','false');}\n    });\n  }\n})();",
+      ],
+    ] as const;
+    for (const [current, previous] of toolsLink) {
+      assert.equal(content.split(current).length, 2, 'one exact direct tools nav hunk');
+      content = content.replace(current, previous);
+    }
+    // Only undo the header mount and the two cache keys before applying the historical checks.
+    const headerChanges = [
+      ['    <span data-noam-ai-launch-slot></span>\n', ''],
+      ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
+      ['noam-site-companion.js?v=20261129-header-launch', 'noam-site-companion.js'],
+    ];
+    for (const [current, previous] of headerChanges) {
+      assert.equal(content.split(current).length, 2, 'one exact Noam AI header change');
+      content = content.replace(current, previous);
+    }
+  }
   content = beforeGrowLegalLinks(file, content);
   content = beforeAddonsNav(file, content);
   content = beforeLearningNavRainbow(file, content);

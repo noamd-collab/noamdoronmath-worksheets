@@ -34,6 +34,19 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
     assert.ok(html.includes('href="/math-tools"'));
   });
 
+  it('gives the site, learning and teacher menus exactly one adjacent Noam AI launcher slot', () => {
+    const shells = [
+      join(src, 'components', 'SiteHeader.astro'),
+      join(pub, 'learning.html'),
+      join(src, 'teacher-pages', 'wizard.html'),
+    ];
+    for (const shell of shells) {
+      const header = readFileSync(shell, 'utf8').match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+      assert.equal(header.match(/data-noam-ai-launch-slot/g)?.length, 1, shell);
+      assert.match(header, /<\/button>\s*<span data-noam-ai-launch-slot><\/span>\s*<nav\b/, shell);
+    }
+  });
+
   it('learning.html uses the same per-letter משחקים link as SiteHeader', () => {
     const html = readFileSync(join(pub, 'learning.html'), 'utf8');
     const css = readFileSync(join(pub, 'noam-learning.css'), 'utf8');
@@ -43,9 +56,10 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
     assert.match(games[1], /aria-label="משחקים"/);
     assert.equal(games[1].includes('aria-haspopup'), false);
     assert.match(games[2], /<span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span>/);
-    assert.match(html, /data-tools-toggle[^>]*>תוספים</);
-    assert.match(html, /href="\/math-tools">מחשבון מדעי</);
-    assert.match(html, /href="\/math-tools#practice-tools">כלי תרגול</);
+    assert.match(html, /<a href="\/math-tools">כלים<\/a>/);
+    assert.equal(html.includes('data-tools-toggle'), false);
+    assert.equal(html.includes('aria-haspopup'), false);
+    assert.equal(html.includes('addons-menu'), false);
     assert.equal(html.includes('פינת המשחקים של אליהו'), false);
     assert.equal(html.includes('משחקים וכלים'), false);
     assert.equal(html.includes('/games/kefel-mekutsar-2'), false);
@@ -60,7 +74,11 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
     const html = readFileSync(join(src, 'teacher-pages', 'wizard.html'), 'utf8');
     assert.match(
       html,
-      /href="https:\/\/www\.noamdoronmath\.co\.il\/math-tools" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span><\/a>/
+      /class="exact-nav-games" href="https:\/\/www\.noamdoronmath\.co\.il\/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /href="https:\/\/www\.noamdoronmath\.co\.il\/math-tools">כלים</
     );
     assert.match(html, /\.exact-nav-rainbow>span:nth-child\(4n\+1\)\{color:#c92f55\}/);
   });
