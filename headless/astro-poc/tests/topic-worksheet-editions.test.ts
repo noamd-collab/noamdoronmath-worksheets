@@ -338,7 +338,8 @@ test('the composite-area landing pairs package 092 with each reviewed reader and
   assert.equal(primary.querySelectorAll('a.partial-ramzi-link').length, 3);
   assert.deepEqual([...secondary.querySelectorAll('a.partial-ramzi-link')].map(link =>
     [link.getAttribute('href'), link.textContent?.trim()]),
-    [['/ramzi-partial?pdf=c88fd53420e3453faa750d2bef87606b', 'רמזי ל־17 סעיפים']]);
+    ['c88fd53420e3453faa750d2bef87606b', '0e92791368cd437cb51646743d386d74', '34173090bfe14f1da13165d1f09e94cd']
+      .map(pdf => ['/ramzi-partial?pdf='+pdf, 'רמזי ל־18 סעיפים']));
   for (const [topicId, group] of [[46, primary], [45, secondary]] as const) {
     const original = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
     assert.deepEqual([...group.querySelectorAll('a[data-edition-id]')].map(link => link.getAttribute('href')),
@@ -953,3 +954,24 @@ test('the new reduced-track landing percentages-grade-9 exposes exactly the thre
   const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
   assert.equal(new Set(anchors).size, anchors.length, 'unique anchors');
 });
+
+for (const [slug, editionId, expectedCounts] of [
+  ['parallelogram-trapezoid-area-grade-7', 'ms-20261115-apt-01-r1', [18, 18, 18]],
+  ['triangle-area-grade-7', 'ms-20261115-atq-01-r1', [19, 19, 18]],
+  ['triangle-calculations-grade-9', 'ms-20261115-ctm-01-r1', [24, 24, 24]],
+  ['area-rectangle-perimeter-grade-7', 'ms-20261115-per-01-r1', [24, 24, 24]],
+  ['pythagoras-applications-grade-7', 'ms-20261115-pya-01-r1', [18, 18, 18]],
+  ['pythagorean-theorem-grade-7', 'ms-20261115-pyt-01-r1', [18, 18, 18]],
+] as const) {
+  test(`${slug} pairs every worksheet level with its full set of section hints`, async () => {
+    const doc = await renderTopic(slug);
+    const pdfLinks = [...doc.querySelectorAll(`#topic-levels a[data-edition-id="${editionId}"]`)];
+    assert.deepEqual(pdfLinks.map(a => a.getAttribute('data-level-key')), ['a', 'b', 'c']);
+    for (const [level, link] of pdfLinks.entries()) {
+      const pdf = link.getAttribute('href')?.match(/d8e7ad_([0-9a-f]{32})\.pdf$/)?.[1];
+      assert.ok(pdf);
+      assert.equal(link.nextElementSibling?.getAttribute('href'), `/ramzi-partial?pdf=${pdf}`);
+      assert.equal(link.nextElementSibling?.textContent?.trim(), `רמזי ל־${expectedCounts[level]} סעיפים`);
+    }
+  });
+}
