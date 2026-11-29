@@ -37,7 +37,7 @@ describe('M24 site / policy pages', () => {
     }
   });
 
-  it('aboutus preserves bio and wires dry-run contact form (no live Wix submit)', () => {
+  it('aboutus offers a private bot and shows the personal Wix form only when ready', () => {
     const page = loadSitePage('aboutus');
     assert.equal(page.formSkipped, false);
     const bio = page.blocks.find((b) => b.type === 'p' && b.text.includes('שמי נועם דורון'));
@@ -56,7 +56,8 @@ describe('M24 site / policy pages', () => {
     assert.ok(tpl.includes('nd-contact-form.js'));
     assert.ok(existsSync('public/nd-contact-form.js'));
     // Client POSTs to /api/contact-form (server dry-run); copy must not claim "no server send".
-    assert.ok(tpl.includes('מצב בדיקה בלבד וההודעה אינה נמסרת לבעל האתר'));
+    assert.ok(tpl.includes('<ContactBot />'));
+    assert.ok(tpl.includes('liveHumanForm && <details>'));
     assert.ok(!tpl.includes('אינו שולח הודעה לשרת'));
     const client = readFileSync('public/nd-contact-form.js', 'utf8');
     assert.ok(client.includes("fetch('/api/contact-form'"));
@@ -196,7 +197,9 @@ describe('M24 site / policy pages', () => {
   it('SitePage template exists; old paths are middleware redirects, not pages (OPEN-15)', () => {
     const tpl = readFileSync('src/components/SitePage.astro', 'utf8');
     assert.ok(tpl.includes('data-site-body'));
-    assert.ok(tpl.includes('data-contact-fallback'));
+    const bot = readFileSync('src/components/ContactBot.astro', 'utf8');
+    assert.ok(bot.includes('data-contact-fallback'));
+    assert.ok(bot.includes('mailto:noamd@noamdoronmath.co.il'));
     // A page file would put the old path into Wix's page registry and sitemap.
     assert.ok(!existsSync('src/pages/high-school-math-1.astro'));
     assert.ok(!existsSync('src/pages/page.astro'));
