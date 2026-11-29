@@ -78,6 +78,9 @@
       s += '<g id="hT" tabindex="0" role="slider" aria-label="קצה החותך. חצים משנים את זווית החותך" aria-valuemin="' + TMIN
         + '" aria-valuemax="' + TMAX + '" aria-valuenow="65" style="cursor:grab">'
         + '<circle r="44" fill="transparent"/><circle r="10" fill="#fff" stroke="' + C1 + '" stroke-width="4.5"/></g>';
+    } else if (pre === 'f') {
+      s += '<g id="hG" tabindex="0" role="group" aria-label="ערך זווית 6 במעלות: 90 מעלות. חצים משנים את הניחוש">'
+        + '<rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="transparent"/></g>';
     }
     return s;
   }
@@ -293,6 +296,8 @@
         box.querySelector('[data-v="g"]').textContent = guess + '°';
         var gv = box.querySelector('[data-gv]');
         if (gv) gv.textContent = guess + '°';
+        var hg = ctx.el('hG');
+        if (hg) setAttrs(hg, { 'aria-label': 'ערך זווית 6 במעלות: ' + guess + ' מעלות. חצים משנים את הניחוש' });
       },
       on: function (kind, S, a) {
         if (kind !== 'pick') return;
@@ -320,6 +325,17 @@
     api.box.querySelectorAll('[data-g]').forEach(function (b) {
       b.addEventListener('click', function () { setG(guess + Number(b.getAttribute('data-g'))); });
     });
+    var hG = ctx.el('hG');
+    if (hG) {
+      hG.addEventListener('keydown', function (e) {
+        if (e.key === 'Home') { e.preventDefault(); setG(10); return; }
+        if (e.key === 'End') { e.preventDefault(); setG(170); return; }
+        var d = keyDelta(e);
+        if (!d) return;
+        e.preventDefault();
+        setG(guess + d);
+      });
+    }
     ctx.button('בדוק את זווית 6', function () {
       if (guess === ANS) {
         ansOK = true; ctx.sfx('correct');

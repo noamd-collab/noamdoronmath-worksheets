@@ -296,7 +296,9 @@
   }
   function partName(k) { return isSide(k) ? 'הצלע ' + m(k) : 'הזווית ' + m('∠' + k); }
   function theoremScene(ctx) {
-    var sel = [], seen = { lock: false, ssa: false, aaa: false }, doneOnce = false;
+    var sel = [], seen = { lock: false, ssa: false, aaa: false }, doneOnce = false, pIdx = 0;
+    ctx.draw('<g id="triSvg" tabindex="0" role="group" aria-label="שרטוט המשולש ABC. חצים עוברים בין שש הצלעות והזוויות, אנטר או רווח מסמנים או מבטלים נתון"><rect x="0" y="0" width="402" height="300" fill="transparent"/><g id="triPic"></g></g>');
+    var triSvg = ctx.el('triSvg'), triPic = ctx.el('triPic');
     function btnHtml(k) {
       var lab = isSide(k) ? 'צלע ' + bdi(k) : 'זווית ' + bdi('∠' + k);
       var al = isSide(k) ? 'צלע ' + k : 'זווית ' + k;
@@ -350,7 +352,8 @@
       VN.forEach(function (t, i) { h += nameLabel(TRI, i, t, CA, 18); });
       if (res) h += heText(300, 26, 16, res.forced ? CS : CB, res.forced ? 'משולש אחד בלבד' : 'יש יותר ממשולש אחד');
       else h += heText(300, 26, 15, MUTED, 'בחר שלושה נתונים');
-      ctx.draw(h);
+      triPic.innerHTML = h;
+      triSvg.setAttribute('aria-label', 'שרטוט המשולש ABC. נבחרו: ' + (sel.length ? sel.join(', ') : 'אין') + '. נתון נוכחי: ' + ALL_KEYS[pIdx] + '. חצים עוברים בין הנתונים, אנטר או רווח מסמנים או מבטלים');
       Object.keys(btns).forEach(function (k) {
         var on = sel.indexOf(k) >= 0;
         btns[k].setAttribute('aria-pressed', String(on));
@@ -391,6 +394,11 @@
     Object.keys(btns).forEach(function (k) {
       btns[k].addEventListener('click', function () { toggle(k); });
     });
+    triSvg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); pIdx = (pIdx + 1) % ALL_KEYS.length; render(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); pIdx = (pIdx + ALL_KEYS.length - 1) % ALL_KEYS.length; render(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(ALL_KEYS[pIdx]); }
+    });
     ctx.button('נקה בחירה', function () {
       sel = [];
       ctx.sfx('click');
@@ -425,8 +433,9 @@
     return s;
   }
   function proofScene(ctx) {
-    var order = [4, 1, 5, 3, 2], locked = false, doneOnce = false;
-    ctx.draw(proofFigure());
+    var order = [4, 1, 5, 3, 2], locked = false, doneOnce = false, kbIdx = 0;
+    ctx.draw('<g id="proofSvg" tabindex="0" role="group" aria-label="שרטוט המשולשים החופפים AMC ו־BMD. חצים למעלה ולמטה מזיזים את השלב הראשון, חצים ימינה ושמאלה עוברים לשלב הבא, אנטר בודק את הסדר"><rect x="0" y="0" width="402" height="220" fill="transparent"/>' + proofFigure() + '</g>');
+    var proofSvg = ctx.el('proofSvg');
     var byId = {};
     PROOF.forEach(function (p) { byId[p.id] = p; });
     var box = ctx.extra('<div id="proof" role="list" aria-label="שלבי ההוכחה" style="display:flex;flex-direction:column;gap:8px"></div>');
@@ -464,6 +473,8 @@
         row.style.borderColor = locked ? PAL.good : PAL.line;
         row.style.background = locked ? PAL.goodSoft : '#fff';
       });
+      kbIdx = clamp(kbIdx, 0, order.length - 1);
+      proofSvg.setAttribute('aria-label', 'שרטוט ההוכחה. שלב נבחר ' + (kbIdx + 1) + ' מתוך 5: ' + byId[order[kbIdx]].plain + '. חצים ימינה ושמאלה בוחרים שלב, חצים למעלה ולמטה מזיזים אותו, אנטר בודק את הסדר');
     }
     function moveTo(id, to) {
       if (locked) {
@@ -550,6 +561,13 @@
       }
     }
     ctx.button('בדוק את הסדר', verify, { id: 'checkBtn', target: 'check' });
+    proofSvg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); kbIdx = (kbIdx + 1) % order.length; paintRows(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); kbIdx = (kbIdx + order.length - 1) % order.length; paintRows(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (moveTo(order[kbIdx], kbIdx - 1)) kbIdx = Math.max(0, kbIdx - 1); paintRows(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (moveTo(order[kbIdx], kbIdx + 1)) kbIdx = Math.min(order.length - 1, kbIdx + 1); paintRows(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); verify(); }
+    });
     ctx.button('ערבב', function () {
       locked = false;
       order = [4, 1, 5, 3, 2];
