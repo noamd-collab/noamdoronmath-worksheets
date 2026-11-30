@@ -77,6 +77,7 @@ export default defineConfig({
       SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NOAM_TEACHER_FILES_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

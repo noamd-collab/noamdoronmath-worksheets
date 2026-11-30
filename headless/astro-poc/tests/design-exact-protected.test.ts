@@ -499,7 +499,13 @@ const protectedFiles: Record<string, string> = {
   // worker. Removing those five exact lines restores c10cfa34; no link is
   // committed, and tests/env-schema-parity.test.ts keeps the preview config in
   // step. This is a reviewed configuration change, not a regen.
-  'astro.config.mjs': 'bf7bb9418ba33f9b3ef782db1093a4fe2d241632f90b28d7fa519b78da067258',
+  // 2026-11-30: the paid teacher files. Add only the optional server-secret
+  // NOAM_TEACHER_FILES_PRIVATE_KEY schema and its four comment lines, so
+  // middleware can open the sealed answer PDFs and Word bank on the worker.
+  // Removing those five exact lines restores bf7bb941; no key is committed,
+  // and tests/env-schema-parity.test.ts keeps the preview config in step.
+  // This is a reviewed configuration change, not a regen.
+  'astro.config.mjs': '50ceb92c0fdc63420f9d576d8b2997e09e36445f2ee24d5171ea778473fd87a2',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.

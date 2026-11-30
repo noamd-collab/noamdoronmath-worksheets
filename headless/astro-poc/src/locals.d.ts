@@ -14,5 +14,11 @@ declare namespace App {
      * Only this answer is shared; the secrets themselves stay in middleware.
      */
     growPurchaseReady?: boolean;
+    /**
+     * Opens one sealed teacher file (lib/teacherSealedFiles.ts). Made in
+     * middleware from the Wix secret NOAM_TEACHER_FILES_PRIVATE_KEY; null while
+     * that secret is not saved. Routes never see the key itself.
+     */
+    openTeacherFile?: import('./lib/teacherSealedFiles').TeacherFileOpener | null;
   }
 }

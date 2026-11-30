@@ -19,6 +19,7 @@ import {
   GROW_IPN_SECRET,
   GROW_PAYMENT_URL_MONTHLY,
   GROW_PAYMENT_URL_YEARLY,
+  NOAM_TEACHER_FILES_PRIVATE_KEY,
   NOAM_TEACHER_GRANT_SECRET,
   OTTERLY_API_KEY,
   SUPABASE_ANON_KEY,
@@ -32,6 +33,15 @@ import { PUBLIC_HTML_SHELLS } from './lib/publicHtmlShells';
 import { secretFromEnv } from './lib/noamSecrets';
 import { OTTERLY_API_KEY_NAME, scheduleOtterlyPageLog } from './lib/otterlyAiLogs';
 import { purchaseLocalsFrom } from './lib/paymentAccess';
+import { createTeacherFileOpener, TEACHER_FILES_KEY_NAME, type TeacherFileOpener } from './lib/teacherSealedFiles';
+
+// One opener per worker instance, remade only if the secret value changes, so
+// the private key is imported once and not on every request.
+let teacherFiles: { secret: string; open: TeacherFileOpener | null } | undefined;
+function teacherFileOpener(secret: string): TeacherFileOpener | null {
+  if (teacherFiles?.secret !== secret) teacherFiles = { secret, open: createTeacherFileOpener(secret) };
+  return teacherFiles.open;
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
   // The worker has no process.env, and a route that imports astro:env/server
@@ -49,6 +59,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
       SUPABASE_URL: secretFromEnv('SUPABASE_URL', SUPABASE_URL),
       SUPABASE_ANON_KEY: secretFromEnv('SUPABASE_ANON_KEY', SUPABASE_ANON_KEY),
     })
+  );
+  // The paid teacher files are published only sealed. The private key is read
+  // here and goes no further: the two teacher routes receive a function that
+  // opens one sealed file, or null while the secret is not saved.
+  context.locals.openTeacherFile = teacherFileOpener(
+    secretFromEnv(TEACHER_FILES_KEY_NAME, NOAM_TEACHER_FILES_PRIVATE_KEY)
   );
   // AI-crawler log only. waitUntil on Cloudflare, otherwise a detached promise.
   // A secret or logging failure must not change the page response.
