@@ -193,6 +193,9 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(page.includes('data-plan-consent="monthly"') && page.includes('data-plan-consent="yearly"'),
       'the consent sentence states the terms of the chosen plan');
     assert.ok(page.includes('חשבון Google'), 'the buyer is told which e-mail opens the access');
+    assert.ok(!page.includes('גישה מלאה'), 'the page lists what is included instead of promising everything');
+    assert.ok(page.includes('בחירת שאלות מהמאגר') && page.includes('אינה חלק מהגישה'),
+      'what the access includes, and that AI generation is not part of it');
     assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
     assert.ok(page.includes('Grow'));
   });

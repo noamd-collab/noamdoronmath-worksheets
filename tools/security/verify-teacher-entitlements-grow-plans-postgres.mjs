@@ -36,6 +36,16 @@ const daysFromNow = async (id) => Number(await scalar(
 const SECRET = 'test-secret-0123456789abcdefghijklmnopqrstuvwxyz';
 const BUYER = '10000000-0000-4000-8000-000000000001';
 
+// A Google account as Auth stores it: the provider-written identity row holds
+// the address Google vouches for. The session's e-mail claim is passed
+// separately because the account holder can change that one.
+const googleAccount = async (id, googleEmail) => {
+  await db.exec('reset role');
+  await db.exec(`insert into auth.users (id) values ('${id}') on conflict do nothing`);
+  await db.exec(`insert into auth.identities (user_id, provider, provider_id, identity_data)
+                 values ('${id}', 'google', 'sub-${id}', '${JSON.stringify({ email: googleEmail, email_verified: true })}')`);
+};
+
 const asUser = async (id, email) => {
   const claims = JSON.stringify({ sub: id, email, is_anonymous: false, app_metadata: { provider: 'google' } })
     .replace(/'/g, "''");
@@ -48,7 +58,9 @@ await db.exec(`
   create role authenticated nologin;
   create role service_role nologin bypassrls;
   create schema auth;
-  create table auth.users (id uuid primary key);
+  create table auth.users (id uuid primary key, email_confirmed_at timestamptz default now(),
+    is_anonymous boolean default false, raw_app_meta_data jsonb default '{"provider":"google"}');
+  create table auth.identities (user_id uuid references auth.users(id), provider text, provider_id text, identity_data jsonb);
   create function auth.jwt() returns jsonb language sql stable as $$
     select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
   $$;
@@ -120,7 +132,7 @@ await test('monthly charges never accumulate: the next charge counts from its ow
   await grant('PAY-M-0002', 'buyer@example.com', 'monthly', 35, 3900);
   await db.exec('reset role');
   assert.equal(await daysFromNow('PAY-M-0002'), 35);
-  await db.exec(`insert into auth.users (id) values ('${BUYER}')`);
+  await googleAccount(BUYER, 'Buyer@Example.com');
   await asUser(BUYER, 'buyer@example.com');
   await db.exec('set role authenticated');
   const status = await json('select public.noam_teacher_access_bind()');
@@ -172,11 +184,69 @@ await test('a refunded yearly period is not a base for the next purchase', async
   assert.equal(await daysFromNow('PAY-Y-0005'), 365);
 });
 
+await test('only the address Google vouches for can claim an unbound payment', async () => {
+  const THIEF = '10000000-0000-4000-8000-000000000009';
+  const VICTIM = '10000000-0000-4000-8000-000000000008';
+  await db.exec('set role anon');
+  await grant('PAY-V-0001', 'victim@example.com', 'yearly', 365, 40000);
+  await db.exec('reset role');
+  // The thief's Google address is their own; only the session claim says "victim".
+  await googleAccount(THIEF, 'thief@example.com');
+  await asUser(THIEF, 'victim@example.com');
+  await db.exec('set role authenticated');
+  assert.equal((await json('select public.noam_teacher_access_status()')).active, false);
+  assert.equal((await json('select public.noam_teacher_access_bind()')).active, false);
+  await db.exec('reset role');
+  assert.equal(await scalar("select user_id as value from noam_teacher_access.entitlements where payment_id='PAY-V-0001'"), null);
+  // The real buyer, signed in with that Google address, gets the row.
+  await googleAccount(VICTIM, 'victim@example.com');
+  await asUser(VICTIM, 'something-else@example.com');
+  await db.exec('set role authenticated');
+  const bound = await json('select public.noam_teacher_access_bind()');
+  assert.equal(bound.active, true);
+  assert.equal(bound.plan, 'yearly');
+  await db.exec('reset role');
+  assert.equal(await scalar("select user_id as value from noam_teacher_access.entitlements where payment_id='PAY-V-0001'"), VICTIM);
+});
+
+await test('an account without exactly one confirmed Google identity matches nothing by e-mail', async () => {
+  const NOGOOGLE = '10000000-0000-4000-8000-000000000007';
+  const UNCONFIRMED = '10000000-0000-4000-8000-000000000006';
+  await db.exec('set role anon');
+  await grant('PAY-N-0001', 'plain@example.com', 'yearly', 365, 40000);
+  await grant('PAY-N-0002', 'unconfirmed@example.com', 'yearly', 365, 40000);
+  await db.exec('reset role');
+  await db.exec(`insert into auth.users (id) values ('${NOGOOGLE}')`);
+  await asUser(NOGOOGLE, 'plain@example.com');
+  await db.exec('set role authenticated');
+  assert.equal((await json('select public.noam_teacher_access_status()')).active, false);
+  assert.equal((await json('select public.noam_teacher_access_bind()')).active, false);
+  await db.exec('reset role');
+  await googleAccount(UNCONFIRMED, 'unconfirmed@example.com');
+  await db.exec(`update auth.users set email_confirmed_at = null where id = '${UNCONFIRMED}'`);
+  await asUser(UNCONFIRMED, 'unconfirmed@example.com');
+  await db.exec('set role authenticated');
+  assert.equal((await json('select public.noam_teacher_access_status()')).active, false);
+  await db.exec('reset role');
+  // A row already bound to the account stays active whatever the e-mail says.
+  await db.exec(`update noam_teacher_access.entitlements set user_id = '${NOGOOGLE}' where payment_id = 'PAY-N-0001'`);
+  await asUser(NOGOOGLE, 'changed@example.com');
+  await db.exec('set role authenticated');
+  assert.equal((await json('select public.noam_teacher_access_status()')).active, true);
+  await db.exec('reset role');
+  // An anonymous or non-Google session may not bind at all.
+  await db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({ sub: NOGOOGLE, email: 'plain@example.com', is_anonymous: false, app_metadata: { provider: 'email' } })}', false)`);
+  await db.exec('set role authenticated');
+  await assert.rejects(db.query('select public.noam_teacher_access_bind()'), /SIGN_IN_REQUIRED/);
+  await db.exec('reset role');
+});
+
 await test('clients still cannot read the table or call the inner function set directly', async () => {
   for (const role of ['anon', 'authenticated']) {
     await db.exec(`set role ${role}`);
     await assert.rejects(db.query('select * from noam_teacher_access.entitlements'), /permission denied/);
     await assert.rejects(db.query('select * from noam_teacher_access.grant_secret'), /permission denied/);
+    await assert.rejects(db.query(`select noam_teacher_access.google_email('${BUYER}')`), /permission denied/);
     await db.exec('reset role');
   }
 });
