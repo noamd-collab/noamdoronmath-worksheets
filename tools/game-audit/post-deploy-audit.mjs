@@ -15,6 +15,29 @@ const localJsonPath = join(app, 'src/data/search-index.v1.json');
 const localB64Path = join(app, 'src/data/search-index.v1.json.gz.b64');
 const distDir = join(app, 'dist');
 
+export const LIVE_20_GAMES = [
+  'mad-hazavit',
+  'chukiyot-vedfusim',
+  'model-hashetach',
+  'tavlat-hashkichut',
+  'merchav-hatotsaot',
+  'ee-shivyon-batsir',
+  'chafifat-meshulashim',
+  'yesharim-makbilim',
+  'diagramat-haouga',
+  'mechonat-hahatsava',
+  'bonim-minsara',
+  'galgal-haigul',
+  'gozrim-umadbikim',
+  'maazan-hamemutsa',
+  'mishpachat-hamerubaim',
+  'motsim-et-hayashar',
+  'shinui-baachuzim',
+  'zchuchit-hamagdelet',
+  'kefel-bezek',
+  'tzir-hazman',
+];
+
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const rows = [];
 let failures = 0;
@@ -64,12 +87,24 @@ check('packed index: live body matches inflated packed index',
   live.buf.equals(packed) || sha(live.buf) === sha(packed.subarray(0, packed.length - 1)),
   `live ${live.buf.length}B vs inflated ${packed.length}B`);
 
-// 2. Live chunks vs the local build of the pinned SHA (checks 8..10).
-const page = await get(`${base}/games/maznayim-2/play`);
-const html = page.buf.toString('utf8');
-const chunks = [...new Set([...html.matchAll(/\/_astro\/[A-Za-z0-9._-]+\.js/g)].map((m) => m[0]))];
-check('play page: HTTP 200', page.res.status === 200, `status ${page.res.status}`);
-check('play page: references built chunks', chunks.length > 0, `${chunks.length} chunk(s)`);
+// 2. Live 20-game suite (incl. diagramat-haouga & mechonat-hahatsava) + maznayim-2 vs local build (checks 8..10).
+const auditedSlugs = [...LIVE_20_GAMES, 'maznayim-2'];
+const pageResults = await Promise.all(
+  auditedSlugs.map(async (slug) => {
+    const p = await get(`${base}/games/${slug}/play`);
+    const h = p.buf.toString('utf8');
+    const c = [...new Set([...h.matchAll(/\/_astro\/[A-Za-z0-9._-]+\.js/g)].map((m) => m[0]))];
+    return { slug, status: p.res.status, chunks: c };
+  })
+);
+const ok200 = pageResults.filter((r) => r.status === 200).length;
+const withChunks = pageResults.filter((r) => r.chunks.length > 0).length;
+const chunks = [...new Set(pageResults.flatMap((r) => r.chunks))];
+const mazPage = pageResults.find((r) => r.slug === 'maznayim-2');
+check('play page: HTTP 200 (20 live games + maznayim-2)', ok200 === auditedSlugs.length,
+  `${ok200}/${auditedSlugs.length} status 200 (20 live games incl. diagramat-haouga, mechonat-hahatsava + maznayim-2)`);
+check('play page: references built chunks (20 live games + maznayim-2)', withChunks === auditedSlugs.length,
+  `${withChunks}/${auditedSlugs.length} pages reference ${chunks.length} unique chunk(s)`);
 
 let matched = 0, mismatched = 0, missingLocal = 0;
 for (const relPath of chunks) {
@@ -86,7 +121,7 @@ check('chunks: every served chunk matches the local build', mismatched === 0 && 
   `${matched} matched, ${mismatched} mismatched, ${missingLocal} not in local dist`);
 
 // 3. The bonus payload itself (checks 11..13).
-const maz = chunks.find((p) => p.includes('maznayim-2'));
+const maz = (mazPage?.chunks ?? chunks).find((p) => p.includes('maznayim-2'));
 if (maz) {
   const body = (await get(`${base}${maz}`)).buf.toString('utf8');
   const label = 'מכונת המשוואות';
