@@ -1,4 +1,4 @@
-name: Reconcile failed landing publication
+name: Reconcile reviewed failed Wix publication
 
 # Records verified existing production only. Never invokes Wix or republishes.
 on:
@@ -13,18 +13,18 @@ on:
         description: Exact failed deployment ID
         type: string
         required: true
-        default: '7706338816'
+        default: '8152724032'
       failed_run_id:
         description: Exact failed publication run ID
         type: string
         required: true
-        default: '42994193052'
+        default: '46319994188'
       confirmed_live_sha:
         description: Independently confirmed unchanged live SHA (full 40 characters)
         type: string
         required: true
       evidence_sha256:
-        description: SHA-256 of the reviewed committed landing-release-413.json evidence
+        description: SHA-256 of the reviewed committed evidence for the selected incident
         type: string
         required: true
       approved_plan_sha256:

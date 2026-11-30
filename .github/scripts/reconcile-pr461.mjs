@@ -31,6 +31,10 @@ const CURRENT_PUBLISH_WORKFLOW = 'e6fdfcfd2bdc3434a68e25ac255870bcbd9a62eceb2002
 const RECONCILE_WORKFLOW = 'cf52733425781ef5179f68524236595994983b07563efa0ae78705e270eb3ffe';
 const GUARD_CODE = 'd632a389dae17449365fbf4d94c6c072716a9f11cc303358bab4fc6be1805e80';
 const RECONCILE_CODE = '1836a9c9a6b6f33b6bf189494d597ed838f98b751d727bf025538de98e1c7ee3';
+// A queued contact reconciliation uses the same lock; pin its complete implementation.
+const CONTACT_RECONCILE_WORKFLOW = 'bc4d845958bc3cc7adbc1f7022b85e56f7b69f773ef7f99633c971ab47cc32a6';
+const CONTACT_RECONCILE_CODE = '62a188594a882780215a4cb28f3b5ef80a588756eb39db13668d3974f37b6a03';
+const CONTACT_MARKERS_CODE = '40707636d60c32a4c1d1fbba83ca5119974b5e9a041201f20caae674cc41c91f';
 const sha = value => /^[0-9a-f]{40}$/.test(value || '');
 const id = value => /^[1-9]\d*$/.test(String(value || '')) && Number.isSafeInteger(Number(value));
 const same = (a, b) => stable(a) === stable(b);
@@ -109,12 +113,16 @@ async function verifyOtherPublisherBeforeWriting(api, listed, workflow) {
   check(source?.encoding === 'base64', 'Other publisher workflow is unavailable');
   const hash = digest(Buffer.from(source.content, 'base64'));
   const publish = workflow === 'publish-baseline.yml';
-  check(publish ? [OLD_PUBLISH_WORKFLOW, CURRENT_PUBLISH_WORKFLOW].includes(hash) : hash === RECONCILE_WORKFLOW,
+  const contact = !publish && hash === CONTACT_RECONCILE_WORKFLOW;
+  check(publish ? [OLD_PUBLISH_WORKFLOW, CURRENT_PUBLISH_WORKFLOW].includes(hash) : (contact || hash === RECONCILE_WORKFLOW),
     'Queued publisher does not use the exact reviewed non-cancelling wix-production lock contract');
   // The legacy queued publisher must actually execute the unchanged rollback
   // guard after acquiring the lock; merely naming the same concurrency group
   // cannot establish that it will reject OLD after we record LIVE.
-  for (const [path, expected] of [['production-release.mjs', GUARD_CODE], ...(!publish ? [['reconcile-production.mjs', RECONCILE_CODE]] : [])]) {
+  const dependencies = [['production-release.mjs', GUARD_CODE]];
+  if (!publish) dependencies.push(['reconcile-production.mjs', contact ? CONTACT_RECONCILE_CODE : RECONCILE_CODE]);
+  if (contact) dependencies.push(['reconcile-contact-742.mjs', CONTACT_MARKERS_CODE]);
+  for (const [path, expected] of dependencies) {
     const code = await api(`/contents/.github/scripts/${path}?ref=${run.head_sha}`);
     check(code?.encoding === 'base64' && digest(Buffer.from(code.content, 'base64')) === expected,
       'Queued publisher/reconciler code is not the reviewed guard');
