@@ -193,13 +193,18 @@ test('direct question and Word APIs deny anonymous requests before content looku
   }
 });
 
-test('existing question and Word APIs admit a verified non-owner Google teacher to input validation', async (t) => {
+test('question and Word APIs admit a paid non-owner Google teacher to input validation, and stop an unpaid one', async (t) => {
   const userId = '99999999-2222-4333-8444-555555555555';
   const claims = { sub: userId, iss: TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 120 };
   const credential = 'header.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.signature';
   const headers = { cookie: `${TEACHER_SESSION_COOKIE}=${credential}` };
-  let calls = 0;
+  let calls = 0, paidChecks = 0, paid = true;
   t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url === TEACHER_ACCESS_CONFIG.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_status') {
+      paidChecks++;
+      return Response.json(paid ? { active: true, plan: 'monthly', expiresAt: new Date(Date.now() + 86400000).toISOString() }
+        : { active: false, plan: null, expiresAt: null });
+    }
     calls++;
     assert.equal(url, TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1/user');
     return Response.json({ id: userId, email: 'teacher@example.test', email_confirmed_at: '2026-01-01T00:00:00Z',
@@ -213,5 +218,15 @@ test('existing question and Word APIs admit a verified non-owner Google teacher 
   assert.equal(exported.status, 415);
   assert.deepEqual(await exported.json(), { error: 'INVALID_REQUEST' });
   assert.equal(calls, 2, 'Each operation revalidates the Google identity, without loading content for invalid input');
+  assert.equal(paidChecks, 2, 'Each operation rechecks paid access');
   for (const response of [preview, exported]) assert.equal(response.headers.get('cache-control'), 'private, no-store');
+
+  paid = false;
+  const unpaidPreview = await manifest({ request: new Request(url, { headers }), url } as Parameters<typeof manifest>[0]);
+  const unpaidWord = await word({ request: request({ selection: [] }, headers, origin + '/api/teacherWordQuestions') } as Parameters<typeof word>[0]);
+  for (const response of [unpaidPreview, unpaidWord]) {
+    assert.equal(response.status, 402);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
+  }
 });

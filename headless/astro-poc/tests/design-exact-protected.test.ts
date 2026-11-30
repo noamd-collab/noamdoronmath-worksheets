@@ -493,7 +493,13 @@ const protectedFiles: Record<string, string> = {
   // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
   // Add only the two optional server-side contact queue credentials.
   // The cloud contact responder adds one optional server-side Inkbox credential.
-  'astro.config.mjs': 'c10cfa340df680464af9fc4b7336a1b67889dbdf51b162a32cdc37510b024baa',
+  // 2026-11-30: the teacher purchase. Add only the optional server-secret
+  // GROW_PAYMENT_URL_MONTHLY and GROW_PAYMENT_URL_YEARLY schemas and their
+  // three comment lines, so middleware can read the two Grow plan links on the
+  // worker. Removing those five exact lines restores c10cfa34; no link is
+  // committed, and tests/env-schema-parity.test.ts keeps the preview config in
+  // step. This is a reviewed configuration change, not a regen.
+  'astro.config.mjs': 'bf7bb9418ba33f9b3ef782db1093a4fe2d241632f90b28d7fa519b78da067258',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.

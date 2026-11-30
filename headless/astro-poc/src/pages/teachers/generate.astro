@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { requireGoogleTeacher, TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
+import { TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
+import { requirePaidTeacher, TEACHER_PURCHASE_PATH } from '../../lib/teacherEntitlement';
 export const prerender = false;
-const access = await requireGoogleTeacher(Astro.request);
+// Paid tool: the generator and the saved drafts open only for a paid account or the owner.
+const access = await requirePaidTeacher(Astro.request, { bind: true });
 const historyRequested = Astro.url.searchParams.get('view') === 'history';
 const returnTo = historyRequested ? '/teachers/generate?view=history' : '/teachers/generate';
+if (!access.ok && access.status === 402) return new Response(null, {status: 303, headers: {...TEACHER_PRIVATE_HEADERS, location: TEACHER_PURCHASE_PATH}});
 if (!access.ok && access.status !== 403) return new Response(null, {status: access.status === 401 ? 303 : access.status, headers: {
   ...TEACHER_PRIVATE_HEADERS, ...(access.status === 401 ? {location:'/teachers/login?returnTo='+encodeURIComponent(returnTo)} : {}),
 }});

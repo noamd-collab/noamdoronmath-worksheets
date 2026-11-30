@@ -2,8 +2,13 @@
 import { TEACHER_FAQ, TEACHER_LANDING_H1 } from '../lib/teacherLandingContent';
 import '../styles/teacher-landing.css';
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
-interface Props { trial: PublicGenerationTrial }
-const { trial } = Astro.props;
+import { PLANS } from '../lib/checkout';
+interface Props {
+  trial: PublicGenerationTrial;
+  /** The answer of purchaseFlowOpen for this visitor; the page computes it. */
+  paymentOpen?: boolean;
+}
+const { trial, paymentOpen = false } = Astro.props;
 const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', {dateStyle:'long', timeStyle:'short', timeZone:'Asia/Jerusalem'}).format(new Date(trial.endsAt)) : '';
 ---
 <main class="teacher-landing teacher-coming-soon" id="teacher-coming-soon">
@@ -17,8 +22,8 @@ const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', {dateStyle:'lon
         <h2>התנסות חינם למשך שלושה ימים</h2>
         <p>עד 5 דפים בסך הכול לכל חשבון Google, בכל נושאי הקטלוג לכיתות א׳–ט׳. ההתנסות פתוחה עד <time datetime={trial.endsAt}>{deadline}</time> לפי שעון ישראל.</p>
       </div> : <div class="coming-soon-status">
-        <h2>נכנסים עם Google ומתחילים</h2>
-        <p>אפשר לבחור שאלות מהמאגר, להכין דף להדפסה ולייצא ל־Word.</p>
+        <h2>כלי המורים למנויים</h2>
+        <p>בחירת שאלות מהמאגר, הכנת דף להדפסה וייצוא ל־Word, לאחר התחברות עם Google ורכישת גישה.</p>
       </div>}
       <div class="coming-soon-actions">
         {trial.active && <a class="button primary" href="/teachers/generate">ליצירת דף עבודה בחינם <span aria-hidden="true">←</span></a>}
@@ -43,9 +48,25 @@ const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', {dateStyle:'lon
     </figure>
   </section>
 
-  <section class="teacher-access-note wrap" id="teacher-plans">
-    <p>גישה לאזור המורים תיפתח בקרוב. הפרטים עדיין בעבודה.</p>
+  {paymentOpen ? (
+  <section class="coming-soon-context wrap" id="teacher-plans" aria-labelledby="teacher-plans-title">
+    <div class="section-heading">
+      <h2 id="teacher-plans-title">גישה לכלי המורים</h2>
+    </div>
+    <ul class="coming-soon-context-list teacher-plans-list">
+      <li><h3>מסלול חודשי</h3><p>{PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים.</p></li>
+      <li><h3>מסלול שנתי</h3><p>{PLANS.yearly.price} ש״ח לשנה, בתשלום אחד.</p></li>
+    </ul>
+    <p class="teacher-tools-note">דפי העבודה שבמאגר הציבורי נשארים בחינם.</p>
+    <div class="coming-soon-actions">
+      <a class="button primary" href="/payment">לבחירת מסלול ותשלום <span aria-hidden="true">←</span></a>
+    </div>
   </section>
+  ) : (
+  <section class="teacher-access-note wrap" id="teacher-plans">
+    <p>הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.</p>
+  </section>
+  )}
 
   <section class="coming-soon-context wrap" aria-labelledby="coming-soon-context-title">
     <div class="section-heading">
@@ -70,7 +91,7 @@ const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', {dateStyle:'lon
     <ul class="coming-soon-context-list">
       <li><h3>בחירת שאלות לפי הכיתה</h3><p>בוחרים כיתה, נושא ורמה ומסמנים את השאלות שמתאימות לשיעור, מתוך הדפים שכבר פורסמו באתר.</p></li>
       <li><h3>תואם לתוכנית הלימודים</h3><p>הנושאים מסודרים לפי תוכנית הלימודים במתמטיקה, מכיתה א׳ ועד כיתה ט׳.</p></li>
-      <li><h3>דפים להדפסה בחינם</h3><p>מרכיבים דף אחד ומדפיסים אותו, עם אפשרות לצרף את התשובות.</p></li>
+      <li><h3>דפים מוכנים להדפסה</h3><p>מרכיבים דף אחד ומדפיסים אותו, עם אפשרות לצרף את התשובות.</p></li>
       <li><h3>ייצוא ל־Word</h3><p>מייצאים את הדף ל־Word ומתאימים אותו לכיתה לפני השיעור.</p></li>
       <li><h3>דפי עבודה דיפרנציאליים</h3><p>רוב הנושאים מופיעים בשלוש רמות: רמה א׳, רמה ב׳ ומצוינות, כך שאפשר להכין דף שונה לכל קבוצה.</p></li>
     </ul>

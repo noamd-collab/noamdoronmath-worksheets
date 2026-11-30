@@ -4,14 +4,14 @@ export const TEACHER_TOOL_PATH = '/teachers/app';
 export const TEACHER_LANDING_TITLE = 'אזור המורים: דפי עבודה וכלי הוראה | נועם דורון מתמטיקה';
 export const TEACHER_LANDING_H1 = 'כל השאלות לדף העבודה הבא שלך.';
 export const TEACHER_LANDING_DESCRIPTION =
-  'כלי בחירת שאלות, הדפסה וייצוא ל־Word לאחר התחברות עם Google. מידע על התנסות ביצירת דפי עבודה חדשים לפי הכיתה והחומר שנלמד.';
+  'כלי בחירת שאלות, הדפסה וייצוא ל־Word לאחר התחברות עם Google ורכישת גישה. מידע על התנסות ביצירת דפי עבודה חדשים לפי הכיתה והחומר שנלמד.';
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */
 export const TEACHER_FAQ: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: 'מה צריך כדי להתחיל להשתמש בכלי המורים?',
-    answer: 'רק חשבון Google. אחרי ההתחברות אפשר לבחור שאלות מהמאגר לפי כיתה, נושא ורמה, להרכיב דף אחד, להדפיס אותו או לייצא אותו ל־Word.',
+    answer: 'חשבון Google וגישה בתשלום לאזור המורים. אחרי ההתחברות והרכישה אפשר לבחור שאלות מהמאגר לפי כיתה, נושא ורמה, להרכיב דף אחד, להדפיס אותו או לייצא אותו ל־Word.',
   },
   {
     question: 'האם הדפים תואמים לתוכנית הלימודים?',
