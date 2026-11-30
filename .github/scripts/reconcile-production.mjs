@@ -2,9 +2,10 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { CONTACT, contactSourceMarkers, verifyContactPrivacy } from './reconcile-contact-742.mjs';
 import { ENVIRONMENT, TASK, assertReleaseHistory, githubApi } from './production-release.mjs';
 
-// Deliberately one incident, not a general escape hatch from the release guard.
+// Each permitted incident is individually reviewed and pinned.
 export const INCIDENT = Object.freeze({
   failedDeploymentId: 7706338816,
   failedStatusId: 21934891324,
@@ -16,6 +17,11 @@ export const INCIDENT = Object.freeze({
   previousLiveSha: '7f5f679781ec152850ee4e9e2f112b384b19950b',
 });
 export const EVIDENCE_PATH = '.github/release-evidence/landing-release-413.json';
+export function incidentByDeploymentId(id) {
+  const incident = [INCIDENT, CONTACT].find(item => String(item.failedDeploymentId) === String(id));
+  requireValue(incident, 'Unknown reconciliation incident');
+  return incident;
+}
 const INDEX_PATH = 'headless/astro-poc/src/data/search-index.v1.json';
 const PUBLIC_INDEX = 'https://www.noamdoronmath.co.il/search-index.v1.json';
 const REPOSITORY = 'noamd-collab/noamdoronmath-worksheets';
@@ -65,6 +71,12 @@ async function snapshot(api, incident) {
   const previousStatus = await latestStatus(api, previous.id);
   requireValue(previousStatus.state === 'success', 'Previous production record is not confirmed successful');
 
+  if (incident === CONTACT) {
+    requireValue(records[1]?.id === previous.id && previousStatus.id === incident.previousStatusId &&
+      String(previous.payload.runId) === String(incident.previousRunId) && previous.payload.controllerSha === incident.previousControllerSha,
+    'Previous guard marker is not the exact preceding successful publisher');
+  }
+
   const run = await api(`/actions/runs/${incident.failedRunId}`);
   requireValue(run?.id === incident.failedRunId && run.status === 'completed' && ['failure', 'cancelled', 'timed_out'].includes(run.conclusion) &&
     run.run_attempt === 1 && run.head_branch === 'main' && run.head_sha === incident.failedControllerSha &&
@@ -77,6 +89,11 @@ async function snapshot(api, incident) {
   const runs = await paged(api, '/actions/workflows/publish-baseline.yml/runs', 'workflow_runs');
   requireValue(runs.some(row => row.id === incident.failedRunId), 'Failed run is missing from workflow history');
   requireValue(runs.every(row => row.status === 'completed'), 'Another publisher is active or queued');
+  if (incident === CONTACT) {
+    requireValue(runs[0]?.id === incident.failedRunId && run.conclusion === 'failure' &&
+      step.conclusion === 'failure' && job.conclusion === 'failure',
+    'Contact publisher is no longer the last exact failed attempt');
+  }
   // Preserve all relevant server fields for a strict pre-write race comparison.
   return clone({ failed, failedStatus, previous, previousStatus, run, jobs, runs });
 }
@@ -125,23 +142,29 @@ export async function reconcileProduction({ api, gitDir, rawEvidence, evidenceSh
   const committedIndex = execFileSync('git', ['-C', gitDir, 'show', `${confirmedLiveSha}:${INDEX_PATH}`], { encoding: 'utf8', maxBuffer: 5_000_000 });
   const expectedIndex = digest(JSON.stringify(JSON.parse(committedIndex)));
   requireValue(evidence.publicIndexSha256 === expectedIndex, 'Evidence index digest differs from the confirmed Git commit');
+  const evidencePath = incident.evidencePath || EVIDENCE_PATH;
+  const privacy = incident === CONTACT ? contactSourceMarkers(gitDir, controllerSha, evidence) : null;
+  const verifyPublic = async () => {
+    await verifyPublicIndex({ fetchImpl, expected: expectedIndex });
+    if (privacy) await verifyContactPrivacy(fetchImpl, privacy);
+  };
   const before = await snapshot(api, incident);
-  await verifyPublicIndex({ fetchImpl, expected: expectedIndex });
-  const plan = { incident, confirmedLiveSha, controllerSha, evidencePath: EVIDENCE_PATH, evidenceSha256,
+  await verifyPublic();
+  const plan = { incident, confirmedLiveSha, controllerSha, evidencePath, evidenceSha256,
     expectedIndex, stateSha256: digest(stable(before)), action: 'Record operator-confirmed previous live SHA from scoped evidence; preserve failure; do not publish' };
   const planSha256 = digest(stable(plan));
   if (!write) return { reconciled: false, planSha256, plan };
   requireValue(approvedPlanSha256 === planSha256, 'Write requires the exact reviewed dry-run plan digest');
 
   // Same lock as publishing, plus a fresh read immediately before the first write.
-  await verifyPublicIndex({ fetchImpl, expected: expectedIndex });
+  await verifyPublic();
   const after = await snapshot(api, incident);
   requireValue(stable(after) === stable(before), 'Production or publisher state changed during reconciliation');
   const logUrl = `https://github.com/${REPOSITORY}/actions/runs/${runId}`;
   const payload = { releaseGuardVersion: 1, source: 'reconciled-failed-before-promotion', runId: String(runId), controllerSha,
     previousLiveSha: confirmedLiveSha, failedDeploymentId: incident.failedDeploymentId, failedRunId: incident.failedRunId,
     failedSha: incident.failedSha, previousDeploymentId: incident.previousDeploymentId,
-    evidencePath: EVIDENCE_PATH, evidenceSha256, planSha256, observedAt: evidence.observedAt,
+    evidencePath, evidenceSha256, planSha256, observedAt: evidence.observedAt,
     evidenceUrl: evidence.evidenceUrl, publicIndexSha256: expectedIndex,
     evidenceBasis: 'pre-promotion-failure-and-scoped-public-fingerprints', fullSourceShaProven: false };
   const created = await api('/deployments', { method: 'POST', body: {
@@ -166,10 +189,11 @@ async function main() {
     process.env.GITHUB_REPOSITORY === REPOSITORY, 'Reconciliation runs only from the reviewed main workflow');
   requireValue(['dry-run', 'write'].includes(process.env.RECONCILE_MODE), 'Choose dry-run or write explicitly');
   const gitDir = process.env.SITE_DIR || process.cwd();
+  const incident = incidentByDeploymentId(process.env.FAILED_DEPLOYMENT_ID);
   // Read committed evidence, never an unreviewed working-tree replacement.
-  const rawEvidence = execFileSync('git', ['-C', gitDir, 'show', `${process.env.GITHUB_SHA}:${EVIDENCE_PATH}`], { encoding: 'utf8', maxBuffer: 20_000 });
+  const rawEvidence = execFileSync('git', ['-C', gitDir, 'show', `${process.env.GITHUB_SHA}:${incident.evidencePath || EVIDENCE_PATH}`], { encoding: 'utf8', maxBuffer: 20_000 });
   const result = await reconcileProduction({
-    api: githubApi({ token: process.env.GITHUB_TOKEN, repository: REPOSITORY }), gitDir, rawEvidence,
+    api: githubApi({ token: process.env.GITHUB_TOKEN, repository: REPOSITORY }), gitDir, rawEvidence, incident,
     evidenceSha256: process.env.EVIDENCE_SHA256, confirmedLiveSha: process.env.CONFIRMED_LIVE_SHA,
     failedDeploymentId: process.env.FAILED_DEPLOYMENT_ID, failedRunId: process.env.FAILED_RUN_ID,
     controllerSha: process.env.GITHUB_SHA, runId: process.env.GITHUB_RUN_ID,
