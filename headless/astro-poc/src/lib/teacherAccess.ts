@@ -14,8 +14,9 @@ export const TEACHER_PRIVATE_HEADERS = Object.freeze({
 
 export type TeacherAccessFailure = {
   ok: false;
-  status: 401 | 403 | 503;
-  code: 'TEACHER_SIGN_IN_REQUIRED' | 'TEACHER_ACCESS_DENIED' | 'TEACHER_AUTH_UNAVAILABLE';
+  /** 402 is returned only by the paid-access check in teacherEntitlement.ts. */
+  status: 401 | 402 | 403 | 503;
+  code: 'TEACHER_SIGN_IN_REQUIRED' | 'TEACHER_PAYMENT_REQUIRED' | 'TEACHER_ACCESS_DENIED' | 'TEACHER_AUTH_UNAVAILABLE';
 };
 export type TeacherAccessResult =
   | {
@@ -148,21 +149,23 @@ export async function verifyTeacherToken(token: unknown, options: TeacherAccessO
   return access.userId === config.ownerUserId ? access : denied();
 }
 
-function sessionToken(request: Request): string | null {
+/** The session cookie value, or null when it is absent, duplicated or oversized. */
+export function teacherSessionToken(request: Request): string | null {
   const header = request.headers.get('cookie') ?? '';
   if (header.length > 16384) return null;
   const matches = header.split(';').map(part => part.trim()).filter(part => part.startsWith(TEACHER_SESSION_COOKIE + '='));
   return matches.length === 1 ? matches[0].slice(TEACHER_SESSION_COOKIE.length + 1) : null;
 }
 
-/** Existing worksheet selection, printing and Word tools require a verified Google account. */
+/** Identity only: a verified Google account. The teacher tools themselves are
+ * paid; their pages and APIs call requirePaidTeacher in teacherEntitlement.ts. */
 export async function requireGoogleTeacher(request: Request, options: TeacherAccessOptions = {}): Promise<TeacherAccessResult> {
-  return verifyGoogleTeacherToken(sessionToken(request), options);
+  return verifyGoogleTeacherToken(teacherSessionToken(request), options);
 }
 
 /** Use for features reserved for the permanent owner account. Public generation separately checks the server-enforced trial allowance. */
 export async function requireOwnerTeacher(request: Request, options: TeacherAccessOptions = {}): Promise<TeacherAccessResult> {
-  return verifyTeacherToken(sessionToken(request), options);
+  return verifyTeacherToken(teacherSessionToken(request), options);
 }
 
 /** Keep the former entry point owner-only so an unconverted caller cannot silently gain access. */

@@ -26,7 +26,8 @@ import { secretFromEnv } from '../../lib/noamSecrets';
 import { runtimeProcessEnv } from '../../lib/runtimeEnv';
 import { createWixRateBackend } from '../../lib/noamRateStore';
 import { createWixCaptchaUseStore } from '../../lib/noamCaptchaUses';
-import { requireGoogleTeacher, teacherAccessFailure, TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
+import { teacherAccessFailure, TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
+import { requirePaidTeacher } from '../../lib/teacherEntitlement';
 import { isTeacherToolRequest } from '../../lib/teacherRequest';
 
 export const prerender = false;
@@ -93,7 +94,8 @@ async function respond(context: Parameters<APIRoute>[0]): Promise<Response> {
   }
   const teacherRequest = isTeacherToolRequest(payload);
   if (teacherRequest) {
-    const access = await requireGoogleTeacher(context.request);
+    // Question selection through the guide is the same paid teacher tool.
+    const access = await requirePaidTeacher(context.request);
     if (!access.ok) return teacherAccessFailure(access);
   }
   const result = await handleNoamSiteCompanion(context.request, {

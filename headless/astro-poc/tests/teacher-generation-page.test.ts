@@ -30,14 +30,19 @@ async function compileComponent(relative: string) {
     plugins: [{ name: 'teacher-page-test', setup(builder) {
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
+      builder.onResolve({ filter: /\/teacherEntitlement$/ }, () => ({ path: 'access', namespace: 'fixture' }));
       builder.onLoad({ filter: /^shell$/, namespace: 'fixture' }, () => ({ contents: shell.code, loader: 'ts' }));
       builder.onLoad({ filter: /^access$/, namespace: 'fixture' }, () => ({ loader: 'js', contents: `
         export const TEACHER_PRIVATE_HEADERS = ${JSON.stringify(TEACHER_PRIVATE_HEADERS)};
-        export async function requireGoogleTeacher(request) {
+        export const TEACHER_PURCHASE_PATH = '/payment';
+        // 'teacher' is a paid account; 402 is a signed-in account that has not paid.
+        export async function requirePaidTeacher(request, options) {
+          if (!options || options.bind !== true) throw new Error('The page must bind a paid row to the account');
           const result = request.headers.get('x-test-access');
-          if (result === 'owner' || result === 'teacher') return {ok:true,userId:'test-'+result,expiresAt:9999999999};
+          if (result === 'owner' || result === 'teacher') return {ok:true,userId:'test-'+result,expiresAt:9999999999,
+            entitlement: result === 'owner' ? 'owner' : 'paid'};
           const status = Number(result);
-          if (![401,403,503].includes(status)) throw new Error('Missing access fixture');
+          if (![401,402,403,503].includes(status)) throw new Error('Missing access fixture');
           return {ok:false,status};
         }
       ` }));
@@ -90,7 +95,7 @@ test('the access note stays the same quiet line when payment testing is forced o
   }
 });
 
-async function render(access: 'owner' | 'teacher' | '401' | '403' | '503', search = '') {
+async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503', search = '') {
   const container = await AstroContainer.create();
   const response = await container.renderToResponse(await component, {
     request: new Request('https://teachers.test/teachers/generate'+search, { headers: { 'x-test-access': access } }),
@@ -127,6 +132,15 @@ test('anonymous visitors retain the login redirect and exact generator return pa
   assert.equal(response.status, 303);
   assert.equal(response.headers.get('location'), '/teachers/login?returnTo=%2Fteachers%2Fgenerate');
   assert.equal(html, '');
+});
+
+test('a signed-in teacher who has not paid is sent to the purchase page and receives no generator', async () => {
+  for (const search of ['', '?view=history']) {
+    const { response, html } = await render('402', search);
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get('location'), '/payment');
+    assert.equal(html, '');
+  }
 });
 
 test('an auth outage remains 503 rather than a false coming-soon or owner page', async () => {
