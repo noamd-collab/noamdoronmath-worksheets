@@ -2539,6 +2539,8 @@ html.nd-motion-off .exact-viewer *,html.noam-a11y-motion .exact-viewer *{scroll-
 }
 </style>
 
+<link rel="stylesheet" href="ramzi/worksheet-panel.css?v=1" media="screen">
+
 <header class="exact-viewer-header">
   <a href="https://www.noamdoronmath.co.il/" aria-label="נועם דורון מתמטיקה — בית"><img src="design-exact/assets/logo.png" alt="נועם דורון מתמטיקה"></a>
   <nav aria-label="ראשי"><a href="https://www.noamdoronmath.co.il/">בית</a><a href="https://www.noamdoronmath.co.il/worksheets" aria-current="page">דפי עבודה</a><a href="https://www.noamdoronmath.co.il/learning.html">הלמידה שלי</a></nav>
@@ -2654,7 +2656,7 @@ html.nd-motion-off .exact-viewer *,html.noam-a11y-motion .exact-viewer *{scroll-
 
         <img class="exact-ramzi-avatar" src="design-exact/assets/avatar/ramzi-A-idle.svg" alt="">
         <div class="exact-ramzi-title">
-          <div class="exact-ramzi-name"><b id="noamPanelTitle">רמזי</b><span class="panel-badge">נועם AI</span></div>
+          <div class="exact-ramzi-name"><b id="noamPanelTitle">רמזי</b><span class="panel-badge">עוזר AI</span></div>
           <span class="exact-ramzi-status">רמזים והסברים במתמטיקה</span>
         </div>
 
@@ -6010,7 +6012,7 @@ function renderNoamChat(){
     });
   }
   var noamSendButton=document.getElementById("noamSend");
-  noamSendButton.addEventListener("pointerdown",noamKeepComposerFocusForSend);
+  noamSendButton.addEventListener("mousedown",noamKeepComposerFocusForSend);
   noamSendButton.addEventListener("click",function(){
     var input=document.getElementById("noamQuestion");
     var message=String(input.value||"").trim().slice(0,700);
@@ -6173,12 +6175,11 @@ function locateSelectedExercise(){
 }
 
 function noamKeepComposerFocusForSend(event){
-  // On phones a blur reveals the question card and moves the send button
-  // between pointerdown and pointerup. Keep the field focused until the native
-  // click submits; never submit on pointerdown or synthesize a second click.
+  // A blur moves the phone composer before the click. Keep the field focused
+  // on mousedown. Cancelling pointerdown suppresses the tap's click in WebKit.
   var input=document.getElementById("noamQuestion");
   if(!mobileLayout.matches||!input||document.activeElement!==input||
-      event.button!==0||event.isPrimary===false||event.currentTarget.disabled){return;}
+      event.button!==0||event.currentTarget.disabled){return;}
   event.preventDefault();
 }
 

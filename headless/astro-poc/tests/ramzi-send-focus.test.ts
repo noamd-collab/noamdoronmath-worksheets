@@ -24,16 +24,13 @@ function setup(source:string, mobile=true){
   Object.keys(props).forEach(k=>Object.defineProperty(e,k,{value:props[k]}));
   target.dispatchEvent(e);return e;
  }
- function pointerDown(props:any={}){
-  const e=event('pointerdown',send.querySelector('path'),{button:0,isPrimary:true,pointerType:'mouse',...props});
-  // Model the native focus default and resulting phone layout movement. A
-  // cancelled default leaves the original button under the pointer until up.
+ function mouseDown(button=0){
+  const e=event('mousedown',send.querySelector('path'),{button});
   if(!e.defaultPrevented)send.focus();
   return e;
  }
- return {c,field,send,document,requests,event,pointerDown,
-  focusField(){active=field;moved=false;},moved:()=>moved,
-  releasePointer(){event('pointerup',send.querySelector('path'));if(!moved)send.click();}};
+ return {c,field,send,document,requests,event,mouseDown,
+  focusField(){active=field;moved=false;},moved:()=>moved};
 }
 
 for(const relative of ['../public/worksheet-viewer-noam.html','../../../worksheet-viewer-noam.html']){
@@ -41,24 +38,28 @@ for(const relative of ['../public/worksheet-viewer-noam.html','../../../workshee
  it(label+': focused phone Send stays in place and the first native click submits exactly once',()=>{
   for(const pointerType of ['mouse','touch','pen']){
    const f=setup(source);f.field.value='האם 16 נכון?';f.focusField();
-   assert.equal(f.pointerDown({pointerType}).defaultPrevented,true,pointerType);
+   const icon=f.send.querySelector('path');
+   // WebKit drops the compatibility mouse events if pointerdown is cancelled.
+   assert.equal(f.event('pointerdown',icon,{button:0,pointerType,isPrimary:true}).defaultPrevented,false);
+   f.event('pointerup',icon);
+   assert.equal(f.mouseDown().defaultPrevented,true,pointerType);
    assert.equal(f.moved(),false);assert.equal(f.document.activeElement,f.field);
-   assert.equal(f.requests.length,0,'pointerdown must not submit');
-   f.releasePointer();assert.deepEqual(f.requests,[{kind:'free_question',message:'האם 16 נכון?'}]);
+   assert.equal(f.requests.length,0,'only the native click should submit');
+   f.event('mouseup',icon);
+   f.event('click',icon);assert.deepEqual(f.requests,[{kind:'free_question',message:'האם 16 נכון?'}]);
    f.event('mouseup',f.send);assert.equal(f.requests.length,1,'no compatibility-event duplicate');
   }
  });
  it(label+': cancelled gestures never submit on pointerdown or pointerup',()=>{
-  const f=setup(source);f.field.value='שאלה';f.focusField();f.pointerDown();
+  const f=setup(source);f.field.value='שאלה';f.focusField();f.event('pointerdown',f.send,{button:0,pointerType:'touch',isPrimary:true});
   f.event('pointercancel',f.send);f.event('pointerup',f.send);f.event('mouseup',f.send);
   assert.equal(f.requests.length,0);
  });
- it(label+': desktop, unfocused, disabled and non-primary interactions keep native focus behavior',()=>{
-  for(const mode of ['desktop','unfocused','disabled','secondary-button','non-primary']){
+ it(label+': desktop, unfocused, disabled and secondary-button interactions keep native focus behavior',()=>{
+  for(const mode of ['desktop','unfocused','disabled','secondary-button']){
    const f=setup(source,mode!=='desktop');f.field.value='שאלה';if(mode!=='unfocused')f.focusField();
    if(mode==='disabled')f.send.disabled=true;
-   const props=mode==='secondary-button'?{button:2}:mode==='non-primary'?{isPrimary:false}:{};
-   assert.equal(f.pointerDown(props).defaultPrevented,false,mode);assert.equal(f.requests.length,0,mode);
+   assert.equal(f.mouseDown(mode==='secondary-button'?2:0).defaultPrevented,false,mode);assert.equal(f.requests.length,0,mode);
   }
  });
  it(label+': Enter and keyboard clicks work, while composition and Shift+Enter do not send',()=>{
