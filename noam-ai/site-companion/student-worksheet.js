@@ -8,6 +8,10 @@ const requestWords = new Set(('אני אנחנו תלמיד תלמידה תלמ�
 // Conversation around the request (e.g. "האם יש לכם" or "תוכלו לשלוח לי").
 const requestIntroWords = new Set('היי שלום האם אולי במקרה לך לכם לכן אצלך אצלכם אצלכן אתה את אתם אתן יכול יכולה יכולים יכולות תוכל תוכלי תוכלו לשלוח לתת להראות'.split(' '));
 
+// A request to locate the sheet can follow its topic ("איפה מוצאים אותו?").
+const sheetLocationQuestion = /(?:^|[^\p{L}\p{N}])(?:איפה|היכן)\s+(?:(?:אפשר|ניתן)\s+)?(?:למצוא|מוצאים|מוצאות|לפתוח|פותחים|פותחות)\s+(?:אותו|אותה|אותם|אותן)(?=$|[^\p{L}\p{N}])/gu;
+const problemTypePrefix = /^[ובל]?(?:בעיות|בעיית|שאלות|שאלת|תרגילים)$/u;
+
 function clean(value) {
   return String(value || '').slice(0, 700).toLowerCase().replace(/־/g, ' ')
     .replace(/[\u0591-\u05C7׳״"']/g, '').replace(/\s+/g, ' ').trim();
@@ -78,7 +82,7 @@ export function findStudentWorksheet(message, rows) {
   // Only the introduction can discard pronouns and other conversational wording.
   const worksheetStart = text.search(worksheet);
   const introduction = subjectWords(text.slice(0, worksheetStart)).filter(word => !requestIntroWords.has(word));
-  const query = introduction.concat(subjectWords(text.slice(worksheetStart)));
+  const query = introduction.concat(subjectWords(text.slice(worksheetStart).replace(sheetLocationQuestion, ' ')));
   const catalogLink = { label: 'מאגר דפי העבודה', href: grade ? '/worksheets?grade=' + grade : '/worksheets' };
   const candidates = rows.filter(row => [7, 8, 9].includes(row.grade) && (!grade || row.grade === grade));
   if (!query.length) return choices(grade ? 'באיזה נושא תרצו דף עבודה?' : 'לאיזו כיתה ובאיזה נושא תרצו דף עבודה?', [catalogLink]);
@@ -92,10 +96,20 @@ export function findStudentWorksheet(message, rows) {
   const fullTitle = titleMatches.filter(row => covered(row.title));
   const mainTitle = titleMatches.filter(row => covered(row.title.split(/[—–:]/u)[0]));
   const bestTitle = fullTitle.length ? fullTitle : mainTitle.length ? mainTitle : titleMatches;
-  const matches = bestTitle.length ? bestTitle : candidates.filter(row => {
+  let matches = bestTitle.length ? bestTitle : candidates.filter(row => {
     const terms = words(clean(row.title + ' ' + (row.terms || '')));
     return query.every(q => terms.some(t => matchesWord(q, t)));
   });
+
+  // A student may call the catalog topic "תנועה" by the name "בעיות תנועה".
+  // After literal titles and search terms, require the entire remaining topic title.
+  if (!matches.length && query.length > 1 && problemTypePrefix.test(query[0])) {
+    const subject = query.slice(1);
+    matches = candidates.filter(row => {
+      const title = subjectWords(clean(row.title));
+      return title.length === subject.length && title.every((word, i) => matchesWord(subject[i], word));
+    });
+  }
 
   if (!matches.length) return choices('לא מצאתי התאמה ברורה. אפשר לכתוב את שם הנושא כפי שהוא מופיע במאגר ואת הכיתה.', [catalogLink]);
   if (matches.length > 1) {
