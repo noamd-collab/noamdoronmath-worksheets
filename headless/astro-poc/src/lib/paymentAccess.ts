@@ -44,8 +44,8 @@ const text = (value: unknown): string => (typeof value === 'string' ? value.trim
 /**
  * True only when a payment can be taken and then honoured: both plan links
  * exist as https links, and so do the four settings that turn a payment into
- * access. Grow reports the payment to /api/grow/notify, which checks the
- * signature with GROW_IPN_SECRET and writes the access through Supabase with
+ * access. Grow reports the payment to /api/grow/notify, which checks the URL
+ * key against GROW_IPN_SECRET and writes the access through Supabase with
  * SUPABASE_URL, SUPABASE_ANON_KEY and NOAM_TEACHER_GRANT_SECRET. If any one of
  * them is missing, that route answers NOT_CONFIGURED and the paid teacher stays
  * locked out. A teacher must never be able to pay while the site cannot open
