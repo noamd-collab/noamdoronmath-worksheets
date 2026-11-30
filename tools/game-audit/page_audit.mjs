@@ -71,17 +71,18 @@ function audit(minPx) {
   out.focusable = Array.from(document.querySelectorAll('[tabindex]:not([tabindex="-1"])')).filter(visible).length;
 
   document.querySelectorAll('svg[viewBox]').forEach((svg) => {
-    const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(/[\s,]+/).map(Number);
-    const slackX = Math.max(2, vw * 0.08); // glyph boxes stick out a little by design
-    const slackY = Math.max(2, vh * 0.08);
+    const sr = svg.getBoundingClientRect();
+    if (sr.width < 1 || sr.height < 1) return;
+    const slackX = Math.max(2, sr.width * 0.08); // glyph boxes stick out a little by design
+    const slackY = Math.max(2, sr.height * 0.08);
     svg.querySelectorAll('text').forEach((t) => {
       if (!visible(t)) return;
-      let b;
-      try { b = t.getBBox(); } catch (e) { return; }
-      const escapesX = Math.max(vx - b.x, b.x + b.width - (vx + vw)) > slackX;
-      const escapesY = Math.max(vy - b.y, b.y + b.height - (vy + vh)) > slackY;
+      const tr = t.getBoundingClientRect();
+      if (tr.width < 1 || tr.height < 1) return;
+      const escapesX = Math.max(sr.left - tr.left, tr.right - sr.right) > slackX;
+      const escapesY = Math.max(sr.top - tr.top, tr.bottom - sr.bottom) > slackY;
       if (escapesX || escapesY) {
-        out.svgTextOutside.push(`${(t.textContent || '').trim().slice(0, 20)} @ ${Math.round(b.x)},${Math.round(b.y)}`);
+        out.svgTextOutside.push(`${(t.textContent || '').trim().slice(0, 20)} @ ${Math.round(tr.left - sr.left)},${Math.round(tr.top - sr.top)}`);
       }
     });
   });
