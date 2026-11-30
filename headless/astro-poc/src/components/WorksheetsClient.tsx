@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState, useId, useCallback, useEffect, useRef } from 'react';
 import '../styles/exact-catalog.css';
 import '../styles/partial-hint-links.css';
+import '../styles/private-lesson-cta.css';
 import '../styles/site-search.css';
 import type { CatalogGrade, CatalogGroup, CatalogTopic, CatalogV1 } from '../lib/catalog/types';
 import {
@@ -18,6 +19,7 @@ import { countRenderedTopicCards } from '../lib/catalog/renderedCards';
 import { topicWorksheetEditionLinks, type TopicWorksheetEditionLinks } from '../lib/topicWorksheetEditions';
 import { isDirectWorksheetPdf, worksheetActionLabel } from '../lib/worksheetActions';
 import { studentWorksheetHintLabel } from '../lib/catalog/editions';
+import { PrivateLessonCta } from './PrivateLessonCta';
 import {
   buildWorksheetsHref,
   parseWorksheetsUrlState,
@@ -413,6 +415,7 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
             renderEditionButtons(topic, gEntry.grade)
           )}
         </div>
+        <PrivateLessonCta />
       </article>
     );
   }
