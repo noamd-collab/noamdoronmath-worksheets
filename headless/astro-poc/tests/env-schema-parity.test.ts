@@ -27,4 +27,28 @@ describe('env schema parity', () => {
       assert.ok(schemaKeys('astro.config.preview.mjs').includes(key), `${key} missing from the preview config`);
     }
   });
+
+  it('declares every setting middleware reads for the purchase, including the two Grow plan links', () => {
+    const middleware = readFileSync(new URL('../src/middleware.ts', import.meta.url), 'utf8');
+    const imported = /import \{([^}]+)\} from 'astro:env\/server';/.exec(middleware);
+    assert.ok(imported, 'middleware imports its settings from astro:env/server');
+    const names = imported[1].split(',').map((name) => name.trim()).filter(Boolean);
+    for (const key of ['GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY', 'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY']) {
+      assert.ok(names.includes(key), `middleware does not read ${key}`);
+    }
+    for (const key of names) {
+      assert.ok(schemaKeys('astro.config.mjs').includes(key), `${key} missing from astro.config.mjs`);
+      assert.ok(schemaKeys('astro.config.preview.mjs').includes(key), `${key} missing from the preview config`);
+    }
+    for (const file of ['astro.config.mjs', 'astro.config.preview.mjs']) {
+      const config = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+      for (const key of ['GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY']) {
+        assert.ok(
+          config.includes(`${key}: envField.string({ context: 'server', access: 'secret', optional: true })`),
+          `${file}: ${key} must be an optional server secret`
+        );
+      }
+      assert.equal(/https:\/\/[^\s'"]*grow/i.test(config), false, `${file} must not contain a payment link`);
+    }
+  });
 });

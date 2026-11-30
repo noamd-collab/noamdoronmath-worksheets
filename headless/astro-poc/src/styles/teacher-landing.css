@@ -921,7 +921,8 @@ main.teacher-coming-soon .coming-soon-context-list p {
 
 /* Teachers page: tools, steps, grade bands and FAQ (Noam, 19.11.2026). Page-scoped. */
 main.teacher-coming-soon .teacher-tools .coming-soon-context-list,
-main.teacher-coming-soon .teacher-grades-list {
+main.teacher-coming-soon .teacher-grades-list,
+main.teacher-coming-soon .teacher-plans-list {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 main.teacher-coming-soon .teacher-steps-list {
@@ -961,7 +962,8 @@ main.teacher-coming-soon .teacher-faq-item p {
 }
 @media (max-width: 600px) {
   main.teacher-coming-soon .teacher-tools .coming-soon-context-list,
-  main.teacher-coming-soon .teacher-grades-list {
+  main.teacher-coming-soon .teacher-grades-list,
+  main.teacher-coming-soon .teacher-plans-list {
     grid-template-columns: minmax(0, 1fr);
   }
 }
