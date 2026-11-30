@@ -148,9 +148,10 @@ export function pageGrade(page) {
   const path = String((page && page.path) || "");
   const fromSlug = path.match(/grade-(\d+)/);
   if (fromSlug) return Number(fromSlug[1]);
-  const fromQuery = path.match(/[?&]grade=(\d+)/);
+  const fromQuery = path.match(/[?&](?:grade|g)=(\d+)/);
   if (fromQuery) return Number(fromQuery[1]);
-  return gradeMentioned(String((page && page.title) || ""));
+  const supplied = Number(page && page.grade);
+  return [7, 8, 9].includes(supplied) ? supplied : gradeMentioned(String((page && page.title) || ""));
 }
 
 /** A grade the user named wins. Otherwise stay on the open page. */

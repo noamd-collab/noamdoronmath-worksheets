@@ -1,3 +1,4 @@
+import { companionGrade, middleSchoolData, middleSchoolOnly } from "./middle-school.js";
 /**
  * Noam AI on the headless site. Astro API routes call this.
  * Secrets are passed in by the route (Wix env / Secrets Manager). This file
@@ -171,7 +172,8 @@ function failedTeacherSelection(catalog, code, selectionError) {
 }
 
 export async function runCompanionTurn(payload, deps) {
-  const settings = deps || {};
+  if (!companionGrade(payload, deps)) return middleSchoolOnly();
+  const settings = middleSchoolData(deps || {});
   const guided = resolveDeterministicTurn(payload, settings);
   if (guided) return guided;
   const page = payload && payload.page && typeof payload.page === "object" ? payload.page : {};
@@ -302,6 +304,7 @@ export async function runCompanionTurn(payload, deps) {
   const result = await handleCompanionTurn(payload, {
     catalog: settings.catalog,
     guide: settings.guide,
+    gameGradeForPath: settings.gameGradeForPath,
     apiKey: settings.qwenKey,
     baseUrl: settings.qwenBaseUrl,
     model: settings.qwenModel,
@@ -498,9 +501,10 @@ export async function handleNoamSiteCompanion(request, deps) {
       return jsonResponse(503, unavailableBody(), origin);
     }
   }
+  if (!isStepUp && !companionGrade(payload, settings)) return jsonResponse(200, middleSchoolOnly(), origin);
   // Guide, topic order, and lesson picking do not call the model.
   // Answer them before reCAPTCHA so a failed check does not block a real visitor.
-  const guided = isStepUp ? null : resolveDeterministicTurn(payload, settings);
+  const guided = isStepUp ? null : resolveDeterministicTurn(payload, middleSchoolData(settings));
   if (guided) return jsonResponse(200, guided, origin);
   const guard = isStepUp ? await verifyTeacherStepUp(payload, stepUpSettings) : await guardCompanionRequest(
     {

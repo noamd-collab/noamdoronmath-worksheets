@@ -8,6 +8,7 @@ import type { APIRoute } from 'astro';
 import { monitoring } from '@wix/essentials';
 import { NOAM_RECAPTCHA_SECRET_KEY, NOAM_RECAPTCHA_V2_SITE_KEY, NOAM_RECAPTCHA_V2_SECRET_KEY, QWEN_API_KEY, QWEN_BASE_URL, QWEN_MODEL } from 'astro:env/server';
 import catalog from '../../data/catalog.v1.json';
+import { ALL_GAMES, gamePath, middleSchoolGameGrade } from '../../lib/eliyahuGames';
 import { loadCompanionWorkerData } from '../../lib/companionWorkerData';
 import {
   NOAM_RECAPTCHA_SECRET_NAME,
@@ -30,6 +31,7 @@ import { isTeacherToolRequest } from '../../lib/teacherRequest';
 
 export const prerender = false;
 
+const gameGrades = new Map(ALL_GAMES.map(game => [gamePath(game), middleSchoolGameGrade(game)]));
 const sharedRate = createWixRateBackend();
 const captchaUses = createWixCaptchaUseStore();
 
@@ -100,6 +102,7 @@ async function respond(context: Parameters<APIRoute>[0]): Promise<Response> {
     requestHost,
     clientIp: clientIpOf(context),
     catalog,
+    gameGradeForPath: (path: string) => gameGrades.get(path),
     loadStaticData: loadCompanionWorkerData,
     payload,
     fetch: globalThis.fetch.bind(globalThis),

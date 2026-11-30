@@ -15,6 +15,9 @@ const catalog = { grades: [
     { id: 2, title: 'נושא ראשון', sheets: [meta(pdfs.first)] },
     { id: 3, title: 'נושא שני', sheets: [meta(pdfs.second)] },
   ] },
+  { grade: 6, label: 'כיתה ו׳', band: 'elementary', topics: [
+    { id: 25, title: 'נושא בכיתה ו׳', sheets: [meta(pdfs.otherGrade)] },
+  ] },
   { grade: 8, label: 'כיתה ח׳', band: 'middle', topics: [
     { id: 43, title: 'נושא בכיתה ח׳', sheets: [meta(pdfs.otherGrade)] },
   ] },
@@ -85,7 +88,7 @@ function harness(options: Options = {}) {
   assert.ok(initial);
   const functions = ['setTeacherAppState', 'reloadTeacherTopic', 'confirmTeacherReplacement', 'changeTeacherScope',
     'exKey', 'gradeRecord', 'currentTopic', 'topicLevelChoices', 'resolveTopicLevel', 'topicSheets',
-    'syncLevels', 'syncWizardUrl', 'visibleSelectionKeys', 'currentExercises', 'carriedKeys',
+    'teacherAiAllowed','setTeacherScopeGrade','syncLevels', 'syncWizardUrl', 'visibleSelectionKeys', 'currentExercises', 'carriedKeys',
     'fillGrades', 'fillTopics', 'loadExerciseSheet', 'indexCatalog', 'loadCurrentTopic', 'applyWizardPrefill', 'start'];
   const app = new Function('document', 'window', 'fetch', 'moduleUrl', 'calls',
     'expandToWholeQuestionKeys', 'replaceWizardScopeUrl', 'wizardPrefillFromSearch', `
@@ -105,6 +108,7 @@ function harness(options: Options = {}) {
     const render = () => { calls.render += 1; syncLevels(); syncWizardUrl(); };
     const applyScenario = () => render(), applyWizard = () => {};
     const announce = message => calls.announcements.push(message);
+    const Event=document.defaultView.Event;
     ${functions.map(definition).join('\n')}
     return { state, start, reloadTeacherTopic, changeTeacherScope, confirmTeacherReplacement, setTeacherAppState, applyWizardPrefill,
       status: () => appState, started: () => startupComplete };
@@ -283,4 +287,31 @@ test('replacement guard prompts only for state that the operation would discard'
   app.state.selected = [key(pdfs.second)];
   assert.equal(app.confirmTeacherReplacement('current topic'), false);
   assert.deepEqual(app.calls.confirmations, ['entire page', 'current topic']);
+});
+
+test('teacher scope follows explicit grade choices, survives a cancelled change and clears conflicting links', async () => {
+  for (const suffix of ['', '?grade=9&grade=6&topic=2', '?grade=9&g=6&topic=2']) {
+    const app = harness({ href: 'https://fixture.invalid/teachers/app' + suffix, confirm: false });
+    const seen: string[] = [];
+    app.document.addEventListener('noam-companion-gradechange', () => seen.push(app.document.body.dataset.noamAiGrade ?? ''));
+    await app.start();
+    assert.equal(app.document.body.dataset.noamAiGrade, undefined);
+    assert.equal(new URL(app.browser.location.href).search, suffix);
+    await app.changeTeacherScope('8', '43');
+    assert.equal(app.document.body.dataset.noamAiGrade, '8');
+    app.state.selected = [key(pdfs.otherGrade)];
+    await app.changeTeacherScope('6', '25');
+    assert.equal(app.document.body.dataset.noamAiGrade, '8');
+    assert.deepEqual(app.state.selected, [key(pdfs.otherGrade)]);
+    app.decisions.accept = true;
+    await app.changeTeacherScope('6', '25');
+    assert.equal(app.document.body.dataset.noamAiGrade, '6');
+    assert.deepEqual(seen, ['8','8','6']);
+    assert.equal(new URL(app.browser.location.href).searchParams.has('g'), false);
+  }
+  for (const grade of ['6','8','9']) {
+    const app = harness({ href: 'https://fixture.invalid/teachers/app?grade=' + grade });
+    await app.start();
+    assert.equal(app.document.body.dataset.noamAiGrade, grade);
+  }
 });

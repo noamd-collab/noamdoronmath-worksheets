@@ -5540,7 +5540,12 @@ function loadStaticManifest(){
     })
     .then(function(data){
       if(!isCurrentLoad()){throw new Error("MANIFEST_SUPERSEDED");}
-      if(editionRequested){hydrateEditionState(data);}
+      if(editionRequested){
+        hydrateEditionState(data);
+        document.body.dataset.noamCompanionEditionSearch=requestedSearch;
+        document.body.dataset.noamAiGrade=String(g);
+        document.dispatchEvent(new Event("noam-companion-gradechange"));
+      }
       manifest = data;
       manifestReady = true;
       fab.classList.remove("hidden");
@@ -12064,6 +12069,6 @@ function esc(s){
 
 })();
 </script>
-<script src="noam-site-companion.js?v=20261101-sdk-lifecycle" defer></script>
+<script src="noam-site-companion.js?v=20261130-middle-grades" defer></script>
 </body>
 </html>

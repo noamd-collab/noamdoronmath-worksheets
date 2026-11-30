@@ -1,4 +1,5 @@
 ---
+import { LEGACY_GAMES, middleSchoolGameGrade } from '../../../lib/eliyahuGames';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
   PYTHAGORAS_GAME_DESCRIPTION,
@@ -11,6 +12,7 @@ export const prerender = false;
 ---
 <BaseLayout
   title={PYTHAGORAS_GAME_TITLE}
+  companionGrade={middleSchoolGameGrade(LEGACY_GAMES.find(game => game.slug === 'eliyahu-pythagoras'))}
   description={PYTHAGORAS_GAME_DESCRIPTION}
   activeNav="games"
   skipHref="#eliyahu-game"

@@ -33,7 +33,7 @@ describe('public lesson menu page', () => {
     assert.match(html, /property="og:locale" content="he_IL"/);
     assert.match(html, /id="bubbleName">אליהו</);
     assert.match(html, /בוא נחקור ←/);
-    assert.match(html, /<script src="\/noam-site-companion\.js\?v=20261129-header-launch" defer><\/script>/);
+    assert.match(html, /<script src="\/noam-site-companion\.js\?v=20261130-middle-grades" data-noam-ai-grade="8" defer><\/script>/);
     assert.equal(html.includes('__OG_'), false);
     assert.equal(html.includes('noindex'), false);
   });

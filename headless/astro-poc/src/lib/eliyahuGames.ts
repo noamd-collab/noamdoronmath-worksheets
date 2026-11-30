@@ -9,6 +9,8 @@
  * The two older games (eliyahu-pythagoras, kefel-mekutsar-2) keep their own
  * hand-written files and routes; they are listed here so the corner shows them.
  */
+import { isMiddleSchoolGrade } from './grades';
+
 export type GameTheme = {
   ink: string;
   main: string;
@@ -1106,6 +1108,13 @@ export const GAMES_INDEX_TITLE = 'פינת המשחקים של אליהו | נו
 export const GAMES_INDEX_H1 = 'פינת המשחקים של אליהו';
 export const GAMES_INDEX_DESCRIPTION =
   'שיעורים קצרים ואינטראקטיביים עם אליהו במתמטיקה, בשפה ובתחומי דעת נוספים: לומדים בעיניים, בכפתורים ובמקלדת, מכיתה ג׳ ועד כיתה ט׳.';
+
+/** Grade context is available only when the whole game belongs to middle school. */
+export function middleSchoolGameGrade(game: EliyahuGame | undefined): number | undefined {
+  if (!game || !isMiddleSchoolGrade(game.gradeOrder) || !game.topics.length ||
+      !game.topics.every(topic => isMiddleSchoolGrade(topic.grade))) return undefined;
+  return game.gradeOrder;
+}
 
 export function gamePath(game: EliyahuGame): string {
   return `/games/${game.slug}`;

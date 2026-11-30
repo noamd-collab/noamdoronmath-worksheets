@@ -44,7 +44,7 @@ function picker(href = 'https://www.noamdoronmath.co.il/teachers?tag=keep#questi
     const elements = new Map(), levels = ['all','a','b','c'].map(value => ({value,checked:false,disabled:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn;}}));
     const topicSearch = null;
     const $ = id => {if(!elements.has(id))elements.set(id,{value:'',dataset:{},handlers:{},setAttribute(){},removeAttribute(){},focus(){},addEventListener(type,fn){this.handlers[type]=fn;},classList:{toggle(){}}});return elements.get(id);};
-    const document = {activeElement:null,body:{dataset:{}},querySelectorAll(selector){return selector==='[name=level]'?levels:[];},querySelector(){return null;},addEventListener(){}};
+    const document = {activeElement:null,body:{dataset:{}},dispatchEvent(){},querySelectorAll(selector){return selector==='[name=level]'?levels:[];},querySelector(){return null;},addEventListener(){}};
     const SCENARIOS={first:{label:'ראשון'},other:{label:'אחר'}}, STYLES={scaffold:{help:''},blended:{help:''}};
     const available=()=>false,paintSourceLine=()=>{},applyWizard=()=>{},clearPreparedPrint=()=>{},announce=()=>{},escapeHTML=value=>String(value);
     const loads=[], loadCurrentTopic=async()=>{loads.push({grade:state.grade,topic:state.topic,level:state.level});};
@@ -52,7 +52,7 @@ function picker(href = 'https://www.noamdoronmath.co.il/teachers?tag=keep#questi
     const CATALOG_URL='/local-test-catalog',location={get search(){return new URL(window.location.href).search;}};
     const fetch=async url=>{if(url!==CATALOG_URL)throw new Error('Unexpected network');return {ok:true,json:async()=>catalog};};
     const installSuggest=()=>{},indexCatalog=()=>{},ensureTeacherBotClient=async()=>({prepare:async()=>{},postJson:()=>{throw new Error('Unexpected AI');}});
-    ${['setTeacherAppState','reloadTeacherTopic','confirmTeacherReplacement','changeTeacherScope','gradeRecord','currentTopic','topicLevelChoices','resolveTopicLevel','syncLevels','syncWizardUrl','topicSheets','currentExercises','exKey','visibleSelectionKeys','keepVisible','selectionKey','snapshot','carriedKeys','toggleWholeQuestion','fillGrades','fillTopics','render','bind','applyWizardPrefill','start','levelAllows'].map(definition).join('\n')}
+    ${['setTeacherAppState','reloadTeacherTopic','confirmTeacherReplacement','changeTeacherScope','gradeRecord','currentTopic','topicLevelChoices','resolveTopicLevel','teacherAiAllowed','setTeacherScopeGrade','syncLevels','syncWizardUrl','topicSheets','currentExercises','exKey','visibleSelectionKeys','keepVisible','selectionKey','snapshot','carriedKeys','toggleWholeQuestion','fillGrades','fillTopics','render','bind','applyWizardPrefill','start','levelAllows'].map(definition).join('\n')}
     bind();
     return {state,levels,loads,writes,window,render,start,applyWizardPrefill,topicSheets,currentExercises,levelAllows,resolveTopicLevel,topicLevelChoices,toggleWholeQuestion,
       undo(){return $('undo').handlers.click();},

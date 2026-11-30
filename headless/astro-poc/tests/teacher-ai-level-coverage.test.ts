@@ -69,7 +69,7 @@ test('all-level prompts require each eligible family in primary and cached plans
 });
 
 test('missing-family primary and same-count plan fail honestly after one guarded correction with no local fill', async () => {
-  const rows = index.filter((row: any) => row.grade === 1 && row.topicId === '1');
+  const rows = index.filter((row: any) => row.grade === 7 && row.topicId === '21');
   const input = inputFor(rows), aOnly = input.teacher.candidates.filter(candidate => candidate.family === 'a').slice(0, 5).map(candidate => candidate.id);
   const calls: string[] = [];
   const result = await handleNoamSiteCompanion({ method: 'POST', url: 'https://www.noamdoronmath.co.il/api/noamSiteCompanion' }, {

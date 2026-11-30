@@ -95,9 +95,11 @@ test('measured ingestion enforces canonical task hashes and identity before down
 function viewerFunction(name:string,endMarker:string){const start=viewer.indexOf('function '+name+'('),end=viewer.indexOf(endMarker,start);assert.ok(start>=0&&end>start);return viewer.slice(start,end);}
 function deferred(){let resolve:any;const promise=new Promise<any>(r=>resolve=r);return {promise,resolve};}
 function viewerSetup(fetch:any){
- const m=manifest(),base=setup(),counts={prefetch:0,pdfLoads:0,pdfData:0,pins:0},storageKeys:string[]=[];
+ const m=manifest(),base=setup(),counts={prefetch:0,pdfLoads:0,pdfData:0,pins:0,scopeChanges:0},storageKeys:string[]=[];
+ const {document,window}=parseHTML('<!doctype html><html><body></body></html>');
+ document.addEventListener('noam-companion-gradechange',()=>{counts.scopeChanges++;});
  const bank={...base.bank,prefetch:async()=>{counts.prefetch++;return 0;}};
- const c:any={Promise,console:{warn(){}},location:{search:'?edition='+m.editionId},g:1,editionRequested:true,editionId:m.editionId,pdf:m.pdfHash,x:m.prefix,lv:'b',LEVEL:{b:'B'},aiReady:true,MANIFEST_PATH:'synthetic-manifest.json',fetch,
+ const c:any={document,Event:window.Event,Promise,console:{warn(){}},location:{search:'?edition='+m.editionId},g:1,editionRequested:true,editionId:m.editionId,pdf:m.pdfHash,x:m.prefix,lv:'b',LEVEL:{b:'B'},aiReady:true,MANIFEST_PATH:'synthetic-manifest.json',fetch,
   window:{NoamCuratedHints:bank},fab:{classList:{add(){},remove(){}}},manifest:null,manifestReady:false,selectedExercise:null,threads:{},analysisCache:{},renderManifestPins(){counts.pins++;},saveNoamState(){},
   sessionStorage:{getItem(key:string){storageKeys.push(key);return null;}},THREAD_STORAGE_KEY:'legacy-key',ANALYSIS_STORAGE_KEY:'legacy-analysis',
   noamPdfEngineReady:Promise.resolve(),ensurePdfDocumentForCrop:async()=>{counts.pdfLoads++;return {getData:async()=>{counts.pdfData++;return pdfBytes;}};}};
@@ -106,7 +108,10 @@ function viewerSetup(fetch:any){
 }
 test('viewer delays hints/state until PDF validation and reuses existing document bytes',async()=>{
  const first=deferred(),{c,m,counts,storageKeys}=viewerSetup(()=>first.promise);const pending=c.loadStaticManifest();assert.equal(counts.prefetch,0);assert.equal(storageKeys.length,0);
+ assert.equal(counts.scopeChanges,0);assert.equal(c.document.body.dataset.noamAiGrade,undefined);
  first.resolve({ok:true,json:async()=>m});await pending;assert.equal(c.manifestReady,true);assert.equal(counts.prefetch,1);assert.equal(counts.pdfLoads,1);assert.equal(counts.pdfData,1);
+ assert.equal(counts.scopeChanges,1);assert.equal(c.document.body.dataset.noamAiGrade,'1');
+ assert.equal(c.document.body.dataset.noamCompanionEditionSearch,c.location.search);
  assert.ok(storageKeys.every(k=>k.startsWith('noam-edition-')&&k.includes(m.editionId)&&k.includes(m.canonicalSourceSha256)&&k.includes(m.sourceSha256)));
  assert.ok(viewer.includes('if (editionRequested){pdfCropLoadPromise = loadTask.promise;}'));
 });
@@ -114,8 +119,8 @@ test('late or mismatched manifests cannot replace a newer binding or restore sta
  const old=deferred(),fresh=deferred();let requests=0;const {c,m,counts,storageKeys}=viewerSetup(()=>++requests===1?old.promise:fresh.promise);
  const oldRun=c.loadStaticManifest(),freshRun=c.loadStaticManifest();fresh.resolve({ok:true,json:async()=>m});await freshRun;old.resolve({ok:true,json:async()=>({...m,editionId:'stale'})});await oldRun;
  assert.equal(c.manifest.editionId,m.editionId);assert.equal(counts.prefetch,1);assert.equal(storageKeys.length,2);
- const wrong=viewerSetup(async()=>({ok:true,json:async()=>({...m,pdfHash:'b'.repeat(32)})}));await wrong.c.loadStaticManifest();assert.equal(wrong.c.manifestReady,false);assert.equal(wrong.counts.prefetch,0);assert.equal(wrong.storageKeys.length,0);
- const race=deferred(),changed=viewerSetup(()=>race.promise),p=changed.c.loadStaticManifest();changed.c.location.search+='&lv=a';race.resolve({ok:true,json:async()=>m});await p;assert.equal(changed.c.manifestReady,false);assert.equal(changed.counts.prefetch,0);
+ const wrong=viewerSetup(async()=>({ok:true,json:async()=>({...m,pdfHash:'b'.repeat(32)})}));await wrong.c.loadStaticManifest();assert.equal(wrong.c.manifestReady,false);assert.equal(wrong.counts.prefetch,0);assert.equal(wrong.storageKeys.length,0);assert.equal(wrong.counts.scopeChanges,0);
+ const race=deferred(),changed=viewerSetup(()=>race.promise),p=changed.c.loadStaticManifest();changed.c.location.search+='&lv=a';race.resolve({ok:true,json:async()=>m});await p;assert.equal(changed.c.manifestReady,false);assert.equal(changed.counts.prefetch,0);assert.equal(changed.counts.scopeChanges,0);
 });
 test('both viewer and client copies contain the edition gates and preserve level URL context',()=>{
  assert.equal(readFileSync(new URL('../../../noam-curated-hints.js',import.meta.url),'utf8'),code);

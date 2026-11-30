@@ -41,7 +41,7 @@ type ResponseSpec = { model?: unknown; raw?: string; status?: number; networkErr
 type Options = { rows?: any[]; input?: any; responses?: ResponseSpec[]; timeoutMs?: number; modelNow?: () => number;
   rateAllowed?: boolean; verification?: Record<string, unknown>; apiKey?: string; baseUrl?: string };
 async function run(options: Options = {}) {
-  const rows = options.rows || index.filter((r: any) => r.grade === 1 && r.topicId === '21');
+  const rows = options.rows || index.filter((r: any) => r.grade === 7 && r.topicId === '21');
   const input = options.input || inputFor(rows);
   const responses: ResponseSpec[] = options.responses || [{ model: invalidModel(input) }, { model: { exerciseLabels: mixed(input.teacher.candidates, input.teacher.count) } }];
   const calls: string[] = [], requests: any[] = [], signals: AbortSignal[] = [], logs: any[] = [];
@@ -108,7 +108,7 @@ function assertInfrastructureFailure(body: any, code: string) {
   assert.equal(body.selectionError, undefined);
 }
 
-for (const [grade, topic] of [[1, '21'], [8, '43']] as const) for (const count of [5, 10, 15]) {
+for (const [grade, topic] of [[7, '21'], [8, '43']] as const) for (const count of [5, 10, 15]) {
   test(`G${grade}T${topic}: one guarded correction returns exactly the model's ${count} whole questions`, async () => {
     const rows = index.filter((r: any) => r.grade === grade && r.topicId === topic);
     const input = inputFor(rows, count), chosen = mixed(input.teacher.candidates, count);
@@ -142,7 +142,7 @@ for (const defect of ['missing family', 'short', 'extra', 'duplicate', 'unknown'
 }
 
 test('valid primary or valid exact same-count plan never spends a corrective model call', async () => {
-  const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+  const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
   const labels = mixed(input.teacher.candidates, 5);
   for (const model of [{ exerciseLabels: labels }, { ...invalidModel(input), exerciseLabelsByCount: { '5': labels } }]) {
     const result = await run({ rows, input, responses: [{ model }] });
@@ -161,7 +161,7 @@ test('correction retains independently valid earlier plans and ignores new unsol
 });
 
 test('a correction cannot substitute an unsolicited valid plan for its invalid primary', async () => {
-  const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+  const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
   const result = await run({ rows, input, responses: [{ model: invalidModel(input) },
     { model: { exerciseLabels: [], exerciseLabelsByCount: { '5': mixed(input.teacher.candidates, 5) } } }] });
   assertCalls(result, 2); assertNoSelection(result.body);
@@ -198,7 +198,7 @@ for (const [name, spec, code] of uncorrectable) test(`${name} is not corrected o
 });
 
 for (const [name, spec, code] of uncorrectable) test(`a corrective ${name} stops after two calls and retains its real error category`, async () => {
-  const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+  const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
   const result = await run({ rows, input, responses: [{ model: invalidModel(input) }, spec] });
   assertCalls(result, 2);
   if (code === 'UNAVAILABLE') assertInfrastructureFailure(result.body, code);
@@ -227,7 +227,7 @@ test('missing provider key and rejected provider configuration never send a mode
 
 for (const kind of ['teacher chat', 'absent candidates', 'empty candidates', 'wrong plan opt-in', 'shortage 8', 'shortage 12'] as const) {
   test(`${kind} cannot trigger the page-picker correction`, async () => {
-    const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+    const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
     if (kind === 'teacher chat') { delete input.teacher.planCounts; delete input.teacher.count; }
     if (kind === 'absent candidates') delete input.teacher.candidates;
     if (kind === 'empty candidates') input.teacher.candidates = [];
@@ -251,7 +251,7 @@ test('one failed guard or rate check prevents every model call and correction', 
 test('first response body time reduces the second call deadline instead of resetting18seconds', async () => {
   let now = 1000;
   const delays: number[] = [], original = globalThis.setTimeout;
-  const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+  const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
   globalThis.setTimeout = ((handler: any, delay?: number, ...args: any[]) => {
     delays.push(Number(delay)); return original(handler, delay, ...args);
   }) as typeof setTimeout;
@@ -269,7 +269,7 @@ test('first response body time reduces the second call deadline instead of reset
 
 test('an exhausted shared budget never starts a second provider call', async () => {
   let now = 1000;
-  const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+  const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
   const result = await run({ rows, input, modelNow: () => now, responses: [
     { model: invalidModel(input), bodyHook: () => { now += 18001; } },
   ] });
@@ -278,7 +278,7 @@ test('an exhausted shared budget never starts a second provider call', async () 
 
 test('a valid corrective body arriving after the shared deadline is never applied', async () => {
   let now = 1000;
-  const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+  const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
   const result = await run({ rows, input, modelNow: () => now, responses: [
     { model: invalidModel(input), bodyHook: () => { now += 7000; } },
     { model: { exerciseLabels: mixed(input.teacher.candidates, 5) }, bodyHook: () => { now += 11001; } },
@@ -288,7 +288,7 @@ test('a valid corrective body arriving after the shared deadline is never applie
 
 for (const phase of ['first headers', 'first body', 'second headers', 'second body'] as const) {
   test(`a stalled ${phase} is aborted inside the one provider budget`, { timeout: 1000 }, async () => {
-    const rows = index.filter((r: any) => r.grade === 1 && r.topicId === '21'), input = inputFor(rows);
+    const rows = index.filter((r: any) => r.grade === 7 && r.topicId === '21'), input = inputFor(rows);
     const stalled: ResponseSpec = phase.endsWith('headers') ? { headersHang: true } : { bodyHang: true };
     const responses = phase.startsWith('first') ? [stalled] : [{ model: invalidModel(input) }, stalled];
     const result = await run({ rows, input, timeoutMs: 35, responses });

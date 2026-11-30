@@ -11,7 +11,7 @@ if (!access.ok && access.status !== 403) return new Response(null, {status: acce
 for (const [key,value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(key,value);
 if (!access.ok) Astro.response.status = 403;
 ---
-<BaseLayout title={access.ok ? 'יצירת דף לשיעור | אזור המורים' : 'התחברות ליצירת דפי עבודה | אזור המורים'} description="יצירת טיוטת דף לפי נושא ופרטי השיעור." activeNav="teachers" skipHref="#generation" noindex>
+<BaseLayout companionTeacher={access.ok} title={access.ok ? 'יצירת דף לשיעור | אזור המורים' : 'התחברות ליצירת דפי עבודה | אזור המורים'} description="יצירת טיוטת דף לפי נושא ופרטי השיעור." activeNav="teachers" skipHref="#generation" noindex>
  {access.ok ? <Fragment>
  <main id="generation" class="generation" dir="rtl">
   <nav class="generation-top" data-teacher-auth="workspace"><a href="/teachers/start">חזרה לאזור המורים</a><span>יצירת דפי עבודה</span><button type="button" data-teacher-logout>התנתקות</button><p id="teacher-auth-status" role="status" aria-live="polite"></p></nav>
