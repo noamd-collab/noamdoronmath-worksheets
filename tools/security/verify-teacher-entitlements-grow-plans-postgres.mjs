@@ -1,0 +1,182 @@
+// Runs only an in-memory PostgreSQL instance: no credentials and no network database.
+// Install pinned @electric-sql/pglite@0.5.14 outside this checkout, then set
+// NOAM_PGLITE_MODULE to its dist/index.js. Migrations under test, in order:
+//   supabase/migrations/20261126020000_teacher_entitlements.sql
+//   supabase/migrations/20261130120000_teacher_entitlements_grow_plans.sql
+// The second file re-prices the plans to what the Grow pages charge
+// (monthly 39 NIS standing order, yearly 400 NIS one payment).
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import test from 'node:test';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const moduleName = process.env.NOAM_PGLITE_MODULE;
+const { PGlite } = await import(moduleName ? pathToFileURL(moduleName).href : '@electric-sql/pglite');
+const read = (name) => readFile(path.join(root, 'supabase/migrations', name), 'utf8');
+const base = await read('20261126020000_teacher_entitlements.sql');
+const growPlans = await read('20261130120000_teacher_entitlements_grow_plans.sql');
+
+const db = new PGlite();
+const firstValue = (row) => (row.value !== undefined ? row.value : Object.values(row)[0]);
+const scalar = async (sql) => firstValue((await db.query(sql)).rows[0]);
+const json = async (sql) => {
+  const value = await scalar(sql);
+  return typeof value === 'string' ? JSON.parse(value) : value;
+};
+const grant = (id, email, plan, days, agorot) => json(
+  `select public.noam_teacher_access_grant('${SECRET}','${id}','${email}','${plan}',${days},${agorot})`
+);
+const daysFromNow = async (id) => Number(await scalar(
+  `select round(extract(epoch from (expires_at - statement_timestamp())) / 86400)::int as value
+     from noam_teacher_access.entitlements where payment_id='${id}'`
+));
+
+const SECRET = 'test-secret-0123456789abcdefghijklmnopqrstuvwxyz';
+const BUYER = '10000000-0000-4000-8000-000000000001';
+
+const asUser = async (id, email) => {
+  const claims = JSON.stringify({ sub: id, email, is_anonymous: false, app_metadata: { provider: 'google' } })
+    .replace(/'/g, "''");
+  await db.exec(`select set_config('request.jwt.claims', '${claims}', false)`);
+};
+
+// Supabase provides these; PGlite does not.
+await db.exec(`
+  create role anon nologin;
+  create role authenticated nologin;
+  create role service_role nologin bypassrls;
+  create schema auth;
+  create table auth.users (id uuid primary key);
+  create function auth.jwt() returns jsonb language sql stable as $$
+    select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+  $$;
+  create function auth.uid() returns uuid language sql stable as $$
+    select nullif(auth.jwt() ->> 'sub', '')::uuid
+  $$;
+`);
+
+await db.exec(base);
+await db.exec(`insert into noam_teacher_access.grant_secret (secret) values ('${SECRET}')`);
+// A row written under the first version must survive the re-pricing.
+await db.exec('set role anon');
+await db.query(`select public.noam_teacher_access_grant('${SECRET}','PAY-LEGACY','legacy@example.com','monthly',30,1800)`);
+await db.exec('reset role');
+
+await db.exec(growPlans);
+
+await test('the migration keeps the legacy row and names the new checks', async () => {
+  await db.exec('reset role');
+  assert.equal(await scalar("select days as value from noam_teacher_access.entitlements where payment_id='PAY-LEGACY'"), 30);
+  const names = (await db.query(`
+    select conname from pg_constraint
+     where conrelid='noam_teacher_access.entitlements'::regclass and contype='c'
+       and pg_get_constraintdef(oid) ~ '\\mdays\\M' order by conname`)).rows.map((row) => row.conname);
+  assert.deepEqual(names, ['entitlements_days_allowed', 'entitlements_plan_days']);
+  // The unrelated period check is untouched.
+  await assert.rejects(db.query(`
+    insert into noam_teacher_access.entitlements (payment_id, email, plan, days, amount_agorot, starts_at, expires_at)
+    values ('PAY-BACKWARDS','x@example.com','yearly',365,40000, statement_timestamp(), statement_timestamp() - interval '1 day')`),
+  /violates check constraint/);
+  await assert.rejects(db.query(`
+    insert into noam_teacher_access.entitlements (payment_id, email, plan, days, amount_agorot, starts_at, expires_at)
+    values ('PAY-BADPAIR','x@example.com','yearly',35,40000, statement_timestamp(), statement_timestamp() + interval '35 days')`),
+  /entitlements_plan_days/);
+});
+
+await test('the old one-time prices and day counts are refused', async () => {
+  await db.exec('set role anon');
+  for (const [plan, days, agorot] of [
+    ['monthly', 30, 1800], ['yearly', 365, 18000], ['monthly', 30, 3900], ['monthly', 35, 1800],
+    ['yearly', 365, 3900], ['monthly', 35, 40000], ['yearly', 35, 40000],
+  ]) {
+    await assert.rejects(db.query(
+      `select public.noam_teacher_access_grant('${SECRET}','PAY-OLD-${plan}-${days}-${agorot}','x@example.com','${plan}',${days},${agorot})`
+    ), /PLAN_TERMS_MISMATCH/, `${plan} ${days} ${agorot}`);
+  }
+  await assert.rejects(db.query(
+    `select public.noam_teacher_access_grant('wrong','PAY-000001','x@example.com','monthly',35,3900)`
+  ), /GRANT_SECRET_INVALID/);
+  await db.exec('reset role');
+});
+
+await test('a monthly charge of 39 NIS grants 35 days exactly once', async () => {
+  await db.exec('set role anon');
+  const first = await grant('PAY-M-0001', 'Buyer@Example.com', 'monthly', 35, 3900);
+  assert.equal(first.granted, true);
+  assert.equal(first.duplicate, false);
+  const again = await grant('PAY-M-0001', 'buyer@example.com', 'monthly', 35, 3900);
+  assert.equal(again.granted, false);
+  assert.equal(again.duplicate, true);
+  assert.equal(again.expiresAt, first.expiresAt);
+  await db.exec('reset role');
+  assert.equal(await daysFromNow('PAY-M-0001'), 35);
+  assert.equal(await scalar("select email as value from noam_teacher_access.entitlements where payment_id='PAY-M-0001'"), 'buyer@example.com');
+});
+
+await test('monthly charges never accumulate: the next charge counts from its own arrival', async () => {
+  await db.exec('set role anon');
+  await grant('PAY-M-0002', 'buyer@example.com', 'monthly', 35, 3900);
+  await db.exec('reset role');
+  assert.equal(await daysFromNow('PAY-M-0002'), 35);
+  await db.exec(`insert into auth.users (id) values ('${BUYER}')`);
+  await asUser(BUYER, 'buyer@example.com');
+  await db.exec('set role authenticated');
+  const status = await json('select public.noam_teacher_access_bind()');
+  assert.equal(status.active, true);
+  assert.equal(status.plan, 'monthly');
+  await db.exec('reset role');
+});
+
+await test('a yearly payment of 400 NIS grants 365 days, and an early renewal is added to the end', async () => {
+  await db.exec('set role anon');
+  const first = await grant('PAY-Y-0001', 'year@example.com', 'yearly', 365, 40000);
+  assert.equal(first.granted, true);
+  await db.exec('reset role');
+  assert.equal(await daysFromNow('PAY-Y-0001'), 365);
+  // 300 days later in effect: move the running period so 65 days remain.
+  await db.exec(`update noam_teacher_access.entitlements
+                    set starts_at = starts_at - interval '300 days', expires_at = expires_at - interval '300 days'
+                  where payment_id = 'PAY-Y-0001'`);
+  await db.exec('set role anon');
+  const renewal = await grant('PAY-Y-0002', 'Year@Example.com', 'yearly', 365, 40000);
+  assert.equal(renewal.granted, true);
+  const retried = await grant('PAY-Y-0002', 'year@example.com', 'yearly', 365, 40000);
+  assert.equal(retried.duplicate, true);
+  assert.equal(retried.expiresAt, renewal.expiresAt);
+  await db.exec('reset role');
+  assert.equal(await daysFromNow('PAY-Y-0002'), 65 + 365);
+  assert.equal(await scalar("select count(*)::int as value from noam_teacher_access.entitlements where email='year@example.com'"), 2);
+});
+
+await test('a yearly purchase after the period ended starts from today, and other buyers are unaffected', async () => {
+  await db.exec('reset role');
+  await db.exec(`update noam_teacher_access.entitlements
+                    set starts_at = statement_timestamp() - interval '800 days', expires_at = statement_timestamp() - interval '5 days'
+                  where email = 'year@example.com'`);
+  await db.exec('set role anon');
+  await grant('PAY-Y-0003', 'year@example.com', 'yearly', 365, 40000);
+  await grant('PAY-Y-0004', 'another@example.com', 'yearly', 365, 40000);
+  await db.exec('reset role');
+  assert.equal(await daysFromNow('PAY-Y-0003'), 365);
+  assert.equal(await daysFromNow('PAY-Y-0004'), 365);
+});
+
+await test('a refunded yearly period is not a base for the next purchase', async () => {
+  await db.exec('set role anon');
+  const revoked = await json(`select public.noam_teacher_access_revoke('${SECRET}','PAY-Y-0004','refunded')`);
+  assert.equal(revoked.revoked, true);
+  await grant('PAY-Y-0005', 'another@example.com', 'yearly', 365, 40000);
+  await db.exec('reset role');
+  assert.equal(await daysFromNow('PAY-Y-0005'), 365);
+});
+
+await test('clients still cannot read the table or call the inner function set directly', async () => {
+  for (const role of ['anon', 'authenticated']) {
+    await db.exec(`set role ${role}`);
+    await assert.rejects(db.query('select * from noam_teacher_access.entitlements'), /permission denied/);
+    await assert.rejects(db.query('select * from noam_teacher_access.grant_secret'), /permission denied/);
+    await db.exec('reset role');
+  }
+});

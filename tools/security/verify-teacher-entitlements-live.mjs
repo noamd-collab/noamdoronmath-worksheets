@@ -43,8 +43,8 @@ const grant = await call('/rest/v1/rpc/noam_teacher_access_grant', {
     p_payment_id: 'INTEGRATION-CHECK',
     p_email: 'integration@example.invalid',
     p_plan: 'monthly',
-    p_days: 30,
-    p_amount_agorot: 1800,
+    p_days: 35,
+    p_amount_agorot: 3900,
   }),
 });
 checks.push({

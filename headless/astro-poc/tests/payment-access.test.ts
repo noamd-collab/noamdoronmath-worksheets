@@ -128,7 +128,7 @@ test('the closed payment page and the public landing do not offer a pay link', (
   const closed = readFileSync(new URL('../src/components/PaymentClosed.astro', import.meta.url), 'utf8');
   assert.match(closed, /בקרוב/);
   assert.match(closed, /noindex/);
-  for (const needle of ['iframe', 'pay.grow', '/api/checkout', 'GROW_PAYMENT', 'לבחירת מסלול', '18', '180']) {
+  for (const needle of ['iframe', 'pay.grow', '/api/checkout', 'GROW_PAYMENT', 'לבחירת מסלול', '18', '180', '39', '400']) {
     assert.equal(closed.includes(needle), false, needle);
   }
 
@@ -140,7 +140,7 @@ test('the closed payment page and the public landing do not offer a pay link', (
   assert.ok(plansAt > 0 && plansEnd > plansAt);
   const plans = landing.slice(plansAt, plansEnd);
   assert.match(plans, /גישה לאזור המורים תיפתח בקרוב\. הפרטים עדיין בעבודה\./);
-  for (const needle of ['18', '180', 'לבחירת מסלול', '/payment', 'חודשיים מתנה', 'Grow', '30 יום', '365', 'button']) {
+  for (const needle of ['18', '180', '39', '400', 'לבחירת מסלול', '/payment', 'חודשיים מתנה', 'Grow', '30 יום', '365', 'button']) {
     assert.equal(plans.includes(needle), false, needle);
   }
 
