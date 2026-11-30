@@ -67,6 +67,40 @@ function beforeScaleFeedback(content: string): string {
   return content;
 }
 
+// Undo only the worksheet tutor's presentation and first-tap changes before
+// the historical whole-file comparisons. Each viewer keeps its original badge.
+function beforeWorksheetTutorDesign(file: string, content: string): string {
+  const previousBadge = file === 'public/worksheet-viewer-noam.html' ? 'AI' : 'נועם AI';
+  const changes = [
+    ['<link rel="stylesheet" href="ramzi/worksheet-panel.css?v=1" media="screen">\n\n', ''],
+    ['<span class="panel-badge">עוזר AI</span>', `<span class="panel-badge">${previousBadge}</span>`],
+    ['noamSendButton.addEventListener("mousedown",noamKeepComposerFocusForSend)',
+     'noamSendButton.addEventListener("pointerdown",noamKeepComposerFocusForSend)'],
+    [`function noamKeepComposerFocusForSend(event){
+  // A blur moves the phone composer before the click. Keep the field focused
+  // on mousedown. Cancelling pointerdown suppresses the tap's click in WebKit.
+  var input=document.getElementById("noamQuestion");
+  if(!mobileLayout.matches||!input||document.activeElement!==input||
+      event.button!==0||event.currentTarget.disabled){return;}
+  event.preventDefault();
+}`, `function noamKeepComposerFocusForSend(event){
+  // On phones a blur reveals the question card and moves the send button
+  // between pointerdown and pointerup. Keep the field focused until the native
+  // click submits; never submit on pointerdown or synthesize a second click.
+  var input=document.getElementById("noamQuestion");
+  if(!mobileLayout.matches||!input||document.activeElement!==input||
+      event.button!==0||event.isPrimary===false||event.currentTarget.disabled){return;}
+  event.preventDefault();
+}`],
+  ];
+  for (const [after, before] of changes) {
+    const parts = content.split(after);
+    assert.equal(parts.length, 2, file + ' must contain exactly one reviewed tutor change');
+    content = parts.join(before);
+  }
+  return content;
+}
+
 // Restore the single GET and its two stale-response guards from f25bd4798.
 function beforeManifestRecovery(content: string): string {
   const reviewedScope = [
@@ -114,7 +148,7 @@ it('reverses only the reviewed manifest recovery in both released viewer files',
     ['../../worksheet-viewer-noam.html', 'c328e7cb8a58500c80db412f32dd7da478743834c6809184f0b1471001810441'],
     ['public/worksheet-viewer-noam.html', '9c1eedb0bb2a1ea831831cb1a8920adf0caf2c38d35ec4cfc0b5612fefa1b226'],
   ]) {
-    const source = read(file);
+    const source = beforeWorksheetTutorDesign(file, read(file));
     assert.equal(sha256(beforeManifestRecovery(source)), priorHash, file);
     assert.throws(() => beforeManifestRecovery(source.replace('error.status===408', 'error.status===404')));
     assert.throws(() => beforeManifestRecovery(source.replace('if(!isCurrentLoad()){return null;}', 'if(loadVersion!==noamManifestLoadVersion){return null;}')));
@@ -142,7 +176,9 @@ function beforeThreeDigitEditions(content: string): string {
 }
 
 function beforeLegalPrivacy(file: string, content: string): string {
-  if (file === 'public/worksheet-viewer-noam.html') content = beforeThreeDigitEditions(beforeManifestRecovery(content));
+  if (file === 'public/worksheet-viewer-noam.html') {
+    content = beforeThreeDigitEditions(beforeManifestRecovery(beforeWorksheetTutorDesign(file, content)));
+  }
   const delta = legalPrivacyDeltas.find((entry: any) => entry.file === file);
   if (!delta) return content;
   assert.equal(sha256(content), delta.candidateSha256, file + ' exact legal privacy candidate');
@@ -295,7 +331,9 @@ function beforeDrawingControlPause(content: string): string {
 }
 
 it('first567 drawing policy changes only the reviewed line in the root mirror', () => {
-  const current = beforeDrawingControlPause(beforeThreeDigitEditions(beforeManifestRecovery(read('../../worksheet-viewer-noam.html'))));
+  const file = '../../worksheet-viewer-noam.html';
+  const viewer = beforeWorksheetTutorDesign(file, read(file));
+  const current = beforeDrawingControlPause(beforeThreeDigitEditions(beforeManifestRecovery(viewer)));
   assert.equal(sha256(current), '232f80e06dea7d7f410c2a03ad0c09ffbd6bfb9721bd5542e2a98260d7d2d6a9', 'exact root drawing policy candidate');
   assert.equal(sha256(beforeDrawingPolicy(current)), '91433585be9d6d4ec2bf3887bbafecec5b310f235382f56ebfcbe23de645e05c');
   assert.throws(() => beforeDrawingPolicy(current.replace('G7-T86', 'G7-T99')));
