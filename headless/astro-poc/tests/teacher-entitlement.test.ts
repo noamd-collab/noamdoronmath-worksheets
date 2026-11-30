@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { TEACHER_PRIVATE_HEADERS, TEACHER_SESSION_COOKIE } from '../src/lib/teacherAccess';
 import {
   TEACHER_PURCHASE_PATH,
@@ -112,7 +112,8 @@ test('a signed-in Google account without an active paid period gets 402', async 
   }
 });
 
-test('every unclear database answer fails closed', async () => {
+test('every unclear database answer fails closed', async (t) => {
+  t.mock.method(console, 'error', () => {});
   const unclear: Array<unknown | (() => Response | Promise<Response>)> = [
     null, [], 'active', 1, {},
     { active: 'true', plan: 'yearly', expiresAt: FUTURE },
@@ -136,31 +137,63 @@ test('every unclear database answer fails closed', async () => {
   }
 });
 
-test('a session the database no longer accepts returns to sign-in', async () => {
-  const { options } = backend(TEACHER, () => new Response('{}', { status: 401 }));
-  assert.deepEqual(await requirePaidTeacher(signedIn(TEACHER), options),
-    { ok: false, status: 401, code: 'TEACHER_SIGN_IN_REQUIRED' });
+test('a session the database refuses is "unavailable", never "sign in again" (no redirect loop)', async (t) => {
+  const lines: string[] = [];
+  t.mock.method(console, 'error', (line: string) => lines.push(line));
+  for (const code of [401, 403]) {
+    const { options } = backend(TEACHER, () => new Response('{"secret":"x"}', { status: code }));
+    assert.deepEqual(await requirePaidTeacher(signedIn(TEACHER), options),
+      { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' });
+  }
+  assert.deepEqual(lines.map((line) => JSON.parse(line)), [
+    { event: 'teacher-paid-access', code: 'LOOKUP_FAILED', reason: 'http-401' },
+    { event: 'teacher-paid-access', code: 'LOOKUP_FAILED', reason: 'http-403' },
+  ]);
+  for (const line of lines) assert.doesNotMatch(line, /synthetic|teacher@|99999999/);
 });
 
-test('a paid-access lookup that hangs is abandoned and denies access', async () => {
-  const { options } = backend(TEACHER, () => new Promise<Response>(() => {}));
-  const hanging: typeof fetch = (input, init) => String(input).includes('/rest/v1/rpc/')
-    ? new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('aborted'))))
-    : options.fetch(input, init);
-  const result = await requirePaidTeacher(signedIn(TEACHER), { ...options, fetch: hanging, timeoutMs: 20 });
+function hangingLookup(t: TestContext, stall: 'headers' | 'body') {
+  t.mock.method(console, 'error', () => {});
+  const { options } = backend(TEACHER, null);
+  const fetcher: typeof fetch = (input, init) => {
+    if (!String(input).includes('/rest/v1/rpc/')) return options.fetch(input, init);
+    if (stall === 'headers') return new Promise<Response>(() => {});
+    // Headers arrive at once; the body never ends and ignores the abort signal.
+    return Promise.resolve(new Response(new ReadableStream({ start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"active":true,'));
+    } }), { status: 200 }));
+  };
+  return { ...options, fetch: fetcher, timeoutMs: 25 };
+}
+
+test('a lookup whose headers never arrive is abandoned and denies access', async (t) => {
+  const started = Date.now();
+  const result = await requirePaidTeacher(signedIn(TEACHER), hangingLookup(t, 'headers'));
   assert.deepEqual(result, { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' });
+  assert.ok(Date.now() - started < 2000);
 });
 
-test('page redirects: unpaid goes to the purchase page, everything else back to sign-in', () => {
+test('a lookup whose body stalls is abandoned on time and denies access', async (t) => {
+  const started = Date.now();
+  const result = await requirePaidTeacher(signedIn(TEACHER), hangingLookup(t, 'body'));
+  assert.deepEqual(result, { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' });
+  assert.ok(Date.now() - started < 2000, 'the timeout covers the body read too');
+});
+
+test('page answers: unpaid goes to the purchase page, unavailable is a page with no redirect, the rest to sign-in', async () => {
   const login = '/teachers/login?returnTo=%2Fteachers%2Fapp';
   const unpaid = paidTeacherPageRedirect({ ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' }, login);
   assert.equal(unpaid.status, 303);
   assert.equal(unpaid.headers.get('location'), TEACHER_PURCHASE_PATH);
   assert.equal(TEACHER_PURCHASE_PATH, '/payment');
+  const down = paidTeacherPageRedirect({ ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' }, login);
+  assert.equal(down.status, 503);
+  assert.equal(down.headers.has('location'), false, 'no redirect: sign-in would send the teacher straight back');
+  assert.match(await down.text(), /אזור המורים אינו זמין כרגע/);
+  for (const [key, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) assert.equal(down.headers.get(key), value);
   for (const failure of [
     { ok: false, status: 401, code: 'TEACHER_SIGN_IN_REQUIRED' },
     { ok: false, status: 403, code: 'TEACHER_ACCESS_DENIED' },
-    { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' },
   ] as const) {
     const response = paidTeacherPageRedirect(failure, login);
     assert.equal(response.status, 303);
@@ -202,4 +235,85 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
   // The two public entries never serve tool content.
   assert.doesNotMatch(read('pages/teachers/login.astro'), /wizard|generation-form/);
   assert.match(read('pages/teachers/index.html.ts'), /status: 307/);
+});
+
+/** Real page and handler code, with Auth and the database isolated on globalThis.fetch. */
+function unpaidNetwork(t: TestContext, paid: unknown, onOther?: (url: string) => void) {
+  const { TEACHER_ACCESS_CONFIG: live } = configModule;
+  const sessionToken = 'header.' + Buffer.from(JSON.stringify({ sub: TEACHER, iss: live.supabaseUrl + '/auth/v1',
+    aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 600 })).toString('base64url') + '.synthetic-signature';
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === live.supabaseUrl + '/auth/v1/user') return Response.json({ id: TEACHER, email: 'teacher@example.test',
+      email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: { provider: 'google' },
+      identities: [{ provider: 'google', user_id: TEACHER, identity_data: { email: 'Teacher.Google@example.test' } }] });
+    if (url.startsWith(live.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_')) return Response.json(paid);
+    onOther?.(url);
+    throw new Error('unexpected request ' + url);
+  });
+  return { cookie: `${TEACHER_SESSION_COOKIE}=${sessionToken}` };
+}
+const configModule = await import('../src/lib/teacherAccessConfig');
+const UNPAID = { active: false, plan: null, expiresAt: null };
+
+test('the real /teachers/app route sends an unpaid teacher to /payment and serves no wizard', async (t) => {
+  // app.ts imports the wizard page with Vite's ?raw suffix; bundle the real
+  // route with a stub page so plain Node can run it.
+  const { build } = await import('esbuild');
+  const entry = new URL('../src/pages/teachers/app.ts', import.meta.url);
+  const bundled = await build({
+    entryPoints: [entry.pathname], bundle: true, write: false, format: 'esm', platform: 'node',
+    plugins: [{ name: 'raw-page', setup(builder) {
+      builder.onResolve({ filter: /\.html\?raw$/ }, (args) => ({ path: args.path, namespace: 'raw' }));
+      builder.onLoad({ filter: /.*/, namespace: 'raw' }, () => ({ loader: 'js',
+        contents: 'export default "<html><body>PRIVATE_WIZARD</body></html>";' }));
+    } }],
+  });
+  const { GET } = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`) as
+    { GET: (context: { request: Request; url: URL }) => Promise<Response> };
+  const { cookie } = unpaidNetwork(t, UNPAID);
+  const url = new URL('https://www.noamdoronmath.co.il/teachers/app?grade=7');
+  const response = await GET({ request: new Request(url, { headers: { cookie } }), url });
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get('location'), '/payment');
+  assert.equal(await response.text(), '');
+  // The same route serves the wizard once the database reports a paid period.
+  t.mock.restoreAll();
+  const paid = unpaidNetwork(t, { active: true, plan: 'monthly', expiresAt: new Date(Date.now() + 86400000).toISOString() });
+  const open = await GET({ request: new Request(url, { headers: { cookie: paid.cookie } }), url });
+  assert.equal(open.status, 200);
+  assert.match(await open.text(), /PRIVATE_WIZARD/);
+});
+
+test('the real generation handler answers 402 to an unpaid teacher before any store or worker work', async (t) => {
+  const { handleTeacherGeneration } = await import('../src/lib/teacherGeneration');
+  const touched: string[] = [];
+  const { cookie } = unpaidNetwork(t, UNPAID, (url) => touched.push(url));
+  const deps = {
+    loadCurriculum: async () => { touched.push('curriculum'); throw new Error('must not load'); },
+    verifyBot: async () => { touched.push('bot'); return true; },
+    enqueueKey: 'synthetic-service-key',
+    wake: async () => { touched.push('wake'); return 'accepted' as const; },
+  };
+  for (const init of [{ method: 'GET' }, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }]) {
+    const request = new Request('https://www.noamdoronmath.co.il/api/teacherGeneration', {
+      ...init, headers: { ...(init.headers || {}), cookie, origin: 'https://www.noamdoronmath.co.il' } });
+    const response = await handleTeacherGeneration(request, deps as Parameters<typeof handleTeacherGeneration>[1]);
+    assert.equal(response.status, 402);
+    assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
+  }
+  assert.deepEqual(touched, []);
+});
+
+test('the access result carries the Google identity address that payments are matched by', async () => {
+  const { options } = backend(TEACHER, null);
+  const fetcher: typeof fetch = async (input, init) => String(input).endsWith('/auth/v1/user')
+    ? Response.json({ id: TEACHER, email: 'primary@example.test', email_confirmed_at: '2026-01-01T00:00:00Z',
+        app_metadata: { provider: 'google' },
+        identities: [{ provider: 'google', user_id: TEACHER, identity_data: { email: 'Teacher.Google@example.test' } }] })
+    : options.fetch(input, init);
+  const { requireGoogleTeacher } = await import('../src/lib/teacherAccess');
+  const result = await requireGoogleTeacher(signedIn(TEACHER), { ...options, fetch: fetcher });
+  assert.ok(result.ok);
+  assert.equal(result.email, 'Teacher.Google@example.test');
 });

@@ -96,6 +96,13 @@ async function respond(context: Parameters<APIRoute>[0]): Promise<Response> {
   if (teacherRequest) {
     // Question selection through the guide is the same paid teacher tool.
     const access = await requirePaidTeacher(context.request);
+    if (!access.ok && access.status === 402) {
+      // The guide panel prints error.message as the answer, so say it in words.
+      return new Response(JSON.stringify({ ok: false, code: access.code, error: { code: access.code,
+        message: 'כלי המורים פתוחים למורים עם גישה בתשלום. פרטים ורכישה בעמוד המורים.' } }), {
+        status: 402, headers: { ...TEACHER_PRIVATE_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
     if (!access.ok) return teacherAccessFailure(access);
   }
   const result = await handleNoamSiteCompanion(context.request, {

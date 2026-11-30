@@ -24,7 +24,8 @@ export type TeacherAccessResult =
       userId: string;
       /** Unix epoch seconds, matching the validated JWT exp. */
       expiresAt: number;
-      /** Confirmed address from Auth /user. Never a client claim, query, or form field. */
+      /** Address from Auth /user: the Google identity's own address when present,
+       * otherwise the confirmed primary one. Never a client claim, query, or form field. */
       email: string;
     }
   | TeacherAccessFailure;
@@ -124,7 +125,15 @@ export async function verifyGoogleTeacherToken(token: unknown, options: TeacherA
         claims.aud !== 'authenticated' || !Number.isSafeInteger(claims.exp) ||
         !Number.isFinite(now) || (claims.exp as number) * 1000 <= now ||
         (claims.nbf !== undefined && (!Number.isSafeInteger(claims.nbf) || (claims.nbf as number) * 1000 > now))) return required();
-      return { ok: true, userId: user.id, expiresAt: claims.exp as number, email: user.email };
+      // The database matches a payment to the address Google itself supplied
+      // for this account, so that is the address reported here when Auth
+      // includes it; the primary address is the fallback.
+      const google = user.identities.find(identity =>
+        record(identity) && identity.provider === 'google' && identity.user_id === user.id) as Record<string, unknown>;
+      const data = google.identity_data;
+      const googleEmail = record(data) && typeof data.email === 'string' && /^[^\s@]+@[^\s@]+$/.test(data.email)
+        ? data.email : user.email;
+      return { ok: true, userId: user.id, expiresAt: claims.exp as number, email: googleEmail };
     })();
     return await Promise.race([
       operation,

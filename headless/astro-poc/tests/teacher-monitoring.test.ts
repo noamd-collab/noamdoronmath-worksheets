@@ -186,7 +186,12 @@ test('a signed-in teacher who has not paid stops before rate, CAPTCHA, model and
   const response = await run.post();
   assert.equal(response.status, 402);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
-  assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
+  const body = await response.json();
+  assert.equal(body.code, 'TEACHER_PAYMENT_REQUIRED');
+  assert.equal(body.error.code, 'TEACHER_PAYMENT_REQUIRED');
+  // The guide panel prints error.message as its answer: it must be words, not a code.
+  assert.match(body.error.message, /גישה בתשלום/);
+  assert.doesNotMatch(body.error.message, /TEACHER_/);
   assert.deepEqual(run.calls, ['auth', 'paid']);
   assert.deepEqual(run.captures, []);
   assert.deepEqual(run.consoleEntries, []);
