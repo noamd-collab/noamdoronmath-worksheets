@@ -152,39 +152,21 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.match(html, /<nav id="primary-nav"[^>]*data-nav-panel/);
   });
 
-  it('hero links teachers with the menu URL and does not add a heading', () => {
+  it('offers the new teacher card in the same hero slot and links its CTA to the teachers area', () => {
     const index = readFileSync(join(root, 'src', 'pages', 'index.astro'), 'utf8');
+    const card = readFileSync(join(root, 'src', 'components', 'HomeTeachersCard.astro'), 'utf8');
     const css = readFileSync(join(root, 'src', 'styles', 'exact-site.css'), 'utf8');
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
-    assert.match(index, /class="exact-hero-teachers"[^>]*href="\/teachers"/);
-    assert.match(index, /id="for-teachers"/);
-    assert.match(index, /במיוחד בשבילך!/);
-    assert.match(index, /class="exact-hero-teachers__beta">בטא</);
-    for (const role of ['מורה', 'מורה פרטי', 'הורה']) {
-      assert.ok(index.includes(`exact-hero-teachers__role">${role}<span class="exact-hero-teachers__q">?</span></span>`), `card names ${role}?`);
-    }
-    // Roll call: one role per line, each marked by a highlighter stroke that
-    // stays put when motion is off.
-    assert.match(css, /\.exact-hero-teachers__who\s*\{[^}]*flex-direction:\s*column/);
-    assert.match(css, /exact-teachers-mark/);
-    assert.match(css, /html\[data-nd-motion="off"\] \.exact-hero-teachers__role/);
-    assert.ok(index.indexOf('exact-hero-teachers__who') < index.indexOf('exact-hero-teachers__note">במיוחד בשבילך!'),
-      'roles come first, then the handwritten note');
-    assert.match(index, /בונים דף עבודה משלכם/);
-    assert.match(index, /מדפיסים עם תשובות/);
-    assert.match(index, /ליצירת דפי עבודה למורים/);
-    assert.doesNotMatch(index, /לחצו כאן/);
-    assert.doesNotMatch(index, /exact-hero-teachers[\s\S]{0,800}\d+\/\d+/);
-    assert.match(css, /exact-teachers-hello/);
+    assert.match(index, /class="exact-hero__lede"[\s\S]*?<HomeTeachersCard \/>[\s\S]*?data-home-search-cta/);
+    assert.match(card, /id="for-teachers"/);
+    assert.match(card, /<a[^>]+href="\/teachers"[^>]*data-peek="teachers"[^>]*>\s*<span>ליצירת השיעור הבא שלי<\/span>/);
+    assert.match(card, /<h2>מהפכה<span>\.<\/span><\/h2>/);
+    assert.match(card, /מכיתה א׳ ועד ט׳/);
+    assert.match(card, /פותרים את התשובות לבד/);
+    assert.match(card, /מדפיסים עם תשובות/);
+    assert.match(card, /למורים · למורים פרטיים · להורים/);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*align-self:\s*start/);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*--hero-panel-shift:/);
-    assert.match(css, /html\.nd-motion-off \.exact-hero-teachers/);
-    assert.match(css, /html\.noam-a11y-motion \.exact-hero-teachers/);
-    assert.match(css, /html\[data-nd-motion="off"\] \.exact-hero-teachers/);
-    assert.match(css, /html\.nd-motion-off \.exact-hero-teachers__note/);
-    assert.match(css, /prefers-reduced-motion: reduce/);
-    assert.match(css, /html:not\(\.nd-motion-enabled\)/);
-    assert.match(css, /@media \(max-width: 980px\)/);
   });
 
   it('required href set is complete for gate scripts', () => {
