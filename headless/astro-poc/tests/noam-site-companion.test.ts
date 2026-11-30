@@ -191,25 +191,27 @@ describe('Noam AI site manual', () => {
     assert.equal(teachers[0].contains, TEACHER_LANDING_DESCRIPTION);
     assert.match(teachers[0].how, /עמוד ציבורי/);
     assert.match(teachers[0].how, /דוגמה מהמאגר הקיים/);
-    assert.match(teachers[0].how, /כלי בחירת השאלות.*זמינים לכל מי שמתחבר עם Google/);
+    assert.match(teachers[0].how, /כלי בחירת השאלות.*זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google\./);
     assert.match(teachers[0].how, /כשההתנסות פתוחה/);
-    assert.match(teachers[0].how, /מתחבר עם Google/);
+    assert.match(teachers[0].contains, /לאחר התחברות עם Google ורכישת גישה/);
     assert.match(teachers[0].how, /עד 5 דפי עבודה בחינם/);
     assert.doesNotMatch(teachers[0].how, /בדיקות פרטיות|לבעלים בלבד/);
     assert.doesNotMatch(teachers[0].how, /ממשיכים לכלי העבודה/);
     assert.equal(teacherApps[0].id, 'page-teachers-app');
     assert.match(teacherApps[0].title!, /^כלי המורים · /);
-    assert.match(teacherApps[0].audience, /כל מי שמתחבר עם Google/);
-    assert.match(teacherApps[0].contains, /מתוך המאגר הקיים לאחר התחברות עם Google/);
-    assert.match(teacherApps[0].how, /^כלי העבודה הקיימים זמינים לכל מי שמתחבר עם Google\./);
+    assert.match(teacherApps[0].audience, /^מורים עם גישה בתשלום · /);
+    assert.match(teacherApps[0].contains, /מתוך המאגר הקיים לאחר התחברות עם Google ורכישת גישה\./);
+    assert.match(teacherApps[0].how, /^כלי העבודה הקיימים זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google\./);
     assert.match(teacherApps[0].how, /כיתה, נושא ומטרת השיעור/);
     assert.match(teacherApps[0].how, /הדף המלא, עם סימון/);
     assert.match(teacherApps[0].how, /דף מצומצם מהמקור/);
     assert.match(teachers[0].audience, /כלי עבודה למורים/);
-    assert.match(teacherApps[0].audience, /כל מי שמתחבר עם Google/);
+    assert.match(teacherApps[0].audience, /כלי עבודה למורים/);
     for (const row of [...teachers, ...teacherApps]) {
       assert.match(row.audience, /כיתות א׳–ט׳/);
       assert.equal(row.grade, undefined);
+      // The tools are paid: no record may still open them to every Google account.
+      assert.doesNotMatch([row.audience, row.contains, row.how].join(' '), /לכל מי שמתחבר|כל מי שמתחבר עם Google/);
     }
     assert.ok(guide.builtFrom.includes('src/lib/teacherLandingContent.ts'));
     assert.ok(guide.builtFrom.includes('src/teacher-pages/wizard.html'));

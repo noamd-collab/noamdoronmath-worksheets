@@ -15,7 +15,15 @@
  */
 import { defineMiddleware } from 'astro:middleware';
 import { deduplicateSeoResponse } from './lib/serverSeo';
-import { OTTERLY_API_KEY } from 'astro:env/server';
+import {
+  GROW_IPN_SECRET,
+  GROW_PAYMENT_URL_MONTHLY,
+  GROW_PAYMENT_URL_YEARLY,
+  NOAM_TEACHER_GRANT_SECRET,
+  OTTERLY_API_KEY,
+  SUPABASE_ANON_KEY,
+  SUPABASE_URL,
+} from 'astro:env/server';
 import { redirectTargetForSiteUgdPath } from './lib/wixMedia';
 import { retiredJuniorRequestTarget } from './lib/retiredJuniorWorksheets';
 import { replacedPartialHintTarget } from './lib/replacedPartialHints';
@@ -23,8 +31,25 @@ import { resolveRedirect } from './lib/redirects';
 import { PUBLIC_HTML_SHELLS } from './lib/publicHtmlShells';
 import { secretFromEnv } from './lib/noamSecrets';
 import { OTTERLY_API_KEY_NAME, scheduleOtterlyPageLog } from './lib/otterlyAiLogs';
+import { purchaseLocalsFrom } from './lib/paymentAccess';
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // The worker has no process.env, and a route that imports astro:env/server
+  // cannot be imported by the unit tests in plain Node. So the purchase settings
+  // are resolved once here, where astro:env already lives. Pages and the
+  // checkout route receive only the two plan links and one answer: whether a
+  // payment can be honoured. The four secrets are read here and go no further.
+  Object.assign(
+    context.locals,
+    purchaseLocalsFrom({
+      GROW_PAYMENT_URL_MONTHLY: secretFromEnv('GROW_PAYMENT_URL_MONTHLY', GROW_PAYMENT_URL_MONTHLY),
+      GROW_PAYMENT_URL_YEARLY: secretFromEnv('GROW_PAYMENT_URL_YEARLY', GROW_PAYMENT_URL_YEARLY),
+      GROW_IPN_SECRET: secretFromEnv('GROW_IPN_SECRET', GROW_IPN_SECRET),
+      NOAM_TEACHER_GRANT_SECRET: secretFromEnv('NOAM_TEACHER_GRANT_SECRET', NOAM_TEACHER_GRANT_SECRET),
+      SUPABASE_URL: secretFromEnv('SUPABASE_URL', SUPABASE_URL),
+      SUPABASE_ANON_KEY: secretFromEnv('SUPABASE_ANON_KEY', SUPABASE_ANON_KEY),
+    })
+  );
   // AI-crawler log only. waitUntil on Cloudflare, otherwise a detached promise.
   // A secret or logging failure must not change the page response.
   try {
