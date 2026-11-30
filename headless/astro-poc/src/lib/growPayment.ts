@@ -421,7 +421,7 @@ export async function handleGrowNotification(input: {
   // caller who does not hold it.
   const url = input.url ?? new URL(request.url);
   const key = url.searchParams.get(GROW_WEBHOOK.keyParam) ?? '';
-  if (!safeEqual(key, secret)) return refuse(401, 'BAD_KEY');
+  if (!sameSecret(key, secret)) return refuse(401, 'BAD_KEY');
 
   const read = await readBoundedBody(request, GROW_WEBHOOK.maxBodyBytes);
   if (!read.ok) {
@@ -473,6 +473,18 @@ function toHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
+}
+
+/** Exact, case-sensitive, constant-time compare for a shared secret such as the
+ * notification URL key. safeEqual below folds case because it compares hex
+ * signatures; a secret must not lose that entropy. */
+export function sameSecret(a: string, b: string): boolean {
+  if (a.length !== b.length || a.length === 0) return false;
+  let diff = 0;
+  for (let index = 0; index < a.length; index += 1) {
+    diff |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  }
+  return diff === 0;
 }
 
 /** Constant-time compare, so a wrong signature leaks no timing information. */

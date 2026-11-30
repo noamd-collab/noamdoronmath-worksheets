@@ -488,7 +488,8 @@ describe('body decoding', () => {
 
 describe('notification endpoint — the key', () => {
   it('refuses a wrong or missing key before the body is read', async () => {
-    for (const key of ['wrong-key', '', null, KEY.slice(0, -1), `${KEY}x`]) {
+    // The key is compared exactly: a copy that differs only in letter case is wrong.
+    for (const key of ['wrong-key', '', null, KEY.slice(0, -1), `${KEY}x`, KEY.toUpperCase()]) {
       const { request, wasRead } = unreadableRequest(key);
       const result = await notify(request);
       assert.equal(result.status, 401, String(key));
