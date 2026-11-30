@@ -135,6 +135,12 @@ for (const options of [
 ]) test(`allows the exact known ${options.workflow || 'current publisher'} waiting contract`, async () => {
   const f = fixture(); f.queued(options); await f.run({ write: true }); assert.equal(f.writes().length, 2);
 });
+test('rejects a different contact fingerprint verifier under the same reviewed workflow', async () => {
+  const f = fixture(), q = f.queued({ workflow: 'reconcile-production.yml', jobStatus: 'queued', runStatus: 'queued' });
+  f.state.contents.set(`.github/scripts/reconcile-contact-742.mjs@${q.run.head_sha}`, Buffer.from('unreviewed'));
+  await assert.rejects(f.run({ write: true }), /code is not the reviewed guard/);
+  assert.equal(f.writes().length, 0);
+});
 for (const status of ['queued', 'waiting', 'pending']) test(`allows a verified old workflow ${status} before jobs exist; records cfe first`, async () => {
   const f = fixture(), q = f.queued({ runStatus: status }); f.state.jobs.set(String(q.run.id), []);
   await f.run({ write: true }); assert.equal(f.writes().length, 2);
