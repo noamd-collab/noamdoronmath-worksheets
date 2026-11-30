@@ -1,59 +1,112 @@
 /**
- * Grow payment verification and IPN handling — contract-first draft.
+ * Grow payment notifications (webhooks) and the entitlement writes they cause.
  *
- * Grow has not yet handed over the merchant API contract (the exact IPN field
- * names, the signature scheme and the approval endpoint). Everything that
- * depends on that contract lives in GROW_CONTRACT below, so onboarding changes
- * one object and one function, not the routes.
+ * Source: Grow's written contract, developers.grow.business/docs/webhooks
+ * (page updated 2026-05-25). Webhooks are switched on per account by Grow
+ * support. Nothing here goes beyond that page: where it is silent the
+ * notification is refused (no grant) and the gap is listed below.
  *
- * Assumptions, all marked with `ASSUMPTION` and covered by tests:
- *  - the IPN is a JSON POST carrying the charged sum in shekels;
- *  - it is signed with HMAC-SHA256 over `${timestamp}.${rawBody}` in hex,
- *    carried in a header, with a five-minute replay window;
- *  - the amount alone identifies the plan, because the price is fixed
- *    server-side and never taken from the browser.
+ * AUTHENTICATION
+ *   Grow documents no signature header and no timestamp header, so there is
+ *   nothing to verify cryptographically. The only shared secret we can require
+ *   is one the site owner puts in the notification URL configured at Grow:
+ *
+ *       POST /api/grow/notify?key=<GROW_IPN_SECRET>
+ *
+ *   The key is compared in constant time before the body is read or parsed.
+ *   A replayed notification cannot grant twice: the payment id is the
+ *   idempotency key of the entitlement row.
+ *
+ * DOCUMENTED BODIES — exactly these three shapes are recognised
+ *   1. PaymentLinks wrapper ("Regular Payment Webhook Format via PaymentLinks
+ *      (New system)"; what a pay.grow.link page sends):
+ *        { err, status, data: { transactionId, statusCode, sum, payerEmail, ... } }
+ *      All values are strings, `sum` is in shekels, there is no webhookKey.
+ *      It is a paid charge only when status is "1" AND data.statusCode is "2".
+ *   2. Flat charge ("Recurring Payment Webhook Format", sent for a standing
+ *      order from its second charge on; the same shape with paymentType "רגיל"
+ *      is documented for other regular payments):
+ *        { webhookKey, transactionCode, paymentSum, paymentType, payerEmail,
+ *          directDebitId, ... }
+ *      `paymentSum` is a number in shekels; `directDebitId` is the standing
+ *      order, not a transaction.
+ *   3. Failed recurring charge ("Failed Recurring Payment Webhook Format"):
+ *        { regular_payment_id, error_message, webhook_key, ... }
+ *      It grants nothing and revokes nothing: the period already paid for
+ *      simply runs out.
+ *   Anything else is `unknown` and never a grant.
+ *
+ * NOT DOCUMENTED — each needs a real sample from a real payment; none of it is
+ * invented here
+ *   - The request content type. JSON and form-encoded bodies are both decoded
+ *     into the same object; every other content type is refused with 400.
+ *     Beware: Astro's own cross-site check (security.checkOrigin, on by default
+ *     and not changed in astro.config.mjs) answers 403 to a form-encoded,
+ *     multipart or text/plain POST without a same-origin Origin header, before
+ *     the route runs. So today only a JSON notification can arrive; if a real
+ *     sample turns out to be form-encoded, that setting has to change first.
+ *   - The first charge of a standing-order payment link. The wrapper carries no
+ *     documented recurring marker, so a wrapper charge is never flagged
+ *     recurring and its standing-order id is unknown.
+ *   - Retries and the response body Grow expects. A handled notification
+ *     answers 200 with a small JSON body; a failed grant answers 500 so that a
+ *     retry, if Grow sends one, can succeed.
+ *   - Any refund or cancellation notification. None is documented, so this
+ *     endpoint never revokes; see revokeGrowEntitlement.
+ *
+ * The amount alone identifies the plan: the price is fixed server-side and is
+ * never taken from the browser. Other products are sold through the same Grow
+ * account (private lessons, for example), so an amount that is not a plan
+ * price is ignored, not an error.
  */
 import { PLANS, type PlanId } from './checkout';
 
-export type GrowStatus = 'paid' | 'pending' | 'failed' | 'refunded';
-
-export const GROW_CONTRACT = {
-  /** ASSUMPTION: header names to be confirmed with Grow at onboarding. */
-  signatureHeader: 'x-grow-signature',
-  timestampHeader: 'x-grow-timestamp',
-  /** ASSUMPTION: IPN body field names. */
-  fields: {
-    transactionId: 'transactionId',
-    status: 'status',
-    amount: 'sum',
-    currency: 'currency',
-    email: 'payerEmail',
-  },
-  /** ASSUMPTION: status vocabulary. Anything unmatched is rejected, not granted. */
-  statuses: {
-    paid: ['paid', 'success', 'approved', 'completed'],
-    pending: ['pending', 'processing', '3ds'],
-    failed: ['failed', 'error', 'declined'],
-    refunded: ['refunded', 'chargeback'],
-  },
-  /** ASSUMPTION: Grow sends shekels with two decimals, not agorot. */
-  amountUnit: 'shekel' as 'shekel' | 'agorot',
-  /** Reject notifications whose timestamp is older than this. */
-  toleranceSeconds: 300,
+export const GROW_WEBHOOK = {
+  /** Query parameter of the notification URL that carries the shared secret. */
+  keyParam: 'key',
+  /** A larger body is refused with 413 before it is parsed. */
+  maxBodyBytes: 64 * 1024,
+  /** PaymentLinks wrapper: top-level `status` of a successful notification. */
+  wrapperOkStatus: '1',
+  /** PaymentLinks wrapper: `data.statusCode` of a paid transaction ("שולם"). */
+  wrapperPaidStatusCode: '2',
+  /** Flat body: `paymentType` of a standing-order charge. */
+  standingOrderPaymentType: 'הוראת קבע',
+  /**
+   * Every payment id is stored as `grow-` + Grow's own id, for both shapes.
+   * The database requires 6–128 characters and Grow's ids can be shorter; the
+   * prefix also keeps these ids apart from the unprefixed ids of the earlier
+   * draft, so an old row can never be mistaken for a duplicate of a new one.
+   */
+  paymentIdPrefix: 'grow-',
+  /** Fixed event name of every log line this module writes. */
+  logEvent: 'grow-notify',
 } as const;
 
-export type GrowNotification = {
-  transactionId: string;
-  status: GrowStatus;
+/** A completed charge whose amount is a plan price and whose payer is known. */
+export type GrowPaidCharge = {
+  kind: 'paid';
+  /** Which documented body carried the charge. */
+  shape: 'payment_link' | 'flat';
+  /** `grow-` + Grow's id: the idempotency key of the entitlement row. */
+  paymentId: string;
   amountAgorot: number;
   plan: PlanId;
   days: number;
-  email: string | null;
+  /** Lower-cased; access is tied to this address. */
+  email: string;
+  /** Flat shape only: paymentType is "הוראת קבע". Always false for the wrapper. */
+  recurring: boolean;
+  /** Flat shape only: the standing order this charge belongs to. */
+  directDebitId: string | null;
 };
 
-export type ParseResult =
-  | { ok: true; value: GrowNotification }
-  | { ok: false; code: string };
+export type GrowNotification =
+  | GrowPaidCharge
+  | { kind: 'ignored'; reason: 'NOT_PAID' | 'AMOUNT_NOT_A_PLAN' }
+  | { kind: 'recurring_failed'; standingOrderId: string }
+  | { kind: 'unmatched'; reason: 'PAYER_EMAIL_MISSING'; paymentId: string }
+  | { kind: 'unknown' };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -67,59 +120,351 @@ function text(value: unknown): string {
   return '';
 }
 
-/** Shekels (or agorot) as sent by the provider, converted to integer agorot. */
-export function toAgorot(value: unknown, unit: 'shekel' | 'agorot' = GROW_CONTRACT.amountUnit): number | null {
-  const raw = typeof value === 'number' ? String(value) : text(value);
+/**
+ * An id as text. A JSON number too large to be exact is refused: two different
+ * transactions could round to the same id and the second would look like a
+ * duplicate of the first.
+ */
+function idText(value: unknown): string {
+  if (typeof value === 'number' && !Number.isSafeInteger(value)) return '';
+  return text(value);
+}
+
+/** Shekels as Grow sends them (a string or a number), as integer agorot. */
+export function toAgorot(value: unknown): number | null {
+  const raw = text(value);
   if (!raw) return null;
   const cleaned = raw.replace(/[,\s₪]/g, '');
   if (!/^\d+(\.\d{1,4})?$/.test(cleaned)) return null;
   const amount = Number(cleaned);
   if (!Number.isFinite(amount) || amount <= 0) return null;
-  const agorot = unit === 'shekel' ? Math.round(amount * 100) : Math.round(amount);
+  const agorot = Math.round(amount * 100);
   return agorot > 0 ? agorot : null;
 }
 
-export function resolveStatus(value: unknown): GrowStatus | null {
-  const needle = text(value).toLowerCase();
-  if (!needle) return null;
-  for (const [status, words] of Object.entries(GROW_CONTRACT.statuses)) {
-    if ((words as readonly string[]).includes(needle)) return status as GrowStatus;
-  }
-  return null;
+/**
+ * Days of access a plan grants: `grantDays` when the plan declares one as a
+ * positive integer, otherwise `days`. Read through an untyped view so this
+ * compiles whether or not PLANS has the property.
+ */
+export function grantDaysFor(
+  plan: PlanId,
+  plans: Record<PlanId, { days: number }> = PLANS
+): number {
+  const entry = plans[plan];
+  const grantDays = (entry as Record<string, unknown>).grantDays;
+  return typeof grantDays === 'number' && Number.isInteger(grantDays) && grantDays > 0
+    ? grantDays
+    : entry.days;
 }
 
 /** The price is the plan identity: the browser never sends an amount. */
 export function planForAmount(amountAgorot: number): { plan: PlanId; days: number } | null {
   for (const plan of Object.values(PLANS)) {
     if (Math.round(plan.price * 100) === amountAgorot) {
-      return { plan: plan.id, days: plan.days };
+      return { plan: plan.id, days: grantDaysFor(plan.id) };
     }
   }
   return null;
 }
 
-export function normalizeGrowNotification(
-  payload: unknown,
-  contract: typeof GROW_CONTRACT = GROW_CONTRACT
-): ParseResult {
-  const body = asRecord(payload);
-  if (!body) return { ok: false, code: 'INVALID_BODY' };
-  const transactionId = text(body[contract.fields.transactionId]);
-  if (transactionId.length < 6 || transactionId.length > 128) {
-    return { ok: false, code: 'INVALID_PAYMENT_ID' };
-  }
-  const status = resolveStatus(body[contract.fields.status]);
-  if (!status) return { ok: false, code: 'UNKNOWN_STATUS' };
-  const amountAgorot = toAgorot(body[contract.fields.amount], contract.amountUnit);
-  if (amountAgorot === null) return { ok: false, code: 'INVALID_AMOUNT' };
-  const plan = planForAmount(amountAgorot);
-  if (!plan) return { ok: false, code: 'AMOUNT_NOT_A_PLAN' };
-  const emailRaw = text(body[contract.fields.email]);
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailRaw) ? emailRaw.toLowerCase() : null;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function payerEmail(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const email = value.trim().toLowerCase();
+  return email.length <= 254 && EMAIL.test(email) ? email : null;
+}
+
+function paidCharge(input: {
+  shape: GrowPaidCharge['shape'];
+  rawId: string;
+  amount: unknown;
+  email: unknown;
+  recurring: boolean;
+  directDebitId: string | null;
+}): GrowNotification {
+  // rawId is never empty here, so the prefixed id is at least 6 characters.
+  const paymentId = `${GROW_WEBHOOK.paymentIdPrefix}${input.rawId}`;
+  if (paymentId.length > 128) return { kind: 'unknown' };
+  const amountAgorot = toAgorot(input.amount);
+  const plan = amountAgorot === null ? null : planForAmount(amountAgorot);
+  if (amountAgorot === null || !plan) return { kind: 'ignored', reason: 'AMOUNT_NOT_A_PLAN' };
+  const email = payerEmail(input.email);
+  // Access is tied to the payer's e-mail, so without one no grant is possible.
+  if (!email) return { kind: 'unmatched', reason: 'PAYER_EMAIL_MISSING', paymentId };
   return {
-    ok: true,
-    value: { transactionId, status, amountAgorot, plan: plan.plan, days: plan.days, email },
+    kind: 'paid',
+    shape: input.shape,
+    paymentId,
+    amountAgorot,
+    plan: plan.plan,
+    days: plan.days,
+    email,
+    recurring: input.recurring,
+    directDebitId: input.directDebitId,
   };
+}
+
+/**
+ * Classifies a decoded notification body. Pure: no I/O, no logging.
+ * A body that fits none of the three documented shapes, or more than one of
+ * them, is `unknown`.
+ */
+export function normalizeGrowNotification(payload: unknown): GrowNotification {
+  const body = asRecord(payload);
+  if (!body) return { kind: 'unknown' };
+  const data = asRecord(body.data);
+
+  const wrapperId = data ? idText(data.transactionId) : '';
+  const flatId = body.data === undefined && text(body.paymentSum) ? idText(body.transactionCode) : '';
+  const standingOrderId = body.error_message !== undefined ? idText(body.regular_payment_id) : '';
+  if ([wrapperId, flatId, standingOrderId].filter(Boolean).length !== 1) return { kind: 'unknown' };
+
+  if (standingOrderId) return { kind: 'recurring_failed', standingOrderId };
+
+  if (data && wrapperId) {
+    const paid =
+      text(body.status) === GROW_WEBHOOK.wrapperOkStatus &&
+      text(data.statusCode) === GROW_WEBHOOK.wrapperPaidStatusCode;
+    if (!paid) return { kind: 'ignored', reason: 'NOT_PAID' };
+    return paidCharge({
+      shape: 'payment_link',
+      rawId: wrapperId,
+      amount: data.sum,
+      email: data.payerEmail,
+      recurring: false,
+      directDebitId: null,
+    });
+  }
+
+  return paidCharge({
+    shape: 'flat',
+    rawId: flatId,
+    amount: body.paymentSum,
+    email: body.payerEmail,
+    recurring: text(body.paymentType) === GROW_WEBHOOK.standingOrderPaymentType,
+    directDebitId: idText(body.directDebitId) || null,
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Body decoding. The content type is not documented, so JSON and
+ * form-encoded bodies both become the same object shape.
+ * ------------------------------------------------------------------ */
+
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const BRACKET_KEY = /^([^[\]]+)\[([^[\]]+)\]$/;
+
+/**
+ * Form fields as an object. PHP-style bracket keys become one nested level:
+ * `data[sum]=13` is `{ data: { sum: '13' } }`. Deeper keys such as
+ * `data[productData][0][name]` are dropped; nothing read here lives there.
+ */
+export function decodeGrowForm(raw: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [name, value] of new URLSearchParams(raw)) {
+    if (!name.includes('[') && !name.includes(']')) {
+      if (name && !UNSAFE_KEYS.has(name)) out[name] = value;
+      continue;
+    }
+    const match = BRACKET_KEY.exec(name);
+    if (!match) continue;
+    const [, outer, inner] = match;
+    if (UNSAFE_KEYS.has(outer) || UNSAFE_KEYS.has(inner)) continue;
+    const nested = (Object.hasOwn(out, outer) ? asRecord(out[outer]) : null) ?? {};
+    nested[inner] = value;
+    out[outer] = nested;
+  }
+  return out;
+}
+
+export type GrowBodyResult =
+  | { ok: true; payload: Record<string, unknown> }
+  | { ok: false; code: 'UNSUPPORTED_CONTENT_TYPE' | 'INVALID_JSON' | 'INVALID_BODY' };
+
+function mediaTypeOf(contentType: string | null): string {
+  return (contentType ?? '').split(';')[0].trim().toLowerCase();
+}
+
+export function parseGrowBody(contentType: string | null, raw: string): GrowBodyResult {
+  const mediaType = mediaTypeOf(contentType);
+  if (mediaType === 'application/json') {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return { ok: false, code: 'INVALID_JSON' };
+    }
+    const payload = asRecord(parsed);
+    return payload ? { ok: true, payload } : { ok: false, code: 'INVALID_BODY' };
+  }
+  if (mediaType === 'application/x-www-form-urlencoded') {
+    const payload = decodeGrowForm(raw);
+    return Object.keys(payload).length > 0 ? { ok: true, payload } : { ok: false, code: 'INVALID_BODY' };
+  }
+  return { ok: false, code: 'UNSUPPORTED_CONTENT_TYPE' };
+}
+
+async function readBoundedBody(
+  request: Request,
+  maxBytes: number
+): Promise<{ ok: true; text: string } | { ok: false; code: 'BODY_TOO_LARGE' | 'BODY_UNREADABLE' }> {
+  const declared = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) return { ok: false, code: 'BODY_TOO_LARGE' };
+  if (!request.body) return { ok: true, text: '' };
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    const reader = request.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, code: 'BODY_TOO_LARGE' };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, code: 'BODY_UNREADABLE' };
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(bytes) };
+}
+
+/* ------------------------------------------------------------------ *
+ * Logging. Field NAMES only, so the shape of a real sample can be
+ * learned from the logs. Never a value, an e-mail, a name, a phone,
+ * card digits, an id or the key.
+ * ------------------------------------------------------------------ */
+
+const MAX_LOGGED_NAMES = 40;
+const MAX_NAME_LENGTH = 40;
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+const MASKED_NAME = '(other)';
+
+/**
+ * Sorted field names of an object, at most 40 names of at most 40 characters.
+ * An undocumented encoding can put a value where a name belongs, so a key that
+ * does not look like a field name (not a plain ASCII identifier, too long, or
+ * carrying more than three digits) is logged as "(other)", never as itself.
+ */
+function fieldNames(record: Record<string, unknown>): string[] {
+  const names = new Set<string>();
+  for (const name of Object.keys(record)) {
+    const plain =
+      name.length <= MAX_NAME_LENGTH && FIELD_NAME.test(name) && name.replace(/\D/g, '').length <= 3;
+    names.add(plain ? name : MASKED_NAME);
+  }
+  return [...names].sort().slice(0, MAX_LOGGED_NAMES);
+}
+
+/** Media types that may be named in a log line; any other is "(other)". */
+const LOGGABLE_MEDIA_TYPES = new Set([
+  'application/json',
+  'application/x-www-form-urlencoded',
+  'multipart/form-data',
+  'text/plain',
+  'text/json',
+  'text/xml',
+  'application/xml',
+  'text/html',
+  'application/octet-stream',
+]);
+
+function loggableMediaType(contentType: string | null): string {
+  const mediaType = mediaTypeOf(contentType);
+  if (!mediaType) return '(none)';
+  return LOGGABLE_MEDIA_TYPES.has(mediaType) ? mediaType : MASKED_NAME;
+}
+
+/* ------------------------------------------------------------------ *
+ * The notification endpoint, as a pure function of the request.
+ * src/pages/api/grow/notify.ts only wires the environment into it.
+ * ------------------------------------------------------------------ */
+
+type Env = Record<string, string | undefined>;
+
+export type GrowNotifyResponse = { status: number; body: Record<string, unknown> };
+
+export async function handleGrowNotification(input: {
+  request: Request;
+  /** Defaults to the request URL. */
+  url?: URL;
+  env: Env;
+  fetchImpl?: typeof fetch;
+  /** Receives one line per logged notification. Defaults to console.error. */
+  log?: (line: string) => void;
+}): Promise<GrowNotifyResponse> {
+  const { request, env } = input;
+  const log = (entry: Record<string, unknown>) => {
+    const line = JSON.stringify({ event: GROW_WEBHOOK.logEvent, ...entry });
+    if (input.log) input.log(line);
+    else console.error(line);
+  };
+  const refuse = (status: number, code: string): GrowNotifyResponse => ({ status, body: { ok: false, code } });
+
+  if (request.method !== 'POST') return refuse(405, 'METHOD_NOT_ALLOWED');
+
+  const secret = env.GROW_IPN_SECRET || '';
+  if (!secret) return refuse(503, 'NOT_CONFIGURED');
+
+  // Grow signs nothing, so the key in the URL is the whole authentication.
+  // It is checked before the body is touched, and nothing is logged for a
+  // caller who does not hold it.
+  const url = input.url ?? new URL(request.url);
+  const key = url.searchParams.get(GROW_WEBHOOK.keyParam) ?? '';
+  if (!safeEqual(key, secret)) return refuse(401, 'BAD_KEY');
+
+  const read = await readBoundedBody(request, GROW_WEBHOOK.maxBodyBytes);
+  if (!read.ok) {
+    log({ kind: 'rejected', reason: read.code });
+    return refuse(read.code === 'BODY_TOO_LARGE' ? 413 : 400, read.code);
+  }
+  const contentType = request.headers.get('content-type');
+  const parsed = parseGrowBody(contentType, read.text);
+  if (!parsed.ok) {
+    // The content type is undocumented: its media type (never a parameter or
+    // a body value) is the one thing a refused real notification can teach us.
+    log({ kind: 'rejected', reason: parsed.code, mediaType: loggableMediaType(contentType) });
+    return refuse(400, parsed.code);
+  }
+
+  const notification = normalizeGrowNotification(parsed.payload);
+  switch (notification.kind) {
+    case 'paid': {
+      const granted = await grantGrowEntitlement({ notification, env, fetchImpl: input.fetchImpl });
+      if (!granted.ok) {
+        // Non-2xx on purpose: the payment is real and the grant must be retried.
+        log({ kind: 'grant_failed', reason: granted.code });
+        return refuse(500, granted.code);
+      }
+      return { status: 200, body: { ok: true, handled: 'granted', duplicate: granted.alreadyGranted } };
+    }
+    case 'ignored':
+      return { status: 200, body: { ok: true, handled: 'ignored', reason: notification.reason } };
+    case 'recurring_failed':
+      return { status: 200, body: { ok: true, handled: 'recurring_failed' } };
+    case 'unmatched':
+      log({ kind: 'unmatched', reason: notification.reason });
+      return { status: 200, body: { ok: true, handled: 'unmatched', reason: notification.reason } };
+    default: {
+      const data = asRecord(parsed.payload.data);
+      log({
+        kind: 'unknown',
+        fields: fieldNames(parsed.payload),
+        ...(data ? { dataFields: fieldNames(data) } : {}),
+      });
+      return { status: 200, body: { ok: true, handled: 'unknown' } };
+    }
+  }
 }
 
 const encoder = new TextEncoder();
@@ -152,29 +497,6 @@ async function hmacHex(secret: string, message: string): Promise<string> {
   );
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
   return toHex(signature);
-}
-
-export async function signGrowPayload(rawBody: string, timestamp: string, secret: string): Promise<string> {
-  return hmacHex(secret, `${timestamp}.${rawBody}`);
-}
-
-export async function verifyGrowSignature(input: {
-  rawBody: string;
-  signature: string | null;
-  timestamp: string | null;
-  secret: string;
-  now?: number;
-  toleranceSeconds?: number;
-}): Promise<boolean> {
-  const { rawBody, signature, timestamp, secret } = input;
-  if (!signature || !timestamp || !secret) return false;
-  const sent = Number(timestamp);
-  if (!Number.isFinite(sent)) return false;
-  const nowSeconds = Math.floor((input.now ?? Date.now()) / 1000);
-  const tolerance = input.toleranceSeconds ?? GROW_CONTRACT.toleranceSeconds;
-  if (Math.abs(nowSeconds - sent) > tolerance) return false;
-  const expected = await signGrowPayload(rawBody, timestamp, secret);
-  return safeEqual(expected, signature.trim());
 }
 
 /* ------------------------------------------------------------------ *
@@ -235,8 +557,6 @@ export async function verifyReturnToken(
  * Server-side writes. The browser never calls these.
  * ------------------------------------------------------------------ */
 
-type Env = Record<string, string | undefined>;
-
 export type GrantResult =
   | { ok: true; status: string; alreadyGranted: boolean }
   | { ok: false; code: string };
@@ -276,7 +596,7 @@ async function callRpc(
 }
 
 export async function grantGrowEntitlement(input: {
-  notification: GrowNotification;
+  notification: GrowPaidCharge;
   env: Env;
   fetchImpl?: typeof fetch;
 }): Promise<GrantResult> {
@@ -289,7 +609,7 @@ export async function grantGrowEntitlement(input: {
     'noam_teacher_access_grant',
     {
       p_secret: config.secret,
-      p_payment_id: notification.transactionId,
+      p_payment_id: notification.paymentId,
       p_email: notification.email,
       p_plan: notification.plan,
       p_days: notification.days,
@@ -310,6 +630,11 @@ export async function grantGrowEntitlement(input: {
   };
 }
 
+/**
+ * Operator use only. Grow documents no refund or cancellation notification,
+ * so the notification endpoint never calls this; a refund is revoked by hand.
+ * `paymentId` is the stored id, `grow-` prefix included.
+ */
 export async function revokeGrowEntitlement(input: {
   paymentId: string;
   reason: 'refunded' | 'cancelled';
