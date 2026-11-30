@@ -40,7 +40,7 @@
     "env": "wix env",
     "skills": "wix skills",
     "postbuild": "node scripts/bundle-native-svg.mjs finalize && node scripts/check-wix-worker-payload.mjs && node scripts/check-retired-junior-worker.mjs",
-    "predev": "node scripts/build-teacher-word-bank.mjs --check && node scripts/build-companion-data.mjs && node scripts/bundle-native-svg.mjs generate",
+    "predev": "node scripts/build-teacher-word-bank.mjs --check && tsx scripts/seal-teacher-files.ts && node scripts/build-companion-data.mjs && node scripts/bundle-native-svg.mjs generate",
     "check:answer-maps": "node scripts/apply-teacher-answer-maps.mjs --check"
   },
   "dependencies": {

@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { assertTeacherFilesOutput } from '../scripts/lib/teacher-files-output.mjs';
 import { plainTeacherFiles, removePlainCopies, sealTeacherFiles } from '../scripts/seal-teacher-files';
 import { TEACHER_PRIVATE_HEADERS, TEACHER_SESSION_COOKIE } from '../src/lib/teacherAccess';
 import { TEACHER_ACCESS_CONFIG } from '../src/lib/teacherAccessConfig';
@@ -236,7 +237,7 @@ test('no plain teacher file is inside public/, and the old public addresses have
   }
 });
 
-test('every answer document a sheet names exists as a plain file outside public/, and nothing else does', () => {
+test('the plain answer files outside public/ are exactly the documents the sheets name', () => {
   const named = new Set<string>();
   for (const name of readdirSync(join(app, 'public/teachers/sheets'))) {
     const text = read('public/teachers/sheets/' + name);
@@ -248,15 +249,19 @@ test('every answer document a sheet names exists as a plain file outside public/
   assert.equal(answers.length, 120);
   assert.equal(files.filter((file) => file.kind === 'word-bank').length, 1);
   const present = new Set(answers.map((file) => file.sha256));
-  for (const id of named) assert.ok(present.has(id), id + ' is named by a sheet and missing from teacher-files/answers');
-  assert.ok(named.size > 0);
+  assert.deepEqual([...present].sort(), [...named].sort(), 'no document missing and no extra file');
+  assert.equal(named.size, 120);
 });
 
-test('the build seals every paid file to the committed public key and removes old plain copies', async () => {
+test('the committed public key seals, and the build step seals every input and removes old plain copies', async () => {
   const key = JSON.parse(read('src/data/teacher-files-public-key.json'));
   assert.equal(parsePublicKey(key.publicKey).length, 65);
   assert.equal(key.keyId, createHash('sha256').update(key.publicKey).digest('hex').slice(0, 16));
   assert.doesNotMatch(read('src/data/teacher-files-public-key.json'), /"d"|v1\./, 'only the public half is committed');
+  // The committed key itself imports and seals (its private half is not here to open the result).
+  const committed = await (await createTeacherFileSealer(key.publicKey))('answer-pdf', pdf);
+  assert.equal(committed.sealed.length, pdf.length + SEALED_OVERHEAD_BYTES);
+  await assert.rejects(open('answer-pdf', committed.sha256, committed.sealed), 'a test key does not open it');
 
   // A copy of the inputs with a test key, so the result can also be opened here.
   const root = mkdtempSync(join(tmpdir(), 'teacher-sealed-'));
@@ -290,7 +295,26 @@ test('the build seals every paid file to the committed public key and removes ol
       assert.deepEqual(Buffer.from(await open(file.kind, file.sha256, sealed)), Buffer.from(file.bytes));
     }
     assert.deepEqual(removePlainCopies(root), [], 'nothing left to remove');
-    // A file whose name is not its content stops the build.
+    // The published folder passes the output check; each kind of mistake fails it.
+    const out = join(root, 'public');
+    assert.deepEqual(assertTeacherFilesOutput({ appRoot: root, clientDir: out }), { sealed: sample.length });
+    const fails = (prepare: () => void, restore: () => void, pattern: RegExp) => {
+      prepare();
+      try { assert.throws(() => assertTeacherFilesOutput({ appRoot: root, clientDir: out }), pattern); } finally { restore(); }
+    };
+    const one = join(out, sealedPath(sample[0].sha256).slice(1));
+    const kept = readFileSync(one);
+    fails(() => mkdirSync(join(out, 'teachers/answers')), () => rmSync(join(out, 'teachers/answers'), { recursive: true }), /plain answers folder/);
+    fails(() => writeFileSync(join(out, 'teachers/word-content.x.json'), '{}'), () => rmSync(join(out, 'teachers/word-content.x.json')), /plain Word bank/);
+    fails(() => writeFileSync(join(out, 'teachers/sheets.pdf'), '%PDF-'), () => rmSync(join(out, 'teachers/sheets.pdf')), /PDF in the build output/);
+    fails(() => rmSync(one), () => writeFileSync(one, kept), /sealed file missing/);
+    fails(() => writeFileSync(one, kept.subarray(0, kept.length - 1)), () => writeFileSync(one, kept), /wrong size/);
+    fails(() => writeFileSync(one, Buffer.concat([Buffer.from('%PDF-'), kept.subarray(5)])), () => writeFileSync(one, kept), /not a sealed file/);
+    fails(() => writeFileSync(join(out, 'teachers/sealed/extra.bin'), kept), () => rmSync(join(out, 'teachers/sealed/extra.bin')), /unexpected file/);
+    assert.throws(() => assertTeacherFilesOutput({ appRoot: root, clientDir: join(root, 'nowhere') }), /is missing/);
+    // Finder's dot file is ignored; a file whose name is not its content stops the build.
+    writeFileSync(join(root, 'teacher-files/answers/.DS_Store'), 'finder');
+    assert.equal((await sealTeacherFiles(root)).files, sample.length);
     writeFileSync(join(root, 'teacher-files/answers', 'c'.repeat(64) + '.pdf'), '%PDF-other');
     await assert.rejects(sealTeacherFiles(root), /content does not match its name/);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -299,6 +323,11 @@ test('the build seals every paid file to the committed public key and removes ol
 test('the build and the teacher page are wired to the sealed files', () => {
   const prebuild = JSON.parse(read('package.json')).scripts.prebuild as string;
   assert.match(prebuild, /build-teacher-word-bank\.mjs --check && tsx scripts\/seal-teacher-files\.ts &&/);
+  assert.match(JSON.parse(read('package.json')).scripts.predev, /build-teacher-word-bank\.mjs --check && tsx scripts\/seal-teacher-files\.ts &&/, 'the dev server seals too');
+  // Every build path, with or without the npm hooks, clears plain copies first and checks the output last.
+  const integration = read('scripts/lib/compact-server-build.mjs');
+  assert.match(integration, /'astro:build:start': \(\) => \{ removePlainCopies\(appRoot\); \}/);
+  assert.match(integration, /'astro:build:done': [\s\S]*assertTeacherFilesOutput\(\{ appRoot, clientDir \}\)/);
   const bankBuild = read('scripts/build-teacher-word-bank.mjs');
   assert.doesNotMatch(bankBuild, /writeFileSync\([^)]*public/, 'the bank build writes nothing into public/');
   assert.match(bankBuild, /bundlePath: `\/teachers\/sealed\/\$\{bundleSha256\}\.bin`/);

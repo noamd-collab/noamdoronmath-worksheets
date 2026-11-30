@@ -2,7 +2,7 @@ import { resolveNativeSvgPublicOrigin } from './nativeSvgResponse';
 import { TEACHER_PRIVATE_HEADERS } from './teacherAccess';
 import { SEALED_OVERHEAD_BYTES, sealedPath, type TeacherFileOpener } from './teacherSealedFiles';
 
-/** Largest answer PDF the route will open. The largest one today is under 100 KB. */
+/** Largest answer PDF the route will open. The largest one today is about 311 KB. */
 const MAX_ANSWER_PDF_BYTES = 2_000_000;
 
 type Log = (line: string) => void;
@@ -59,7 +59,7 @@ export async function answerDocumentResponse(input: AnswerDocumentRequest): Prom
   let pdf: Uint8Array;
   try { pdf = await input.open('answer-pdf', sha256, sealed); }
   catch { return unavailable('OPEN_FAILED'); }
-  return new Response(pdf, {
+  return new Response(pdf as unknown as BodyInit, {
     status: 200,
     headers: {
       ...TEACHER_PRIVATE_HEADERS,

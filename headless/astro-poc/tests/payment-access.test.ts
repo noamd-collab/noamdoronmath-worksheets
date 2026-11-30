@@ -211,7 +211,7 @@ test('locals carry the two plan links and one answer, never a secret', () => {
 
 test('middleware resolves the six settings once and shares only the links and the answer', async () => {
   const exportsFor = (values: Record<string, string>) =>
-    ['OTTERLY_API_KEY', ...Object.keys(ALL_SIX)]
+    ['OTTERLY_API_KEY', 'NOAM_TEACHER_FILES_PRIVATE_KEY', ...Object.keys(ALL_SIX)]
       .map((name) => `export const ${name} = ${JSON.stringify(values[name] ?? '')};`)
       .join('\n');
   async function localsFor(values: Record<string, string>) {
@@ -241,18 +241,25 @@ test('middleware resolves the six settings once and shares only the links and th
 
   await withoutPurchaseEnv(async () => {
     const ready = await localsFor(ALL_SIX);
-    assert.deepEqual(ready, READY, 'only growPaymentUrls and growPurchaseReady are added');
+    // openTeacherFile is the paid-files opener: null here, because its key is not set.
+    assert.deepEqual(ready, { ...READY, openTeacherFile: null }, 'only the two purchase values and the file opener are added');
     for (const name of Object.keys(ALL_SIX)) {
       const locals = await localsFor({ ...ALL_SIX, [name]: '' });
       assert.equal(locals.growPurchaseReady, false, `${name} missing`);
-      assert.deepEqual(Object.keys(locals).sort(), ['growPaymentUrls', 'growPurchaseReady']);
+      assert.deepEqual(Object.keys(locals).sort(), ['growPaymentUrls', 'growPurchaseReady', 'openTeacherFile']);
     }
-    assert.deepEqual(await localsFor({}), { growPaymentUrls: { monthly: '', yearly: '' }, growPurchaseReady: false });
+    assert.deepEqual(await localsFor({}), { growPaymentUrls: { monthly: '', yearly: '' }, growPurchaseReady: false, openTeacherFile: null });
+    // With the key saved, routes get a function. The key text itself is never placed on locals.
+    const key = 'v1.' + ['d', 'x', 'y'].map((part) => part.repeat(43)).join('.');
+    const withKey = await localsFor({ NOAM_TEACHER_FILES_PRIVATE_KEY: key });
+    assert.equal(typeof withKey.openTeacherFile, 'function');
+    assert.equal(JSON.stringify(withKey).includes(key), false);
+    assert.equal(Object.values(withKey).some((value) => typeof value === 'string'), false);
   });
 
   // Node preview and local runs have no schema values; process.env fills in.
   await withoutPurchaseEnv(async () => {
-    assert.deepEqual(await localsFor({}), READY);
+    assert.deepEqual(await localsFor({}), { ...READY, openTeacherFile: null });
   }, ALL_SIX);
 });
 

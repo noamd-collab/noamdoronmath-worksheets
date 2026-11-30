@@ -87,7 +87,7 @@ async function contentKey(
   const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, 256);
   const material = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: oneTimePoint, info: INFO },
+    { name: 'HKDF', hash: 'SHA-256', salt: oneTimePoint as BufferSource, info: INFO as BufferSource },
     material,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -134,10 +134,10 @@ export async function createTeacherFileSealer(publicKey: string): Promise<Teache
   const oneTimePoint = jwkToPoint(await crypto.subtle.exportKey('jwk', oneTime.publicKey));
   const key = await contentKey(oneTime.privateKey, recipient, oneTimePoint, 'encrypt');
   return async (kind, plain) => {
-    const sha256 = hex(await crypto.subtle.digest('SHA-256', plain));
+    const sha256 = hex(await crypto.subtle.digest('SHA-256', plain as BufferSource));
     const nonce = crypto.getRandomValues(new Uint8Array(12));
     const cipher = new Uint8Array(
-      await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: associatedData(kind, sha256) }, key, plain)
+      await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: associatedData(kind, sha256) as BufferSource }, key, plain as BufferSource)
     );
     const sealed = new Uint8Array(SEALED_HEADER_BYTES + cipher.length);
     sealed.set(MAGIC_BYTES, 0);
@@ -171,7 +171,7 @@ export function createTeacherFileOpener(privateKey: string | null | undefined): 
     const oneTimePoint = sealed.slice(5, 70);
     const key = await contentKey(secret, await importPublicPoint(oneTimePoint), oneTimePoint, 'decrypt');
     const plain = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: sealed.slice(70, SEALED_HEADER_BYTES), additionalData: associatedData(kind, sha256) },
+      { name: 'AES-GCM', iv: sealed.slice(70, SEALED_HEADER_BYTES), additionalData: associatedData(kind, sha256) as BufferSource },
       key,
       sealed.slice(SEALED_HEADER_BYTES)
     );

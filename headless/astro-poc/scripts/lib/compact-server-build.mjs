@@ -1,6 +1,12 @@
 import { transform } from 'esbuild';
 import { omitWixSitemapPathsPlugin } from './omit-wix-sitemap-paths.mjs';
 import { retiredJuniorWorkerPlugin } from '../retired-junior-worker-plugin.mjs';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assertTeacherFilesOutput, removePlainCopies } from './teacher-files-output.mjs';
+
+const appRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /**
  * Wix sends server modules as base64 JSON. Compact generated JavaScript before
@@ -22,6 +28,21 @@ export default function compactServerBuild() {
       // astro.config.mjs stays byte-identical; a no-op without @wix/astro-pages.
       'astro:config:setup': ({ updateConfig }) => {
         updateConfig({ vite: { plugins: [omitWixSitemapPathsPlugin(), retiredJuniorWorkerPlugin()] } });
+      },
+      // Paid teacher files. Registered here, like the plugins above, so every
+      // build path runs it, including `wix build` called without the npm hooks.
+      // Before the build: no plain copy may sit in public/. After it: the
+      // published folder holds every sealed file and no plain one, or the build fails.
+      'astro:build:start': () => { removePlainCopies(appRoot); },
+      'astro:build:done': ({ dir, logger }) => {
+        const out = fileURLToPath(dir);
+        const clientDir = [out, join(out, 'client'), join(appRoot, 'dist/client')]
+          .find((candidate) => existsSync(join(candidate, 'teachers')));
+        // An output layout this check does not know is reported, not failed:
+        // it must never block a publish on a guess.
+        if (!clientDir) { logger.warn('teacher files check skipped: no teachers folder found in the build output'); return; }
+        const { sealed } = assertTeacherFilesOutput({ appRoot, clientDir });
+        logger.info(`teacher files check: ${sealed} sealed files, no plain copy in ${clientDir}`);
       },
       'astro:build:setup': ({ target, updateConfig }) => {
         if (target !== 'server') return;

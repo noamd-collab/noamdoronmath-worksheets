@@ -14,9 +14,10 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { removePlainCopies as removePlainCopiesFrom } from './lib/teacher-files-output.mjs';
 import {
   createTeacherFileSealer,
   SEALED_OVERHEAD_BYTES,
@@ -33,7 +34,8 @@ export type PlainTeacherFile = { kind: SealedKind; sha256: string; bytes: Uint8A
 export function plainTeacherFiles(root = app): PlainTeacherFile[] {
   const files: PlainTeacherFile[] = [];
   const answers = join(root, 'teacher-files/answers');
-  for (const name of readdirSync(answers).sort()) {
+  // Dot files (Finder's .DS_Store) are not teacher files; anything else must be one.
+  for (const name of readdirSync(answers).filter((entry) => !entry.startsWith('.')).sort()) {
     const match = /^([a-f0-9]{64})\.pdf$/.exec(name);
     assert.ok(match, `teacher-files/answers/${name}: expected <sha256>.pdf`);
     const bytes = readFileSync(join(answers, name));
@@ -51,15 +53,7 @@ export function plainTeacherFiles(root = app): PlainTeacherFile[] {
 
 /** Plain copies that must never be inside public/. Returns what it removed. */
 export function removePlainCopies(root = app): string[] {
-  const removed: string[] = [];
-  const teachers = join(root, 'public/teachers');
-  for (const name of existsSync(teachers) ? readdirSync(teachers) : []) {
-    if (name === 'answers' || /^word-content\..*\.json$/.test(name)) {
-      rmSync(join(teachers, name), { recursive: true, force: true });
-      removed.push(`public/teachers/${name}`);
-    }
-  }
-  return removed;
+  return removePlainCopiesFrom(root);
 }
 
 export async function sealTeacherFiles(root = app) {

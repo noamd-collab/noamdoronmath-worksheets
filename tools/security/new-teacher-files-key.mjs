@@ -17,7 +17,7 @@
  * Wix, then publish. Until the published site and the secret match, paid
  * teacher files answer "temporarily unavailable"; nothing is exposed.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createHash, webcrypto } from 'node:crypto';
 
@@ -31,6 +31,14 @@ const pair = await webcrypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-2
 const jwk = await webcrypto.subtle.exportKey('jwk', pair.privateKey);
 if (![jwk.d, jwk.x, jwk.y].every((value) => part.test(value ?? ''))) throw new Error('Unexpected key shape');
 const file = resolve(target);
+// Never inside a repository: one `git add -A` would publish the private key.
+for (let dir = dirname(file); ; dir = dirname(dir)) {
+  if (existsSync(resolve(dir, '.git'))) {
+    console.error('Refusing to write the private key inside a git repository: ' + dir);
+    process.exit(2);
+  }
+  if (dir === dirname(dir)) break;
+}
 mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
 // 'wx' refuses to replace an existing key: losing the private half of a
 // published public key would make the published files unreadable.
