@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "grade": 9,
+  "baseline": "3b12699f8eab4f41708cd7ebb6fc828c862c2516",
+  "rule": "משחק ייעודי אחד לכל נושא. משחק יחידות רחב אינו כיסוי מלא. לא לפרסם לפני אימות ואישור.",
+  "topics": [
+    {
+      "topic": 1,
+      "title": "חוק הפילוג המורחב",
+      "href": "/distributive-law-grade-9",
+      "primary": "model-hashetach",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 44,
+      "title": "דו־איבר בריבוע",
+      "href": "/binomial-square-grade-9",
+      "primary": "kefel-mekutsar-2",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 45,
+      "title": "הפרש ריבועים",
+      "href": "/difference-of-squares-grade-9",
+      "primary": "square-diff",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 2,
+      "title": "פירוק לגורמים",
+      "href": "/factoring-grade-9",
+      "primary": "sadnat-hagormim",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 41,
+      "title": "פירוק לגורמים 1 — הוצאת גורם משותף",
+      "href": "/common-factor-grade-9",
+      "primary": "common-factor-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 42,
+      "title": "פירוק לגורמים 2 — נוסחאות הכפל המקוצר וטרינום",
+      "href": "/factoring-identities-grade-9",
+      "primary": "trinomial-identities-factorization-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 43,
+      "title": "פירוק לגורמים 3 — פירוק מלא, משוואות ושברים אלגבריים",
+      "href": "/complete-factoring-grade-9",
+      "primary": "complete-factorization-equations-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 3,
+      "title": "צמצום שברים אלגבריים",
+      "href": "/algebraic-fractions-grade-9",
+      "primary": "algebraic-fractions-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 4,
+      "title": "משולש שווה־שוקיים",
+      "href": "/isosceles-triangle-grade-9",
+      "primary": "isosceles-proof",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 5,
+      "title": "הפונקציה הריבועית",
+      "href": "/quadratic-function-grade-9",
+      "primary": "maabadat-haparabolot",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 6,
+      "title": "משוואות ריבועיות ונוסחת השורשים",
+      "href": "/quadratic-equations-grade-9",
+      "primary": "nuschat-hashorashim",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 47,
+      "title": "משוואות רציונליות",
+      "href": "/rational-equations-grade-9",
+      "primary": "rational-equations-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 46,
+      "title": "דלתון",
+      "href": "/kite-grade-9",
+      "primary": "kite-properties-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 7,
+      "title": "המקבילית",
+      "href": "/parallelogram-grade-9",
+      "primary": "mishpachat-hamerubaim",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 8,
+      "title": "אי־שוויונות ריבועיים ומערכות משוואות",
+      "href": "/quadratic-inequalities-systems-grade-9",
+      "primary": "quadratic-inequalities-systems-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 9,
+      "title": "סטטיסטיקה",
+      "href": "/statistics-grade-9",
+      "primary": "data-detective",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 10,
+      "title": "הסתברות",
+      "href": "/probability-grade-9",
+      "primary": "probability-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 48,
+      "title": "משולש ישר־זווית — התיכון ליתר",
+      "href": "/median-to-hypotenuse-grade-9",
+      "primary": "hypotenuse-median",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 50,
+      "title": "ישרים מקבילים — זוויות מתאימות ומתחלפות",
+      "href": "/parallel-lines-angles-grade-9",
+      "primary": "yesharim-makbilim",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 51,
+      "title": "זוויות חד־צדדיות בין ישרים מקבילים",
+      "href": "/co-interior-angles-grade-9",
+      "primary": "same-side-interior-angles-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 11,
+      "title": "המלבן",
+      "href": "/rectangle-grade-9",
+      "primary": "rectangle-properties-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 12,
+      "title": "קדם אנליזה — מפונקציות לגרפים ובחזרה",
+      "href": "/precalculus-functions-graphs-grade-9",
+      "primary": "precalculus-functions-graphs-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 13,
+      "title": "המעוין",
+      "href": "/rhombus-grade-9",
+      "primary": "rhombus-properties-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 14,
+      "title": "הריבוע",
+      "href": "/square-grade-9",
+      "primary": "square-properties-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 39,
+      "title": "הטרפז",
+      "href": "/trapezoid-grade-9",
+      "primary": "trapezoid-properties-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 15,
+      "title": "גיאומטריה אנליטית",
+      "href": "/analytic-geometry-grade-9",
+      "primary": "analytic-geometry-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 16,
+      "title": "חוקי חזקות",
+      "href": "/exponent-rules-grade-9",
+      "primary": "power-rules",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 17,
+      "title": "שורשים",
+      "href": "/square-roots-grade-9",
+      "primary": "square-roots-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 18,
+      "title": "בעיות מילוליות",
+      "href": "/word-problems-grade-9",
+      "primary": "word-problems-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 52,
+      "title": "משימות אוריינות — מודל מתמטי בהקשר מציאותי",
+      "href": "/math-literacy-tasks-grade-9",
+      "primary": "math-literacy-modeling-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 40,
+      "title": "דמיון משולשים — משפט ז.ז וחישובים",
+      "href": "/triangle-similarity-aa-grade-9",
+      "primary": "aa-similarity-calculations-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 19,
+      "title": "דמיון משולשים",
+      "href": "/similar-triangles-grade-9",
+      "primary": "zchuchit-hamagdelet",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 20,
+      "title": "מעבר לחטיבה העליונה",
+      "href": "/transition-to-high-school-grade-9",
+      "primary": "bridge-to-highschool-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 21,
+      "title": "משולשים מיוחדים — חזרה מכיתה ז׳",
+      "href": "/equilateral-triangle-grade-9",
+      "primary": "special-triangles-review-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 22,
+      "title": "משולש שווה־צלעות — העמקה ורשות — לכיתה ט׳",
+      "href": "/equilateral-triangle-grade-9",
+      "primary": "equilateral-triangle-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 23,
+      "title": "מצולעים חופפים וטרנספורמציות — לכיתה ט׳",
+      "href": "/congruent-polygons-transformations-grade-9",
+      "primary": "congruent-polygons-transformations-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 24,
+      "title": "פיתגורס חלק 1 — היכרות וחישוב — לכיתה ט׳",
+      "href": "/pythagoras-basics-grade-9",
+      "primary": "pythagoras-introduction-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 25,
+      "title": "פיתגורס חלק 2 — שימושים — לכיתה ט׳",
+      "href": "/pythagoras-applications-grade-9",
+      "primary": "pythagoras-applications-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 26,
+      "title": "שטח מלבן וריבוע — העמקה — לכיתה ט׳",
+      "href": "/rectangle-square-area-grade-9",
+      "primary": "rectangle-square-area-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 27,
+      "title": "שטח משולש — העמקה — לכיתה ט׳",
+      "href": "/triangle-area-grade-9",
+      "primary": "triangle-area-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 28,
+      "title": "שטחים ב׳ חלק 1 — מקבילית וטרפז — לכיתה ט׳",
+      "href": "/parallelogram-trapezoid-area-grade-9",
+      "primary": "gozrim-umadbikim",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 29,
+      "title": "שטחים ב׳ חלק 2 — מצולעים מורכבים — לכיתה ט׳",
+      "href": "/composite-polygons-area-grade-9",
+      "primary": "composite-polygons-area-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 30,
+      "title": "מנסרה משולשת חלק 1 — מבנה ונפח — לכיתה ט׳",
+      "href": "/triangular-prism-volume-grade-9",
+      "primary": "bonim-minsara",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 31,
+      "title": "מנסרה משולשת חלק 2 — שטח פנים — לכיתה ט׳",
+      "href": "/triangular-prism-surface-area-grade-9",
+      "primary": "triangular-prism-surface-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 32,
+      "title": "הרחבת מערכת הצירים חלק 2 — יישום והעמקה — לכיתה ט׳",
+      "href": "/coordinate-plane-applications-grade-9",
+      "primary": "coordinate-plane-extension-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 33,
+      "title": "גיאומטריה חישובית — משולש",
+      "href": "/triangle-calculations-grade-9",
+      "primary": "triangle-computational-geometry-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 34,
+      "title": "פונקציה קווית",
+      "href": "/linear-function-grade-9",
+      "primary": "shipua-kavi",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 35,
+      "title": "משפט פיתגורס",
+      "href": "/pythagorean-theorem-grade-9",
+      "primary": "eliyahu-pythagoras",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 36,
+      "title": "קריאת גרפים",
+      "href": "/reading-graphs-grade-9",
+      "primary": "reading-graphs-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 53,
+      "title": "אחוזים: חלק מהשלם, הגדלה והקטנה",
+      "href": "/percentages-grade-9",
+      "primary": "shinui-baachuzim",
+      "status": "קיים בבסיס — נדרשת בדיקת התאמה פדגוגית"
+    },
+    {
+      "topic": 49,
+      "title": "משוואות עם מכנה מספרי",
+      "href": "/equations-numeric-denominator-grade-9",
+      "primary": "numerical-denominator-equations-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 37,
+      "title": "משולש ישר־זווית 30–60–90",
+      "href": "/triangle-30-60-90-grade-9",
+      "primary": "triangle-30-60-90-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    },
+    {
+      "topic": 38,
+      "title": "יחסי צלעות וזוויות",
+      "href": "/triangle-sides-angles-grade-9",
+      "primary": "sides-angles-relations-grade9",
+      "status": "משחק ייעודי חדש — טרם נבנה"
+    }
+  ]
+}
