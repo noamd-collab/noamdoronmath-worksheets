@@ -43,5 +43,9 @@ design_handoff_noam_site/
 src/generated/native-svg-bundle.json
 public/noam-ai/native-svg-bundle.*.json
 
-# Reproducible public Word bank (never embedded in the server worker)
+# Paid teacher files are published only sealed (scripts/seal-teacher-files.ts).
+# The sealed copies are rebuilt on every build. A plain Word bank or answers
+# folder here is a leftover from an older build; the seal step deletes it.
+public/teachers/sealed/
 public/teachers/word-content.*.json
+public/teachers/answers/

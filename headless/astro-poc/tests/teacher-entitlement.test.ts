@@ -210,6 +210,7 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
     'pages/teachers/generate.astro',
     'pages/api/teacherQuestionManifest.ts',
     'pages/api/teacherWordQuestions.ts',
+    'pages/api/teacherAnswerDocument.ts',
     'pages/api/noamSiteCompanion.ts',
     'lib/teacherGeneration.ts',
   ];

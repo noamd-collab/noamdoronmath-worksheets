@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Attach verified public PDF rectangles, never private solution text. */
+/** Attach verified PDF rectangles, never private solution text. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +20,11 @@ export function validateAnswerDocument(doc, prefix = '') {
 
 // Keep this separate from pure geometry validation so unit fixtures need no
 // filesystem assets. Production builds always run both checks before writing.
-export function validateAnswerAssets(map, { publicDir = join(root, 'public'), cache = new Map() } = {}) {
+// answerDocument.url keeps its content address (/teachers/answers/<sha256>.pdf)
+// as the document's id. Nothing is published at that address: the plain PDFs
+// live in teacher-files/answers/, outside public/, and reach a paid teacher
+// only through /api/teacherAnswerDocument.
+export function validateAnswerAssets(map, { filesDir = join(root, 'teacher-files'), cache = new Map() } = {}) {
   for (const answer of map.questions) {
     if (answer.answerDocument === undefined) continue;
     const doc = validateAnswerDocument(answer.answerDocument);
@@ -28,7 +32,7 @@ export function validateAnswerAssets(map, { publicDir = join(root, 'public'), ca
       assert.equal(cache.get(doc.sha256), doc.pageCount, 'Inconsistent page counts for the same answer document');
       continue;
     }
-    const bytes = readFileSync(join(publicDir, doc.url.slice(1)));
+    const bytes = readFileSync(join(filesDir, 'answers', doc.sha256 + '.pdf'));
     assert.equal(bytes.subarray(0, 5).toString(), '%PDF-', doc.url + ': not a PDF');
     assert.equal(createHash('sha256').update(bytes).digest('hex'), doc.sha256, doc.url + ': asset digest mismatch');
     cache.set(doc.sha256, doc.pageCount);
