@@ -1,137 +1,178 @@
 ---
-import { TEACHER_FAQ, TEACHER_LANDING_H1 } from '../lib/teacherLandingContent';
-import '../styles/teacher-landing.css';
+import { TEACHER_FAQ } from '../lib/teacherLandingContent';
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
 import { PLANS } from '../lib/checkout';
-interface Props {
-  trial: PublicGenerationTrial;
-  /** The answer of purchaseFlowOpen for this visitor; the page computes it. */
-  paymentOpen?: boolean;
-}
-const { trial, paymentOpen = false } = Astro.props;
-const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', {dateStyle:'long', timeStyle:'short', timeZone:'Asia/Jerusalem'}).format(new Date(trial.endsAt)) : '';
----
-<main class="teacher-landing teacher-coming-soon" id="teacher-coming-soon">
-  <section class="hero wrap" aria-labelledby="teacher-coming-soon-title">
-    <div class="hero-content" id="teacher-start" tabindex="-1">
-      <p class="eyebrow"><span aria-hidden="true"></span>אזור המורים</p>
-      <h1 id="teacher-coming-soon-title">{trial.active ? 'דף עבודה חדש לשיעור שלך' : TEACHER_LANDING_H1}</h1>
-      {trial.active ? <p class="intro">בחרו כיתה ונושא, ספרו מה כבר לימדתם וקבלו דף תרגול עם תשובות ב־PDF וב־Word.</p> : <p class="intro">בחרו שאלות מהמאגר, התאימו את הדף לכיתה והכינו אותו להדפסה או לעריכה ב־Word.</p>}
+import Icon from './TeacherSalesIcon.astro';
+import TeacherSalesVideo from './TeacherSalesVideo.astro';
+import '../styles/teacher-sales.css';
 
-      {trial.active ? <div class="coming-soon-status">
-        <h2>התנסות חינם למשך שלושה ימים</h2>
-        <p>עד 5 דפים בסך הכול לכל חשבון Google, בכל נושאי הקטלוג לכיתות א׳–ט׳. ההתנסות פתוחה עד <time datetime={trial.endsAt}>{deadline}</time> לפי שעון ישראל.</p>
-      </div> : <div class="coming-soon-status">
-        <h2>כלי המורים למנויים</h2>
-        <p>בחירת שאלות מהמאגר, הכנת דף להדפסה וייצוא ל־Word, לאחר התחברות עם Google ורכישת גישה.</p>
-      </div>}
-      <div class="coming-soon-actions">
-        {trial.active && <a class="button primary" href="/teachers/generate">ליצירת דף עבודה בחינם <span aria-hidden="true">←</span></a>}
-        <a class={trial.active ? 'coming-soon-catalog' : 'button primary'} href="/teachers/start">לבחירת שאלות מהמאגר <span aria-hidden="true">←</span></a>
-        <a class="coming-soon-catalog" href="/worksheets">לדפי העבודה הקיימים <span aria-hidden="true">↗</span></a>
+interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; }
+const { trial, paymentOpen = false } = Astro.props;
+const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jerusalem' }).format(new Date(trial.endsAt)) : '';
+const benefits = ['תואם לתוכנית הלימודים', '3 רמות לכל נושא', 'תשובות בלחיצה', 'ייצוא ל-Word'];
+const before = ['מחפשים שאלות בכמה אתרים שונים', 'מעתיקים, מסדרים ומעצבים ב-Word', 'בונים דף נפרד לכל רמה בכיתה', 'פותרים לבד כדי לכתוב דף תשובות'];
+const today = ['בוחרים כיתה, נושא ורמה', 'מסמנים שאלות מוכנות מהמאגר', 'שלוש רמות כבר שם: א׳, ב׳ ומצוינות', 'מדפיסים עם תשובות, או מייצאים ל-Word'];
+const steps = [
+  ['בוחרים כיתה ונושא', 'מתחילים מהנושא שלומדים עכשיו בכיתה ומהרמה שמתאימה לתלמידים.'],
+  ['מרכיבים דף', 'מסמנים את השאלות שרוצים, ומחליטים אם לצרף את התשובות.'],
+  ['מדפיסים או מייצאים', 'מדפיסים את הדף לשיעור, או מייצאים אותו ל-Word לעריכה.'],
+];
+const groups = [
+  { icon: 'school', name: 'מורה בכיתה', copy: 'דף לכל קבוצה, בדיוק בנושא שלומדים השבוע.' },
+  { icon: 'tutor', name: 'מורה פרטי', copy: 'דף מותאם לתלמיד, מוכן עוד לפני שהוא מגיע.' },
+  { icon: 'family', name: 'הורה', copy: 'תרגול בבית שמתאים למה שלמדו בכיתה, עם תשובות לבדיקה.' },
+] as const;
+const bands = [
+  { href: '/worksheets?level=ysodi', icon: 'math', title: 'בית ספר יסודי: כיתות א׳–ו׳', copy: 'מספרים ופעולות, שברים, גיאומטריה, מדידות ונתונים' },
+  { href: '/worksheets?level=hatzava', icon: 'compass', title: 'חטיבת הביניים: כיתות ז׳–ט׳', copy: 'אלגברה, משוואות, פונקציות, גיאומטריה, סטטיסטיקה והסתברות' },
+] as const;
+const planFeatures = ['בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
+const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
+---
+<main class="teacher-sales" id="teacher-coming-soon" dir="rtl">
+  <section class="sales-hero sales-gridpaper" aria-labelledby="teacher-coming-soon-title">
+    <div class="sales-wrap sales-hero-grid">
+      <div class="sales-hero-copy" id="teacher-start" tabindex="-1">
+        <p class="sales-eyebrow sales-hero-eyebrow">אזור המורים · מתמטיקה לכיתות א׳–ט׳ <span class="sales-beta" lang="en">Beta</span></p>
+        <h1 id="teacher-coming-soon-title">השיעור שאתה רוצה.<br /><span class="sales-mark">בכמה רגעים.</span></h1>
+        <p class="sales-hero-note"><span>מהפכה בתכנון שיעורי המתמטיקה!<svg viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7C36 0 61 11 88 6S130 3 158 6s47 3 79-3" /></svg></span></p>
+        <p class="sales-intro">בוחרים כיתה, נושא ורמה. מסמנים שאלות מהמאגר או נותנים ל-AI להכין דף חדש. מדפיסים עם תשובות, או מייצאים ל-Word. בלי לחפש, בלי להעתיק ובלי לסדר.</p>
+        <div class="sales-actions">
+          <a class="sales-btn primary" href="/teachers/start" data-teacher-cta="hero_start">להתחיל להכין דפים <Icon name="arrow" /></a>
+          <a class="sales-btn secondary" href="#pricing" data-teacher-cta="hero_pricing">מסלולים ומחירים</a>
+        </div>
+        <ul class="sales-benefits" role="list">{benefits.map(label => <li><Icon name="check" size={17} />{label}</li>)}</ul>
+        {trial.active && <aside class="sales-trial">
+          <strong>התנסות חינם למשך שלושה ימים</strong>
+          <p>עד 5 דפים בסך הכול לכל חשבון Google. ההתנסות פתוחה עד <time datetime={trial.endsAt}>{deadline}</time> לפי שעון ישראל.</p>
+          <a class="sales-textlink" href="/teachers/generate" data-teacher-cta="trial_generate">ליצירת דף עבודה בחינם <Icon name="arrow" size={18} /></a>
+        </aside>}
+      </div>
+      <TeacherSalesVideo />
+    </div>
+  </section>
+
+  <section class="sales-section sales-wrap" aria-labelledby="sales-compare-title">
+    <div class="sales-heading">
+      <p class="sales-eyebrow">נשמע מוכר?</p>
+      <h2 id="sales-compare-title">מספיק עם גזור-הדבק.</h2>
+      <p>הזמן שלך שווה יותר מחיפוש שאלות בעשרה אתרים. ככה נראית הכנת דף עבודה עכשיו:</p>
+    </div>
+    <div class="sales-pair sales-comparison">
+      <div class="sales-past"><h3>פעם</h3><ul role="list">{before.map(text => <li><Icon name="cross" size={19} /><s>{text}</s></li>)}</ul></div>
+      <div class="sales-present sales-featured"><h3>היום, עם כלי המורים</h3><ul role="list">{today.map(text => <li><i><Icon name="check" size={15} /></i>{text}</li>)}</ul></div>
+    </div>
+  </section>
+
+  <section class="sales-section sales-ways" aria-labelledby="sales-ways-title">
+    <div class="sales-wrap">
+      <div class="sales-heading"><p class="sales-eyebrow">שתי דרכים לדף מושלם</p><h2 id="sales-ways-title">מהמאגר או עם AI. <em>אתה בוחר.</em></h2></div>
+      <div class="sales-pair">
+        <article class="sales-way">
+          <div class="sales-way-title"><span class="sales-iconbox"><Icon name="book" size={26} /></span><h3>בונים מהמאגר</h3></div>
+          <p>בוחרים כיתה, נושא ורמה ומסמנים את השאלות שמתאימות לשיעור, מתוך הדפים שכבר פורסמו באתר.</p>
+          <div class="sales-demo bank" aria-hidden="true">
+            {['חשבו את היקף המלבן.', 'מצאו את אורך הצלע החסרה.', 'מה שטחו של המלבן?'].map((label, i) => <div class="demo-question"><span class:list={['demo-check', { chosen: i !== 1 }]}>{i !== 1 && <Icon name="check" size={14} />}</span>{label}</div>)}
+            <div class="demo-toggle"><span>לצרף תשובות</span><i></i></div>
+          </div>
+          <a class="sales-textlink" href="/teachers/start" data-teacher-cta="method_bank">לבחירת שאלות מהמאגר <Icon name="arrow" size={18} /></a>
+        </article>
+        <article class="sales-way">
+          <div class="sales-way-title"><span class="sales-iconbox gold"><Icon name="spark" size={26} /></span><h3>מחולל דפים עם AI</h3></div>
+          <p>דף חדש שמתחיל במה שקורה בכיתה. בוחרים כיתה, נושא ורמה, מתארים מה כבר נלמד, והדף מוכן.</p>
+          <div class="sales-demo generator" aria-hidden="true">
+            <div class="demo-tags"><span>כיתה ה׳</span><span>שברים</span><span>רמה ב׳</span></div>
+            <strong>מה כבר נלמד בכיתה?</strong><div class="demo-input">תרגלנו השוואת שברים עם מכנה משותף.</div>
+            <span class="demo-generate">ליצירת הדף <Icon name="arrow" size={15} /></span>
+          </div>
+          <p class="sales-caption">הכיתה שלך · השלב בתוכנית הלימודים · השיעור האחרון.</p>
+          <a class="sales-textlink" href="/teachers/generate?view=history#generation-history" data-teacher-cta="method_history">לדפים שיצרתי <Icon name="arrow" size={18} /></a>
+        </article>
       </div>
     </div>
+  </section>
 
-    <figure class="example coming-soon-example">
-      <div class="example-top"><span class="badge">דוגמה מהמאגר הקיים</span></div>
-      <a class="sheet-button" href="https://static.wixstatic.com/ugd/d8e7ad_3d7563584d774bf5958dc6a37ef7e210.pdf" target="_blank" rel="noopener" aria-label="פתיחת דף המקור: חילוק והקשר לכפל לכיתה ג׳, PDF בלשונית חדשה">
-        <img src="/teachers/landing/division-grade-3-preview.png" width="990" height="1400" alt="עמוד ראשון מתוך דף המקור בחילוק וכפל לכיתה ג׳, עם שאלות, נימוקים ומקום לכתיבה">
-        <span class="zoom-label">לפתיחת דף המקור <span aria-hidden="true">↗</span></span>
-      </a>
-      <figcaption>
-        <div class="example-caption">
-          <div><strong>חילוק והקשר ההפוך לכפל</strong><span>כיתה ג׳ · רמה א׳ · עמוד 1 מתוך 8</span></div>
-          <a href="/division-inverse-multiplication-grade-3">לנושא באתר <span aria-hidden="true">↗</span></a>
+  <section class="sales-section sales-band" aria-labelledby="sales-level-title">
+    <div class="sales-wrap sales-band-grid">
+      <div><p class="sales-eyebrow">דפי עבודה דיפרנציאליים</p><h2 id="sales-level-title">כיתה אחת. שלוש רמות.<br /><span>דף מתאים לכל קבוצה.</span></h2>
+        <p>רוב הנושאים מופיעים בשלוש רמות: רמה א׳, רמה ב׳ ומצוינות. בוחרים שאלות מכל רמה ומכינים דף נפרד לכל קבוצה בכיתה, כך שאף תלמיד לא משתעמם ואף תלמיד לא נשאר מאחור.</p>
+        <a class="sales-btn gold" href="/teachers/start" data-teacher-cta="levels_start">להכין דף לכל רמה <Icon name="arrow" /></a>
+      </div>
+      <div class="sales-sheets" aria-hidden="true">
+        {['רמה א׳','רמה ב׳','מצוינות'].map((label,i) => <div class="sales-sheet"><strong>{label}</strong>
+          <svg viewBox="0 0 90 58" fill="none" stroke="currentColor" stroke-width="2"><path d={['M13 45h62L35 10Z','M14 14h62v31H14z','M12 45h67L48 9Z M48 9v36'][i]} /></svg>
+          <div class="sheet-lines"></div></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sales-section sales-wrap" aria-labelledby="sales-steps-title">
+    <div class="sales-heading"><p class="sales-eyebrow">איך זה עובד</p><h2 id="sales-steps-title">שלושה צעדים לדף מוכן.</h2></div>
+    <ol class="sales-steps">{steps.map(([title,copy],index) => <li><span aria-hidden="true">{index+1}</span><h3>{title}</h3><p>{copy}</p></li>)}</ol>
+  </section>
+
+  <section class="sales-section sales-scope">
+    <div class="sales-wrap sales-pair">
+      <div><p class="sales-eyebrow">בשביל מי זה?</p><h2>מורה<em>?</em> מורה פרטי<em>?</em> הורה<em>?</em></h2>
+        <ul class="sales-audiences" role="list">{groups.map(group => <li><span class="sales-small-icon"><Icon name={group.icon} /></span><div><h3>{group.name}</h3><p>{group.copy}</p></div></li>)}</ul>
+      </div>
+      <div><p class="sales-eyebrow">תואם לתוכנית הלימודים</p><h2>מכיתה א׳ ועד כיתה ט׳.</h2>
+        <div class="sales-bands">{bands.map(band => <a href={band.href} data-teacher-cta={band.icon === 'math' ? 'elementary' : 'middle_school'}><Icon name={band.icon} /><span><strong>{band.title}</strong><small>{band.copy}</small></span><Icon name="arrow" size={18} /></a>)}</div>
+        <p class="sales-caption">הדפים תואמים לתוכנית הלימודים הישראלית במתמטיקה. הם לא קיבלו אישור רשמי של משרד החינוך.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sales-section sales-prices sales-gridpaper" id="pricing" aria-labelledby="teacher-plans-title">
+    <div class="sales-wrap" id="teacher-plans">
+      <div class="sales-heading"><p class="sales-eyebrow">גישה לכלי המורים</p>
+        {paymentOpen ? <><h2 id="teacher-plans-title">כל כלי המורים,<br />ב<span class="sales-mark">פחות מ-<bdi>1.5</bdi> ש״ח ליום</span>.</h2><p>התחברות עם חשבון Google, בוחרים מסלול, ומתחילים להכין דפים.</p></> :
+          <h2 id="teacher-plans-title">הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.</h2>}
+      </div>
+      {paymentOpen && <>
+        <div class="sales-pair sales-plan-grid">
+          {(['monthly','yearly'] as const).map(plan => <article class:list={['sales-plan', { 'sales-featured annual': plan === 'yearly' }]}>
+            {plan === 'yearly' && <span class="sales-best">הכי משתלם</span>}
+            <h3>{plan === 'monthly' ? 'מסלול חודשי' : 'מסלול שנתי'}</h3>
+            <p class="sales-price"><strong>{PLANS[plan].price}</strong> <span>ש״ח {plan === 'monthly' ? 'לחודש' : 'לשנה'}</span></p>
+            <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : `תשלום אחד. יוצא כ-${Math.round(PLANS.yearly.price / 12)} ש״ח לחודש, חיסכון של ${saving} ש״ח לעומת המסלול החודשי.`}</p>
+            <ul role="list">{planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}</ul>
+            <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href="/payment" data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a>
+          </article>)}
         </div>
-        <p class="example-note">דף מקור שכבר פורסם באתר, להמחשת סגנון התרגול במאגר.</p>
-      </figcaption>
-    </figure>
+        <p class="sales-price-note">יצירת דפים חדשים בבינה מלאכותית אינה כלולה במנוי.</p>
+      </>}
+      <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
+    </div>
   </section>
 
-  {paymentOpen ? (
-  <section class="coming-soon-context wrap" id="teacher-plans" aria-labelledby="teacher-plans-title">
-    <div class="section-heading">
-      <h2 id="teacher-plans-title">גישה לכלי המורים</h2>
-    </div>
-    <ul class="coming-soon-context-list teacher-plans-list">
-      <li><h3>מסלול חודשי</h3><p>{PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים.</p></li>
-      <li><h3>מסלול שנתי</h3><p>{PLANS.yearly.price} ש״ח לשנה, בתשלום אחד.</p></li>
-    </ul>
-    <p class="teacher-tools-note">דפי העבודה שבמאגר הציבורי נשארים בחינם.</p>
-    <div class="coming-soon-actions">
-      <a class="button primary" href="/payment">לבחירת מסלול ותשלום <span aria-hidden="true">←</span></a>
-    </div>
-  </section>
-  ) : (
-  <section class="teacher-access-note wrap" id="teacher-plans">
-    <p>הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.</p>
-  </section>
-  )}
-
-  <section class="coming-soon-context wrap" aria-labelledby="coming-soon-context-title">
-    <div class="section-heading">
-      <p class="eyebrow">יצירת דפי עבודה חדשים עם AI</p>
-      <h2 id="coming-soon-context-title">דף חדש שמתחיל במה שקורה בכיתה.</h2>
-      <p>במחולל בוחרים כיתה, נושא ורמה ומתארים מה כבר נלמד. הדפים שהכנתם זמינים לעיון ולהורדה ב„הדפים שלי”.</p>
-      <a class="coming-soon-catalog" href="/teachers/generate?view=history#generation-history">לדפים שיצרתי</a>
-    </div>
-    <ul class="coming-soon-context-list">
-      <li><h3>הכיתה שלך</h3><p>התאמה לרמה, לצרכים ולמטרת התרגול של התלמידים.</p></li>
-      <li><h3>השלב בתוכנית הלימודים</h3><p>בחירת תרגול לפי הנושא והשלב שאליהם הגעתם במהלך השנה.</p></li>
-      <li><h3>השיעור האחרון</h3><p>חיבור בין מה שנלמד לאחרונה לבין החזרה וההמשך שתרצו להכין.</p></li>
-    </ul>
+  <section class="sales-section sales-about sales-wrap" aria-labelledby="sales-about-title">
+    <div class="sales-portrait" aria-hidden="true"><Icon name="person" size={66} /></div>
+    <div><h2 id="sales-about-title">נעים מאוד, אני נועם.</h2>
+      <p>כאן תופיע פסקת ההיכרות שלי.</p>
+      <p class="sales-signature">נועם דורון</p></div>
   </section>
 
-  <section class="coming-soon-context teacher-tools wrap" aria-labelledby="teacher-tools-title">
-    <div class="section-heading">
-      <p class="eyebrow">כבר היום בכלי המורים</p>
-      <h2 id="teacher-tools-title">כלי המורים: דפי עבודה שתואמים לתוכנית הלימודים, מוכנים לשיעור</h2>
-      <p>דפי העבודה באתר תואמים לתוכנית הלימודים הישראלית במתמטיקה לכיתות א׳–ט׳. הדפים לא קיבלו אישור רשמי של משרד החינוך.</p>
+  <section class="sales-section sales-faq" aria-labelledby="teacher-faq-title">
+    <div class="sales-wrap"><h2 id="teacher-faq-title">שאלות נפוצות של מורים</h2>
+      <div class="sales-questions">{TEACHER_FAQ.map((item,index) => <details open={index === 0}><summary>{item.question}<span aria-hidden="true"></span></summary>
+        <p>{item.link ? <>{item.answer.slice(0, -item.link.label.length)}<a href={item.link.href}>{item.link.label}</a></> : item.answer}</p>
+      </details>)}</div>
     </div>
-    <ul class="coming-soon-context-list">
-      <li><h3>בחירת שאלות לפי הכיתה</h3><p>בוחרים כיתה, נושא ורמה ומסמנים את השאלות שמתאימות לשיעור, מתוך הדפים שכבר פורסמו באתר.</p></li>
-      <li><h3>תואם לתוכנית הלימודים</h3><p>הנושאים מסודרים לפי תוכנית הלימודים במתמטיקה, מכיתה א׳ ועד כיתה ט׳.</p></li>
-      <li><h3>דפים מוכנים להדפסה</h3><p>מרכיבים דף אחד ומדפיסים אותו, עם אפשרות לצרף את התשובות.</p></li>
-      <li><h3>ייצוא ל־Word</h3><p>מייצאים את הדף ל־Word ומתאימים אותו לכיתה לפני השיעור.</p></li>
-      <li><h3>דפי עבודה דיפרנציאליים</h3><p>רוב הנושאים מופיעים בשלוש רמות: רמה א׳, רמה ב׳ ומצוינות, כך שאפשר להכין דף שונה לכל קבוצה.</p></li>
-    </ul>
-    <p class="teacher-tools-note">תלמידים יכולים לסמן לעצמם את הדפים שפתרו באזור <a href="/learning.html">הלמידה שלי</a>.</p>
   </section>
 
-  <section class="coming-soon-context teacher-steps wrap" aria-labelledby="teacher-steps-title">
-    <div class="section-heading">
-      <p class="eyebrow">איך זה עובד</p>
-      <h2 id="teacher-steps-title">שלושה צעדים לדף מוכן</h2>
-    </div>
-    <ol class="coming-soon-context-list teacher-steps-list">
-      <li><h3>1. בוחרים כיתה ונושא</h3><p>מתחילים מהנושא שלומדים עכשיו בכיתה ומהרמה שמתאימה לתלמידים.</p></li>
-      <li><h3>2. מרכיבים דף</h3><p>מסמנים את השאלות שרוצים, ומחליטים אם לצרף את התשובות.</p></li>
-      <li><h3>3. מדפיסים או מייצאים</h3><p>מדפיסים את הדף לשיעור, או מייצאים אותו ל־Word לעריכה.</p></li>
-    </ol>
-  </section>
-
-  <section class="coming-soon-context teacher-grades wrap" aria-labelledby="teacher-grades-title">
-    <div class="section-heading">
-      <p class="eyebrow">לפי שלב הלימוד</p>
-      <h2 id="teacher-grades-title">דפי עבודה ליסודי ולחטיבת הביניים</h2>
-    </div>
-    <ul class="coming-soon-context-list teacher-grades-list">
-      <li><h3><a href="/worksheets?level=ysodi">בית ספר יסודי: כיתות א׳–ו׳</a></h3><p>מספרים ופעולות, שברים, גיאומטריה, מדידות ונתונים. תואם לתוכנית הלימודים הישראלית.</p></li>
-      <li><h3><a href="/worksheets?level=hatzava">חטיבת הביניים: כיתות ז׳–ט׳</a></h3><p>אלגברה, משוואות, פונקציות, גיאומטריה, סטטיסטיקה והסתברות. תואם לתוכנית הלימודים הישראלית.</p></li>
-    </ul>
-  </section>
-
-  <section class="coming-soon-context teacher-faq wrap" aria-labelledby="teacher-faq-title">
-    <div class="section-heading">
-      <h2 id="teacher-faq-title">שאלות נפוצות של מורים</h2>
-    </div>
-    <div class="teacher-faq-list">
-      {TEACHER_FAQ.map((item) => (
-        <details class="teacher-faq-item">
-          <summary>{item.question}</summary>
-          <p>{item.answer}</p>
-        </details>
-      ))}
+  <section class="sales-section sales-close sales-gridpaper" aria-labelledby="sales-close-title">
+    <div class="sales-wrap"><h2 id="sales-close-title">השיעור הבא שלך<br /><span>כבר מחכה.</span></h2>
+      <p class="sales-signature">בוחרים. מסמנים. מדפיסים. בכמה רגעים.</p>
+      <div class="sales-actions"><a class="sales-btn gold" href="/teachers/start" data-teacher-cta="closing_start">להתחיל עכשיו <Icon name="arrow" /></a><a class="sales-btn inverse" href="#pricing" data-teacher-cta="closing_pricing">מסלולים ומחירים</a></div>
+      <p>יש שאלה? <a href="mailto:noamd@noamdoronmath.co.il" data-teacher-cta="contact"><bdi>noamd@noamdoronmath.co.il</bdi></a></p>
     </div>
   </section>
 </main>
+<script>
+  const sales = document.querySelector('.teacher-sales');
+  sales?.addEventListener('click', event => {
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[data-teacher-cta]');
+    if (link) (window as Window & {gtag?: (...args: unknown[]) => void}).gtag?.('event', 'teachers_landing_cta', {cta_id: link.dataset.teacherCta});
+  });
+</script>
