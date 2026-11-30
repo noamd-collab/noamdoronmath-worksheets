@@ -11,7 +11,7 @@ import {
 
 /**
  * One private-lesson offer. Topic landings and catalog topic cards share it
- * so the Calendly URL, price and duration stay in privateLesson.ts.
+ * so the payment URL, price and duration stay in privateLesson.ts.
  */
 export function PrivateLessonCta() {
   const headingId = useId();
@@ -26,9 +26,9 @@ export function PrivateLessonCta() {
       </p>
       <a
         className="private-lesson__button"
-        href={PRIVATE_LESSON.bookingUrl}
+        href={PRIVATE_LESSON.paymentUrl}
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         aria-label={privateLessonAriaLabel()}
       >
         {PRIVATE_LESSON_BUTTON}
