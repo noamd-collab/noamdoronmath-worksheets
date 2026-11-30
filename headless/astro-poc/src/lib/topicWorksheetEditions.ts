@@ -12,6 +12,12 @@ export interface TopicWorksheetEditionLinks {
 }
 
 const printLevelLabels = { a: 'רמה א׳', b: 'רמה ב׳', c: 'מצוינות' } as const;
+const editionsWithPlainRamziLabel = new Set([
+  'ms-20261123-g8-inv-01-r1',
+  'ms-20261123-g8-sum-01-r1',
+  'ms-20261123-g8-sas-01-r1',
+  'ms-20261123-g8-eyd-01-r1',
+]);
 
 /** Reviewed elementary PDFs hosted alongside their topic landing pages. */
 export function elementaryPrintEdition(catalog: CatalogV1, grade: number, topicId: number): TopicWorksheetEditionLinks | undefined {
@@ -68,9 +74,13 @@ export function topicWorksheetEditionLinks(
       }) };
       const count = partialHintCount(edition, level);
       if (!count) return link;
+      let label = 'רמזי';
+      if (!editionsWithPlainRamziLabel.has(edition.editionId)) {
+        label = count === 1 ? 'רמזי לסעיף אחד' : 'רמזי ל־' + count + ' סעיפים';
+      }
       return { ...link, partialHints: {
         href: '/ramzi-partial?pdf=' + level.pdfId,
-        label: count === 1 ? 'רמזי לסעיף אחד' : 'רמזי ל־' + count + ' סעיפים',
+        label,
       } };
     }),
   }));

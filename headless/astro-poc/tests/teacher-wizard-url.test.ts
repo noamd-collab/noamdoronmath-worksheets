@@ -97,6 +97,7 @@ function wizard(options: { confirmReplacement?: boolean; href?: string; load?: (
     let state = { grade:'8', topic:'43', level:'all', scenario:'other', style:'blended', selected:['a:first','b:last'], blocks:[], pickMode:'manual', wizard:'pick' };
     let appState = 'ready', appBound = false, startupComplete = false, retryTeacherLoad = null, appLoadId = 0;
     let history = [], CATALOG = { grades:[
+      {grade:6,label:'כיתה ו׳',topics:[{id:10,title:'נושא ליסודי',sheets:[{level:'a'}]}]},
       {grade:8,label:'כיתה ח׳',topics:[{id:43,title:'ראשון',sheets:[{level:'a'},{level:'b'},{level:'c2'}]},{id:56,title:'דף יחיד',sheets:[{level:'one'}]}]},
       {grade:9,label:'כיתה ט׳',topics:[{id:2,title:'פירוק',sheets:[{level:'a'},{level:'b'},{level:'c'}]}]}
     ] };
@@ -104,7 +105,7 @@ function wizard(options: { confirmReplacement?: boolean; href?: string; load?: (
     const topicSearch = null;
     function $(id){if(!elements.has(id))elements.set(id,{value:'',dataset:{},handlers:{},setAttribute(){},removeAttribute(){},focus(){},addEventListener(type,fn){this.handlers[type]=fn;},classList:{toggle(){}}});return elements.get(id);}
     const listeners = {};
-    const document={activeElement:null,body:{dataset:{}},querySelectorAll(selector){return selector==='[name=level]'?levels:[];},querySelector(){return null;},addEventListener(type,fn){listeners[type]=fn;}};
+    const document={activeElement:null,body:{dataset:{}},dispatchEvent(){},querySelectorAll(selector){return selector==='[name=level]'?levels:[];},querySelector(){return null;},addEventListener(type,fn){listeners[type]=fn;}};
     const SCENARIOS={other:{label:'אחר',title:'אחר'},first:{label:'ראשון'}},STYLES={blended:{help:''}};
     const escapeHTML=value=>String(value),available=()=>false,paintSourceLine=()=>{},applyWizard=()=>{};
     const events=[], CATALOG_URL='/catalog',location={get search(){return new URL(window.location.href).search;}};
@@ -115,7 +116,7 @@ function wizard(options: { confirmReplacement?: boolean; href?: string; load?: (
     const currentExercises=()=>[],expandToWholeQuestionKeys=(_pool,ids)=>ids,selectionKey=()=>state.selected.join('\\n');
     const assignWholeQuestions=()=>{throw new Error('manual selection must not be assigned');},carriedKeys=()=>new Set();
     const announce=message=>events.push(message),loadCurrentTopic=()=>load(),applyScenario=()=>render();
-    ${['setTeacherAppState','reloadTeacherTopic','confirmTeacherReplacement','changeTeacherScope','gradeRecord','currentTopic','topicLevelChoices','resolveTopicLevel','syncLevels','syncWizardUrl','keepVisible','fillGrades','fillTopics','render','bind','applyWizardPrefill','start'].map(definition).join('\n')}
+    ${['setTeacherAppState','reloadTeacherTopic','confirmTeacherReplacement','changeTeacherScope','gradeRecord','currentTopic','topicLevelChoices','resolveTopicLevel','teacherAiAllowed','setTeacherScopeGrade','syncLevels','syncWizardUrl','keepVisible','fillGrades','fillTopics','render','bind','applyWizardPrefill','start'].map(definition).join('\n')}
     bind();
     return {state,events,levels,elements,calls,window,render,applyWizardPrefill,start,
       prefill(detail){listeners['noam-teacher-prefill']({detail});},
@@ -216,17 +217,18 @@ test('late completion of an earlier grade load cannot restore its old URL scope'
 test('the deployed teacher module and URL helper invalidate their own caches while the URL helper retains its own version', () => {
   assert.equal(printer,readFileSync(new URL('../../../demos/teacher-factoring-print.js',import.meta.url),'utf8'));
   assert.equal(readFileSync(new URL('../public/teachers/wizard-prefill.js',import.meta.url),'utf8'),readFileSync(new URL('../../../demos/wizard-prefill.js',import.meta.url),'utf8'));
-  assert.match(printer,/wizard-prefill\.js\?v=20261108-teacher-editions/);
-  assert.match(readFileSync(new URL('../src/teacher-pages/wizard.html',import.meta.url),'utf8'),/teacher-factoring-print\.js\?v=20261118-teacher-cta-arrows/);
+  assert.match(printer,/wizard-prefill\.js\?v=20261130-teacher-scope-url/);
+  assert.match(readFileSync(new URL('../src/teacher-pages/wizard.html',import.meta.url),'utf8'),/teacher-factoring-print\.js\?v=20261130-middle-teacher-ai/);
   // The standalone demo retains its own paths and layout; it is not the deployed page.
-  assert.match(readFileSync(new URL('../../../demos/teacher-practice-picker-site-style.html',import.meta.url),'utf8'),/teacher-factoring-print\.js\?v=20261118-teacher-cta-arrows/);
+  assert.match(readFileSync(new URL('../../../demos/teacher-practice-picker-site-style.html',import.meta.url),'utf8'),/teacher-factoring-print\.js\?v=20261130-middle-teacher-ai/);
   assert.match(printer,/NoamBotClient\.version === '20261101-sdk-lifecycle'/);
 });
 
 
 test('malformed external handoffs cannot erase selected questions or saved blocks', () => {
-  for (const detail of [{ exerciseIds: ['ex:x:1'] }, { grade: 9, topic: 'missing', exerciseIds: [] }, { grade: 9, topic: 2, exerciseIds: [{}] }]) {
+  for (const detail of [{ grade:6, topic:10, exerciseIds:[] }, { exerciseIds: ['ex:x:1'] }, { grade: 9, topic: 'missing', exerciseIds: [] }, { grade: 9, topic: 2, exerciseIds: [{}] }]) {
     const app = wizard();
+    app.state.confirmedGrade = '8';
     app.state.blocks.push({ grade:'8', topic:'43', keys:['saved'] });
     const before = JSON.stringify(app.state), href = app.window.location.href;
     app.prefill(detail);

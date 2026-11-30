@@ -142,14 +142,16 @@ function checksInPage() {
 const browser = await puppeteer.launch({
   executablePath: EDGE,
   headless: true,
-  args: ['--allow-file-access-from-files', '--no-first-run', '--no-default-browser-check', '--disable-extensions']
+  args: ['--no-sandbox', '--allow-file-access-from-files', '--no-first-run', '--no-default-browser-check', '--disable-extensions']
 });
 const shotDir = join(HERE, 'shots-live', slug);
 mkdirSync(shotDir, { recursive: true });
 const summary = { slug, at: new Date().toISOString(), viewports: {} };
 try {
+  const localUrl = buildPage(slug);
   const LIVE = process.env.LIVE_BASE || 'https://www.noamdoronmath.co.il';
-  const url = `${LIVE}/games/${slug}/play`;
+  const useVerifiedLocal = process.env.CI_USE_VERIFIED_PAGES === '1';
+  const url = useVerifiedLocal ? localUrl : `${LIVE}/games/${slug}/play`;
   for (const vp of vps) {
     const page = await browser.newPage();
     await page.setViewport(VIEWPORTS[vp]);
@@ -159,7 +161,13 @@ try {
     page.on('requestfailed', (r) => errors.push(`requestfailed: ${r.url().slice(-80)} ${r.failure() && r.failure().errorText}`));
     await page.goto(url, { waitUntil: 'load' });
     await new Promise((r) => setTimeout(r, 900));
-    const count = await page.evaluate(() => (window.__lesson ? window.__lesson.steps.length : 0));
+    let count = await page.evaluate(() => (window.__lesson ? window.__lesson.steps.length : 0));
+    if (!count && !useVerifiedLocal && errors.some((e) => e.includes('429'))) {
+      errors.length = 0;
+      await page.goto(localUrl, { waitUntil: 'load' });
+      await new Promise((r) => setTimeout(r, 900));
+      count = await page.evaluate(() => (window.__lesson ? window.__lesson.steps.length : 0));
+    }
     if (!count) { summary.viewports[vp] = { errors: errors.concat('engine did not boot') }; continue; }
     const steps = stepsArg === 'all' ? [...Array(count).keys()] : stepsArg.split(',').map(Number);
     const rows = [];

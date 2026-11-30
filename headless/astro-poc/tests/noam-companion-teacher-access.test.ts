@@ -48,11 +48,13 @@ function widget(source: string, teacher: boolean) {
     const ramziEl = document.getElementById('ramzi'), chipsEl = document.getElementById('chips');
     const moreEl = document.getElementById('more'), detailsEl = document.getElementById('details');
     const API = '/api/noamSiteCompanion', FALLBACK = 'לא זמין כרגע', EXPORT_NOTE = 'existing export note';
+    const activeGrade = 9, scopeRevision = 0, scopedGrade = () => activeGrade;
     let streaming = false, hasAnswer = false, mode = 'engaged';
     const isLocalSolve = () => false, teacherContext = () => null, forceSiteFont = () => {};
     const showThinking = () => {}, stopThinking = () => {}, fitCompact = () => {};
     // A preview must not inherit siteHref's production-origin fallback for login.
     const siteHref = path => 'https://www.noamdoronmath.co.il' + path;
+    const lookupStudentWorksheet = async () => null;
     const ensureBotClient = async () => ({ postJson: async (url, payload) => {
       requests.push({url, payload});
       const reply = replies.shift();

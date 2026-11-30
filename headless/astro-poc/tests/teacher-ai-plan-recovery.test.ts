@@ -45,7 +45,7 @@ type RequestOptions = { rows?: any[]; input?: ReturnType<typeof inputFor>; model
   status?: number; finishReason?: string; completionTokens?: number; providerBodyFails?: boolean; networkFails?: boolean;
   verification?: Record<string,unknown>; rateAllowed?: boolean };
 async function request(options: RequestOptions = {}) {
-  const rows = options.rows || catalogIndex.filter((row: any)=>row.grade===1 && row.topicId==='21');
+  const rows = options.rows || catalogIndex.filter((row: any)=>row.grade===7 && row.topicId==='21');
   const input = options.input || inputFor(rows);
   const model = options.model === undefined ? validModel(input.teacher.candidates,input.teacher.count) : options.model;
   const raw = options.raw === undefined ? JSON.stringify(model) : options.raw;
@@ -99,7 +99,7 @@ function assertRejected(run: Awaited<ReturnType<typeof request>>, modelCalls = 1
   assert.doesNotMatch(run.body.answer||'',/הושלמה מקומית|הנה בחירה בסיסית/);
 }
 
-for(const [grade,topic] of [[1,'21'],[8,'43']] as const) {
+for(const [grade,topic] of [[7,'21'],[8,'43']] as const) {
   for(const count of [5,10,15]) {
     test(`G${grade}T${topic}: invalid primary recovers the exact ${count}-plan after one guarded model response`,async()=>{
       const rows=catalogIndex.filter((row: any)=>row.grade===grade&&row.topicId===topic);
@@ -123,7 +123,7 @@ test('a valid primary remains authoritative even when its independent same-count
 
 for(const invalid of ['missing','partial','duplicate','unknown','ambiguous','nested array','extra invalid','object'] as const) {
   test(`raw ${invalid} primary recovers only its independently validated same-count plan`,async()=>{
-    const rows=catalogIndex.filter((row: any)=>row.grade===1&&row.topicId==='21');
+    const rows=catalogIndex.filter((row: any)=>row.grade===7&&row.topicId==='21');
     const input=inputFor(rows),model: any=validModel(input.teacher.candidates);
     if(invalid==='missing')delete model.exerciseLabels;
     if(invalid==='partial')model.exerciseLabels.pop();
@@ -140,7 +140,7 @@ for(const invalid of ['missing','partial','duplicate','unknown','ambiguous','nes
 
 test('another valid count never rescues a missing requested plan by slicing or padding',async()=>{
   for(const count of [5,10,15]) {
-    const rows=catalogIndex.filter((row: any)=>row.grade===1&&row.topicId==='21');
+    const rows=catalogIndex.filter((row: any)=>row.grade===7&&row.topicId==='21');
     const input=inputFor(rows,count),model: any=validModel(input.teacher.candidates,count);
     delete model.exerciseLabels;delete model.exerciseLabelsByCount[String(count)];
     const run=await request({rows,input,model});assertRejected(run,2);
@@ -193,7 +193,7 @@ test('a complete independently validated result may still be used when a length 
 });
 
 test('failure and recovery diagnostics contain only fixed categories and bounded counts, never private data',async()=>{
-  const rows=catalogIndex.filter((row: any)=>row.grade===1&&row.topicId==='21');
+  const rows=catalogIndex.filter((row: any)=>row.grade===7&&row.topicId==='21');
   const input=inputFor(rows),model: any=validModel(input.teacher.candidates);delete model.exerciseLabels;
   const recovered=await request({rows,input,model});
   const rejected=await request({rows,input,model:{exerciseLabels:[],exerciseLabelsByCount:{}}});
@@ -221,7 +221,7 @@ test('failure and recovery diagnostics contain only fixed categories and bounded
 
 for(const invalid of ['missing family','partial','extra','duplicate','unknown','nonstring'] as const) {
   test(`an invalid same-count plan (${invalid}) cannot rescue or locally complete primary output`,async()=>{
-    const rows=catalogIndex.filter((row: any)=>row.grade===1&&row.topicId==='21');
+    const rows=catalogIndex.filter((row: any)=>row.grade===7&&row.topicId==='21');
     const input=inputFor(rows),model: any=validModel(input.teacher.candidates);delete model.exerciseLabels;
     const bad=model.exerciseLabelsByCount['5'];
     if(invalid==='missing family')model.exerciseLabelsByCount['5']=input.teacher.candidates.filter(item=>item.family==='a').slice(0,5).map(item=>item.id);
@@ -236,7 +236,7 @@ for(const invalid of ['missing family','partial','extra','duplicate','unknown','
 }
 
 test('two parts of one source question cannot stand for two whole questions in a recovered plan',async()=>{
-  const rows=['a','b','c'].map((level,i)=>({grade:3,topicId:'11',level,pdfId:String(i+1).repeat(32),questions:['1א','1ב','2א','3א']}));
+  const rows=['a','b','c'].map((level,i)=>({grade:8,topicId:'11',level,pdfId:String(i+1).repeat(32),questions:['1א','1ב','2א','3א']}));
   const input=inputFor(rows),extra={...input.teacher.candidates[0],id:'a:1ב',label:'1ב',key:`ex:${rows[0].pdfId}:1ב`};
   input.teacher.candidates.push(extra);
   const model={exerciseLabelsByCount:{'5':['a:1א','b:1א','c:1א','a:1ב','a:2א']}};
@@ -258,7 +258,7 @@ test('excluded candidates stay excluded and exhausted families are not reintrodu
 
 for(const count of [8,12]) {
   test(`shortage request count ${count} does not infer whether an independent 10- or 15-plan was requested`,async()=>{
-    const rows=catalogIndex.filter((row: any)=>row.grade===1&&row.topicId==='21');
+    const rows=catalogIndex.filter((row: any)=>row.grade===7&&row.topicId==='21');
     const all=candidatesFor(rows),allowed=new Set(chosen(all,count));
     const input=inputFor(rows,count,all.filter(item=>allowed.has(item.id))),model: any=validModel(input.teacher.candidates,count);
     delete model.exerciseLabels;

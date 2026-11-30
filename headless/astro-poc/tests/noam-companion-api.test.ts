@@ -160,7 +160,7 @@ describe('Noam AI headless endpoint', () => {
       },
       payload: {
         message: 'הי במה אתה יכול לעזור לי?',
-        page: { kind: 'home', path: '/', title: 'בית' },
+        page: { kind: 'topic', path: '/grade-8', title: 'כיתה ח׳' },
         botVerification: { provider: 'recaptcha-v3', token: 'unused-token' },
       },
     });
@@ -207,7 +207,7 @@ describe('Noam AI headless endpoint', () => {
     assert.equal(sent.enable_thinking, false);
   });
 
-  it('picks an elementary sheet by topic and level, not a single exercise', async () => {
+  it('declines elementary teacher selection without calling the model', async () => {
     const calls: { url: string; body: string }[] = [];
     const result = await post({
       fetch: mockFetch(
@@ -221,11 +221,12 @@ describe('Noam AI headless endpoint', () => {
         botVerification: { provider: 'recaptcha-v3', token: 'token' },
       },
     });
-    const body = result.body as { exerciseIds: string[]; sheetIds: string[]; answer: string };
+    const body = result.body as { active: boolean; code: string; exerciseIds: string[]; sheetIds: string[] };
+    assert.equal(body.code, 'MIDDLE_SCHOOL_ONLY');
+    assert.equal(body.active, false);
     assert.deepEqual(body.exerciseIds, []);
-    assert.deepEqual(body.sheetIds, ['sheet:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']);
-    assert.match(body.answer, /שברים/);
-    assert.equal(body.answer.includes('1א'), false);
+    assert.deepEqual(body.sheetIds, []);
+    assert.deepEqual(calls, []);
   });
 
   it('does not invent an exercise the catalog does not have', () => {
@@ -376,7 +377,7 @@ describe('Noam AI headless endpoint', () => {
         fetch,
         payload: {
           message: 'פירוק לגורמים',
-          page: { kind: 'home', path: '/', title: 'בית' },
+          page: { kind: 'topic', path: '/grade-8', title: 'כיתה ח׳' },
           botVerification: { provider: 'recaptcha-v3', token: 'same-token' },
         },
       });
@@ -388,7 +389,7 @@ describe('Noam AI headless endpoint', () => {
       fetch,
       payload: {
         message: 'פירוק לגורמים',
-        page: { kind: 'home', path: '/', title: 'בית' },
+        page: { kind: 'topic', path: '/grade-8', title: 'כיתה ח׳' },
         botVerification: { provider: 'recaptcha-v3', token: 'same-token' },
       },
     });
@@ -399,7 +400,7 @@ describe('Noam AI headless endpoint', () => {
       fetch,
       payload: {
         message: 'פירוק לגורמים',
-        page: { kind: 'home', path: '/', title: 'בית' },
+        page: { kind: 'topic', path: '/grade-8', title: 'כיתה ח׳' },
         botVerification: { provider: 'recaptcha-v3', token: 'other-token' },
       },
     });
@@ -413,7 +414,7 @@ describe('Noam AI headless endpoint', () => {
         noIpGlobalMax: 3,
         payload: {
           message: 'פירוק לגורמים',
-          page: { kind: 'home', path: '/', title: 'בית' },
+          page: { kind: 'topic', path: '/grade-8', title: 'כיתה ח׳' },
           botVerification: { provider: 'recaptcha-v3', token: 'global-' + i },
         },
       });
@@ -426,7 +427,7 @@ describe('Noam AI headless endpoint', () => {
       noIpGlobalMax: 3,
       payload: {
         message: 'פירוק לגורמים',
-        page: { kind: 'home', path: '/', title: 'בית' },
+        page: { kind: 'topic', path: '/grade-8', title: 'כיתה ח׳' },
         botVerification: { provider: 'recaptcha-v3', token: 'global-next' },
       },
     });

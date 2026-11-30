@@ -60,11 +60,21 @@ export default defineConfig({
       TEACHER_GENERATION_SERVICE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       WORKER_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       WORKER_WAKE_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_BOT_QUEUE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_BOT_WORKER_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_BOT_INKBOX_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_RECAPTCHA_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_RECAPTCHA_V2_SITE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_RECAPTCHA_V2_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // OtterlyAI Agent Analytics webhook. Optional until the secret is saved.
       OTTERLY_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Grow: kept in step with astro.config.mjs. A key declared there and
+      // missing here builds on Wix and fails in CI with "not exported by
+      // astro:env/server", because this config builds the same pages.
+      GROW_IPN_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NOAM_TEACHER_GRANT_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

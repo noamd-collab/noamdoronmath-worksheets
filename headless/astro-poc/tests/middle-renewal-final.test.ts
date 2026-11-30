@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { mergeWorksheetEditions } from '../../../scripts/lib/worksheet-editions.cjs';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
 import { topicPageCatalogTopicIds, topicPagePdfParts } from '../src/lib/topicStructuredData';
 import { loadTopicPage } from '../src/lib/topicPages';
 import { topicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
+import { parsePartialHintIndex } from '../src/lib/partialWorksheetHints';
 import { catalogBeforePackages, copyBeforeRelease, finalRenew, registryBeforeRelease } from './fixtures/middle-090-091-094';
+import { editionAfterPdfCorrections } from './fixtures/pdf-corrections';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -27,6 +29,12 @@ const scope = [
   [116, 'G8-T162', 8,64, 42, [10,10,11]],
   [117, 'G7-T140', 7,49, 60, [12,13,14]],
 ] as const;
+
+const firstAnswerPageByLevel = new Map<number, readonly number[]>([
+  [113, [13, 13, 13]],
+  [114, [9, 9, 9]],
+  [115, [10, 10, 11]],
+]);
 
 test('twelve reviewed topics retain their previous catalog and offer all 36 student downloads', () => {
   // This overlay follows the independently reviewed r06 correction to 081.
@@ -79,6 +87,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
     const added = groups.at(-1)!;
     assert.equal(added.pdfOnly, true);
     const parts = topicPagePdfParts(catalog, pack.grade, [pack.topicId]).parts;
+    const active = editionAfterPdfCorrections(edition);
     assert.deepEqual(edition.levels.map(level => [level.key, level.viewerLevel]), [['a','A'], ['b','B'], ['c','E']]);
     for (const [i, level] of edition.levels.entries()) {
       const file = pack.studentFiles[i];
@@ -93,18 +102,75 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
         assert.equal(download.sha256, level.pdfSha256);
         assert.ok(new URL(download.url).pathname.endsWith('_' + level.pdfId + '.pdf'));
       }
-      assert.equal(added.levels[i].href, file.downloads[0].url);
+      const activeLevel = active.levels[i];
+      const activeDownload = file.downloads[0].url.replace(level.pdfId, activeLevel.pdfId);
+      assert.equal(added.levels[i].href, activeDownload);
       if (pack.number === 111) {
         assert.equal(added.levels[i].partialHints?.href, '/ramzi-partial?pdf=' + level.pdfId);
         assert.equal(added.levels[i].partialHints?.label, 'רמזי ל־60 סעיפים');
+      } else if ([112, 113, 114, 115].includes(pack.number)) {
+        assert.deepEqual(added.levels[i].partialHints, {
+          href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
+          label: 'רמזי',
+        });
       } else {
         assert.equal(added.levels[i].partialHints, undefined);
       }
-      assert.ok(parts.some(part => part.contentUrl === file.downloads[0].url));
-      media.add(level.pdfId);
+      const firstAnswerPage = firstAnswerPageByLevel.get(pack.number)?.[i];
+      if (firstAnswerPage !== undefined) {
+        const index = parsePartialHintIndex(
+          read('headless/astro-poc/public/noam-ai/partial-hints/' + level.pdfId + '.json'), level.pdfId);
+        assert.ok(index);
+        assert.equal(index.editionId, edition.editionId);
+        assert.equal(index.pdfSha256, level.pdfSha256);
+        assert.equal(index.levelCode, level.viewerLevel);
+        assert.equal(index.items.length, file.items);
+        assert.ok(index.items.every(item => item.pin.page < firstAnswerPage), pack.slug);
+      }
+      assert.ok(parts.some(part => part.contentUrl === activeDownload));
+      media.add(activeLevel.pdfId);
     }
   }
   assert.equal(media.size, 36);
+});
+
+test('112 accepts the corrected level A and only exact PDF-bound readers for its three levels', () => {
+  const pack = finalRenew.packages.find(row => row.number === 112)!;
+  const current = editionAfterPdfCorrections(pack.edition);
+  const { ramziActivation, ramziHintCorrection, ...catalog } = loadCatalog();
+  const registry = { version: 1, editions: [current] };
+  const oldId = pack.edition.levels[0].pdfId;
+  const indexDir = 'headless/astro-poc/public/noam-ai/partial-hints/';
+  const lookup = read('headless/astro-poc/src/data/partial-worksheet-hints.v1.json');
+  assert.equal(existsSync(new URL(indexDir + oldId + '.json', root)), false);
+  assert.equal(Object.hasOwn(lookup, oldId), false);
+  assert.doesNotThrow(() => mergeWorksheetEditions(catalog, registry));
+  assert.deepEqual(current.levels.slice(1), pack.edition.levels.slice(1));
+  for (const substitution of [
+    { pdfId: oldId },
+    { pdfSha256: pack.edition.levels[0].pdfSha256 },
+    { revision: 1 },
+  ]) {
+    const wrong = structuredClone(registry);
+    Object.assign(wrong.editions[0].levels[0], substitution);
+    assert.throws(() => mergeWorksheetEditions(catalog, wrong), /print PDF/);
+  }
+  for (const [i, level] of current.levels.entries()) {
+    const index = parsePartialHintIndex(read(indexDir + level.pdfId + '.json'), level.pdfId);
+    assert.ok(index);
+    assert.equal(index.editionId, current.editionId);
+    assert.equal(index.pdfSha256, level.pdfSha256);
+    assert.equal(index.levelCode, level.viewerLevel);
+    assert.equal(index.items.length, pack.studentFiles[i].items);
+    assert.deepEqual(lookup[level.pdfId], {
+      editionId: current.editionId, pdfSha256: level.pdfSha256, items: index.items.length,
+    });
+    assert.ok(index.items.every(item => item.pin.page <= pack.studentFiles[i].pages - 2));
+    assert.ok(index.items.every(item => Object.keys(item).length === 8));
+    if (level.key === 'a') {
+      assert.equal(index.items.find(item => item.exerciseId === 'G8-T158-A-Q14ג')?.pin.page, 8);
+    }
+  }
 });
 
 test('a different level source and a different edition review cannot authenticate a student PDF', () => {

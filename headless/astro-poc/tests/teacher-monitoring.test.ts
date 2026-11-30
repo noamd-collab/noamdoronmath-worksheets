@@ -40,6 +40,7 @@ function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' |
     } } },
     'astro:env/server': keys,
     '../../data/catalog.v1.json': { grades: [] },
+    '../../lib/eliyahuGames': { ALL_GAMES: [] },
     '../../lib/companionWorkerData': {
       loadCompanionWorkerData: async () => ({ guide: {}, teacherIndex: [] }),
     },
@@ -91,7 +92,7 @@ function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' |
       headers: { Origin: 'https://www.noamdoronmath.co.il', 'Content-Type': 'application/json', 'true-client-ip': '203.0.113.49',
         ...(options.identity === 'anonymous' ? {} : { cookie: teacherAccess.TEACHER_SESSION_COOKIE + '=' + token }) },
       body: JSON.stringify({ message: 'בחר 5 שאלות', page: { kind: 'teachers', path: '/teachers' },
-        teacher: { grade: '1', topic: '21', level: 'all', count: 5, planCounts: [5, 10, 15], note: 'PRIVATE_TEACHER_NOTE' },
+        teacher: { grade: '7', topic: '21', level: 'all', count: 5, planCounts: [5, 10, 15], note: 'PRIVATE_TEACHER_NOTE' },
         botVerification: { provider: 'recaptcha-v3', token: 'PRIVATE_SYNTHETIC_TOKEN' } }),
     });
     return exported.POST({ request });

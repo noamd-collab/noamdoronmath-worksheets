@@ -1,0 +1,32 @@
+<section class="contact-bot" aria-labelledby="contact-bot-title" data-contact-bot>
+  <h3 id="contact-bot-title">שאלו את הבוט של נועם</h3>
+  <p>אפשר לשאול על תכנים ושירותים באתר. אין צורך בשם או בכתובת דוא״ל. כשהבוט זמין, התשובה מופיעה כאן. אפשר לחזור ללשונית למשך עד 15 דקות.</p>
+  <form class="contact-bot-form" method="dialog">
+    <label for="contact-bot-question">מה תרצו לשאול?</label>
+    <textarea id="contact-bot-question" maxlength="2000" rows="4" required></textarea>
+    <label class="contact-bot-consent">
+      <input type="checkbox" data-owner-consent />
+      אם לבוט אין תשובה, אני מסכים/ה לשליחת השאלה לנועם בדוא״ל, בלי פרטי קשר.
+    </label>
+    <p class="contact-bot-help">אל תכללו פרטים מזהים. מתחת לגיל 13? בקשו מהורה לפנות יחד איתכם. <a href="/privacy">מדיניות פרטיות</a></p>
+    <button type="submit" disabled>קבלת תשובה כאן</button>
+  </form>
+  <p role="status" aria-live="polite" data-bot-status></p>
+  <div hidden tabindex="-1" data-bot-answer></div>
+  <noscript><p>כדי לקבל תשובה בעמוד יש להפעיל JavaScript. אפשר גם לכתוב לנועם ישירות.</p></noscript>
+  <p data-contact-fallback><a href="mailto:noamd@noamdoronmath.co.il">לפנייה אישית לנועם בדוא״ל</a></p>
+</section>
+<script is:inline src="/noam-bot-client.js?v=20261129-contact" defer></script>
+<script is:inline src="/nd-contact-bot.js?v=1" defer></script>
+<style>
+  .contact-bot { max-width: 40rem; padding-block: .5rem 1rem; }
+  .contact-bot h3 { margin-block: 0 .5rem; }
+  .contact-bot-form { display: grid; gap: .65rem; }
+  .contact-bot-form textarea { width: 100%; box-sizing: border-box; padding: .65rem; border: 1px solid #74809e; border-radius: .5rem; font: inherit; resize: vertical; }
+  .contact-bot-consent { display: flex; gap: .65rem; align-items: center; min-height: 44px; cursor: pointer; }
+  .contact-bot-consent input { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
+  .contact-bot-help { margin: 0; font-size: .94em; }
+  .contact-bot-form button { justify-self: start; min-height: 44px; padding: .55rem 1.25rem; border: 0; border-radius: .5rem; background: #22305a; color: white; font: inherit; cursor: pointer; }
+  .contact-bot-form button:disabled { opacity: .65; }
+  [data-bot-answer] { white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem 1rem; background: #f0f6f6; border-inline-start: .22rem solid #247371; }
+</style>

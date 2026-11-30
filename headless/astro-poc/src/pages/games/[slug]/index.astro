@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { findEngineGame, GAMES_INDEX_PATH } from '../../../lib/eliyahuGames';
+import { findEngineGame, GAMES_INDEX_PATH, middleSchoolGameGrade } from '../../../lib/eliyahuGames';
 import { hasSpec } from '../../../lib/eliyahuGameDocument';
 
 export const prerender = false;
@@ -13,6 +13,7 @@ if (!game || !hasSpec(game.slug)) {
 ---
 <BaseLayout
   title={game.title}
+  companionGrade={middleSchoolGameGrade(game)}
   description={game.description}
   activeNav="games"
   skipHref="#eliyahu-game"

@@ -1036,3 +1036,19 @@ Packages 103, 104, 107, 108, 109 and 111–117 contribute 36 printable worksheet
 ### Grade 8 non-routine problems with Ramzi, 23 November 2026
 
 Package 111 (G8-T157) pairs each of its three PDFs with a Ramzi reader. The 180 subsection markers were measured on the published student PDFs. Each marker binds three text hints written by ZCode to the matching edition, PDF and native subsection. At the owner's request, the intake check verifies all 540 strings against the original return and checks source identities and completeness. The six answer pages have no markers.
+
+### Grade 8 investigation and generalization with Ramzi, 29 November 2026
+
+Package 112 (G8-T158) uses the [corrected level A worksheet](middle-112-pdf-correction-20261129.json), with C marked beside the upper vertex in exercise 14. Ramzi binds the text hints to the printed section labels at each level. The answer pages have no markers.
+
+### Grade 8 summary review with Ramzi, 29 November 2026
+
+Package 113 (G8-T159) links the existing grade 8 summary review PDFs to Ramzi from the catalog and topic page. Each reader opens the printed worksheet with text hints beside the matching sections. The answer appendix stays free of hint markers.
+
+### Grade 8 summative assessment with Ramzi, 29 November 2026
+
+Package 114 (G8-T160) connects the grade 8 summative assessment PDFs to Ramzi at all three levels. Each reader links text hints to the corresponding printed subsection. The answer appendix starts on page 9 at every level.
+
+### Grade 8 end-of-year diagnostic with Ramzi, 30 November 2026
+
+Package 115 (G8-T161) links the end-of-year diagnostic PDFs to Ramzi from the grade 8 catalog and topic page. Text hints follow the printed subsection labels. The answer appendix starts on page 10 in levels A and B and on page 11 in the excellence worksheet.

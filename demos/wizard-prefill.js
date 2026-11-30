@@ -36,10 +36,11 @@ export function replaceWizardScopeUrl(browser, scope) {
     if (edition && !/^[a-z0-9][a-z0-9-]{0,63}$(?![\s\S])/.test(edition)) return false;
     const url = new URL(browser.location.href);
     const values = { grade, topic, level };
-    if (Object.entries(values).every(([key, value]) => url.searchParams.get(key) === value && url.searchParams.getAll(key).length === 1)
+    if (!url.searchParams.has('g') && Object.entries(values).every(([key, value]) => url.searchParams.get(key) === value && url.searchParams.getAll(key).length === 1)
       && (edition ? url.searchParams.get('edition') === edition && url.searchParams.getAll('edition').length === 1 : !url.searchParams.has('edition'))) return false;
     // A handoff pick belongs to its original grade/topic, even for shared PDFs.
     if (url.searchParams.get("grade") !== grade || url.searchParams.get("topic") !== topic || (url.searchParams.get('edition') || '') !== edition) url.searchParams.delete("pick");
+    url.searchParams.delete('g');
     Object.entries(values).forEach(([key, value]) => url.searchParams.set(key, value));
     if (edition) url.searchParams.set('edition', edition);
     else url.searchParams.delete('edition');

@@ -4,6 +4,7 @@ import '../styles/catalog.css';
 import '../styles/design-v2.css';
 import '../styles/exact-site.css';
 import '../styles/exact-reference-hover.css';
+import { isMiddleSchoolGrade } from '../lib/grades';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteDevelopmentNotice from '../components/SiteDevelopmentNotice.astro';
 import ExactMotion from '../components/ExactMotion.astro';
@@ -26,6 +27,8 @@ import { breadcrumbList, type Crumb } from '../lib/structuredData';
 import { approvedSeoProposal } from '../lib/seoProposals';
 
 interface Props {
+  companionGrade?: number | null;
+  companionTeacher?: boolean;
   title?: string;
   description?: string;
   ogImage?: string;
@@ -54,6 +57,8 @@ const {
   seoPath,
   activeNav,
   compactBrand = false,
+  companionGrade,
+  companionTeacher = false,
   skipHref = '#topic-list',
   noindex = false,
   noindexFollow = false,
@@ -75,6 +80,9 @@ const robots = noindex
 const canonical = canonicalPath
   ? canonicalUrl(canonicalPath)
   : canonicalUrl(Astro.url.pathname, Astro.url.search);
+// GA4 only on the production host — never on preview/dev deployments.
+const productionHosts = new Set(['www.noamdoronmath.co.il', 'noamdoronmath.co.il']);
+const showAnalytics = productionHosts.has(Astro.url.hostname);
 const showPreviewNote = isPreviewHost(Astro.url.hostname);
 const social = buildSocialMeta({
   title: resolvedTitle,
@@ -100,6 +108,20 @@ const breadcrumbLd = breadcrumbList(crumbItems);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {showAnalytics && (
+      <>
+        {/* Google Analytics 4 (gtag.js) */}
+        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-6NF6B915E2"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-6NF6B915E2');
+        </script>
+      </>
+    )}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -138,7 +160,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
       document.documentElement.classList.add('doodles-pending');
     </script>
   </head>
-  <body class="exact-site">
+  <body class="exact-site" data-noam-companion={companionTeacher ? 'teacher' : undefined} data-noam-ai-grade={isMiddleSchoolGrade(companionGrade) ? companionGrade : undefined}>
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
     <div class="exact-frame">
     <a class="skip-link" href={skipHref}>דילוג לתוכן</a>
@@ -153,7 +175,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     <LinkPeek />
     <!-- The development notice is non-blocking; legal links remain in the footer. -->
     <script src="/noam-accessibility.js" defer></script>
-    <script src="/noam-site-companion.js?v=20261129-header-launch" defer></script>
+    {(companionTeacher || isMiddleSchoolGrade(companionGrade)) && <script is:inline src="/noam-site-companion.js?v=20261130-middle-grades" defer></script>}
     </div>
   </body>
 </html>

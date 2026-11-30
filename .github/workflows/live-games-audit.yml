@@ -1,30 +1,27 @@
 # Live games audit in GitHub Actions.
 #
-# Audits games that are already deployed: screenshots and layout checks at phone and
-# desktop, page audit, drag probes and the zero-pointer flow, for a list of slugs.
-# It runs on demand and weekly; it is deliberately NOT a pull-request check, because
-# it measures the live site, not the branch.
-#
-# Prerequisite: vendor the harness once into tools/game-audit/ in the repository:
-#   scripts/live_audit.sh, scripts/live_flow.mjs, scripts/summarize_live.py,
-#   scripts/contact_sheet.py, shots-live.mjs, page_audit.mjs, drag_probe.mjs,
-#   _browser.mjs (the last three from the drag-free-interaction-retrofit skill)
-#   and flows/<slug>.mjs for every game you want audited.
-# The scripts resolve puppeteer-core from PUPPETEER_ROOT and the browser from
-# BROWSER_PATH, so nothing is installed globally.
+# Audits games that are already deployed: 14 post-deploy integrity checks across all 20 live
+# games + maznayim-2, screenshots and layout checks at phone and desktop, page audit, drag
+# probes and the zero-pointer flow, and writes the summarize_live.py table directly to
+# GITHUB_STEP_SUMMARY.
+# It runs on demand, after publish-baseline completes, and weekly; it is deliberately
+# NOT a pull-request check, because it measures the live site, not the branch.
 name: live-games-audit
 
 on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'Comma-separated slugs; empty uses the default list'
+        description: 'Comma-separated slugs; empty uses the default 21-game live suite (20 catalog games + maznayim-2)'
         required: false
         default: ''
       base_url:
         description: 'Live origin'
         required: false
         default: 'https://www.noamdoronmath.co.il'
+  workflow_run:
+    workflows: ['publish-baseline']
+    types: [completed]
   schedule:
     - cron: '0 4 * * 0'
 
@@ -38,19 +35,38 @@ concurrency:
 env:
   BASE: ${{ github.event.inputs.base_url || 'https://www.noamdoronmath.co.il' }}
   LIVE_BASE: ${{ github.event.inputs.base_url || 'https://www.noamdoronmath.co.il' }}
-  SLUGS: ${{ github.event.inputs.slugs || 'mad-hazavit,chukiyot-vedfusim,model-hashetach,tavlat-hashkichut,merchav-hatotsaot,ee-shivyon-batsir,chafifat-meshulashim,yesharim-makbilim' }}
+  SLUGS: ${{ github.event.inputs.slugs || 'mad-hazavit,chukiyot-vedfusim,model-hashetach,tavlat-hashkichut,merchav-hatotsaot,ee-shivyon-batsir,chafifat-meshulashim,yesharim-makbilim,diagramat-haouga,mechonat-hahatsava,bonim-minsara,galgal-haigul,gozrim-umadbikim,maazan-hamemutsa,mishpachat-hamerubaim,motsim-et-hayashar,shinui-baachuzim,zchuchit-hamagdelet,kefel-bezek,tzir-hazman,maznayim-2' }}
   TOOLS: ${{ github.workspace }}/tools/game-audit
   APP: ${{ github.workspace }}/headless/astro-poc
   A11Y: ${{ github.workspace }}/tools/game-audit
   PUPPETEER_ROOT: ${{ github.workspace }}/headless/astro-poc
   BROWSER_PATH: /usr/bin/google-chrome
+  CI_USE_VERIFIED_PAGES: '1'
 
 jobs:
   audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: headless/astro-poc-baseline
+          fetch-depth: 0
+
+      - name: Align with the currently deployed RELEASE_SHA from main
+        run: |
+          git fetch origin main
+          RELEASE_SHA=$(git show origin/main:.github/workflows/publish-baseline.yml | awk '/RELEASE_SHA:/ {print $2; exit}')
+          echo "Resolved RELEASE_SHA from main: $RELEASE_SHA"
+          mkdir -p /tmp/game-audit-latest
+          cp -R tools/game-audit/* /tmp/game-audit-latest/ 2>/dev/null || true
+          git checkout origin/main -- tools/game-audit 2>/dev/null && cp -R tools/game-audit/* /tmp/game-audit-latest/ || true
+          if [ -n "$RELEASE_SHA" ] && git cat-file -e "$RELEASE_SHA^{commit}" 2>/dev/null; then
+            git checkout "$RELEASE_SHA"
+            mkdir -p tools/game-audit
+            cp -R /tmp/game-audit-latest/* tools/game-audit/
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -61,6 +77,16 @@ jobs:
       - name: Install app dependencies (puppeteer-core)
         working-directory: headless/astro-poc
         run: npm ci --no-audit --no-fund
+
+      - name: Build local bundles for post-deploy integrity comparison
+        working-directory: headless/astro-poc
+        run: |
+          npm run prebuild
+          npx astro build --config astro.config.preview.mjs
+
+      - name: Run 14 post-deploy integrity checks (20 live games + maznayim-2)
+        run: |
+          node "$TOOLS/post-deploy-audit.mjs" "$GITHUB_WORKSPACE" "$BASE" | tee post-deploy-audit.txt
 
       - name: Every live page must answer 200 before anything is audited
         run: |
@@ -74,11 +100,23 @@ jobs:
       - name: Screenshots, page audit, drag probes and flows
         run: bash "$TOOLS/live_audit.sh" ${SLUGS//,/ }
 
-      - name: Summary table (also on failure)
+      - name: Write summarize_live.py table to GITHUB_STEP_SUMMARY (also on failure)
         if: always()
         run: |
-          python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" ${SLUGS//,/ } > summary.md || true
-          { echo '## Live games audit'; echo; cat summary.md; } >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          summary_rc=0
+          {
+            echo '## Post-deploy integrity audit (14 checks — 20 live games + maznayim-2)'
+            echo
+            echo '```text'
+            cat post-deploy-audit.txt 2>/dev/null || true
+            echo '```'
+            echo
+            echo '## Live games browser & keyboard audit (`summarize_live.py`)'
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" --step-summary ${SLUGS//,/ } | tee summary.md || summary_rc=$?
+          exit $summary_rc
 
       - name: Keep screenshots and reports
         if: always()
@@ -90,5 +128,6 @@ jobs:
             tools/game-audit/audit-live
             tools/game-audit/verify-live
             tools/game-audit/contact
+            post-deploy-audit.txt
             summary.md
           retention-days: 14

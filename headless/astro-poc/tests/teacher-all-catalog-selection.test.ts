@@ -22,7 +22,7 @@ function modelChoice(groups: any[], count: number, level: string) {
 
 const appFor = new Function('pool', 'scope', 'groupWholeQuestions', 'modelChoice', `
   const window = { confirm: () => true };
-  let state = { ...scope, selected: [], blocks: [], scenario: 'first', style: 'scaffold', filter: 'all', pickMode: 'manual' };
+  let state = { ...scope, confirmedGrade: String(scope.grade), selected: [], blocks: [], scenario: 'first', style: 'scaffold', filter: 'all', pickMode: 'manual' };
   let history = [], aiPickPending = 0, teacherAiPlanCache = null;
   const currentExercises = () => pool;
   const previewManifests = new Map();
@@ -39,11 +39,11 @@ const appFor = new Function('pool', 'scope', 'groupWholeQuestions', 'modelChoice
     const chosen = modelChoice(currentQuestions(), payload.teacher.count, state.level).map(group => group.keys[0]);
     return { source: 'classifier', model: 'test-model', exerciseIds: chosen, modelExerciseIds: chosen };
   } });
-  ${['exKey', 'questionPreviewGroup', 'currentQuestions', 'keysOfQuestions', 'rolePlan', 'interleaveSheets', 'planOrder', 'smartQuestionPick', 'carriedKeys', 'selectionKey', 'snapshot', 'escapeHTML', 'questionCard', 'wholeQuestionPickCards', 'teacherAiNote', 'teacherAiSelectionIsFocused', 'teacherAiContext', 'teacherLevelsCovered', 'verifiedTeacherPlan', 'rememberTeacherPlans', 'confirmTeacherReplacement', 'pickWithAi'].map(definition).join('\n')}
+  ${['exKey', 'questionPreviewGroup', 'currentQuestions', 'keysOfQuestions', 'rolePlan', 'interleaveSheets', 'planOrder', 'smartQuestionPick', 'carriedKeys', 'selectionKey', 'snapshot', 'escapeHTML', 'questionCard', 'wholeQuestionPickCards', 'teacherAiAllowed', 'teacherAiNote', 'teacherAiSelectionIsFocused', 'teacherAiContext', 'teacherLevelsCovered', 'verifiedTeacherPlan', 'rememberTeacherPlans', 'confirmTeacherReplacement', 'pickWithAi'].map(definition).join('\n')}
   return { groups: currentQuestions(), requests, status, state, pick: pickWithAi, cards: () => wholeQuestionPickCards(currentQuestions()) };
 `);
 
-test('every catalog grade/topic/level exposes all source questions and supports manual and AI 5/10/15', async (t) => {
+test('all catalog scopes support manual selection, and middle-school scopes support AI picks of 5/10/15', async (t) => {
   let sheetsChecked = 0, scopesChecked = 0, questionsChecked = 0;
   for (const grade of catalog.grades) {
     for (const topic of grade.topics) {
@@ -73,7 +73,14 @@ test('every catalog grade/topic/level exposes all source questions and supports 
           const local = pickWholeQuestions(pool, count, mulberry32(123));
           assert.equal(local.questionCount, target, label);
           assert.equal(new Set(local.keys).size, local.keys.length, label);
+          const before = [...app.state.selected];
           const picked = await app.pick(count);
+          if (grade.grade < 7) {
+            assert.deepEqual(picked, [], label);
+            assert.equal(app.requests.length, 0, label);
+            assert.deepEqual(app.state.selected, before, label);
+            continue;
+          }
           assert.deepEqual(picked, modelChoice(app.groups, target, level).flatMap((group: { keys: string[] }) => group.keys), `AI whole questions ${label}, count ${count}`);
           if (level === 'all') {
             const required = new Set(sources.map((source: { level: string }) => source.level === 'c2' ? 'c' : source.level).filter((value: string) => ['a', 'b', 'c'].includes(value)));

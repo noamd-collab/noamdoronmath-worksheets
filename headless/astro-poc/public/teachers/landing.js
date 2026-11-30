@@ -30,6 +30,11 @@
     const currentGrade = () => catalog.grades.find(item => item.grade === Number(gradeSelect.value));
     const currentTopic = () => currentGrade().topics.find(item => item.id === Number(topicSelect.value));
 
+    function confirmGrade() {
+      document.body.dataset.noamAiGrade = gradeSelect.value;
+      document.dispatchEvent(new Event('noam-companion-gradechange'));
+    }
+
     function updateLink() {
       const topic = currentTopic();
       const params = new URLSearchParams({
@@ -55,6 +60,7 @@
         const text = document.createElement('span');
         text.textContent = level.label;
         radio.addEventListener('change', () => {
+          confirmGrade();
           selectedLevel = radio.value;
           updateLink();
         });
@@ -74,10 +80,11 @@
     }
 
     gradeSelect.addEventListener('change', () => {
+      confirmGrade();
       selectedLevel = 'a';
       renderTopics(Number(gradeSelect.value) === catalog.defaultScope.grade ? catalog.defaultScope.topic : undefined);
     });
-    topicSelect.addEventListener('change', renderLevels);
+    topicSelect.addEventListener('change', () => { confirmGrade(); renderLevels(); });
     root.querySelector('#teacher-start').addEventListener('submit', event => {
       event.preventDefault();
       location.assign(openTool.href);

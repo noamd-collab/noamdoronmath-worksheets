@@ -65,9 +65,12 @@ function discover() {
   return out;
 }
 
-function fingerprint(sel) {
+function fingerprint(sel, handleSel) {
   const el = (sel && document.querySelector(sel)) || document.querySelector('#card') || document.body;
-  return el.innerHTML.length + '|' + el.innerHTML.slice(0, 6000);
+  const h = handleSel ? document.querySelector(handleSel) : null;
+  const r = h ? h.getBoundingClientRect() : null;
+  const pos = r ? `${Math.round(r.x)},${Math.round(r.y)}` : '';
+  return `${el.innerHTML.length}|${pos}|${el.innerHTML}`;
 }
 
 const browser = await launch();
@@ -91,23 +94,27 @@ try {
   for (const { sel, label } of handles) {
     let reacted = false;
     const tried = [];
-    for (const [dx, dy] of [[dist, 0], [-dist, 0], [0, dist], [0, -dist]]) {
+    for (const [dx, dy] of [[dist, 0], [-dist, 0], [0, dist], [0, -dist], [0, -dist * 2]]) {
       const box = await page.evaluate((s) => {
         const el = document.querySelector(s);
         if (!el) return null;
+        const ir = el.getBoundingClientRect();
+        if (ir.top < 0 || ir.bottom > window.innerHeight) {
+          el.scrollIntoView({ block: 'center', inline: 'center' });
+        }
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) return null;
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
       }, sel);
       if (!box) { tried.push('not visible'); continue; }
-      const before = await page.evaluate(fingerprint, rootSel);
+      const before = await page.evaluate(fingerprint, rootSel, sel);
       await page.mouse.move(box.x, box.y);
       await page.mouse.down();
       await page.mouse.move(box.x + dx / 2, box.y + dy / 2, { steps: 6 });
       await page.mouse.move(box.x + dx, box.y + dy, { steps: 6 });
       await page.mouse.up();
       await new Promise((r) => setTimeout(r, 220));
-      const after = await page.evaluate(fingerprint, rootSel);
+      const after = await page.evaluate(fingerprint, rootSel, sel);
       tried.push(`${dx},${dy}:${after !== before ? 'changed' : 'same'}`);
       if (after !== before) { reacted = true; break; }
     }

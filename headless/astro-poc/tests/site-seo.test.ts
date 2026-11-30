@@ -181,7 +181,9 @@ describe('SEO-1: short Hebrew titles (re-applied from PR #449)', () => {
     assert.equal(worksheetsDocumentTitle('כיתה ט׳', null), 'דפי עבודה · כיתה ט׳');
     const page = readFileSync('src/pages/worksheets.astro', 'utf8');
     assert.match(page, /worksheetsDocumentTitle\(gradeEntry\.label, seo\.topicTitle\)/);
-    assert.match(page, /title=\{worksheetsTitle\}\s+canonicalPath=\{seo\.canonicalPath\}\s+noindexFollow=\{seo\.noindexFollow\}/);
+    const catalogLayout = page.match(/<BaseLayout\s+title=\{worksheetsTitle\}[^>]*>/)?.[0];
+    assert.ok(catalogLayout, 'catalog layout uses the computed worksheet title');
+    assert.match(catalogLayout, /\bcanonicalPath=\{seo\.canonicalPath\}\s+noindexFollow=\{seo\.noindexFollow\}/);
   });
 
   it('drops only real lowercase page slugs, so COVID-19 and similar words stay', () => {
