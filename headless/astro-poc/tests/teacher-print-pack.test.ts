@@ -16,7 +16,15 @@ const SHEET_IDS = {
   c: '871fe90d52a04673a7d30fc039e4bf2e',
 };
 const PICK = ['1א', '2א', '2', '3ב', '4א', '5א', '6ד', '6', '7א', '8ד', '10א', '12א', '12', '15א', '19ד'];
-const ARTIFACTS = process.env.TEACHER_PRINT_ARTIFACTS || join(tmpdir(), 'teacher-print');
+// A CI job gets its own RUNNER_TEMP, so two suites running at once on one
+// self-hosted machine never share downloads or renders. Outside CI the paths
+// are the ones this file always used.
+const JOB_TEMP = process.env.RUNNER_TEMP;
+const fixedScratch = (name) => join(JOB_TEMP || '/tmp', name);
+const userScratch = (name) => join(JOB_TEMP || tmpdir(), name);
+const ARTIFACTS = process.env.TEACHER_PRINT_ARTIFACTS || userScratch('teacher-print');
+// Paths reach bash as variables, so a space in a temp folder cannot split a command.
+const copyOut = (script, scratch) => spawnSync('bash', ['-c', script], { encoding: 'utf8', env: { ...process.env, SRC: scratch, DST: ARTIFACTS } });
 
 function layoutApi(source) {
   const start = printer.indexOf('function boxEnd');
@@ -31,7 +39,7 @@ function loadSheet(id) {
 }
 
 function ensurePdf(id) {
-  const dir = '/tmp/teacher-pdfs';
+  const dir = fixedScratch('teacher-pdfs');
   mkdirSync(dir, { recursive: true });
   const path = `${dir}/${id}.pdf`;
   if (!existsSync(path)) {
@@ -353,7 +361,7 @@ describe('teacher short worksheet pack', () => {
         : item.slice.probe,
     }));
 
-    const scratch = '/tmp/teacher-print-render';
+    const scratch = fixedScratch('teacher-print-render');
     mkdirSync(scratch, { recursive: true });
     const rendered = runPack({
       title: api.worksheetTitle(ordered),
@@ -395,7 +403,7 @@ describe('teacher short worksheet pack', () => {
     assert.equal(six.topDark, 0, JSON.stringify(six));
     assert.equal(answer.topDark, 0, JSON.stringify(answer));
     mkdirSync(ARTIFACTS, { recursive: true });
-    const copied = spawnSync('bash', ['-c', `cp -f ${scratch}/* ${ARTIFACTS}/`], { encoding: 'utf8' });
+    const copied = copyOut('cp -f "$SRC"/* "$DST"/', scratch);
     assert.equal(copied.status, 0, copied.stderr);
     assert.ok(existsSync(`${ARTIFACTS}/worksheet.pdf`));
   });
@@ -754,7 +762,7 @@ describe('teacher short worksheet pack', () => {
                   : undefined
       ),
     }));
-    const scratch = '/tmp/teacher-print-regress';
+    const scratch = fixedScratch('teacher-print-regress');
     mkdirSync(scratch, { recursive: true });
     const dhOfAns = (box) => {
       const sw = Math.max(1, box.w * pageW);
@@ -882,7 +890,7 @@ print(int(np.any(arr < 80, axis=2).sum()))
       assert.equal(painted.pages.length, name === 'level-a-10' ? 2 : 3, name + ' trailing page');
     }
     mkdirSync(ARTIFACTS, { recursive: true });
-    const copied = spawnSync('bash', ['-c', `rm -rf ${ARTIFACTS}/regress && mkdir -p ${ARTIFACTS}/regress/multipart-15 ${ARTIFACTS}/regress/level-a-10 && cp -f ${scratch}/*.pdf ${scratch}/*.png ${ARTIFACTS}/regress/ && cp -f ${scratch}/multipart-15/* ${ARTIFACTS}/regress/multipart-15/ && cp -f ${scratch}/level-a-10/* ${ARTIFACTS}/regress/level-a-10/`], { encoding: 'utf8' });
+    const copied = copyOut('rm -rf "$DST/regress" && mkdir -p "$DST/regress/multipart-15" "$DST/regress/level-a-10" && cp -f "$SRC"/*.pdf "$SRC"/*.png "$DST/regress/" && cp -f "$SRC/multipart-15"/* "$DST/regress/multipart-15/" && cp -f "$SRC/level-a-10"/* "$DST/regress/level-a-10/"', scratch);
     assert.equal(copied.status, 0, copied.stderr);
   });
 
@@ -1080,7 +1088,7 @@ print(int(np.any(arr < 80, axis=2).sum()))
       pieces: item.slice.pieces,
       probe: item.slice.probe || (item.slice.kind === 'row' && item.slice.block.endsWith(':q1') ? 'q1' : undefined),
     }));
-    const scratch = join(tmpdir(), 'teacher-print-parts');
+    const scratch = userScratch('teacher-print-parts');
     mkdirSync(scratch, { recursive: true });
     const rendered = runPack({
       title: 'מצולעים',
@@ -1152,7 +1160,7 @@ else:
       if (id !== 'ans-1') assert.equal(row.quiet, 0, id + ' leftover ink ' + row.quiet);
     }
     mkdirSync(ARTIFACTS, { recursive: true });
-    const copied = spawnSync('bash', ['-c', `mkdir -p ${ARTIFACTS}/parts && cp -f ${scratch}/* ${ARTIFACTS}/parts/`], { encoding: 'utf8' });
+    const copied = copyOut('mkdir -p "$DST/parts" && cp -f "$SRC"/* "$DST/parts/"', scratch);
     assert.equal(copied.status, 0, copied.stderr);
   });
 });
