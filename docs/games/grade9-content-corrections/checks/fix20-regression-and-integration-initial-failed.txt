@@ -1,0 +1,183 @@
+✔ ממצא 1: חצי התיבה מוגבל לבנייה המוצגת; גובה המשולש נבדל מגובה המנסרה (1030.768708ms)
+✔ ממצא 2: שני המשולשים מתאימים לרצועת 3,4,5 ושומרים על שטח בכל גובה (36.732625ms)
+✔ נשמרים תשעה שלבים, ארבעה שאלונים וארבע מיומנויות ובקרות גובה (8.585334ms)
+✔ ממצא 1: לכל 49 זוגות ניצבים רשת יחידה ושארית מדויקת, ללא חפיפה ושינוי שטח (46.896541ms)
+✔ ממצא 2: בחירת גובה מחזירה משוב מדויק, והיתר נשאר התשובה הנכונה (1.682666ms)
+✔ ממצא 3: מסך פרמה מציג מעריך שלם גדול מ־2 ומספרים שלמים חיוביים (1.299458ms)
+✔ שימור תשעת השלבים, בקרות כפתורים וחיצים ומצב התחלה לאחר שינוי (2.094458ms)
+▶ games corner registry
+  ✔ offers at least ten engine games plus the two hand-written ones (1.623708ms)
+  ✔ keeps every entry unique, described and themed (1.116667ms)
+  ✔ links only to worksheet pages that exist (0.334459ms)
+  ✔ gives every engine game a title built on its own h1 (0.289917ms)
+  ✔ mirrors the metadata the two older games already serve (0.149417ms)
+  ✔ sorts the corner by grade and resolves paths (0.258833ms)
+✔ games corner registry (4.943916ms)
+▶ game specs
+  ✔ ships one spec per engine game and nothing stale (0.186041ms)
+  ✔ stays self-contained: no network, no module imports (8.258834ms)
+  ✔ never spells a fraction with a slash (15.507541ms)
+  ✔ runs the same nine-step shape with four quizzes and four skills (4.466833ms)
+✔ game specs (28.811708ms)
+▶ game engine
+  ✔ keeps the runtime offline and isolates mathematics for RTL (0.588958ms)
+  ✔ self-hosts every font face as its own woff2 file (4.380333ms)
+  ✔ themes the shell through custom properties (0.159916ms)
+✔ game engine (5.362208ms)
+▶ game routes
+  ✔ keeps the engine, specs and fonts out of the server bundle (0.612375ms)
+  ✔ serves the raw document noindex and the wrapper page as canonical (0.365833ms)
+  ✔ lists the corner with its own copy and links every playable game (0.130208ms)
+✔ game routes (1.380625ms)
+▶ games corner in nav, sitemap and link resolver
+  ✔ marks the whole corner as the games nav item (0.477709ms)
+  ✔ keeps every game on this origin (1.394083ms)
+  ✔ puts the corner and the game pages in the sitemap, but not the play documents (1.590334ms)
+✔ games corner in nav, sitemap and link resolver (3.733667ms)
+▶ games coverage
+  ✔ every game names at least one real catalog topic, once (1.18925ms)
+  ✔ every game links a topic page of one of its topics (914.668959ms)
+  ✔ a cross-curricular game carries a subject badge and never claims maths (0.376625ms)
+  ✔ keeps cross-curricular games out of the maths coverage map (253.48525ms)
+  ✔ a full topic is full, a partial one partial, and an untaught one none (0.600667ms)
+  ✔ the middle-school summary counts every catalog topic exactly once (51.026167ms)
+✔ games coverage (1222.720083ms)
+✔ הממצא היחיד: כינויי עליון ותחתון תואמים לצלעות בכל 360 מצבי הבקרות (110.468625ms)
+✔ פתרון a=8,b=2,h=4 מתקבל בכפתורים גם כשהעליון ארוך יותר (3.726125ms)
+✔ המקלדת והגרירה עדיין מאפשרות בסיס עליון ארוך ופתרון תקין (7.385416ms)
+✔ נשמרים תשעה שלבים, ארבעה חידונים, ארבע מיומנויות והנחיות לכל דרכי ההפעלה (1.447125ms)
+✔ grade 9 has one unique primary game assignment for each real catalog topic (1.244083ms)
+✔ prepared/existing primary games really teach the assigned topic; planned games are not counted as ready (0.528458ms)
+✔ overbroad curriculum-unit games are not included in the dedicated game branch (0.178666ms)
+✔ inline JavaScript parses with node --check; original seven-step/three-skill lesson is preserved (441.109041ms)
+✔ finding 1: a=b and a=2 collisions explicitly ask for a general formula and explain exceptions (137.71875ms)
+✔ finding 2: intro distinguishes positive lengths from the all-real identity, including zero and negatives (16.847209ms)
+✔ finding 3: perimeter distractor targets one a-by-b rectangle, never the large square (42.423667ms)
+✔ finding 4: actual drag events accept swapped rectangles and keep slot occupancy and source identity separate (64.575041ms)
+✔ finding 4: on-screen buttons and keyboard use the same equivalent empty-slot placement (58.539542ms)
+✔ finding 4: placement commits before animation finishes, also with motion disabled (59.515917ms)
+✔ geometry: all allowed integer splits conserve area and the two exchangeable rectangles have reversed equal sides (180.012416ms)
+✔ היקף ההתאמה: תשעה שלבים, שלוש סצנות, ארבע שאלות וארבע מיומנויות; רשות נפרדת (1.29475ms)
+✔ הגדרה: זוג מקביל אחד ונימוק נכון לפני הבנייה אינם פותרים; הכפתורים בונים מקבילית כללית (11.264625ms)
+✔ הגדרה: גרירה וחיצים שקולים לכפתורים והמקבילות נובעת מקואורדינטות (1.769875ms)
+✔ זוויות וצלעות: מסלול הכפתורים מסתיים במקבילית לא מיוחדת והיקף עשרים (4.321208ms)
+✔ גיאומטריית הזוויות והצלעות נשמרת בחיצים ובגרירה לאורך טווח הזוויות (29.127542ms)
+✔ אלכסונים: חצייה של אחד בלבד או נימוק שגוי אינם פותרים; חצייה הדדית והוכחה כן (14.071ms)
+✔ הוכחת החפיפה: אלכסונים בחיצים ובגרירה יוצרים שני זוגות משולשים תואמים, ללא דרישת שוויון או מאונכות (4.729416ms)
+✔ תנאי מספיק ומסיחים: דוגמה נגדית מחושבת לזוג צלעות שוות בלבד; ארבע תשובות חובה נכונות (0.3615ms)
+✔ נגישות מבנית: לכל גרירה ידית ממוקדת וכפתורים בגודל מפורש; פוקוס קיים במנוע ללא שינוי (5.44825ms)
+✔ finding 1: filled square-root value is 5 without another radical, and both computed branches solve the equation (41.253083ms)
+✔ finding 2: distractor feedback agrees with actual substitution x=1 (2.571333ms)
+✔ finding 3: clicking 3 for minus b teaches additive opposite, not reciprocal (9.687542ms)
+✔ preserves nine steps, four quizzes, four skills and native 44px answer buttons (6.690625ms)
+▶ public lesson menu page
+  ✖ is indexable on the production host and keeps the lesson body (7.327417ms)
+  ✖ stays noindex on a preview host, like the other public pages (1.232167ms)
+  ✔ is in the sitemap with the other extras page (4.241416ms)
+  ✔ is offered from Eliyahu's games corner and not from a home promo card (2.035917ms)
+  ✔ keeps game formulas on one LTR line and a trailing question mark inside the math run (0.352666ms)
+  ✔ scales the square diagram with its frame instead of a fixed pixel cap (0.329375ms)
+✖ public lesson menu page (17.662167ms)
+▶ eliyahu pythagoras game page
+  ✔ keeps the game file self-contained and free of slash fractions (4.027875ms)
+  ✔ drops the stray bottom-left diagonal and its c from the after diagram (2.26875ms)
+  ✔ keeps the lesson animations running inside the embed (0.856791ms)
+  ✔ embeds the file without rewriting it (0.182ms)
+  ✔ is a local games route in the sitemap, nav, and link resolver (1.446375ms)
+  ✔ is linked from the grade 8 and grade 9 theorem pages (8.9955ms)
+  ✔ does not show the kefel or Pythagoras promo cards on the home page (0.831333ms)
+  ✔ does not show the grade-9 formulas block on the home page (0.37575ms)
+  ✔ is findable in search under the grade-8 Pythagoras catalog card (58.619083ms)
+  ✖ keeps non-integer hypotenuse slivers visible and explains the gN×gN whole-square grid in step 7 (14.931625ms)
+✖ eliyahu pythagoras game page (94.378958ms)
+✔ issue 1: steepness uses absolute slope; largest m is scoped to rising lines (4.457959ms)
+✔ issue 2: finish restricts y = mx + b and explicitly excludes vertical lines (0.254417ms)
+✔ unchanged negative slope picture has coordinates matching m=-3 and b=3 (0.864417ms)
+✔ preserve nine stages, four quizzes, four skills and math-only isolation (0.404542ms)
+✔ ממצא 1: משוב במצב 65° והטיה 12° מציג ערכים בפועל ותנאי מקבילות (68.721416ms)
+✔ ממצא 2: חד־צדדיות ב־90° בין מקבילים עשויות להיות שוות (10.181ms)
+✔ ממצא 2: ב־96° והטיה 12° החד־צדדיות שוות אך סכומן 192° (8.221667ms)
+✔ ממצא 3: אישור 122 ואז שינוי ל־90 ובחירת זוג אינו משלים (19.193834ms)
+✔ ממצא 3: זוג נכון שהוחלף לזוג שגוי או חלקי אינו משלים בבדיקת 122 (17.423542ms)
+✔ ממצא 4: הנחיית גודל מתייחסת לניחוש ולא ליחס בין מתחלפות (8.896ms)
+✔ ממצא 5: מסיח 245 מוסבר באמצעות משפט חד־צדדיות בשני קודקודים (3.817ms)
+✔ שימור גיאומטריה: מרכזי הזוויות על הישרים והחותך; ההטיה תואמת ל־12° (36.518125ms)
+✔ שימור חוזה: תשעה שלבים, ארבע שאלות וארבע מיומנויות; כפתורים, מקלדת וגרירה (11.750416ms)
+ℹ tests 89
+ℹ suites 8
+ℹ pass 86
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15227.980959
+
+✖ failing tests:
+
+test at tests/public-lesson.test.ts:1:787
+✖ is indexable on the production host and keeps the lesson body (7.327417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(html.includes(`<title>${PUBLIC_LESSON_TITLE}</title>`))
+
+      at TestContext.<anonymous> (/Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/public-lesson.test.ts:28:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/public-lesson.test.ts:1:1786
+✖ stays noindex on a preview host, like the other public pages (1.232167ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(html.includes(`rel="canonical" href="${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}"`))
+
+      at TestContext.<anonymous> (/Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/public-lesson.test.ts:44:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/pythagoras-game.test.ts:1:7995
+✖ keeps non-integer hypotenuse slivers visible and explains the gN×gN whole-square grid in step 7 (14.931625ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(gameHtml.includes('const fVis = cInt ? 0 : Math.max(c - gN, .42);'))
+
+      at TestContext.<anonymous> (/Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/pythagoras-game.test.ts:159:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

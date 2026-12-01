@@ -21,11 +21,19 @@
       "title": "דו־איבר בריבוע",
       "href": "/binomial-square-grade-9",
       "primary": "kefel-mekutsar-2",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 4,
-        "evidence": "grade9-existing13-reviews/kefel-mekutsar-2.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/kefel-mekutsar-2.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 4,
+          "evidence": "grade9-existing13-reviews/kefel-mekutsar-2.json"
+        },
+        "fixedOriginalIssueCount": 4,
+        "sourceSha256": "137d6542319e984e8f74698498b4592ecdd508f0442d8a067b8603d5fac15591",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -99,11 +107,19 @@
       "title": "משוואות ריבועיות ונוסחת השורשים",
       "href": "/quadratic-equations-grade-9",
       "primary": "nuschat-hashorashim",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 3,
-        "evidence": "grade9-existing13-reviews/nuschat-hashorashim.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/nuschat-hashorashim.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 3,
+          "evidence": "grade9-existing13-reviews/nuschat-hashorashim.json"
+        },
+        "fixedOriginalIssueCount": 3,
+        "sourceSha256": "5386d1782dac6c722360139ffcad665c9a48ea280e3342e687e5720a69c4ebd8",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -125,11 +141,19 @@
       "title": "המקבילית",
       "href": "/parallelogram-grade-9",
       "primary": "mishpachat-hamerubaim",
-      "status": "קיים בבסיס — התאמה חלקית — נדרש חיזוק בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
-        "fit": "partial",
+        "fit": "suitable",
         "mathematicalIssueCount": 0,
-        "evidence": "grade9-existing13-reviews/mishpachat-hamerubaim.json"
+        "evidence": "grade9-content-corrections/reviews/mishpachat-hamerubaim.json",
+        "beforeCorrection": {
+          "fit": "partial",
+          "mathematicalIssueCount": 0,
+          "evidence": "grade9-existing13-reviews/mishpachat-hamerubaim.json"
+        },
+        "fixedOriginalIssueCount": 0,
+        "sourceSha256": "d6d175317e413dc6beafcf6bbece823d69c5b34357761426915930e371667934",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -165,11 +189,19 @@
       "title": "ישרים מקבילים — זוויות מתאימות ומתחלפות",
       "href": "/parallel-lines-angles-grade-9",
       "primary": "yesharim-makbilim",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 5,
-        "evidence": "grade9-existing13-reviews/yesharim-makbilim.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/yesharim-makbilim.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 5,
+          "evidence": "grade9-existing13-reviews/yesharim-makbilim.json"
+        },
+        "fixedOriginalIssueCount": 5,
+        "sourceSha256": "5c31c1ec4750fddf0288b7223af5b27ae4c649e111cbe8af93e2171ac2e8b2ff",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -329,11 +361,19 @@
       "title": "שטחים ב׳ חלק 1 — מקבילית וטרפז — לכיתה ט׳",
       "href": "/parallelogram-trapezoid-area-grade-9",
       "primary": "gozrim-umadbikim",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 1,
-        "evidence": "grade9-existing13-reviews/gozrim-umadbikim.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/gozrim-umadbikim.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 1,
+          "evidence": "grade9-existing13-reviews/gozrim-umadbikim.json"
+        },
+        "fixedOriginalIssueCount": 1,
+        "sourceSha256": "a7cbef0e1ea0983f26fe57d11173e05e9d651ec540bae03f595b14274e932531",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -348,11 +388,19 @@
       "title": "מנסרה משולשת חלק 1 — מבנה ונפח — לכיתה ט׳",
       "href": "/triangular-prism-volume-grade-9",
       "primary": "bonim-minsara",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 2,
-        "evidence": "grade9-existing13-reviews/bonim-minsara.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/bonim-minsara.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 2,
+          "evidence": "grade9-existing13-reviews/bonim-minsara.json"
+        },
+        "fixedOriginalIssueCount": 2,
+        "sourceSha256": "8cb280acad2151b989ab50f3632066fd64a565cc48f7237897841d688b3afc65",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -381,11 +429,19 @@
       "title": "פונקציה קווית",
       "href": "/linear-function-grade-9",
       "primary": "shipua-kavi",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 2,
-        "evidence": "grade9-existing13-reviews/shipua-kavi.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/shipua-kavi.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 2,
+          "evidence": "grade9-existing13-reviews/shipua-kavi.json"
+        },
+        "fixedOriginalIssueCount": 2,
+        "sourceSha256": "e7c30e3ff9a7d7de6a9e1a4ed0cd8bc4b77dfcb3d96db5f0c7d0aa8a4a0a26b5",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -393,11 +449,19 @@
       "title": "משפט פיתגורס",
       "href": "/pythagorean-theorem-grade-9",
       "primary": "eliyahu-pythagoras",
-      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
       "pedagogicalReview": {
         "fit": "suitable",
-        "mathematicalIssueCount": 3,
-        "evidence": "grade9-existing13-reviews/eliyahu-pythagoras.json"
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/eliyahu-pythagoras.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 3,
+          "evidence": "grade9-existing13-reviews/eliyahu-pythagoras.json"
+        },
+        "fixedOriginalIssueCount": 3,
+        "sourceSha256": "1bda9ea0442d4ad1e2bc20b4386069deb04c8b51a45d5927ad0f9c0dfe1bf153",
+        "scope": "independent offline review; not a full browser audit"
       }
     },
     {
@@ -451,11 +515,15 @@
     "newBrowserAuditCompleted": 0,
     "existingReviewedOffline": 13,
     "existingFitCounts": {
-      "suitable": 12,
-      "partial": 1
+      "suitable": 13,
+      "partial": 0
     },
-    "existingMathematicalIssues": 20,
-    "existingPrimaryFitGaps": 1,
-    "zeroPointerBrowserSmokes": 1
+    "existingMathematicalIssues": 0,
+    "existingPrimaryFitGaps": 0,
+    "zeroPointerBrowserSmokes": 1,
+    "historicalExistingMathematicalIssues": 20,
+    "existingMathematicalIssuesFixedOffline": 20,
+    "existingGamesCorrected": 8,
+    "existingFullBrowserAuditsCompletedAfterCorrections": 0
   }
 }
