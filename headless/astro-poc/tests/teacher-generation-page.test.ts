@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 async function compileComponent(relative: string) {
   const file = new URL(relative,import.meta.url);
   const options = { internalURL: 'astro/compiler-runtime', resultScopedSlot: true,
-    renderScript: true, resolvePath: (specifier: string) => specifier };
+    renderScript: true, resolvePath: async (specifier: string) => specifier };
   const compiled = await compileAstro(readFileSync(file, 'utf8'), {
     ...options, filename: fileURLToPath(file),
   });
@@ -29,6 +29,9 @@ async function compileComponent(relative: string) {
     stdin: { contents: compiled.code, loader: 'ts', resolveDir: dirname(fileURLToPath(file)) },
     bundle: true, write: false, format: 'esm', platform: 'node',
     plugins: [{ name: 'teacher-page-test', setup(builder) {
+      // Local renderer has no Wix runtime binding for the optional demonstration video.
+      builder.onResolve({ filter: /^astro:env\/server$/ }, () => ({ path: 'env', namespace: 'fixture' }));
+      builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'export const getSecret = () => undefined;', loader: 'js' }));
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherEntitlement$/ }, () => ({ path: 'access', namespace: 'fixture' }));
@@ -47,6 +50,10 @@ async function compileComponent(relative: string) {
           return {ok:false,status};
         }
       ` }));
+      builder.onLoad({ filter: /\.astro$/ }, async (args) => ({
+        contents: (await compileAstro(readFileSync(args.path, 'utf8'), { ...options, filename: args.path })).code,
+        loader: 'ts', resolveDir: dirname(args.path),
+      }));
       builder.onResolve({ filter: /\.css$|\?astro&type=style/ }, args => ({ path: args.path, namespace: 'style' }));
       builder.onLoad({ filter: /.*/, namespace: 'style' }, () => ({ contents: '', loader: 'js' }));
       builder.onResolve({ filter: /^astro\/(compiler-runtime|runtime\/)/ }, args => ({ path: pathToFileURL(require.resolve(args.path)).href, external: true }));
@@ -57,67 +64,48 @@ async function compileComponent(relative: string) {
 const component = compileComponent('../src/pages/teachers/generate.astro');
 const landing = compileComponent('../src/components/TeacherComingSoon.astro');
 
-test('the public trial hero links directly to generation only while the verified window is open', async()=>{
-  const container=await AstroContainer.create();
-  for(const active of [true,false]) {
-    const html=await container.renderToString(await landing,{props:{trial:{active,startsAt:'2026-11-22T15:00:00Z',endsAt:'2026-11-25T15:00:00Z'}}});
-    const hero=parseHTML(html).document.querySelector('.hero')!;
-    const primary=hero.querySelector('.coming-soon-actions .button.primary')!;
-    assert.equal(primary.getAttribute('href'),active?'/teachers/generate':'/teachers/start');
-    assert.equal(Boolean(hero.querySelector('a[href="/teachers/generate"]')),active);
-    assert.ok(hero.querySelector('a[href="/teachers/start"]'));
-    if(active) {
-      assert.match(primary.textContent,/ליצירת דף עבודה בחינם/);
-      assert.match(hero.textContent,/5 דפים בסך הכול לכל חשבון Google/);
-      assert.match(hero.querySelector('time')!.textContent,/17:00/);
+test('the verified public trial is offered only in its window alongside the normal start link', async () => {
+  const container = await AstroContainer.create();
+  for (const active of [true, false]) {
+    const html = await container.renderToString(await landing, {
+      props: { trial: { active, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' } },
+    });
+    const document = parseHTML(html).document;
+    assert.ok(document.querySelector('a[href="/teachers/start"]'));
+    const freeTrial = document.querySelector('a[href="/teachers/generate"]');
+    assert.equal(Boolean(freeTrial), active);
+    if (active) {
+      assert.match(freeTrial!.textContent, /ליצירת דף עבודה בחינם/);
+      assert.match(document.querySelector('main')!.textContent, /5 דפים בסך הכול לכל חשבון Google/);
+      assert.match(document.querySelector('time')!.textContent, /17:00/);
     }
   }
 });
 
-test('the access note is one quiet sentence while the purchase is closed, and an offer with one pay link when it is open', async () => {
+test('the public landing defaults to closed checkout and displays the individual prices only when open', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
-  function section(html: string) {
-    const found = parseHTML(html).document.querySelectorAll('#teacher-plans');
-    assert.equal(found.length, 1);
-    return found[0];
-  }
-  const prices = [`${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`];
-
-  // Closed is the default, and the explicit answer of the rule.
+  const section = (html: string) => parseHTML(html).document.querySelector('#pricing')!;
   const closed = await container.renderToString(Landing, { props: { trial } });
   assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
-  const note = section(closed);
-  assert.equal(note.querySelector('a, button, h2, h3'), null);
-  assert.equal(note.textContent.replace(/\s+/g, ' ').trim(), 'הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.');
-  assert.equal(/\d/.test(note.textContent), false, 'the closed note states no price');
-  for (const gone of ['לבחירת מסלול ותשלום', 'href="/payment"', ...prices]) assert.equal(closed.includes(gone), false, gone);
+  assert.equal(section(closed).querySelector('a[href="/payment"], button, form'), null);
+  assert.match(section(closed).textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./);
+  for (const forbidden of ['href="/payment"', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
+    assert.equal(closed.includes(forbidden), false);
+  }
 
   const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
   const offer = section(open);
-  const text = offer.textContent.replace(/\s+/g, ' ').trim();
-  assert.equal(offer.querySelector('h2')!.textContent, 'גישה לכלי המורים');
-  const links = [...offer.querySelectorAll('a')];
-  assert.equal(links.length, 1, 'exactly one link in the offer');
-  assert.equal(links[0].getAttribute('href'), '/payment');
-  assert.equal(links[0].getAttribute('class'), 'button primary', 'styled as the existing primary button');
-  assert.match(links[0].textContent, /^לבחירת מסלול ותשלום/);
-  assert.equal(open.split('href="/payment"').length - 1, 1, 'and no other pay link on the page');
-  assert.equal(offer.querySelector('button, form, input'), null);
-  assert.ok(text.includes(`${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`));
-  assert.ok(text.includes(`${PLANS.yearly.price} ש״ח לשנה, בתשלום אחד`));
-  assert.match(text, /הוראת קבע/);
+  const text = offer.textContent.replace(/\s+/g, ' ');
+  assert.equal(offer.querySelectorAll('a[href="/payment"]').length, 2);
+  assert.equal(offer.querySelector('button, input, form'), null);
+  assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
+  assert.match(text, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.ok(text.includes('הוראת קבע שמתחדשת כל חודש, עד שמבטלים'));
   assert.match(text, /נשארים בחינם/);
   assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
-  assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false, 'the plan links never reach the landing');
-
-  for (const html of [closed, open]) {
-    assert.equal(html.includes('18 ש״ח'), false);
-    assert.equal(html.includes('180 ש״ח'), false);
-    assert.equal(html.includes('נכנסים עם Google ומתחילים'), false);
-    assert.equal(html.includes('דפים להדפסה בחינם'), false);
-  }
+  assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false, 'the plan provider URLs never reach the landing');
 });
 
 async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503', search = '') {

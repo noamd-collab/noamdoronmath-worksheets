@@ -4,8 +4,6 @@ import { readPublicGenerationTrial } from '../lib/teacherGenerationStore';
 import TeacherComingSoon from '../components/TeacherComingSoon.astro';
 import { purchaseOpenFor } from '../lib/paymentAccess';
 import {
-  TEACHER_LANDING_TITLE,
-  TEACHER_LANDING_DESCRIPTION,
   TEACHER_FAQ,
   legacyTeacherToolRedirect,
 } from '../lib/teacherLandingContent';
@@ -40,8 +38,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 ---
 <BaseLayout
-  title={TEACHER_LANDING_TITLE}
-  description={TEACHER_LANDING_DESCRIPTION}
+  title="אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים"
+  description="בוחרים כיתה, נושא ורמה, מרכיבים דף עבודה במתמטיקה מהמאגר או יוצרים דף חדש עם AI. מדפיסים עם תשובות או מייצאים ל־Word. מסלולי מנוי למורים ולהורים."
   activeNav="teachers"
   skipHref="#teacher-start"
 >
