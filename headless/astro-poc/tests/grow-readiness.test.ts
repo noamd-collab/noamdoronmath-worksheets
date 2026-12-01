@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import business from '../src/data/business.json';
 import { loadSitePage } from '../src/lib/sitePages';
+import { PRIVATE_LESSON } from '../src/lib/privateLesson';
 import {
   PLANS,
   buildPaymentRedirect,
@@ -77,6 +78,48 @@ describe('Grow readiness — required legal sections', () => {
     ]) {
       assert.ok(text.includes(needle), `terms missing: ${needle}`);
     }
+  });
+
+  it('the terms state the liability for damage from a purchased product or service', () => {
+    // Grow's review item "אחריות המוצר": what the seller answers for when the
+    // customer is harmed by using what was bought on the site.
+    const html = readFileSync('src/data/site-pages/authoritative/terms-legal.html', 'utf8');
+    for (const [slug, text] of [['terms', pageText('terms')], ['purchase-terms', pageText('purchase-terms')], ['terms-legal.html', html]]) {
+      assert.ok(text.includes('אחריות למוצר ולשירות'), `${slug}: heading`);
+      for (const needle of [
+        'אחריות לנזקים משימוש במוצר או בשירות שנרכש באתר',
+        'נזק עקיף, תוצאתי או מיוחד',
+        'לנזק ישיר',
+        'בהתאם לדין',
+        'חוק הגנת הצרכן',
+      ]) assert.ok(text.includes(needle), `${slug} missing: ${needle}`);
+      // One rule per document: indirect damage is excluded once, with the same exception.
+      assert.equal(text.split('נזק עקיף').length - 1, slug === 'purchase-terms' ? 1 : 2, `${slug}: indirect-damage sentences`);
+      assert.equal(text.split('נזק עקיף').length - 1, text.split('ברשלנות חמורה').length - 1, `${slug}: every exclusion carries the gross-negligence exception`);
+    }
+  });
+
+  it('the private lesson has its own terms: price, pay first, cancellation and refund', () => {
+    const purchase = loadSitePage('purchase-terms');
+    const lesson = purchase.blocks.find((block) => block.type === 'h2' && block.id === 'private-lesson');
+    assert.ok(lesson, 'the checkout consent links to /purchase-terms#private-lesson');
+    const cancel = loadSitePage('cancellation').blocks.find((block) => block.type === 'h2' && block.id === 'private-lesson');
+    assert.ok(cancel, 'the checkout consent links to /cancellation#private-lesson');
+    const price = `${PRIVATE_LESSON.priceIls} ש״ח כולל מע״מ`;
+    for (const slug of ['terms', 'purchase-terms']) {
+      assert.ok(pageText(slug).includes(price), `${slug}: lesson price`);
+      assert.ok(pageText(slug).includes('משלמים מראש'), `${slug}: pay first`);
+    }
+    for (const slug of ['purchase-terms', 'cancellation']) {
+      const text = pageText(slug);
+      for (const needle of ['שעות לפני מועד השיעור', 'מי שעדיין לא קבע מועד רשאי לבטל', 'החזר מלא', '7 ימי עסקים', 'חוק הגנת הצרכן']) {
+        assert.ok(text.includes(needle), `${slug} missing: ${needle}`);
+      }
+    }
+    assert.ok(pageText('delivery').includes('שיעור פרטי'), 'delivery: when the lesson is given');
+    // One cancellation window, stated the same way on both pages.
+    const windows = ['purchase-terms', 'cancellation'].map((slug) => pageText(slug).match(/עד (\d+) שעות לפני מועד השיעור/)?.[1]);
+    assert.ok(windows[0] && windows[0] === windows[1], `one cancellation window: ${windows}`);
   });
 
   it('no legal page still sells a one-time purchase or denies the standing order', () => {
@@ -174,9 +217,21 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(page.includes('co-phone__prefix'), 'the leading zero is added by the page, not typed');
   });
 
+  it('shows the form to a visitor: no part of it waits for sign-in', () => {
+    // Grow's reviewer reads /payment without an account. The fields and the
+    // consent sit outside any signed-in branch; only the e-mail input differs.
+    const form = page.slice(page.indexOf('<form'), page.indexOf('</form>'));
+    for (const field of ['firstName', 'lastName', 'phone', 'country', 'email', 'terms']) {
+      assert.ok(form.includes(`name="${field}"`), `form missing field: ${field}`);
+    }
+    assert.ok(!/\{signedIn \? \(\s*<form/.test(page), 'the form is not rendered only for a signed-in teacher');
+    assert.ok(!page.includes('co-signin'), 'the sign-in-only view is gone');
+  });
+
   it('has a required terms checkbox that links to the terms and the cancellation policy', () => {
     assert.ok(page.includes('name="terms"'));
     assert.ok(page.includes('required'));
+    assert.ok(page.includes('אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול'), 'the consent names the terms (תקנון)');
     assert.ok(page.includes('href="/purchase-terms"'));
     assert.ok(page.includes('href="/cancellation"'));
     assert.ok(page.includes('href="/privacy"'));

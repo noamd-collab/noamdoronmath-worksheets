@@ -74,6 +74,7 @@ describe('site sitemaps /sitemap-pages.xml + /sitemap-index.xml', () => {
 
     assert.equal(paths.includes('/workflow'), false);
     assert.equal(paths.includes('/payment'), false);
+    assert.equal(paths.includes('/private-lesson'), false, 'a checkout form is not a sitemap page');
     for (const rule of REDIRECT_RULES) {
       assert.equal(paths.includes(rule.from), false, `redirect alias must not be listed: ${rule.from}`);
     }
