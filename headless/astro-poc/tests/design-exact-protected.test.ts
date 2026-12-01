@@ -47,6 +47,24 @@ const legalPrivacyDeltaText = read('tests/fixtures/legal-privacy-reviewed-delta.
 assert.equal(sha256(legalPrivacyDeltaText), '3953c82c1b08b81cf1b2bf76d977f11d6457f0cdeed2c74c2de4cacbe0b38753');
 const legalPrivacyDeltas = JSON.parse(legalPrivacyDeltaText).files;
 
+// Restore only the Headless AI-entry edits before running the inherited viewer fences.
+const aiEntryDeltaText = read('tests/fixtures/worksheet-ai-entry-reviewed-delta.json');
+assert.equal(sha256(aiEntryDeltaText), 'd4921329db0bbaf7f6a59e78ef09d9b5a83d439126b882d03a7c516cadbff497');
+const aiEntryDelta = JSON.parse(aiEntryDeltaText) as {
+  file: string; baselineSha256: string; hunks: {before: string; after: string}[];
+};
+
+function beforeWorksheetAiEntry(file: string, content: string): string {
+  if (file !== aiEntryDelta.file) return content;
+  for (const {before, after} of aiEntryDelta.hunks) {
+    const parts = content.split(after);
+    assert.equal(parts.length, 2, 'one exact worksheet AI-entry hunk');
+    content = parts.join(before);
+  }
+  assert.equal(sha256(content), aiEntryDelta.baselineSha256, 'unchanged viewer outside AI entry');
+  return content;
+}
+
 // Retain the previous viewer fences after the scale PDF and its native text split into an immutable revision.
 function beforeScaleFeedback(content: string): string {
   const revision = [
@@ -114,7 +132,7 @@ it('reverses only the reviewed manifest recovery in both released viewer files',
     ['../../worksheet-viewer-noam.html', 'c328e7cb8a58500c80db412f32dd7da478743834c6809184f0b1471001810441'],
     ['public/worksheet-viewer-noam.html', '9c1eedb0bb2a1ea831831cb1a8920adf0caf2c38d35ec4cfc0b5612fefa1b226'],
   ]) {
-    const source = read(file);
+    const source = beforeWorksheetAiEntry(file, read(file));
     assert.equal(sha256(beforeManifestRecovery(source)), priorHash, file);
     assert.throws(() => beforeManifestRecovery(source.replace('error.status===408', 'error.status===404')));
     assert.throws(() => beforeManifestRecovery(source.replace('if(!isCurrentLoad()){return null;}', 'if(loadVersion!==noamManifestLoadVersion){return null;}')));
@@ -142,7 +160,9 @@ function beforeThreeDigitEditions(content: string): string {
 }
 
 function beforeLegalPrivacy(file: string, content: string): string {
-  if (file === 'public/worksheet-viewer-noam.html') content = beforeThreeDigitEditions(beforeManifestRecovery(content));
+  if (file === 'public/worksheet-viewer-noam.html') {
+    content = beforeThreeDigitEditions(beforeManifestRecovery(beforeWorksheetAiEntry(file, content)));
+  }
   const delta = legalPrivacyDeltas.find((entry: any) => entry.file === file);
   if (!delta) return content;
   assert.equal(sha256(content), delta.candidateSha256, file + ' exact legal privacy candidate');

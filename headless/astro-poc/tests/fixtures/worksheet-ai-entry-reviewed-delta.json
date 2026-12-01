@@ -1,0 +1,46 @@
+{
+  "file": "public/worksheet-viewer-noam.html",
+  "baselineSha256": "c0f48d119ab75609a382df2cb7ad06b79c29cdd8e340f71ce218eb107adc8ff0",
+  "hunks": [
+    {
+      "before": "  </div>\n  <button type=\"button\" id=\"noamAiToggle\" class=\"noam-ai-toggle\" aria-pressed=\"false\">פתרו באמצעות Noam AI</button>\n  <details class=\"phone-tools\" id=\"phoneTools\">\n",
+      "after": "  </div>\n  <button type=\"button\" id=\"noamAiToggle\" class=\"noam-ai-toggle\" aria-controls=\"panel\" aria-pressed=\"false\">פתרו באמצעות Noam AI</button>\n  <details class=\"phone-tools\" id=\"phoneTools\">\n"
+    },
+    {
+      "before": "var manifestReady = false;\nvar selectedExercise = null;\n",
+      "after": "var manifestReady = false;\nvar questionsLoading = false;\nvar selectedExercise = null;\n"
+    },
+    {
+      "before": "fab.addEventListener(\"click\", function(){\n  openNoamPanel();\n",
+      "after": "fab.addEventListener(\"click\", function(){\n  if (!panel.classList.contains(\"hidden\")){return;}\n  openNoamPanel();\n"
+    },
+    {
+      "before": "\nfunction renderExercisePicker(){\n",
+      "after": "\nfunction loadWorksheetQuestions(){\n  if (questionsLoading){return;}\n  questionsLoading = true;\n  if (!panel.classList.contains(\"hidden\") && !selectedExercise){renderExercisePicker();}\n  loadStaticManifest().then(function(){\n    questionsLoading = false;\n    if (!panel.classList.contains(\"hidden\")){\n      fab.classList.add(\"hidden\");\n      if (!selectedExercise){renderExercisePicker();}\n    }\n  });\n}\n\nfunction renderExercisePicker(){\n"
+    },
+    {
+      "before": "  if (!manifestReady){\n    panelBody.innerHTML = '<div class=\"note\">רמזי עדיין אינו זמין לדף הזה.</div>';\n    return;\n",
+      "after": "  if (!manifestReady){\n    if (questionsLoading){\n      panelBody.innerHTML = '<div class=\"note\" role=\"status\">טוענים את השאלות של דף העבודה…</div>';\n    }else{\n      panelBody.innerHTML = '<div class=\"note\" role=\"status\">לא הצלחנו לטעון את השאלות של דף העבודה.</div>' +\n        '<button type=\"button\" class=\"noam-link-button\" id=\"noamRetryQuestions\">לנסות שוב</button>';\n      panelBody.querySelector(\"#noamRetryQuestions\").addEventListener(\"click\",function(){\n        closePanelButton.focus({preventScroll:true});\n        loadWorksheetQuestions();\n      });\n    }\n    return;\n"
+    },
+    {
+      "before": "  panel.style.display=\"none\";\n}else{\n  fab.classList.remove(\"hidden\");\n  loadStaticManifest();\n  loadNoamGlossaryFeed();\n",
+      "after": "  panel.style.display=\"none\";\n  document.getElementById(\"noamAiToggle\").hidden = true;\n}else{\n  fab.classList.remove(\"hidden\");\n  loadWorksheetQuestions();\n  loadNoamGlossaryFeed();\n"
+    },
+    {
+      "before": "  panelIn.id='exactHelpPane';panelIn.setAttribute('role','tabpanel');panelIn.setAttribute('aria-labelledby','exactHelpTab');\n  var narrow=false,open=false,previousOpen=false,initialWideOpened=false,helpReadyObserved=false,scheduled=false;\n  var aiToggle=document.getElementById('noamAiToggle');\n",
+      "after": "  panelIn.id='exactHelpPane';panelIn.setAttribute('role','tabpanel');panelIn.setAttribute('aria-labelledby','exactHelpTab');\n  var narrow=false,open=false,previousOpen=false,scheduled=false;\n  var aiToggle=document.getElementById('noamAiToggle');\n"
+    },
+    {
+      "before": "    }\n    if(next){\n      /* Markers stay available. The side panel opens from a question, a pin, or עזרה מרמזי. */\n      initialWideOpened=true;\n    }else if(!panel.classList.contains('hidden')){\n      close.click();\n",
+      "after": "    }\n    if(!next&&!panel.classList.contains('hidden')){\n      close.click();\n"
+    },
+    {
+      "before": "      setAiMode(!turningOff);\n      if(turningOff){aiToggle.focus({preventScroll:true});}\n",
+      "after": "      setAiMode(!turningOff);\n      if(!turningOff&&panel.classList.contains('hidden')){fab.click();}\n      if(turningOff){aiToggle.focus({preventScroll:true});}\n"
+    },
+    {
+      "before": "    if(mood!==previousMood||mode!==previousMotion){previousMood=mood;previousMotion=mode;}\n    if(body.classList.contains('noam-ai-on')&&!narrow&&!initialWideOpened&&helpReadyObserved&&!helpTab.disabled){initialWideOpened=true;if(!open){fab.click();}}\n  }\n  function schedule(){if(!scheduled){scheduled=true;queueMicrotask(sync);}}\n  function observeHelpAvailability(records){\n    if(records.some(function(record){return record.target===fab&&record.attributeName==='class';})&&!fab.classList.contains('hidden')){\n      helpReadyObserved=true;\n    }\n    schedule();\n  }\n  fab.addEventListener('click',function(){initialWideOpened=true;});\n  var observer=new MutationObserver(observeHelpAvailability);\n  observer.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled','hidden']});\n",
+      "after": "    if(mood!==previousMood||mode!==previousMotion){previousMood=mood;previousMotion=mode;}\n  }\n  function schedule(){if(!scheduled){scheduled=true;queueMicrotask(sync);}}\n  var observer=new MutationObserver(schedule);\n  observer.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled','hidden']});\n"
+    }
+  ]
+}

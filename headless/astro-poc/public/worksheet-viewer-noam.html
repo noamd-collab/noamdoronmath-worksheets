@@ -3147,7 +3147,7 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
       הורדה / הדפסה
     </a>
   </div>
-  <button type="button" id="noamAiToggle" class="noam-ai-toggle" aria-pressed="false">פתרו באמצעות Noam AI</button>
+  <button type="button" id="noamAiToggle" class="noam-ai-toggle" aria-controls="panel" aria-pressed="false">פתרו באמצעות Noam AI</button>
   <details class="phone-tools" id="phoneTools">
     <summary>עוד</summary>
     <div class="phone-tools-menu" id="phoneToolsMenu" role="group" aria-label="כלים נוספים"></div>
@@ -5295,6 +5295,7 @@ syncMobilePanel();
 
 var manifest = null;
 var manifestReady = false;
+var questionsLoading = false;
 var selectedExercise = null;
 var selectedPin = null;
 var busy = false;
@@ -5460,6 +5461,7 @@ function closeNoamPanel(){
 
 closePanelButton.addEventListener("click", closeNoamPanel);
 fab.addEventListener("click", function(){
+  if (!panel.classList.contains("hidden")){return;}
   openNoamPanel();
   if (selectedExercise){ renderNoamChat(); }
   else{ renderExercisePicker(); }
@@ -5902,13 +5904,35 @@ function selectManifestExercise(exercise, pin){
   renderNoamChat();
 }
 
+function loadWorksheetQuestions(){
+  if (questionsLoading){return;}
+  questionsLoading = true;
+  if (!panel.classList.contains("hidden") && !selectedExercise){renderExercisePicker();}
+  loadStaticManifest().then(function(){
+    questionsLoading = false;
+    if (!panel.classList.contains("hidden")){
+      fab.classList.add("hidden");
+      if (!selectedExercise){renderExercisePicker();}
+    }
+  });
+}
+
 function renderExercisePicker(){
   clearNoamAnnouncement();
   var moveFocus = document.activeElement===panelBack || panelBody.contains(document.activeElement);
   panelBody.classList.remove("is-chat", "is-previewing");
   panelBack.hidden = true;
   if (!manifestReady){
-    panelBody.innerHTML = '<div class="note">רמזי עדיין אינו זמין לדף הזה.</div>';
+    if (questionsLoading){
+      panelBody.innerHTML = '<div class="note" role="status">טוענים את השאלות של דף העבודה…</div>';
+    }else{
+      panelBody.innerHTML = '<div class="note" role="status">לא הצלחנו לטעון את השאלות של דף העבודה.</div>' +
+        '<button type="button" class="noam-link-button" id="noamRetryQuestions">לנסות שוב</button>';
+      panelBody.querySelector("#noamRetryQuestions").addEventListener("click",function(){
+        closePanelButton.focus({preventScroll:true});
+        loadWorksheetQuestions();
+      });
+    }
     return;
   }
 
@@ -10661,9 +10685,10 @@ function loadNoamGlossaryFeed(){
 if (!aiReady){
   fab.classList.add("hidden");
   panel.style.display="none";
+  document.getElementById("noamAiToggle").hidden = true;
 }else{
   fab.classList.remove("hidden");
-  loadStaticManifest();
+  loadWorksheetQuestions();
   loadNoamGlossaryFeed();
 }
 
@@ -10737,7 +10762,7 @@ function esc(s){
   var pageTab=tabs.children[0],helpTab=tabs.children[1];
   paper.id='exactPaperPane';paper.setAttribute('role','tabpanel');paper.setAttribute('aria-labelledby','exactPaperTab');
   panelIn.id='exactHelpPane';panelIn.setAttribute('role','tabpanel');panelIn.setAttribute('aria-labelledby','exactHelpTab');
-  var narrow=false,open=false,previousOpen=false,initialWideOpened=false,helpReadyObserved=false,scheduled=false;
+  var narrow=false,open=false,previousOpen=false,scheduled=false;
   var aiToggle=document.getElementById('noamAiToggle');
   function setAiMode(on){
     var next=!!on;
@@ -10746,10 +10771,7 @@ function esc(s){
       aiToggle.setAttribute('aria-pressed',next?'true':'false');
       aiToggle.textContent=next?'חזרה לדף הנקי':'פתרו באמצעות Noam AI';
     }
-    if(next){
-      /* Markers stay available. The side panel opens from a question, a pin, or עזרה מרמזי. */
-      initialWideOpened=true;
-    }else if(!panel.classList.contains('hidden')){
+    if(!next&&!panel.classList.contains('hidden')){
       close.click();
     }
     if(!next){
@@ -10762,6 +10784,7 @@ function esc(s){
     aiToggle.addEventListener('click',function(){
       var turningOff=body.classList.contains('noam-ai-on');
       setAiMode(!turningOff);
+      if(!turningOff&&panel.classList.contains('hidden')){fab.click();}
       if(turningOff){aiToggle.focus({preventScroll:true});}
     });
   }
@@ -11855,17 +11878,9 @@ function esc(s){
       if(avatar.closest('.panel-head')&&avatar.getAttribute('size')!==String(headerSize)){avatar.setAttribute('size',String(headerSize));}
     });
     if(mood!==previousMood||mode!==previousMotion){previousMood=mood;previousMotion=mode;}
-    if(body.classList.contains('noam-ai-on')&&!narrow&&!initialWideOpened&&helpReadyObserved&&!helpTab.disabled){initialWideOpened=true;if(!open){fab.click();}}
   }
   function schedule(){if(!scheduled){scheduled=true;queueMicrotask(sync);}}
-  function observeHelpAvailability(records){
-    if(records.some(function(record){return record.target===fab&&record.attributeName==='class';})&&!fab.classList.contains('hidden')){
-      helpReadyObserved=true;
-    }
-    schedule();
-  }
-  fab.addEventListener('click',function(){initialWideOpened=true;});
-  var observer=new MutationObserver(observeHelpAvailability);
+  var observer=new MutationObserver(schedule);
   observer.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled','hidden']});
   observer.observe(fab,{attributes:true,attributeFilter:['class']});
   if(typeof pdfPages!=='undefined'&&pdfPages){
