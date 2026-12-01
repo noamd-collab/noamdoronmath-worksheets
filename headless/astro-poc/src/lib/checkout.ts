@@ -7,6 +7,10 @@
  * server environment so no key or link is ever shipped to the browser bundle.
  */
 
+import { normalizePhone, validateCustomer } from './customerDetails';
+
+export { normalizePhone };
+
 export type PlanId = 'monthly' | 'yearly';
 
 export type CheckoutInput = {
@@ -67,22 +71,6 @@ export function isPlanId(value: unknown): value is PlanId {
   return value === 'monthly' || value === 'yearly';
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-function text(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-/** Accepts 9 digits, or 10 digits that start with 0, with optional dashes/spaces. */
-export function normalizePhone(value: unknown): { ok: true; national: string; local: string } | { ok: false } {
-  const digits = text(value).replace(/[^\d]/g, '');
-  if (!digits) return { ok: false };
-  const withoutPrefix = digits.startsWith('0') ? digits.slice(1) : digits;
-  if (withoutPrefix.length !== 9) return { ok: false };
-  if (!withoutPrefix.startsWith('5')) return { ok: false };
-  return { ok: true, national: withoutPrefix, local: `0${withoutPrefix}` };
-}
-
 export type ValidationResult =
   | { ok: true; value: NormalizedCheckout }
   | { ok: false; code: string; message: string };
@@ -92,50 +80,9 @@ export function validateCheckout(input: CheckoutInput): ValidationResult {
   if (!plan) {
     return { ok: false, code: 'INVALID_PLAN', message: 'צריך לבחור מסלול תשלום.' };
   }
-  const firstName = text(input.firstName);
-  if (firstName.length < 2) {
-    return { ok: false, code: 'INVALID_FIRST_NAME', message: 'צריך למלא שם פרטי.' };
-  }
-  const lastName = text(input.lastName);
-  if (lastName.length < 2) {
-    return { ok: false, code: 'INVALID_LAST_NAME', message: 'צריך למלא שם משפחה.' };
-  }
-  const phone = normalizePhone(input.phone);
-  if (!phone.ok) {
-    return {
-      ok: false,
-      code: 'INVALID_PHONE',
-      message: 'מספר הטלפון לא תקין. צריך 9 ספרות בלי הקידומת, למשל 5X-XXX-XXXX.',
-    };
-  }
-  const country = text(input.country);
-  if (country.length < 2) {
-    return { ok: false, code: 'INVALID_COUNTRY', message: 'צריך למלא מדינה.' };
-  }
-  const email = text(input.email);
-  if (!EMAIL.test(email)) {
-    return { ok: false, code: 'INVALID_EMAIL', message: 'כתובת הדוא״ל לא תקינה.' };
-  }
-  if (input.terms !== true) {
-    return {
-      ok: false,
-      code: 'TERMS_NOT_ACCEPTED',
-      message: 'צריך לאשר את תנאי הרכישה ומדיניות הביטול כדי להמשיך.',
-    };
-  }
-  return {
-    ok: true,
-    value: {
-      plan,
-      firstName,
-      lastName,
-      phone: phone.local,
-      phoneNational: phone.national,
-      country,
-      email,
-      reminder: input.reminder === true,
-    },
-  };
+  const customer = validateCustomer(input);
+  if (!customer.ok) return customer;
+  return { ok: true, value: { plan, ...customer.value, reminder: input.reminder === true } };
 }
 
 /**
