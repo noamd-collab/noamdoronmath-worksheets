@@ -323,7 +323,11 @@ test('the number-line landing links all 77 printed parts across its three curren
   ] as const;
   assert.deepEqual([...group.querySelectorAll('a.partial-ramzi-link')].map(link =>
     [link.getAttribute('href'), link.textContent?.trim()]),
-    pairs.map(([pdf, count]) => ['/ramzi-partial?pdf='+pdf, 'רמזי ל־'+count+' סעיפים']));
+    pairs.map(([pdf]) => ['/ramzi-partial?pdf='+pdf, 'רמזי']));
+  for (const [pdf, count] of pairs) {
+    const index = JSON.parse(readFileSync(new URL(`../public/noam-ai/partial-hints/${pdf}.json`, import.meta.url), 'utf8'));
+    assert.equal(index.items.length, count);
+  }
 });
 
 test('the composite-area landing pairs package 092 with each reviewed reader and preserves both topic groups', async () => {
@@ -339,7 +343,7 @@ test('the composite-area landing pairs package 092 with each reviewed reader and
   assert.deepEqual([...secondary.querySelectorAll('a.partial-ramzi-link')].map(link =>
     [link.getAttribute('href'), link.textContent?.trim()]),
     ['c88fd53420e3453faa750d2bef87606b', '0e92791368cd437cb51646743d386d74', '34173090bfe14f1da13165d1f09e94cd']
-      .map(pdf => ['/ramzi-partial?pdf='+pdf, 'רמזי ל־18 סעיפים']));
+      .map(pdf => ['/ramzi-partial?pdf='+pdf, 'רמזי']));
   for (const [topicId, group] of [[46, primary], [45, secondary]] as const) {
     const original = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
     assert.deepEqual([...group.querySelectorAll('a[data-edition-id]')].map(link => link.getAttribute('href')),
@@ -993,7 +997,9 @@ for (const [slug, editionId, expectedCounts] of [
       const pdf = link.getAttribute('href')?.match(/d8e7ad_([0-9a-f]{32})\.pdf$/)?.[1];
       assert.ok(pdf);
       assert.equal(link.nextElementSibling?.getAttribute('href'), `/ramzi-partial?pdf=${pdf}`);
-      assert.equal(link.nextElementSibling?.textContent?.trim(), `רמזי ל־${expectedCounts[level]} סעיפים`);
+      assert.equal(link.nextElementSibling?.textContent?.trim(), 'רמזי');
+      const index = JSON.parse(readFileSync(new URL(`../public/noam-ai/partial-hints/${pdf}.json`, import.meta.url), 'utf8'));
+      assert.equal(index.items.length, expectedCounts[level]);
     }
   });
 }
