@@ -7,17 +7,20 @@
 # It runs on demand, after publish-baseline completes, and weekly; it is deliberately
 # NOT a pull-request check, because it measures the live site, not the branch.
 #
-# Cost gate. The integrity checks take under two minutes and run every time. The browser
-# part takes about forty minutes, and its verdict depends only on the bytes the live site
-# serves for the game pages, on the harness in tools/game-audit, on this file and on the
-# browser. tools/game-audit/live-fingerprint.mjs reduces those inputs to one hash, and
-# every run that does the browser part stores its verdict in the Actions cache under that
-# hash. A run started by a publish skips the browser part when the newest verdict for the
-# same hash is a pass, and says so in its summary. The weekly run always does the full
-# audit, and so does a manual run unless its browser_audit input is switched off.
-# The gate can only skip work that already passed on identical inputs: an unreadable
-# page, a failed fingerprint, an evicted cache entry or a newer failed verdict all mean
-# the browser part runs.
+# Cost gate. The integrity checks take under two minutes, compare the live site with the
+# pinned build and run every time. The browser part takes about forty minutes and, with
+# CI_USE_VERIFIED_PAGES=1, never loads the live site: shots-live.mjs builds each game page
+# from the checked-out release, and the other two tools open that same file. Its verdict
+# depends only on the engine, spec, theme and font files of that release, on the harness
+# in tools/game-audit, on puppeteer-core, on this file and on the browser.
+# tools/game-audit/audit-fingerprint.mjs reduces those inputs to one hash, and every run
+# that does the browser part stores its verdict in the Actions cache under that hash. A
+# run started by a publish skips the browser part when the newest verdict for the same
+# hash is a pass, and says so in its summary. The weekly run always does the full audit,
+# and so does a manual run unless its browser_audit input is switched off.
+# The gate can only skip work that already passed on identical inputs: a missing file, a
+# failed fingerprint, an evicted cache entry or a newer failed verdict all mean the
+# browser part runs.
 name: live-games-audit
 
 on:
@@ -32,7 +35,7 @@ on:
         required: false
         default: 'https://www.noamdoronmath.co.il'
       browser_audit:
-        description: 'Run the forty-minute browser audit even when these exact pages already passed it'
+        description: 'Run the forty-minute browser audit even when these exact game files already passed it'
         type: boolean
         default: true
   workflow_run:
@@ -85,8 +88,12 @@ jobs:
           # the publish and weekly runs, the chosen branch for a manual run.
           HARNESS_REF=origin/main
           if git cat-file -e "${GITHUB_WORKFLOW_SHA}^{commit}" 2>/dev/null; then HARNESS_REF="$GITHUB_WORKFLOW_SHA"; fi
-          echo "Harness from $HARNESS_REF"
-          git checkout "$HARNESS_REF" -- tools/game-audit 2>/dev/null && cp -R tools/game-audit/* /tmp/game-audit-latest/ || true
+          if git checkout "$HARNESS_REF" -- tools/game-audit 2>/dev/null; then
+            cp -R tools/game-audit/* /tmp/game-audit-latest/
+            echo "Harness from $HARNESS_REF"
+          else
+            echo "::warning::Could not take the harness from $HARNESS_REF; using the copy on headless/astro-poc-baseline."
+          fi
           if [ -n "$RELEASE_SHA" ] && git cat-file -e "$RELEASE_SHA^{commit}" 2>/dev/null; then
             git checkout "$RELEASE_SHA"
             mkdir -p tools/game-audit
@@ -122,10 +129,14 @@ jobs:
             [ "$code" = "200" ] || { echo "::error::$s returned $code"; exit 1; }
           done
 
-      - name: Fingerprint what the browser audit looks at
+      - name: Fingerprint what the browser audit reads
         id: gate
         # A failure here is not a failure of the site: the browser audit simply runs.
         run: |
+          if [ "${CI_USE_VERIFIED_PAGES:-0}" != "1" ]; then
+            echo "::warning::The browser audit is set to load the live site, which the fingerprint does not cover; it will run."
+            exit 0
+          fi
           browser="$("$BROWSER_PATH" --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)"
           workflow="$(git rev-parse --verify --quiet "${GITHUB_WORKFLOW_SHA}:.github/workflows/live-games-audit.yml" \
             || git rev-parse --verify --quiet origin/main:.github/workflows/live-games-audit.yml || true)"
@@ -133,15 +144,15 @@ jobs:
             echo "::warning::Browser version or workflow file unknown; the browser audit will run."
             exit 0
           fi
-          if value="$(node "$TOOLS/live-fingerprint.mjs" --base "$BASE" --tools "$TOOLS" \
+          if value="$(node "$TOOLS/audit-fingerprint.mjs" --app "$APP" --tools "$TOOLS" \
               --extra "browser=$browser" --extra "workflow=$workflow" \
-              --json "$GITHUB_WORKSPACE/live-fingerprint.json" ${SLUGS//,/ })"; then
+              --json "$GITHUB_WORKSPACE/audit-fingerprint.json" ${SLUGS//,/ })"; then
             echo "fingerprint=$value" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Could not fingerprint the live game pages; the browser audit will run."
+            echo "::warning::Could not fingerprint the files the browser audit reads; it will run."
           fi
 
-      - name: Look for the newest browser-audit verdict on these exact pages
+      - name: Look for the newest browser-audit verdict on these exact files
         id: last
         if: steps.gate.outputs.fingerprint != ''
         uses: actions/cache/restore@v4
@@ -169,7 +180,7 @@ jobs:
           fi
           echo "browser_audit=$browser_audit" >> "$GITHUB_OUTPUT"
           if [ "$browser_audit" = "false" ]; then
-            echo "::notice::Browser audit skipped: these exact game pages, harness and browser already passed it."
+            echo "::notice::Browser audit skipped: these exact game files, harness and browser already passed it."
           fi
 
       - name: Screenshots, page audit, drag probes and flows
@@ -197,8 +208,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$BROWSER_AUDIT" = "false" ]; then
             {
-              echo 'Skipped. The live game pages, every file they load, the audit harness, this workflow'
-              echo 'and the browser version are identical to the newest browser audit, which passed:'
+              echo 'Skipped. The game files of the published release, the audit harness, puppeteer-core, this'
+              echo 'workflow and the browser version are identical to the newest browser audit, which passed:'
               echo
               echo '```text'
               cat .live-audit-verdict/verdict.txt
@@ -221,7 +232,7 @@ jobs:
             tools/game-audit/contact
             post-deploy-audit.txt
             summary.md
-            live-fingerprint.json
+            audit-fingerprint.json
           retention-days: 14
 
       - name: Record the verdict of this browser audit
@@ -235,12 +246,7 @@ jobs:
         run: |
           verdict=''
           if [ "$BROWSER_STEP" = "success" ] && [ "$SUMMARY_STEP" = "success" ]; then
-            # A publish that landed while the audit ran means part of it looked at other pages.
-            if node "$TOOLS/live-fingerprint.mjs" --recheck "$GITHUB_WORKSPACE/live-fingerprint.json" > /dev/null; then
-              verdict=pass
-            else
-              echo "::notice::The live game pages changed or could not be read again while the audit ran; this pass is not recorded."
-            fi
+            verdict=pass
           elif [ "$BROWSER_STEP" = "failure" ] || [ "$BROWSER_STEP" = "cancelled" ] || [ "$SUMMARY_STEP" = "failure" ]; then
             verdict=fail
           fi
@@ -257,7 +263,7 @@ jobs:
           fi
           echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
 
-      - name: Store the verdict for the next run on these exact pages
+      - name: Store the verdict for the next run on these exact files
         if: always() && steps.verdict.outputs.verdict != ''
         uses: actions/cache/save@v4
         with:

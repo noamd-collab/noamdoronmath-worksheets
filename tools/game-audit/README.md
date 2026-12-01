@@ -18,8 +18,8 @@ under this directory and never touches the site. The GitHub workflow
 | `summarize_live.py` | Builds the results table from the three outputs |
 | `contact_sheet.py` | Puts every step of one game into a single image |
 | `flows/<slug>.mjs` | The per-game play-through, one file per game |
-| `live-fingerprint.mjs` | One hash over everything the browser audit looks at; the workflow uses it to skip an audit that already passed |
-| `live-fingerprint.test.mjs` | Tests for that hash, run by the `Release guard PR` workflow |
+| `audit-fingerprint.mjs` | One hash over everything the browser part reads; the workflow uses it to skip an audit that already passed |
+| `audit-fingerprint.test.mjs` | Tests for that hash, run by the `Release guard PR` workflow |
 
 ## Run it
 
@@ -47,32 +47,36 @@ python3 tools/game-audit/contact_sheet.py --tools tools/game-audit <slug>
 
 ## When the workflow skips the browser part
 
-The integrity checks run after every publish. The browser part (`live_audit.sh`, about forty
-minutes) runs after a publish only when something it looks at has changed since the newest audit
-that looked at the same things:
+In the workflow `CI_USE_VERIFIED_PAGES=1`, so the browser part (`live_audit.sh`, about forty minutes)
+never loads the live site. `shots-live.mjs` builds each game page from the checked-out release and the
+other two tools open that same file. What ties the live site to that release is the integrity step
+(`post-deploy-audit.mjs`), which runs after every publish.
 
-- `live-fingerprint.mjs` reads every game page of the suite and, level by level, every same-origin
-  file those pages load (scripts and their imports, stylesheets and what they reference, fonts,
-  images). It hashes those bytes together with the page's content-type and content-security-policy
-  headers, every file in this directory except the generated output (`shots-live/`, `audit-live/`,
-  `verify-live/`, `contact/`, `pages/`), the workflow file, the browser's
-  major version, the origin and the slug list.
+After a publish the browser part runs only when something it reads has changed since the newest audit
+that read the same things:
+
+- `audit-fingerprint.mjs` hashes what `shots-live.mjs` reads from the app (`src/games/engine/`, the
+  spec of every game in the suite, `src/lib/eliyahuGames.ts`, `public/fonts/`), every file in this
+  directory except the generated output (`shots-live/`, `audit-live/`, `verify-live/`, `contact/`,
+  `pages/`), the installed `puppeteer-core` version, the workflow file, the browser's major version
+  and the slug list.
 - A run that does the browser part stores `verdict: pass` or `verdict: fail` in the Actions cache
   under that hash. A run started by a publish skips the browser part only when the newest verdict
   for the same hash is a pass; its summary names the run that passed.
 - The weekly run always does the full audit. So does a manual run, unless its `browser_audit` input
   is switched off.
-- A pass is recorded only if the pages still hash the same after the audit, so a publish that lands
-  in the middle of an audit never counts.
+- With `CI_USE_VERIFIED_PAGES` off the browser part loads the live site, the hash does not describe
+  what it sees, and the gate stays out of the way.
 
-To see why a run did or did not skip, open `live-fingerprint.json` in its `live-audit` artifact: it
-lists every page and file with its hash. To force a full audit, start the workflow by hand and leave
-`browser_audit` on.
+When `shots-live.mjs` starts reading another file, add it to `APP_INPUTS` in `audit-fingerprint.mjs`;
+a test compares the two. To see why a run did or did not skip, open `audit-fingerprint.json` in its
+`live-audit` artifact: it lists every file with its hash. To force a full audit, start the workflow
+by hand and leave `browser_audit` on.
 
 ```bash
-node tools/game-audit/live-fingerprint.mjs --base https://www.noamdoronmath.co.il \
-  --tools tools/game-audit --json /tmp/live-fingerprint.json mad-hazavit kefel-bezek
-node --test tools/game-audit/live-fingerprint.test.mjs
+node tools/game-audit/audit-fingerprint.mjs --app headless/astro-poc --tools tools/game-audit \
+  --json /tmp/audit-fingerprint.json mad-hazavit kefel-bezek
+node --test tools/game-audit/audit-fingerprint.test.mjs
 ```
 
 ## Rules that keep the results honest
