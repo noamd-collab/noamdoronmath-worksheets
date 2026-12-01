@@ -20,9 +20,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A newer push to the same pull request replaces the older run. Runs for
+  # pushes to the branch and manual runs are never cancelled.
+  group: seo-audit-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   seo:
-    runs-on: ubuntu-latest
+    # Runner switch: GitHub-hosted Ubuntu unless the repository is private and
+    # the variable CI_LIGHT_RUNS_ON holds a JSON label list or quoted runner
+    # name. See the header of canonical-site-pr.yml.
+    runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_LIGHT_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 15
     defaults:
       run:
@@ -35,7 +44,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          # A self-hosted machine keeps its own npm cache between jobs.
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
           cache-dependency-path: headless/astro-poc/package-lock.json
 
       - name: Install
