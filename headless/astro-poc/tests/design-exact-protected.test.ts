@@ -49,7 +49,7 @@ const legalPrivacyDeltas = JSON.parse(legalPrivacyDeltaText).files;
 
 // Restore only the Headless AI-entry edits before running the inherited viewer fences.
 const aiEntryDeltaText = read('tests/fixtures/worksheet-ai-entry-reviewed-delta.json');
-assert.equal(sha256(aiEntryDeltaText), 'd4921329db0bbaf7f6a59e78ef09d9b5a83d439126b882d03a7c516cadbff497');
+assert.equal(sha256(aiEntryDeltaText), 'beb9ac96c8ae82cba6d1f6cb23c28bb3639c10c501d328dcd125ae58be245ace');
 const aiEntryDelta = JSON.parse(aiEntryDeltaText) as {
   file: string; baselineSha256: string; hunks: {before: string; after: string}[];
 };

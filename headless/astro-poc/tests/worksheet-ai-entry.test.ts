@@ -13,7 +13,7 @@ const viewer = readFileSync(join(pub, 'worksheet-viewer-noam.html'), 'utf8');
 const url = 'http://worksheet.test/worksheet-viewer-noam.html?g=9&x=G9-T41&lv=a&pdf=' + pdf;
 const choices = '#panel:not(.hidden) button[data-exact-choice^="q:"]';
 
-async function fixture(browser: Browser, width: number) {
+async function fixture(browser: Browser, width: number, worksheetUrl = url) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 844, hasTouch: width < 500, isMobile: width < 500 });
   page.setDefaultTimeout(7000);
@@ -25,7 +25,7 @@ async function fixture(browser: Browser, width: number) {
   let mapRequest = waitForMapRequest();
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
-    if (request.url() === url) {
+    if (request.url() === worksheetUrl) {
       void request.respond({ status: 200, contentType: 'text/html', body: viewer });
     } else if (path === '/noam-ai/manifests/' + pdf + '.json') {
       receiveRequest(request);
@@ -34,7 +34,7 @@ async function fixture(browser: Browser, width: number) {
       void request.abort();
     }
   });
-  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.goto(worksheetUrl, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#exactHelpTab');
   // Model one painted PDF page; the released renderer creates the actual pins and their click handlers.
   await page.$eval('#pdfPages', container => {
@@ -63,16 +63,49 @@ describe('opening the worksheet tutor', { timeout: 30_000 }, () => {
   });
   after(async () => { await browser.close(); });
 
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 600, 390, 320]) {
     it(`opens the actual question picker with one press at ${width}px`, async () => {
       const { page, releaseMap } = await fixture(browser, width);
       try {
         await releaseMap();
+        const entry = await page.$eval('#noamAiToggle', button => {
+          const description = document.getElementById(button.getAttribute('aria-describedby') ?? '');
+          const printable = document.querySelector<HTMLAnchorElement>('#pdfOpenFull')!;
+          const visible = [button, description, printable].every(element => {
+            if (!element?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+            const { top, left, right, bottom, height, width } = element.getBoundingClientRect();
+            return height > 0 && width > 0 && top >= 0 && left >= 0 && right <= innerWidth && bottom <= innerHeight;
+          });
+          const aiBox = button.getBoundingClientRect();
+          const pdfBox = printable.getBoundingClientRect();
+          const moreBox = document.querySelector('#phoneTools > summary')!.getBoundingClientRect();
+          const helpBox = description?.getBoundingClientRect();
+          return {
+            label: button.textContent?.trim(), description: description?.textContent?.trim(),
+            visible,
+            height: aiBox.height,
+            toolbarRowOverlap: Math.min(aiBox.bottom, pdfBox.bottom, moreBox.bottom) - Math.max(aiBox.top, pdfBox.top, moreBox.top),
+            helpBelowControls: !!helpBox && helpBox.top >= Math.max(aiBox.bottom, pdfBox.bottom, moreBox.bottom),
+            buttonColor: getComputedStyle(button).backgroundColor,
+            printColor: getComputedStyle(printable).backgroundColor,
+            pdf: printable.href,
+          };
+        });
+        assert.equal(entry.label, 'פתרו באמצעות Noam AI');
+        assert.equal(entry.description, 'נתקעתם בתרגיל בבית? רמזי, העוזר האישי שלכם, יעזור לכם למצוא את הצעד הבא.');
+        assert.ok(entry.visible, 'AI entry, its explanation and PDF are all visible before scrolling');
+        assert.notEqual(entry.buttonColor, entry.printColor, 'AI and PDF actions remain visually distinct');
+        if (width < 500) {
+          assert.ok(entry.height >= 44, 'phone tap target');
+          assert.ok(entry.toolbarRowOverlap >= 40, 'AI, PDF, and More share the first toolbar row');
+        }
+        if (width <= 600) assert.ok(entry.helpBelowControls, 'help wraps onto its own row below the actions');
+        assert.ok(entry.pdf.endsWith(pdf + '.pdf'));
         assert.equal(await page.$eval('#panel', el => el.classList.contains('hidden')), true);
         await pressEntry(page);
         await page.waitForSelector(choices, { visible: true });
         assert.equal(await page.$eval('#noamAiToggle', el => el.getAttribute('aria-pressed')), 'true');
-        if (width === 390) assert.equal(await page.$eval('#exactHelpTab', el => el.getAttribute('aria-selected')), 'true');
+        if (width < 500) assert.equal(await page.$eval('#exactHelpTab', el => el.getAttribute('aria-selected')), 'true');
         // The site companion can also click the native opener after switching AI mode on.
         const samePicker = await page.evaluate(() => {
           const picker = document.querySelector('#panelBody .noam-question-list');
@@ -80,11 +113,33 @@ describe('opening the worksheet tutor', { timeout: 30_000 }, () => {
           return picker !== null && picker === document.querySelector('#panelBody .noam-question-list');
         });
         assert.equal(samePicker, true, 'an already-open question picker is preserved');
+        await page.emulateMediaType('print');
+        await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+        assert.equal(await page.$eval('#noamAiEntry', element => element.checkVisibility()), false);
       } finally {
         await page.close();
       }
     });
   }
+
+  it('keeps the PDF available without offering middle-school AI on an ineligible worksheet link', async () => {
+    const otherGrade = new URL(url);
+    otherGrade.searchParams.set('g', '10');
+    otherGrade.searchParams.set('x', 'G10-T41');
+    const { page } = await fixture(browser, 390, otherGrade.href);
+    try {
+      const state = await page.$eval('#noamAiToggle', button => {
+        const description = document.getElementById('noamAiHelp');
+        const printable = document.querySelector<HTMLAnchorElement>('#pdfOpenFull')!;
+        return { ai: button.checkVisibility(), description: description?.checkVisibility(), pdf: printable.href };
+      });
+      assert.equal(state.ai, false);
+      assert.ok(!state.description);
+      assert.ok(state.pdf.endsWith(pdf + '.pdf'));
+    } finally {
+      await page.close();
+    }
+  });
 
   it('opens during loading, and replaces the loading state with selectable exercises', async () => {
     const { page, releaseMap } = await fixture(browser, 390);

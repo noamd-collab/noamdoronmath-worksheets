@@ -2613,66 +2613,32 @@ html.nd-motion-off .exact-viewer *,html.noam-a11y-motion .exact-viewer *{scroll-
   .exact-q-arrow{width:28px;height:32px;min-width:28px}
 }
 
-/* Compact toolbar. Download and Noam AI stay reachable, but the worksheet
-   is the first thing on screen. AI mode starts from the AI button, from
-   עזרה מרמזי, from a section pin, or from a tap on the question itself.
-   The help panel then opens on that question. On phones the toolbar
-   controls stay visually compact, with a 44px minimum tap height. */
+/* Keep the tutor visible above the worksheet, with the PDF as a separate action. */
 .exact-viewer .noam-ai-entry{
-  flex:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;
-  padding-block:2px 4px;padding-inline:16px;background:#fbfaf5;
+  flex:none;display:flex;align-items:center;gap:12px;
+  padding:6px 16px;background:#f1f7f5;border-block-end:1px solid #c8dcd6;
 }
-.exact-viewer .noam-print-callout{
-  width:auto;display:flex;flex-direction:row;align-items:center;gap:6px;
-}
-.exact-viewer .noam-print-arrow{
-  display:none;align-items:center;justify-content:center;gap:6px;
-  margin:0;color:#9a3412;
-  font:800 16px/1 Heebo,'Heebo Fallback',sans-serif;
-}
-.exact-viewer .noam-print-arrow-icon{
-  display:block;flex:none;
-  animation:noam-print-nudge 1.35s ease-in-out infinite;
-}
-@keyframes noam-print-nudge{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(6px)}
-}
-@media (prefers-reduced-motion:reduce){
-  .exact-viewer .noam-print-arrow-icon{animation:none}
-}
-html.nd-motion-off .exact-viewer .noam-print-arrow-icon,
-html.noam-a11y-motion .exact-viewer .noam-print-arrow-icon{animation:none}
-.exact-viewer a.noam-print-primary{
-  width:auto;min-height:34px;padding:4px 12px;
-  border:2px solid #14213d;
-  border-radius:999px;
-  background:#14213d;color:#fff;
-  font:800 13px/1.2 Heebo,'Heebo Fallback',sans-serif;
-  box-shadow:none;text-decoration:none;white-space:nowrap;
-}
-.exact-viewer a.noam-print-primary:hover,
-.exact-viewer a.noam-print-primary:focus-visible{background:#22305a;color:#fff}
 .exact-viewer .noam-ai-toggle{
-  width:auto;min-height:34px;padding:4px 12px;
-  border:2px solid #22305a;
-  border-radius:999px;
-  background:#fff;color:#22305a;
-  font:700 13px/1.2 Heebo,'Heebo Fallback',sans-serif;
-  box-shadow:none;cursor:pointer;white-space:nowrap;
+  flex:none;min-height:44px;padding:8px 18px;
+  border:2px solid #115c55;border-radius:12px;background:#115c55;color:#fff;
+  font:800 16px/1.25 Heebo,'Heebo Fallback',sans-serif;cursor:pointer;
 }
-.exact-viewer .noam-ai-toggle:hover{background:#eaf4f3}
-.exact-viewer.noam-ai-on .noam-print-arrow{display:none}
-.exact-viewer.noam-ai-on .noam-ai-entry{padding-block:2px 4px;padding-inline:16px;gap:6px}
-.exact-viewer.noam-ai-on .noam-print-callout,
-.exact-viewer.noam-ai-on .noam-ai-toggle{width:auto}
-.exact-viewer.noam-ai-on a.noam-print-primary{
-  min-height:34px;padding:4px 12px;border-width:2px;
-  font-size:13px;box-shadow:none;
+.exact-viewer .noam-ai-toggle:hover{background:#0c4843;border-color:#0c4843}
+.exact-viewer .noam-ai-toggle:focus-visible,
+.exact-viewer a.noam-print-primary:focus-visible{outline:3px solid #22305a;outline-offset:2px}
+.exact-viewer .noam-ai-help{
+  margin:0;min-width:0;color:#243e42;font:500 15px/1.45 Heebo,'Heebo Fallback',sans-serif;
 }
-.exact-viewer.noam-ai-on .noam-ai-toggle{
-  min-height:34px;background:#fff;font-size:13px;font-weight:700;
+.exact-viewer .noam-print-callout{margin-inline-start:auto}
+.exact-viewer a.noam-print-primary{
+  width:auto;min-height:44px;padding:6px 14px;
+  border:1px solid #74848c;border-radius:12px;background:#fff;color:#22305a;
+  font:700 14px/1.25 Heebo,'Heebo Fallback',sans-serif;
+  box-shadow:none;text-decoration:none;
 }
+.exact-viewer a.noam-print-primary:hover{background:#f5f7f8}
+.exact-viewer.noam-ai-on .noam-ai-toggle{background:#fff;color:#115c55}
+.exact-viewer.noam-ai-on .noam-ai-help{display:none}
 .exact-viewer .nl-viewer-progress{padding:0 12px}
 .exact-viewer .nl-viewer-progress>summary{padding:2px 2px;min-height:32px;line-height:1.3}
 .exact-viewer:not(.noam-ai-on) .fab,
@@ -2688,25 +2654,15 @@ html.noam-a11y-motion .exact-viewer .noam-print-arrow-icon{animation:none}
   pointer-events:auto;
 }
 @media(max-width:900px){
-  .exact-viewer .noam-ai-entry{padding-block:2px 4px;padding-inline:10px;gap:6px}
-  .exact-viewer .noam-print-callout,
-  .exact-viewer .noam-ai-toggle,
-  .exact-viewer.noam-ai-on .noam-print-callout,
-  .exact-viewer.noam-ai-on .noam-ai-toggle{width:auto}
+  .exact-viewer .noam-ai-entry{padding-inline:10px;gap:8px}
   .exact-viewer .bar .btn,
   .exact-viewer .bar .level-link,
   .exact-viewer .header-actions .btn,
-  .exact-viewer .header-actions .nl-viewer-link,
-  .exact-viewer a.noam-print-primary,
-  .exact-viewer .noam-ai-toggle,
-  .exact-viewer.noam-ai-on a.noam-print-primary,
-  .exact-viewer.noam-ai-on .noam-ai-toggle{
-    min-height:44px;
-  }
-  .exact-viewer a.noam-print-primary,
-  .exact-viewer.noam-ai-on a.noam-print-primary{font-size:13px}
-  .exact-viewer .noam-ai-toggle,
-  .exact-viewer.noam-ai-on .noam-ai-toggle{font-size:13px}
+  .exact-viewer .header-actions .nl-viewer-link{min-height:44px}
+}
+@media(max-width:700px){
+  .exact-viewer .noam-ai-entry{flex-wrap:wrap;row-gap:4px}
+  .exact-viewer .noam-ai-help{order:1;flex-basis:100%}
 }
 @media print{
   .exact-viewer .exact-viewer-header,
@@ -2714,7 +2670,6 @@ html.noam-a11y-motion .exact-viewer .noam-print-arrow-icon{animation:none}
   .exact-viewer .exact-mobile-tabs,
   .exact-viewer .mobile-hint,
   .exact-viewer .noam-ai-entry,
-  .exact-viewer .noam-print-arrow,
   .exact-viewer .noam-print-primary,
   .exact-viewer .noam-ai-toggle,
   .exact-viewer .fab,
@@ -2765,7 +2720,6 @@ html.noam-a11y-motion .exact-viewer .noam-print-arrow-icon{animation:none}
 }
 /* beforeprint runs even if a browser snapshots before print media applies. */
 .exact-viewer.noam-printing .noam-ai-entry,
-.exact-viewer.noam-printing .noam-print-arrow,
 .exact-viewer.noam-printing .noam-print-primary,
 .exact-viewer.noam-printing .noam-ai-toggle,
 .exact-viewer.noam-printing .fab,
@@ -3021,23 +2975,14 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
   .exact-viewer .level-link{
     flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px;font-size:13px;
   }
-  .exact-viewer .noam-ai-entry,
-  .exact-viewer.noam-ai-on .noam-ai-entry{
-    grid-column:1/-1;grid-row:3;
-    display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;
-    padding-block:0;padding-inline:12px;
-    border-bottom:1px solid #d5dbe6;background:#fbfaf5;
+  .exact-viewer .noam-ai-entry{
+    grid-column:1/-1;grid-row:3;display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;padding:5px 10px;
   }
-  .exact-viewer .noam-print-callout,
-  .exact-viewer.noam-ai-on .noam-print-callout{flex:1 1 0;min-width:0;width:auto}
-  .exact-viewer .noam-ai-toggle,
-  .exact-viewer.noam-ai-on .noam-ai-toggle{flex:1.2 1 0;min-width:0;width:auto}
-  .exact-viewer a.noam-print-primary,
-  .exact-viewer .noam-ai-toggle,
-  .exact-viewer.noam-ai-on a.noam-print-primary,
-  .exact-viewer.noam-ai-on .noam-ai-toggle{
-    width:100%;min-height:44px;padding:4px 8px;font-size:13px;line-height:1.15;
-  }
+  .exact-viewer .noam-ai-toggle{min-width:0;padding:6px 8px;font-size:15px}
+  .exact-viewer .noam-print-callout{margin:0}
+  .exact-viewer a.noam-print-primary{width:100%;padding:6px;font-size:13px}
+  .exact-viewer .noam-ai-help{grid-column:1/-1;font-size:14px;line-height:1.35}
   .exact-viewer .phone-tools{display:block;position:relative;flex:none;align-self:center}
   .exact-viewer .phone-tools>summary{
     display:flex;align-items:center;justify-content:center;
@@ -3074,7 +3019,17 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
   .exact-viewer .exact-mobile-tabs{grid-column:1/-1;grid-row:4}
   .exact-viewer .stage{grid-column:1/-1;grid-row:5;min-height:0;overflow:hidden}
 }
+@media(max-width:360px){
+  .exact-viewer .noam-ai-entry{gap:4px;padding-inline:6px}
+  .exact-viewer .noam-ai-toggle{padding-inline:4px;font-size:14px}
+  .exact-viewer a.noam-print-primary{max-width:78px;white-space:normal}
+}
 @media(max-width:900px){
+  /* Leave the floating accessibility control a clear touch area at the left. */
+  .exact-viewer .pdf-tools{
+    padding-left:max(calc(52px + env(safe-area-inset-left,0px)),calc(6vw + 26px));
+    grid-template-columns:44px 44px 44px minmax(44px,1fr) minmax(44px,1fr);
+  }
   .exact-viewer .pdf-page .noam-exercise-pin,
   .exact-viewer .pdf-page .noam-report-pin{width:44px;height:44px;min-width:44px;min-height:44px}
 }
@@ -3130,13 +3085,9 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
 </div>
 
 <div class="noam-ai-entry" id="noamAiEntry">
+  <button type="button" id="noamAiToggle" class="noam-ai-toggle" aria-controls="panel" aria-pressed="false" aria-describedby="noamAiHelp" hidden>פתרו באמצעות Noam AI</button>
+  <p class="noam-ai-help" id="noamAiHelp" hidden>נתקעתם בתרגיל בבית? רמזי, העוזר האישי שלכם, יעזור לכם למצוא את הצעד הבא.</p>
   <div class="noam-print-callout">
-    <div class="noam-print-arrow" aria-hidden="true">
-      <span class="noam-print-arrow-label">להדפסה</span>
-      <svg class="noam-print-arrow-icon" viewBox="0 0 24 24" width="26" height="26" focusable="false" aria-hidden="true">
-        <path d="M12 3v13M6 12l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
-      </svg>
-    </div>
     <a
       class="pdf-tool-link noam-print-primary"
       id="pdfOpenFull"
@@ -3147,7 +3098,6 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
       הורדה / הדפסה
     </a>
   </div>
-  <button type="button" id="noamAiToggle" class="noam-ai-toggle" aria-controls="panel" aria-pressed="false">פתרו באמצעות Noam AI</button>
   <details class="phone-tools" id="phoneTools">
     <summary>עוד</summary>
     <div class="phone-tools-menu" id="phoneToolsMenu" role="group" aria-label="כלים נוספים"></div>
@@ -10685,8 +10635,9 @@ function loadNoamGlossaryFeed(){
 if (!aiReady){
   fab.classList.add("hidden");
   panel.style.display="none";
-  document.getElementById("noamAiToggle").hidden = true;
 }else{
+  document.getElementById("noamAiToggle").hidden = false;
+  document.getElementById("noamAiHelp").hidden = elementaryPreparedHintsOnly;
   fab.classList.remove("hidden");
   loadWorksheetQuestions();
   loadNoamGlossaryFeed();
@@ -10769,6 +10720,8 @@ function esc(s){
     body.classList.toggle('noam-ai-on',next);
     if(aiToggle){
       aiToggle.setAttribute('aria-pressed',next?'true':'false');
+      if(next){aiToggle.removeAttribute('aria-describedby');}
+      else if(!document.getElementById('noamAiHelp').hidden){aiToggle.setAttribute('aria-describedby','noamAiHelp');}
       aiToggle.textContent=next?'חזרה לדף הנקי':'פתרו באמצעות Noam AI';
     }
     if(!next&&!panel.classList.contains('hidden')){

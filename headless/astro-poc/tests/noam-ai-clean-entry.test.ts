@@ -33,10 +33,11 @@ describe('clean worksheet before Noam AI', () => {
   it('starts without AI mode and offers the exact entry label', () => {
     assert.match(viewer, /<body class="exact-viewer">/);
     assert.doesNotMatch(viewer, /<body[^>]*noam-ai-on/);
-    const labels = viewer.match(/פתרו באמצעות Noam AI/g) || [];
-    assert.equal(labels.length, 2, 'visible label plus the script restore string');
-    assert.match(viewer, /id="noamAiToggle"[^>]*>פתרו באמצעות Noam AI</);
-    assert.match(viewer, /aria-pressed="false"/);
+    const toggle = viewer.match(/<button\b[^>]*id="noamAiToggle"[^>]*>[\s\S]*?<\/button>/)?.[0];
+    assert.ok(toggle);
+    assert.match(toggle, /aria-controls="panel"/);
+    assert.match(toggle, /aria-pressed="false"/);
+    assert.match(toggle, /פתרו באמצעות Noam AI/);
   });
 
   it('shows Ramzi and report pins in the clean view and keeps the side panel closed', () => {
@@ -52,7 +53,7 @@ describe('clean worksheet before Noam AI', () => {
     );
     assert.ok(chromeRule, 'clean-view panel rule');
     assert.match(chromeRule[0], /display:\s*none\s*!important/);
-    assert.match(viewer, /@media print\{[\s\S]*\.noam-print-arrow[\s\S]*\.noam-print-primary[\s\S]*\.noam-ai-toggle/);
+    assert.match(cssBlock(viewer, '@media print'), /\.exact-viewer \.noam-ai-entry,/);
     assert.match(viewer, /חזרה לדף הנקי/);
   });
 
@@ -95,18 +96,12 @@ describe('clean worksheet before Noam AI', () => {
     assert.match(adapter, /className='noam-link-button exact-report'/);
   });
 
-  it('makes download/print the primary clean-view action and points at it', () => {
+  it('places the AI entry before the PDF action and keeps the download available', () => {
     const entry = viewer.match(/<div class="noam-ai-entry"[\s\S]*?<\/div>\s*<main/)?.[0] || '';
     assert.match(entry, /id="pdfOpenFull"[\s\S]*הורדה \/ הדפסה/);
-    assert.match(entry, /להדפסה/);
-    assert.match(entry, /class="noam-print-arrow"/);
     const printAt = entry.indexOf('id="pdfOpenFull"');
     const aiAt = entry.indexOf('id="noamAiToggle"');
-    assert.ok(printAt > -1 && aiAt > printAt, 'print action comes before the Noam AI button');
-    assert.match(viewer, /@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.noam-print-arrow-icon\{animation:none\}/);
-    assert.match(viewer, /html\.nd-motion-off \.exact-viewer \.noam-print-arrow-icon/);
-    assert.match(viewer, /background:#14213d;color:#fff/);
-    assert.match(viewer, /\.exact-viewer \.noam-ai-toggle\{[\s\S]*background:#fff/);
+    assert.ok(aiAt > -1 && aiAt < printAt, 'the first action in RTL reading and keyboard order is the AI button');
   });
 
   it('folds secondary phone tools into one menu and leaves the desktop bar rules in place', () => {
