@@ -1052,3 +1052,7 @@ Package 114 (G8-T160) connects the grade 8 summative assessment PDFs to Ramzi at
 ### Grade 8 end-of-year diagnostic with Ramzi, 30 November 2026
 
 Package 115 (G8-T161) links the end-of-year diagnostic PDFs to Ramzi from the grade 8 catalog and topic page. Text hints follow the printed subsection labels. The answer appendix starts on page 10 in levels A and B and on page 11 in the excellence worksheet.
+
+### Grade 8 first assessment practice with Ramzi, 1 December 2026
+
+Package 116 (G8-T162) pairs each published first assessment practice PDF with its text hints on the grade 8 topic page. The reader places each button beside its printed subsection. The answer appendix begins on page 10 in levels A and B and on page 11 in the excellence worksheet.
