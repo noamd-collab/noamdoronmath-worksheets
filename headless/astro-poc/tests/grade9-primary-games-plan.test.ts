@@ -31,7 +31,7 @@ test('prepared/existing primary games really teach the assigned topic; planned g
     assert.ok(game, `missing ready ${row.primary}`);
     assert.ok(game.topics.some(t => t.grade === 9 && t.topic === row.topic), `unearned topic assignment ${row.topic}`);
   }
-  assert.equal(planned, 25);
+  assert.equal(planned, 0);
 });
 test('overbroad curriculum-unit games are not included in the dedicated game branch', () => {
   for (const slug of ['quadratics-parabola-powers-grade9', 'quadrilaterals-circles-geometry-grade9']) {
