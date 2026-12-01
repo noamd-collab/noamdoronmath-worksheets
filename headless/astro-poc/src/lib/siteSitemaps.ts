@@ -21,8 +21,9 @@ import { topicPageDateModifiedByPath } from './topicPages';
 /**
  * Non-public / noise slugs — never appear in /sitemap-pages.xml.
  * /payment stays out while checkout is closed to everyone except the test owner.
+ * /private-lesson is a checkout form, reached from the offer card on topic pages.
  */
-const SKIP_SLUGS = new Set(['404', 'index', 'learning', 'dev-loops', 'search', 'payment']);
+const SKIP_SLUGS = new Set(['404', 'index', 'learning', 'dev-loops', 'search', 'payment', 'private-lesson']);
 
 export const PAGES_SITEMAP_PATH = '/sitemap-pages.xml';
 

@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import business from '../data/business.json';
+import { PRIVATE_LESSON, PRIVATE_LESSON_PAYMENT_NOTE, privateLessonOfferText } from '../lib/privateLesson';
+export const prerender = false;
+
+// Checkout page of the private lesson: customer details and the terms consent
+// come first, and only then the customer moves on to the Grow payment page.
+// The details are checked in the browser and are not sent to this site or
+// stored by it; the payer details are entered on the payment page itself.
+const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
+---
+<BaseLayout
+  title="שיעור פרטי עם נועם: פרטים ותשלום | נועם דורון מתמטיקה"
+  description="הזמנת שיעור פרטי במתמטיקה עם נועם דורון: פרטי הלקוח, אישור התקנון ומעבר לתשלום מאובטח דרך Grow. אחרי התשלום קובעים מועד לשיעור."
+  skipHref="#checkout-main"
+>
+  <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
+  <main id="checkout-main" class="wrap co" data-checkout="private-lesson">
+    <nav class="co-crumbs" aria-label="מיקום">
+      <a href="/">בית</a>
+      <span aria-hidden="true">·</span>
+      <span>שיעור פרטי</span>
+    </nav>
+
+    <header class="co-head">
+      <h1>שיעור פרטי עם נועם: פרטים ותשלום</h1>
+      <p class="co-lede">
+        ממלאים פרטים, מאשרים את התקנון וממשיכים לדף התשלום המאובטח. {PRIVATE_LESSON_PAYMENT_NOTE}.
+      </p>
+    </header>
+
+    <!-- method="dialog": without the script below a submit does nothing, so the
+         details can never be sent as a query string of this page. -->
+    <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={PRIVATE_LESSON.paymentUrl}>
+      <h2 class="co-sub">ההזמנה</h2>
+      <ul class="co-plans co-plans--list">
+        <li class="co-plan co-plan--static">
+          <span class="co-plan__body">
+            <span class="co-plan__name">שיעור פרטי במתמטיקה עם נועם דורון</span>
+            <span class="co-plan__note">{privateLessonOfferText()}</span>
+            <span class="co-plan__meta">תשלום אחד. אין חיוב חוזר. את מועד השיעור קובעים אחרי התשלום.</span>
+          </span>
+        </li>
+      </ul>
+
+      <h2 class="co-sub">פרטי הלקוח</h2>
+      <p class="co-hint">
+        כל השדות חובה. הפרטים אינם נשמרים באתר; את פרטי המשלם מזינים גם בדף התשלום של Grow.
+      </p>
+
+      <div class="co-grid">
+        <label class="co-field">
+          <span>שם פרטי</span>
+          <input name="firstName" type="text" autocomplete="given-name" required minlength="2" />
+        </label>
+        <label class="co-field">
+          <span>שם משפחה</span>
+          <input name="lastName" type="text" autocomplete="family-name" required minlength="2" />
+        </label>
+        <label class="co-field co-field--phone">
+          <span>טלפון (ללא קידומת)</span>
+          <span class="co-phone">
+            <span class="co-phone__prefix" aria-hidden="true">0</span>
+            <input
+              name="phone"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              placeholder="5X-XXX-XXXX"
+              pattern="[0-9\-\s]{9,11}"
+              maxlength="11"
+              required
+            />
+          </span>
+        </label>
+        <label class="co-field">
+          <span>מדינה</span>
+          <input name="country" type="text" autocomplete="country-name" value="ישראל" required />
+        </label>
+        <label class="co-field co-field--wide">
+          <span>כתובת דוא״ל</span>
+          <input name="email" type="email" autocomplete="email" required />
+        </label>
+      </div>
+
+      <div class="co-consent">
+        <label class="co-check">
+          <input type="checkbox" name="terms" value="1" required data-terms-checkbox />
+          <span>
+            אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול, ומזמין/ה שיעור פרטי אחד עם נועם,
+            {PRIVATE_LESSON.durationLabel}, ב־{priceLabel}, בתשלום אחד.
+            <a href="/purchase-terms#private-lesson" target="_blank" rel="noopener">התקנון ותנאי הרכישה</a>
+            ·
+            <a href="/cancellation#private-lesson" target="_blank" rel="noopener">מדיניות הביטול</a>
+            ·
+            <a href="/terms" target="_blank" rel="noopener">תנאי השימוש</a>
+            ·
+            <a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>
+          </span>
+        </label>
+      </div>
+
+      <div class="co-summary" aria-live="polite">
+        <span>סה״כ לתשלום</span>
+        <strong>{priceLabel}</strong>
+      </div>
+
+      <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+
+      <p class="co-pay">
+        התשלום מתבצע בדף התשלום של Grow, חברת תשלומים בעלת רישיון מרשות ניירות ערך. אמצעי התשלום הזמינים
+        מוצגים שם לפני אישור העסקה. איננו רואים ואיננו שומרים את פרטי הכרטיס או החשבון.
+      </p>
+      <noscript>
+        <p class="co-status" data-state="error">כדי להמשיך לתשלום צריך להפעיל JavaScript בדפדפן.</p>
+      </noscript>
+      <p class="co-status" role="status" aria-live="polite" data-checkout-status></p>
+    </form>
+
+    <section class="co-help" aria-label="עזרה">
+      <h2>צריך עזרה?</h2>
+      <p>
+        אפשר לפנות ל{business.name} בטלפון <a href={`tel:${business.phoneHref}`}>{business.phone}</a>
+        או בדוא״ל <a href={`mailto:${business.email}`}>{business.email}</a>. מענה בימי עסקים.
+      </p>
+      <p class="co-legal">
+        מפעיל האתר: {business.name}, מספר עוסק {business.businessId}.
+        {business.address ? ` כתובת: ${business.address}.` : ''}
+        <a href="/purchase-terms">תקנון ותנאי רכישה</a> · <a href="/cancellation">ביטול עסקה והחזר</a> ·
+        <a href="/delivery">אספקת השירות</a> · <a href="/terms">תנאי השימוש</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    import { validateCustomer } from '../lib/customerDetails';
+
+    const form = document.querySelector('[data-lesson-form]');
+    const status = document.querySelector('[data-checkout-status]');
+    const FIELD_OF_CODE: Record<string, string> = {
+      INVALID_FIRST_NAME: 'firstName',
+      INVALID_LAST_NAME: 'lastName',
+      INVALID_PHONE: 'phone',
+      INVALID_COUNTRY: 'country',
+      INVALID_EMAIL: 'email',
+      TERMS_NOT_ACCEPTED: 'terms',
+    };
+
+    if (form instanceof HTMLFormElement && status) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        status.textContent = '';
+        status.removeAttribute('data-state');
+
+        const data = new FormData(form);
+        const result = validateCustomer({
+          firstName: data.get('firstName'),
+          lastName: data.get('lastName'),
+          phone: data.get('phone'),
+          country: data.get('country'),
+          email: data.get('email'),
+          terms: data.get('terms') === '1',
+        });
+        if (!result.ok) {
+          status.textContent = result.message;
+          status.setAttribute('data-state', 'error');
+          const field = form.querySelector(`[name="${FIELD_OF_CODE[result.code] || ''}"]`);
+          if (field instanceof HTMLElement) field.focus();
+          return;
+        }
+
+        // The details stay in this page: nothing is added to the payment address.
+        const paymentUrl = form.getAttribute('data-payment-url');
+        if (!paymentUrl) return;
+        status.textContent = 'מעבירים אותך לדף התשלום…';
+        window.location.assign(paymentUrl);
+      });
+    }
+  </script>
+</BaseLayout>

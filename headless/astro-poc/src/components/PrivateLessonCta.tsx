@@ -11,7 +11,8 @@ import {
 
 /**
  * One private-lesson offer. Topic landings and catalog topic cards share it
- * so the payment URL, price and duration stay in privateLesson.ts.
+ * so the checkout path, price and duration stay in privateLesson.ts. The card
+ * links to the checkout page on this site, never straight to the payment page.
  */
 export function PrivateLessonCta() {
   const headingId = useId();
@@ -26,9 +27,7 @@ export function PrivateLessonCta() {
       </p>
       <a
         className="private-lesson__button"
-        href={PRIVATE_LESSON.paymentUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={PRIVATE_LESSON.checkoutPath}
         aria-label={privateLessonAriaLabel()}
       >
         {PRIVATE_LESSON_BUTTON}

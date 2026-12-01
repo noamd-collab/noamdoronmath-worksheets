@@ -449,7 +449,16 @@ test('the page and the route take the rule from one place and never read the pla
   }
   assert.match(route, /validateCheckout\(\{ \.\.\.body, email: teacher\.email \}\)/);
   assert.match(page, /<input name="email" type="email" value=\{teacherEmail\} readonly /);
-  assert.equal(page.includes("data.get('email')"), false, 'the browser no longer sends an e-mail');
+  // The browser sends no e-mail to the server: the request body is the payload,
+  // and the payload has no e-mail. The address a visitor types before sign-in
+  // goes only to the draft kept in the tab (lib/checkoutDraft.ts).
+  const payloadStart = page.indexOf('const payload = {');
+  const payload = page.slice(payloadStart, page.indexOf('};', payloadStart));
+  assert.ok(payloadStart > 0 && payload.includes('firstName:'), 'the payload literal was found');
+  assert.equal(/^\s*email\s*:/m.test(payload), false, 'the browser no longer sends an e-mail');
+  assert.match(page, /body: JSON\.stringify\(payload\),/);
+  assert.equal(page.split("data.get('email')").length - 1, 1, 'the typed address is read in one place');
+  assert.match(page, /saveCheckoutDraft\(tabStorage\(\), \{ \.\.\.payload, email: String\(data\.get\('email'\) \|\| ''\) \}\);/);
   assert.equal(page.split('/teachers/login?returnTo=%2Fteachers%2Fstart').length - 1, 1);
 });
 

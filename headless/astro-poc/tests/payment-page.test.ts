@@ -112,27 +112,54 @@ test('/payment stays closed to a visitor and to a signed-in teacher while a paym
   }
 });
 
-test('/payment, open, shows a visitor the two plans and one Google sign-in action, and no form', async () => {
+test('/payment, open, shows a visitor the whole checkout form before sign-in, and hands off only after it', async () => {
   for (const access of ['anonymous', '503']) {
     const { response, html, document } = await render(paymentPage, '/payment', access, READY);
     assert.equal(response.status, 200);
     assertPrivate(response);
     assert.equal(response.headers.has('x-robots-tag'), false, 'the open page keeps the indexing it had for the owner view');
     const main = document.querySelector('main#checkout-main')!;
-    assert.equal(main.querySelectorAll('form, input, select, textarea, button').length, 0, 'no form field is rendered before sign-in');
 
-    const actions = [...main.querySelectorAll('a.co-submit')];
-    assert.equal(actions.length, 1, 'exactly one primary action');
-    assert.equal(actions[0].getAttribute('href'), SIGN_IN_HREF);
-    assert.equal(actions[0].textContent.trim(), 'התחברות עם Google כדי להמשיך');
-    assert.equal(main.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`).length, 1);
+    // Grow's site review reads the page as a visitor: the five customer fields
+    // and the terms consent must be there without signing in.
+    const form = main.querySelector('form[data-checkout-form]')!;
+    assert.ok(form, 'the form is rendered for a visitor');
+    assert.equal(form.getAttribute('data-signed-in'), '0');
+    assert.equal(form.getAttribute('data-sign-in-href'), SIGN_IN_HREF);
+    assert.equal(form.getAttribute('method'), 'dialog', 'without the page script a visitor\'s submit posts nothing');
+    assert.match(form.querySelector('noscript')!.textContent, /JavaScript/);
+    for (const name of ['firstName', 'lastName', 'phone', 'country', 'email']) {
+      const field = form.querySelector(`input[name="${name}"]`)!;
+      assert.ok(field, name);
+      assert.equal(field.hasAttribute('required'), true, name);
+      assert.equal(field.hasAttribute('readonly'), false, name);
+    }
+    const email = form.querySelector('input[name="email"]')!;
+    assert.equal(email.hasAttribute('value'), false, 'no address is known before sign-in');
+    assert.match(document.getElementById(email.getAttribute('aria-describedby')!)!.textContent.replace(/\s+/g, ' '),
+      /נפתחת לחשבון Google שאיתו מתחברים בשלב הבא/);
 
-    const plans = [...main.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
+    const consent = form.querySelector('.co-check')!;
+    assert.equal(consent.querySelectorAll('input[type="checkbox"][name="terms"][required]').length, 1);
+    assert.match(consent.textContent.replace(/\s+/g, ' '), /אני מאשר\/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול/);
+    for (const href of ['/purchase-terms', '/cancellation', '/terms', '/privacy']) {
+      assert.ok(consent.querySelector(`a[href="${href}"]`), `the consent links to ${href}`);
+    }
+
+    const buttons = [...form.querySelectorAll('button[type="submit"]')];
+    assert.equal(buttons.length, 1, 'exactly one primary action');
+    assert.equal(buttons[0].textContent.trim(), 'המשך לתשלום מאובטח');
+    const signIn = [...main.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`)];
+    assert.equal(signIn.length, 1, 'one plain sign-in link, for a teacher who already has an account');
+    assert.match(form.textContent.replace(/\s+/g, ' '), /בשלב הבא מתחברים עם Google, ואז עוברים לדף התשלום/);
+
+    const plans = [...form.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
     assert.equal(plans.length, 2);
     assert.match(plans[0], new RegExp(`^חודשי — ${PLANS.monthly.price} ש״ח לחודש`));
     assert.match(plans[0], /הוראת קבע/);
     assert.match(plans[1], new RegExp(`^שנתי — ${PLANS.yearly.price} ש״ח לשנה`));
     assert.match(plans[1], /תשלום אחד\. לא מתחדש אוטומטית\./);
+    assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
 
     for (const href of ['/purchase-terms', '/cancellation', '/terms', '/privacy', '/delivery']) {
       assert.ok(main.querySelector(`a[href="${href}"]`), `legal link ${href}`);
@@ -140,6 +167,29 @@ test('/payment, open, shows a visitor the two plans and one Google sign-in actio
     // The plan links stay on the server: the page never prints them.
     assert.equal(html.includes('pay.example'), false);
   }
+});
+
+test('/payment keeps a visitor\'s details in the tab only, and sends nothing before sign-in', () => {
+  const source = readFileSync(fileURLToPath(new URL('../src/pages/payment.astro', import.meta.url)), 'utf8');
+  const script = source.slice(source.indexOf('<script>'));
+  const guard = script.indexOf('if (!signedIn) {');
+  const send = script.indexOf("fetch('/api/checkout'");
+  assert.ok(guard > 0 && send > guard, 'the sign-in branch comes before the checkout request');
+  const branch = script.slice(guard, send);
+  assert.match(branch, /saveCheckoutDraft\(tabStorage\(\), \{ \.\.\.payload, email: /);
+  assert.match(branch, /window\.location\.assign\(form\.getAttribute\('data-sign-in-href'\)/);
+  assert.match(branch, /window\.location\.assign\([^\n]*\n\s*return;\n\s*\}/, 'the branch returns: nothing after it runs');
+  // The storage rules live in lib/checkoutDraft.ts (tests/checkout-draft.test.ts);
+  // the page touches the tab storage only through that module.
+  assert.match(script, /import \{[^}]*saveCheckoutDraft[^}]*takeCheckoutDraft[^}]*\} from '\.\.\/lib\/checkoutDraft';/);
+  assert.equal(script.split('sessionStorage').length - 1, 1, 'one guarded read of window.sessionStorage');
+  assert.equal(script.includes('localStorage'), false);
+  assert.match(script, /takeCheckoutDraft\(tabStorage\(\), \{ remove: signedIn \}\)/, 'the signed-in form removes the draft');
+  assert.match(script, /!field\.readOnly/, 'the Google account address is never overwritten by a typed one');
+  assert.match(script, /draftEmailDiffers\(draft\.email, accountEmail\)/, 'a different typed address is pointed out after sign-in');
+  // The privacy policy names the same key and every kept field.
+  const privacy = readFileSync(fileURLToPath(new URL('../src/data/site-pages/privacy.json', import.meta.url)), 'utf8');
+  assert.match(privacy, /noam-checkout-draft-v1: [^"]*מסלול, שם פרטי, שם משפחה, טלפון, מדינה ודוא״ל/);
 });
 
 test('/payment, open and signed in, shows the form with the Google address read-only', async () => {
@@ -150,6 +200,9 @@ test('/payment, open and signed in, shows the form with the Google address read-
   const form = document.querySelector('form[data-checkout-form]')!;
   assert.ok(form);
   assert.equal(form.getAttribute('action'), '/api/checkout');
+  assert.equal(form.getAttribute('data-signed-in'), '1');
+  assert.equal(form.getAttribute('method'), 'post');
+  assert.equal(form.querySelector('button[type="submit"]')!.textContent.trim(), 'מעבר לתשלום מאובטח');
   assert.equal(document.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`).length, 0, 'a signed-in teacher is not asked to sign in');
 
   const email = form.querySelector('input[name="email"]')!;
