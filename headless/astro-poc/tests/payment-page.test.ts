@@ -179,7 +179,8 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     assert.match(selected, /הוראת קבע/);
     const covers = selected.match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
     assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), selected);
-    assert.ok(selected.includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'));
+    assert.ok(selected.includes('אפשר לבטל בכל עת, בלי דמי ביטול.'));
+    assert.ok(selected.includes('מרגע שהביטול נכנס לתוקף לפי התנאים, לא יבוצעו חיובים נוספים.'));
     assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map(input => input.getAttribute('value')), ['monthly']);
     assert.ok(!form.textContent.includes('השנתי'));
 

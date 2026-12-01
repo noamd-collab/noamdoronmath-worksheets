@@ -148,7 +148,7 @@ const chargeText = plan.recurring
         <h2 id="selected-plan-name">{plan.recurring ? 'המסלול החודשי' : 'המסלול השנתי'}</h2>
         {offer.launchPreview && <p class="co-old-price">מחיר רגיל: <del>{price.regularPrice} ש״ח</del></p>}
         <p class="co-plan-charge">{chargeText}</p>
-        {plan.recurring && <p>כל חיוב מכסה חודש אחד: חיוב היום מכסה עד {monthlyCoverageEnd(now)}. אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.</p>}
+        {plan.recurring && <p>כל חיוב מכסה חודש אחד: חיוב היום מכסה עד {monthlyCoverageEnd(now)}. אפשר לבטל בכל עת, בלי דמי ביטול. מרגע שהביטול נכנס לתוקף לפי התנאים, לא יבוצעו חיובים נוספים. הגישה נשארת עד סוף החודש ששולם.</p>}
       </section>
 
       <h2 class="co-sub">פרטי הלקוח</h2>

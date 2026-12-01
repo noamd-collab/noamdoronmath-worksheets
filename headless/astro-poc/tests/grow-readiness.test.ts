@@ -282,7 +282,7 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
     // The monthly plan says until when one charge covers and what a cancellation leaves in place.
     assert.ok(page.includes('כל חיוב מכסה חודש אחד: חיוב היום מכסה עד {monthlyCoverageEnd(now)}.'));
-    assert.ok(page.includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'));
+    assert.ok(page.includes('אפשר לבטל בכל עת, בלי דמי ביטול. מרגע שהביטול נכנס לתוקף לפי התנאים, לא יבוצעו חיובים נוספים. הגישה נשארת עד סוף החודש ששולם.'));
     // Only the owner stopping the standing order ends the charges, so the purchase page does not promise that.
     assert.ok(!page.includes('לא יהיה חיוב נוסף'));
     assert.ok(page.includes('Grow'));
