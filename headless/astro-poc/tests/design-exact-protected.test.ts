@@ -255,7 +255,7 @@ function beforeGrowLegalLinks(file: string, content: string): string {
   if (file !== 'src/data/home-page.json') return content;
   const hunks: Array<[string, string]> = [
     [
-      '\n      { "label": "תנאי רכישה — אזור המורים", "href": "/purchase-terms" },\n      { "label": "ביטול עסקה והחזר", "href": "/cancellation" },\n      { "label": "מדיניות אספקת השירות", "href": "/delivery" },',
+      '\n      { "label": "תקנון ותנאי רכישה", "href": "/purchase-terms" },\n      { "label": "ביטול עסקה והחזר", "href": "/cancellation" },\n      { "label": "מדיניות אספקת השירות", "href": "/delivery" },',
       '',
     ],
     [

@@ -11,10 +11,13 @@ export const prerender = false;
 // only when a payment can be honoured.
 const purchase = await purchaseStateFor(Astro.request, Astro.locals);
 const paymentOpen = purchase.open;
-// The access opens for the Google account that pays. The form is rendered only
-// for a signed-in teacher, and the e-mail is that account's confirmed address.
+// The access opens for the Google account that pays. A visitor sees the whole
+// checkout form (customer details and the terms consent) before signing in;
+// the handoff to the payment page happens only from a signed-in session, and
+// then the e-mail is that account's confirmed address.
 const teacherEmail = purchase.teacher.ok ? purchase.teacher.email : '';
 const signedIn = purchase.teacher.ok;
+const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fteachers%2Fstart';
 // TODO(after the paid-gate branch merges): if this account already has paid
 // access (src/lib/teacherEntitlement.ts), show that instead of the form so the
 // same teacher is not sold a second plan by accident.
@@ -69,8 +72,8 @@ const plans = [
         </p>
       ) : (
         <p class="co-lede">
-          מתחברים עם Google, בוחרים מסלול וממשיכים לדף התשלום המאובטח. המסלול החודשי הוא הוראת קבע
-          שמתחדשת כל חודש עד שמבטלים. המסלול השנתי הוא תשלום אחד ואינו מתחדש.
+          בוחרים מסלול, ממלאים פרטים, מתחברים עם Google וממשיכים לדף התשלום המאובטח. המסלול החודשי הוא
+          הוראת קבע שמתחדשת כל חודש עד שמבטלים. המסלול השנתי הוא תשלום אחד ואינו מתחדש.
         </p>
       )}
       <p class="co-lede">
@@ -79,8 +82,15 @@ const plans = [
       </p>
     </header>
 
-    {signedIn ? (
-    <form class="co-form" method="post" action="/api/checkout" novalidate data-checkout-form>
+    <form
+      class="co-form"
+      method={signedIn ? 'post' : 'dialog'}
+      action="/api/checkout"
+      novalidate
+      data-checkout-form
+      data-signed-in={signedIn ? '1' : '0'}
+      data-sign-in-href={SIGN_IN_HREF}
+    >
       <fieldset class="co-plans">
         <legend>בחירת מסלול</legend>
         {
@@ -138,11 +148,22 @@ const plans = [
         </label>
         <label class="co-field co-field--wide">
           <span>כתובת דוא״ל</span>
-          <input name="email" type="email" value={teacherEmail} readonly aria-describedby="co-email-hint" />
-          <small id="co-email-hint" class="co-hint">
-            זו כתובת הדוא״ל של חשבון Google שאיתו התחברתם, והגישה לאזור המורים נפתחת לכתובת הזו. בדף התשלום
-            של Grow יש להזין את אותה כתובת בדיוק.
-          </small>
+          {signedIn ? (
+            <input name="email" type="email" value={teacherEmail} readonly aria-describedby="co-email-hint" />
+          ) : (
+            <input name="email" type="email" autocomplete="email" required aria-describedby="co-email-hint" />
+          )}
+          {signedIn ? (
+            <small id="co-email-hint" class="co-hint">
+              זו כתובת הדוא״ל של חשבון Google שאיתו התחברתם, והגישה לאזור המורים נפתחת לכתובת הזו. בדף התשלום
+              של Grow יש להזין את אותה כתובת בדיוק.
+            </small>
+          ) : (
+            <small id="co-email-hint" class="co-hint">
+              כתובת הדוא״ל של חשבון Google שלך. הגישה לאזור המורים נפתחת לחשבון Google שאיתו מתחברים בשלב הבא,
+              ובדף התשלום של Grow יש להזין את אותה כתובת בדיוק.
+            </small>
+          )}
         </label>
       </div>
 
@@ -150,7 +171,7 @@ const plans = [
         <label class="co-check">
           <input type="checkbox" name="terms" value="1" required data-terms-checkbox />
           <span>
-            אני מאשר/ת את תנאי הרכישה ואת מדיניות הביטול,
+            אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול,
             <span data-plan-consent="monthly">
               ורוכש/ת גישה במסלול החודשי: {PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש
               עד לביטול.
@@ -158,7 +179,7 @@ const plans = [
             <span data-plan-consent="yearly" hidden>
               ורוכש/ת גישה ל־{PLANS.yearly.days} יום ב־{PLANS.yearly.price} ש״ח, בתשלום אחד, בלי חידוש אוטומטי.
             </span>
-            <a href="/purchase-terms" target="_blank" rel="noopener">תנאי הרכישה</a>
+            <a href="/purchase-terms" target="_blank" rel="noopener">התקנון ותנאי הרכישה</a>
             ·
             <a href="/cancellation" target="_blank" rel="noopener">מדיניות הביטול</a>
             ·
@@ -174,45 +195,29 @@ const plans = [
         <strong><span data-plan-total>{PLANS.monthly.price}</span> ש״ח<span data-plan-period> לחודש</span></strong>
       </div>
 
-      <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+      {signedIn ? (
+        <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+      ) : (
+        <button class="co-submit" type="submit">המשך לתשלום מאובטח</button>
+      )}
+      {!signedIn && (
+        <p class="co-hint">
+          הגישה לאזור המורים נפתחת לחשבון Google שאיתו מתחברים, ולכן בשלב הבא מתחברים עם Google, ואז עוברים
+          לדף התשלום. הפרטים שמילאת נשמרים בלשונית הזו בלבד, עד שחוזרים מההתחברות. אם הדפדפן חוסם שמירה,
+          ממלאים אותם שוב.
+          <a href={SIGN_IN_HREF}>כבר יש לך חשבון? התחברות עם Google</a>
+        </p>
+      )}
 
       <p class="co-pay">
         התשלום מתבצע בדף התשלום של Grow, חברת תשלומים בעלת רישיון מרשות ניירות ערך. אמצעי התשלום הזמינים
         לכל מסלול מוצגים שם לפני אישור העסקה. איננו רואים ואיננו שומרים את פרטי הכרטיס או החשבון.
       </p>
+      <noscript>
+        <p class="co-status" data-state="error">כדי להמשיך לתשלום צריך להפעיל JavaScript בדפדפן.</p>
+      </noscript>
       <p class="co-status" role="status" aria-live="polite" data-checkout-status></p>
     </form>
-    ) : (
-    <section class="co-signin" aria-labelledby="co-signin-plans">
-      <h2 class="co-sub" id="co-signin-plans">המסלולים</h2>
-      <ul class="co-plans co-plans--list">
-        {
-          plans.map((plan) => (
-            <li class="co-plan co-plan--static">
-              <span class="co-plan__body">
-                <span class="co-plan__name">{plan.name} — {plan.priceLabel}</span>
-                <span class="co-plan__note">{plan.note}</span>
-                <span class="co-plan__meta">{plan.meta}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="co-hint">
-        הגישה לאזור המורים נפתחת לחשבון Google שאיתו מתחברים, ולכן ההתחברות קודמת לתשלום.
-      </p>
-      <a class="co-submit co-submit--link" href="/teachers/login?returnTo=%2Fteachers%2Fstart">התחברות עם Google כדי להמשיך</a>
-      <p class="co-pay">
-        לפני התשלום מאשרים את <a href="/purchase-terms">תנאי הרכישה</a> ואת
-        <a href="/cancellation">מדיניות הביטול</a>. באתר מפורסמים גם
-        <a href="/terms">תנאי השימוש</a> ו<a href="/privacy">מדיניות הפרטיות</a>.
-      </p>
-      <p class="co-pay">
-        התשלום מתבצע בדף התשלום של Grow, חברת תשלומים בעלת רישיון מרשות ניירות ערך. איננו רואים ואיננו
-        שומרים את פרטי הכרטיס או החשבון.
-      </p>
-    </section>
-    )}
 
     <section class="co-help" aria-label="עזרה">
       <h2>צריך עזרה?</h2>
@@ -230,11 +235,25 @@ const plans = [
   </main>
 
   <script>
+    import { CHECKOUT_DRAFT_FIELDS, draftEmailDiffers, saveCheckoutDraft, takeCheckoutDraft } from '../lib/checkoutDraft';
+
     const form = document.querySelector('[data-checkout-form]');
     const status = document.querySelector('[data-checkout-status]');
     const totalNodes = document.querySelectorAll('[data-plan-total]');
     const periodNodes = document.querySelectorAll('[data-plan-period]');
     const consentNodes = document.querySelectorAll('[data-plan-consent]');
+    // A visitor fills the form before signing in. The details wait in this tab
+    // only (lib/checkoutDraft.ts), are never sent before sign-in, and are removed
+    // once the signed-in form has taken them back. The consent is never kept.
+    const signedIn = form?.getAttribute('data-signed-in') === '1';
+
+    function tabStorage() {
+      try {
+        return window.sessionStorage;
+      } catch {
+        return null;
+      }
+    }
     // The server renders the price of each plan on its radio button.
     const priceOf = (plan) => form?.querySelector(`input[name="plan"][value="${plan}"]`)?.getAttribute('data-plan-price') || '';
 
@@ -250,9 +269,28 @@ const plans = [
       consentNodes.forEach((node) => (node.hidden = node.getAttribute('data-plan-consent') !== plan));
     }
 
+    function restoreDraft() {
+      const draft = takeCheckoutDraft(tabStorage(), { remove: signedIn });
+      if (!draft || !form) return;
+      const plan = form.querySelector(`input[name="plan"][value="${draft.plan}"]`);
+      if (plan instanceof HTMLInputElement) plan.checked = true;
+      CHECKOUT_DRAFT_FIELDS.forEach((name) => {
+        const field = form.querySelector(`input[name="${name}"]`);
+        // The signed-in e-mail is the Google account's address and stays as it is.
+        if (field instanceof HTMLInputElement && !field.readOnly && draft[name]) field.value = draft[name];
+      });
+      if (!signedIn || !status) return;
+      const account = form.querySelector('input[name="email"]');
+      const accountEmail = account instanceof HTMLInputElement ? account.value : '';
+      status.textContent = draftEmailDiffers(draft.email, accountEmail)
+        ? `התחברת עם ${accountEmail}. הגישה תיפתח לכתובת הזו, ולא לכתובת שהקלדת קודם. נשאר לאשר את התקנון ולעבור לתשלום.`
+        : 'התחברת. נשאר לאשר את התקנון ולעבור לתשלום.';
+    }
+
     form?.querySelectorAll('input[name="plan"]').forEach((input) => {
       input.addEventListener('change', syncSummary);
     });
+    restoreDraft();
     syncSummary();
 
     form?.addEventListener('submit', async (event) => {
@@ -274,8 +312,16 @@ const plans = [
 
       if (!form.reportValidity()) return;
       if (!payload.terms) {
-        status.textContent = 'צריך לאשר את תנאי הרכישה ומדיניות הביטול כדי להמשיך.';
+        status.textContent = 'צריך לאשר את התקנון ומדיניות הביטול כדי להמשיך.';
         status.setAttribute('data-state', 'error');
+        return;
+      }
+
+      if (!signedIn) {
+        // Nothing is sent yet: the purchase starts only from a signed-in session.
+        saveCheckoutDraft(tabStorage(), { ...payload, email: String(data.get('email') || '') });
+        status.textContent = 'מעבירים אותך להתחברות עם Google…';
+        window.location.assign(form.getAttribute('data-sign-in-href') || '/teachers/login');
         return;
       }
 
