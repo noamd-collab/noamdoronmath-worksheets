@@ -65,6 +65,13 @@ for s in "${SLUGS_TO_RUN[@]}"; do
     echo "drag step$st exit $d : $(tail -1 "$OUT/$s.drag$st.txt")"
   done
 done
+# TEST ONLY, never merge: fail whenever an earlier verdict for the same files was restored.
+# This gives a pass and then a fail on one fingerprint, to check on GitHub that a newer
+# fail outranks an older pass.
+if [ -f "$GITHUB_WORKSPACE/.live-audit-verdict/verdict.txt" ]; then
+  echo "TEST ONLY: failing on purpose because an earlier verdict exists"
+  rc=1
+fi
 echo
 echo "summary: python3 $TOOLS/summarize_live.py --tools $TOOLS ${SLUGS_TO_RUN[*]}"
 exit $rc
