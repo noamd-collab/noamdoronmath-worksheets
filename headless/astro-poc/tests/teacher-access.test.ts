@@ -248,11 +248,11 @@ test('owner cookies and all failure responses remain private and non-indexable',
 });
 
 test('return path preserves teacher scope encoding and rejects other routes, tokens and URL tricks', () => {
-  for (const path of ['/teachers/app', '/teachers/start', '/teachers/generate',
+  for (const path of ['/teachers/app', '/teachers/start', '/teachers/generate', '/payment?plan=monthly', '/payment?plan=yearly',
     '/teachers/app?grade=3&topic=10&level=a&edition=elementary-20261108-r1&minutes=20&pick=1%2C2',
     '/teachers/start?note=%D7%A9%D7%9C%D7%95%D7%9D']) assert.equal(sanitizeTeacherReturnTo(path), path);
   for (const attack of [
-    null, undefined, '', '/learning.html', '/teachers', '/teachers/app/else', '/teachers/app/../start',
+    null, undefined, '', '/payment', '/payment?plan=free', '/payment?plan=monthly&plan=yearly', '/payment?plan=yearly&next=https://evil.test', 'https://evil.test/payment?plan=monthly', '/learning.html', '/teachers', '/teachers/app/else', '/teachers/app/../start',
     'https://evil.test/teachers/app', '//evil.test/teachers/app', ' /teachers/app', '/teachers/app ',
     '/teachers\\app', '/teachers/app#access_token=secret', '/teachers/app#section', '/teachers/%61pp',
     '/teachers/app?access_token=secret', '/teachers/app?refresh_token=secret', '/teachers/app?id_token=secret',
