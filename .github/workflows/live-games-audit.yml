@@ -45,7 +45,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: live-games-audit
+  # One queue per branch. The publish and weekly runs all belong to main, so they still
+  # wait for each other. A manual run from another branch gets its own queue: in a shared
+  # one it would replace the waiting audit of the latest publish.
+  group: live-games-audit-${{ github.ref }}
   cancel-in-progress: false
 
 env:
