@@ -1,59 +1,62 @@
-# game-audit — the live games harness
+# סוויטת 54 המשחקים
 
-Browser checks for the Eliyahu games corner. Every tool here runs against a URL, writes its output
-under this directory and never touches the site. The GitHub workflow
-`.github/workflows/live-games-audit.yml` runs exactly these files.
+מקור האמת הוא `catalog-54.json`: 54 כרטיסים חיים שנקראו מפינת המשחקים, 52 משחקי מנוע ושני משחקים ותיקים. השם והכיתה הם נוסח האתר, לא שם הקובץ. `catalog.mjs` בוחר קודם את `maabadat-haparabolot` (באתר: „משחק הפונקציה הריבועית עם אליהו”). אין בתשתית זו שינוי מקור משחק, מיזוג או פרסום.
 
-## What is here
+## מה נבדק
 
-| File | Role |
+| כלי | היקף |
 |---|---|
-| `live_audit.sh` | Runs all three checks per slug and exits non-zero if any of them fails |
-| `shots-live.mjs` | Screenshots every step at phone 390 and desktop 1280, layout checks, and the zero-pointer flow |
-| `shots.mjs` | The same against the local build (file:// pages built from the worktree's engine) |
-| `page_audit.mjs` | Keyboard reachability and per-step layout problems |
-| `drag_probe.mjs` | Proves a pointer drag still moves the handles |
-| `_browser.mjs` | Shared browser bootstrap for the two audit scripts |
-| `live_flow.mjs` | Runs one flow module against one URL at both viewports and asserts the score |
-| `summarize_live.py` | Builds the results table from the three outputs |
-| `contact_sheet.py` | Puts every step of one game into a single image |
-| `flows/<slug>.mjs` | The per-game play-through, one file per game |
+| `run-catalog-flows.mjs` | מסלול מלא לכל משחק בשני גדלים, ציון וסיום, שגיאות דפדפן וצילומים |
+| `live_audit.sh` | כברירת מחדל כל 54 המשחקים; במשחקי מנוע נשמרים כל צילומי השלבים, page audit וגרירה, נוסף למסלול מלא |
+| `shots-live.mjs` | סריקת תצוגה בכל שלב; לאחריה טעינה מחדש וזרימת פקדים אמיתית — לא משתמשת ב־goStep כדי לפתור משחק |
+| `mobile-smoke.mjs` | אתר חי בלבד: תפריט בית → משחקים → הקשה על הכרטיס → טעינת המשחק; Chromium touch ‏390×844 |
+| `post-deploy-audit.mjs` | 16 שערי שלמות: אינדקס וחבילה דחוסה, 54 נתיבי משחק, chunks של 52 משחקי מנוע, קוד inline מקורי של שני הוותיקים, רגרסיית בונוס ומגבלת payload |
+| `summarize_live.py` | סיכום שנכשל גם על מסלול חסר, ציון חלקי, ראיה חסרה או תקלה |
+| `mobile-summary.mjs` | סיכום טעינה חיה נפרד מזרימת המשחק |
 
-## Run it
+משחקי המנוע דורשים 320/320. `eliyahu-pythagoras` ו־`kefel-mekutsar-2` דורשים **300/300**, עם `auditMeta` ו־`verifyFinal` ייעודיים. לכפל המקוצר אין נתיב `/play`: דף המשחק עצמו הוא `/games/kefel-mekutsar-2`. בדיקות layout/drag של המנוע אינן מתאימות ל־legacy ולכן מסומנות N/A, לא PASS.
 
-```bash
-APP=$PWD/headless/astro-poc \
-TOOLS=$PWD/tools/game-audit \
-A11Y=$PWD/tools/game-audit \
-BASE=https://www.noamdoronmath.co.il \
-bash tools/game-audit/live_audit.sh mad-hazavit kod-batzadim
-```
-
-`APP` must be the directory whose `node_modules` contains `puppeteer-core` (`npm ci` there first).
-The browser comes from `BROWSER_PATH`, or from the first Chromium-family binary found. Results:
-
-- `shots-live/<slug>/<vp>-<NN>.png` and `summary.json`
-- `audit-live/<slug>.json`
-- `verify-live/<slug>.{shots,audit,drag1,drag3,drag5}.txt`
-
-Then:
+## הפעלה
 
 ```bash
-python3 tools/game-audit/summarize_live.py --tools tools/game-audit <slug>...
-python3 tools/game-audit/contact_sheet.py --tools tools/game-audit <slug>
+export APP_DIR="$PWD/headless/astro-poc"
+export PUPPETEER_ROOT="$APP_DIR"
+export BROWSER_PATH="/usr/bin/google-chrome" # או נתיב Chrome/Edge במחשב
+node tools/game-audit/catalog.mjs check
+node --test tools/game-audit/catalog.test.mjs
+python3 tools/game-audit/test_summarize.py
+node --test tools/game-audit/integrity.test.mjs
+
+# ללא fallback מקומי; ברירת מחדל כל 54 ובשתי התצוגות
+node tools/game-audit/run-catalog-flows.mjs --target=live --concurrency=1 --delay=8000
+# פיתוח מקומי: ראיה נפרדת, לא הוכחה לאתר
+node tools/game-audit/run-catalog-flows.mjs --target=local --slugs=maabadat-haparabolot
+
+# בדיקת התפריט וטעינת כל המשחקים באתר החי
+node tools/game-audit/mobile-smoke.mjs --concurrency=1 --delay=8000
+
+# אודיט מנוע מלא; אפשר להעביר slugs אחרי שם הסקריפט
+APP="$APP_DIR" TOOLS="$PWD/tools/game-audit" BASE=https://www.noamdoronmath.co.il \
+  bash tools/game-audit/live_audit.sh
 ```
 
-## Rules that keep the results honest
+הסקריפטים מייצרים ראיות תחת `shots-live`, `audit-live`, `verify-live`, `catalog-results` ו־`mobile-smoke`; התיקיות מוחרגות מ־Git. `--out=/absolute/path` מאפשר לשמר ריצות נפרדות ולא לדרוס ראיות קודמות. ניתן לבחור `--vp=phone` או `desktop` במריץ המסלולים.
 
-1. Run `--steps=all` once per game and keep that run as the record; a targeted rerun after a fix
-   overwrites `summary.json` with fewer steps.
-2. A green flow is not a clean screen: read the contact sheet for clipping and layout.
-3. Success is `total 320` at both viewports, no console errors, no horizontal overflow and no target
-   under 44px.
-4. One known probe false positive: on `kod-batzadim` step 5 the loop scene reports `text, repeatDot`
-   as handles that do not move. A real mouse drag on the dot does change the repeat count (1 -> 2 -> 1),
-   because the probe drives synthetic pointer events in a different coordinate space than the SVG
-   group. `kod-batzadim` is therefore not in the workflow's default slug list; audit it manually and
-   read the drag line with that in mind.
-5. These outputs are generated, never committed: `shots-live/`, `audit-live/`, `verify-live/`,
-   `contact/` are ignored by `.gitignore` in this directory.
+## פירוש תוצאות
+
+* **מסלול משחק עבר** = סיום טבעי וציון מלא בשני הגדלים, ללא שגיאות שנתפסו במסלול. ברירת המחדל משתמשת בכפתורים ובמקלדת וללא גרירה; חלק מהמסלולים הקיימים משתמשים ב־click. אין לטעון באופן גורף ל־Tab-only או keyboard-only. האפשרות `--keyboard-only=1` מפעילה מתאם כפתורים ומוודאת שלא נרשמו אירועי מצביע; אינה בדיקת סדר Tab מלאה.
+* **נטען** אינו **עבר ללא שגיאות**. בדיקת הנייד שומרת console.error, pageerror, HTTP≥400 ובקשות כושלות. שגיאת מעטפת/Wix נשארת כשל גם כאשר iframe המשחק עובד. ERR_ABORTED כתוצאה מניווט נשמר בנפרד.
+* HTTP429 עוצר את מריץ הנייד/המסלולים ומותיר את השאר BLOCKED. אין retry בלתי מוגבל, עקיפת אתגר או מעבר שקט למקומי. ניסיונות קודמים נשמרים.
+* מקומי ו־`verified-local` אינם חי. ב־CI רק לאחר שער השוואת הבתים של ה־RELEASE_SHA מותר להפעיל `CI_USE_VERIFIED_PAGES=1` עבור בדיקות המנוע. בדיקת הנייד נשארת חיה בכל מקרה. ערך `releaseSha` במניפסט הוא צילום היסטורי; ב־CI נרשם בנפרד `AUDITED_RELEASE_SHA` הנוכחי.
+* PASS של זרימה אינו אישור נגישות מלא. הבדיקות הפיזיות ב־iPhone/Safari, סדר Tab מלא, קורא מסך ותוכן מתמטי אינן כלולות בהצהרה הזו. ממצאי clipping וגודל מטרות אינם נמחקים בגלל ציון מלא.
+* `kod-batzadim` נכלל בסוויטה. התראת drag היסטורית אינה החרגה אוטומטית: כשל מדווח ומחייב ראיית אבחנה, לא השתקה.
+
+## GitHub Actions והפעלה בייצור
+
+ה־workflow נשאר ידני, שבועי ואחרי `publish-baseline` מוצלח. הקוד וה־workflow חייבים להתמזג ל־`main` כדי להפעיל טריגרים בגרסה החדשה; עותק מול `headless/astro-poc-baseline` שומר על עקביות התשתית. אין צורך לפרסם את האתר לשינוי בדיקות בלבד. כל ריצה משמרת את גרסת הרץ שמתאימה ל־workflow, בונה את ה־RELEASE_SHA מ־main, מאמתת שלמות, בודקת נייד חי ומריצה את בדיקות ההתנהגות. כשל נייד אינו מונע איסוף התנהגות אך מכשיל את השער הסופי. זמני הבדיקות הוגדלו ל־120 דקות; בדיקות המנוע המקומיות מוגבלות ל־3 במקביל, בדיקת הנייד חיה וסדרתית.
+
+לפני הוספת משחק עתידי: עדכנו את המניפסט מתוך כרטיס אמיתי, כתבו זרימה ב־`flows/<slug>.mjs`, בדקו סיום וניקוד בשתי תצוגות ועדכנו את ספירות בדיקות היחידה. שלד שלא הושלם אינו כיסוי.
+
+### תאימות למנגנון החיסכון מ־PR #778
+
+נשמר מנגנון `audit-fingerprint.mjs` שכבר מוזג ל־main. הוא חל **רק על 52 משחקי המנוע שנבדקים בקבצים המקומיים המאומתים**. הקלט כולל מקורות מנוע, מפרטים נבחרים, theme/fonts, כל קוד הרץ, גרסת Puppeteer, גרסת הדפדפן וקובץ ה־workflow. תיקיות ראיות חדשות אינן משנות את הטביעה. אחרי פרסום ניתן לדלג רק אם פסק הדין האחרון עבור אותה טביעה הוא PASS. ריצה שבועית תמיד בודקת מחדש; ריצה ידנית בודקת מחדש אלא אם `browser_audit=false` ובאמת קיים PASS תואם. שלמות הקוד החי, בדיקת הנייד ושני מסלולי ה־legacy החיים **רצים בכל פעם** ואינם מקבלים PASS מהמטמון. דילוג מדווח כ־„לא הורץ מחדש” עם קישור לראיה הקודמת.

@@ -1,64 +1,99 @@
-// Zero-pointer play-through for kod-batzadim: the program is built with the
-// on-screen command buttons and run with "הרץ מההתחלה", never with a drag.
-// Each scene has one goal on the grid, so the flow clears the program and
-// builds a shortest path: the build and debug scenes end at (2,2), the loop
-// scene at (3,1).
-export default async function (page, { vp, shot, wait, log }) {
-  const expect = (ok, message) => { if (!ok) throw new Error(`flow(${vp}): ${message}`); };
+// משחק קוד בצעדים עם אליהו — real keyboard controls only, no state writes.
+export default async function (page, { vp, shot, log }) {
+  const expect = (ok, message) => { if (!ok) throw new Error(`kod-batzadim(${vp}): ${message}`); };
   const state = () => page.evaluate(() => {
-    const s = window.__lesson && window.__lesson.state;
-    return s ? { idx: s.idx, ready: !!s.sceneReady, done: !!s.done } : null;
+    const L = window.__lesson;
+    return { idx: L.state.idx, mode: L.steps[L.state.idx].mode, ready: !!L.state.sceneReady,
+      done: !!L.state.done, scene: L.state.scene, total: L.report().total };
   });
-  const note = () => page.$eval('#sceneNote', (el) => el.textContent).catch(() => '');
-  const click = async (sel, times = 1) => {
-    for (let i = 0; i < times; i += 1) { await page.click(sel); await wait(110); }
-    await wait(400);
+  const key = async (selector, value = 'Enter') => {
+    await page.waitForSelector(selector, { visible: true, timeout: 10000 });
+    await page.$eval(selector, el => el.scrollIntoView({ block: 'center' }));
+    expect(await page.$eval(selector, el => !el.disabled), `disabled control ${selector}`);
+    await page.$eval(selector, el => el.focus());
+    await page.keyboard.press(value);
   };
-
-  // (2,2) for the build and debug scenes, (3,1) for the loop scene.
-  const PROGRAMS = {
-    1: ['addR', 'addR', 'addU', 'addU'],
-    3: ['addR', 'addR', 'addU', 'addU'],
-  };
-  // The loop scene wants the repeat block, three times, not single steps.
-  const LOOP = { step: 5, repeat: 3 };
-
-  log(`start vp=${vp}`);
-  await click('#next');
-
-  let guard = 0;
-  for (;;) {
-    guard += 1;
-    if (guard > 20) throw new Error('flow: too many steps');
+  const at = async idx => {
+    await page.waitForFunction(i => window.__lesson.state.idx === i, { timeout: 10000 }, idx);
     const s = await state();
-    const mode = await page.evaluate((k) => window.__lesson.steps[k].mode, s.idx);
-    if (mode === 'finish') break;
-    if (mode === 'scene') {
-      await click('#clearCode');
-      if (s.idx === LOOP.step) {
-        await click('#repeatPlus', LOOP.repeat - 1);
-        await click('#addB');
-      } else {
-        for (const cmd of PROGRAMS[s.idx] || []) await click(`#${cmd}`);
-      }
-      await click('#runCode');
-      await wait(900);
-      const after = await state();
-      log(`scene${s.idx} ${JSON.stringify(after)}`);
-      expect(after.ready, `scene ${s.idx} not solved: ${await note()}`);
-      await shot(`s${s.idx}`);
-    } else if (mode === 'quiz') {
-      const k = await page.evaluate(() => {
-        const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c);
-      });
-      await click(`#opt${k}`);
-      const q = await state();
-      log(`quiz${s.idx} opt${k} ${JSON.stringify(q)}`);
-      expect(q.done, `quiz ${s.idx} not solved`);
-    }
-    await click('#next');
-  }
-  const total = await page.evaluate(() => window.__lesson.report().total);
-  log(`finished, total ${total}`);
-  expect(total === 320, `total ${total}, expected 320`);
+    expect(s.idx === idx, `expected step ${idx}, got ${s.idx}`);
+    return s;
+  };
+  const next = async idx => { await key('#next'); await at(idx); };
+  const program = async wanted => {
+    const s = await state();
+    expect(JSON.stringify(s.scene.program) === JSON.stringify(wanted), `unexpected program ${JSON.stringify(s.scene)}`);
+  };
+  const solved = async (idx, x, y, traceLength) => {
+    const s = await state();
+    expect(s.idx === idx && s.ready, `scene ${idx} did not unlock next: ${JSON.stringify(s)}`);
+    expect(!s.scene.fault && s.scene.trace.length === traceLength, `scene ${idx} incorrect trace: ${JSON.stringify(s.scene)}`);
+    const end = s.scene.trace.at(-1);
+    expect(end.x === x && end.y === y, `scene ${idx} wrong endpoint`);
+    log(`scene${idx} PASS ${JSON.stringify(s)}`);
+    await shot(`scene-${idx}-solved`);
+  };
+  const quiz = async idx => {
+    await at(idx);
+    const answer = await page.evaluate(() => {
+      const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex(o => o.c);
+    });
+    expect(answer >= 0, `quiz ${idx} no answer key`);
+    await key(`#opt${answer}`);
+    const s = await state();
+    expect(s.done, `quiz ${idx} not done`);
+    log(`quiz${idx} PASS opt${answer} score=${s.total}`);
+    await next(idx + 1);
+  };
+
+  log(`start vp=${vp}; all interaction through focused controls and keyboard`);
+  await at(0);
+  await next(1);
+  expect(!(await state()).ready, 'sequence unexpectedly ready before running');
+  await program([]);
+  for (const command of ['R', 'R', 'U', 'U']) await key(`#add${command}`);
+  await program(['R', 'R', 'U', 'U']);
+  expect(!(await state()).ready, 'sequence unlocked before execution');
+  await key('#runCode');
+  await solved(1, 2, 2, 5);
+  await next(2);
+  await quiz(2);
+
+  await at(3);
+  await program(['R', 'U', 'R', 'U']);
+  await key('#runCode');
+  const broken = await state();
+  expect(!broken.ready && broken.scene.fault?.kind === 'wall' && broken.scene.fault.step === 2,
+    `debug must first demonstrate wall at command 2: ${JSON.stringify(broken)}`);
+  log(`scene3 initial fault PASS ${JSON.stringify(broken.scene)}`);
+  await shot('scene-3-wall-before-repair');
+  // Move the third command earlier using the actual slot keyboard interface.
+  await key('#slot2', 'ArrowLeft');
+  await page.keyboard.press('Enter');
+  await program(['R', 'R', 'U', 'U']);
+  expect(!(await state()).ready, 'debug unlocked without rerun');
+  await key('#runCode');
+  await solved(3, 2, 2, 5);
+  await next(4);
+  await quiz(4);
+
+  await at(5);
+  await key('#addB', 'Space');
+  await program(['B']);
+  await key('#repeatHandle', 'ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  expect((await state()).scene.repeat === 3, 'repeat slider did not reach 3');
+  expect(!(await state()).ready, 'loop unlocked without execution');
+  await page.keyboard.press('Enter');
+  await solved(5, 3, 1, 7);
+  await next(6);
+  await quiz(6);
+  await quiz(7);
+
+  const final = await at(8);
+  expect(final.mode === 'finish' && final.total === 320, `incorrect final state ${JSON.stringify(final)}`);
+  await page.waitForFunction(() => !window.__lesson.counting && document.querySelector('#scoreBig')?.textContent.trim() === '320', { timeout: 10000 });
+  await page.$eval('#scoreBig', el => el.scrollIntoView({ block: 'center' }));
+  await shot('final-320');
+  log(`finish PASS idx=8 mode=finish score=${final.total} expected=320`);
 }
