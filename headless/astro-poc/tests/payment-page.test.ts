@@ -18,6 +18,7 @@ import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import { PLANS } from '../src/lib/checkout';
+import { TEACHER_FAQ } from '../src/lib/teacherLandingContent';
 import { PAYMENT_TEST_OWNER_EMAIL } from '../src/lib/paymentAccess';
 
 const require = createRequire(import.meta.url);
@@ -30,13 +31,16 @@ async function compilePage(relative: string) {
   const compiled = await compileAstro(readFileSync(file, 'utf8'), { ...compileOptions, filename: file });
   // The shell prints the props a page passes, so the noindex choice is visible.
   const shell = await compileAstro(
-    `<!doctype html><html lang="he" dir="rtl"><head><title>{Astro.props.title}</title>{Astro.props.noindex && <meta name="robots" content="noindex, nofollow">}</head><body><slot /></body></html>`,
+    `<!doctype html><html lang="he" dir="rtl"><head><title>{Astro.props.title}</title><meta name="description" content={Astro.props.description} />{Astro.props.noindex && <meta name="robots" content="noindex, nofollow">}</head><body><slot /></body></html>`,
     compileOptions
   );
   const bundled = await build({
     stdin: { contents: compiled.code, loader: 'ts', resolveDir: dirname(file) },
     bundle: true, write: false, format: 'esm', platform: 'node',
     plugins: [{ name: 'payment-page-test', setup(builder) {
+      // Local renderer has no Wix runtime binding for the optional demonstration video.
+      builder.onResolve({ filter: /^astro:env\/server$/ }, () => ({ path: 'env', namespace: 'fixture' }));
+      builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'export const getSecret = () => undefined;', loader: 'js' }));
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherGenerationStore$/ }, () => ({ path: 'trial', namespace: 'fixture' }));
@@ -227,7 +231,7 @@ test('the owner can rehearse the form on /payment while it is closed to everyone
 });
 
 function plansSection(document: Document) {
-  const sections = document.querySelectorAll('#teacher-plans');
+  const sections = document.querySelectorAll('#pricing');
   assert.equal(sections.length, 1);
   return sections[0];
 }
@@ -236,22 +240,22 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
   const open = await render(teachersPage, '/teachers', 'anonymous', READY);
   assertPrivate(open.response);
   const offer = plansSection(open.document);
-  assert.deepEqual([...offer.querySelectorAll('a')].map((link) => link.getAttribute('href')), ['/payment']);
-  assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price} ש״ח לחודש`));
-  assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price} ש״ח לשנה`));
+  assert.deepEqual([...offer.querySelectorAll('a[href="/payment"]')].map((link) => link.textContent.trim()), ['לבחירת המסלול החודשי', 'לבחירת המסלול השנתי']);
+  assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
+  assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
 
   for (const access of ['anonymous', 'google:teacher@example.test']) {
     const closed = await render(teachersPage, '/teachers', access, NOT_READY);
     assertPrivate(closed.response);
     const note = plansSection(closed.document);
-    assert.equal(note.textContent.replace(/\s+/g, ' ').trim(), 'הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.', access);
-    assert.equal(note.querySelector('a, button'), null, access);
+    assert.match(note.textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./, access);
+    assert.equal(note.querySelector('a[href="/payment"], button, form'), null, access);
     assert.equal(closed.html.includes('href="/payment"'), false, access);
   }
 
   // Rehearsal: the owner sees the offer before it is open to everyone else.
   const owner = await render(teachersPage, '/teachers', 'google:' + PAYMENT_TEST_OWNER_EMAIL, NOT_READY);
-  assert.deepEqual([...plansSection(owner.document).querySelectorAll('a')].map((link) => link.getAttribute('href')), ['/payment']);
+  assert.equal(plansSection(owner.document).querySelectorAll('a[href="/payment"]').length, 2);
 });
 
 test('/teachers no longer promises the tools to anyone with a Google account, in either state', async () => {
@@ -261,11 +265,30 @@ test('/teachers no longer promises the tools to anyone with a Google account, in
     for (const gone of ['נכנסים עם Google ומתחילים', 'דפים להדפסה בחינם', 'רק חשבון Google']) {
       assert.equal(html.includes(gone), false, gone);
     }
-    assert.match(text, /כלי המורים למנויים/);
-    assert.match(text, /לאחר התחברות עם Google ורכישת גישה/);
-    assert.match(text, /דפים מוכנים להדפסה/);
     assert.match(text, /חשבון Google וגישה בתשלום לאזור המורים\. אחרי ההתחברות והרכישה אפשר/);
     assert.match(html, /"text":"חשבון Google וגישה בתשלום לאזור המורים\./, 'the FAQ structured data carries the same answer');
-    assert.equal(document.querySelector('.hero .button.primary')!.getAttribute('href'), '/teachers/start');
+    assert.equal(document.querySelector('main a[href="/teachers/start"]')!.textContent.trim().replace(/\s+/g, ' '), 'להתחיל להכין דפים');
   }
+});
+
+test('the public teacher page exposes its sales metadata, one H1 and matching FAQ structured data', async () => {
+  const { document } = await render(teachersPage, '/teachers', 'anonymous', READY);
+  assert.equal(document.title, 'אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים');
+  assert.match(document.querySelector('meta[name="description"]')!.getAttribute('content')!, /כלי|כיתה/);
+  assert.equal(document.querySelectorAll('main h1').length, 1);
+  assert.ok(document.getElementById('teacher-start'), 'the existing skip target is in the new landing');
+  assert.ok(document.getElementById('teacher-plans'), 'old links to the plan section still resolve');
+  const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map(tag => JSON.parse(tag.textContent));
+  const faqs = schemas.filter(schema => schema['@type'] === 'FAQPage');
+  assert.equal(faqs.length, 1);
+  assert.equal(faqs[0].mainEntity.length, TEACHER_FAQ.length);
+  const questions = [...document.querySelectorAll('main details')];
+  assert.equal(questions.length, TEACHER_FAQ.length);
+  questions.forEach((details, i) => {
+    assert.equal(details.hasAttribute('open'), i === 0);
+    const entry = faqs[0].mainEntity[i];
+    assert.equal(details.querySelector('summary')!.textContent.trim(), entry.name);
+    assert.equal(details.querySelector('p')!.textContent.trim(), entry.acceptedAnswer.text);
+  });
+  assert.ok(questions.at(-1)!.querySelector('a[href="/cancellation"]'));
 });

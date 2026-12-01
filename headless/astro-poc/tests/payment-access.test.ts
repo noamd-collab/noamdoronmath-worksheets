@@ -404,7 +404,7 @@ test('the landing asks Auth who the visitor is only while the purchase is closed
   assert.equal(await purchaseOpenFor(authed('/teachers'), NOT_READY), true, 'the owner sees the offer to rehearse it');
 });
 
-test('the closed payment page and the closed landing note do not offer a pay link', () => {
+test('the closed payment page has no pay link and the landing uses the same purchase-availability gate', () => {
   const closed = readFileSync(new URL('../src/components/PaymentClosed.astro', import.meta.url), 'utf8');
   assert.match(closed, /בקרוב/);
   assert.match(closed, /noindex/);
@@ -413,22 +413,10 @@ test('the closed payment page and the closed landing note do not offer a pay lin
   }
 
   const landing = readFileSync(new URL('../src/components/TeacherComingSoon.astro', import.meta.url), 'utf8');
-  // The closed branch: one quiet sentence, with no price, link or button.
-  const noteOpen = '<section class="teacher-access-note wrap" id="teacher-plans">';
-  const noteAt = landing.indexOf(noteOpen);
-  const noteEnd = landing.indexOf('</section>', noteAt);
-  assert.ok(noteAt > 0 && noteEnd > noteAt);
-  const note = landing.slice(noteAt + noteOpen.length, noteEnd);
-  assert.equal(note.trim(), '<p>הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.</p>');
-  for (const needle of ['18', '180', '39', '400', 'PLANS', 'לבחירת מסלול', '/payment', 'חודשיים מתנה', 'Grow', '30 יום', '365', 'button', '<a']) {
-    assert.equal(note.includes(needle), false, needle);
-  }
-  // The offer is a separate branch behind the rule, with prices read from PLANS
-  // and exactly one link to /payment in the whole component.
-  assert.match(landing, /\{paymentOpen \? \(/);
-  assert.equal(landing.split('id="teacher-plans"').length - 1, 2, 'one section per branch');
-  assert.equal(landing.split('href="/payment"').length - 1, 1);
-  assert.ok(landing.includes('{PLANS.monthly.price} ש״ח לחודש') && landing.includes('{PLANS.yearly.price} ש״ח לשנה'));
+  // The real closed/open output and both plan links are exercised in payment-page.test.ts.
+  // The displayed prices use the same server-owned plans as checkout.
+  assert.match(landing, /PLANS\.monthly\.price/);
+  assert.match(landing, /PLANS\.yearly\.price/);
   for (const literal of ['39 ש״ח', '400 ש״ח', '18 ש״ח', '180 ש״ח', 'pay.grow', 'GROW_PAYMENT']) {
     assert.equal(landing.includes(literal), false, literal);
   }
