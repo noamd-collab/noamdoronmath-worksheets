@@ -27,9 +27,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A newer push to the same pull request replaces the older run. Runs for
+  # pushes to the branch and manual runs are never cancelled.
+  group: catalog-audit-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    # Runner switch: GitHub-hosted Ubuntu unless the repository is private and
+    # the variable CI_LIGHT_RUNS_ON holds a JSON label list or quoted runner
+    # name. See the header of canonical-site-pr.yml.
+    runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_LIGHT_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -46,3 +55,5 @@ jobs:
         with:
           name: catalog-audit-report
           path: catalog-audit-report/
+          # The report is only read right after a run; the default keeps it 90 days.
+          retention-days: 7
