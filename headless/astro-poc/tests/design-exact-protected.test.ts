@@ -47,6 +47,24 @@ const legalPrivacyDeltaText = read('tests/fixtures/legal-privacy-reviewed-delta.
 assert.equal(sha256(legalPrivacyDeltaText), '3953c82c1b08b81cf1b2bf76d977f11d6457f0cdeed2c74c2de4cacbe0b38753');
 const legalPrivacyDeltas = JSON.parse(legalPrivacyDeltaText).files;
 
+// Restore only the Headless AI-entry edits before running the inherited viewer fences.
+const aiEntryDeltaText = read('tests/fixtures/worksheet-ai-entry-reviewed-delta.json');
+assert.equal(sha256(aiEntryDeltaText), 'beb9ac96c8ae82cba6d1f6cb23c28bb3639c10c501d328dcd125ae58be245ace');
+const aiEntryDelta = JSON.parse(aiEntryDeltaText) as {
+  file: string; baselineSha256: string; hunks: {before: string; after: string}[];
+};
+
+function beforeWorksheetAiEntry(file: string, content: string): string {
+  if (file !== aiEntryDelta.file) return content;
+  for (const {before, after} of aiEntryDelta.hunks) {
+    const parts = content.split(after);
+    assert.equal(parts.length, 2, 'one exact worksheet AI-entry hunk');
+    content = parts.join(before);
+  }
+  assert.equal(sha256(content), aiEntryDelta.baselineSha256, 'unchanged viewer outside AI entry');
+  return content;
+}
+
 // Retain the previous viewer fences after the scale PDF and its native text split into an immutable revision.
 function beforeScaleFeedback(content: string): string {
   const revision = [
@@ -114,7 +132,7 @@ it('reverses only the reviewed manifest recovery in both released viewer files',
     ['../../worksheet-viewer-noam.html', 'c328e7cb8a58500c80db412f32dd7da478743834c6809184f0b1471001810441'],
     ['public/worksheet-viewer-noam.html', '9c1eedb0bb2a1ea831831cb1a8920adf0caf2c38d35ec4cfc0b5612fefa1b226'],
   ]) {
-    const source = read(file);
+    const source = beforeWorksheetAiEntry(file, read(file));
     assert.equal(sha256(beforeManifestRecovery(source)), priorHash, file);
     assert.throws(() => beforeManifestRecovery(source.replace('error.status===408', 'error.status===404')));
     assert.throws(() => beforeManifestRecovery(source.replace('if(!isCurrentLoad()){return null;}', 'if(loadVersion!==noamManifestLoadVersion){return null;}')));
@@ -142,7 +160,9 @@ function beforeThreeDigitEditions(content: string): string {
 }
 
 function beforeLegalPrivacy(file: string, content: string): string {
-  if (file === 'public/worksheet-viewer-noam.html') content = beforeThreeDigitEditions(beforeManifestRecovery(content));
+  if (file === 'public/worksheet-viewer-noam.html') {
+    content = beforeThreeDigitEditions(beforeManifestRecovery(beforeWorksheetAiEntry(file, content)));
+  }
   const delta = legalPrivacyDeltas.find((entry: any) => entry.file === file);
   if (!delta) return content;
   assert.equal(sha256(content), delta.candidateSha256, file + ' exact legal privacy candidate');
@@ -255,7 +275,7 @@ function beforeGrowLegalLinks(file: string, content: string): string {
   if (file !== 'src/data/home-page.json') return content;
   const hunks: Array<[string, string]> = [
     [
-      '\n      { "label": "תנאי רכישה — אזור המורים", "href": "/purchase-terms" },\n      { "label": "ביטול עסקה והחזר", "href": "/cancellation" },\n      { "label": "מדיניות אספקת השירות", "href": "/delivery" },',
+      '\n      { "label": "תקנון ותנאי רכישה", "href": "/purchase-terms" },\n      { "label": "ביטול עסקה והחזר", "href": "/cancellation" },\n      { "label": "מדיניות אספקת השירות", "href": "/delivery" },',
       '',
     ],
     [
@@ -493,7 +513,19 @@ const protectedFiles: Record<string, string> = {
   // b564cc86 above. Verified live: a signed IPN now grants and a refund revokes.
   // Add only the two optional server-side contact queue credentials.
   // The cloud contact responder adds one optional server-side Inkbox credential.
-  'astro.config.mjs': 'c10cfa340df680464af9fc4b7336a1b67889dbdf51b162a32cdc37510b024baa',
+  // 2026-11-30: the teacher purchase. Add only the optional server-secret
+  // GROW_PAYMENT_URL_MONTHLY and GROW_PAYMENT_URL_YEARLY schemas and their
+  // three comment lines, so middleware can read the two Grow plan links on the
+  // worker. Removing those five exact lines restores c10cfa34; no link is
+  // committed, and tests/env-schema-parity.test.ts keeps the preview config in
+  // step. This is a reviewed configuration change, not a regen.
+  // 2026-11-30: the paid teacher files. Add only the optional server-secret
+  // NOAM_TEACHER_FILES_PRIVATE_KEY schema and its four comment lines, so
+  // middleware can open the sealed answer PDFs and Word bank on the worker.
+  // Removing those five exact lines restores bf7bb941; no key is committed,
+  // and tests/env-schema-parity.test.ts keeps the preview config in step.
+  // This is a reviewed configuration change, not a regen.
+  'astro.config.mjs': '50ceb92c0fdc63420f9d576d8b2997e09e36445f2ee24d5171ea778473fd87a2',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.

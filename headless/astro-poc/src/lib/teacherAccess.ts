@@ -14,8 +14,9 @@ export const TEACHER_PRIVATE_HEADERS = Object.freeze({
 
 export type TeacherAccessFailure = {
   ok: false;
-  status: 401 | 403 | 503;
-  code: 'TEACHER_SIGN_IN_REQUIRED' | 'TEACHER_ACCESS_DENIED' | 'TEACHER_AUTH_UNAVAILABLE';
+  /** 402 is returned only by the paid-access check in teacherEntitlement.ts. */
+  status: 401 | 402 | 403 | 503;
+  code: 'TEACHER_SIGN_IN_REQUIRED' | 'TEACHER_PAYMENT_REQUIRED' | 'TEACHER_ACCESS_DENIED' | 'TEACHER_AUTH_UNAVAILABLE';
 };
 export type TeacherAccessResult =
   | {
@@ -23,7 +24,8 @@ export type TeacherAccessResult =
       userId: string;
       /** Unix epoch seconds, matching the validated JWT exp. */
       expiresAt: number;
-      /** Confirmed address from Auth /user. Never a client claim, query, or form field. */
+      /** Address from Auth /user: the Google identity's own address when present,
+       * otherwise the confirmed primary one. Never a client claim, query, or form field. */
       email: string;
     }
   | TeacherAccessFailure;
@@ -123,7 +125,15 @@ export async function verifyGoogleTeacherToken(token: unknown, options: TeacherA
         claims.aud !== 'authenticated' || !Number.isSafeInteger(claims.exp) ||
         !Number.isFinite(now) || (claims.exp as number) * 1000 <= now ||
         (claims.nbf !== undefined && (!Number.isSafeInteger(claims.nbf) || (claims.nbf as number) * 1000 > now))) return required();
-      return { ok: true, userId: user.id, expiresAt: claims.exp as number, email: user.email };
+      // The database matches a payment to the address Google itself supplied
+      // for this account, so that is the address reported here when Auth
+      // includes it; the primary address is the fallback.
+      const google = user.identities.find(identity =>
+        record(identity) && identity.provider === 'google' && identity.user_id === user.id) as Record<string, unknown>;
+      const data = google.identity_data;
+      const googleEmail = record(data) && typeof data.email === 'string' && /^[^\s@]+@[^\s@]+$/.test(data.email)
+        ? data.email : user.email;
+      return { ok: true, userId: user.id, expiresAt: claims.exp as number, email: googleEmail };
     })();
     return await Promise.race([
       operation,
@@ -148,21 +158,23 @@ export async function verifyTeacherToken(token: unknown, options: TeacherAccessO
   return access.userId === config.ownerUserId ? access : denied();
 }
 
-function sessionToken(request: Request): string | null {
+/** The session cookie value, or null when it is absent, duplicated or oversized. */
+export function teacherSessionToken(request: Request): string | null {
   const header = request.headers.get('cookie') ?? '';
   if (header.length > 16384) return null;
   const matches = header.split(';').map(part => part.trim()).filter(part => part.startsWith(TEACHER_SESSION_COOKIE + '='));
   return matches.length === 1 ? matches[0].slice(TEACHER_SESSION_COOKIE.length + 1) : null;
 }
 
-/** Existing worksheet selection, printing and Word tools require a verified Google account. */
+/** Identity only: a verified Google account. The teacher tools themselves are
+ * paid; their pages and APIs call requirePaidTeacher in teacherEntitlement.ts. */
 export async function requireGoogleTeacher(request: Request, options: TeacherAccessOptions = {}): Promise<TeacherAccessResult> {
-  return verifyGoogleTeacherToken(sessionToken(request), options);
+  return verifyGoogleTeacherToken(teacherSessionToken(request), options);
 }
 
 /** Use for features reserved for the permanent owner account. Public generation separately checks the server-enforced trial allowance. */
 export async function requireOwnerTeacher(request: Request, options: TeacherAccessOptions = {}): Promise<TeacherAccessResult> {
-  return verifyTeacherToken(sessionToken(request), options);
+  return verifyTeacherToken(teacherSessionToken(request), options);
 }
 
 /** Keep the former entry point owner-only so an unconverted caller cannot silently gain access. */

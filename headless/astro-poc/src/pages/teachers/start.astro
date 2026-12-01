@@ -1,26 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TeacherLanding from '../../components/TeacherLanding.astro';
-import { requireGoogleTeacher, TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
+import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
+import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
 import { readPublicGenerationTrial } from '../../lib/teacherGenerationStore';
-import { TEACHER_ACCESS_CONFIG } from '../../lib/teacherAccessConfig';
+import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
 
 export const prerender = false;
-const access = await requireGoogleTeacher(Astro.request);
+// Paid area: a Google account alone opens the purchase page, not the tools.
+const access = await requirePaidTeacher(Astro.request, { bind: true });
 if (!access.ok) {
-  return new Response(null, { status: 303, headers: {
-    ...TEACHER_PRIVATE_HEADERS,
-    location: `/teachers/login?returnTo=${encodeURIComponent(sanitizeTeacherReturnTo(Astro.url.pathname + Astro.url.search))}`,
-  } });
+  return paidTeacherPageRedirect(access,
+    `/teachers/login?returnTo=${encodeURIComponent(sanitizeTeacherReturnTo(Astro.url.pathname + Astro.url.search))}`);
 }
 for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
-const owner = access.userId === TEACHER_ACCESS_CONFIG.ownerUserId;
+const owner = access.entitlement === 'owner';
 const trial = owner ? null : await readPublicGenerationTrial();
+// A paying teacher sees where the subscription stands; the owner has none.
+const subscription = describeSubscription(access, Date.now());
 ---
 <BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-start" noindex>
   <div class="teacher-private-access" data-teacher-auth="workspace">
     <span>אזור המורים · כלי עבודה</span>
     <a href="/teachers/generate?view=history#generation-history">הדפים שיצרתי</a>
+    {subscription && <a href={TEACHER_SUBSCRIPTION_PATH} data-subscription-link>{subscription.shortLine}</a>}
     <button type="button" data-teacher-logout>התנתקות</button>
     <p id="teacher-auth-status" role="status" aria-live="polite"></p>
   </div>

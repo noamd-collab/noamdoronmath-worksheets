@@ -7,6 +7,7 @@ import * as endpoint from '../../../noam-ai/site-companion/endpoint.js';
 import * as guard from '../../../noam-ai/site-companion/bot-guard.js';
 import { logTeacherSelection } from '../../../noam-ai/site-companion/teacher-pick.js';
 import * as teacherAccess from '../src/lib/teacherAccess';
+import * as teacherEntitlement from '../src/lib/teacherEntitlement';
 import { isTeacherToolRequest } from '../src/lib/teacherRequest';
 
 const source = readFileSync(new URL('../src/pages/api/noamSiteCompanion.ts', import.meta.url), 'utf8');
@@ -15,7 +16,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const copy = (value: unknown) => JSON.parse(JSON.stringify(value));
 
-function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' | 'capture'; identity?: 'owner' | 'anonymous' | 'non-owner' | 'non-google' } = {}) {
+function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' | 'capture'; identity?: 'owner' | 'anonymous' | 'non-owner' | 'unpaid' | 'non-google' } = {}) {
   const captures: any[] = [], consoleEntries: any[] = [], calls: string[] = [];
   let callback: (entry: unknown) => void;
   const keys = {
@@ -27,7 +28,7 @@ function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' |
   const result = { status: 200, headers: { 'Content-Type': 'application/json' }, body: { ok: false, code: 'SENTINEL' } };
   const authConfig = { supabaseUrl: 'https://testproject.supabase.co', supabaseAnonKey: 'synthetic-public-key-for-offline-tests',
     ownerUserId: '11111111-2222-4333-8444-555555555555' };
-  const userId = options.identity === 'non-owner' ? '99999999-2222-4333-8444-555555555555' : authConfig.ownerUserId;
+  const userId = options.identity === 'non-owner' || options.identity === 'unpaid' ? '99999999-2222-4333-8444-555555555555' : authConfig.ownerUserId;
   const token = 'header.' + Buffer.from(JSON.stringify({ sub: userId, iss: authConfig.supabaseUrl + '/auth/v1',
     aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 600 })).toString('base64url') + '.synthetic-signature';
   const imports: Record<string, unknown> = {
@@ -57,13 +58,21 @@ function route(options: { realEndpoint?: boolean; monitoringFailure?: 'lookup' |
     '../../lib/runtimeEnv': { runtimeProcessEnv: () => ({}) },
     '../../lib/noamRateStore': { createWixRateBackend: () => ({ async take() { calls.push('rate'); return true; } }) },
     '../../lib/noamCaptchaUses': { createWixCaptchaUseStore: () => ({ async consume() { return true; } }) },
-    '../../lib/teacherAccess': {
-      ...teacherAccess,
-      requireGoogleTeacher: async (request: Request) => {
+    '../../lib/teacherAccess': teacherAccess,
+    // The real paid-access check runs against an isolated Auth and database.
+    '../../lib/teacherEntitlement': {
+      ...teacherEntitlement,
+      requirePaidTeacher: async (request: Request) => {
         calls.push('auth');
-        return teacherAccess.requireGoogleTeacher(request, { config: authConfig, fetch: async (url, init) => {
-          assert.equal(url, authConfig.supabaseUrl + '/auth/v1/user');
+        return teacherEntitlement.requirePaidTeacher(request, { config: authConfig, fetch: async (url, init) => {
           assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer ' + token);
+          if (url === authConfig.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_status') {
+            assert.notEqual(userId, authConfig.ownerUserId, 'The owner is never sent to the paid-access check');
+            calls.push('paid');
+            return Response.json(options.identity === 'unpaid' ? { active: false, plan: null, expiresAt: null }
+              : { active: true, plan: 'yearly', expiresAt: new Date(Date.now() + 86400000).toISOString() });
+          }
+          assert.equal(url, authConfig.supabaseUrl + '/auth/v1/user');
           return Response.json({ id: userId, email: 'fixture@example.test', email_confirmed_at: '2026-01-01T00:00:00Z',
             app_metadata: { provider: options.identity === 'non-google' ? 'email' : 'google' }, identities: [{ provider: 'google', user_id: userId }] });
         } });
@@ -163,13 +172,29 @@ for (const monitoringFailure of ['lookup', 'capture'] as const) {
   });
 }
 
-test('a non-owner Google teacher reaches existing selection only after the unchanged rate and CAPTCHA gates', async () => {
+test('a paid non-owner Google teacher reaches existing selection only after the unchanged rate and CAPTCHA gates', async () => {
   const run = route({ realEndpoint: true, identity: 'non-owner' });
   const response = await run.post();
   assert.equal(response.status, 200);
   assert.equal((await response.json()).code, 'MODEL_RESPONSE_FAILED');
-  assert.deepEqual(run.calls, ['auth', 'rate', 'verify', 'model']);
+  assert.deepEqual(run.calls, ['auth', 'paid', 'rate', 'verify', 'model']);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
+});
+
+test('a signed-in teacher who has not paid stops before rate, CAPTCHA, model and monitoring work', async () => {
+  const run = route({ realEndpoint: true, identity: 'unpaid' });
+  const response = await run.post();
+  assert.equal(response.status, 402);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  const body = await response.json();
+  assert.equal(body.code, 'TEACHER_PAYMENT_REQUIRED');
+  assert.equal(body.error.code, 'TEACHER_PAYMENT_REQUIRED');
+  // The guide panel prints error.message as its answer: it must be words, not a code.
+  assert.match(body.error.message, /גישה בתשלום/);
+  assert.doesNotMatch(body.error.message, /TEACHER_/);
+  assert.deepEqual(run.calls, ['auth', 'paid']);
+  assert.deepEqual(run.captures, []);
+  assert.deepEqual(run.consoleEntries, []);
 });
 
 test('anonymous and non-Google teacher requests stop before rate, CAPTCHA, model and monitoring work', async () => {

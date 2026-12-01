@@ -34,6 +34,7 @@ const firstAnswerPageByLevel = new Map<number, readonly number[]>([
   [113, [13, 13, 13]],
   [114, [9, 9, 9]],
   [115, [10, 10, 11]],
+  [116, [10, 10, 11]],
 ]);
 
 test('twelve reviewed topics retain their previous catalog and offer all 36 student downloads', () => {
@@ -105,10 +106,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       const activeLevel = active.levels[i];
       const activeDownload = file.downloads[0].url.replace(level.pdfId, activeLevel.pdfId);
       assert.equal(added.levels[i].href, activeDownload);
-      if (pack.number === 111) {
-        assert.equal(added.levels[i].partialHints?.href, '/ramzi-partial?pdf=' + level.pdfId);
-        assert.equal(added.levels[i].partialHints?.label, 'רמזי ל־60 סעיפים');
-      } else if ([112, 113, 114, 115].includes(pack.number)) {
+      if ([111, 112, 113, 114, 115, 116].includes(pack.number)) {
         assert.deepEqual(added.levels[i].partialHints, {
           href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
           label: 'רמזי',

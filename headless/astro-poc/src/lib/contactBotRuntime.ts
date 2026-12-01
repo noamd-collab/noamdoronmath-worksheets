@@ -3,7 +3,7 @@ import { secretFromEnv } from './noamSecrets';
 import { TEACHER_ACCESS_CONFIG } from './teacherAccessConfig';
 import { publicRequestHost, verifyRecaptcha } from '../../../../noam-ai/site-companion/bot-guard.js';
 import { PUBLIC_RECAPTCHA_SITE_KEY, visitorIpFrom } from '../../../../noam-ai/site-companion/endpoint.js';
-import { handleContactBot, type ContactBotRoute, type Queue } from './contactBot';
+import { contactVerification, handleContactBot, type ContactBotRoute, type Queue } from './contactBot';
 
 import { processCloudContact, sendContactToOwner } from './contactCloud';
 import { readWaitUntil } from './otterlyAiLogs';
@@ -44,7 +44,7 @@ export function contactBotRequest(route: ContactBotRoute, request: Request, loca
     queue, workerToken, visitorSalt: queueKey, siteKey: PUBLIC_RECAPTCHA_SITE_KEY, siteHost, visitorIp: visitorIpFrom(request.headers),
     verify: captchaSecret ? async token => {
       const result = await verifyRecaptcha({ token, secret: captchaSecret, fetch, action: 'noam_website_contact', timeoutMs: 5500 });
-      return result.passed && result.siteverify.hostname === siteHost;
+      return contactVerification(result.passed, result.siteverify, siteHost);
     } : undefined,
   });
 }

@@ -19,16 +19,23 @@ function request(query: string, token?: string) {
   }) } as Parameters<typeof GET>[0]);
 }
 
-/** Exercise the real route and Google verifier while isolating every Auth request. */
-function googleRequests(t: TestContext, userId = TEACHER_ACCESS_CONFIG.ownerUserId) {
+/** Exercise the real route, Google verifier and paid-access check while
+ * isolating every Auth and database request. `paid` is the database answer
+ * for a non-owner account; the owner never reaches that check. */
+function googleRequests(t: TestContext, userId = TEACHER_ACCESS_CONFIG.ownerUserId, paid: unknown = null) {
   const token = 'header.' + Buffer.from(JSON.stringify({ sub: userId,
     iss: TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1', aud: 'authenticated',
     exp: Math.floor(Date.now() / 1000) + 600 })).toString('base64url') + '.synthetic-signature';
   let authCalls = 0;
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer ' + token);
+    if (url === TEACHER_ACCESS_CONFIG.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_status') {
+      assert.notEqual(userId, TEACHER_ACCESS_CONFIG.ownerUserId, 'The owner is never sent to the paid-access check');
+      assert.equal(init.method, 'POST');
+      return Response.json(paid);
+    }
     authCalls++;
     assert.equal(url, TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1/user');
-    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer ' + token);
     return Response.json({ id: userId, email: 'fixture@example.test', email_confirmed_at: '2026-01-01T00:00:00Z',
       app_metadata: { provider: 'google' }, identities: [{ provider: 'google', user_id: userId }] });
   });
@@ -150,12 +157,28 @@ test('anonymous preview requests are denied before identifier validation without
   assert.equal(fetches, 0);
 });
 
-test('a verified Google account other than the owner can read active preview geometry', async (t) => {
-  const request = googleRequests(t, '99999999-2222-4333-8444-555555555555');
+test('a Google account with an active paid period can read active preview geometry', async (t) => {
+  const request = googleRequests(t, '99999999-2222-4333-8444-555555555555',
+    { active: true, plan: 'yearly', expiresAt: new Date(Date.now() + 86400000).toISOString() });
   const response = await request('pdfId=' + activeIds[0]);
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.deepEqual(body, previews[activeIds[0]]);
+});
+
+test('a signed-in Google account that has not paid gets 402 and no preview geometry', async (t) => {
+  for (const paid of [
+    { active: false, plan: null, expiresAt: null },
+    { active: true, plan: 'monthly', expiresAt: new Date(Date.now() - 1000).toISOString() },
+  ]) {
+    const request = googleRequests(t, '99999999-2222-4333-8444-555555555555', paid);
+    for (const query of ['pdfId=' + activeIds[0], 'pdfId=invalid']) {
+      const response = await request(query);
+      assert.equal(response.status, 402);
+      assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
+    }
+    t.mock.restoreAll();
+  }
 });
 
 test('committed geometry matches the current source manifests and teacher catalog', () => {

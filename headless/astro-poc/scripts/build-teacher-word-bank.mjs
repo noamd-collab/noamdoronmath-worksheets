@@ -163,15 +163,17 @@ export function buildTeacherWordBank() {
   const content = checking ? readFileSync(output, 'utf8') : JSON.stringify(bundle) + '\n';
   verifyWordBankArtifact(content, bank);
   const bundleSha256 = createHash('sha256').update(content).digest('hex');
-  const descriptor = { bundlePath: `/teachers/word-content.${bundleSha256}.json`, bundleSha256, bundleBytes: Buffer.byteLength(content), sheets: bundle.sheets, questions: count };
+  const descriptor = { bundlePath: `/teachers/sealed/${bundleSha256}.bin`, bundleSha256, bundleBytes: Buffer.byteLength(content), sheets: bundle.sheets, questions: count };
   const descriptorFile = join(app, 'src/data/teacher-word-descriptor.json');
   const descriptorContent = JSON.stringify(descriptor) + '\n';
   if (!checking) writeFileSync(output, content);
   if (process.argv.includes('--check')) assert.equal(readFileSync(descriptorFile, 'utf8'), descriptorContent, 'Word descriptor is stale');
   else writeFileSync(descriptorFile, descriptorContent);
-  // This immutable public data is served as one static asset, outside the worker
-  // code upload. Keeping it inline exceeded Wix's finalization request limit.
-  writeFileSync(join(app, 'public', descriptor.bundlePath), content);
+  // The bank is paid content, so no plain copy is written to public/. It is too
+  // large for the worker upload (inline, it exceeded Wix's finalization request
+  // limit), so scripts/seal-teacher-files.ts publishes it encrypted at
+  // descriptor.bundlePath and the gated route opens it. bundleSha256 and
+  // bundleBytes describe the plain bytes.
   console.log(JSON.stringify({ status: 'PASS', sheets: bundle.sheets, questions: count }));
 }
 
