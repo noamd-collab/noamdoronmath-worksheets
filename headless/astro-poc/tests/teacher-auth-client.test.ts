@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import type { AstroCookies } from 'astro';
+import { createTeacherSession, TEACHER_RETURN_COOKIE } from '../src/lib/teacherSession';
+import { TEACHER_ACCESS_CONFIG } from '../src/lib/teacherAccessConfig';
+import { TEACHER_SESSION_COOKIE } from '../src/lib/teacherAccess';
 
 const source = readFileSync(new URL('../public/teachers/auth.js', import.meta.url), 'utf8');
 const origin = 'https://teachers.example.test';
@@ -14,6 +18,7 @@ type HarnessOptions = {
   mode?: 'login' | 'workspace';
   href?: string;
   returnTo?: string;
+  refreshCheckoutReturn?: boolean;
   session?: Session;
   initialize?: () => Promise<{ error: Error | null }>;
   getSession?: () => Promise<SessionResult>;
@@ -59,7 +64,7 @@ function harness(options: HarnessOptions = {}) {
   let sessionReads = 0;
   let authListener: AuthListener | undefined;
   const root = { getAttribute(name: string) {
-    return name === 'data-teacher-auth' ? mode : name === 'data-return-to' ? options.returnTo ?? '/teachers/start' : null;
+    return name === 'data-refresh-checkout-return' ? (options.refreshCheckoutReturn ? '1' : null) : name === 'data-teacher-auth' ? mode : name === 'data-return-to' ? options.returnTo ?? '/teachers/start' : null;
   } };
   const location = {
     get href() { return current.href; }, get origin() { return current.origin; },
@@ -367,4 +372,47 @@ test('logout waits for an earlier token bridge and a queued refresh cannot resto
     { action: 'logout' },
   ]);
   assert.deepEqual(h.navigations, ['/teachers']);
+});
+
+
+test('both checkout plans survive the real session bridge with a mocked Google provider and verified user', async t => {
+  const preview = 'https://abc123-noam-math-astro-poc-amiramnoam-130a.wix-site-host.com';
+  const id = '173c1896-00ab-4c51-912c-c3e9a1b7325f';
+  const claims = { sub: id, iss: TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1', aud: 'authenticated', exp: Math.floor(Date.now()/1000) + 240 };
+  const token = 'header.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.signature';
+  let authReads = 0;
+  t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+    assert.equal(url, TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1/user');
+    assert.equal(new Headers(options.headers).get('authorization'), 'Bearer ' + token);
+    authReads++;
+    return Response.json({ id, email: 'teacher@example.test', email_confirmed_at: '2026-11-01T12:00:00Z',
+      app_metadata: { provider: 'google' }, identities: [{ provider: 'google', user_id: id }] });
+  });
+  for (const plan of ['monthly', 'yearly']) {
+    const selected = '/payment?plan=' + plan;
+    const opposite = '/payment?plan=' + (plan === 'monthly' ? 'yearly' : 'monthly');
+    const values = new Map([[TEACHER_RETURN_COOKIE, opposite]]);
+    const cookies = { get: (name: string) => values.has(name) ? {value: values.get(name)} : undefined,
+      set: (name: string, value: string) => values.set(name, value), delete: (name: string) => values.delete(name),
+    } as unknown as AstroCookies;
+    const bridge = (call: FetchCall) => createTeacherSession(new Request(preview + call.url, {
+      ...call.init, headers: { 'content-type': 'application/json', origin: preview },
+    }), cookies);
+    const first = harness({ href: preview + '/teachers/login?returnTo=' + encodeURIComponent(selected), returnTo: selected, fetch: bridge });
+    await settle(); await first.button.dispatch('click').completion;
+    assert.equal(values.get(TEACHER_RETURN_COOKIE), selected);
+    assert.equal((first.oauth[0].options as {redirectTo: string}).redirectTo, preview + '/teachers/login');
+    const callback = harness({ href: preview + '/teachers/login?code=mock', returnTo: selected, session: { access_token: token }, fetch: bridge });
+    await settle();
+    assert.deepEqual(callback.navigations, [selected]);
+    assert.equal(values.get(TEACHER_SESSION_COOKIE), token);
+    assert.equal(values.has(TEACHER_RETURN_COOKIE), false);
+
+    values.set(TEACHER_RETURN_COOKIE, opposite);
+    const existing = harness({ href: preview + '/teachers/login?returnTo=' + encodeURIComponent(selected), returnTo: selected,
+      refreshCheckoutReturn: true, session: {access_token: token}, fetch: bridge });
+    await settle();
+    assert.deepEqual(existing.navigations, [selected], 'the previous tab choice cannot override an explicit new checkout');
+  }
+  assert.equal(authReads, 4);
 });

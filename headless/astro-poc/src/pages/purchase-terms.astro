@@ -1,5 +1,25 @@
 ---
 import SitePage from '../components/SitePage.astro';
+import { teacherPricingOffer } from '../lib/teacherPricingOffer';
 export const prerender = false;
+const offer = teacherPricingOffer(Astro.request);
+if (offer.preview) {
+  Astro.response.headers.set('Cache-Control', 'private, no-store');
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+}
 ---
-<SitePage slug="purchase-terms" />
+<SitePage slug="purchase-terms">
+  <Fragment slot="teacher-pricing">
+    {offer.launchPreview && (
+      <aside aria-labelledby="launch-pricing-policy">
+        <h3 id="launch-pricing-policy">תצוגה מקדימה של מחירי ההשקה לדצמבר 2026</h3>
+        <p>המחירים המוצעים מיועדים למצטרפים חדשים בלבד, עד סוף 31.12.2026 לפי שעון ישראל. אי אפשר לשלם בתצוגה המקדימה.</p>
+        <ul>
+          <li>חודשי — {offer.monthly.price} ₪ לחודש הראשון בלבד. זו הנחה חד־פעמית. לאחר מכן: {offer.monthly.renewalPrice} ₪ בכל חודש בחידוש אוטומטי עד הביטול.</li>
+          <li>שנתי — {offer.yearly.price} ₪ בתשלום אחד ל־365 ימים, ללא חידוש אוטומטי.</li>
+        </ul>
+        <p>עם סיום המבצע יחולו המחירים הרגילים על רכישות חדשות. תנאי הרכישות הקודמות ומחירי המנויים הפעילים יישמרו. ההחזר מחושב לפי הסכום ששולם בפועל.</p>
+      </aside>
+    )}
+  </Fragment>
+</SitePage>

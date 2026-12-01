@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { buildPaymentRedirect, paymentUrlFor, validateCheckout, type CheckoutInput } from '../../lib/checkout';
+import { canStartTeacherPayment } from '../../lib/teacherPricingOffer';
 import { existingPaidPeriodFor, purchaseStateFor } from '../../lib/paymentAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH, TEACHER_SUBSCRIPTION_TITLE } from '../../lib/teacherSubscription';
 
@@ -27,6 +28,9 @@ const closed = () =>
   );
 
 export const POST: APIRoute = async ({ request, locals }) => {
+  if (!canStartTeacherPayment(request)) return json({
+    ok: false, code: 'PREVIEW_ONLY', message: 'זו תצוגה מקדימה. לא נפתח דף סליקה ולא בוצע חיוב.',
+  }, 403);
   const purchase = await purchaseStateFor(request, locals);
   if (!purchase.open) return closed();
 
@@ -109,6 +113,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 };
 
 export const GET: APIRoute = async ({ request, locals }) => {
+  if (!canStartTeacherPayment(request)) return json({ ok: true, configured: false, preview: true });
   const { open, linkEnv } = await purchaseStateFor(request, locals);
   if (!open) return closed();
   return json({
