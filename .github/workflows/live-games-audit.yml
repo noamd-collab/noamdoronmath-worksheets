@@ -1,43 +1,22 @@
-# Live games audit in GitHub Actions.
-#
-# Audits games that are already deployed: 14 post-deploy integrity checks across all 20 live
-# games + maznayim-2, screenshots and layout checks at phone and desktop, page audit, drag
-# probes and the zero-pointer flow, and writes the summarize_live.py table directly to
-# GITHUB_STEP_SUMMARY.
-# It runs on demand, after publish-baseline completes, and weekly; it is deliberately
-# NOT a pull-request check, because it measures the live site, not the branch.
-#
-# Cost gate. The integrity checks take under two minutes, compare the live site with the
-# pinned build and run every time. The browser part takes about forty minutes and, with
-# CI_USE_VERIFIED_PAGES=1, never loads the live site: shots-live.mjs builds each game page
-# from the checked-out release, and the other two tools open that same file. Its verdict
-# depends only on the engine, spec, theme and font files of that release, on the harness
-# in tools/game-audit, on puppeteer-core, on this file and on the browser.
-# tools/game-audit/audit-fingerprint.mjs reduces those inputs to one hash, and every run
-# that does the browser part stores its verdict in the Actions cache under that hash. A
-# run started by a publish skips the browser part when the newest verdict for the same
-# hash is a pass, and says so in its summary. The weekly run always does the full audit,
-# and so does a manual run unless its browser_audit input is switched off.
-# The gate can only skip work that already passed on identical inputs: a missing file, a
-# failed fingerprint, an evicted cache entry or a newer failed verdict all mean the
-# browser part runs.
+# Audit only: never publishes. Activate on main after reviewing the infrastructure PR.
+# Live navigation and fixture behaviour are separate evidence, never interchangeable.
 name: live-games-audit
 
 on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'Comma-separated slugs; empty uses the default 21-game live suite (20 catalog games + maznayim-2)'
+        description: 'Comma-separated slugs; empty selects all 54 from catalog-54.json, parabola first'
         required: false
         default: ''
+      browser_audit:
+        description: 'Force the engine audit even if identical inputs already passed; live mobile and legacy always run'
+        type: boolean
+        default: true
       base_url:
         description: 'Live origin'
         required: false
         default: 'https://www.noamdoronmath.co.il'
-      browser_audit:
-        description: 'Run the forty-minute browser audit even when these exact game files already passed it'
-        type: boolean
-        default: true
   workflow_run:
     workflows: ['publish-baseline']
     types: [completed]
@@ -46,18 +25,14 @@ on:
 
 permissions:
   contents: read
-
 concurrency:
-  # One queue per branch. The publish and weekly runs all belong to main, so they still
-  # wait for each other. A manual run from another branch gets its own queue: in a shared
-  # one it would replace the waiting audit of the latest publish.
   group: live-games-audit-${{ github.ref }}
   cancel-in-progress: false
 
 env:
   BASE: ${{ github.event.inputs.base_url || 'https://www.noamdoronmath.co.il' }}
   LIVE_BASE: ${{ github.event.inputs.base_url || 'https://www.noamdoronmath.co.il' }}
-  SLUGS: ${{ github.event.inputs.slugs || 'mad-hazavit,chukiyot-vedfusim,model-hashetach,tavlat-hashkichut,merchav-hatotsaot,ee-shivyon-batsir,chafifat-meshulashim,yesharim-makbilim,diagramat-haouga,mechonat-hahatsava,bonim-minsara,galgal-haigul,gozrim-umadbikim,maazan-hamemutsa,mishpachat-hamerubaim,motsim-et-hayashar,shinui-baachuzim,zchuchit-hamagdelet,kefel-bezek,tzir-hazman,maznayim-2' }}
+  REQUESTED_SLUGS: ${{ github.event.inputs.slugs || '' }}
   TOOLS: ${{ github.workspace }}/tools/game-audit
   APP: ${{ github.workspace }}/headless/astro-poc
   A11Y: ${{ github.workspace }}/tools/game-audit
@@ -69,36 +44,27 @@ jobs:
   audit:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # The full audit needs about 43 minutes; the gate adds under one.
-    timeout-minutes: 50
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: headless/astro-poc-baseline
+          # Use exactly the harness accompanying this workflow, not an older overlay.
+          ref: ${{ github.workflow_sha }}
           fetch-depth: 0
 
-      - name: Align with the currently deployed RELEASE_SHA from main
+      - name: Pin application sources to the release currently recorded on main
         run: |
-          git fetch origin main
+          set -euo pipefail
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
           RELEASE_SHA=$(git show origin/main:.github/workflows/publish-baseline.yml | awk '/RELEASE_SHA:/ {print $2; exit}')
-          echo "Resolved RELEASE_SHA from main: $RELEASE_SHA"
-          mkdir -p /tmp/game-audit-latest
-          cp -R tools/game-audit/* /tmp/game-audit-latest/ 2>/dev/null || true
-          # The harness comes from the commit this workflow file was read from: main for
-          # the publish and weekly runs, the chosen branch for a manual run.
-          HARNESS_REF=origin/main
-          if git cat-file -e "${GITHUB_WORKFLOW_SHA}^{commit}" 2>/dev/null; then HARNESS_REF="$GITHUB_WORKFLOW_SHA"; fi
-          if git checkout "$HARNESS_REF" -- tools/game-audit 2>/dev/null; then
-            cp -R tools/game-audit/* /tmp/game-audit-latest/
-            echo "Harness from $HARNESS_REF"
-          else
-            echo "::warning::Could not take the harness from $HARNESS_REF; using the copy on headless/astro-poc-baseline."
-          fi
-          if [ -n "$RELEASE_SHA" ] && git cat-file -e "$RELEASE_SHA^{commit}" 2>/dev/null; then
-            git checkout "$RELEASE_SHA"
-            mkdir -p tools/game-audit
-            cp -R /tmp/game-audit-latest/* tools/game-audit/
-          fi
+          [[ "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git cat-file -e "$RELEASE_SHA^{commit}"
+          mkdir -p "$RUNNER_TEMP/game-audit-harness"
+          cp -R tools/game-audit/. "$RUNNER_TEMP/game-audit-harness/"
+          git checkout --detach "$RELEASE_SHA"
+          mkdir -p tools/game-audit
+          cp -R "$RUNNER_TEMP/game-audit-harness/." tools/game-audit/
+          echo "AUDITED_RELEASE_SHA=$RELEASE_SHA" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
@@ -106,28 +72,37 @@ jobs:
           cache: npm
           cache-dependency-path: headless/astro-poc/package-lock.json
 
-      - name: Install app dependencies (puppeteer-core)
+      - name: Validate catalog and require every flow
+        run: |
+          node "$TOOLS/catalog.mjs" check "$REQUESTED_SLUGS"
+          SLUGS=$(node "$TOOLS/catalog.mjs" slugs "$REQUESTED_SLUGS" | tr ' ' ',')
+          echo "SLUGS=$SLUGS" >> "$GITHUB_ENV"
+          echo "ENGINE_SLUGS=$(node "$TOOLS/catalog.mjs" engine-slugs "$REQUESTED_SLUGS")" >> "$GITHUB_ENV"
+          echo "LEGACY_SLUGS=$(node "$TOOLS/catalog.mjs" legacy-slugs "$REQUESTED_SLUGS")" >> "$GITHUB_ENV"
+          node --test "$TOOLS/catalog.test.mjs" "$TOOLS/audit-fingerprint.test.mjs" "$TOOLS/live-audit-driver.test.mjs"
+          python3 "$TOOLS/test_summarize.py"
+          node --test "$TOOLS/integrity.test.mjs"
+
+      - name: Install dependencies
         working-directory: headless/astro-poc
         run: npm ci --no-audit --no-fund
 
-      - name: Build local bundles for post-deploy integrity comparison
+      - name: Build exact pinned sources for integrity comparison
         working-directory: headless/astro-poc
         run: |
           npm run prebuild
           npx astro build --config astro.config.preview.mjs
 
-      - name: Run 14 post-deploy integrity checks (20 live games + maznayim-2)
+      - name: All-catalog post-deploy integrity (16 checks)
+        id: integrity
         run: |
+          set -o pipefail
           node "$TOOLS/post-deploy-audit.mjs" "$GITHUB_WORKSPACE" "$BASE" | tee post-deploy-audit.txt
 
-      - name: Every live page must answer 200 before anything is audited
-        run: |
-          set -e
-          for s in ${SLUGS//,/ }; do
-            code=$(curl -sL -o /dev/null -w '%{http_code}' "$BASE/games/$s/play")
-            echo "$s $code"
-            [ "$code" = "200" ] || { echo "::error::$s returned $code"; exit 1; }
-          done
+      - name: Live mobile menu, all selected cards and game loading (no local fallback)
+        id: mobile
+        continue-on-error: true
+        run: node "$TOOLS/mobile-smoke.mjs" --slugs="$SLUGS" --concurrency=1 --delay=8000
 
       - name: Fingerprint what the browser audit reads
         id: gate
@@ -146,7 +121,7 @@ jobs:
           fi
           if value="$(node "$TOOLS/audit-fingerprint.mjs" --app "$APP" --tools "$TOOLS" \
               --extra "browser=$browser" --extra "workflow=$workflow" \
-              --json "$GITHUB_WORKSPACE/audit-fingerprint.json" ${SLUGS//,/ })"; then
+              --json "$GITHUB_WORKSPACE/audit-fingerprint.json" $ENGINE_SLUGS)"; then
             echo "fingerprint=$value" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Could not fingerprint the files the browser audit reads; it will run."
@@ -169,6 +144,7 @@ jobs:
           REQUESTED: ${{ github.event.inputs.browser_audit }}
         run: |
           browser_audit=true
+          if [ -z "$ENGINE_SLUGS" ]; then echo 'browser_audit=false' >> "$GITHUB_OUTPUT"; exit 0; fi
           verdict=.live-audit-verdict/verdict.txt
           if [ -n "$FINGERPRINT" ] && [ -f "$verdict" ] \
               && grep -qxF 'verdict: pass' "$verdict" && grep -qxF "fingerprint: $FINGERPRINT" "$verdict"; then
@@ -183,53 +159,68 @@ jobs:
             echo "::notice::Browser audit skipped: these exact game files, harness and browser already passed it."
           fi
 
-      - name: Screenshots, page audit, drag probes and flows
+      - name: Full engine screenshot, page, drag and flow audit; native legacy flows
         id: browser
         if: steps.decide.outputs.browser_audit == 'true'
-        run: bash "$TOOLS/live_audit.sh" ${SLUGS//,/ }
+        env:
+          # Enabled only after the preceding live byte-integrity gate passed.
+          CI_USE_VERIFIED_PAGES: '1'
+          AUDIT_CONCURRENCY: '3'
+        run: bash "$TOOLS/live_audit.sh" $ENGINE_SLUGS
 
-      - name: Write summarize_live.py table to GITHUB_STEP_SUMMARY (also on failure)
+      - name: Native legacy full flows (always live, never cached)
+        id: legacy
+        if: always() && steps.integrity.outcome == 'success'
+        continue-on-error: true
+        run: |
+          rc=0
+          for s in $LEGACY_SLUGS; do
+            node "$TOOLS/run-catalog-flows.mjs" --slugs="$s" --target=live --concurrency=1 --delay=8000 --out="$TOOLS/catalog-results/live/$s" || rc=1
+          done
+          exit "$rc"
+
+      - name: Write evidence tables even when checks fail
         id: summary
         if: always()
         env:
           BROWSER_AUDIT: ${{ steps.decide.outputs.browser_audit }}
         run: |
           set -o pipefail
-          summary_rc=0
           {
-            echo '## Post-deploy integrity audit (14 checks — 20 live games + maznayim-2)'
-            echo
+            echo '## All-catalog integrity (16 checks)'
+            echo "Pinned application: $AUDITED_RELEASE_SHA"
             echo '```text'
             cat post-deploy-audit.txt 2>/dev/null || true
             echo '```'
-            echo
-            echo '## Live games browser & keyboard audit (`summarize_live.py`)'
-            echo
+            echo '## Browser audit — verified-local engine / live legacy'
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BROWSER_AUDIT" = "false" ]; then
-            {
-              echo 'Skipped. The game files of the published release, the audit harness, puppeteer-core, this'
-              echo 'workflow and the browser version are identical to the newest browser audit, which passed:'
-              echo
-              echo '```text'
-              cat .live-audit-verdict/verdict.txt
-              echo '```'
-            } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          rc=0
+          if [ "$BROWSER_AUDIT" = false ]; then
+            { echo 'Engine audit not repeated: no selected engines or identical inputs already passed. No fresh engine PASS is claimed.'; cat .live-audit-verdict/verdict.txt 2>/dev/null || true; } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$ENGINE_SLUGS" ]; then
+            python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" --step-summary $ENGINE_SLUGS | tee summary.md || rc=1
           fi
-          python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" --step-summary ${SLUGS//,/ } | tee summary.md || summary_rc=$?
-          exit $summary_rc
+          if [ -n "$LEGACY_SLUGS" ]; then
+            python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" --step-summary $LEGACY_SLUGS | tee -a summary.md || rc=1
+          fi
+          exit "$rc"
+
+      - name: Mobile loading summary
+        if: always()
+        run: |
+          node "$TOOLS/mobile-summary.mjs" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep screenshots and reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-audit
+          name: live-audit-54
           path: |
             tools/game-audit/shots-live
             tools/game-audit/audit-live
             tools/game-audit/verify-live
-            tools/game-audit/contact
+            tools/game-audit/catalog-results
+            tools/game-audit/mobile-smoke
             post-deploy-audit.txt
             summary.md
             audit-fingerprint.json
@@ -269,3 +260,17 @@ jobs:
         with:
           path: .live-audit-verdict
           key: live-games-audit-${{ steps.gate.outputs.fingerprint }}-run-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Fail closed on any missing or failed live/behaviour gate
+        if: always()
+        env:
+          INTEGRITY: ${{ steps.integrity.outcome }}
+          MOBILE: ${{ steps.mobile.outcome }}
+          BROWSER: ${{ steps.browser.outcome }}
+          LEGACY: ${{ steps.legacy.outcome }}
+          ENGINE_REQUIRED: ${{ steps.decide.outputs.browser_audit }}
+        run: |
+          test "$INTEGRITY" = success
+          test "$MOBILE" = success
+          test "$LEGACY" = success
+          if [ "$ENGINE_REQUIRED" != false ]; then test "$BROWSER" = success; fi

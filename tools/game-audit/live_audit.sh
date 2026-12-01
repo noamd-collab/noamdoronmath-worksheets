@@ -1,70 +1,58 @@
 #!/bin/bash
-# Full manual browser audit of games that are ALREADY live, one directory per slug.
-#
-#   BASE=https://www.example.co.il TOOLS=~/work/tools APP=~/work/app \
-#     live_audit.sh <slug> [<slug> ...]
-#
-# For each slug it runs, against the live URL <BASE>/<playPath>/:
-#   1. shots-live.mjs  - screenshots at phone 390 and desktop 1280 for every step,
-#                        layout checks, and the zero-pointer flow, into
-#                        $TOOLS/shots-live/<slug>/ and $TOOLS/verify-live/<slug>.shots.txt
-#   2. page_audit.mjs  - keyboard reachability and per-step problems, into
-#                        $TOOLS/audit-live/<slug>.json
-#   3. drag_probe.mjs  - drag still moves the handles, on scene steps 1, 3, 5, into
-#                        $TOOLS/verify-live/<slug>.drag<N>.txt
-#
-# It never writes to the repository and never publishes anything.
+# Catalog-wide audit; no source edits or publication. Engine checks are retained.
 set -u
-rc=0
-TOOLS="${TOOLS:?set TOOLS to the harness directory}"
-APP="${APP:?set APP to the app dir that owns node_modules (puppeteer-core)}"
-BASE="${BASE:?set BASE to the live origin, for example https://www.example.co.il}"
-PLAY="${PLAY:-/games/%s/play}"          # printf pattern, %s = slug
-STEPS="${STEPS:-9}"                      # number of steps to audit per game
-DRAG_STEPS="${DRAG_STEPS:-1 3 5}"
-A11Y="${A11Y:-$HOME/.manus/user-skills/drag-free-interaction-retrofit/scripts}"
-export APP_DIR="$APP"   # shots-live.mjs resolves puppeteer-core from here
+TOOLS="${TOOLS:?set TOOLS}"
+APP="${APP:?set APP}"
+BASE="${BASE:?set BASE}"
+A11Y="${A11Y:-$TOOLS}"
+export APP_DIR="$APP" LIVE_BASE="$BASE"
 OUT="$TOOLS/verify-live"
-mkdir -p "$OUT" "$TOOLS/audit-live" "$TOOLS/shots-live"
+mkdir -p "$OUT" "$TOOLS/audit-live" "$TOOLS/shots-live" "$TOOLS/catalog-results/live"
 cd "$TOOLS" || exit 1
-DEFAULT_SLUGS=(
-  mad-hazavit chukiyot-vedfusim model-hashetach tavlat-hashkichut
-  merchav-hatotsaot ee-shivyon-batsir chafifat-meshulashim yesharim-makbilim
-  diagramat-haouga mechonat-hahatsava
-  bonim-minsara galgal-haigul gozrim-umadbikim maazan-hamemutsa
-  mishpachat-hamerubaim motsim-et-hayashar shinui-baachuzim zchuchit-hamagdelet
-  kefel-bezek tzir-hazman maznayim-2
-)
-if [ "$#" -gt 0 ]; then
-  SLUGS_TO_RUN=("$@")
-else
-  SLUGS_TO_RUN=("${DEFAULT_SLUGS[@]}")
-fi
+DEFAULT_SLUGS=$(node "$TOOLS/catalog.mjs" slugs) || exit 2
+if [ "$#" -gt 0 ]; then SLUGS_TO_RUN=("$@"); else read -r -a SLUGS_TO_RUN <<< "$DEFAULT_SLUGS"; fi
+node "$TOOLS/catalog.mjs" json "${SLUGS_TO_RUN[*]}" >/dev/null || exit 2
+CONCURRENCY="${AUDIT_CONCURRENCY:-1}"
+case "$CONCURRENCY" in 1|2|3|4) ;; *) echo 'AUDIT_CONCURRENCY must be 1..4'; exit 2;; esac
+run_game() {
+ local s="$1" grc=0 st d target_url kind script steps drag_steps
+ kind=$(node --input-type=module -e 'import {selectGames} from "./catalog.mjs"; console.log(selectGames(process.argv[1])[0].engine)' "$s") || return 1
+ echo "=== $s ($kind)"
+ script="$TOOLS/flows/$s.mjs"
+ if [ ! -f "$script" ]; then echo "FAIL missing flow: $script" > "$OUT/$s.shots.txt"; return 1; fi
+ if [ "$kind" = legacy ]; then
+   PUPPETEER_ROOT="$APP" node "$TOOLS/run-catalog-flows.mjs" --slugs="$s" --target=live --concurrency=1 --out="$TOOLS/catalog-results/live/$s" > "$OUT/$s.shots.txt" 2>&1
+   return $?
+ fi
+ node "$TOOLS/shots-live.mjs" "$s" --steps=all --script="$script" > "$OUT/$s.shots.txt" 2>&1
+ st=$?; [ "$st" -eq 0 ] || grc=1
+ echo "$s shots+flow exit $st"
+ target_url="$BASE/games/$s/play"
+ if [ "${CI_USE_VERIFIED_PAGES:-0}" = 1 ]; then
+   if [ -f "$TOOLS/pages/$s.html" ]; then target_url="$TOOLS/pages/$s.html"; else echo "$s: missing verified fixture"; return 1; fi
+ fi
+ steps=$(node -e 'const s=require(process.argv[1]);const v=Object.values(s.viewports)[0];console.log(v.steps.filter(r=>Number.isInteger(r.step)).length)' "$TOOLS/shots-live/$s/summary.json") || return 1
+ drag_steps=$(node -e 'const s=require(process.argv[1]);const v=Object.values(s.viewports)[0];console.log(v.steps.filter(r=>r.mode==="scene").map(r=>r.step).join(" "))' "$TOOLS/shots-live/$s/summary.json") || return 1
+ [ "$steps" -gt 0 ] || return 1
+ PUPPETEER_ROOT="$APP" node "$A11Y/page_audit.mjs" "$target_url" --vp=phone,desktop --steps="$steps" --step-js='window.__lesson.goStep(i)' --quiet --json="$TOOLS/audit-live/$s.json" > "$OUT/$s.audit.txt" 2>&1
+ st=$?; [ "$st" -eq 0 ] || grc=1
+ echo "$s audit exit $st"
+ for st in $drag_steps; do
+   PUPPETEER_ROOT="$APP" node "$A11Y/drag_probe.mjs" "$target_url" --before="window.__lesson.goStep($st)" > "$OUT/$s.drag$st.txt" 2>&1
+   d=$?; [ "$d" -eq 0 ] || grc=1
+   echo "$s drag step$st exit $d"
+ done
+ return "$grc"
+}
+rc=0
+pids=()
 for s in "${SLUGS_TO_RUN[@]}"; do
-  url=$(printf "$BASE$PLAY" "$s")
-  echo "=== $s  $url"
-  script="$TOOLS/flows/$s.mjs"
-  [ -f "$script" ] || script=""
-  node "$TOOLS/shots-live.mjs" "$s" --steps=all ${script:+--script="$script"} \
-    > "$OUT/$s.shots.txt" 2>&1
-  st=$?; [ "$st" -eq 0 ] || rc=1
-  echo "shots+flow exit $st : $(grep -Eo 'total [0-9]+' "$OUT/$s.shots.txt" | tail -1)"
-  target_url="$url"
-  if [ "${CI_USE_VERIFIED_PAGES:-0}" = "1" ] && [ -f "$TOOLS/pages/$s.html" ]; then
-    target_url="$TOOLS/pages/$s.html"
-  fi
-  PUPPETEER_ROOT="$APP" node "$A11Y/page_audit.mjs" "$target_url" --vp=phone,desktop --steps="$STEPS" \
-    --step-js='window.__lesson.goStep(i)' --quiet --json="$TOOLS/audit-live/$s.json" \
-    > "$OUT/$s.audit.txt" 2>&1
-  st=$?; [ "$st" -eq 0 ] || rc=1
-  echo "audit exit $st"
-  for st in $DRAG_STEPS; do
-    PUPPETEER_ROOT="$APP" node "$A11Y/drag_probe.mjs" "$target_url" --before="window.__lesson.goStep($st)" \
-      > "$OUT/$s.drag$st.txt" 2>&1
-    d=$?; [ "$d" -eq 0 ] || rc=1
-    echo "drag step$st exit $d : $(tail -1 "$OUT/$s.drag$st.txt")"
-  done
+ run_game "$s" & pids+=("$!")
+ if [ "${#pids[@]}" -ge "$CONCURRENCY" ]; then
+   for p in "${pids[@]}"; do wait "$p" || rc=1; done
+   pids=()
+ fi
 done
-echo
-echo "summary: python3 $TOOLS/summarize_live.py --tools $TOOLS ${SLUGS_TO_RUN[*]}"
-exit $rc
+for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || rc=1; done
+python3 "$TOOLS/summarize_live.py" --tools "$TOOLS" "${SLUGS_TO_RUN[@]}" || rc=1
+exit "$rc"

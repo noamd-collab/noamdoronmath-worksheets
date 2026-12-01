@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { games } from './catalog.mjs';
 
 const repo = process.argv[2] ? resolve(process.argv[2]) : process.cwd();
 const base = (process.argv[3] ?? process.env.BASE ?? 'https://www.noamdoronmath.co.il').replace(/\/$/, '');
@@ -15,36 +16,13 @@ const localJsonPath = join(app, 'src/data/search-index.v1.json');
 const localB64Path = join(app, 'src/data/search-index.v1.json.gz.b64');
 const distDir = join(app, 'dist');
 
-export const LIVE_20_GAMES = [
-  'mad-hazavit',
-  'chukiyot-vedfusim',
-  'model-hashetach',
-  'tavlat-hashkichut',
-  'merchav-hatotsaot',
-  'ee-shivyon-batsir',
-  'chafifat-meshulashim',
-  'yesharim-makbilim',
-  'diagramat-haouga',
-  'mechonat-hahatsava',
-  'bonim-minsara',
-  'galgal-haigul',
-  'gozrim-umadbikim',
-  'maazan-hamemutsa',
-  'mishpachat-hamerubaim',
-  'motsim-et-hayashar',
-  'shinui-baachuzim',
-  'zchuchit-hamagdelet',
-  'kefel-bezek',
-  'tzir-hazman',
-];
-
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const rows = [];
 let failures = 0;
 const check = (name, ok, detail) => { rows.push({ name, ok, detail }); if (!ok) failures++; };
 
 const get = async (url) => {
-  const res = await fetch(url, { redirect: 'follow', headers: { 'accept-encoding': 'gzip, br' } });
+  const res = await fetch(url, { redirect: 'follow', headers: { 'accept-encoding': 'gzip, br' }, signal: AbortSignal.timeout(30000) });
   const buf = Buffer.from(await res.arrayBuffer());
   return { res, buf };
 };
@@ -87,24 +65,31 @@ check('packed index: live body matches inflated packed index',
   live.buf.equals(packed) || sha(live.buf) === sha(packed.subarray(0, packed.length - 1)),
   `live ${live.buf.length}B vs inflated ${packed.length}B`);
 
-// 2. Live 20-game suite (incl. diagramat-haouga & mechonat-hahatsava) + maznayim-2 vs local build (checks 8..10).
-const auditedSlugs = [...LIVE_20_GAMES, 'maznayim-2'];
-const pageResults = await Promise.all(
-  auditedSlugs.map(async (slug) => {
-    const p = await get(`${base}/games/${slug}/play`);
-    const h = p.buf.toString('utf8');
-    const c = [...new Set([...h.matchAll(/\/_astro\/[A-Za-z0-9._-]+\.js/g)].map((m) => m[0]))];
-    return { slug, status: p.res.status, chunks: c };
-  })
-);
-const ok200 = pageResults.filter((r) => r.status === 200).length;
-const withChunks = pageResults.filter((r) => r.chunks.length > 0).length;
-const chunks = [...new Set(pageResults.flatMap((r) => r.chunks))];
-const mazPage = pageResults.find((r) => r.slug === 'maznayim-2');
-check('play page: HTTP 200 (20 live games + maznayim-2)', ok200 === auditedSlugs.length,
-  `${ok200}/${auditedSlugs.length} status 200 (20 live games incl. diagramat-haouga, mechonat-hahatsava + maznayim-2)`);
-check('play page: references built chunks (20 live games + maznayim-2)', withChunks === auditedSlugs.length,
-  `${withChunks}/${auditedSlugs.length} pages reference ${chunks.length} unique chunk(s)`);
+// 2. All catalog play pages; legacy games intentionally have no Astro game chunk.
+const pageResults = [];
+for (const game of games) {
+  const p = await get(`${base}${game.playPath}`);
+  const html = p.buf.toString('utf8');
+  const chunks = [...new Set([...html.matchAll(/\/_astro\/[A-Za-z0-9._-]+\.js/g)].map(m=>m[0]))];
+  pageResults.push({slug:game.slug,engine:game.engine,status:p.res.status,chunks,html});
+  await new Promise(r=>setTimeout(r,250));
+}
+const engines = pageResults.filter(r=>r.engine==='engine');
+const ok200 = pageResults.filter(r=>r.status===200).length;
+const withChunks = engines.filter(r=>r.chunks.length>0).length;
+const chunks = [...new Set(pageResults.flatMap(r=>r.chunks))];
+const mazPage = pageResults.find(r=>r.slug==='maznayim-2');
+check('play pages: HTTP 200 (entire catalog)', ok200===games.length, `${ok200}/${games.length}`);
+check('engine pages: reference built chunks', withChunks===engines.length, `${withChunks}/${engines.length} engine pages; ${chunks.length} unique chunks`);
+const executableScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(m=>!(/\bsrc\s*=/.test(m[1])) && !(/type\s*=\s*["']application\/ld\+json/.test(m[1])) && m[2].trim())
+  .map(m=>sha(Buffer.from(m[2])));
+for (const [slug,source] of [['eliyahu-pythagoras','src/games/eliyahu-pythagoras.html'],['kefel-mekutsar-2','src/public-lesson/lesson.html']]) {
+  const localScripts=executableScripts(readFileSync(join(app,source),'utf8'));
+  const served=executableScripts(pageResults.find(r=>r.slug===slug)?.html||'');
+  check(`legacy inline scripts: ${slug} byte-identical`,localScripts.length>0 && JSON.stringify(localScripts)===JSON.stringify(served),
+    `${served.length} live / ${localScripts.length} source script(s), SHA256 comparison; excludes external CDN and JSON-LD`);
+}
 
 let matched = 0, mismatched = 0, missingLocal = 0;
 for (const relPath of chunks) {
@@ -114,13 +99,13 @@ for (const relPath of chunks) {
   const liveChunk = await get(`${base}${relPath}`);
   if (!localPath) { missingLocal++; continue; }
   const localChunk = readFileSync(localPath);
-  if (sha(liveChunk.buf) === sha(localChunk)) matched++;
+  if (liveChunk.res.status === 200 && sha(liveChunk.buf) === sha(localChunk)) matched++;
   else { mismatched++; check(`chunk ${name}: live == local build`, false, `${liveChunk.buf.length}B vs ${localChunk.length}B`); }
 }
-check('chunks: every served chunk matches the local build', mismatched === 0 && missingLocal === 0,
+check('chunks: every served chunk matches the local build', chunks.length > 0 && mismatched === 0 && missingLocal === 0,
   `${matched} matched, ${mismatched} mismatched, ${missingLocal} not in local dist`);
 
-// 3. The bonus payload itself (checks 11..13).
+// 3. The bonus payload itself (bonus regression checks).
 const maz = (mazPage?.chunks ?? chunks).find((p) => p.includes('maznayim-2'));
 if (maz) {
   const body = (await get(`${base}${maz}`)).buf.toString('utf8');
@@ -137,7 +122,7 @@ if (maz) {
   check('bonus: both-sides flag present', false, 'maznayim-2 chunk not found');
 }
 
-// 4. Build-time payload gate (check 14): read from PAYLOAD_LOG or measure built worker directly.
+// 4. Build-time payload gate (payload check): read from PAYLOAD_LOG or measure built worker directly.
 let payloadSummary = null;
 const logPath = process.env.PAYLOAD_LOG ?? '/tmp/build-shipped.log';
 if (existsSync(logPath)) {

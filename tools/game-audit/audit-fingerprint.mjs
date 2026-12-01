@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fingerprint of everything the browser part of the audit reads.
 //
-// In the workflow (CI_USE_VERIFIED_PAGES=1) the browser part of live_audit.sh never loads
+// In the workflow (CI_USE_VERIFIED_PAGES=1) the ENGINE browser part of live_audit.sh never loads
 // the live site. shots-live.mjs builds each game page from the checked-out release: the
 // engine folder, the game's spec, its theme in eliyahuGames.ts and the fonts. page_audit.mjs
 // and drag_probe.mjs open that same file. The verdict therefore depends only on those
@@ -27,7 +27,7 @@ export const APP_INPUTS = ['src/games/engine', 'src/lib/eliyahuGames.ts', 'publi
 export const SPEC_DIR = 'src/games/specs';
 // Output of the audit itself, including the page that shots-live.mjs builds under pages/.
 // Everything else under the harness directory is an input.
-export const GENERATED_DIRS = ['shots-live', 'audit-live', 'verify-live', 'contact', 'pages', 'node_modules'];
+export const GENERATED_DIRS = ['shots-live', 'audit-live', 'verify-live', 'contact', 'pages', 'node_modules', 'catalog-results', 'mobile-smoke', '__pycache__'];
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const posix = (path) => path.split(sep).join('/');
