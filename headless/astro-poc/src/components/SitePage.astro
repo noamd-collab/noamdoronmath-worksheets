@@ -152,7 +152,7 @@ const marketingLoop = marketingLandingLoop(page.slug);
             // Stable anchors: explicit block.id (e.g. /privacy#ai), and the old #privacy-policy
             // anchor on the accessibility statement, which now points to /privacy.
             const id = block.id ?? (block.text === 'מדיניות פרטיות' ? 'privacy-policy' : undefined);
-            return <h2 id={id}>{block.text}</h2>;
+            return <><h2 id={id}>{block.text}</h2>{id === 'teacher-plan-prices' && <slot name="teacher-pricing" />}</>;
           }
           if (block.type === 'h3') {
             const id = block.text === 'כלי תרגול אינטראקטיביים' ? 'practice-tools' : undefined;

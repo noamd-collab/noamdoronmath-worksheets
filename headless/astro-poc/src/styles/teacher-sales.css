@@ -188,3 +188,23 @@
   .teacher-sales .sales-benefits svg { flex: none; }
   .teacher-sales .sales-about { flex-direction: column; text-align: center; }
 }
+
+.teacher-sales .sales-hero-copy > .sales-intro { margin-top: 1.25rem; }
+.teacher-sales .sales-hero-copy > .sales-actions { margin-bottom: .25rem; }
+.teacher-sales #teacher-demo { scroll-margin-block-start: 6rem; }
+.teacher-sales .sales-time { margin-top: 2rem; padding: 1.2rem 1.6rem; border-inline-start: 5px solid var(--teal-dark); background: #eef4ee; }
+.teacher-sales .sales-time h3 { margin-bottom: .4rem; font-size: 1.4rem; }
+.teacher-sales .sales-about p, .teacher-sales .sales-time p { max-width: 65ch; }
+.teacher-sales .regular-price { font-weight: 600; }
+.teacher-sales .billing-terms { font-size: 1.125rem; line-height: 1.55; }
+.teacher-sales .sales-price-note { font-size: 1.125rem; }
+.teacher-sales .sales-roadmap h2 { font-size: clamp(29px, 3.2vw, 44px); }
+.teacher-sales .sales-roadmap h2 + p, .teacher-sales .sales-roadmap p + p { margin-top: .8rem; }
+.teacher-sales .sales-roadmap ul { display: grid; gap: .5rem; padding-inline-start: 1.3rem; }
+.teacher-sales .sales-free a { display: inline-block; align-content: center; min-height: 44px; }
+@media(max-width:780px) {
+  .teacher-sales .sales-hero-grid { gap: 2.25rem; }
+}
+.teacher-sales .sales-catalog-nav { display: flex; gap: .25rem 1.5rem; flex-wrap: wrap; margin-top: .8rem; }
+.teacher-sales .sales-preview-note { text-align: center; margin: -1rem auto 1.5rem; font-weight: 700; }
+.teacher-sales .sales-plan .billing-terms { margin-bottom: .5rem; }

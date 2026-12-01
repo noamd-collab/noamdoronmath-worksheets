@@ -25,12 +25,12 @@ export function teacherDemoVideo(value: string | undefined, page: URL): DemoVide
       id = url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)\/?$/)?.[1];
     }
     if (!id || !/^[\w-]{11}$/.test(id)) return;
-    return { provider: 'youtube', src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1` };
+    return { provider: 'youtube', src: `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&cc_load_policy=1&cc_lang_pref=he` };
   }
   if (host === 'vimeo.com' || host === 'player.vimeo.com') {
     const match = url.pathname.match(/^\/(?:video\/|channels\/[\w-]+\/|groups\/[\w-]+\/videos\/|showcase\/\d+\/video\/)?(\d+)(?:\/([a-z0-9]+))?\/?$/i);
     if (!match) return;
-    const embed = new URL(`https://player.vimeo.com/video/${match[1]}?autoplay=1&muted=1&dnt=1`);
+    const embed = new URL(`https://player.vimeo.com/video/${match[1]}?dnt=1&texttrack=he`);
     const privacyHash = match[2] || url.searchParams.get('h');
     if (privacyHash && /^[a-z0-9]+$/i.test(privacyHash)) embed.searchParams.set('h', privacyHash);
     return { provider: 'vimeo', src: embed.href };
@@ -41,4 +41,15 @@ export function teacherDemoVideo(value: string | undefined, page: URL): DemoVide
     const src = sameOriginPath ? url.pathname + url.search + url.hash : url.href;
     return { provider: 'mp4', src };
   }
+}
+
+// Native MP4 needs a real captions track. Embedded players track their Hebrew
+// captions themselves, once the publisher confirms that track is available.
+export function teacherDemoCaptions(value: string | undefined, page: URL): string | undefined {
+  if (!value) return;
+  try {
+    const url = new URL(value, page);
+    if (url.origin === page.origin && !url.username && !url.password
+      && !url.pathname.startsWith('//') && /\.vtt$/i.test(url.pathname)) return url.pathname + url.search;
+  } catch { /* Missing or invalid captions keep the public PDF available. */ }
 }

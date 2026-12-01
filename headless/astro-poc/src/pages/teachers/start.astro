@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TeacherLanding from '../../components/TeacherLanding.astro';
 import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
-import { readPublicGenerationTrial } from '../../lib/teacherGenerationStore';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
 
 export const prerender = false;
@@ -15,22 +14,21 @@ if (!access.ok) {
 }
 for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
 const owner = access.entitlement === 'owner';
-const trial = owner ? null : await readPublicGenerationTrial();
 // A paying teacher sees where the subscription stands; the owner has none.
 const subscription = describeSubscription(access, Date.now());
 ---
 <BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-start" noindex>
   <div class="teacher-private-access" data-teacher-auth="workspace">
     <span>אזור המורים · כלי עבודה</span>
-    <a href="/teachers/generate?view=history#generation-history">הדפים שיצרתי</a>
+    <a href="/teachers/generate?view=history#generation-history">ארכיון הדפים שיצרתי</a>
     {subscription && <a href={TEACHER_SUBSCRIPTION_PATH} data-subscription-link>{subscription.shortLine}</a>}
     <button type="button" data-teacher-logout>התנתקות</button>
     <p id="teacher-auth-status" role="status" aria-live="polite"></p>
   </div>
-  {(owner || trial?.active) && <section class="trial-entry" dir="rtl" aria-labelledby="trial-entry-title">
-    <div><h2 id="trial-entry-title">{owner ? 'יצירת דף לשיעור' : 'התנסות חינם ביצירת דפי עבודה'}</h2>
-      <p>{owner ? 'אפשר להכין דפים בכל נושאי הקטלוג.' : 'עד 5 דפים בסך הכול לחשבון Google במהלך ההתנסות, בכל נושאי הקטלוג לכיתות א׳–ט׳.'}</p></div>
-    <a href="/teachers/generate">{owner ? 'ליצירת דף עבודה' : 'ליצירת דף עבודה בחינם'} ←</a>
+  {owner && <section class="trial-entry" dir="rtl" aria-labelledby="trial-entry-title">
+    <div><h2 id="trial-entry-title">כלי הפיתוח של נועם</h2>
+      <p>בדיקה פרטית של מחולל הדפים.</p></div>
+    <a href="/teachers/generate">לבדיקת המחולל ←</a>
   </section>}
   <TeacherLanding />
   <script src="/noam-learning-config.js" defer></script>

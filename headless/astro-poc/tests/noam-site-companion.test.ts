@@ -192,9 +192,10 @@ describe('Noam AI site manual', () => {
     assert.match(teachers[0].how, /עמוד ציבורי/);
     assert.match(teachers[0].how, /דוגמה מהמאגר הקיים/);
     assert.match(teachers[0].how, /כלי בחירת השאלות.*זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google\./);
-    assert.match(teachers[0].how, /כשההתנסות פתוחה/);
-    assert.match(teachers[0].contains, /לאחר התחברות עם Google ורכישת גישה/);
-    assert.match(teachers[0].how, /עד 5 דפי עבודה בחינם/);
+    assert.match(teachers[0].contains, /ייצוא ל־Word במקורות נתמכים/);
+    assert.match(teachers[0].how, /המאגר הציבורי נשארים בחינם/);
+    assert.match(teachers[0].how, /בפיתוח ואינו כלול במנוי/);
+    assert.doesNotMatch(teachers[0].how, /התנסות פתוחה|עד 5 דפי עבודה בחינם/);
     assert.doesNotMatch(teachers[0].how, /בדיקות פרטיות|לבעלים בלבד/);
     assert.doesNotMatch(teachers[0].how, /ממשיכים לכלי העבודה/);
     assert.equal(teacherApps[0].id, 'page-teachers-app');

@@ -555,8 +555,8 @@ test('the closed payment page has no pay link and the landing uses the same purc
   const landing = readFileSync(new URL('../src/components/TeacherComingSoon.astro', import.meta.url), 'utf8');
   // The real closed/open output and both plan links are exercised in payment-page.test.ts.
   // The displayed prices use the same server-owned plans as checkout.
-  assert.match(landing, /PLANS\.monthly\.price/);
-  assert.match(landing, /PLANS\.yearly\.price/);
+  assert.match(landing, /offer\[plan\]\.price/);
+  assert.match(landing, /offer\.monthly\.renewalPrice/);
   for (const literal of ['39 ש״ח', '400 ש״ח', '18 ש״ח', '180 ש״ח', 'pay.grow', 'GROW_PAYMENT']) {
     assert.equal(landing.includes(literal), false, literal);
   }
@@ -566,7 +566,7 @@ test('the closed payment page has no pay link and the landing uses the same purc
   assert.match(teachers, /Vary', 'Cookie'/);
   // The landing computes the same rule as /payment and hands the answer down.
   assert.match(teachers, /const paymentOpen = await purchaseOpenFor\(Astro\.request, Astro\.locals\);/);
-  assert.match(teachers, /<TeacherComingSoon trial=\{trial\} paymentOpen=\{paymentOpen\} \/>/);
+  assert.match(teachers, /<TeacherComingSoon offer=\{offer\} paymentOpen=\{paymentOpen\} \/>/);
 
   for (const slug of ['purchase-terms', 'cancellation', 'delivery']) {
     const raw = readFileSync(new URL(`../src/data/site-pages/${slug}.json`, import.meta.url), 'utf8');
@@ -587,7 +587,8 @@ test('the page and the route take the rule from one place and never read the pla
     }
     // The already-paid check is in both, right after the opening rule, and
     // no reminder to add it later is left behind.
-    assert.match(source, /const existing = await existingPaidPeriodFor\((?:Astro\.)?request, purchase\);/, name);
+    if (name === 'payment.astro') assert.match(source, /existingPaidPeriodFor\(Astro.request, \{ \.\.\.purchase, open: paymentOpen \}\)/);
+    else assert.match(source, /const existing = await existingPaidPeriodFor\(request, purchase\);/, name);
     assert.doesNotMatch(source, /TODO/, name);
   }
   // The route refuses before it reads the body or builds a link.
@@ -605,7 +606,7 @@ test('the page and the route take the rule from one place and never read the pla
   assert.match(page, /body: JSON\.stringify\(payload\),/);
   assert.equal(page.split("data.get('email')").length - 1, 1, 'the typed address is read in one place');
   assert.match(page, /saveCheckoutDraft\(tabStorage\(\), \{ \.\.\.payload, email: String\(data\.get\('email'\) \|\| ''\) \}\);/);
-  assert.equal(page.split('/teachers/login?returnTo=%2Fteachers%2Fstart').length - 1, 1);
+  assert.ok(page.includes("encodeURIComponent('/payment?plan=' + selected)"));
 });
 
 test('sitemap-pages leaves /payment out', () => {

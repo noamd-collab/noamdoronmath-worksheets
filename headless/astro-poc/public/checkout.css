@@ -33,65 +33,15 @@
     .co-lede a[href^='tel:'] {
       white-space: nowrap;
     }
-    .co-plans {
-      border: 0;
-      padding: 0;
-      margin: 0 0 8px;
-      display: grid;
-      gap: 12px;
-    }
-    .co-plans legend {
-      font-weight: 700;
-      font-size: 18px;
-      margin-bottom: 10px;
-      padding: 0;
-    }
-    .co-plan {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      border: 2px solid #c9d2e3;
+    .co-selected-plan {
+      border: 1px solid #74809e;
       border-radius: 14px;
-      padding: 14px 16px;
-      background: #fff;
-      cursor: pointer;
-      min-height: 44px;
-    }
-    .co-plan:has(input:checked) {
-      border-color: #22305a;
+      padding: 16px 20px;
       background: #f3f6fc;
     }
-    .co-plan input {
-      width: 22px;
-      height: 22px;
-      margin-top: 3px;
-      flex: none;
-      accent-color: #22305a;
-    }
-    .co-plan__body {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .co-plan__name {
-      font-weight: 700;
-      font-size: 18px;
-    }
-    .co-plan__note {
-      font-size: 15px;
-      color: #3c4658;
-      line-height: 1.6;
-    }
-    .co-plan__meta {
-      font-size: 14px;
-      color: #5a6478;
-    }
-    .co-plans--list {
-      list-style: none;
-    }
-    .co-plan--static {
-      cursor: default;
-    }
+    .co-selected-plan h2, .co-selected-plan p { margin: 0 0 .55rem; }
+    .co-selected-plan p:last-child { margin: 0; }
+    .co-plan-charge { font-size: 1.125rem; line-height: 1.55; font-weight: 700; }
     .co-sub {
       margin: 28px 0 6px;
       font-size: 20px;
@@ -192,16 +142,14 @@
     }
     .co-summary {
       margin: 22px 0 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
+      display: grid;
+      gap: .3rem;
       font-size: 18px;
       border-top: 2px solid #22305a;
       padding-top: 14px;
     }
-    .co-summary strong {
-      font-size: 26px;
-    }
+    .co-summary strong { font-weight: 700; }
+    .co-summary p { margin: 0; }
     .co-submit {
       width: 100%;
       min-height: 52px;

@@ -9,7 +9,8 @@ import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import { TEACHER_PRIVATE_HEADERS } from '../src/lib/teacherAccess';
-import { PLANS } from '../src/lib/checkout';
+import { teacherPricingOffer } from '../src/lib/teacherPricingOffer';
+import { TEACHER_SAMPLE } from '../src/lib/teacherLandingContent';
 
 const require = createRequire(import.meta.url);
 
@@ -17,7 +18,7 @@ const require = createRequire(import.meta.url);
 // Render the real page's server branches. Authentication itself has separate
 // request/token tests; this fixture substitutes only its four possible results
 // and the shared site shell, so it never contacts Auth, a worker or a model.
-async function compileComponent(relative: string) {
+async function compileComponent(relative: string, videoSettings: Record<string, string> = {}) {
   const file = new URL(relative,import.meta.url);
   const options = { internalURL: 'astro/compiler-runtime', resultScopedSlot: true,
     renderScript: true, resolvePath: async (specifier: string) => specifier };
@@ -31,7 +32,7 @@ async function compileComponent(relative: string) {
     plugins: [{ name: 'teacher-page-test', setup(builder) {
       // Local renderer has no Wix runtime binding for the optional demonstration video.
       builder.onResolve({ filter: /^astro:env\/server$/ }, () => ({ path: 'env', namespace: 'fixture' }));
-      builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'export const getSecret = () => undefined;', loader: 'js' }));
+      builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'const values = ' + JSON.stringify(videoSettings) + '; export const getSecret = name => values[name];', loader: 'js' }));
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherEntitlement$/ }, () => ({ path: 'access', namespace: 'fixture' }));
@@ -64,50 +65,86 @@ async function compileComponent(relative: string) {
 const component = compileComponent('../src/pages/teachers/generate.astro');
 const landing = compileComponent('../src/components/TeacherComingSoon.astro');
 
-test('the verified public trial is offered only in its window alongside the normal start link', async () => {
+test('the public page opens the real worksheet and the member workspace without promising generation', async () => {
   const container = await AstroContainer.create();
-  for (const active of [true, false]) {
-    const html = await container.renderToString(await landing, {
-      props: { trial: { active, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' } },
+  const html = await container.renderToString(await landing);
+  const doc = parseHTML(html).document;
+  assert.equal(doc.querySelector('h1')!.textContent.trim(), 'דף עבודה שמתאים לכיתה שלכם, בלי להתחיל מאפס');
+  assert.equal(doc.querySelector('[data-teacher-cta="hero_pricing"]')!.getAttribute('href'), '#pricing');
+  assert.equal(doc.querySelector('[data-teacher-cta="hero_sample"]')!.getAttribute('href'), TEACHER_SAMPLE.pdf);
+  assert.equal(doc.querySelector('[data-teacher-cta="hero_start"]')!.getAttribute('href'), '/teachers/start');
+  assert.equal(doc.querySelector('#teacher-demo img')!.getAttribute('src'), TEACHER_SAMPLE.poster);
+  assert.equal(doc.querySelector('#teacher-demo a')!.getAttribute('href'), TEACHER_SAMPLE.pdf);
+  assert.equal(doc.querySelector('#teacher-demo button, video, iframe, a[href^="/teachers/generate"]'), null);
+  assert.match(doc.querySelector('main')!.textContent, /בפיתוח ואינו כלול במנוי/);
+  assert.ok(doc.querySelector('a[href="/worksheets"]'));
+});
+
+test('a supplied recording needs Hebrew captions, uses its real worksheet poster and leaves playback to the visitor', async () => {
+  const container = await AstroContainer.create();
+  const renderMedia = async (url: string, captions: string) => {
+    const Video = await compileComponent('../src/components/TeacherSalesVideo.astro', {
+      TEACHERS_VIDEO_URL: url, TEACHERS_VIDEO_CAPTIONS: captions,
     });
-    const document = parseHTML(html).document;
-    assert.ok(document.querySelector('a[href="/teachers/start"]'));
-    const freeTrial = document.querySelector('a[href="/teachers/generate"]');
-    assert.equal(Boolean(freeTrial), active);
-    if (active) {
-      assert.match(freeTrial!.textContent, /ליצירת דף עבודה בחינם/);
-      assert.match(document.querySelector('main')!.textContent, /5 דפים בסך הכול לכל חשבון Google/);
-      assert.match(document.querySelector('time')!.textContent, /17:00/);
+    return parseHTML(await container.renderToString(Video, { request: new Request('https://example.test/teachers') })).document;
+  };
+  const missingCaptions = await renderMedia('/demo.mp4', '');
+  assert.equal(missingCaptions.querySelector('video, iframe, button'), null);
+  assert.ok(missingCaptions.querySelector('a[href="' + TEACHER_SAMPLE.pdf + '"]'));
+  const supplied = await renderMedia('/demo.mp4', '/teachers/demo.he.vtt');
+  const video = supplied.querySelector('video')!;
+  assert.ok(video.hasAttribute('controls'));
+  assert.equal(video.hasAttribute('autoplay'), false);
+  assert.equal(video.getAttribute('poster'), TEACHER_SAMPLE.poster);
+  assert.equal(video.querySelector('track[kind="captions"][srclang="he"][default]')!.getAttribute('src'), '/teachers/demo.he.vtt');
+  const embed = await renderMedia('https://youtu.be/jNQXAC9IVRw', 'he');
+  assert.equal(embed.querySelector('iframe'), null);
+  const src = embed.querySelector('[data-teacher-demo]')!.getAttribute('data-src')!;
+  assert.match(src, /cc_load_policy=1/);
+  assert.doesNotMatch(src, /autoplay/);
+});
+
+test('the dated roadmap target disappears at midnight after December 15 in Israel', async () => {
+  const container = await AstroContainer.create();
+  for (const [date, expected] of [['2026-12-15T21:59:59Z', true], ['2026-12-15T22:00:00Z', false]] as const) {
+    const rendered = await container.renderToString(await landing, { props: { now: Date.parse(date) } });
+    const roadmap = parseHTML(rendered).document.querySelector('.sales-roadmap')!;
+    assert.equal(roadmap.textContent.includes('שבוע עד שבועיים'), expected);
+    assert.match(roadmap.textContent, /אליהו/);
+    assert.match(roadmap.textContent, /תנאי הגישה למחולל יפורסמו כאן/);
+    assert.equal(roadmap.querySelector('a')!.getAttribute('href'), 'mailto:noamd@noamdoronmath.co.il');
+  }
+});
+
+test('the closed, regular and December preview plans present their correct charge and destination', async () => {
+  const container = await AstroContainer.create();
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  const regular = teacherPricingOffer(new URL('https://www.noamdoronmath.co.il/teachers'), now);
+  const launch = teacherPricingOffer(new URL('http://localhost/teachers'), now);
+  const content = async (offer: typeof regular, paymentOpen: boolean) => parseHTML(
+    await container.renderToString(await landing, { props: { offer, paymentOpen, now } })
+  ).document.querySelector('#pricing')!;
+  const closed = await content(regular, false);
+  assert.equal(closed.querySelector('a[href^="/payment"], button, form'), null);
+  assert.match(closed.textContent, /הרכישה תיפתח בקרוב/);
+  for (const offer of [regular, launch]) {
+    const plans = await content(offer, !offer.launchPreview);
+    assert.equal(plans.querySelectorAll('del').length, offer.launchPreview ? 2 : 0);
+    for (const id of ['monthly', 'yearly'] as const) {
+      const article = plans.querySelector('[aria-labelledby="teacher-plan-' + id + '"]')!;
+      assert.equal(article.querySelector('.sales-price strong')!.textContent, String(offer[id].price));
+      assert.equal(article.querySelector('a')!.getAttribute('href'), '/payment?plan=' + id);
+      assert.equal(article.querySelector('.sales-price')!.nextElementSibling?.className, 'billing-terms');
+      if (offer.launchPreview) assert.match(article.querySelector('del')!.textContent, new RegExp(String(offer[id].regularPrice)));
+    }
+    assert.match(plans.querySelector('.billing-terms')!.textContent, /(?:מתחדש אוטומטית|בחידוש אוטומטי)/);
+    assert.match(plans.querySelector('.annual .billing-terms')!.textContent, /365 ימי גישה, ללא חידוש אוטומטי/);
+    if (offer.launchPreview) {
+      assert.match(plans.textContent, /לחודש הראשון בלבד/);
+      assert.match(plans.textContent, /39 ₪ בכל חודש/);
     }
   }
 });
-
-test('the public landing defaults to closed checkout and displays the individual prices only when open', async () => {
-  const container = await AstroContainer.create();
-  const Landing = await landing;
-  const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
-  const section = (html: string) => parseHTML(html).document.querySelector('#pricing')!;
-  const closed = await container.renderToString(Landing, { props: { trial } });
-  assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
-  assert.equal(section(closed).querySelector('a[href="/payment"], button, form'), null);
-  assert.match(section(closed).textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./);
-  for (const forbidden of ['href="/payment"', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
-    assert.equal(closed.includes(forbidden), false);
-  }
-
-  const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
-  const offer = section(open);
-  const text = offer.textContent.replace(/\s+/g, ' ');
-  assert.equal(offer.querySelectorAll('a[href="/payment"]').length, 2);
-  assert.equal(offer.querySelector('button, input, form'), null);
-  assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(text, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
-  assert.ok(text.includes('הוראת קבע שמתחדשת כל חודש, עד שמבטלים'));
-  assert.match(text, /נשארים בחינם/);
-  assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
-  assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false, 'the plan provider URLs never reach the landing');
-});
-
 async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503', search = '') {
   const container = await AstroContainer.create();
   const response = await container.renderToResponse(await component, {

@@ -13,12 +13,14 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { transform as compileAstro } from '@astrojs/compiler';
 import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import { PLANS } from '../src/lib/checkout';
+import { CHECKOUT_DRAFT_KEY, saveCheckoutDraft } from '../src/lib/checkoutDraft';
 import { TEACHER_FAQ } from '../src/lib/teacherLandingContent';
 import { PAYMENT_TEST_OWNER_EMAIL } from '../src/lib/paymentAccess';
 import { monthlyCoverageEnd } from '../src/lib/teacherSubscription';
@@ -96,14 +98,14 @@ const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
 const READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK }, growPurchaseReady: true };
 const NOT_READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
-const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fteachers%2Fstart';
+const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
 async function render(page: Promise<unknown>, path: string, access: string, locals: Record<string, unknown>, paid?: Record<string, unknown> | '503') {
   const container = await AstroContainer.create();
   const headers: Record<string, string> = { 'x-test-access': access };
   if (paid) headers['x-test-paid'] = paid === '503' ? paid : encodeURIComponent(JSON.stringify(paid));
   const response = await container.renderToResponse((await page) as Parameters<typeof container.renderToResponse>[0], {
-    request: new Request('https://www.noamdoronmath.co.il' + path, { headers }),
+    request: new Request(new URL(path, 'https://www.noamdoronmath.co.il'), { headers }),
     locals,
   });
   const html = await response.text();
@@ -172,19 +174,14 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     assert.equal(signIn.length, 1, 'one plain sign-in link, for a teacher who already has an account');
     assert.match(form.textContent.replace(/\s+/g, ' '), /בשלב הבא מתחברים עם Google, ואז עוברים לדף התשלום/);
 
-    const plans = [...form.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
-    assert.equal(plans.length, 2);
-    assert.match(plans[0], new RegExp(`^חודשי — ${PLANS.monthly.price} ש״ח לחודש`));
-    assert.match(plans[0], /הוראת קבע/);
-    // Until when one charge covers, and what a cancellation leaves in place.
-    const covers = plans[0].match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
-    // One calendar month from the moment the page was rendered (either side of midnight).
-    assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), plans[0]);
-    assert.ok(plans[0].includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'), plans[0]);
-    assert.equal(plans[0].includes('לא יהיה חיוב נוסף'), false, 'the form does not promise what only the owner can make true');
-    assert.match(plans[1], new RegExp(`^שנתי — ${PLANS.yearly.price} ש״ח לשנה`));
-    assert.match(plans[1], /תשלום אחד\. לא מתחדש אוטומטית\./);
-    assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
+    const selected = form.querySelector('[data-selected-plan="monthly"]')!.textContent.replace(/\s+/g, ' ').trim();
+    assert.match(selected, new RegExp(`${PLANS.monthly.price} ש״ח לחודש`));
+    assert.match(selected, /הוראת קבע/);
+    const covers = selected.match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
+    assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), selected);
+    assert.ok(selected.includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'));
+    assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map(input => input.getAttribute('value')), ['monthly']);
+    assert.ok(!form.textContent.includes('השנתי'));
 
     for (const href of ['/purchase-terms', '/cancellation', '/terms', '/privacy', '/delivery']) {
       assert.ok(main.querySelector(`a[href="${href}"]`), `legal link ${href}`);
@@ -242,10 +239,109 @@ test('/payment, open and signed in, shows the form with the Google address read-
     const field = form.querySelector(`input[name="${name}"]`)!;
     assert.equal(field.hasAttribute('readonly'), false, name);
   }
-  assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
+  assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly']);
   assert.equal(form.querySelectorAll('input[name="terms"][required]').length, 1);
   assert.equal(form.querySelectorAll('button[type="submit"]').length, 1);
   assert.equal(html.includes('pay.example'), false);
+});
+
+test('each selected launch checkout has its own price, renewal, consent and same-plan Google return', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-15T10:00:00Z'));
+  const preview = 'https://abc123-noam-math-astro-poc-amiramnoam-130a.wix-site-host.com';
+  for (const [plan, regular, first] of [['monthly', '39', '30'], ['yearly', '400', '300']]) {
+    const { document, response } = await render(paymentPage, preview + '/payment?plan=' + plan, 'anonymous', NOT_READY);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const form = document.querySelector('form[data-checkout-form]')!;
+    assert.equal(form.hasAttribute('action'), false);
+    assert.equal(form.getAttribute('data-preview'), '1');
+    assert.match(form.querySelector('.co-pay')!.textContent.replace(/\s+/g, ' '), /Grow.*איננו שומרים את פרטי הכרטיס.*אינו נפתח ולא מתבצע חיוב/);
+    assert.match(form.querySelector('noscript')!.textContent, /להמשיך להדגמה עם Google/);
+    assert.equal(form.querySelector('input[name="plan"]')!.getAttribute('value'), plan);
+    assert.equal(form.querySelector('del')!.textContent, regular + ' ש״ח');
+    assert.equal(form.querySelector('[data-plan-summary] strong')!.textContent, first + ' ש״ח');
+    const expected = plan === 'monthly' ? /30 ₪ לחודש הראשון בלבד.*הנחה חד־פעמית.*39 ₪ בכל חודש בחידוש אוטומטי.*עד לביטול/ : /300 ש״ח בתשלום אחד עבור 365 יום.*אינו מתחדש/;
+    assert.match(form.querySelector('[data-plan-summary]')!.textContent, expected);
+    assert.match(form.querySelector('[data-plan-consent]')!.textContent, expected);
+    assert.equal(form.querySelector('button[type="submit"]')!.getAttribute('aria-describedby'), 'co-current-charge');
+    assert.equal(form.querySelector('input[name="terms"]')!.hasAttribute('checked'), false);
+    assert.equal(new URL(form.getAttribute('data-sign-in-href')!, preview).searchParams.get('returnTo'), '/payment?plan=' + plan);
+  }
+  const canonical = (await render(paymentPage, '/payment?plan=yearly', 'google:teacher@example.test', READY)).document;
+  assert.equal(canonical.querySelector('[data-selected-plan]')!.getAttribute('data-selected-plan'), 'yearly');
+  assert.match(canonical.querySelector('[data-plan-summary]')!.textContent, /400 ש״ח/);
+  assert.equal(canonical.querySelector('del, [data-preview-note]'), null);
+
+  const active = (await render(paymentPage, preview + '/payment?plan=monthly', 'google:teacher@example.test',
+    NOT_READY, { plan: 'yearly', paidUntil: '2027-12-01T08:00:00.000Z' })).document;
+  assert.equal(active.querySelector('[data-existing-subscription]')!.getAttribute('data-existing-subscription'), 'active');
+  assert.equal(active.querySelector('form, del'), null);
+});
+
+test('the signed-in checkout restores the tab draft, resets consent and keeps the chosen price on each return', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-15T10:00:00Z'));
+  const file = fileURLToPath(new URL('../src/pages/payment.astro', import.meta.url));
+  const script = readFileSync(file, 'utf8').match(/<script>([\s\S]*?)<\/script>/)![1];
+  const { outputFiles } = await build({
+    stdin: { contents: script, loader: 'ts', resolveDir: dirname(file) },
+    bundle: true, write: false, platform: 'browser', format: 'iife',
+  });
+
+  for (const [plan, price] of [['monthly', '30'], ['yearly', '300']]) {
+    const url = 'https://abc123-noam-math-astro-poc-amiramnoam-130a.wix-site-host.com/payment?plan=' + plan;
+    const { document } = await render(paymentPage, url, 'google:teacher@example.test', NOT_READY);
+    const form = document.querySelector('form[data-checkout-form]')!;
+    const field = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    // linkedom does not reflect readOnly or checked as browser input properties.
+    const email = field('email');
+    Object.defineProperty(email, 'readOnly', { get: () => email.hasAttribute('readonly') });
+    field('terms').checked = true;
+    const values = new Map<string, string>();
+    const sessionStorage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    };
+    const entered = { firstName: 'דנה', lastName: 'כהן', phone: '501234567', country: 'ישראל' };
+    assert.ok(saveCheckoutDraft(sessionStorage, {
+      ...entered, email: 'typed@example.test', terms: true, plan: plan === 'monthly' ? 'yearly' : 'monthly',
+    }));
+    assert.equal('terms' in JSON.parse(values.get(CHECKOUT_DRAFT_KEY)!), false);
+    const noNavigation = () => assert.fail('the preview must not navigate or contact Grow');
+    const consent = field('terms');
+    Object.defineProperty(form, 'reportValidity', { value: () => consent.checked });
+    class PreviewFormData {
+      get(name: string) {
+        return name === 'terms' && !consent.checked ? null : field(name).value;
+      }
+    }
+    runInNewContext(outputFiles[0].text, {
+      document, window: { sessionStorage, location: { assign: noNavigation, replace: noNavigation } },
+      HTMLInputElement: document.defaultView.HTMLInputElement, fetch: noNavigation, FormData: PreviewFormData,
+    });
+    for (const [name, value] of Object.entries(entered)) assert.equal(field(name).value, value);
+    assert.equal(email.value, 'teacher@example.test');
+    assert.equal(field('terms').checked, false);
+    assert.equal(field('plan').value, plan);
+    assert.equal(form.querySelector('[data-plan-summary] strong')!.textContent, price + ' ש״ח');
+    assert.equal(form.querySelector('[data-plan-consent]')!.getAttribute('data-plan-consent'), plan);
+    assert.match(form.querySelector('[data-checkout-status]')!.textContent, /teacher@example.test.*לאשר את התנאים ולסיים את ההדגמה/);
+    assert.equal(sessionStorage.getItem(CHECKOUT_DRAFT_KEY), null);
+    form.dispatchEvent(new document.defaultView.Event('submit', { cancelable: true }));
+    assert.doesNotMatch(form.querySelector('[data-checkout-status]')!.textContent, /ההדגמה הסתיימה/);
+    consent.checked = true;
+    form.dispatchEvent(new document.defaultView.Event('submit', { cancelable: true }));
+    assert.match(form.querySelector('[data-checkout-status]')!.textContent, /ההדגמה הסתיימה.*לא בוצע חיוב/);
+  }
+});
+
+test('an ambiguous or unknown plan returns to the public comparison before opening a checkout', async () => {
+  for (const query of ['plan=', 'plan=other', 'plan=monthly&plan=yearly']) {
+    const { response, document } = await render(paymentPage, '/payment?' + query, 'anonymous', READY);
+    assert.equal(response.status, 302);
+    assert.equal(new URL(response.headers.get('location')!, 'https://www.noamdoronmath.co.il').href,
+      'https://www.noamdoronmath.co.il/teachers#pricing');
+    assert.equal(document.querySelector('[data-checkout-form]'), null);
+  }
 });
 
 test('the owner can rehearse the form on /payment while it is closed to everyone else', async () => {
@@ -339,22 +435,22 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
   const open = await render(teachersPage, '/teachers', 'anonymous', READY);
   assertPrivate(open.response);
   const offer = plansSection(open.document);
-  assert.deepEqual([...offer.querySelectorAll('a[href="/payment"]')].map((link) => link.textContent.trim()), ['לבחירת המסלול החודשי', 'לבחירת המסלול השנתי']);
-  assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.deepEqual([...offer.querySelectorAll('a[href^="/payment?plan="]')].map((link) => link.textContent.trim()), ['לבחירת המסלול החודשי', 'לבחירת המסלול השנתי']);
+  assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*₪ לחודש`));
+  assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*₪ לשנה`));
 
   for (const access of ['anonymous', 'google:teacher@example.test']) {
     const closed = await render(teachersPage, '/teachers', access, NOT_READY);
     assertPrivate(closed.response);
     const note = plansSection(closed.document);
     assert.match(note.textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./, access);
-    assert.equal(note.querySelector('a[href="/payment"], button, form'), null, access);
-    assert.equal(closed.html.includes('href="/payment"'), false, access);
+    assert.equal(note.querySelector('a[href^="/payment?plan="], button, form'), null, access);
+    assert.equal(closed.html.includes('href="/payment?plan='), false, access);
   }
 
   // Rehearsal: the owner sees the offer before it is open to everyone else.
   const owner = await render(teachersPage, '/teachers', 'google:' + PAYMENT_TEST_OWNER_EMAIL, NOT_READY);
-  assert.equal(plansSection(owner.document).querySelectorAll('a[href="/payment"]').length, 2);
+  assert.equal(plansSection(owner.document).querySelectorAll('a[href^="/payment?plan="]').length, 2);
 });
 
 test('/teachers no longer promises the tools to anyone with a Google account, in either state', async () => {
@@ -366,8 +462,17 @@ test('/teachers no longer promises the tools to anyone with a Google account, in
     }
     assert.match(text, /חשבון Google וגישה בתשלום לאזור המורים\. אחרי ההתחברות והרכישה אפשר/);
     assert.match(html, /"text":"חשבון Google וגישה בתשלום לאזור המורים\./, 'the FAQ structured data carries the same answer');
-    assert.equal(document.querySelector('main a[href="/teachers/start"]')!.textContent.trim().replace(/\s+/g, ' '), 'להתחיל להכין דפים');
+    assert.equal(document.querySelector('main a[href="/teachers/start"]')!.textContent.trim().replace(/\s+/g, ' '), 'כבר יש לי גישה');
   }
+});
+
+test('only the preview teacher landing is marked noindex in its response', async () => {
+  const preview = await render(teachersPage, 'http://localhost:4321/teachers', 'anonymous', NOT_READY);
+  const production = await render(teachersPage, '/teachers', 'anonymous', READY);
+  assert.equal(preview.response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.ok(preview.document.querySelector('meta[name="robots"][content="noindex, nofollow"]'));
+  assert.equal(production.response.headers.has('x-robots-tag'), false);
+  assert.equal(production.document.querySelector('meta[name="robots"][content="noindex, nofollow"]'), null);
 });
 
 test('the public teacher page exposes its sales metadata, one H1 and matching FAQ structured data', async () => {
@@ -390,4 +495,29 @@ test('the public teacher page exposes its sales metadata, one H1 and matching FA
     assert.equal(details.querySelector('p')!.textContent.trim(), entry.acceptedAnswer.text);
   });
   assert.ok(questions.at(-1)!.querySelector('a[href="/cancellation"]'));
+});
+
+test('the rendered cards, summary and consent return to regular prices together at Israeli midnight', async t => {
+  const offerEnd = Date.parse('2027-01-01T00:00:00+02:00');
+  let now = offerEnd - 1;
+  t.mock.method(Date, 'now', () => now);
+  const preview = 'https://abc123-noam-math-astro-poc-amiramnoam-130a.wix-site-host.com';
+  for (const expired of [false, true]) {
+    now = expired ? offerEnd : offerEnd - 1;
+    const landing = (await render(teachersPage, preview + '/teachers', 'anonymous', NOT_READY)).document;
+    for (const [plan, amount] of [['monthly', expired ? 39 : 30], ['yearly', expired ? 400 : 300]] as const) {
+      const card = landing.querySelector(`a[href="/payment?plan=${plan}"]`)!.closest('article')!;
+      assert.equal(Number(card.querySelector('.sales-price strong')!.textContent), amount);
+      assert.equal(!!card.querySelector('del'), !expired);
+      const checkout = (await render(paymentPage, preview + '/payment?plan=' + plan, 'anonymous', NOT_READY)).document;
+      const form = checkout.querySelector('form[data-checkout-form]')!;
+      assert.equal(form.getAttribute('data-preview'), '1');
+      assert.equal(form.hasAttribute('action'), false);
+      for (const selector of ['[data-plan-summary]', '[data-plan-consent]']) {
+        const text = form.querySelector(selector)!.textContent;
+        assert.match(text, new RegExp('\\b' + amount + '\\b'));
+        if (expired) assert.doesNotMatch(text, /\b(?:30|300)\b|לחודש הראשון בלבד/);
+      }
+    }
+  }
 });

@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { readPublicGenerationTrial } from '../lib/teacherGenerationStore';
+import { teacherPricingOffer } from '../lib/teacherPricingOffer';
 import TeacherComingSoon from '../components/TeacherComingSoon.astro';
 import { purchaseOpenFor } from '../lib/paymentAccess';
 import {
   TEACHER_FAQ,
+  TEACHER_LANDING_DESCRIPTION,
   legacyTeacherToolRedirect,
 } from '../lib/teacherLandingContent';
 
@@ -30,19 +31,21 @@ if (legacyTarget) {
     headers: { location: legacyTarget, 'cache-control': 'no-store' },
   });
 }
-const trial = await readPublicGenerationTrial();
+const offer = teacherPricingOffer(Astro.request);
 // The same rule as /payment and the checkout route: the offer and its link
 // appear only when the purchase is open for this visitor.
 const paymentOpen = await purchaseOpenFor(Astro.request, Astro.locals);
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
+if (offer.preview) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 ---
 <BaseLayout
   title="אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים"
-  description="בוחרים כיתה, נושא ורמה, מרכיבים דף עבודה במתמטיקה מהמאגר או יוצרים דף חדש עם AI. מדפיסים עם תשובות או מייצאים ל־Word. מסלולי מנוי למורים ולהורים."
+  description={TEACHER_LANDING_DESCRIPTION}
   activeNav="teachers"
+  noindex={offer.preview}
   skipHref="#teacher-start"
 >
   <script type="application/ld+json" set:html={JSON.stringify(teacherFaqJsonLd)} />
-  <TeacherComingSoon trial={trial} paymentOpen={paymentOpen} />
+  <TeacherComingSoon offer={offer} paymentOpen={paymentOpen} />
 </BaseLayout>

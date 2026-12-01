@@ -267,13 +267,13 @@ describe('Grow readiness — checkout page', () => {
   });
 
   it('states the renewing monthly plan, the one-time yearly plan and takes prices from PLANS', () => {
-    assert.ok(page.includes('לא מתחדש אוטומטית'), 'yearly: one payment, no renewal');
-    assert.ok(page.includes('מתחדש אוטומטית כל חודש'), 'monthly: renews every month');
+    assert.ok(page.includes('אינו מתחדש אוטומטית'), 'yearly: one payment, no renewal');
+    assert.ok(page.includes('מתחדשת אוטומטית כל חודש'), 'monthly: renews every month');
     assert.ok(page.includes('הוראת קבע'));
-    assert.ok(page.includes('PLANS.monthly.price') && page.includes('PLANS.yearly.price'), 'prices are read from PLANS');
+    assert.ok(page.includes('teacherPricingOffer(Astro.request') && page.includes('const plan = PLANS[selected]'), 'regular Grow prices and terms are the basis of the display');
     assert.ok(!/\b(18|180)\b/.test(page), 'the old one-time prices are gone');
     assert.ok(!page.includes('אין הוראת קבע') && !page.includes('ללא חיוב חוזר'));
-    assert.ok(page.includes('data-plan-consent="monthly"') && page.includes('data-plan-consent="yearly"'),
+    assert.ok(page.includes('data-plan-consent={selected}'),
       'the consent sentence states the terms of the chosen plan');
     assert.ok(page.includes('חשבון Google'), 'the buyer is told which e-mail opens the access');
     assert.ok(!page.includes('גישה מלאה'), 'the page lists what is included instead of promising everything');
@@ -281,7 +281,7 @@ describe('Grow readiness — checkout page', () => {
       'what the access includes, and that AI generation is not part of it');
     assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
     // The monthly plan says until when one charge covers and what a cancellation leaves in place.
-    assert.ok(page.includes('כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}.'));
+    assert.ok(page.includes('כל חיוב מכסה חודש אחד: חיוב היום מכסה עד {monthlyCoverageEnd(now)}.'));
     assert.ok(page.includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'));
     // Only the owner stopping the standing order ends the charges, so the purchase page does not promise that.
     assert.ok(!page.includes('לא יהיה חיוב נוסף'));
