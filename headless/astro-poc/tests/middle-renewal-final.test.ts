@@ -30,6 +30,13 @@ const scope = [
   [117, 'G7-T140', 7,49, 60, [12,13,14]],
 ] as const;
 
+const firstAnswerPageByLevel = new Map<number, readonly number[]>([
+  [113, [13, 13, 13]],
+  [114, [9, 9, 9]],
+  [115, [10, 10, 11]],
+  [116, [10, 10, 11]],
+]);
+
 test('twelve reviewed topics retain their previous catalog and offer all 36 student downloads', () => {
   // This overlay follows the independently reviewed r06 correction to 081.
   assert.equal(finalRenew.baseline, 'd5f309f12c3509f14749332ce7a978240c8128e6');
@@ -99,10 +106,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       const activeLevel = active.levels[i];
       const activeDownload = file.downloads[0].url.replace(level.pdfId, activeLevel.pdfId);
       assert.equal(added.levels[i].href, activeDownload);
-      if (pack.number === 111) {
-        assert.equal(added.levels[i].partialHints?.href, '/ramzi-partial?pdf=' + level.pdfId);
-        assert.equal(added.levels[i].partialHints?.label, 'רמזי ל־60 סעיפים');
-      } else if ([112, 113, 114].includes(pack.number)) {
+      if ([111, 112, 113, 114, 115, 116].includes(pack.number)) {
         assert.deepEqual(added.levels[i].partialHints, {
           href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
           label: 'רמזי',
@@ -110,7 +114,8 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       } else {
         assert.equal(added.levels[i].partialHints, undefined);
       }
-      if (pack.number === 113 || pack.number === 114) {
+      const firstAnswerPage = firstAnswerPageByLevel.get(pack.number)?.[i];
+      if (firstAnswerPage !== undefined) {
         const index = parsePartialHintIndex(
           read('headless/astro-poc/public/noam-ai/partial-hints/' + level.pdfId + '.json'), level.pdfId);
         assert.ok(index);
@@ -118,7 +123,6 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
         assert.equal(index.pdfSha256, level.pdfSha256);
         assert.equal(index.levelCode, level.viewerLevel);
         assert.equal(index.items.length, file.items);
-        const firstAnswerPage = pack.number === 113 ? 13 : 9;
         assert.ok(index.items.every(item => item.pin.page < firstAnswerPage), pack.slug);
       }
       assert.ok(parts.some(part => part.contentUrl === activeDownload));

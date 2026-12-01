@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { handleContactBot, type ContactBotDeps, type Queue } from '../src/lib/contactBot';
+import { contactVerification, handleContactBot, type ContactBotDeps, type Queue } from '../src/lib/contactBot';
 
 const origin = 'https://www.noamdoronmath.co.il';
 const capability = () => randomBytes(32).toString('hex');
@@ -32,6 +32,33 @@ describe('private website contact', () => {
     assert.equal(calls[0].data.readHash, createHash('sha256').update(readToken).digest('hex'));
     assert.equal(calls[0].data.allowOwnerHandoff, false);
     assert.equal(calls[0].data.visitorHash, createHmac('sha256', d.visitorSalt).update('contact-bot-ip/192.0.2.1').digest('hex'));
+  });
+  it('offers a fresh verification only for the exact isolated Google browser error', async () => {
+    const assessment = { errorCodes: ['browser-error'], score: null, hostname: '', action: '' };
+    const hardFailure = { ok: false, code: 'BOT_VERIFICATION_FAILED' };
+    let enqueued = 0;
+    const d = deps(async () => { enqueued++; return { ok: true }; });
+    const host = d.siteHost;
+    d.verify = async () => contactVerification(false, { ...assessment, privateDetails: 'omit' }, host);
+    const retry = await handleContactBot('ask', post(browser), d);
+    assert.equal(retry.status, 403);
+    assert.deepEqual(await retry.json(), { ...hardFailure, siteverify: assessment });
+    for (const detail of [
+      { score: 0 }, { score: 0.2 }, { hostname: host }, { action: 'ask' },
+      { errorCodes: [] }, { errorCodes: ['browser-error', 'timeout-or-duplicate'] },
+      { errorCodes: ['invalid-input-response'] },
+    ]) {
+      d.verify = async () => contactVerification(false, { ...assessment, ...detail }, host);
+      const denied = await handleContactBot('ask', post(browser), d);
+      assert.equal(denied.status, 403);
+      assert.deepEqual(await denied.json(), hardFailure);
+    }
+    assert.equal(enqueued, 0);
+    assert.equal(contactVerification(true, { hostname: 'other.example' }, host), false);
+    d.verify = async token => contactVerification(token === 'fresh-proof', { hostname: host }, host);
+    const fresh = { ...browser, botVerification: { provider: 'recaptcha-v3', token: 'fresh-proof' } };
+    assert.equal((await handleContactBot('ask', post(fresh), d)).status, 202);
+    assert.equal(enqueued, 1);
   });
   it('keeps a queued answer private and reports a full queue without echoing the question', async () => {
     const d = deps(async (action, data) => {

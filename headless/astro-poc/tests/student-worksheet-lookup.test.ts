@@ -36,11 +36,40 @@ test('conversational first-turn requests select their published grade, topic and
     ['בעיות אחוזים לכיתה ח׳ — תוכלו לשלוח לי קישור לדף עבודה ברמה ב׳?', 8, 7, 'b'],
   ] as const) {
     const expected = rows.find(row => row.grade === grade && row.topicId === topicId)!.levels.find(entry => entry.key === level)!;
+    const match = findStudentWorksheet(message, rows);
+    if (grade < 7) assert.equal(match?.primary, null, message);
+    else assert.equal(match?.primary?.href, expected.href, message);
+  }
+  assert.match(findStudentWorksheet('היי, יש לכם דף עבודה לכיתה ז׳?', rows)?.answer, /באיזה נושא/);
+  const unknown = 'יש לכם דף עבודה לכיתה ז׳ בנושא עשרות ויחידות בתחום 999 ברמת מצוינות?';
+  assert.match(findStudentWorksheet(unknown, rows)?.answer, /לא מצאתי התאמה ברורה/);
+});
+
+test('first-turn middle-school prompts open the specified public edition and level', () => {
+  for (const [message, grade, topicId, level] of [
+    ['יש דף מצוינות לכיתה ח׳ על בעיות תנועה? אשמח לקישור.', 8, 33, 'c'],
+    ['אני בכיתה ח׳. איפה אפשר למצוא דף עבודה ברמה א׳ על נפח של גליל?', 8, 14, 'a'],
+    ['אפשר לשלוח לי דף לכיתה ט׳ על זוויות מתאימות ומתחלפות בין ישרים מקבילים? אני צריך רמה א׳.', 9, 50, 'a'],
+    ['מחפשת דף עבודה בסטטיסטיקה לכיתה ט׳ ברמת מצוינות. איפה מוצאים אותו?', 9, 9, 'c'],
+    ['אפשר בבקשה את דף החזרה המסכם על זוויות לכיתה ז׳ ברמה ב׳?', 7, 13, 'b'],
+    ['אפשר דף על בעיית תנועה לכיתה ח׳ ברמה ב׳?', 8, 33, 'b'],
+    ['דף בסטטיסטיקה לכיתה ט׳ ברמה ב׳, היכן אפשר למצוא אותו?', 9, 9, 'b'],
+  ] as const) {
+    const expected = rows.find(row => row.grade === grade && row.topicId === topicId)!.levels.find(entry => entry.key === level)!;
     assert.equal(findStudentWorksheet(message, rows)?.primary.href, expected.href, message);
   }
-  assert.match(findStudentWorksheet('היי, יש לכם דף עבודה לכיתה ב׳?', rows)?.answer, /באיזה נושא/);
-  const unknown = 'יש לכם דף עבודה לכיתה ב׳ בנושא עשרות ויחידות בתחום 999 ברמת מצוינות?';
-  assert.match(findStudentWorksheet(unknown, rows)?.answer, /לא מצאתי התאמה ברורה/);
+});
+
+test('problem wording keeps distinct titles, unknown qualifiers and ambiguous matches', () => {
+  const example = (topicId: number, title: string) => ({ grade: 8, topicId, title,
+    levels: [{ key: 'c', label: 'מצוינות', href: `/${topicId}.pdf` }] });
+  const motion = example(33, 'תנועה');
+  const specific = example(34, 'בעיות תנועה');
+  const request = 'דף מצוינות לכיתה ח׳ על בעיות תנועה';
+  assert.equal(findStudentWorksheet(request, [motion, specific])?.primary.href, '/34.pdf');
+  assert.match(findStudentWorksheet(request, [motion, example(35, 'תנועה')])?.answer, /כמה דפים/);
+  assert.match(findStudentWorksheet(request + ' מורכבות', [motion])?.answer, /לא מצאתי/);
+  assert.match(findStudentWorksheet(request + ' 2', [motion])?.answer, /לא מצאתי/);
 });
 
 test('a request naming a published topic opens its public worksheet, including titles about solutions and construction', () => {
@@ -48,16 +77,20 @@ test('a request naming a published topic opens its public worksheet, including t
     const expected = row.levels.find(level => level.key === 'a') || row.levels[0];
     const level = expected.key === 'a' ? ' ברמה א׳' : '';
     const message = `דף עבודה לכיתה ${row.grade} בנושא ${row.title}${level}`;
-    assert.equal(findStudentWorksheet(message, rows)?.primary?.href, expected.href, message);
+    const match = findStudentWorksheet(message, rows);
+    if (row.grade < 7) assert.equal(match?.primary, null, message);
+    else assert.equal(match?.primary?.href, expected.href, message);
   }
 });
 
-test('selects B, excellence and the print edition that the elementary topic page exposes', () => {
+test('elementary print PDFs remain in the normal public catalog and outside Noam AI', () => {
   const print = catalog.elementaryPrintTopics!.find(row => row.levels.includes('b') && row.levels.includes('c'))!;
   const topic = catalog.grades.find(g => g.grade === print.grade)!.topics.find(t => t.id === print.topicId)!;
   for (const [name, level] of [['ברמה ב׳', 'b'], ['ברמת מצוינות', 'c']]) {
     const result = findStudentWorksheet(`דף עבודה לכיתה ${print.grade} בנושא ${topic.title} ${name}`, rows);
-    assert.equal(result?.primary?.href, `/worksheet-pdfs/elementary/${print.slug}/level-${level}.pdf`);
+    assert.equal(result?.primary, null);
+    assert.equal(rows.find(row => row.grade === print.grade && row.topicId === topic.id)?.levels.find(entry => entry.key === level)?.href,
+      `/worksheet-pdfs/elementary/${print.slug}/level-${level}.pdf`);
   }
 });
 

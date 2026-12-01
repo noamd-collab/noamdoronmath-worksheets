@@ -31,6 +31,8 @@ import TopicInline from './TopicInline.astro';
 import { nextGradeRelatedTopics } from '../lib/topicFamilies';
 import { topicPageJsonLdBlocks } from '../lib/topicStructuredData';
 import { ctaCatalogTopicId, topicPageCtaWalk } from '../lib/topicPageCtas';
+import PrivateLessonCta from './PrivateLessonCta.astro';
+import '../styles/private-lesson-cta.css';
 
 interface Props {
   slug: string;
@@ -133,6 +135,7 @@ function faqHeadingId(groupIndex: number) {
 }
 ---
 <BaseLayout
+  companionGrade={page.grade}
   title={page.title}
   description={page.description}
   ogImage={page.ogImage || undefined}
@@ -254,6 +257,7 @@ function faqHeadingId(groupIndex: number) {
             {!multipleHeroTopics && heroEditionGroups[0].editions.length > 0 && (
               <TopicWorksheetEditions id={heroEditionGroups[0].targetId} editions={heroEditionGroups[0].editions} />
             )}
+            <PrivateLessonCta />
           </div>
         </div>
       )}

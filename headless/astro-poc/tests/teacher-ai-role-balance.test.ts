@@ -78,7 +78,7 @@ test('candidate order interleaves role pools instead of exhausting all basis que
 function aiFlow(note = '', behavior = 'success') {
   const pool = groups.map((group, i) => ({ ...group, q: i + 1, source: { ...group.source, levelLabel: 'רמה א׳' }, parts: [{ id: `${i + 1}א` }], keys: [`ex:a:${i + 1}א`] }));
   const app = new Function('groups', 'note', 'behavior', `
-    let state = {grade: '9', topic: '2', level: 'a', scenario: 'first', style: 'scaffold', wizard: 'pick', selected: [], blocks: []};
+    let state = {grade: '9', confirmedGrade: '9', topic: '2', level: 'a', scenario: 'first', style: 'scaffold', wizard: 'pick', selected: [], blocks: []};
     let aiPickPending = 0, teacherAiPlanCache = null, wizardNavigating = false, disabledAtRequest = false;
     const AI_QUESTION_COUNTS = [5, 10, 15], QUESTION_ROLES = {basis: 'ביסוס', review: 'חזרה', creative: 'יצירתית'};
     const SCENARIOS = {first: {label: 'מפגש ראשון'}}, STYLES = {scaffold: {label: 'מדורגת'}};
@@ -98,7 +98,7 @@ function aiFlow(note = '', behavior = 'success') {
       const chosen = /אחרונ/.test(note) ? groups.slice(-5) : groups.slice(0, 5);
       return {source: 'classifier', model: 'test-model', exerciseIds: chosen.map(g => g.keys[0]), modelExerciseIds: chosen.map(g => g.keys[0])};
     }});
-    ${['rolePlan', 'interleaveSheets', 'planOrder', 'smartQuestionPick', 'keysOfQuestions', 'teacherAiNote', 'teacherAiSelectionIsFocused', 'teacherAiContext', 'teacherLevelsCovered', 'verifiedTeacherPlan', 'pickWithAi', 'paintAiPickButtons'].map(definition).join('\n')}
+    ${['rolePlan', 'interleaveSheets', 'planOrder', 'smartQuestionPick', 'keysOfQuestions', 'teacherAiAllowed', 'teacherAiNote', 'teacherAiSelectionIsFocused', 'teacherAiContext', 'teacherLevelsCovered', 'verifiedTeacherPlan', 'pickWithAi', 'paintAiPickButtons'].map(definition).join('\n')}
     return {pick: pickWithAi, state, status, controls, wasDisabled: () => disabledAtRequest};
   `)(pool, note, behavior);
   return app;

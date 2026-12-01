@@ -1,5 +1,6 @@
 import type { Queue } from './contactBot';
 import { answerTicket, buildOwnerMail } from './contactResponder.mjs';
+import { deliverOwnerMail } from './ownerMail';
 
 type ContactTicket = {
   ticketId: string;
@@ -8,8 +9,6 @@ type ContactTicket = {
   allowOwnerHandoff: boolean;
 };
 
-const mailboxAddress = 'agent-7007d4d2-20eac2@inkboxmail.com';
-const mailboxUrl = 'https://inkbox.ai/api/v1/mail/mailboxes/' + encodeURIComponent(mailboxAddress);
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 
 // A lease is private to this invocation. Only the visitor's separate read capability can retrieve the result.
@@ -39,34 +38,9 @@ export async function processCloudContact(queue: Queue, targetId: string, sendOw
   }
 }
 
+// The mailbox, the request shape and the retry live in ownerMail.ts, shared
+// with the teachers' area. Only the consent rule and the mail text are here.
 export async function sendContactToOwner(ticket: ContactTicket, apiKey: string, request: typeof fetch = fetch) {
   if (!apiKey || !ticket.allowOwnerHandoff) return false;
-  const headers = { 'X-API-Key': apiKey, Accept: 'application/json' };
-  const options = { cache: 'no-store', redirect: 'error' } as const;
-  const box = await request(mailboxUrl, { ...options, headers, signal: AbortSignal.timeout(4000) });
-  if (!box.ok) return false;
-  const mailbox = await box.json();
-  if (mailbox?.email_address !== mailboxAddress) return false;
-  const mail = await buildOwnerMail(ticket, { signature: 'הבוט של נועם 🤖', mailbox });
-  if (!mail) return false;
-  const body = JSON.stringify({ recipients: { to: mail.to }, subject: mail.subject, body_text: mail.body_text });
-  const sendHeaders = {
-    ...headers, 'Content-Type': 'application/json', 'Idempotency-Key': mail.idempotency_key, Prefer: 'idempotency-replay',
-  };
-  // An ambiguous delivery can be retried with the same provider key and identical bytes.
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const response = await request(mailboxUrl + '/messages', {
-        ...options, method: 'POST', headers: sendHeaders, body, signal: AbortSignal.timeout(3500),
-      });
-      if (response.ok) {
-        const receipt = await response.json();
-        return typeof receipt?.id === 'string' && uuid.test(receipt.id);
-      }
-      if (![502, 503, 504].includes(response.status)) return false;
-    } catch {
-      if (attempt === 1) return false;
-    }
-  }
-  return false;
+  return deliverOwnerMail(mailbox => buildOwnerMail(ticket, { signature: 'הבוט של נועם 🤖', mailbox }), apiKey, request);
 }

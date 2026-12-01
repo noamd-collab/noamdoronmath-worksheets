@@ -107,6 +107,7 @@ const initialUrlState = {
   ) : (
     <BaseLayout
       title={worksheetsTitle}
+      companionGrade={!parsed.defaulted || parsed.level === 'hatzava' ? grade : null}
       canonicalPath={seo.canonicalPath}
       noindexFollow={seo.noindexFollow}
       crumbs={structured!.crumbs}

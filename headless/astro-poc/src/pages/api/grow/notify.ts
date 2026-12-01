@@ -5,13 +5,7 @@ import {
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
 } from 'astro:env/server';
-import {
-  GROW_CONTRACT,
-  grantGrowEntitlement,
-  normalizeGrowNotification,
-  revokeGrowEntitlement,
-  verifyGrowSignature,
-} from '../../../lib/growPayment';
+import { handleGrowNotification } from '../../../lib/growPayment';
 import { secretFromEnv } from '../../../lib/noamSecrets';
 import { runtimeProcessEnv } from '../../../lib/runtimeEnv';
 
@@ -24,16 +18,20 @@ const json = (body: unknown, status = 200) =>
   });
 
 /**
- * Grow IPN endpoint.
+ * Grow notification (webhook) endpoint: POST /api/grow/notify?key=<secret>.
  *
- * Order matters: read the raw body, verify the signature over exactly those
- * bytes, and only then parse. A notification that fails verification never
- * reaches the database, and nothing about the payer is written to logs.
+ * Grow signs nothing, so the caller is authenticated by the key in the URL the
+ * site owner configures at Grow; it must equal GROW_IPN_SECRET. Only POST is
+ * handled. Every decision — key check, body limit, decoding, the three
+ * documented body shapes, the grant — lives in handleGrowNotification
+ * (src/lib/growPayment.ts), which is what the tests exercise; this route only
+ * wires the environment in. Nothing about the payer is written to logs.
  *
- * Grow retries a non-2xx response, so a handled notification always answers
- * 200 — including duplicates and statuses we deliberately ignore.
+ * Astro's cross-site check (security.checkOrigin, on by default) answers 403
+ * to a form-encoded POST without a same-origin Origin header before this
+ * function runs, so as configured only a JSON notification reaches it.
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, url }) => {
   // On Wix hosting the worker has no populated process.env; secrets arrive
   // through the Astro env schema, with process.env as the local/test fallback.
   const env = {
@@ -45,56 +43,6 @@ export const POST: APIRoute = async ({ request }) => {
     SUPABASE_URL: secretFromEnv('SUPABASE_URL', SUPABASE_URL),
     SUPABASE_ANON_KEY: secretFromEnv('SUPABASE_ANON_KEY', SUPABASE_ANON_KEY),
   };
-  const secret = env.GROW_IPN_SECRET || '';
-  if (!secret) {
-    return json({ ok: false, code: 'NOT_CONFIGURED' }, 503);
-  }
-
-  const rawBody = await request.text();
-  const verified = await verifyGrowSignature({
-    rawBody,
-    signature: request.headers.get(GROW_CONTRACT.signatureHeader),
-    timestamp: request.headers.get(GROW_CONTRACT.timestampHeader),
-    secret,
-  });
-  if (!verified) {
-    return json({ ok: false, code: 'BAD_SIGNATURE' }, 401);
-  }
-
-  let payload: unknown;
-  try {
-    payload = JSON.parse(rawBody);
-  } catch {
-    return json({ ok: false, code: 'INVALID_JSON' }, 400);
-  }
-
-  const parsed = normalizeGrowNotification(payload);
-  if (!parsed.ok) {
-    return json({ ok: false, code: parsed.code }, 400);
-  }
-
-  const notification = parsed.value;
-
-  if (notification.status === 'refunded') {
-    const revoked = await revokeGrowEntitlement({
-      paymentId: notification.transactionId,
-      reason: 'refunded',
-      env,
-    });
-    if (!revoked.ok) {
-      // A failed revoke must be retried by Grow, not silently swallowed.
-      return json({ ok: false, code: revoked.code }, 500);
-    }
-    return json({ ok: true, handled: 'revoked' });
-  }
-
-  if (notification.status !== 'paid') {
-    return json({ ok: true, handled: 'ignored', status: notification.status });
-  }
-
-  const granted = await grantGrowEntitlement({ notification, env });
-  if (!granted.ok) {
-    return json({ ok: false, code: granted.code }, 500);
-  }
-  return json({ ok: true, handled: 'granted', duplicate: granted.alreadyGranted });
+  const result = await handleGrowNotification({ request, url, env });
+  return json(result.body, result.status);
 };

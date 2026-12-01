@@ -25,6 +25,14 @@
       line-height: 1.7;
       color: #3c4658;
     }
+    .co-lede a {
+      color: #1b4fa8;
+      text-decoration: underline;
+    }
+    /* A phone number stays on one line. */
+    .co-lede a[href^='tel:'] {
+      white-space: nowrap;
+    }
     .co-plans {
       border: 0;
       padding: 0;
@@ -78,6 +86,12 @@
       font-size: 14px;
       color: #5a6478;
     }
+    .co-plans--list {
+      list-style: none;
+    }
+    .co-plan--static {
+      cursor: default;
+    }
     .co-sub {
       margin: 28px 0 6px;
       font-size: 20px;
@@ -111,6 +125,10 @@
       min-height: 44px;
       background: #fff;
       color: #1c2333;
+    }
+    .co-field input[readonly] {
+      background: #eef1f7;
+      color: #3c4658;
     }
     .co-field input:focus-visible {
       outline: 3px solid #f2c46b;
@@ -196,6 +214,19 @@
       border-radius: 12px;
       cursor: pointer;
       padding: 14px 18px;
+    }
+    .co-submit--link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 18px;
+    }
+    .co-pay a {
+      color: #1b4fa8;
+      text-decoration: underline;
     }
     .co-submit:hover {
       background: #1a2547;

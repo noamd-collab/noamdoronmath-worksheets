@@ -35,9 +35,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A newer push to the same pull request replaces the older run. Runs for
+  # pushes to the branch and manual runs are never cancelled.
+  group: ramzi-hints-privacy-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   hint-and-privacy-contracts:
-    runs-on: ubuntu-latest
+    # Runner switch: GitHub-hosted Ubuntu unless the repository is private and
+    # the variable CI_LIGHT_RUNS_ON holds a JSON label list or quoted runner
+    # name. See the header of canonical-site-pr.yml.
+    runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_LIGHT_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

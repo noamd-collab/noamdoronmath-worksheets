@@ -8,6 +8,7 @@ import type { APIRoute } from 'astro';
 import { monitoring } from '@wix/essentials';
 import { NOAM_RECAPTCHA_SECRET_KEY, NOAM_RECAPTCHA_V2_SITE_KEY, NOAM_RECAPTCHA_V2_SECRET_KEY, QWEN_API_KEY, QWEN_BASE_URL, QWEN_MODEL } from 'astro:env/server';
 import catalog from '../../data/catalog.v1.json';
+import { ALL_GAMES, gamePath, middleSchoolGameGrade } from '../../lib/eliyahuGames';
 import { loadCompanionWorkerData } from '../../lib/companionWorkerData';
 import {
   NOAM_RECAPTCHA_SECRET_NAME,
@@ -25,11 +26,13 @@ import { secretFromEnv } from '../../lib/noamSecrets';
 import { runtimeProcessEnv } from '../../lib/runtimeEnv';
 import { createWixRateBackend } from '../../lib/noamRateStore';
 import { createWixCaptchaUseStore } from '../../lib/noamCaptchaUses';
-import { requireGoogleTeacher, teacherAccessFailure, TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
+import { teacherAccessFailure, TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
+import { requirePaidTeacher } from '../../lib/teacherEntitlement';
 import { isTeacherToolRequest } from '../../lib/teacherRequest';
 
 export const prerender = false;
 
+const gameGrades = new Map(ALL_GAMES.map(game => [gamePath(game), middleSchoolGameGrade(game)]));
 const sharedRate = createWixRateBackend();
 const captchaUses = createWixCaptchaUseStore();
 
@@ -91,7 +94,15 @@ async function respond(context: Parameters<APIRoute>[0]): Promise<Response> {
   }
   const teacherRequest = isTeacherToolRequest(payload);
   if (teacherRequest) {
-    const access = await requireGoogleTeacher(context.request);
+    // Question selection through the guide is the same paid teacher tool.
+    const access = await requirePaidTeacher(context.request);
+    if (!access.ok && access.status === 402) {
+      // The guide panel prints error.message as the answer, so say it in words.
+      return new Response(JSON.stringify({ ok: false, code: access.code, error: { code: access.code,
+        message: 'כלי המורים פתוחים למורים עם גישה בתשלום. פרטים ורכישה בעמוד המורים.' } }), {
+        status: 402, headers: { ...TEACHER_PRIVATE_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
     if (!access.ok) return teacherAccessFailure(access);
   }
   const result = await handleNoamSiteCompanion(context.request, {
@@ -100,6 +111,7 @@ async function respond(context: Parameters<APIRoute>[0]): Promise<Response> {
     requestHost,
     clientIp: clientIpOf(context),
     catalog,
+    gameGradeForPath: (path: string) => gameGrades.get(path),
     loadStaticData: loadCompanionWorkerData,
     payload,
     fetch: globalThis.fetch.bind(globalThis),

@@ -74,6 +74,12 @@ describe('site sitemaps /sitemap-pages.xml + /sitemap-index.xml', () => {
 
     assert.equal(paths.includes('/workflow'), false);
     assert.equal(paths.includes('/payment'), false);
+    assert.equal(paths.includes('/private-lesson'), false, 'a checkout form is not a sitemap page');
+    // The signed-in subscription page lives under /teachers, outside the
+    // top-level glob the sitemap is built from, like the other teacher tools.
+    // The Wix page list drops it by name (scripts/lib/omit-wix-sitemap-paths.mjs).
+    assert.equal(paths.some((path) => path.startsWith('/teachers/') || path.includes('subscription')), false);
+    assert.equal(keys.some((key) => key.includes('subscription')), false);
     for (const rule of REDIRECT_RULES) {
       assert.equal(paths.includes(rule.from), false, `redirect alias must not be listed: ${rule.from}`);
     }

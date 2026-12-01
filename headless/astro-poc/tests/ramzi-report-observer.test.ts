@@ -11,7 +11,7 @@ function section(start: string, end: string) {
   return viewer.slice(from, to);
 }
 const reportControl = section('  function ensureReportControl(){', '  function layoutQuestionHits(){');
-const scheduling = section('  function schedule(){', "  fab.addEventListener('click',function(){initialWideOpened=true;});");
+const scheduling = section('  function schedule(){', '  var observer=new MutationObserver(schedule);');
 const observation = section('  observer.observe(panel,{', '  observer.observe(fab,{');
 const drain = () => new Promise<void>(resolve => setImmediate(resolve));
 
@@ -28,13 +28,13 @@ function fixture(active: boolean) {
   // Use the production control, schedule(), callback and observation options.
   // The bounded wrapper only prevents a regressed microtask loop from hanging CI.
   const api = runInNewContext(reportControl + scheduling + `
-    var scheduled=false, helpReadyObserved=false, calls=0, capped=false, changes=[];
+    var scheduled=false, calls=0, capped=false, changes=[];
     function sync(){scheduled=false;ensureReportControl();}
     var observer=new MutationObserver(function(records){
       calls++;
       changes.push(...records.map(function(r){return {attribute:r.attributeName,target:r.target.className};}));
       if(calls>=32){capped=true;observer.disconnect();return;}
-      observeHelpAvailability(records);
+      schedule();
     });
     ` + observation + `
     ({ensureReportControl,disconnect:()=>observer.disconnect(),

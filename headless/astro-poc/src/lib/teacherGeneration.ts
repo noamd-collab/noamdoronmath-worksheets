@@ -1,4 +1,5 @@
-import { requireGoogleTeacher, teacherAccessFailure, TEACHER_PRIVATE_HEADERS, type TeacherAccessResult } from './teacherAccess';
+import { teacherAccessFailure, TEACHER_PRIVATE_HEADERS, type TeacherAccessResult } from './teacherAccess';
+import { requirePaidTeacher } from './teacherEntitlement';
 import { sameOriginTeacherMutation } from './teacherSession';
 import { createGenerationStore, generationSessionToken, GenerationStoreError, uuid, workerAcceptsCurrentIntake, workerAcceptsCurriculumIntake, type GenerationQuota } from './teacherGenerationStore';
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
@@ -36,8 +37,9 @@ async function queuedDispatch(job: { status?: string }, wake?: TeacherWorkerWake
   catch { return { dispatchPending: true }; }
 }
 export async function handleTeacherGeneration(request: Request, deps: GenerationDependencies): Promise<Response> {
-  // The verified session identifies the account. SQL is authoritative for each new reservation.
-  const access = await (deps.authorize ?? requireGoogleTeacher)(request);
+  // The verified session identifies the account, and the account must hold paid
+  // access (or be the owner). SQL is authoritative for each new reservation.
+  const access = await (deps.authorize ?? requirePaidTeacher)(request);
   if (!access.ok) return teacherAccessFailure(access);
   if (request.method !== 'GET' && request.method !== 'POST') return error('METHOD_NOT_ALLOWED', 405);
   if (request.method === 'POST' && !sameOriginTeacherMutation(request)) return error('ORIGIN_NOT_ALLOWED', 403);

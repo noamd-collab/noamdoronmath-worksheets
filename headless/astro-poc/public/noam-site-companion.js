@@ -1,11 +1,61 @@
 /* Noam AI site companion. Compact navigation bar, then an engaged rail that reflows the page.
    Modes: closed | compact | engaged. Expanded layout is only the engaged mode.
    Not Ramzi. */
-(function () {
+(function mountCompanion() {
   "use strict";
   if (window.NOAM_ELEMENTARY_PDF_ONLY) return;
   if (window.__noamSiteCompanion) return;
+  var script = document.currentScript;
+  var teacherPage = document.body.getAttribute("data-noam-companion") === "teacher";
+  var gradeField = document.getElementById("generation-grade");
+  var viewerPage = /\/worksheet-viewer-noam\.html$/.test(location.pathname);
+  function scopedGrade() {
+    if (window.NOAM_ELEMENTARY_PDF_ONLY) return 0;
+    if (viewerPage) {
+      var params = new URLSearchParams(location.search);
+      var pdf = params.get("pdf");
+      if (params.getAll("pdf").length !== 1 || ["g", "x", "edition"].some(function (name) {
+        return params.getAll(name).length > 1;
+      })) return 0;
+      var verified = document.body.dataset;
+      if (params.has("edition") && verified.noamCompanionEditionSearch === location.search &&
+          /^[789]$/.test(verified.noamAiGrade) && verified.noamAiGrade === params.get("g")) return Number(verified.noamAiGrade);
+      var rows = window.NOAM_LEARNING_CATALOG || [];
+      var row = rows.find(function (item) {
+        return item.pdf === pdf && (!params.has("g") || String(item.g) === params.get("g")) &&
+          (!params.has("edition") || item.editionId === params.get("edition")) &&
+          (!params.has("x") || item.x === params.get("x"));
+      });
+      return row && /^[789]$/.test(String(row.g)) ? Number(row.g) : 0;
+    }
+    var value = gradeField ? gradeField.value :
+      document.body.getAttribute("data-noam-ai-grade") || (script && script.getAttribute("data-noam-ai-grade"));
+    if (!/^[789]$/.test(value || "")) return 0;
+    if (/^\/worksheets\/?$/.test(location.pathname)) {
+      var catalog = new URLSearchParams(location.search);
+      var selected = (catalog.get("grade") || "").trim() || (catalog.get("level") === "hatzava" ? "7" : "");
+      if (selected !== value) return 0;
+    }
+    return Number(value);
+  }
+  var activeGrade = scopedGrade();
+  if (!activeGrade) {
+    if (teacherPage || (viewerPage && new URLSearchParams(location.search).has("edition"))) {
+      var onGradeChosen = function () {
+        if (!scopedGrade()) return;
+        document.removeEventListener("noam-companion-gradechange", onGradeChosen);
+        if (gradeField) gradeField.removeEventListener("change", onGradeChosen);
+        window.removeEventListener("pageshow", onGradeChosen);
+        mountCompanion();
+      };
+      document.addEventListener("noam-companion-gradechange", onGradeChosen);
+      if (gradeField) gradeField.addEventListener("change", onGradeChosen);
+      window.addEventListener("pageshow", onGradeChosen);
+    }
+    return;
+  }
   window.__noamSiteCompanion = true;
+  var scopeRevision = 0;
 
   var API_BASE = "/api";
   var API = API_BASE + "/noamSiteCompanion";
@@ -15,7 +65,6 @@
   var RAMZI_TEXT = "עזרה בפתרון השאלה שייכת לרמזי, עוזר הלמידה בדף העבודה. לחצו על «עזרה מרמזי». נועם AI מכוון באתר ולא נותן רמז לפתרון.";
   var SOLVE_REQUEST = /רמז|לפתור|תפתור|מה התשובה|איך פותרים|הדרך לפתרון|\bhint\b|\bsolve\b|the answer/i;
   var botClientPromise = null;
-  var script = document.currentScript;
   var avatarSrc = (script && script.getAttribute("data-avatar")) || "/design-exact/assets/avatar/ramzi-A-idle.svg";
   var mode = "closed";
   var streaming = false;
@@ -598,7 +647,7 @@
 
   function paintChrome(force) {
     if (!force && (panelFocused() || streaming)) return;
-    var covered = ramziCoversPage();
+    var covered = !activeGrade || ramziCoversPage();
     root.hidden = covered || mode === "closed";
     slot.hidden = covered;
     panel.hidden = covered || mode === "closed";
@@ -643,6 +692,7 @@
   }
 
   function openCompact() {
+    if (!scopedGrade()) return;
     if (!hasAnswer) showIdle();
     setMode("compact");
     if (expandEl.offsetWidth > 0) expandEl.focus();
@@ -767,7 +817,9 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var message = input.value.trim();
-    if (!message || streaming) return;
+    if (!message || streaming || !activeGrade || activeGrade !== scopedGrade()) return;
+    var revision = scopeRevision;
+    function currentScope() { return revision === scopeRevision && activeGrade === scopedGrade(); }
     input.value = "";
     input.focus();
     if (isLocalSolve(message)) {
@@ -777,17 +829,21 @@
     streaming = true;
     showThinking();
     lookupStudentWorksheet(message).then(async function (match) {
+      if (!currentScope()) return;
       if (match) return match;
       var client = await ensureBotClient();
+      if (!currentScope()) return;
       return client.postJson(API, {
         message: message.slice(0, 700),
-        page: { kind: pageKind(), path: location.pathname + location.search, title: document.title },
+        page: { kind: pageKind(), path: location.pathname + location.search, title: document.title, grade: activeGrade },
         teacher: teacherContext(),
       });
     }).then(function (result) {
+      if (!currentScope()) return;
       streaming = false;
       showResult(result);
     }).catch(function (error) {
+      if (!currentScope()) return;
       streaming = false;
       var text = (error && error.message) || FALLBACK;
       var status = error && (error.status || error.httpStatus);
@@ -830,7 +886,22 @@
     if (mode === "compact") layoutCompact(false);
     if (!tip.hidden) showTip();
   });
-  window.setInterval(function () { paintChrome(false); }, 1000);
+  function refreshGrade() {
+    var next = scopedGrade();
+    if (next === activeGrade) return;
+    activeGrade = next;
+    scopeRevision++;
+    streaming = false;
+    stopThinking();
+    input.value = "";
+    showIdle();
+    setMode("closed");
+  }
+  document.addEventListener("noam-companion-gradechange", refreshGrade);
+  if (gradeField) gradeField.addEventListener("change", refreshGrade);
+  window.addEventListener("pageshow", refreshGrade);
+  window.addEventListener("popstate", refreshGrade);
+  window.setInterval(function () { refreshGrade(); paintChrome(false); }, 1000);
   showIdle();
   paintChrome(true);
 })();

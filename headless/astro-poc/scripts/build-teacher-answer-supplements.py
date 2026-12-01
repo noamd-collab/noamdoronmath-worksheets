@@ -12,6 +12,10 @@ Example (run from the repository root):
     --font-dir /path/to/hebrew-math-worksheet-elementary/assets \
     --output /isolated/stage/teachers/answers --manifest /isolated/stage/maps.json
 
+The PDFs are paid teacher files. Copy them to headless/astro-poc/teacher-files/answers/,
+never to public/: the build publishes them only sealed (scripts/seal-teacher-files.ts).
+The url in each manifest entry is the document's id, not a published address.
+
 Requires WeasyPrint and PyMuPDF. Record exact tool/font/input hashes in --report;
 the published manifest itself contains only PDF identity and answer geometry.
 """
