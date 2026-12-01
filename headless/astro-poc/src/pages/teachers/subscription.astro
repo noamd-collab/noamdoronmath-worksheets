@@ -1,0 +1,284 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import business from '../../data/business.json';
+import { readWaitUntil } from '../../lib/otterlyAiLogs';
+import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
+import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
+import { describeSubscription, TEACHER_SUBSCRIPTION_TITLE, type SubscriptionState } from '../../lib/teacherSubscription';
+import { CANCEL_MESSAGES, retryCancelNotice } from '../../lib/teacherSubscriptionCancel';
+
+export const prerender = false;
+// Part of the paid area: a Google account alone opens the purchase page.
+const access = await requirePaidTeacher(Astro.request, { bind: true });
+if (!access.ok) {
+  return paidTeacherPageRedirect(access,
+    `/teachers/login?returnTo=${encodeURIComponent(sanitizeTeacherReturnTo(Astro.url.pathname + Astro.url.search))}`);
+}
+for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
+// A recorded cancellation the owner was not told about yet is reported again
+// on this visit. The page is not held on the mail: the host keeps the notice
+// alive after the response, or the wait is cut short (NOTICE_LIMIT_MS). The
+// mail key stays in middleware; the page gets the sender.
+await retryCancelNotice(Astro.request, access, {
+  sendNotice: Astro.locals?.sendTeacherCancelNotice,
+  waitUntil: readWaitUntil(Astro.locals),
+});
+const view = describeSubscription(access, Date.now());
+const untilLabel: Record<SubscriptionState, string> = {
+  'monthly-active': 'התשלום האחרון מכסה עד',
+  'monthly-overdue': 'הגישה פתוחה עד',
+  'monthly-cancelled': 'הגישה נשארת עד',
+  yearly: 'הגישה בתוקף עד',
+};
+---
+<BaseLayout title={`${TEACHER_SUBSCRIPTION_TITLE} | אזור המורים`} description="מצב המנוי לאזור המורים: עד מתי התשלום מכסה, מתי החיוב הבא ואיך מבטלים." activeNav="teachers" skipHref="#subscription" noindex>
+  <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
+  <div class="teacher-private-access" data-teacher-auth="workspace">
+    <a href="/teachers/start">אזור המורים · כלי עבודה</a>
+    <button type="button" data-teacher-logout>התנתקות</button>
+    <p id="teacher-auth-status" role="status" aria-live="polite"></p>
+  </div>
+  <main id="subscription" class="wrap co subscription" data-subscription-state={view?.state ?? 'owner'}>
+    <header class="co-head">
+      <h1>{TEACHER_SUBSCRIPTION_TITLE}</h1>
+      {/* Filled by the page script after a cancellation, once the page has been loaded again. */}
+      <p class="co-status subscription-result" role="status" aria-live="polite" tabindex="-1" data-cancel-result hidden></p>
+      <p class="co-lede subscription-line" data-subscription-line tabindex="-1">
+        {view ? view.line : 'לחשבון הזה יש גישה קבועה לאזור המורים. אין מנוי בתשלום ואין חיוב.'}
+      </p>
+      {view?.state === 'monthly-cancelled' && (
+        <p data-standing-order-note>
+          הוראת הקבע נעצרת בתוך שלושה ימי עסקים ממועד הביטול. אם חויבת אחרי הביטול, אפשר לפנות בדוא״ל
+          <a href={`mailto:${business.email}`}>{business.email}</a> או בטלפון
+          <a href={`tel:${business.phoneHref}`}>{business.phone}</a>, והחיוב יוחזר.
+        </p>
+      )}
+      {view?.state === 'yearly' && view.canCancel && (
+        <p data-also-monthly>בנוסף פעיל בחשבון הזה מנוי חודשי בהוראת קבע.</p>
+      )}
+    </header>
+
+    {view && (
+      <dl class="subscription-facts">
+        <div><dt>המסלול</dt><dd>{view.planLine}</dd></div>
+        <div><dt>החשבון</dt><dd><span dir="ltr">{access.email}</span></dd></div>
+        {view.paidOn && <div><dt>התשלום האחרון</dt><dd>{view.paidOn}</dd></div>}
+        <div><dt>{untilLabel[view.state]}</dt><dd>{view.coveredUntil}</dd></div>
+      </dl>
+    )}
+
+    {view?.canCancel && (
+      <section class="subscription-cancel" aria-labelledby="subscription-cancel-title" data-cancel data-cancel-fallback={CANCEL_MESSAGES.CANCEL_FAILED}>
+        <h2 id="subscription-cancel-title" class="co-sub">ביטול המנוי</h2>
+        <p>
+          אפשר לבטל בכל עת, בלי לנמק ובלי דמי ביטול. הביטול עוצר את החידוש החודשי, והגישה נשארת עד סוף
+          החודש ששולם.
+        </p>
+        <button type="button" class="subscription-button" data-cancel-open aria-expanded="false" aria-controls="subscription-cancel-confirm">ביטול המנוי</button>
+        <div id="subscription-cancel-confirm" class="subscription-confirm" data-cancel-panel hidden>
+          <h3 tabindex="-1" data-cancel-heading>לבטל את המנוי החודשי?</h3>
+          <ul>
+            {view.endsIfCancelled && (
+              <li>המנוי יסתיים ב־{view.endsIfCancelled}. עד אז הגישה שלך לאזור המורים נשארת פתוחה.</li>
+            )}
+            {view.state === 'yearly' && (
+              <li>הביטול חל על המנוי החודשי בלבד. המנוי השנתי נשאר בתוקף עד {view.coveredUntil}.</li>
+            )}
+            <li>החידוש החודשי נעצר: הוראת הקבע מבוטלת בתוך שלושה ימי עסקים.</li>
+            <li>
+              בקשה להחזר כספי מגישים לפי <a href="/cancellation">מדיניות הביטול</a>, בדוא״ל
+              <a href={`mailto:${business.email}`}>{business.email}</a> או בטלפון
+              <a href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+            </li>
+          </ul>
+          <div class="subscription-actions">
+            <button type="button" class="co-submit" data-cancel-confirm>כן, לבטל את המנוי</button>
+            <button type="button" class="subscription-button" data-cancel-keep>להשאיר את המנוי</button>
+          </div>
+        </div>
+        <p class="co-status" role="status" aria-live="polite" data-cancel-status></p>
+        <noscript>
+          <p class="co-status" data-state="error">
+            כדי לבטל מכאן צריך להפעיל JavaScript בדפדפן. אפשר לבטל גם בדוא״ל {business.email} או בטלפון {business.phone}.
+          </p>
+        </noscript>
+      </section>
+    )}
+
+    {view?.state === 'monthly-cancelled' && (
+      <section class="subscription-note" data-cancelled-note>
+        <p>
+          בקשה להחזר כספי מגישים לפי <a href="/cancellation">מדיניות הביטול</a>, בדוא״ל
+          <a href={`mailto:${business.email}`}>{business.email}</a> או בטלפון
+          <a href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+        </p>
+        <p>מנוי חדש אפשר לרכוש אחרי שהגישה מסתיימת.</p>
+      </section>
+    )}
+
+    {view?.state === 'yearly' && (
+      <section class="subscription-note">
+        <p>
+          {/* With a monthly standing order beside it, the account is still charged: say only what is true of the yearly plan. */}
+          המנוי השנתי אינו מתחדש אוטומטית{view.canCancel ? '' : ', ולא יהיה חיוב נוסף'}. לביטול העסקה ולהחזר כספי פונים לפי
+          <a href="/cancellation">מדיניות הביטול</a>, בדוא״ל
+          <a href={`mailto:${business.email}`}>{business.email}</a> או בטלפון
+          <a href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+        </p>
+      </section>
+    )}
+
+    <p class="subscription-back"><a href="/teachers/start">חזרה לכלי המורים</a></p>
+  </main>
+
+  <script>
+    // The confirmation is a step on the page, not a browser dialog: the first
+    // button only opens it, and nothing is sent before the second one.
+    const section = document.querySelector('[data-cancel]');
+    const open = section?.querySelector('[data-cancel-open]');
+    const panel = section?.querySelector('[data-cancel-panel]');
+    const heading = section?.querySelector('[data-cancel-heading]');
+    const confirmButton = section?.querySelector('[data-cancel-confirm]');
+    const keep = section?.querySelector('[data-cancel-keep]');
+    const status = section?.querySelector('[data-cancel-status]');
+    const line = document.querySelector('[data-subscription-line]');
+    const result = document.querySelector('[data-cancel-result]');
+    const fallback = section?.getAttribute('data-cancel-fallback') || '';
+    // After a cancellation the page is loaded again, so every date on it is
+    // the server's. The server's own sentence waits in this tab for that one
+    // load, to be announced and focused; it holds no personal detail.
+    const RESULT_KEY = 'noam-subscription-cancel-result-v1';
+
+    function tabStorage() {
+      try {
+        return window.sessionStorage;
+      } catch {
+        return null;
+      }
+    }
+
+    function tell(text, failed) {
+      if (!status) return;
+      status.textContent = text;
+      if (failed) status.setAttribute('data-state', 'error');
+      else status.removeAttribute('data-state');
+    }
+
+    function announceResult() {
+      let message = '';
+      try {
+        const storage = tabStorage();
+        message = storage?.getItem(RESULT_KEY) || '';
+        storage?.removeItem(RESULT_KEY);
+      } catch {
+        message = '';
+      }
+      if (!message) return;
+      // The status line below already says it when the two are the same sentence.
+      const sameAsLine = line instanceof HTMLElement && line.textContent.trim() === message;
+      const target = !sameAsLine && result instanceof HTMLElement ? result : line;
+      if (!(target instanceof HTMLElement)) return;
+      if (target === result) {
+        result.textContent = message;
+        result.hidden = false;
+      }
+      // The page was loaded again from further down, at the cancel button, and
+      // the answer is at the top: bring it into view as well as into focus.
+      // The browser may still move the page while it finishes loading, so the
+      // answer is brought into view again once it has.
+      target.focus();
+      const show = () => target.scrollIntoView?.({ block: 'center' });
+      show();
+      if (document.readyState !== 'complete') {
+        window.addEventListener?.('load', () => {
+          show();
+          setTimeout(show, 150);
+        }, { once: true });
+      }
+      // Ordinary scroll restoring comes back when the page is left; switching
+      // it on earlier lets the browser jump back to the button.
+      window.addEventListener?.('pagehide', () => {
+        if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'auto';
+      }, { once: true });
+    }
+    announceResult();
+
+    if (section instanceof HTMLElement && open instanceof HTMLButtonElement && panel instanceof HTMLElement &&
+        confirmButton instanceof HTMLButtonElement && keep instanceof HTMLButtonElement) {
+      open.addEventListener('click', () => {
+        panel.hidden = false;
+        open.setAttribute('aria-expanded', 'true');
+        tell('', false);
+        if (heading instanceof HTMLElement) heading.focus();
+      });
+      keep.addEventListener('click', () => {
+        panel.hidden = true;
+        open.setAttribute('aria-expanded', 'false');
+        tell('', false);
+        open.focus();
+      });
+      confirmButton.addEventListener('click', async () => {
+        confirmButton.disabled = true;
+        keep.disabled = true;
+        tell('רושמים את הביטול…', false);
+        try {
+          const response = await fetch('/api/teacherSubscriptionCancel', {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ confirm: true }),
+          });
+          const answer = await response.json().catch(() => null);
+          if (response.ok && answer?.cancelled === true && typeof answer.message === 'string' && answer.message) {
+            // Recorded. Nothing on this page is patched by hand: it is loaded
+            // again, and the buttons stay disabled until it is.
+            tell(answer.message, false);
+            try {
+              tabStorage()?.setItem(RESULT_KEY, answer.message);
+            } catch {
+              // The page is still loaded again; only the announcement is lost.
+            }
+            // Load it from the top, where the answer is, not from this button.
+            if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+            window.location.reload();
+            return;
+          }
+          tell((typeof answer?.message === 'string' && answer.message) || fallback, true);
+        } catch {
+          tell(fallback, true);
+        }
+        confirmButton.disabled = false;
+        keep.disabled = false;
+      });
+    }
+  </script>
+  <script src="/noam-learning-config.js" defer></script>
+  <script src="/vendor/supabase-2.116.0.js" defer></script>
+  <script src="/teachers/auth.js" defer></script>
+  <link rel="stylesheet" href="/teachers/auth.css" />
+</BaseLayout>
+
+<style>
+  .subscription { line-height: 1.7; color: #1c2333; }
+  .subscription a { color: #1b4fa8; text-decoration: underline; }
+  /* A phone number stays on one line. */
+  .subscription a[href^='tel:'] { white-space: nowrap; }
+  .subscription-line { font-size: 19px; font-weight: 700; color: #22305a; }
+  .subscription-line:focus-visible, .subscription-result:focus-visible { outline: 3px solid #f2c46b; outline-offset: 4px; }
+  .subscription-result { margin: 0 0 12px; padding: 10px 14px; border: 2px solid #2a7c7a; border-radius: 12px; background: #edf3f1; color: #1c2333; }
+  .subscription-facts { margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+  .subscription-facts div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 12px; padding: 10px 14px; border: 1.5px solid #d5dbe8; border-radius: 12px; background: #f7f9fd; }
+  .subscription-facts dt { font-weight: 700; }
+  .subscription-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .subscription-button { font: inherit; font-weight: 700; min-height: 48px; padding: 10px 22px; border: 2px solid #22305a; border-radius: 12px; background: #fff; color: #22305a; cursor: pointer; }
+  .subscription-button:focus-visible, .subscription-confirm h3:focus-visible { outline: 3px solid #f2c46b; outline-offset: 3px; }
+  .subscription-confirm { margin-top: 16px; padding: 16px 18px; border: 2px solid #22305a; border-radius: 14px; background: #f3f6fc; }
+  .subscription-confirm h3 { margin: 0 0 8px; font-size: 19px; }
+  .subscription-confirm ul { margin: 0 0 14px; padding-inline-start: 1.2rem; }
+  .subscription-actions { display: grid; gap: 10px; }
+  .subscription-actions .subscription-button { width: 100%; }
+  .subscription-note, .subscription-back { margin-top: 22px; }
+  .subscription-back a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 520px) { .subscription-facts div { grid-template-columns: 1fr; gap: 2px; } }
+</style>

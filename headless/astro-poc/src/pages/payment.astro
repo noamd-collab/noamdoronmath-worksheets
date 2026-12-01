@@ -2,8 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
-import { purchaseStateFor } from '../lib/paymentAccess';
+import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
 import { PLANS } from '../lib/checkout';
+import {
+  describeSubscription,
+  monthlyCoverageEnd,
+  TEACHER_SUBSCRIPTION_PATH,
+  TEACHER_SUBSCRIPTION_TITLE,
+} from '../lib/teacherSubscription';
 export const prerender = false;
 
 // One rule opens the page, the checkout route and the offer on /teachers
@@ -18,12 +24,15 @@ const paymentOpen = purchase.open;
 const teacherEmail = purchase.teacher.ok ? purchase.teacher.email : '';
 const signedIn = purchase.teacher.ok;
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fteachers%2Fstart';
-// TODO(after the paid-gate branch merges): if this account already has paid
-// access (src/lib/teacherEntitlement.ts), show that instead of the form so the
-// same teacher is not sold a second plan by accident.
+// A teacher who already holds a paid period sees that period instead of the
+// form, so the same teacher is not sold a second plan. When the database
+// cannot say, the form stays closed too (existingPaidPeriodFor).
+const existing = await existingPaidPeriodFor(Astro.request, purchase);
+const now = Date.now();
+const subscription = existing.state === 'active' ? describeSubscription(existing.access, now) : null;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
-if (!paymentOpen) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+if (!paymentOpen || existing.state !== 'none') Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 // Prices come from the one place the Grow notification also reads.
 const yearlySaving = PLANS.monthly.price * 12 - PLANS.yearly.price;
@@ -33,8 +42,8 @@ const plans = [
     name: 'חודשי',
     price: PLANS.monthly.price,
     priceLabel: `${PLANS.monthly.price} ש״ח לחודש`,
-    note: 'גישה לכלי המורים. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.',
-    meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת, בלי דמי ביטול.',
+    note: `גישה לכלי המורים. כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.`,
+    meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.',
   },
   {
     id: 'yearly',
@@ -46,7 +55,63 @@ const plans = [
   },
 ];
 ---
-{paymentOpen ? (
+{existing.state !== 'none' ? (
+<BaseLayout
+  title={existing.state === 'active' ? 'כבר יש לך מנוי לאזור המורים | נועם דורון מתמטיקה' : 'תשלום על גישה לאזור המורים | נועם דורון מתמטיקה'}
+  description={existing.state === 'active'
+    ? 'לחשבון הזה כבר יש מנוי לאזור המורים, ולכן לא נפתח תשלום נוסף.'
+    : 'לא הצלחנו לבדוק אם לחשבון כבר יש מנוי, ולכן התשלום לא נפתח.'}
+  activeNav="teachers"
+  skipHref="#checkout-main"
+  noindex
+>
+  <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
+  <main id="checkout-main" class="wrap co" data-existing-subscription={existing.state}>
+    <nav class="co-crumbs" aria-label="מיקום">
+      <a href="/">בית</a>
+      <span aria-hidden="true">·</span>
+      <a href="/teachers">אזור המורים</a>
+      <span aria-hidden="true">·</span>
+      <span>תשלום</span>
+    </nav>
+    {existing.state === 'active' ? (
+      <header class="co-head">
+        <h1>כבר יש לך מנוי לאזור המורים</h1>
+        {subscription && <p class="co-lede" data-subscription-line>{subscription.line}</p>}
+        <p class="co-lede">אין צורך לשלם שוב, ולא נפתח תשלום נוסף.</p>
+        {subscription?.state === 'monthly-cancelled' && (
+          <p class="co-lede">מנוי חדש אפשר לרכוש אחרי שהגישה מסתיימת.</p>
+        )}
+        {subscription?.state === 'yearly' && (
+          <p class="co-lede">
+            כדי להאריך את המנוי השנתי לפני שהוא מסתיים, אפשר לפנות בדוא״ל
+            <a href={`mailto:${business.email}`}>{business.email}</a> או בטלפון
+            <a href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+          </p>
+        )}
+        <a class="co-submit co-submit--link" href={TEACHER_SUBSCRIPTION_PATH}>לעמוד „{TEACHER_SUBSCRIPTION_TITLE}”</a>
+        <p class="co-pay"><a href="/teachers/start">לכלי המורים</a></p>
+      </header>
+    ) : (
+      <header class="co-head">
+        <h1>לא הצלחנו לבדוק את המנוי שלך</h1>
+        <p class="co-lede">
+          לפני שפותחים תשלום בודקים אם לחשבון כבר יש מנוי פעיל, כדי שלא יהיה חיוב כפול. הבדיקה לא הצליחה
+          כרגע, ולכן התשלום לא נפתח ולא בוצע חיוב. אפשר לנסות שוב בעוד כמה דקות.
+        </p>
+        <p class="co-pay"><a href="/teachers">חזרה לאזור המורים</a></p>
+      </header>
+    )}
+    <section class="co-help" aria-label="עזרה">
+      <h2>צריך עזרה?</h2>
+      <p>
+        אפשר לפנות ל{business.name} בטלפון <a href={`tel:${business.phoneHref}`}>{business.phone}</a>
+        או בדוא״ל <a href={`mailto:${business.email}`}>{business.email}</a>. מענה בימי עסקים.
+      </p>
+    </section>
+  </main>
+</BaseLayout>
+) : paymentOpen ? (
 <BaseLayout
   title="תשלום על גישה לאזור המורים | נועם דורון מתמטיקה"
   description="בחירת מסלול, פרטי הלקוח ותשלום מאובטח דרך Grow: מסלול חודשי בהוראת קבע מתחדשת, או מסלול שנתי בתשלום אחד."

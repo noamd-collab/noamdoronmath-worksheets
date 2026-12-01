@@ -20,5 +20,12 @@ declare namespace App {
      * that secret is not saved. Routes never see the key itself.
      */
     openTeacherFile?: import('./lib/teacherSealedFiles').TeacherFileOpener | null;
+    /**
+     * Mails the owner that a teacher cancelled the monthly plan
+     * (lib/teacherCancelNotice.ts). Made in middleware from the Wix secret
+     * CONTACT_BOT_INKBOX_KEY; null while that secret is not saved. Routes never
+     * see the key itself.
+     */
+    sendTeacherCancelNotice?: import('./lib/teacherCancelNotice').TeacherCancelNoticeSender | null;
   }
 }

@@ -4,7 +4,8 @@
  * it. Everyone else gets it only when a payment can be honoured: both Grow plan
  * links and the four settings that turn a payment into access are configured.
  * A purchase starts only from a signed-in Google session, and the e-mail sent
- * to Grow is that session's address.
+ * to Grow is that session's address. An account that already holds a paid
+ * period is sold nothing, and neither is one whose paid status cannot be read.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -14,12 +15,14 @@ import { build } from 'esbuild';
 import { GET, POST } from '../src/pages/api/checkout.ts';
 import {
   allowPaymentTesting,
+  existingPaidPeriodFor,
   isPaymentTestOwnerEmail,
   purchaseCanBeHonoured,
   purchaseFlowOpen,
   purchaseLocalsFrom,
   purchaseOpenFor,
   purchaseSettingsFrom,
+  purchaseStateFor,
   type PurchaseLocals,
   type PurchaseSettings,
 } from '../src/lib/paymentAccess';
@@ -49,11 +52,27 @@ function identity(email: string, id = USER_ID) {
   };
 }
 
-function mockAuth(t: TestContext, email: string, id = USER_ID) {
-  t.mock.method(globalThis, 'fetch', async (url: string) => {
+const STATUS_RPC = TEACHER_ACCESS_CONFIG.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_status';
+const UNPAID = { active: false, plan: null, expiresAt: null };
+
+/**
+ * Auth, and the paid-status function the purchase asks before it sells.
+ * `paid` is what that function answers; the calls it received are returned.
+ */
+function mockAuth(t: TestContext, email: string, id = USER_ID, paid: unknown | (() => Response) = UNPAID) {
+  const statusCalls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init?: RequestInit) => {
+    if (url === STATUS_RPC) {
+      // The teacher's own session and an empty body: nothing that could claim a payment.
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer ' + token(id));
+      assert.equal(init?.body, '{}');
+      statusCalls.push(url);
+      return typeof paid === 'function' ? (paid as () => Response)() : Response.json(paid);
+    }
     assert.equal(url, TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1/user');
     return Response.json(identity(email, id));
   });
+  return statusCalls;
 }
 
 function authed(path: string, userId = USER_ID, emailHint?: string) {
@@ -211,7 +230,7 @@ test('locals carry the two plan links and one answer, never a secret', () => {
 
 test('middleware resolves the six settings once and shares only the links and the answer', async () => {
   const exportsFor = (values: Record<string, string>) =>
-    ['OTTERLY_API_KEY', 'NOAM_TEACHER_FILES_PRIVATE_KEY', ...Object.keys(ALL_SIX)]
+    ['OTTERLY_API_KEY', 'NOAM_TEACHER_FILES_PRIVATE_KEY', 'CONTACT_BOT_INKBOX_KEY', ...Object.keys(ALL_SIX)]
       .map((name) => `export const ${name} = ${JSON.stringify(values[name] ?? '')};`)
       .join('\n');
   async function localsFor(values: Record<string, string>) {
@@ -241,25 +260,36 @@ test('middleware resolves the six settings once and shares only the links and th
 
   await withoutPurchaseEnv(async () => {
     const ready = await localsFor(ALL_SIX);
-    // openTeacherFile is the paid-files opener: null here, because its key is not set.
-    assert.deepEqual(ready, { ...READY, openTeacherFile: null }, 'only the two purchase values and the file opener are added');
+    // openTeacherFile is the paid-files opener and sendTeacherCancelNotice the
+    // mail to the owner about a cancelled subscription: null here, because
+    // their keys are not set.
+    assert.deepEqual(ready, { ...READY, openTeacherFile: null, sendTeacherCancelNotice: null },
+      'only the two purchase values, the file opener and the notice sender are added');
     for (const name of Object.keys(ALL_SIX)) {
       const locals = await localsFor({ ...ALL_SIX, [name]: '' });
       assert.equal(locals.growPurchaseReady, false, `${name} missing`);
-      assert.deepEqual(Object.keys(locals).sort(), ['growPaymentUrls', 'growPurchaseReady', 'openTeacherFile']);
+      assert.deepEqual(Object.keys(locals).sort(), ['growPaymentUrls', 'growPurchaseReady', 'openTeacherFile', 'sendTeacherCancelNotice']);
     }
-    assert.deepEqual(await localsFor({}), { growPaymentUrls: { monthly: '', yearly: '' }, growPurchaseReady: false, openTeacherFile: null });
+    assert.deepEqual(await localsFor({}), { growPaymentUrls: { monthly: '', yearly: '' }, growPurchaseReady: false,
+      openTeacherFile: null, sendTeacherCancelNotice: null });
     // With the key saved, routes get a function. The key text itself is never placed on locals.
     const key = 'v1.' + ['d', 'x', 'y'].map((part) => part.repeat(43)).join('.');
     const withKey = await localsFor({ NOAM_TEACHER_FILES_PRIVATE_KEY: key });
     assert.equal(typeof withKey.openTeacherFile, 'function');
     assert.equal(JSON.stringify(withKey).includes(key), false);
     assert.equal(Object.values(withKey).some((value) => typeof value === 'string'), false);
+    // The same for the mail key: a sender function, never the key.
+    const mailKey = 'synthetic-mail-key-for-offline-tests';
+    const withMail = await localsFor({ CONTACT_BOT_INKBOX_KEY: mailKey });
+    assert.equal(typeof withMail.sendTeacherCancelNotice, 'function');
+    assert.equal(withMail.openTeacherFile, null);
+    assert.equal(JSON.stringify(withMail).includes(mailKey), false);
+    assert.equal(Object.values(withMail).some((value) => typeof value === 'string'), false);
   });
 
   // Node preview and local runs have no schema values; process.env fills in.
   await withoutPurchaseEnv(async () => {
-    assert.deepEqual(await localsFor({}), { ...READY, openTeacherFile: null });
+    assert.deepEqual(await localsFor({}), { ...READY, openTeacherFile: null, sendTeacherCancelNotice: null });
   }, ALL_SIX);
 });
 
@@ -376,6 +406,116 @@ test('open checkout does not sell while the account cannot be verified', async (
   assert.equal((await expired.json()).code, 'SIGN_IN_REQUIRED');
 });
 
+const DAY = 86_400_000;
+const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+
+test('open checkout builds no Grow link for an account that already holds a paid period', async (t) => {
+  const running = [
+    // A renewing monthly plan, as a database before and after the cancellation migration reports it.
+    { active: true, plan: 'monthly', expiresAt: inDays(34) },
+    { active: true, plan: 'monthly', expiresAt: inDays(34), startsAt: inDays(-1), cancelRequestedAt: null, cancelNotifiedAt: null },
+    // Cancelled: the access still runs to the end of the paid month.
+    { active: true, plan: 'monthly', expiresAt: inDays(20), startsAt: inDays(-10), cancelRequestedAt: inDays(-1), cancelNotifiedAt: inDays(-1) },
+    { active: true, plan: 'yearly', expiresAt: inDays(300), startsAt: inDays(-65) },
+  ];
+  for (const paid of running) {
+    for (const plan of ['monthly', 'yearly']) {
+      const statusCalls = mockAuth(t, TEACHER_EMAIL, TEACHER_ID, paid);
+      const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan }, TEACHER_ID), READY));
+      assert.equal(response.status, 409, JSON.stringify(paid));
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      const body = await response.json();
+      assert.equal(body.ok, false);
+      assert.equal(body.code, 'ALREADY_SUBSCRIBED');
+      assert.equal(body.redirectUrl, undefined, 'no payment link is built');
+      assert.equal(JSON.stringify(body).includes('pay.example'), false);
+      assert.equal(body.subscriptionUrl, '/teachers/subscription');
+      assert.match(body.message, /^כבר יש לך מנוי לאזור המורים, ולכן לא נפתח תשלום נוסף ולא בוצע חיוב\. /);
+      assert.match(body.message, /הפרטים בעמוד „המנוי שלי”\.$/);
+      assert.match(body.message, paid.plan === 'yearly' ? /מנוי שנתי פעיל עד \d{1,2}\.\d{1,2}\.\d{4}\. לא מתחדש אוטומטית\./
+        : paid.cancelRequestedAt ? /המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\. הפרטים בעמוד/
+          : /מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\./);
+      assert.equal(body.message.includes(TEACHER_EMAIL), false);
+      assert.equal(body.message.includes('לא יהיה חיוב נוסף'), false, 'no promise about charges the site cannot keep');
+      assert.equal(statusCalls.length, 1, 'the paid status is read once, with the read-only function');
+      t.mock.restoreAll();
+    }
+  }
+});
+
+test('open checkout sells nothing while the paid status cannot be read', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const unreadable: Array<unknown | (() => Response)> = [
+    () => new Response('{"code":"PGRST202"}', { status: 404 }),
+    () => new Response('{}', { status: 500 }),
+    () => new Response('not json'),
+    () => { throw new Error('network down'); },
+    { active: true, plan: 'lifetime', expiresAt: inDays(30) },
+    { active: 'yes' },
+    {},
+  ];
+  for (const paid of unreadable) {
+    const fetchMock = t.mock.method(globalThis, 'fetch', async (url: string) => {
+      if (url === STATUS_RPC) return typeof paid === 'function' ? (paid as () => Response)() : Response.json(paid);
+      return Response.json(identity(TEACHER_EMAIL, TEACHER_ID));
+    });
+    const response = await POST(context(checkoutPost(CHECKOUT_BODY, TEACHER_ID), READY));
+    assert.equal(response.status, 503, String(paid));
+    const body = await response.json();
+    assert.equal(body.code, 'SUBSCRIPTION_CHECK_UNAVAILABLE');
+    assert.equal(body.redirectUrl, undefined);
+    assert.match(body.message, /התשלום לא נפתח ולא בוצע חיוב/);
+    assert.equal(JSON.stringify(body).includes('pay.example'), false);
+    fetchMock.mock.restore();
+  }
+});
+
+test('a period that already ended does not stand in the way of a new purchase', async (t) => {
+  for (const paid of [UNPAID, { active: false }, { active: true, plan: 'monthly', expiresAt: inDays(-1) }]) {
+    mockAuth(t, TEACHER_EMAIL, TEACHER_ID, paid);
+    const response = await POST(context(checkoutPost(CHECKOUT_BODY, TEACHER_ID), READY));
+    assert.equal(response.status, 200, JSON.stringify(paid));
+    assert.equal(new URL((await response.json()).redirectUrl).origin + '/monthly', MONTHLY_LINK);
+    t.mock.restoreAll();
+  }
+});
+
+test('the already-paid check asks the database only for a signed-in teacher of an open purchase, never for the owner', async (t) => {
+  const failing = () => { throw new Error('the paid status must not be asked'); };
+  // Anonymous, and closed to this teacher: nothing to look up.
+  const anonymous = new Request('https://www.noamdoronmath.co.il/payment');
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('unexpected request'); });
+  assert.deepEqual(await existingPaidPeriodFor(anonymous, await purchaseStateFor(anonymous, READY)), { state: 'none' });
+  t.mock.restoreAll();
+  let calls = mockAuth(t, TEACHER_EMAIL, TEACHER_ID, failing);
+  const closed = authed('/payment', TEACHER_ID);
+  assert.deepEqual(await existingPaidPeriodFor(closed, await purchaseStateFor(closed, NOT_READY)), { state: 'none' });
+  assert.equal(calls.length, 0);
+
+  // Rehearsal: the owner keeps the form whatever the database holds.
+  t.mock.restoreAll();
+  calls = mockAuth(t, OWNER, USER_ID, failing);
+  for (const locals of [READY, NOT_READY]) {
+    const request = authed('/payment');
+    assert.deepEqual(await existingPaidPeriodFor(request, await purchaseStateFor(request, locals)), { state: 'none' });
+  }
+  assert.equal(calls.length, 0);
+  const rehearsal = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan: 'yearly' }, USER_ID), READY));
+  assert.equal(rehearsal.status, 200);
+  assert.equal(calls.length, 0);
+
+  // An open purchase and a signed-in teacher: one lookup, and its answer is passed on.
+  t.mock.restoreAll();
+  const expiresAt = inDays(200);
+  calls = mockAuth(t, TEACHER_EMAIL, TEACHER_ID, { active: true, plan: 'yearly', expiresAt });
+  const request = authed('/payment', TEACHER_ID);
+  const existing = await existingPaidPeriodFor(request, await purchaseStateFor(request, READY));
+  assert.equal(existing.state, 'active');
+  assert.ok(existing.state === 'active');
+  assert.deepEqual([existing.access.plan, existing.access.paidUntil, existing.access.email], ['yearly', expiresAt, TEACHER_EMAIL]);
+  assert.equal(calls.length, 1);
+});
+
 test('the checkout listing follows the same rule', async (t) => {
   noAuthCall(t);
   const anonymous = () => new Request('https://www.noamdoronmath.co.il/api/checkout');
@@ -445,8 +585,14 @@ test('the page and the route take the rule from one place and never read the pla
     for (const gone of ['astro:env', 'process.env', 'runtimeProcessEnv', 'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_']) {
       assert.equal(code.includes(gone), false, `${name}: ${gone}`);
     }
-    assert.match(source, /TODO\(after the paid-gate branch merges\)/, name);
+    // The already-paid check is in both, right after the opening rule, and
+    // no reminder to add it later is left behind.
+    assert.match(source, /const existing = await existingPaidPeriodFor\((?:Astro\.)?request, purchase\);/, name);
+    assert.doesNotMatch(source, /TODO/, name);
   }
+  // The route refuses before it reads the body or builds a link.
+  assert.ok(route.indexOf('existingPaidPeriodFor(request, purchase)') < route.indexOf('await request.json()'));
+  assert.ok(route.indexOf("code: 'ALREADY_SUBSCRIBED'") < route.indexOf('buildPaymentRedirect(result.value'));
   assert.match(route, /validateCheckout\(\{ \.\.\.body, email: teacher\.email \}\)/);
   assert.match(page, /<input name="email" type="email" value=\{teacherEmail\} readonly /);
   // The browser sends no e-mail to the server: the request body is the payload,

@@ -16,6 +16,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { deduplicateSeoResponse } from './lib/serverSeo';
 import {
+  CONTACT_BOT_INKBOX_KEY,
   GROW_IPN_SECRET,
   GROW_PAYMENT_URL_MONTHLY,
   GROW_PAYMENT_URL_YEARLY,
@@ -34,6 +35,7 @@ import { secretFromEnv } from './lib/noamSecrets';
 import { OTTERLY_API_KEY_NAME, scheduleOtterlyPageLog } from './lib/otterlyAiLogs';
 import { purchaseLocalsFrom } from './lib/paymentAccess';
 import { createTeacherFileOpener, TEACHER_FILES_KEY_NAME, type TeacherFileOpener } from './lib/teacherSealedFiles';
+import { createTeacherCancelNoticeSender } from './lib/teacherCancelNotice';
 
 // One opener per worker instance, remade only if the secret value changes, so
 // the private key is imported once and not on every request.
@@ -65,6 +67,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // opens one sealed file, or null while the secret is not saved.
   context.locals.openTeacherFile = teacherFileOpener(
     secretFromEnv(TEACHER_FILES_KEY_NAME, NOAM_TEACHER_FILES_PRIVATE_KEY)
+  );
+  // A cancelled subscription is reported to the owner by mail, through the
+  // mailbox the contact bot uses. The mail key is read here and goes no
+  // further: the cancel route and the subscription page receive a function
+  // that sends one notice, or null while the secret is not saved.
+  context.locals.sendTeacherCancelNotice = createTeacherCancelNoticeSender(
+    secretFromEnv('CONTACT_BOT_INKBOX_KEY', CONTACT_BOT_INKBOX_KEY)
   );
   // AI-crawler log only. waitUntil on Cloudflare, otherwise a detached promise.
   // A secret or logging failure must not change the page response.

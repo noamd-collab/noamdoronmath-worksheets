@@ -159,6 +159,34 @@ describe('Grow readiness — required legal sections', () => {
     }
   });
 
+  it('the legal pages name the cancel button the teachers\' area really has, and say what it does', () => {
+    const html = readFileSync('src/data/site-pages/authoritative/terms-legal.html', 'utf8');
+    const page = readFileSync('src/pages/teachers/subscription.astro', 'utf8');
+    // The button and the page exist under the names the legal text uses.
+    assert.ok(page.includes('data-cancel-open aria-expanded="false" aria-controls="subscription-cancel-confirm">ביטול המנוי</button>'));
+    assert.ok(readFileSync('src/lib/teacherSubscription.ts', 'utf8').includes("export const TEACHER_SUBSCRIPTION_TITLE = 'המנוי שלי';"));
+    const does = 'הכפתור עוצר את החידוש של המסלול החודשי, והגישה נשארת עד סוף החודש ששולם; החזר כספי מבקשים';
+    for (const [slug, text] of [['terms', pageText('terms')], ['terms-legal.html', html], ['cancellation', pageText('cancellation')]]) {
+      assert.ok(!text.includes('„ביטול והחזר”'), `${slug} still promises a button that does not exist`);
+      assert.equal(text.split('„ביטול המנוי”').length - 1, 1, `${slug}: the button, once`);
+      assert.equal(text.split('„המנוי שלי”').length - 1, 1, `${slug}: the page it is on`);
+      assert.equal(text.split(does).length - 1, 1, `${slug}: what the button does`);
+    }
+    assert.ok(pageText('terms').includes('בכפתור „ביטול המנוי” שבעמוד „המנוי שלי” באזור המורים.'));
+    assert.ok(pageText('cancellation').includes('כפתור „ביטול המנוי” בעמוד „המנוי שלי” שבאזור המורים.'));
+    // Every other way to cancel is still listed.
+    for (const way of [`דוא״ל: ${business.email}`, `טלפון: ${business.phone}`, 'קישור „ביטול עסקה” בתחתית כל עמוד באתר', `דואר רשום: ${business.address}`]) {
+      assert.ok(pageText('cancellation').includes(way), way);
+    }
+    // The privacy page says what the cancellation notice carries and through which mail service.
+    const purchase = loadSitePage('privacy').blocks.find((block) => block.type === 'p' && block.text.startsWith('נאספים שם פרטי, שם משפחה, מספר טלפון'));
+    assert.ok(purchase && purchase.type === 'p');
+    assert.ok(purchase.text.endsWith('כשמבטלים מנוי בכפתור שבאזור המורים, נשמר מועד הביטול, והודעה על הביטול — כתובת הדוא״ל של החשבון, המסלול ומועד סיום הגישה — נשלחת לנועם באמצעות שירות הדוא״ל Inkbox.'));
+    // Changed pages carry today's date.
+    for (const slug of ['terms', 'cancellation', 'privacy']) assert.ok(pageText(slug).includes('עודכן לאחרונה: 1 בדצמבר 2026'), slug);
+    assert.ok(html.includes('עודכן לאחרונה: 1 בדצמבר 2026'));
+  });
+
   it('delivery page explains that the service is digital and when access opens', () => {
     const text = pageText('delivery');
     for (const needle of ['שירות דיגיטלי', '24 שעות', 'אין משלוח', 'מסמך מס']) {
@@ -252,6 +280,11 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(page.includes('בחירת שאלות מהמאגר') && page.includes('אינה חלק מהגישה'),
       'what the access includes, and that AI generation is not part of it');
     assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
+    // The monthly plan says until when one charge covers and what a cancellation leaves in place.
+    assert.ok(page.includes('כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}.'));
+    assert.ok(page.includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'));
+    // Only the owner stopping the standing order ends the charges, so the purchase page does not promise that.
+    assert.ok(!page.includes('לא יהיה חיוב נוסף'));
     assert.ok(page.includes('Grow'));
   });
 
