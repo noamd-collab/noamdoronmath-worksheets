@@ -38,6 +38,7 @@ export function ensureHeadlessLearningBootVersion(source) {
 
 const FILES = [
   'worksheet-viewer-noam.html',
+  'ramzi/worksheet-panel.css',
   'learning.html',
   'noam-accessibility.js',
   'noam-bot-client.js',

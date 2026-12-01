@@ -1,0 +1,184 @@
+/* The interactive tutor shares the site's ink, squared paper and sketch borders. */
+.exact-viewer:not([data-prepared-hints-only]) {
+  --ramzi-teal: #1e605e;
+  --ramzi-mint: #eaf4f3;
+  --ramzi-gold: #e6a534;
+  --ramzi-rule: #cbd5d4;
+  --ramzi-corner: 14px 6px 15px 7px;
+  --ramzi-heading: 'Secular One', 'Secular One Fallback', Heebo, sans-serif;
+
+  & .panel-in {
+    border-radius: 0;
+    background: var(--paper);
+  }
+  & .panel-head {
+    gap: 10px;
+    padding: 8px 14px;
+    color: white;
+    background-color: var(--ink);
+    background-image: linear-gradient(90deg, var(--ink) 42%, transparent),
+      linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+    background-size: auto, 20px 20px, 20px 20px;
+    border-bottom: 3px solid var(--ramzi-gold);
+  }
+  & .panel-head .exact-ramzi-avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 3px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: var(--ramzi-corner);
+    box-shadow: 2px 2px 0 var(--ramzi-gold);
+  }
+  & .panel-head b { color: white; font: 400 24px/1.1 var(--ramzi-heading); }
+  & .panel-badge {
+    background: transparent;
+    border: 1px solid #a6c7c4;
+    color: #d4ebe8;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  & .exact-ramzi-status { color: #e3eeed; }
+  & .panel-head .panel-back { color: white; }
+  & .panel-head .panel-back:hover { background: #35466d; }
+  & .panel-close {
+    border: 1px solid #8291ad;
+    border-radius: var(--ramzi-corner);
+    background: transparent;
+    color: white;
+    box-shadow: none;
+  }
+  & .panel-close:hover { background: #35466d; }
+  & .panel-head button:focus-visible { outline-color: var(--ramzi-gold); }
+
+  & .panel-body {
+    background-color: var(--paper);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  & .noam-picked {
+    margin: 0;
+    padding: 3px 10px 6px;
+    border: 1px solid var(--ramzi-rule);
+    border-inline-start: 4px solid var(--ramzi-teal);
+    border-radius: var(--ramzi-corner);
+    background: white;
+    box-shadow: 0 2px 0 #dedfd6;
+  }
+  & .noam-picked-label { color: var(--ramzi-teal); font-size: 15px; }
+  & .noam-picked-heading .noam-preview-toggle {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & #noamLocate { min-inline-size: 44px; }
+  & .noam-thread-tools {
+    border-block-end: 1px dashed #a8b8ba;
+  }
+  & .exact-empty {
+    justify-content: center;
+    align-items: flex-start;
+    padding-inline: 10px;
+  }
+  & .exact-empty-title { font: 400 22px/1.3 var(--ramzi-heading); }
+  & .exact-empty-note { color: #3d4870; }
+  & .noam-row.user .noam-bubble {
+    background: var(--ramzi-mint);
+    border: 1px solid #b4d4cf;
+    color: var(--ink);
+  }
+  & .noam-row.user .noam-kind { color: var(--ramzi-teal); }
+  & .noam-row.assistant .noam-bubble {
+    border-radius: var(--ramzi-corner);
+    box-shadow: 0 2px 0 rgba(34,48,90,.1);
+  }
+  & .noam-row.exact-hint .noam-bubble {
+    border: 1px solid #b6a47e;
+    background: white;
+  }
+  & .exact-hint-head {
+    border-block-end: 1px solid #dfc992;
+    padding: 5px 12px;
+    background: #fbebc9;
+    color: var(--ink);
+  }
+  & .ramzi-check button { border-radius: var(--ramzi-corner); }
+  & .ramzi-check button.ramzi-check-yes { background: var(--ramzi-mint); }
+  & .ramzi-check button:hover { border-color: var(--ramzi-teal); }
+  & .noam-row.exact-error .noam-bubble { border-color: #a84434; }
+
+  & .noam-compose.exact-compose { background: white; }
+  & .exact-hint-row {
+    gap: 8px;
+    padding: 5px 12px;
+    border-block-start: 1px solid var(--ramzi-rule);
+    background: white;
+  }
+  & .exact-hint-row #noamHint {
+    border: 2px solid var(--ink);
+    border-radius: var(--ramzi-corner);
+    background: var(--ramzi-gold);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  & .exact-hint-row #noamOverview { font-weight: 700; }
+  & .exact-hint-ladder i { background: #b9c5c4; }
+  & .exact-hint-ladder i[data-open="true"] { background: var(--ramzi-teal); }
+  & .exact-compose .noam-input-shell {
+    padding: 5px 12px;
+    border: 0;
+    box-shadow: none;
+    background: white;
+  }
+  & .exact-message-row {
+    gap: 2px;
+    padding: 3px;
+    border: 2px solid var(--ink);
+    border-radius: var(--ramzi-corner);
+    background: white;
+  }
+  & .exact-message-row:focus-within {
+    outline: 2px solid var(--ramzi-teal);
+    outline-offset: 2px;
+  }
+  & .exact-message-row textarea,
+  & .panel.is-short .exact-message-row textarea {
+    min-height: 44px;
+    padding: 9px 4px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  & .exact-message-row textarea:focus-visible { outline: 0; }
+  & .exact-message-row .noam-math-toggle,
+  & .exact-message-row .noam-attach-button { color: var(--ramzi-teal); background: transparent; }
+  & .exact-message-row .noam-math-toggle:hover,
+  & .exact-message-row .noam-attach-button:hover { background: var(--ramzi-mint); }
+  & .exact-message-row .noam-send {
+    color: white;
+    background: var(--ramzi-teal);
+    border: 0;
+    border-radius: 10px 4px 11px 5px;
+    box-shadow: none;
+  }
+  & .exact-message-row .noam-send:hover { background: #174b49; }
+}
+
+/* Keep the desktop accessibility launcher above the conversation while it is open. */
+@media (min-width: 901px) {
+  .exact-viewer:not([data-prepared-hints-only], .exact-narrow):has(#panel:not(.hidden)) {
+    & > .exact-viewer-header {
+      box-sizing: border-box;
+      min-height: 52px;
+      padding-left: max(64px, calc(6vw + 30px));
+    }
+    & > #noam-accessibility {
+      top: calc(var(--a11y-top, 0px) + 25px);
+    }
+  }
+}
