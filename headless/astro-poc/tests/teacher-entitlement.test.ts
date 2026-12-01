@@ -9,6 +9,7 @@ import { test, type TestContext } from 'node:test';
 import { TEACHER_PRIVATE_HEADERS, TEACHER_SESSION_COOKIE } from '../src/lib/teacherAccess';
 import {
   TEACHER_PURCHASE_PATH,
+  paidAccessFor,
   paidTeacherPageRedirect,
   requirePaidTeacher,
 } from '../src/lib/teacherEntitlement';
@@ -73,6 +74,7 @@ test('the owner account enters without a paid-access lookup', async () => {
   assert.ok(result.ok);
   assert.equal(result.entitlement, 'owner');
   assert.equal(result.paidUntil, null);
+  assert.deepEqual([result.plan, result.periodStart, result.cancelRequestedAt, result.cancelNotifiedAt], [null, null, null, null]);
   assert.deepEqual(calls, ['auth']);
 });
 
@@ -85,8 +87,52 @@ test('an active paid period opens the tools and reports its plan and end', async
     assert.equal(result.entitlement, 'paid');
     assert.equal(result.plan, plan);
     assert.equal(result.paidUntil, FUTURE);
+    // The database that has not been migrated yet reports no start and no cancellation.
+    assert.deepEqual([result.periodStart, result.cancelRequestedAt, result.cancelNotifiedAt], [null, null, null]);
     assert.deepEqual(calls, ['auth', 'status']);
   }
+});
+
+test('the period start and the cancellation are reported when the database sends them, and may be null', async () => {
+  const sent = { active: true, plan: 'monthly', expiresAt: '2026-12-06T08:00:00+00:00',
+    startsAt: '2026-11-01T08:00:00.123456+00:00', cancelRequestedAt: '2026-11-02T09:30:00+00:00', cancelNotifiedAt: '2026-11-02T09:30:02Z' };
+  const full = await requirePaidTeacher(signedIn(TEACHER), backend(TEACHER, sent).options);
+  assert.ok(full.ok);
+  assert.equal(full.paidUntil, '2026-12-06T08:00:00.000Z');
+  assert.equal(full.periodStart, '2026-11-01T08:00:00.123Z');
+  assert.equal(full.cancelRequestedAt, '2026-11-02T09:30:00.000Z');
+  assert.equal(full.cancelNotifiedAt, '2026-11-02T09:30:02.000Z');
+
+  // After the migration, a plan that was not cancelled sends explicit nulls.
+  const running = await requirePaidTeacher(signedIn(TEACHER),
+    backend(TEACHER, { ...sent, cancelRequestedAt: null, cancelNotifiedAt: null }).options);
+  assert.ok(running.ok);
+  assert.equal(running.periodStart, '2026-11-01T08:00:00.123Z');
+  assert.deepEqual([running.cancelRequestedAt, running.cancelNotifiedAt], [null, null]);
+
+  const bare = await requirePaidTeacher(signedIn(TEACHER),
+    backend(TEACHER, { ...sent, startsAt: null, cancelRequestedAt: undefined, cancelNotifiedAt: null }).options);
+  assert.ok(bare.ok);
+  assert.deepEqual([bare.periodStart, bare.cancelRequestedAt, bare.cancelNotifiedAt], [null, null, null]);
+});
+
+test('the paid lookup for an identity Auth already verified asks the database only', async () => {
+  const identity = { ok: true as const, userId: TEACHER, expiresAt: Math.floor(NOW / 1000) + 600, email: 'teacher@example.test' };
+  const paid = backend(TEACHER, { active: true, plan: 'yearly', expiresAt: FUTURE });
+  const result = await paidAccessFor(signedIn(TEACHER), identity, paid.options);
+  assert.ok(result.ok);
+  assert.deepEqual([result.entitlement, result.plan, result.email], ['paid', 'yearly', 'teacher@example.test']);
+  assert.deepEqual(paid.calls, ['status'], 'Auth is not asked a second time');
+
+  const unpaid = backend(TEACHER, { active: false });
+  assert.deepEqual(await paidAccessFor(signedIn(TEACHER), identity, unpaid.options),
+    { ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' });
+
+  const owner = backend(config.ownerUserId, () => { throw new Error('owner must not be looked up'); });
+  const ownerResult = await paidAccessFor(signedIn(config.ownerUserId), { ...identity, userId: config.ownerUserId }, owner.options);
+  assert.ok(ownerResult.ok);
+  assert.equal(ownerResult.entitlement, 'owner');
+  assert.deepEqual(owner.calls, []);
 });
 
 test('pages bind an unbound paid row to the account, APIs only read', async () => {
@@ -122,6 +168,12 @@ test('every unclear database answer fails closed', async (t) => {
     { active: true, plan: 'yearly' },
     { active: true, plan: 'yearly', expiresAt: 'soon' },
     { active: true, plan: 'yearly', expiresAt: 4102444800 },
+    // The optional times may be absent or null, never a value of another kind.
+    { active: true, plan: 'monthly', expiresAt: FUTURE, startsAt: 1793520000 },
+    { active: true, plan: 'monthly', expiresAt: FUTURE, startsAt: 'last month' },
+    { active: true, plan: 'monthly', expiresAt: FUTURE, cancelRequestedAt: true },
+    { active: true, plan: 'monthly', expiresAt: FUTURE, cancelRequestedAt: 'yes' },
+    { active: true, plan: 'monthly', expiresAt: FUTURE, cancelNotifiedAt: {} },
     () => new Response('not json', { status: 200 }),
     () => new Response('{"active":true,"plan":"yearly","expiresAt":"' + FUTURE + '","pad":"' + 'x'.repeat(3000) + '"}'),
     () => new Response('{"code":"PGRST202"}', { status: 404 }),
@@ -208,23 +260,25 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
     'pages/teachers/start.astro',
     'pages/teachers/app.ts',
     'pages/teachers/generate.astro',
+    'pages/teachers/subscription.astro',
     'pages/api/teacherQuestionManifest.ts',
     'pages/api/teacherWordQuestions.ts',
     'pages/api/teacherAnswerDocument.ts',
     'pages/api/noamSiteCompanion.ts',
     'lib/teacherGeneration.ts',
+    'lib/teacherSubscriptionCancel.ts',
   ];
   for (const file of tools) {
     const source = read(file);
     assert.match(source, /requirePaidTeacher/, file + ' must check paid access');
     assert.doesNotMatch(source, /requireGoogleTeacher/, file + ' must not open on a Google account alone');
   }
-  for (const file of ['pages/teachers/start.astro', 'pages/teachers/app.ts', 'pages/teachers/generate.astro']) {
+  for (const file of ['pages/teachers/start.astro', 'pages/teachers/app.ts', 'pages/teachers/generate.astro', 'pages/teachers/subscription.astro']) {
     assert.match(read(file), /requirePaidTeacher\([^)]*\{ bind: true \}\)/, file + ' binds the paid row on entry');
   }
   // A new route under these folders must be classified here before it ships.
   const known = new Set([...tools, 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
-    'pages/api/teacherSession.ts', 'pages/api/teacherGeneration.ts']);
+    'pages/api/teacherSession.ts', 'pages/api/teacherGeneration.ts', 'pages/api/teacherSubscriptionCancel.ts']);
   const found = [
     ...readdirSync(new URL('../src/pages/teachers', import.meta.url)).map((name) => 'pages/teachers/' + name),
     ...readdirSync(new URL('../src/pages/api', import.meta.url)).filter((name) => /^teacher/i.test(name)).map((name) => 'pages/api/' + name),
@@ -233,6 +287,12 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
   // The thin generation route delegates to the handler checked above and passes no authorize override.
   assert.match(read('pages/api/teacherGeneration.ts'), /handleTeacherGeneration\(request, \{/);
   assert.doesNotMatch(read('pages/api/teacherGeneration.ts'), /authorize/);
+  // The thin cancel route delegates to the handler checked above, which asks for paid access before anything else.
+  assert.match(read('pages/api/teacherSubscriptionCancel.ts'), /handleTeacherSubscriptionCancel\(request, \{/);
+  const cancelHandler = read('lib/teacherSubscriptionCancel.ts');
+  const handlerStart = cancelHandler.indexOf('export async function handleTeacherSubscriptionCancel');
+  assert.ok(handlerStart > 0);
+  assert.match(cancelHandler.slice(handlerStart).split('\n').slice(1, 6).join('\n'), /const access = await requirePaidTeacher\(request, deps\.access\);/);
   // The two public entries never serve tool content.
   assert.doesNotMatch(read('pages/teachers/login.astro'), /wizard|generation-form/);
   assert.match(read('pages/teachers/index.html.ts'), /status: 307/);
@@ -283,7 +343,10 @@ test('the real /teachers/app route sends an unpaid teacher to /payment and serve
   const paid = unpaidNetwork(t, { active: true, plan: 'monthly', expiresAt: new Date(Date.now() + 86400000).toISOString() });
   const open = await GET({ request: new Request(url, { headers: { cookie: paid.cookie } }), url });
   assert.equal(open.status, 200);
-  assert.match(await open.text(), /PRIVATE_WIZARD/);
+  const wizard = await open.text();
+  assert.match(wizard, /PRIVATE_WIZARD/);
+  // The bar above the wizard tells a paying teacher where the subscription stands.
+  assert.match(wizard, /<a href="\/teachers\/subscription" data-subscription-link>המנוי שלי: חודשי, [^<]*\d{1,2}\.\d{1,2}\.\d{4}<\/a><button type="button" data-teacher-logout>/);
 });
 
 test('the real generation handler answers 402 to an unpaid teacher before any store or worker work', async (t) => {

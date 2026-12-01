@@ -11,12 +11,21 @@ import {
 /** Where a signed-in teacher without paid access is sent. */
 export const TEACHER_PURCHASE_PATH = '/payment';
 
-export type PaidTeacherAccess = Extract<TeacherAccessResult, { ok: true }> & {
+type GoogleTeacher = Extract<TeacherAccessResult, { ok: true }>;
+
+export type PaidTeacherAccess = GoogleTeacher & {
   /** The permanent owner account, or an active paid period. */
   entitlement: 'owner' | 'paid';
   plan: 'monthly' | 'yearly' | null;
   /** ISO time at which the paid period ends. Null for the owner. */
   paidUntil: string | null;
+  /** ISO time of the charge that opened the period. Null for the owner, and
+   * while the database does not report it yet. */
+  periodStart: string | null;
+  /** ISO time the teacher asked to stop the monthly renewal, or null. */
+  cancelRequestedAt: string | null;
+  /** ISO time the mail service accepted the notice of that cancellation to the owner, or null. */
+  cancelNotifiedAt: string | null;
 };
 export type PaidTeacherResult = PaidTeacherAccess | TeacherAccessFailure;
 
@@ -25,6 +34,20 @@ export interface PaidTeacherOptions extends TeacherAccessOptions {
    * Pages bind; APIs only read. Either call returns the same status. */
   bind?: boolean;
 }
+
+/** The database functions a teacher's own session may call. */
+export type TeacherAccessRpc = 'status' | 'bind' | 'cancel' | 'cancel_notified';
+export type TeacherAccessRpcAnswer =
+  | { ok: true; value: Record<string, unknown> }
+  /** `reason` is safe to log: a fixed word or an HTTP status, never a token, address or id. */
+  | { ok: false; reason: string };
+
+/** What a status answer says, once every field has been checked. */
+export type PaidStatus =
+  | { kind: 'unpaid' }
+  | { kind: 'paid'; plan: 'monthly' | 'yearly'; paidUntil: string;
+      periodStart: string | null; cancelRequestedAt: string | null; cancelNotifiedAt: string | null }
+  | { kind: 'unclear' };
 
 const ENTITLEMENT_TIMEOUT_MS = 5000;
 const MAX_STATUS_CHARS = 2048;
@@ -36,6 +59,118 @@ function lookupFailed(reason: string): TeacherAccessFailure {
 const required = (): TeacherAccessFailure => ({ ok: false, status: 401, code: 'TEACHER_SIGN_IN_REQUIRED' });
 const unpaid = (): TeacherAccessFailure => ({ ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' });
 const unavailable = (): TeacherAccessFailure => ({ ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' });
+
+/**
+ * One call to a noam_teacher_access_* function with the teacher's own
+ * session. The request carries nothing but that session, so a browser can
+ * neither claim a payment nor act on another account's rows.
+ *
+ * Only a JSON object read in full within the time limit is an answer. A
+ * refusal, a missing function, a timeout, a network error and an oversized or
+ * malformed body are all `ok: false`; the caller decides what that denies.
+ */
+export async function callTeacherAccessRpc(
+  request: Request, rpc: TeacherAccessRpc, options: TeacherAccessOptions = {},
+): Promise<TeacherAccessRpcAnswer> {
+  const token = teacherSessionToken(request);
+  if (!token) return { ok: false, reason: 'no-session' };
+  const config = options.config ?? TEACHER_ACCESS_CONFIG;
+  const timeout = Number.isFinite(options.timeoutMs)
+    ? Math.max(1, Math.min(ENTITLEMENT_TIMEOUT_MS, options.timeoutMs!)) : ENTITLEMENT_TIMEOUT_MS;
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const call = async (): Promise<TeacherAccessRpcAnswer> => {
+    const response = await (options.fetch ?? globalThis.fetch)(
+      config.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_' + rpc, {
+        method: 'POST',
+        headers: {
+          apikey: config.supabaseAnonKey, Authorization: 'Bearer ' + token,
+          Accept: 'application/json', 'Content-Type': 'application/json',
+        },
+        body: '{}', redirect: 'error', credentials: 'omit', cache: 'no-store', signal: controller.signal,
+      });
+    if (!response.ok) return { ok: false, reason: 'http-' + response.status };
+    const text = await response.text();
+    if (text.length > MAX_STATUS_CHARS) return { ok: false, reason: 'answer-too-long' };
+    let value: unknown;
+    try { value = JSON.parse(text); } catch { return { ok: false, reason: 'answer-not-json' }; }
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return { ok: false, reason: 'answer-shape' };
+    return { ok: true, value: value as Record<string, unknown> };
+  };
+  try {
+    // The race bounds the whole call, headers and body alike; aborting the
+    // request alone is not guaranteed to end a stalled body read.
+    return await Promise.race([
+      call(),
+      new Promise<TeacherAccessRpcAnswer>((resolve) => {
+        timer = setTimeout(() => { controller.abort(); resolve({ ok: false, reason: 'timeout' }); }, timeout);
+      }),
+    ]);
+  } catch {
+    return { ok: false, reason: 'network' };
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    controller.abort();
+  }
+}
+
+/** An optional time: absent or null is "not reported", a readable string is
+ * that instant, and anything else makes the whole answer unclear. */
+function optionalTime(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') return undefined;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined;
+}
+
+/**
+ * Reads one status answer. Paid means an explicit `active: true`, a known
+ * plan and an end that is still ahead of the site's own clock. startsAt,
+ * cancelRequestedAt and cancelNotifiedAt arrive only after the cancellation
+ * migration is applied, so their absence is not an error; a value of the
+ * wrong kind is.
+ */
+export function readPaidStatus(status: Record<string, unknown>, now: number): PaidStatus {
+  const { active, plan, expiresAt } = status;
+  if (active === false) return { kind: 'unpaid' };
+  if (active !== true || (plan !== 'monthly' && plan !== 'yearly') || typeof expiresAt !== 'string') return { kind: 'unclear' };
+  const until = Date.parse(expiresAt);
+  if (!Number.isFinite(until) || !Number.isFinite(now)) return { kind: 'unclear' };
+  const periodStart = optionalTime(status.startsAt);
+  const cancelRequestedAt = optionalTime(status.cancelRequestedAt);
+  const cancelNotifiedAt = optionalTime(status.cancelNotifiedAt);
+  if (periodStart === undefined || cancelRequestedAt === undefined || cancelNotifiedAt === undefined) return { kind: 'unclear' };
+  if (until <= now) return { kind: 'unpaid' };
+  return { kind: 'paid', plan, paidUntil: new Date(until).toISOString(), periodStart, cancelRequestedAt, cancelNotifiedAt };
+}
+
+/**
+ * The paid-access answer for a Google identity that Auth has already
+ * verified. requirePaidTeacher is this after requireGoogleTeacher; the
+ * purchase page calls it directly so Auth is asked once per request.
+ */
+export async function paidAccessFor(
+  request: Request, access: GoogleTeacher, options: PaidTeacherOptions = {},
+): Promise<PaidTeacherResult> {
+  const config = options.config ?? TEACHER_ACCESS_CONFIG;
+  if (access.userId === config.ownerUserId) {
+    return { ...access, entitlement: 'owner', plan: null, paidUntil: null,
+      periodStart: null, cancelRequestedAt: null, cancelNotifiedAt: null };
+  }
+  const answer = await callTeacherAccessRpc(request, options.bind ? 'bind' : 'status', options);
+  if (!answer.ok) {
+    if (answer.reason === 'no-session') return required();
+    // Auth accepted this session a moment ago. If the database now refuses
+    // it, sending the teacher back to sign-in would loop (sign-in succeeds,
+    // the lookup refuses again), so every refusal is "unavailable".
+    return lookupFailed(answer.reason);
+  }
+  const status = readPaidStatus(answer.value, (options.now ?? Date.now)());
+  if (status.kind === 'unpaid') return unpaid();
+  if (status.kind === 'unclear') return lookupFailed('answer-shape');
+  const { kind: _kind, ...period } = status;
+  return { ...access, entitlement: 'paid', ...period };
+}
 
 /**
  * The teacher tools are paid. A verified Google account identifies the
@@ -51,59 +186,7 @@ const unavailable = (): TeacherAccessFailure => ({ ok: false, status: 503, code:
 export async function requirePaidTeacher(request: Request, options: PaidTeacherOptions = {}): Promise<PaidTeacherResult> {
   const access = await requireGoogleTeacher(request, options);
   if (!access.ok) return access;
-  const config = options.config ?? TEACHER_ACCESS_CONFIG;
-  if (access.userId === config.ownerUserId) {
-    return { ...access, entitlement: 'owner', plan: null, paidUntil: null };
-  }
-  const token = teacherSessionToken(request);
-  if (!token) return required();
-  const timeout = Number.isFinite(options.timeoutMs)
-    ? Math.max(1, Math.min(ENTITLEMENT_TIMEOUT_MS, options.timeoutMs!)) : ENTITLEMENT_TIMEOUT_MS;
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const lookup = async (): Promise<PaidTeacherResult> => {
-    const response = await (options.fetch ?? globalThis.fetch)(
-      config.supabaseUrl + '/rest/v1/rpc/' + (options.bind ? 'noam_teacher_access_bind' : 'noam_teacher_access_status'), {
-        method: 'POST',
-        headers: {
-          apikey: config.supabaseAnonKey, Authorization: 'Bearer ' + token,
-          Accept: 'application/json', 'Content-Type': 'application/json',
-        },
-        body: '{}', redirect: 'error', credentials: 'omit', cache: 'no-store', signal: controller.signal,
-      });
-    // Auth accepted this session a moment ago. If the database now refuses
-    // it, sending the teacher back to sign-in would loop (sign-in succeeds,
-    // the lookup refuses again), so every refusal is "unavailable".
-    if (!response.ok) return lookupFailed('http-' + response.status);
-    const text = await response.text();
-    if (text.length > MAX_STATUS_CHARS) return lookupFailed('answer-too-long');
-    let status: unknown;
-    try { status = JSON.parse(text); } catch { return lookupFailed('answer-not-json'); }
-    if (status === null || typeof status !== 'object' || Array.isArray(status)) return lookupFailed('answer-shape');
-    const { active, plan, expiresAt } = status as Record<string, unknown>;
-    if (active === false) return unpaid();
-    if (active !== true || (plan !== 'monthly' && plan !== 'yearly') || typeof expiresAt !== 'string') return lookupFailed('answer-shape');
-    const until = Date.parse(expiresAt);
-    const now = (options.now ?? Date.now)();
-    if (!Number.isFinite(until) || !Number.isFinite(now)) return lookupFailed('answer-shape');
-    if (until <= now) return unpaid();
-    return { ...access, entitlement: 'paid', plan, paidUntil: new Date(until).toISOString() };
-  };
-  try {
-    // The race bounds the whole lookup, headers and body alike; aborting the
-    // request alone is not guaranteed to end a stalled body read.
-    return await Promise.race([
-      lookup(),
-      new Promise<TeacherAccessFailure>((resolve) => {
-        timer = setTimeout(() => { controller.abort(); resolve(lookupFailed('timeout')); }, timeout);
-      }),
-    ]);
-  } catch {
-    return lookupFailed('network');
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-    controller.abort();
-  }
+  return paidAccessFor(request, access, options);
 }
 
 /**

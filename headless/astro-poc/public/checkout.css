@@ -25,6 +25,14 @@
       line-height: 1.7;
       color: #3c4658;
     }
+    .co-lede a {
+      color: #1b4fa8;
+      text-decoration: underline;
+    }
+    /* A phone number stays on one line. */
+    .co-lede a[href^='tel:'] {
+      white-space: nowrap;
+    }
     .co-plans {
       border: 0;
       padding: 0;

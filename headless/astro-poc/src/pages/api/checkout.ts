@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { buildPaymentRedirect, paymentUrlFor, validateCheckout, type CheckoutInput } from '../../lib/checkout';
-import { purchaseStateFor } from '../../lib/paymentAccess';
+import { existingPaidPeriodFor, purchaseStateFor } from '../../lib/paymentAccess';
+import { describeSubscription, TEACHER_SUBSCRIPTION_PATH, TEACHER_SUBSCRIPTION_TITLE } from '../../lib/teacherSubscription';
 
 export const prerender = false;
 
@@ -49,9 +50,32 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  // TODO(after the paid-gate branch merges): if this account already has paid
-  // access (src/lib/teacherEntitlement.ts), answer without a Grow link so the
-  // same teacher is not charged twice by accident.
+  // An account that already holds a paid period gets no Grow link, so the
+  // same teacher is not charged twice. If the database cannot say whether it
+  // does, nothing is sold either.
+  const existing = await existingPaidPeriodFor(request, purchase);
+  if (existing.state === 'active') {
+    const view = describeSubscription(existing.access, Date.now());
+    return json(
+      {
+        ok: false,
+        code: 'ALREADY_SUBSCRIBED',
+        message: `כבר יש לך מנוי לאזור המורים, ולכן לא נפתח תשלום נוסף ולא בוצע חיוב. ${view ? view.line + ' ' : ''}הפרטים בעמוד „${TEACHER_SUBSCRIPTION_TITLE}”.`,
+        subscriptionUrl: TEACHER_SUBSCRIPTION_PATH,
+      },
+      409
+    );
+  }
+  if (existing.state === 'unknown') {
+    return json(
+      {
+        ok: false,
+        code: 'SUBSCRIPTION_CHECK_UNAVAILABLE',
+        message: 'לא הצלחנו לבדוק אם כבר יש לך מנוי פעיל, ולכן התשלום לא נפתח ולא בוצע חיוב. אפשר לנסות שוב בעוד כמה דקות.',
+      },
+      503
+    );
+  }
 
   let body: CheckoutInput = {};
   try {
