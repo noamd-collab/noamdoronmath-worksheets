@@ -54,7 +54,8 @@ that looked at the same things:
 - `live-fingerprint.mjs` reads every game page of the suite and, level by level, every same-origin
   file those pages load (scripts and their imports, stylesheets and what they reference, fonts,
   images). It hashes those bytes together with the page's content-type and content-security-policy
-  headers, every file in this directory except the generated output, the workflow file, the browser's
+  headers, every file in this directory except the generated output (`shots-live/`, `audit-live/`,
+  `verify-live/`, `contact/`, `pages/`), the workflow file, the browser's
   major version, the origin and the slug list.
 - A run that does the browser part stores `verdict: pass` or `verdict: fail` in the Actions cache
   under that hash. A run started by a publish skips the browser part only when the newest verdict

@@ -8,19 +8,21 @@
 //
 //   node live-fingerprint.mjs --base <origin> --tools <dir> [--play '/games/%s/play']
 //        [--extra <text>]... [--json <file>] <slug> [<slug> ...]
-//   node live-fingerprint.mjs --recheck <file written by --json> --tools <dir>
+//   node live-fingerprint.mjs --recheck <file written by --json>
 //
 // It prints the fingerprint on stdout and never writes to the repository. It exits 1 when
 // a page or an asset cannot be read, so the caller falls back to running the audit.
-// --recheck reads the same pages again with the same inputs and exits 3 when the
-// fingerprint is no longer the one in the file.
+// --recheck reads the live pages again and exits 3 when they no longer give the
+// fingerprint in the file. It reuses the harness hashes recorded there: by then the audit
+// has written its output into the harness directory.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// Output of the audit itself. Everything else under the harness directory is an input.
-export const GENERATED_DIRS = ['shots-live', 'audit-live', 'verify-live', 'contact', 'node_modules'];
+// Output of the audit itself, including the copy of each page that shots-live.mjs saves
+// under pages/. Everything else under the harness directory is an input.
+export const GENERATED_DIRS = ['shots-live', 'audit-live', 'verify-live', 'contact', 'pages', 'node_modules'];
 // A page that changes its policy can break its scripts without changing a byte of HTML.
 const PAGE_HEADERS = ['content-type', 'content-security-policy', 'content-security-policy-report-only'];
 const MAX_REQUESTS = 800;
@@ -228,8 +230,8 @@ function parseArgs(argv) {
     else options.slugs.push(arg);
   }
   if (options.recheck) {
-    if (!options.tools || options.base || options.slugs.length || options.extra.length) {
-      throw new Error('usage: live-fingerprint.mjs --recheck <file> --tools <dir>');
+    if (options.tools || options.base || options.slugs.length || options.extra.length) {
+      throw new Error('usage: live-fingerprint.mjs --recheck <file>');
     }
   } else if (!options.base || !options.tools || options.slugs.length === 0) {
     throw new Error('usage: live-fingerprint.mjs --base <origin> --tools <dir> [--extra <text>]... [--json <file>] <slug>...');
@@ -238,10 +240,10 @@ function parseArgs(argv) {
 }
 
 /** The fingerprint and everything it was computed from, for one set of inputs. */
-export async function measure({ base, slugs, play, extra, tools, fetchImpl = fetch, retryDelayMs = 2_000 }) {
+export async function measure({ base, slugs, play, extra, tools, harness: recorded, fetchImpl = fetch, retryDelayMs = 2_000 }) {
   const origin = new URL(base).origin;
   const { pages, assets, requests } = await crawl({ base: origin, slugs, play, fetchImpl, retryDelayMs });
-  const harness = harnessEntries(tools);
+  const harness = recorded ?? harnessEntries(tools);
   // The origin and the path pattern are inputs too: the same bytes elsewhere are another audit.
   const value = fingerprint({ pages, assets, harness, extra: [`base=${origin}`, `play=${play}`, ...extra] });
   return { fingerprint: value, base: origin, play, slugs, extra, requests, pages, assets, harness };
@@ -254,7 +256,9 @@ async function main() {
   if (options.recheck) {
     const recorded = JSON.parse(readFileSync(options.recheck, 'utf8'));
     expected = recorded.fingerprint;
-    inputs = { base: recorded.base, slugs: recorded.slugs, play: recorded.play, extra: recorded.extra };
+    inputs = {
+      base: recorded.base, slugs: recorded.slugs, play: recorded.play, extra: recorded.extra, harness: recorded.harness,
+    };
   }
   const result = await measure({ ...inputs, tools: options.tools });
   if (options.json) writeFileSync(options.json, `${JSON.stringify(result, null, 2)}\n`);

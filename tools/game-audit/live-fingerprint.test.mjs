@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import {
-  crawl, fingerprint, harnessEntries, refsFromCss, refsFromHtml, refsFromJs, sameOriginUrl,
+  crawl, fingerprint, harnessEntries, measure, refsFromCss, refsFromHtml, refsFromJs, sameOriginUrl,
 } from './live-fingerprint.mjs';
 
 const ORIGIN = 'https://games.example';
@@ -166,6 +166,8 @@ test('harness files are hashed without the audit output', () => {
     mkdirSync(join(dir, 'flows'));
     mkdirSync(join(dir, 'shots-live', 'one'), { recursive: true });
     mkdirSync(join(dir, 'verify-live'));
+    mkdirSync(join(dir, 'pages'));
+    writeFileSync(join(dir, 'pages', 'one.html'), '<html>saved copy</html>');
     writeFileSync(join(dir, 'live_audit.sh'), 'echo audit');
     writeFileSync(join(dir, 'flows', 'one.mjs'), 'export default 1;');
     writeFileSync(join(dir, 'shots-live', 'one', 'summary.json'), '{}');
@@ -176,6 +178,26 @@ test('harness files are hashed without the audit output', () => {
     assert.deepEqual(harnessEntries(dir), before);
     writeFileSync(join(dir, 'flows', 'one.mjs'), 'export default 2;');
     assert.notDeepEqual(harnessEntries(dir), before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a recheck after the audit is not moved by what the audit wrote into the harness directory', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'live-fingerprint-'));
+  try {
+    writeFileSync(join(dir, 'live_audit.sh'), 'echo audit');
+    const inputs = { base: ORIGIN, slugs: ['one'], play: '/games/%s/play', extra: ['browser=1'], retryDelayMs: 0 };
+    const before = await measure({ ...inputs, tools: dir, fetchImpl: site().fetchImpl });
+    // The audit leaves files behind, in the known output folders and possibly elsewhere.
+    mkdirSync(join(dir, 'pages'));
+    writeFileSync(join(dir, 'pages', 'one.html'), PAGE);
+    writeFileSync(join(dir, 'unexpected.log'), 'left behind');
+    const same = await measure({ ...inputs, harness: before.harness, fetchImpl: site().fetchImpl });
+    assert.equal(same.fingerprint, before.fingerprint);
+    const published = site({ '/_astro/chunk.js': { type: 'text/javascript', body: 'export const a=2;' } });
+    const moved = await measure({ ...inputs, harness: before.harness, fetchImpl: published.fetchImpl });
+    assert.notEqual(moved.fingerprint, before.fingerprint);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

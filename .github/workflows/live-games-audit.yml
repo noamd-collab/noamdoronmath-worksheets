@@ -236,7 +236,7 @@ jobs:
           verdict=''
           if [ "$BROWSER_STEP" = "success" ] && [ "$SUMMARY_STEP" = "success" ]; then
             # A publish that landed while the audit ran means part of it looked at other pages.
-            if node "$TOOLS/live-fingerprint.mjs" --recheck "$GITHUB_WORKSPACE/live-fingerprint.json" --tools "$TOOLS" > /dev/null; then
+            if node "$TOOLS/live-fingerprint.mjs" --recheck "$GITHUB_WORKSPACE/live-fingerprint.json" > /dev/null; then
               verdict=pass
             else
               echo "::notice::The live game pages changed or could not be read again while the audit ran; this pass is not recorded."
