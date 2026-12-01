@@ -122,7 +122,7 @@ test('mixes original and supplementary answers while keeping whole-question iden
   assert.deepEqual(answers.map((slice: any) => slice.answerKey), ['level-a:1', 'level-a:2', 'level-b:1']);
   assert.equal(answers[0].pdfId, 'level-a', 'Question identity remains the original source');
   assert.equal(answers[0].source.pdfId, 'answer:' + 'c'.repeat(64));
-  assert.equal(answers[0].source.pdfUrl, supplement().url);
+  assert.equal(answers[0].source.pdfUrl, '/api/teacherAnswerDocument?sha256=' + 'c'.repeat(64), 'the PDF comes from the paid route, not from the id address');
   assert.equal(answers[0].page, 1, 'Supplement can start before original answer appendix');
   assert.equal(answers[1].page, 4);
   assert.equal(answers[1].source, undefined, 'Unchanged answers keep original PDF rendering');
@@ -172,20 +172,20 @@ test('measurement actually uses the supplementary PDF instead of resolving the o
   assert.deepEqual(calls.map(call => [call.page, call.source.pdfId]), [[1, 'answer:' + 'c'.repeat(64)], [4, 'original']]);
 });
 
-test('build asset validation requires existing bytes matching the content-addressed PDF URL', () => {
-  const publicDir = mkdtempSync(join(tmpdir(), 'teacher-answer-assets-'));
+test('build asset validation requires existing bytes matching the content-addressed PDF id, outside public/', () => {
+  const filesDir = mkdtempSync(join(tmpdir(), 'teacher-answer-assets-'));
   try {
-    mkdirSync(join(publicDir, 'teachers/answers'), { recursive: true });
+    mkdirSync(join(filesDir, 'answers'), { recursive: true });
     const bytes = Buffer.from('%PDF-1.4\npublic final answers fixture\n');
     const digest = createHash('sha256').update(bytes).digest('hex');
     const s = supplementalSource();
     s.answerMap.questions[0].answerDocument = supplement(digest);
-    assert.throws(() => validateAnswerAssets(s.answerMap, { publicDir }), /ENOENT/);
-    writeFileSync(join(publicDir, 'teachers/answers', digest + '.pdf'), bytes);
-    assert.doesNotThrow(() => validateAnswerAssets(s.answerMap, { publicDir }));
-    writeFileSync(join(publicDir, 'teachers/answers', digest + '.pdf'), Buffer.from('%PDF-1.4\nwrong content'));
-    assert.throws(() => validateAnswerAssets(s.answerMap, { publicDir }), /digest mismatch/);
-  } finally { rmSync(publicDir, { recursive: true, force: true }); }
+    assert.throws(() => validateAnswerAssets(s.answerMap, { filesDir }), /ENOENT/);
+    writeFileSync(join(filesDir, 'answers', digest + '.pdf'), bytes);
+    assert.doesNotThrow(() => validateAnswerAssets(s.answerMap, { filesDir }));
+    writeFileSync(join(filesDir, 'answers', digest + '.pdf'), Buffer.from('%PDF-1.4\nwrong content'));
+    assert.throws(() => validateAnswerAssets(s.answerMap, { filesDir }), /digest mismatch/);
+  } finally { rmSync(filesDir, { recursive: true, force: true }); }
 });
 
 test('runtime verifies supplementary bytes and page count, and cache identity includes URL and digest', async () => {

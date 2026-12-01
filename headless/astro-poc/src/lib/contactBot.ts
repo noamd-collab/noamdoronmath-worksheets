@@ -1,4 +1,5 @@
 type Data = Record<string, unknown>;
+type Verification = boolean | 'browser-error';
 export type Queue = (action: string, data: Data) => Promise<Data | null>;
 export type ContactBotDeps = {
   queue?: Queue;
@@ -8,7 +9,7 @@ export type ContactBotDeps = {
   siteKey: string;
   siteHost: string;
   visitorIp: string;
-  verify?: (token: string) => Promise<boolean>;
+  verify?: (token: string) => Promise<Verification>;
 };
 export type ContactBotRoute = 'config' | 'ask' | 'read' | 'work';
 
@@ -36,6 +37,17 @@ const reply = (body: Data | null, status = 200, headers: Record<string, string> 
   });
 const error = (code: string, status: number, retry?: number) =>
   reply({ ok: false, code }, status, retry ? { 'Retry-After': String(retry) } : {});
+
+// Match the one assessment for which the shared client can obtain a fresh proof.
+// All other provider diagnostics stay server-side.
+const browserErrorAssessment = { errorCodes: ['browser-error'], score: null, action: '', hostname: '' };
+export function contactVerification(passed: boolean, assessment: Data, expectedHost: string): Verification {
+  if (passed) return assessment.hostname === expectedHost;
+  if (Array.isArray(assessment.errorCodes) && assessment.errorCodes.length === 1
+    && assessment.errorCodes[0] === 'browser-error' && assessment.score === null
+    && assessment.hostname === '' && assessment.action === '') return 'browser-error';
+  return false;
+}
 
 async function parseBody(request: Request): Promise<Data | null> {
   if (!/^application\/json\b/i.test(request.headers.get('content-type') || '')) return null;
@@ -119,7 +131,12 @@ export async function handleContactBot(route: ContactBotRoute, request: Request,
     if (!deps.verify || !token.test(workerToken)) return error('UNAVAILABLE', 503);
     const proof = b.botVerification;
     if (!object(proof) || proof.provider !== 'recaptcha-v3' || typeof proof.token !== 'string'
-      || !proof.token || proof.token.length > 8192 || !await deps.verify(proof.token)) return error('BOT_VERIFICATION_FAILED', 403);
+      || !proof.token || proof.token.length > 8192) return error('BOT_VERIFICATION_FAILED', 403);
+    const verification = await deps.verify(proof.token);
+    if (verification === 'browser-error') {
+      return reply({ ok: false, code: 'BOT_VERIFICATION_FAILED', siteverify: browserErrorAssessment }, 403);
+    }
+    if (verification !== true) return error('BOT_VERIFICATION_FAILED', 403);
     const visitorHash = hex(await crypto.subtle.sign('HMAC', await hmacKey(deps.visitorSalt),
       utf8.encode('contact-bot-ip/' + (deps.visitorIp || 'unavailable'))));
     const result = await queue('enqueue', { ...id, visitorHash, message: question, allowOwnerHandoff: b.allowOwnerHandoff });

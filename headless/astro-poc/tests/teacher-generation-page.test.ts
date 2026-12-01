@@ -9,6 +9,7 @@ import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import { TEACHER_PRIVATE_HEADERS } from '../src/lib/teacherAccess';
+import { PLANS } from '../src/lib/checkout';
 
 const require = createRequire(import.meta.url);
 
@@ -30,14 +31,19 @@ async function compileComponent(relative: string) {
     plugins: [{ name: 'teacher-page-test', setup(builder) {
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
+      builder.onResolve({ filter: /\/teacherEntitlement$/ }, () => ({ path: 'access', namespace: 'fixture' }));
       builder.onLoad({ filter: /^shell$/, namespace: 'fixture' }, () => ({ contents: shell.code, loader: 'ts' }));
       builder.onLoad({ filter: /^access$/, namespace: 'fixture' }, () => ({ loader: 'js', contents: `
         export const TEACHER_PRIVATE_HEADERS = ${JSON.stringify(TEACHER_PRIVATE_HEADERS)};
-        export async function requireGoogleTeacher(request) {
+        export const TEACHER_PURCHASE_PATH = '/payment';
+        // 'teacher' is a paid account; 402 is a signed-in account that has not paid.
+        export async function requirePaidTeacher(request, options) {
+          if (!options || options.bind !== true) throw new Error('The page must bind a paid row to the account');
           const result = request.headers.get('x-test-access');
-          if (result === 'owner' || result === 'teacher') return {ok:true,userId:'test-'+result,expiresAt:9999999999};
+          if (result === 'owner' || result === 'teacher') return {ok:true,userId:'test-'+result,expiresAt:9999999999,
+            entitlement: result === 'owner' ? 'owner' : 'paid'};
           const status = Number(result);
-          if (![401,403,503].includes(status)) throw new Error('Missing access fixture');
+          if (![401,402,403,503].includes(status)) throw new Error('Missing access fixture');
           return {ok:false,status};
         }
       ` }));
@@ -68,29 +74,53 @@ test('the public trial hero links directly to generation only while the verified
   }
 });
 
-test('the access note stays the same quiet line when payment testing is forced open', async () => {
+test('the access note is one quiet sentence while the purchase is closed, and an offer with one pay link when it is open', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
-  const closed = await container.renderToString(Landing, { props: { trial } });
-  const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
-  function note(html: string) {
-    const section = parseHTML(html).document.querySelector('#teacher-plans');
-    assert.ok(section);
-    assert.equal(section.querySelector('a, button, h2, h3'), null);
-    assert.equal(section.textContent.replace(/\s+/g, ' ').trim(), 'גישה לאזור המורים תיפתח בקרוב. הפרטים עדיין בעבודה.');
-    return section.outerHTML;
+  function section(html: string) {
+    const found = parseHTML(html).document.querySelectorAll('#teacher-plans');
+    assert.equal(found.length, 1);
+    return found[0];
   }
-  assert.equal(note(closed), note(open));
+  const prices = [`${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`];
+
+  // Closed is the default, and the explicit answer of the rule.
+  const closed = await container.renderToString(Landing, { props: { trial } });
+  assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
+  const note = section(closed);
+  assert.equal(note.querySelector('a, button, h2, h3'), null);
+  assert.equal(note.textContent.replace(/\s+/g, ' ').trim(), 'הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב.');
+  assert.equal(/\d/.test(note.textContent), false, 'the closed note states no price');
+  for (const gone of ['לבחירת מסלול ותשלום', 'href="/payment"', ...prices]) assert.equal(closed.includes(gone), false, gone);
+
+  const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
+  const offer = section(open);
+  const text = offer.textContent.replace(/\s+/g, ' ').trim();
+  assert.equal(offer.querySelector('h2')!.textContent, 'גישה לכלי המורים');
+  const links = [...offer.querySelectorAll('a')];
+  assert.equal(links.length, 1, 'exactly one link in the offer');
+  assert.equal(links[0].getAttribute('href'), '/payment');
+  assert.equal(links[0].getAttribute('class'), 'button primary', 'styled as the existing primary button');
+  assert.match(links[0].textContent, /^לבחירת מסלול ותשלום/);
+  assert.equal(open.split('href="/payment"').length - 1, 1, 'and no other pay link on the page');
+  assert.equal(offer.querySelector('button, form, input'), null);
+  assert.ok(text.includes(`${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`));
+  assert.ok(text.includes(`${PLANS.yearly.price} ש״ח לשנה, בתשלום אחד`));
+  assert.match(text, /הוראת קבע/);
+  assert.match(text, /נשארים בחינם/);
+  assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
+  assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false, 'the plan links never reach the landing');
+
   for (const html of [closed, open]) {
-    assert.equal(html.includes('לבחירת מסלול ותשלום'), false);
     assert.equal(html.includes('18 ש״ח'), false);
     assert.equal(html.includes('180 ש״ח'), false);
-    assert.equal(html.includes('href="/payment"'), false);
+    assert.equal(html.includes('נכנסים עם Google ומתחילים'), false);
+    assert.equal(html.includes('דפים להדפסה בחינם'), false);
   }
 });
 
-async function render(access: 'owner' | 'teacher' | '401' | '403' | '503', search = '') {
+async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503', search = '') {
   const container = await AstroContainer.create();
   const response = await container.renderToResponse(await component, {
     request: new Request('https://teachers.test/teachers/generate'+search, { headers: { 'x-test-access': access } }),
@@ -127,6 +157,15 @@ test('anonymous visitors retain the login redirect and exact generator return pa
   assert.equal(response.status, 303);
   assert.equal(response.headers.get('location'), '/teachers/login?returnTo=%2Fteachers%2Fgenerate');
   assert.equal(html, '');
+});
+
+test('a signed-in teacher who has not paid is sent to the purchase page and receives no generator', async () => {
+  for (const search of ['', '?view=history']) {
+    const { response, html } = await render('402', search);
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get('location'), '/payment');
+    assert.equal(html, '');
+  }
 });
 
 test('an auth outage remains 503 rather than a false coming-soon or owner page', async () => {

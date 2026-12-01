@@ -68,14 +68,50 @@ describe('Grow readiness — required legal sections', () => {
       '14 יום',
       '7 ימי עסקים',
       'לא מתחדש אוטומטית',
+      // The monthly plan is a renewing standing order and must be stated as one.
+      'הוראת קבע',
+      'מתחדש אוטומטית כל חודש עד לביטול',
+      'שלושה ימי עסקים',
+      `${PLANS.monthly.price} ש״ח לחודש`,
+      `${PLANS.yearly.price} ש״ח`,
     ]) {
       assert.ok(text.includes(needle), `terms missing: ${needle}`);
     }
   });
 
+  it('no legal page still sells a one-time purchase or denies the standing order', () => {
+    const html = readFileSync('src/data/site-pages/authoritative/terms-legal.html', 'utf8');
+    const pages = ['terms', 'purchase-terms', 'cancellation', 'delivery'].map((slug) => [slug, pageText(slug)]);
+    for (const [slug, text] of [...pages, ['terms-legal.html', html]]) {
+      for (const gone of ['18 ש״ח', '180 ש״ח', 'אין הוראת קבע', 'אין חיוב חוזר, ', 'חודשיים מתנה', 'ל־30 יום', 'איננו שומרים אמצעי תשלום']) {
+        assert.ok(!text.includes(gone), `${slug} still says: ${gone}`);
+      }
+    }
+    const purchase = pageText('purchase-terms');
+    for (const needle of [
+      `מסלול חודשי — ${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש עד לביטול`,
+      `מסלול שנתי — ${PLANS.yearly.price} ש״ח בתשלום אחד`,
+      `${PLANS.monthly.price * 12 - PLANS.yearly.price} ש״ח`,
+      'שלושה ימי עסקים',
+      'זהה לכתובת שמסרת בתשלום',
+    ]) assert.ok(purchase.includes(needle), `purchase-terms missing: ${needle}`);
+  });
+
+  it('refund examples follow the published formula and the current prices', () => {
+    const agorot = (price: number, left: number, days: number) => (Math.round((price * left * 100) / days) / 100).toFixed(2);
+    for (const slug of ['purchase-terms', 'cancellation']) {
+      const text = pageText(slug);
+      for (const used of [30, 100, 180, 270, 330]) {
+        const refund = agorot(PLANS.yearly.price, PLANS.yearly.days - used, PLANS.yearly.days);
+        assert.ok(text.includes(`אחרי ${used} יום — ${refund} ש״ח`), `${slug}: yearly refund after ${used} days should be ${refund}`);
+      }
+      assert.ok(text.includes(`${agorot(PLANS.monthly.price, 15, PLANS.monthly.days)} ש״ח`), `${slug}: monthly refund after 15 days`);
+    }
+  });
+
   it('cancellation page explains how to cancel, the 14-day rule and the pro-rata formula', () => {
     const text = pageText('cancellation');
-    for (const needle of ['איך מבטלים', '14 יום', 'החזר יחסי', 'דמי ביטול', '7 ימי עסקים', 'אין חיוב חוזר']) {
+    for (const needle of ['איך מבטלים', '14 יום', 'החזר יחסי', 'דמי ביטול', '7 ימי עסקים', 'הוראת קבע', 'שלושה ימי עסקים', 'לא יבוצע חיוב נוסף']) {
       assert.ok(text.includes(needle), `cancellation missing: ${needle}`);
     }
   });
@@ -147,11 +183,31 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(!page.includes('קראתי והבנתי'), 'do not use "I have read and understood"');
   });
 
-  it('states the one-time payment and the price on the page', () => {
-    assert.ok(page.includes('לא מתחדש אוטומטית'));
-    assert.ok(page.includes('18'));
-    assert.ok(page.includes('180'));
+  it('states the renewing monthly plan, the one-time yearly plan and takes prices from PLANS', () => {
+    assert.ok(page.includes('לא מתחדש אוטומטית'), 'yearly: one payment, no renewal');
+    assert.ok(page.includes('מתחדש אוטומטית כל חודש'), 'monthly: renews every month');
+    assert.ok(page.includes('הוראת קבע'));
+    assert.ok(page.includes('PLANS.monthly.price') && page.includes('PLANS.yearly.price'), 'prices are read from PLANS');
+    assert.ok(!/\b(18|180)\b/.test(page), 'the old one-time prices are gone');
+    assert.ok(!page.includes('אין הוראת קבע') && !page.includes('ללא חיוב חוזר'));
+    assert.ok(page.includes('data-plan-consent="monthly"') && page.includes('data-plan-consent="yearly"'),
+      'the consent sentence states the terms of the chosen plan');
+    assert.ok(page.includes('חשבון Google'), 'the buyer is told which e-mail opens the access');
+    assert.ok(!page.includes('גישה מלאה'), 'the page lists what is included instead of promising everything');
+    assert.ok(page.includes('בחירת שאלות מהמאגר') && page.includes('אינה חלק מהגישה'),
+      'what the access includes, and that AI generation is not part of it');
+    assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
     assert.ok(page.includes('Grow'));
+  });
+
+  it('the plans are what the Grow pages charge', () => {
+    assert.deepEqual(PLANS.monthly, { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true });
+    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 400, label: 'שנתי', recurring: false });
+    const migration = readFileSync('../../supabase/migrations/20261130120000_teacher_entitlements_grow_plans.sql', 'utf8');
+    for (const plan of Object.values(PLANS)) {
+      assert.ok(migration.includes(`expected_days := ${plan.grantDays}; expected_amount := ${plan.price * 100};`),
+        `the grant function must expect ${plan.id}: ${plan.grantDays} days, ${plan.price * 100} agorot`);
+    }
   });
 });
 
@@ -173,7 +229,7 @@ describe('Grow readiness — checkout validation', () => {
       assert.equal(result.value.phoneNational, '507746289');
       assert.equal(result.value.phone, '0507746289');
       assert.equal(result.value.plan, 'yearly');
-      assert.equal(PLANS.yearly.price, 180);
+      assert.equal(PLANS.yearly.price, 400);
     }
   });
 
@@ -206,7 +262,7 @@ describe('Grow readiness — checkout validation', () => {
       { GROW_PAYMENT_URL_YEARLY: 'https://pay.grow.business/example' }
     );
     assert.ok(url?.startsWith('https://pay.grow.business/example?'));
-    assert.ok(url?.includes('sum=180'));
+    assert.ok(url?.includes('sum=400'));
     assert.ok(url?.includes('phone=507746289'));
   });
 });

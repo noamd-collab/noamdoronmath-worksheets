@@ -1541,7 +1541,9 @@ async function loadPdf(source) {
   const loading = (async () => {
     let verifiedBytes = null;
     if (active.expectedSha256) {
-      const response = await fetch(active.pdfUrl, { credentials: 'omit' });
+      // Answer documents are paid: same-origin, with the session cookie, never cached.
+      const response = await fetch(active.pdfUrl, { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 401 || response.status === 402) throw new Error('ANSWER_DOCUMENT_ACCESS');
       if (!response.ok) throw new Error('ANSWER_DOCUMENT_UNAVAILABLE');
       const data = await response.arrayBuffer();
       const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)))
@@ -2871,7 +2873,9 @@ function answerDocumentSource(entry, source) {
   if (!match || doc.sha256 !== match[1]
     || !Number.isSafeInteger(doc.pageCount) || doc.pageCount < 1
     || !Number.isSafeInteger(doc.answerStartPage) || doc.answerStartPage < 1 || doc.answerStartPage > doc.pageCount) return null;
-  return { pdfId: 'answer:' + doc.sha256, pdfUrl: doc.url,
+  // doc.url is the document's id. Nothing is published there: the PDF comes
+  // from the paid route, which opens the sealed copy for this account.
+  return { pdfId: 'answer:' + doc.sha256, pdfUrl: '/api/teacherAnswerDocument?sha256=' + doc.sha256,
     expectedSha256: doc.sha256, pageCount: doc.pageCount, answerStartPage: doc.answerStartPage };
 }
 

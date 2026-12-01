@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroLoop from '../components/HeroLoop.astro';
+import HomeTeachersCard from '../components/HomeTeachersCard.astro';
 import ExactHeroControls from '../components/ExactHeroControls.astro';
 import JuniorHighLaunchBanner from '../components/JuniorHighLaunchBanner.astro';
 import KislevGreeting from '../components/KislevGreeting.astro';
@@ -45,22 +46,7 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
           <div data-pop="0" style="font-family:'Amatic SC','Amatic SC Fallback',cursive;font-size:30px;color:#2a7c7a;margin-bottom:4px;">מאגר המשימות של נועם דורון</div>
           <h1 data-pop="120" data-lcp style="font-family:'Secular One','Secular One Fallback',sans-serif;font-weight:400;font-size:clamp(40px,5.4vw,68px);line-height:1.05;margin:0 0 20px;text-wrap:balance;">דפי עבודה שעושים <span style="position:relative;display:inline-block;">חשק<svg viewBox="0 0 200 20" preserveAspectRatio="none" style="position:absolute;right:-4%;bottom:-10px;width:108%;height:16px;overflow:visible;"><path data-draw="700" data-dur="700" pathLength="1" d="M4 12 C 50 4, 120 18, 196 8" fill="none" stroke="#e5735c" stroke-width="5" stroke-linecap="round" stroke-dasharray="1"></path></svg></span> לפתור</h1>
           <p class="exact-hero__lede" data-pop="240" style="font-size:20px;line-height:1.55;color:#3d4870;max-width:32ch;">מתרגלים עכשיו ומשפרים את הישגי המתמטיקה בקלות ובצורה חופשית</p>
-          <a class="exact-hero-teachers" id="for-teachers" href="/teachers" data-peek="teachers">
-            <span class="exact-hero-teachers__beta">בטא</span>
-            <span class="exact-hero-teachers__who">
-              <span class="exact-hero-teachers__role">מורה<span class="exact-hero-teachers__q">?</span></span>
-              <span class="exact-hero-teachers__role">מורה פרטי<span class="exact-hero-teachers__q">?</span></span>
-              <span class="exact-hero-teachers__role">הורה<span class="exact-hero-teachers__q">?</span></span>
-            </span>
-            <span class="exact-hero-teachers__note">במיוחד בשבילך!<svg class="exact-hero-teachers__swash" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 8 C 28 2, 52 11, 78 6 S 108 3, 117 7" fill="none" stroke="#e6a534" stroke-width="3.5" stroke-linecap="round"></path></svg></span>
-            <span class="exact-hero-teachers__lead">בונים דף עבודה משלכם</span>
-            <span class="exact-hero-teachers__perks">
-              <span class="exact-hero-teachers__perk">שאלות מכל הכיתות א׳–ט׳</span>
-              <span class="exact-hero-teachers__perk">בוחרים לבד או עם AI</span>
-              <span class="exact-hero-teachers__perk">מדפיסים עם תשובות</span>
-            </span>
-            <span class="exact-hero-teachers__cta">ליצירת דפי עבודה למורים<span aria-hidden="true">←</span></span>
-          </a>
+          <HomeTeachersCard />
           <div data-pop="360" style="display:flex;gap:12px;flex-wrap:wrap;">
             <a data-home-search-cta href={home.hero.searchCta.href} data-peek="ws"  style="padding:14px 26px;background:#22305a;color:#fbfaf5;font-weight:700;font-size:17px;border:2px solid #22305a;border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;box-shadow:4px 4px 0 #e6a534;" data-exact-hover="exact-hover-2">למציאת משימת תרגול</a>
             <a href="/worksheets?grade=1" data-peek="elem"  style="padding:14px 22px;background:#fff;color:#22305a;font-weight:700;font-size:17px;border:2px solid #22305a;border-radius:6px 18px 8px 20px / 20px 8px 18px 6px;" data-exact-hover="exact-hover-3">יסודי א׳–ו׳</a>
