@@ -384,3 +384,10 @@ html.noam-a11y-motion .exact-catalog .card { transition: none; }
     margin-bottom: 8px;
   }
 }
+
+@media (max-width: 380px) {
+  .exact-catalog .exact-topic-grid > .card { padding-inline: 10px; }
+  .exact-catalog .levels .level-with-ramzi { gap: 6px; }
+  .exact-catalog .level-with-ramzi .partial-ramzi-link { padding-inline: 4px; }
+  .exact-catalog .levels .lvl--pdf { padding: 4px; line-height: 1.25; }
+}
