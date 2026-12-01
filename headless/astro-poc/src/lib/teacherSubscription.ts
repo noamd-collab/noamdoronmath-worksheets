@@ -24,6 +24,13 @@ export type SubscriptionFacts = {
   periodStart?: string | null;
   /** ISO time the teacher asked to cancel, or null. */
   cancelRequestedAt?: string | null;
+  /**
+   * True when a monthly standing order of the account still renews, whichever
+   * period the fields above describe. It matters when that period is not the
+   * renewing one: a yearly period, or a monthly one already cancelled. Null or
+   * absent until the database reports it.
+   */
+  renewing?: boolean | null;
 };
 
 export type SubscriptionState =
@@ -49,9 +56,16 @@ export type SubscriptionView = {
   coveredUntil: string;
   /** D.M.YYYY of the next charge. Null when nothing more will be charged. */
   nextCharge: string | null;
-  /** True for a renewing monthly plan: the only thing there is to cancel. */
+  /**
+   * True while a monthly standing order of the account renews: the only thing
+   * there is to cancel. It can be true under a yearly period too, when the
+   * account also holds a monthly one.
+   */
   canCancel: boolean;
-  /** D.M.YYYY the access would end on if the teacher cancelled now. Null when canCancel is false. */
+  /**
+   * D.M.YYYY the access would end on if the teacher cancelled now. Known only
+   * when the period shown is the renewing monthly one; null otherwise.
+   */
   endsIfCancelled: string | null;
 };
 
@@ -122,6 +136,15 @@ export function monthlyCoverageEnd(now: number): string {
   return formatSubscriptionDate(addCalendarMonth(now));
 }
 
+/**
+ * The sentence for a cancelled monthly plan. It says until when the access
+ * stays and promises nothing about charges: only the owner stopping the
+ * standing order at Grow ends them.
+ */
+export function cancelledSubscriptionLine(untilMs: number): string {
+  return `המנוי בוטל. הגישה שלך נשארת עד ${formatSubscriptionDate(untilMs)}.`;
+}
+
 const PLAN_LINES: Record<PlanId, string> = {
   monthly: `מסלול חודשי — ${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`,
   yearly: `מסלול שנתי — ${PLANS.yearly.price} ש״ח בתשלום אחד, ל־${PLANS.yearly.days} יום, בלי חידוש אוטומטי`,
@@ -139,13 +162,17 @@ export function describeSubscription(facts: SubscriptionFacts, now: number): Sub
   const reportedStart = parseTime(facts.periodStart);
   const paidOn = reportedStart !== null && reportedStart < until ? formatSubscriptionDate(reportedStart) : null;
   const common = { plan: facts.plan, planLine: PLAN_LINES[facts.plan], paidOn };
+  // The period shown below may not be the one a standing order renews: a
+  // yearly period can outlive a monthly one, and a monthly charge can arrive
+  // after an earlier one was cancelled. The database says so in `renewing`.
+  const renewsElsewhere = facts.renewing === true;
 
   if (facts.plan === 'yearly') {
     return {
       ...common, state: 'yearly',
       line: `מנוי שנתי פעיל עד ${accessUntil}. לא מתחדש אוטומטית.`,
       shortLine: `${TEACHER_SUBSCRIPTION_TITLE}: שנתי, עד ${accessUntil}`,
-      coveredUntil: accessUntil, nextCharge: null, canCancel: false, endsIfCancelled: null,
+      coveredUntil: accessUntil, nextCharge: null, canCancel: renewsElsewhere, endsIfCancelled: null,
     };
   }
 
@@ -154,11 +181,13 @@ export function describeSubscription(facts: SubscriptionFacts, now: number): Sub
     // from there; working it out again here could name a different day.
     return {
       ...common, state: 'monthly-cancelled',
-      line: `המנוי בוטל. הגישה שלך נשארת עד ${accessUntil}, ולא יהיה חיוב נוסף.`,
+      line: cancelledSubscriptionLine(until),
       shortLine: `${TEACHER_SUBSCRIPTION_TITLE}: בוטל, גישה עד ${accessUntil}`,
-      coveredUntil: accessUntil, nextCharge: null, canCancel: false, endsIfCancelled: null,
+      coveredUntil: accessUntil, nextCharge: null, canCancel: renewsElsewhere, endsIfCancelled: null,
     };
   }
+  // From here the period shown is a monthly one with no cancellation: it is
+  // itself the renewing plan, whether or not the database also says so.
 
   // One charge writes grantDays of access, so a start the database did not
   // report is that many days before the end.

@@ -433,9 +433,10 @@ test('open checkout builds no Grow link for an account that already holds a paid
       assert.match(body.message, /^כבר יש לך מנוי לאזור המורים, ולכן לא נפתח תשלום נוסף ולא בוצע חיוב\. /);
       assert.match(body.message, /הפרטים בעמוד „המנוי שלי”\.$/);
       assert.match(body.message, paid.plan === 'yearly' ? /מנוי שנתי פעיל עד \d{1,2}\.\d{1,2}\.\d{4}\. לא מתחדש אוטומטית\./
-        : paid.cancelRequestedAt ? /המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}, ולא יהיה חיוב נוסף\./
+        : paid.cancelRequestedAt ? /המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\. הפרטים בעמוד/
           : /מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\./);
       assert.equal(body.message.includes(TEACHER_EMAIL), false);
+      assert.equal(body.message.includes('לא יהיה חיוב נוסף'), false, 'no promise about charges the site cannot keep');
       assert.equal(statusCalls.length, 1, 'the paid status is read once, with the read-only function');
       t.mock.restoreAll();
     }

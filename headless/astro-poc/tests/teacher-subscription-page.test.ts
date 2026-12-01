@@ -21,6 +21,7 @@ import { TEACHER_PRIVATE_HEADERS, TEACHER_SESSION_COOKIE } from '../src/lib/teac
 import { TEACHER_ACCESS_CONFIG as live } from '../src/lib/teacherAccessConfig';
 import type { TeacherCancelNotice } from '../src/lib/teacherCancelNotice';
 import { addCalendarMonth, formatSubscriptionDate } from '../src/lib/teacherSubscription';
+import { NOTICE_LIMIT_MS } from '../src/lib/teacherSubscriptionCancel';
 
 const require = createRequire(import.meta.url);
 const compileOptions = { internalURL: 'astro/compiler-runtime', resultScopedSlot: true,
@@ -154,9 +155,11 @@ test('«המנוי שלי» shows a renewing monthly plan, what was bought, and 
   const statements = [...panel.querySelectorAll('li')].map((item) => clean(item.textContent));
   assert.deepEqual(statements, [
     `המנוי יסתיים ב־${nextCharge}. עד אז הגישה שלך לאזור המורים נשארת פתוחה.`,
-    'לא יהיה חיוב נוסף.',
+    'החידוש החודשי נעצר: הוראת הקבע מבוטלת בתוך שלושה ימי עסקים.',
     `בקשה להחזר כספי מגישים לפי מדיניות הביטול, בדוא״ל ${business.email} או בטלפון ${business.phone}.`,
   ]);
+  // Only the owner stopping the standing order at Grow ends the charges: no sentence on the page promises that.
+  assert.equal(clean(main.textContent).includes('לא יהיה חיוב נוסף'), false);
   assert.ok(panel.querySelector('a[href="/cancellation"]'));
   assert.ok(panel.querySelector(`a[href="mailto:${business.email}"]`));
   assert.ok(panel.querySelector(`a[href="tel:${business.phoneHref}"]`));
@@ -168,10 +171,12 @@ test('«המנוי שלי» shows a renewing monthly plan, what was bought, and 
   assert.equal(status.getAttribute('role'), 'status');
   assert.equal(status.getAttribute('aria-live'), 'polite');
   assert.match(clean(section.querySelector('noscript')!.textContent), /אפשר לבטל גם בדוא״ל .* או בטלפון/);
-  // What the page shows once the cancellation is recorded is already there, hidden.
-  const after = main.querySelector('[data-cancelled-note]')!;
-  assert.equal(after.hasAttribute('hidden'), true);
-  assert.match(clean(after.textContent), /בקשה להחזר כספי מגישים לפי מדיניות הביטול/);
+  // Nothing about a cancelled state is on the page before a cancellation: after one, the page is loaded again.
+  assert.equal(main.querySelector('[data-cancelled-note], [data-standing-order-note], [data-also-monthly]'), null);
+  // The place where the result of a cancellation is announced after that load: empty and hidden until then.
+  const result = main.querySelector('[data-cancel-result]')!;
+  assert.deepEqual([result.getAttribute('role'), result.getAttribute('aria-live'), result.getAttribute('tabindex'), result.hasAttribute('hidden'), clean(result.textContent)],
+    ['status', 'polite', '-1', true, '']);
 
   assert.equal(document.querySelectorAll('form').length, 0, 'nothing on the page submits by itself');
   assert.ok(document.querySelector('[data-teacher-auth="workspace"] [data-teacher-logout]'));
@@ -181,10 +186,12 @@ test('«המנוי שלי» shows a renewing monthly plan, what was bought, and 
 });
 
 /**
- * Run the page's own script against the rendered page. The script is plain
+ * Run the page's own script against a rendered page. The script is plain
  * browser code with no imports, so it is taken from the page file as written.
+ * `tab` is the tab's session storage, shared between two loads of the page.
  */
-function runPageScript(html: string, fetcher: (url: string, init: RequestInit) => Promise<Response>) {
+function runPageScript(html: string, fetcher: (url: string, init: RequestInit) => Promise<Response>, tab = new Map<string, string>(),
+  scrollRestoration = 'auto') {
   const source = readFileSync(new URL('../src/pages/teachers/subscription.astro', import.meta.url), 'utf8');
   const script = source.slice(source.indexOf('<script>') + '<script>'.length, source.indexOf('</script>'));
   assert.ok(script.includes('data-cancel-confirm') && !/^\s*import /m.test(script));
@@ -194,26 +201,44 @@ function runPageScript(html: string, fetcher: (url: string, init: RequestInit) =
   for (const element of dom.document.querySelectorAll('[tabindex], button')) {
     (element as unknown as { focus: () => void }).focus = () => { focused.push(element); };
   }
-  new Function('document', 'fetch', 'HTMLElement', 'HTMLButtonElement', script)(
+  let reloads = 0;
+  const listeners: Record<string, Array<() => void>> = {};
+  const window = {
+    sessionStorage: {
+      getItem: (key: string) => tab.get(key) ?? null,
+      setItem: (key: string, value: string) => { tab.set(key, value); },
+      removeItem: (key: string) => { tab.delete(key); },
+    },
+    location: { reload: () => { reloads++; } },
+    history: { scrollRestoration },
+    addEventListener: (type: string, listener: () => void) => { (listeners[type] ??= []).push(listener); },
+  };
+  new Function('document', 'fetch', 'HTMLElement', 'HTMLButtonElement', 'window', script)(
     dom.document,
     (url: string, init: RequestInit) => { requests.push({ url, init }); return fetcher(url, init); },
-    dom.HTMLElement, dom.HTMLButtonElement);
+    dom.HTMLElement, dom.HTMLButtonElement, window);
   const find = (selector: string) => dom.document.querySelector(selector)!;
   const click = (selector: string) => find(selector).dispatchEvent(new dom.Event('click'));
-  return { document: dom.document, requests, focused, find, click, settle: () => new Promise((resolve) => setTimeout(resolve, 5)) };
+  return { document: dom.document, requests, focused, find, click, tab, reloads: () => reloads, history: window.history,
+    leave: () => { for (const listener of listeners.pagehide ?? []) listener(); },
+    settle: () => new Promise((resolve) => setTimeout(resolve, 5)) };
 }
+const RESULT_KEY = 'noam-subscription-cancel-result-v1';
+const noFetch = async () => { throw new Error('a page that was only loaded sends nothing'); };
 
 test('the confirmation is a step on the page: the first button sends nothing, the second sends one request', async (t) => {
   const start = Date.now() - 2 * DAY;
   network(t, TEACHER, { active: true, plan: 'monthly', expiresAt: iso(start + PLANS.monthly.grantDays * DAY), startsAt: iso(start) });
-  const { html } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
+  const { html, document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
   t.mock.restoreAll();
-  const cancelledLine = 'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026, ולא יהיה חיוב נוסף.';
+  const before = clean(document.querySelector('main#subscription')!.textContent);
+  const cancelledLine = 'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026.';
 
-  const page = runPageScript(html, async () => Response.json({ ok: true, cancelled: true, paidUntil: '2026-12-01T08:00:00.000Z', message: cancelledLine }));
+  const page = runPageScript(html, async () => Response.json({ ok: true, cancelled: true, cancelledUntil: '2026-12-01T08:00:00.000Z', message: cancelledLine }));
   const panel = page.find('[data-cancel-panel]');
   const open = page.find('[data-cancel-open]');
   assert.equal(panel.hasAttribute('hidden'), true);
+  assert.equal(page.focused.length, 0, 'an ordinary load announces nothing and moves no focus');
   page.click('[data-cancel-open]');
   assert.equal(panel.hasAttribute('hidden'), false, 'the first button opens the confirmation');
   assert.equal(open.getAttribute('aria-expanded'), 'true');
@@ -235,12 +260,92 @@ test('the confirmation is a step on the page: the first button sends nothing, th
   assert.equal(page.requests[0].url, '/api/teacherSubscriptionCancel');
   assert.deepEqual({ ...page.requests[0].init, headers: { ...(page.requests[0].init.headers as Record<string, string>) } },
     { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: '{"confirm":true}' });
-  // The page now shows what the server said, built from what the database recorded.
-  assert.equal(clean(page.find('[data-subscription-line]').textContent), cancelledLine);
-  assert.equal(page.find('[data-cancel]').hasAttribute('hidden'), true, 'the cancel button is gone');
-  assert.equal(page.find('[data-cancelled-note]').hasAttribute('hidden'), false);
-  assert.equal(page.find('main#subscription').getAttribute('data-subscription-state'), 'monthly-cancelled');
-  assert.equal(page.focused.at(-1), page.find('[data-subscription-line]'));
+
+  // Recorded: the page is loaded again instead of being patched, so no date on it can be stale.
+  assert.equal(page.reloads(), 1);
+  assert.equal(page.history.scrollRestoration, 'manual', 'loaded from the top, where the answer is, not from the button');
+  assert.equal(page.tab.get(RESULT_KEY), cancelledLine, 'the server\'s sentence waits in the tab for that one load');
+  assert.equal(clean(page.find('[data-cancel-status]').textContent), cancelledLine);
+  assert.equal(page.find('[data-cancel-status]').hasAttribute('data-state'), false);
+  assert.equal(page.find('[data-cancel-confirm]').hasAttribute('disabled'), true, 'no second request while the page loads again');
+  // Apart from that one status sentence, nothing on the old page was rewritten.
+  page.find('[data-cancel-status]').textContent = 'רושמים את הביטול…';
+  assert.equal(clean(page.find('main#subscription').textContent).replace('רושמים את הביטול…', '').replace(/\s+/g, ' ').trim(), before);
+  assert.equal(page.find('main#subscription').getAttribute('data-subscription-state'), 'monthly-active');
+});
+
+test('after the reload the server\'s own page is shown, and the result is announced once and takes the focus', async (t) => {
+  // The page as the server renders it once the cancellation is recorded.
+  const start = Date.now() - 10 * DAY;
+  const end = addCalendarMonth(start);
+  network(t, TEACHER, { active: true, plan: 'monthly', expiresAt: iso(end), startsAt: iso(start), cancelRequestedAt: iso(Date.now()),
+    cancelNotifiedAt: iso(Date.now()), renewing: false, pendingCancelNotice: null });
+  const cancelled = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
+  t.mock.restoreAll();
+  const line = `המנוי בוטל. הגישה שלך נשארת עד ${formatSubscriptionDate(end)}.`;
+  assert.equal(clean(cancelled.document.querySelector('[data-subscription-line]')!.textContent), line);
+
+  // The sentence the route answered is the one the page now shows: it is not written twice, and the line takes the focus.
+  const same = runPageScript(cancelled.html, noFetch, new Map([[RESULT_KEY, line]]), 'manual');
+  // The browser is kept from jumping back to the button for as long as this page is shown.
+  assert.equal(same.history.scrollRestoration, 'manual');
+  same.leave();
+  assert.equal(same.history.scrollRestoration, 'auto', 'ordinary scroll restoring is back once the page is left');
+  assert.equal(same.find('[data-cancel-result]').hasAttribute('hidden'), true);
+  assert.equal(clean(same.find('[data-cancel-result]').textContent), '');
+  assert.deepEqual(same.focused, [same.find('[data-subscription-line]')]);
+  assert.equal(same.tab.has(RESULT_KEY), false, 'read once and removed');
+  assert.equal(same.reloads(), 0);
+
+  // A later load of the same page, or an ordinary visit: nothing is announced and no focus moves.
+  const later = runPageScript(cancelled.html, noFetch, same.tab);
+  assert.deepEqual(later.focused, []);
+  assert.equal(later.history.scrollRestoration, 'auto');
+  assert.equal(later.find('[data-cancel-result]').hasAttribute('hidden'), true);
+
+  // Under a yearly headline the status line is about the yearly plan, so the result is shown in its own place.
+  const yearEnd = Date.now() + 300 * DAY;
+  network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(yearEnd), startsAt: iso(Date.now() - 65 * DAY), cancelRequestedAt: null,
+    cancelNotifiedAt: null, renewing: false, pendingCancelNotice: null });
+  const yearly = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
+  t.mock.restoreAll();
+  const beside = 'המנוי החודשי בוטל. המנוי השנתי שלך נשאר בתוקף.';
+  const announced = runPageScript(yearly.html, noFetch, new Map([[RESULT_KEY, beside]]));
+  const result = announced.find('[data-cancel-result]');
+  assert.equal(result.hasAttribute('hidden'), false);
+  assert.equal(clean(result.textContent), beside);
+  assert.equal(result.getAttribute('role'), 'status');
+  assert.deepEqual(announced.focused, [result]);
+  assert.equal(announced.tab.has(RESULT_KEY), false);
+  assert.equal(clean(announced.find('[data-subscription-line]').textContent), `מנוי שנתי פעיל עד ${formatSubscriptionDate(yearEnd)}. לא מתחדש אוטומטית.`);
+  // The text is written as text: markup in it is never parsed.
+  const markup = runPageScript(yearly.html, noFetch, new Map([[RESULT_KEY, '<b data-x>x</b>']]));
+  assert.equal(markup.find('[data-cancel-result]').textContent, '<b data-x>x</b>');
+  assert.equal(markup.document.querySelector('[data-x]'), null);
+});
+
+test('a tab that cannot store anything still loads the page again after a cancellation', async (t) => {
+  const start = Date.now() - 2 * DAY;
+  network(t, TEACHER, { active: true, plan: 'monthly', expiresAt: iso(start + PLANS.monthly.grantDays * DAY), startsAt: iso(start) });
+  const { html } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
+  t.mock.restoreAll();
+  const source = readFileSync(new URL('../src/pages/teachers/subscription.astro', import.meta.url), 'utf8');
+  const script = source.slice(source.indexOf('<script>') + '<script>'.length, source.indexOf('</script>'));
+  for (const storage of ['throws on access', 'throws on write'] as const) {
+    const dom = parseHTML(html);
+    let reloads = 0;
+    const window = { location: { reload: () => { reloads++; } } } as Record<string, unknown>;
+    Object.defineProperty(window, 'sessionStorage', { get() {
+      if (storage === 'throws on access') throw new Error('blocked');
+      return { getItem: () => null, removeItem: () => {}, setItem: () => { throw new Error('quota'); } };
+    } });
+    new Function('document', 'fetch', 'HTMLElement', 'HTMLButtonElement', 'window', script)(dom.document,
+      async () => Response.json({ ok: true, cancelled: true, message: 'המנוי החודשי בוטל.' }), dom.HTMLElement, dom.HTMLButtonElement, window);
+    dom.document.querySelector('[data-cancel-open]')!.dispatchEvent(new dom.Event('click'));
+    dom.document.querySelector('[data-cancel-confirm]')!.dispatchEvent(new dom.Event('click'));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(reloads, 1, storage + ': the facts on the page come from the server either way');
+  }
 });
 
 test('a cancellation the server did not confirm is never shown as cancelled', async (t) => {
@@ -269,10 +374,11 @@ test('a cancellation the server did not confirm is never shown as cancelled', as
     assert.equal(status.getAttribute('data-state'), 'error', name);
     assert.equal(clean(page.find('[data-subscription-line]').textContent), before, name + ': the status line is unchanged');
     assert.equal(page.find('[data-cancel]').hasAttribute('hidden'), false, name);
-    assert.equal(page.find('[data-cancelled-note]').hasAttribute('hidden'), true, name);
     assert.equal(page.find('main#subscription').getAttribute('data-subscription-state'), 'monthly-active', name);
     assert.equal(page.find('[data-cancel-confirm]').hasAttribute('disabled'), false, name + ': the teacher can try again');
     assert.equal(page.requests.length, 1, name);
+    assert.equal(page.reloads(), 0, name + ': the page is loaded again only for a recorded cancellation');
+    assert.equal(page.tab.size, 0, name + ': nothing waits to be announced');
   }
 });
 
@@ -287,7 +393,13 @@ test('a cancelled monthly plan shows until when the access stays, and no cancel 
   const main = document.querySelector('main#subscription')!;
   assert.equal(main.getAttribute('data-subscription-state'), 'monthly-cancelled');
   assert.equal(clean(main.querySelector('[data-subscription-line]')!.textContent),
-    `המנוי בוטל. הגישה שלך נשארת עד ${formatSubscriptionDate(end)}, ולא יהיה חיוב נוסף.`);
+    `המנוי בוטל. הגישה שלך נשארת עד ${formatSubscriptionDate(end)}.`);
+  // Right under it: when the standing order stops, and what to do about a charge that still arrives.
+  const standingOrder = main.querySelector('[data-subscription-line] + [data-standing-order-note]')!;
+  assert.equal(clean(standingOrder.textContent),
+    `הוראת הקבע נעצרת בתוך שלושה ימי עסקים ממועד הביטול. אם חויבת אחרי הביטול, אפשר לפנות בדוא״ל ${business.email} או בטלפון ${business.phone}, והחיוב יוחזר.`);
+  assert.ok(standingOrder.querySelector(`a[href="mailto:${business.email}"]`) && standingOrder.querySelector(`a[href="tel:${business.phoneHref}"]`));
+  assert.equal(clean(main.textContent).includes('לא יהיה חיוב נוסף'), false, 'the page does not promise what only the owner can make true');
   assert.equal(main.querySelector('[data-cancel]'), null);
   assert.equal(main.querySelectorAll('button').length, 0, 'there is nothing left to cancel');
   const note = main.querySelector('[data-cancelled-note]')!;
@@ -319,6 +431,65 @@ test('a yearly plan shows its end, says once that it does not renew, and offers 
     [clean(row.querySelector('dt')!.textContent), clean(row.querySelector('dd')!.textContent)]));
   assert.equal(facts['המסלול'], `מסלול שנתי — ${PLANS.yearly.price} ש״ח בתשלום אחד, ל־${PLANS.yearly.days} יום, בלי חידוש אוטומטי`);
   assert.equal(facts['הגישה בתוקף עד'], formatSubscriptionDate(end));
+});
+
+test('a yearly period beside a monthly standing order: the headline is yearly, and the standing order can still be cancelled', async (t) => {
+  const start = Date.now() - 40 * DAY;
+  const end = start + PLANS.yearly.grantDays * DAY;
+  const yearly = { active: true, plan: 'yearly', expiresAt: iso(end), startsAt: iso(start), cancelRequestedAt: null, cancelNotifiedAt: null,
+    renewing: true, pendingCancelNotice: null };
+  network(t, TEACHER, yearly);
+  const { document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
+  const main = document.querySelector('main#subscription')!;
+  assert.equal(main.getAttribute('data-subscription-state'), 'yearly');
+  const line = main.querySelector('[data-subscription-line]')!;
+  assert.equal(clean(line.textContent), `מנוי שנתי פעיל עד ${formatSubscriptionDate(end)}. לא מתחדש אוטומטית.`);
+  // One extra sentence under the headline, and the cancel section the page would otherwise hide.
+  assert.equal(clean(main.querySelector('[data-subscription-line] + [data-also-monthly]')!.textContent), 'בנוסף פעיל בחשבון הזה מנוי חודשי בהוראת קבע.');
+  const section = main.querySelector('section[data-cancel]')!;
+  assert.equal(clean(section.querySelector('button[data-cancel-open]')!.textContent), 'ביטול המנוי');
+  const panel = section.querySelector('[data-cancel-panel]')!;
+  assert.equal(panel.hasAttribute('hidden'), true);
+  assert.equal(clean(panel.querySelector('h3')!.textContent), 'לבטל את המנוי החודשי?');
+  // The month's own dates are not known under a yearly headline, so no end date is promised for it.
+  assert.deepEqual([...panel.querySelectorAll('li')].map((item) => clean(item.textContent)), [
+    `הביטול חל על המנוי החודשי בלבד. המנוי השנתי נשאר בתוקף עד ${formatSubscriptionDate(end)}.`,
+    'החידוש החודשי נעצר: הוראת הקבע מבוטלת בתוך שלושה ימי עסקים.',
+    `בקשה להחזר כספי מגישים לפי מדיניות הביטול, בדוא״ל ${business.email} או בטלפון ${business.phone}.`,
+  ]);
+  assert.deepEqual([...panel.querySelectorAll('button')].map((button) => clean(button.textContent)), ['כן, לבטל את המנוי', 'להשאיר את המנוי']);
+  // While a standing order still charges the account, the page does not say that nothing more will be charged.
+  assert.equal(clean(main.textContent).includes('לא יהיה חיוב נוסף'), false);
+  assert.equal(clean(main.querySelector('.subscription-note')!.textContent),
+    `המנוי השנתי אינו מתחדש אוטומטית. לביטול העסקה ולהחזר כספי פונים לפי מדיניות הביטול, בדוא״ל ${business.email} או בטלפון ${business.phone}.`);
+  t.mock.restoreAll();
+
+  // The same account once the month is cancelled: no button, no extra sentence.
+  for (const after of [{ ...yearly, renewing: false }, { ...yearly, renewing: false, pendingCancelNotice: { expiresAt: iso(Date.now() + 20 * DAY), cancelRequestedAt: iso(Date.now()) } }]) {
+    network(t, TEACHER, after, { ...after, pendingCancelNotice: null });
+    const cancelled = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), { sendTeacherCancelNotice: async () => true });
+    const page = cancelled.document.querySelector('main#subscription')!;
+    assert.equal(page.querySelector('[data-cancel], [data-also-monthly], button'), null);
+    assert.equal(page.getAttribute('data-subscription-state'), 'yearly');
+    t.mock.restoreAll();
+  }
+});
+
+test('a later monthly charge after a cancelled month brings the cancel button back', async (t) => {
+  // The status happens to report the cancelled month; a newer charge of the same account renews.
+  const start = Date.now() - 10 * DAY;
+  const end = addCalendarMonth(start);
+  network(t, TEACHER, { active: true, plan: 'monthly', expiresAt: iso(end), startsAt: iso(start), cancelRequestedAt: iso(Date.now() - DAY),
+    cancelNotifiedAt: iso(Date.now() - DAY), renewing: true, pendingCancelNotice: null });
+  const { document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER));
+  const main = document.querySelector('main#subscription')!;
+  assert.equal(main.getAttribute('data-subscription-state'), 'monthly-cancelled');
+  assert.ok(main.querySelector('[data-standing-order-note]'));
+  assert.ok(main.querySelector('section[data-cancel] button[data-cancel-open]'));
+  assert.deepEqual([...main.querySelectorAll('[data-cancel-panel] li')].map((item) => clean(item.textContent)), [
+    'החידוש החודשי נעצר: הוראת הקבע מבוטלת בתוך שלושה ימי עסקים.',
+    `בקשה להחזר כספי מגישים לפי מדיניות הביטול, בדוא״ל ${business.email} או בטלפון ${business.phone}.`,
+  ]);
 });
 
 test('a database that was not migrated yet still gives the page a full answer', async (t) => {
@@ -386,20 +557,34 @@ test('a cancellation the owner was not told about is reported again when the tea
   const start = Date.now() - 10 * DAY;
   const end = iso(addCalendarMonth(start));
   const requested = iso(Date.now() - DAY);
-  const pending = { active: true, plan: 'monthly', expiresAt: end, startsAt: iso(start), cancelRequestedAt: requested, cancelNotifiedAt: null };
+  const owed = { expiresAt: end, cancelRequestedAt: requested };
+  const pending = { active: true, plan: 'monthly', expiresAt: end, startsAt: iso(start), cancelRequestedAt: requested, cancelNotifiedAt: null,
+    renewing: false, pendingCancelNotice: owed };
   const sender = (accepted: boolean) => {
     const sent: TeacherCancelNotice[] = [];
     return { sent, sendTeacherCancelNotice: async (notice: TeacherCancelNotice) => { sent.push(notice); return accepted; } };
   };
 
   // The mail is accepted now: the mark is written with the teacher's session.
-  let calls = network(t, TEACHER, pending, { ...pending, cancelNotifiedAt: iso(Date.now()) });
+  let calls = network(t, TEACHER, pending, { ...pending, cancelNotifiedAt: iso(Date.now()), pendingCancelNotice: null });
   const accepted = sender(true);
   const first = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), { sendTeacherCancelNotice: accepted.sendTeacherCancelNotice });
   assert.equal(first.response.status, 200);
   assert.deepEqual(accepted.sent, [{ email: TEACHER_EMAIL, paidUntil: end, cancelRequestedAt: requested }]);
   assert.deepEqual(calls, ['auth', 'bind', 'cancel_notified']);
   assert.equal(first.document.querySelector('main#subscription')!.getAttribute('data-subscription-state'), 'monthly-cancelled');
+  t.mock.restoreAll();
+
+  // Under a yearly headline the status row carries no cancellation at all; the owed notice is still found and sent.
+  const yearEnd = iso(Date.now() + 300 * DAY);
+  const yearly = { active: true, plan: 'yearly', expiresAt: yearEnd, startsAt: iso(Date.now() - 65 * DAY), cancelRequestedAt: null, cancelNotifiedAt: null,
+    renewing: false, pendingCancelNotice: owed };
+  calls = network(t, TEACHER, yearly, { ...yearly, pendingCancelNotice: null });
+  const beside = sender(true);
+  const besidePage = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), { sendTeacherCancelNotice: beside.sendTeacherCancelNotice });
+  assert.equal(besidePage.document.querySelector('main#subscription')!.getAttribute('data-subscription-state'), 'yearly');
+  assert.deepEqual(beside.sent, [{ email: TEACHER_EMAIL, paidUntil: end, cancelRequestedAt: requested }], 'the cancelled month, not the yearly period');
+  assert.deepEqual(calls, ['auth', 'bind', 'cancel_notified']);
   t.mock.restoreAll();
 
   // Still failing, or no mail key: the page is served, one line is logged, nothing is marked.
@@ -409,15 +594,16 @@ test('a cancellation the owner was not told about is reported again when the tea
     calls = network(t, TEACHER, pending);
     const page = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), locals);
     assert.equal(page.response.status, 200);
-    assert.match(clean(page.document.querySelector('[data-subscription-line]')!.textContent), /^המנוי בוטל\. הגישה שלך נשארת עד /);
+    assert.match(clean(page.document.querySelector('[data-subscription-line]')!.textContent), /^המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\.$/);
     assert.deepEqual(calls, ['auth', 'bind']);
     assert.deepEqual(lines.map((line) => JSON.parse(line)), [{ event: 'teacher-subscription-cancel', code: 'OWNER_MAIL_FAILED' }]);
     for (const line of lines) assert.doesNotMatch(line, /@|Dana|header\./);
     t.mock.restoreAll();
   }
 
-  // Already reported, or never cancelled: no mail on a visit.
-  for (const paid of [{ ...pending, cancelNotifiedAt: requested }, { ...pending, cancelRequestedAt: null }]) {
+  // Reported, or never cancelled: no mail on a visit. The database's "nothing is owed" is final, whatever the row it chose carries.
+  for (const paid of [{ ...pending, cancelNotifiedAt: requested, pendingCancelNotice: null }, { ...pending, pendingCancelNotice: null },
+    { ...pending, cancelRequestedAt: null, renewing: true, pendingCancelNotice: null }]) {
     calls = network(t, TEACHER, paid);
     const quiet = sender(true);
     await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), { sendTeacherCancelNotice: quiet.sendTeacherCancelNotice });
@@ -425,6 +611,47 @@ test('a cancellation the owner was not told about is reported again when the tea
     assert.deepEqual(calls, ['auth', 'bind']);
     t.mock.restoreAll();
   }
+});
+
+test('the page is never held on the mail', async (t) => {
+  const start = Date.now() - 10 * DAY;
+  const end = iso(addCalendarMonth(start));
+  const requested = iso(Date.now() - DAY);
+  const pending = { active: true, plan: 'monthly', expiresAt: end, startsAt: iso(start), cancelRequestedAt: requested, cancelNotifiedAt: null,
+    renewing: false, pendingCancelNotice: { expiresAt: end, cancelRequestedAt: requested } };
+
+  // Where the host keeps work alive after the response, the notice is handed to it and the page does not wait at all.
+  let calls = network(t, TEACHER, pending, { ...pending, pendingCancelNotice: null });
+  let release!: (accepted: boolean) => void;
+  const jobs: Promise<unknown>[] = [];
+  let started = Date.now();
+  const kept = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), {
+    sendTeacherCancelNotice: () => new Promise<boolean>((resolve) => { release = resolve; }),
+    runtime: { ctx: { waitUntil(job: Promise<unknown>) { jobs.push(job); } } },
+  });
+  assert.equal(kept.response.status, 200);
+  assert.ok(Date.now() - started < 1500, 'served while the mail service has not answered');
+  assert.equal(jobs.length, 1);
+  assert.deepEqual(calls, ['auth', 'bind'], 'nothing is marked before the mail is accepted');
+  assert.ok(kept.document.querySelector('[data-standing-order-note]'));
+  release(true);
+  await jobs[0];
+  assert.deepEqual(calls, ['auth', 'bind', 'cancel_notified']);
+  t.mock.restoreAll();
+
+  // A host with no such thing, and a mail service that never answers: the page waits a short moment and is served.
+  t.mock.method(console, 'error', () => {});
+  calls = network(t, TEACHER, pending);
+  started = Date.now();
+  const bounded = await render(subscriptionPage, '/teachers/subscription', sessionCookie(TEACHER), {
+    sendTeacherCancelNotice: () => new Promise<boolean>(() => {}),
+  });
+  const waited = Date.now() - started;
+  assert.equal(bounded.response.status, 200);
+  assert.ok(waited >= NOTICE_LIMIT_MS.pageVisit - 200 && waited < NOTICE_LIMIT_MS.pageVisit + 2000, `waited ${waited} ms`);
+  assert.equal(NOTICE_LIMIT_MS.pageVisit, 2500);
+  assert.equal(clean(bounded.document.querySelector('[data-subscription-line]')!.textContent), `המנוי בוטל. הגישה שלך נשארת עד ${formatSubscriptionDate(Date.parse(end))}.`);
+  assert.deepEqual(calls, ['auth', 'bind']);
 });
 
 test('the workspace header of /teachers/start carries a short subscription line that links to the page', async (t) => {

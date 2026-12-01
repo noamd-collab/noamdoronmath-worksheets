@@ -26,7 +26,20 @@ export type PaidTeacherAccess = GoogleTeacher & {
   cancelRequestedAt: string | null;
   /** ISO time the mail service accepted the notice of that cancellation to the owner, or null. */
   cancelNotifiedAt: string | null;
+  /**
+   * True while a monthly standing order of this account still renews, whichever
+   * period is the one reported above (a yearly period can outlive the monthly
+   * one). Null while the database does not report it.
+   */
+  renewing: boolean | null;
+  /**
+   * A recorded cancellation the owner was not told about yet, or null when
+   * there is none. Undefined while the database does not report it.
+   */
+  pendingCancelNotice: PendingCancelNotice | null | undefined;
 };
+/** The end of the cancelled monthly period and when its cancellation was asked, as ISO times. */
+export type PendingCancelNotice = { paidUntil: string; cancelRequestedAt: string };
 export type PaidTeacherResult = PaidTeacherAccess | TeacherAccessFailure;
 
 export interface PaidTeacherOptions extends TeacherAccessOptions {
@@ -46,7 +59,8 @@ export type TeacherAccessRpcAnswer =
 export type PaidStatus =
   | { kind: 'unpaid' }
   | { kind: 'paid'; plan: 'monthly' | 'yearly'; paidUntil: string;
-      periodStart: string | null; cancelRequestedAt: string | null; cancelNotifiedAt: string | null }
+      periodStart: string | null; cancelRequestedAt: string | null; cancelNotifiedAt: string | null;
+      renewing: boolean | null; pendingCancelNotice: PendingCancelNotice | null | undefined }
   | { kind: 'unclear' };
 
 const ENTITLEMENT_TIMEOUT_MS = 5000;
@@ -123,12 +137,32 @@ function optionalTime(value: unknown): string | null | undefined {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined;
 }
 
+/** A value of the wrong kind in an optional key: the whole answer is unclear. */
+const UNCLEAR = Symbol('unclear');
+
+/** `renewing`: absent or null is "not reported", a boolean is the answer. */
+function optionalFlag(value: unknown): boolean | null | typeof UNCLEAR {
+  if (value === undefined || value === null) return null;
+  return typeof value === 'boolean' ? value : UNCLEAR;
+}
+
+/** `pendingCancelNotice`: absent is "not reported", null is "none", and an
+ * object must carry two readable times. */
+function optionalPendingNotice(value: unknown): PendingCancelNotice | null | undefined | typeof UNCLEAR {
+  if (value === undefined || value === null) return value;
+  if (typeof value !== 'object' || Array.isArray(value)) return UNCLEAR;
+  const { expiresAt, cancelRequestedAt } = value as Record<string, unknown>;
+  const paidUntil = optionalTime(expiresAt);
+  const requested = optionalTime(cancelRequestedAt);
+  return paidUntil && requested ? { paidUntil, cancelRequestedAt: requested } : UNCLEAR;
+}
+
 /**
  * Reads one status answer. Paid means an explicit `active: true`, a known
  * plan and an end that is still ahead of the site's own clock. startsAt,
- * cancelRequestedAt and cancelNotifiedAt arrive only after the cancellation
- * migration is applied, so their absence is not an error; a value of the
- * wrong kind is.
+ * cancelRequestedAt, cancelNotifiedAt, renewing and pendingCancelNotice
+ * arrive only after the cancellation migration is applied, so their absence
+ * is not an error; a value of the wrong kind is.
  */
 export function readPaidStatus(status: Record<string, unknown>, now: number): PaidStatus {
   const { active, plan, expiresAt } = status;
@@ -140,8 +174,12 @@ export function readPaidStatus(status: Record<string, unknown>, now: number): Pa
   const cancelRequestedAt = optionalTime(status.cancelRequestedAt);
   const cancelNotifiedAt = optionalTime(status.cancelNotifiedAt);
   if (periodStart === undefined || cancelRequestedAt === undefined || cancelNotifiedAt === undefined) return { kind: 'unclear' };
+  const renewing = optionalFlag(status.renewing);
+  const pendingCancelNotice = optionalPendingNotice(status.pendingCancelNotice);
+  if (renewing === UNCLEAR || pendingCancelNotice === UNCLEAR) return { kind: 'unclear' };
   if (until <= now) return { kind: 'unpaid' };
-  return { kind: 'paid', plan, paidUntil: new Date(until).toISOString(), periodStart, cancelRequestedAt, cancelNotifiedAt };
+  return { kind: 'paid', plan, paidUntil: new Date(until).toISOString(), periodStart, cancelRequestedAt, cancelNotifiedAt,
+    renewing, pendingCancelNotice };
 }
 
 /**
@@ -155,7 +193,7 @@ export async function paidAccessFor(
   const config = options.config ?? TEACHER_ACCESS_CONFIG;
   if (access.userId === config.ownerUserId) {
     return { ...access, entitlement: 'owner', plan: null, paidUntil: null,
-      periodStart: null, cancelRequestedAt: null, cancelNotifiedAt: null };
+      periodStart: null, cancelRequestedAt: null, cancelNotifiedAt: null, renewing: false, pendingCancelNotice: null };
   }
   const answer = await callTeacherAccessRpc(request, options.bind ? 'bind' : 'status', options);
   if (!answer.ok) {

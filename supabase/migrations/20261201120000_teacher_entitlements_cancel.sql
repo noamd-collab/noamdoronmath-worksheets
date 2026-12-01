@@ -42,12 +42,23 @@ revoke all on function noam_teacher_access.paid_month_end(timestamptz) from publ
 -- and whether its cancellation was requested and reported. The three old keys
 -- are unchanged. bind_self() returns this function's answer, so the two stay
 -- the same shape without redefining it.
+--
+-- The chosen row is the one with the latest end, and that need not be the row
+-- a standing order renews: an account can hold a yearly period that outlives
+-- its monthly one. So two answers are about the account's running monthly
+-- rows, whichever row was chosen:
+--   renewing             a monthly row is running with no cancellation asked;
+--   pendingCancelNotice  the end and the request time of a running monthly row
+--                        whose cancellation the owner was not told about yet,
+--                        or null.
 create or replace function noam_teacher_access.self_status() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
   actor uuid := auth.uid();
   mail text;
   chosen record;
+  renewing boolean;
+  pending jsonb;
 begin
   if actor is null then
     raise exception using errcode = '42501', message = 'SIGN_IN_REQUIRED';
@@ -60,13 +71,34 @@ begin
      and (e.user_id = actor or (e.user_id is null and mail is not null and lower(e.email) = mail))
    order by e.expires_at desc
    limit 1;
+  select exists (
+    select 1
+      from noam_teacher_access.entitlements e
+     where e.plan = 'monthly'
+       and e.status = 'active'
+       and e.expires_at > statement_timestamp()
+       and e.cancel_requested_at is null
+       and (e.user_id = actor or (e.user_id is null and mail is not null and lower(e.email) = mail))
+  ) into renewing;
+  select jsonb_build_object('expiresAt', e.expires_at, 'cancelRequestedAt', e.cancel_requested_at) into pending
+    from noam_teacher_access.entitlements e
+   where e.plan = 'monthly'
+     and e.status = 'active'
+     and e.expires_at > statement_timestamp()
+     and e.cancel_requested_at is not null
+     and e.cancel_notified_at is null
+     and (e.user_id = actor or (e.user_id is null and mail is not null and lower(e.email) = mail))
+   order by e.expires_at desc
+   limit 1;
   return jsonb_build_object(
     'active', chosen.expires_at is not null,
     'plan', chosen.plan,
     'expiresAt', chosen.expires_at,
     'startsAt', chosen.starts_at,
     'cancelRequestedAt', chosen.cancel_requested_at,
-    'cancelNotifiedAt', chosen.cancel_notified_at);
+    'cancelNotifiedAt', chosen.cancel_notified_at,
+    'renewing', renewing,
+    'pendingCancelNotice', pending);
 end $$;
 revoke all on function noam_teacher_access.self_status() from public, anon, authenticated, service_role;
 grant execute on function noam_teacher_access.self_status() to authenticated, service_role;
@@ -80,12 +112,21 @@ grant execute on function noam_teacher_access.self_status() to authenticated, se
 --
 -- Calling it again changes nothing: the first request time is kept, and the
 -- end of the period can only stay or move earlier, never past now.
+--
+-- The answer says what this call did, read from the rows the UPDATE itself
+-- returned and not from the row self_status() chooses, because that row may be
+-- a yearly period that has nothing to do with the cancellation:
+--   cancelled            a running monthly row of this account is cancelled;
+--   cancelledUntil       the latest end among those rows;
+--   cancelledAt          when that row's cancellation was first asked;
+--   cancelledNotifiedAt  when the owner was told about it, or null.
+-- The keys of self_status() are in the answer too, unchanged.
 create function noam_teacher_access.request_cancel() returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare
   actor uuid := auth.uid();
   mail text;
-  changed integer;
+  last_row record;
 begin
   if actor is null
      or coalesce(auth.jwt() ->> 'is_anonymous', 'false') <> 'false'
@@ -93,22 +134,32 @@ begin
     raise exception using errcode = '42501', message = 'SIGN_IN_REQUIRED';
   end if;
   mail := noam_teacher_access.google_email(actor);
-  update noam_teacher_access.entitlements e
-     set cancel_requested_at = coalesce(e.cancel_requested_at, statement_timestamp()),
-         user_id = coalesce(e.user_id, actor),
-         -- The paid month, without the grace days. If that moment has already
-         -- passed (a late charge, inside the grace), the end stays where it is.
-         expires_at = case
-           when noam_teacher_access.paid_month_end(e.starts_at) > statement_timestamp()
-             then least(e.expires_at, noam_teacher_access.paid_month_end(e.starts_at))
-           else e.expires_at
-         end
-   where e.plan = 'monthly'
-     and e.status = 'active'
-     and e.expires_at > statement_timestamp()
-     and (e.user_id = actor or (e.user_id is null and mail is not null and lower(e.email) = mail));
-  get diagnostics changed = row_count;
-  return noam_teacher_access.self_status() || jsonb_build_object('cancelled', changed > 0);
+  with changed as (
+    update noam_teacher_access.entitlements e
+       set cancel_requested_at = coalesce(e.cancel_requested_at, statement_timestamp()),
+           user_id = coalesce(e.user_id, actor),
+           -- The paid month, without the grace days. If that moment has already
+           -- passed (a late charge, inside the grace), the end stays where it is.
+           expires_at = case
+             when noam_teacher_access.paid_month_end(e.starts_at) > statement_timestamp()
+               then least(e.expires_at, noam_teacher_access.paid_month_end(e.starts_at))
+             else e.expires_at
+           end
+     where e.plan = 'monthly'
+       and e.status = 'active'
+       and e.expires_at > statement_timestamp()
+       and (e.user_id = actor or (e.user_id is null and mail is not null and lower(e.email) = mail))
+    returning e.expires_at, e.cancel_requested_at, e.cancel_notified_at
+  )
+  select c.expires_at, c.cancel_requested_at, c.cancel_notified_at into last_row
+    from changed c
+   order by c.expires_at desc
+   limit 1;
+  return noam_teacher_access.self_status() || jsonb_build_object(
+    'cancelled', last_row.expires_at is not null,
+    'cancelledUntil', last_row.expires_at,
+    'cancelledAt', last_row.cancel_requested_at,
+    'cancelledNotifiedAt', last_row.cancel_notified_at);
 end $$;
 revoke all on function noam_teacher_access.request_cancel() from public, anon, authenticated, service_role;
 grant execute on function noam_teacher_access.request_cancel() to authenticated;
@@ -122,8 +173,9 @@ grant execute on function noam_teacher_access.request_cancel() to authenticated;
 -- no money. A teacher who called it by hand could only stop the reminder about
 -- their own cancellation, which is already recorded in cancel_requested_at. A
 -- function keyed by a secret would have to be told whose rows to mark, and
--- that argument is a larger risk than this one. While the mark is empty the
--- site sends the notice again the next time the teacher opens the subscription
+-- that argument is a larger risk than this one. While the mark is empty
+-- self_status() reports the cancellation as pendingCancelNotice and the site
+-- sends the notice again the next time the teacher opens the subscription
 -- page; the mail carries one idempotency key per cancellation, so a repeated
 -- send is not a second mail.
 create function noam_teacher_access.mark_cancel_notified() returns jsonb

@@ -14,6 +14,7 @@ import {
   SUBSCRIPTION_TIME_ZONE,
   TEACHER_SUBSCRIPTION_PATH,
   addCalendarMonth,
+  cancelledSubscriptionLine,
   describeSubscription,
   formatSubscriptionDate,
   monthlyCoverageEnd,
@@ -44,14 +45,17 @@ test('a monthly plan says when the next charge is and that it can always be canc
   assert.equal(view.endsIfCancelled, '1.12.2026', 'paid on 1.11 and cancelled on 2.11: the subscription ends on 1.12');
 });
 
-test('a cancelled monthly plan says until when the access stays and that nothing more is charged', () => {
+test('a cancelled monthly plan says until when the access stays, and promises nothing about charges', () => {
   // What request_cancel() leaves: the end moved to the end of the paid month.
   const cancelled: SubscriptionFacts = { ...monthlyCharge(PAID_1_11), paidUntil: '2026-12-01T08:00:00.000Z',
     cancelRequestedAt: '2026-11-02T09:00:00.000Z' };
   const view = describeSubscription(cancelled, at('2026-11-02T10:00:00Z'));
   assert.ok(view);
   assert.equal(view.state, 'monthly-cancelled');
-  assert.equal(view.line, 'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026, ולא יהיה חיוב נוסף.');
+  assert.equal(view.line, 'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026.');
+  // Only the owner stopping the standing order at Grow ends the charges, so no sentence promises that.
+  assert.equal(view.line.includes('חיוב'), false);
+  assert.equal(view.line, cancelledSubscriptionLine(at('2026-12-01T08:00:00Z')), 'the route answers with the same sentence');
   assert.equal(view.shortLine, 'המנוי שלי: בוטל, גישה עד 1.12.2026');
   assert.equal(view.coveredUntil, '1.12.2026');
   assert.equal(view.nextCharge, null);
@@ -70,11 +74,43 @@ test('a cancelled plan shows the end the database holds, never one worked out ag
   // the database kept the end where it was (6.12), not 1.12.
   const lateCancel: SubscriptionFacts = { ...monthlyCharge(PAID_1_11), cancelRequestedAt: '2026-12-03T09:00:00.000Z' };
   assert.equal(describeSubscription(lateCancel, at('2026-12-03T10:00:00Z'))!.line,
-    'המנוי בוטל. הגישה שלך נשארת עד 6.12.2026, ולא יהיה חיוב נוסף.');
+    'המנוי בוטל. הגישה שלך נשארת עד 6.12.2026.');
   // The start is not reported at all: the end is still the one that was sent.
   assert.equal(describeSubscription({ entitlement: 'paid', plan: 'monthly', paidUntil: '2026-12-01T08:00:00Z',
     cancelRequestedAt: '2026-11-02T09:00:00Z' }, at('2026-11-05T10:00:00Z'))!.line,
-    'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026, ולא יהיה חיוב נוסף.');
+    'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026.');
+});
+
+test('the cancel button follows the standing order, not the period that happens to be shown', () => {
+  const now = at('2026-11-02T10:00:00Z');
+  const yearly: SubscriptionFacts = { entitlement: 'paid', plan: 'yearly', paidUntil: '2027-10-01T08:00:00Z', periodStart: '2026-10-01T08:00:00Z' };
+  // A yearly period that outlives a monthly one the account also holds: the
+  // headline is the yearly plan, and the standing order can still be cancelled.
+  const both = describeSubscription({ ...yearly, renewing: true }, now)!;
+  assert.equal(both.state, 'yearly');
+  assert.equal(both.line, 'מנוי שנתי פעיל עד 1.10.2027. לא מתחדש אוטומטית.');
+  assert.equal(both.canCancel, true);
+  assert.equal(both.endsIfCancelled, null, 'the monthly row\'s own dates are not known from a yearly headline');
+  for (const renewing of [false, null, undefined]) {
+    assert.equal(describeSubscription({ ...yearly, renewing }, now)!.canCancel, false, String(renewing));
+  }
+
+  // A monthly period with no cancellation is the renewing plan, whatever the key says or whether it is there.
+  for (const renewing of [true, null, undefined, false]) {
+    const view = describeSubscription({ ...monthlyCharge(PAID_1_11), renewing }, now)!;
+    assert.equal(view.canCancel, true, String(renewing));
+    assert.equal(view.endsIfCancelled, '1.12.2026', String(renewing));
+  }
+
+  // A cancelled month, and a later charge that renews again: the button is back.
+  const cancelled: SubscriptionFacts = { ...monthlyCharge(PAID_1_11), paidUntil: '2026-12-01T08:00:00.000Z', cancelRequestedAt: '2026-11-02T09:00:00.000Z' };
+  const again = describeSubscription({ ...cancelled, renewing: true }, now)!;
+  assert.equal(again.state, 'monthly-cancelled');
+  assert.equal(again.canCancel, true);
+  assert.equal(again.endsIfCancelled, null);
+  for (const renewing of [false, null, undefined]) {
+    assert.equal(describeSubscription({ ...cancelled, renewing }, now)!.canCancel, false, String(renewing));
+  }
 });
 
 test('a yearly plan says until when it runs and that it does not renew', () => {
@@ -307,16 +343,39 @@ test('the status keeps its three keys and adds the start and the cancellation of
   assert.match(status, /actor uuid := auth\.uid\(\);/);
   assert.match(status, /select e\.plan, e\.starts_at, e\.expires_at, e\.cancel_requested_at, e\.cancel_notified_at into chosen/);
   assert.ok(status.includes(OWN_ROWS));
-  assert.match(status, /return jsonb_build_object\(\s*'active', chosen\.expires_at is not null,\s*'plan', chosen\.plan,\s*'expiresAt', chosen\.expires_at,\s*'startsAt', chosen\.starts_at,\s*'cancelRequestedAt', chosen\.cancel_requested_at,\s*'cancelNotifiedAt', chosen\.cancel_notified_at\);/);
+  assert.match(status, /return jsonb_build_object\(\s*'active', chosen\.expires_at is not null,\s*'plan', chosen\.plan,\s*'expiresAt', chosen\.expires_at,\s*'startsAt', chosen\.starts_at,\s*'cancelRequestedAt', chosen\.cancel_requested_at,\s*'cancelNotifiedAt', chosen\.cancel_notified_at,\s*'renewing', renewing,\s*'pendingCancelNotice', pending\);/);
   // The row choice is the one the earlier migration made: active, unexpired, the latest end.
   const before = definition(earlier, 'noam_teacher_access.self_status');
   for (const rule of ["where e.status = 'active'", 'and e.expires_at > statement_timestamp()', OWN_ROWS, 'order by e.expires_at desc', 'limit 1;']) {
     assert.ok(before.includes(rule) && status.includes(rule), rule);
   }
+  // The chosen row's own rule has no plan in it: it may be a yearly period.
+  const chosenRule = status.slice(status.indexOf('into chosen'), status.indexOf('limit 1;'));
+  assert.equal(chosenRule.includes("e.plan = "), false);
   // Binding answers with the status, so it has the same shape without being redefined.
   assert.match(definition(earlier, 'noam_teacher_access.bind_self'), /return noam_teacher_access\.self_status\(\);/);
   assert.doesNotMatch(sql, /function noam_teacher_access\.bind_self/);
   assert.doesNotMatch(sql, /function noam_teacher_access\.(?:grant|revoke|secret_ok|google_email)\(/, 'the payment functions are not touched');
+});
+
+test('the status says whether a standing order still renews and which cancellation the owner was not told about, whatever row it chose', () => {
+  const status = definition(sql, 'noam_teacher_access.self_status');
+  const MONTHLY_RUNNING = /where e\.plan = 'monthly'\s+and e\.status = 'active'\s+and e\.expires_at > statement_timestamp\(\)\s+/.source;
+  const own = OWN_ROWS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // renewing: a running monthly row with no cancellation asked.
+  assert.match(status, new RegExp(`select exists \\(\\s*select 1\\s+from noam_teacher_access\\.entitlements e\\s+${MONTHLY_RUNNING}and e\\.cancel_requested_at is null\\s+and ${own}\\s*\\) into renewing;`));
+  // pendingCancelNotice: the end and the request time of a running monthly row, cancelled and not reported; null when there is none.
+  assert.match(status, new RegExp(`select jsonb_build_object\\('expiresAt', e\\.expires_at, 'cancelRequestedAt', e\\.cancel_requested_at\\) into pending\\s+from noam_teacher_access\\.entitlements e\\s+${MONTHLY_RUNNING}and e\\.cancel_requested_at is not null\\s+and e\\.cancel_notified_at is null\\s+and ${own}\\s+order by e\\.expires_at desc\\s+limit 1;`));
+  assert.match(status, /renewing boolean;\s+pending jsonb;/);
+  // Three reads, each of the caller's own rows only, and nothing written.
+  assert.equal(status.split(OWN_ROWS).length - 1, 3);
+  assert.equal(/\b(?:update|insert|delete)\b/.test(status), false);
+  // The site reads exactly these keys.
+  const reader = readFileSync(new URL('../src/lib/teacherEntitlement.ts', import.meta.url), 'utf8');
+  for (const key of ['status.renewing', 'status.pendingCancelNotice', 'status.startsAt', 'status.cancelRequestedAt', 'status.cancelNotifiedAt']) {
+    assert.ok(reader.includes(key), key);
+  }
+  assert.match(reader, /const \{ expiresAt, cancelRequestedAt \} = value as Record<string, unknown>;/);
 });
 
 test('a cancellation touches only the caller\'s running monthly rows, keeps the first request and never lengthens a period', () => {
@@ -327,9 +386,9 @@ test('a cancellation touches only the caller\'s running monthly rows, keeps the 
   assert.ok(definition(earlier, 'noam_teacher_access.bind_self').includes(GOOGLE_ONLY));
   assert.match(cancel, /mail := noam_teacher_access\.google_email\(actor\);/);
   assert.equal(cancel.split(/\bupdate\b/).length - 1, 1, 'one statement writes');
-  const update = cancel.slice(cancel.indexOf('update noam_teacher_access.entitlements e'), cancel.indexOf('get diagnostics'));
+  const update = cancel.slice(cancel.indexOf('update noam_teacher_access.entitlements e'), cancel.indexOf('returning '));
   assert.match(update, /where e\.plan = 'monthly'\s+and e\.status = 'active'\s+and e\.expires_at > statement_timestamp\(\)\s+and /);
-  assert.ok(update.trimEnd().endsWith(OWN_ROWS + ';'), 'no row of another account, and no parameter that could name one');
+  assert.ok(update.trimEnd().endsWith(OWN_ROWS), 'no row of another account, and no parameter that could name one');
   assert.doesNotMatch(update, /yearly/);
   const set = update.slice(update.indexOf('set '), update.indexOf('where e.plan'));
   assert.match(set, /cancel_requested_at = coalesce\(e\.cancel_requested_at, statement_timestamp\(\)\)/, 'a second request keeps the first time');
@@ -338,8 +397,22 @@ test('a cancellation touches only the caller\'s running monthly rows, keeps the 
     'the end of the paid month, never later than the current end and never a moment that has passed');
   assert.deepEqual([...set.matchAll(/^\s*(?:set )?([a-z_]+) = /gm)].map((match) => match[1]), ['cancel_requested_at', 'user_id', 'expires_at'],
     'the status, the plan, the price and the start are never written');
-  assert.match(cancel, /return noam_teacher_access\.self_status\(\) \|\| jsonb_build_object\('cancelled', changed > 0\);/);
   assert.match(sql, /create function noam_teacher_access\.request_cancel\(\) returns jsonb/, 'no argument: the session alone says whose plan it is');
+
+  // What the call did is read from the rows the UPDATE itself returned, the
+  // latest end first, and never from the row the status chooses.
+  assert.match(cancel, /with changed as \(\s+update noam_teacher_access\.entitlements e/);
+  assert.match(cancel, /returning e\.expires_at, e\.cancel_requested_at, e\.cancel_notified_at\s+\)\s+select c\.expires_at, c\.cancel_requested_at, c\.cancel_notified_at into last_row\s+from changed c\s+order by c\.expires_at desc\s+limit 1;/);
+  assert.match(cancel, /return noam_teacher_access\.self_status\(\) \|\| jsonb_build_object\(\s*'cancelled', last_row\.expires_at is not null,\s*'cancelledUntil', last_row\.expires_at,\s*'cancelledAt', last_row\.cancel_requested_at,\s*'cancelledNotifiedAt', last_row\.cancel_notified_at\);/);
+  // None of the four keys is a key of the status, so the status part of the answer is not overwritten.
+  const statusKeys = [...definition(sql, 'noam_teacher_access.self_status').matchAll(/^\s+'([A-Za-z]+)', /gm)].map((match) => match[1]);
+  assert.deepEqual(statusKeys, ['active', 'plan', 'expiresAt', 'startsAt', 'cancelRequestedAt', 'cancelNotifiedAt', 'renewing', 'pendingCancelNotice']);
+  for (const key of ['cancelled', 'cancelledUntil', 'cancelledAt', 'cancelledNotifiedAt']) assert.equal(statusKeys.includes(key), false, key);
+  // The route reads the same four.
+  const route = readFileSync(new URL('../src/lib/teacherSubscriptionCancel.ts', import.meta.url), 'utf8');
+  for (const read of ['const { cancelled } = answer.value;', 'factTime(answer.value.cancelledUntil)', 'factTime(answer.value.cancelledAt)', 'factTime(answer.value.cancelledNotifiedAt)']) {
+    assert.ok(route.includes(read), read);
+  }
 
   // The paid month is counted on the calendar the site shows dates in.
   const month = definition(sql, 'noam_teacher_access.paid_month_end');

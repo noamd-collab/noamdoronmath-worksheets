@@ -75,6 +75,7 @@ test('the owner account enters without a paid-access lookup', async () => {
   assert.equal(result.entitlement, 'owner');
   assert.equal(result.paidUntil, null);
   assert.deepEqual([result.plan, result.periodStart, result.cancelRequestedAt, result.cancelNotifiedAt], [null, null, null, null]);
+  assert.deepEqual([result.renewing, result.pendingCancelNotice], [false, null], 'the owner has no standing order and no notice');
   assert.deepEqual(calls, ['auth']);
 });
 
@@ -89,6 +90,10 @@ test('an active paid period opens the tools and reports its plan and end', async
     assert.equal(result.paidUntil, FUTURE);
     // The database that has not been migrated yet reports no start and no cancellation.
     assert.deepEqual([result.periodStart, result.cancelRequestedAt, result.cancelNotifiedAt], [null, null, null]);
+    // "Not reported" is told apart from "reported: none", so the fallback applies only to the first.
+    assert.equal(result.renewing, null);
+    assert.equal(result.pendingCancelNotice, undefined);
+    assert.equal('pendingCancelNotice' in result, true);
     assert.deepEqual(calls, ['auth', 'status']);
   }
 });
@@ -114,6 +119,47 @@ test('the period start and the cancellation are reported when the database sends
     backend(TEACHER, { ...sent, startsAt: null, cancelRequestedAt: undefined, cancelNotifiedAt: null }).options);
   assert.ok(bare.ok);
   assert.deepEqual([bare.periodStart, bare.cancelRequestedAt, bare.cancelNotifiedAt], [null, null, null]);
+});
+
+test('the standing order and the unreported cancellation are read apart from the period the status chose', async () => {
+  // A yearly period that outlives a cancelled monthly one whose notice is still owed.
+  const yearly = { active: true, plan: 'yearly', expiresAt: '2027-10-01T08:00:00+00:00', startsAt: '2026-10-01T08:00:00+00:00',
+    cancelRequestedAt: null, cancelNotifiedAt: null, renewing: false,
+    pendingCancelNotice: { expiresAt: '2026-12-01T08:00:00+00:00', cancelRequestedAt: '2026-11-02T09:00:00.5+00:00' } };
+  const owed = await requirePaidTeacher(signedIn(TEACHER), backend(TEACHER, yearly).options);
+  assert.ok(owed.ok);
+  assert.equal(owed.plan, 'yearly');
+  assert.equal(owed.cancelRequestedAt, null, 'the chosen yearly row carries no cancellation');
+  assert.equal(owed.renewing, false);
+  assert.deepEqual(owed.pendingCancelNotice, { paidUntil: '2026-12-01T08:00:00.000Z', cancelRequestedAt: '2026-11-02T09:00:00.500Z' });
+
+  // The same account before it cancelled: the monthly standing order still renews under the yearly headline.
+  const renewing = await requirePaidTeacher(signedIn(TEACHER), backend(TEACHER, { ...yearly, renewing: true, pendingCancelNotice: null }).options);
+  assert.ok(renewing.ok);
+  assert.equal(renewing.renewing, true);
+  assert.equal(renewing.pendingCancelNotice, null, 'reported: nothing is owed');
+
+  // A wrong kind in either key makes the whole answer unclear, like the other optional keys.
+  const lines: string[] = [];
+  const original = console.error;
+  console.error = (line: string) => { lines.push(line); };
+  try {
+    for (const wrong of [
+      { renewing: 'true' }, { renewing: 1 }, { renewing: {} },
+      { pendingCancelNotice: true }, { pendingCancelNotice: 'soon' }, { pendingCancelNotice: [] }, { pendingCancelNotice: {} },
+      { pendingCancelNotice: { expiresAt: '2026-12-01T08:00:00Z' } },
+      { pendingCancelNotice: { expiresAt: '2026-12-01T08:00:00Z', cancelRequestedAt: null } },
+      { pendingCancelNotice: { expiresAt: 'soon', cancelRequestedAt: '2026-11-02T09:00:00Z' } },
+      { pendingCancelNotice: { expiresAt: 1796112000, cancelRequestedAt: '2026-11-02T09:00:00Z' } },
+    ]) {
+      assert.deepEqual(await requirePaidTeacher(signedIn(TEACHER), backend(TEACHER, { ...yearly, renewing: true, pendingCancelNotice: null, ...wrong }).options),
+        { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' }, JSON.stringify(wrong));
+    }
+  } finally {
+    console.error = original;
+  }
+  assert.equal(lines.length, 11);
+  for (const line of lines) assert.deepEqual(JSON.parse(line), { event: 'teacher-paid-access', code: 'LOOKUP_FAILED', reason: 'answer-shape' });
 });
 
 test('the paid lookup for an identity Auth already verified asks the database only', async () => {

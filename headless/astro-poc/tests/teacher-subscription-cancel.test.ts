@@ -3,8 +3,11 @@
  * the owner and its retry. Auth, the database and the mail service are
  * isolated; nothing here contacts a provider.
  *
- * The teacher is told "cancelled" only after the database confirmed it, and a
- * mail that could not be sent never undoes a recorded cancellation.
+ * The teacher is told "cancelled" only after the database confirmed it, and
+ * what is then said and mailed comes from the rows the cancellation itself
+ * returned, never from the period the status happens to report: an account can
+ * hold a yearly period that outlives its monthly one. A mail that could not be
+ * sent never undoes a recorded cancellation, and no response waits on the mail.
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -18,9 +21,10 @@ import {
   createTeacherCancelNoticeSender,
   type TeacherCancelNotice,
 } from '../src/lib/teacherCancelNotice';
-import type { PaidTeacherAccess } from '../src/lib/teacherEntitlement';
+import { requirePaidTeacher, type PaidTeacherAccess } from '../src/lib/teacherEntitlement';
 import {
   CANCEL_MESSAGES,
+  NOTICE_LIMIT_MS,
   handleTeacherSubscriptionCancel,
   notifyOwnerOfCancel,
   retryCancelNotice,
@@ -37,11 +41,33 @@ const ORIGIN = 'https://www.noamdoronmath.co.il';
 // Paid at 10:00 in Israel on 1.11.2026; cancelled the next day.
 const NOW = Date.parse('2026-11-02T09:00:00Z');
 const STARTS = '2026-11-01T08:00:00+00:00';
-const RUNNING = { active: true, plan: 'monthly', expiresAt: '2026-12-06T08:00:00+00:00', startsAt: STARTS, cancelRequestedAt: null, cancelNotifiedAt: null };
-/** What noam_teacher_access_cancel answers: the end moved to the end of the paid month. */
-const CANCELLED = { active: true, plan: 'monthly', expiresAt: '2026-12-01T08:00:00+00:00', startsAt: STARTS,
-  cancelRequestedAt: '2026-11-02T09:00:00+00:00', cancelNotifiedAt: null, cancelled: true };
-const CANCELLED_LINE = 'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026, ולא יהיה חיוב נוסף.';
+const MONTH_END = '2026-12-01T08:00:00+00:00';
+const ASKED = '2026-11-02T09:00:00+00:00';
+/** The status of a renewing monthly plan, as the migrated database reports it. */
+const RUNNING = { active: true, plan: 'monthly', expiresAt: '2026-12-06T08:00:00+00:00', startsAt: STARTS,
+  cancelRequestedAt: null, cancelNotifiedAt: null, renewing: true, pendingCancelNotice: null };
+/** The status of the same plan once it is cancelled and the owner was not yet told. */
+const CANCELLED_STATUS = { active: true, plan: 'monthly', expiresAt: MONTH_END, startsAt: STARTS,
+  cancelRequestedAt: ASKED, cancelNotifiedAt: null, renewing: false,
+  pendingCancelNotice: { expiresAt: MONTH_END, cancelRequestedAt: ASKED } };
+/** What the cancellation itself returns about the rows it changed. */
+const FACTS = { cancelled: true, cancelledUntil: MONTH_END, cancelledAt: ASKED, cancelledNotifiedAt: null };
+/** What noam_teacher_access_cancel answers: the status keys, and the facts. */
+const CANCELLED = { ...CANCELLED_STATUS, ...FACTS };
+/** What noam_teacher_access_cancel_notified answers: nothing is owed any more. */
+const MARKED = { ...CANCELLED_STATUS, cancelNotifiedAt: '2026-11-02T09:00:01+00:00', pendingCancelNotice: null };
+const CANCELLED_LINE = 'המנוי בוטל. הגישה שלך נשארת עד 1.12.2026.';
+const CANCELLED_REPLY = { ok: true, cancelled: true, cancelledUntil: '2026-12-01T08:00:00.000Z', message: CANCELLED_LINE };
+const NOTICE: TeacherCancelNotice = { email: TEACHER_EMAIL, paidUntil: '2026-12-01T08:00:00.000Z', cancelRequestedAt: '2026-11-02T09:00:00.000Z' };
+
+// A yearly period of the same account that outlives the monthly one: the
+// status reports the yearly row, and says apart from it that a monthly
+// standing order still renews.
+const YEAR_END = '2027-10-01T08:00:00+00:00';
+const YEARLY_AND_RENEWING = { active: true, plan: 'yearly', expiresAt: YEAR_END, startsAt: '2026-10-01T08:00:00+00:00',
+  cancelRequestedAt: null, cancelNotifiedAt: null, renewing: true, pendingCancelNotice: null };
+const YEARLY_AFTER_CANCEL = { ...YEARLY_AND_RENEWING, renewing: false, pendingCancelNotice: { expiresAt: MONTH_END, cancelRequestedAt: ASKED } };
+const BESIDE_YEARLY_LINE = 'המנוי החודשי בוטל. המנוי השנתי שלך נשאר בתוקף.';
 
 function token(userId: string) {
   return 'header.' + Buffer.from(JSON.stringify({
@@ -79,15 +105,21 @@ function backend(userId: string, answers: Partial<Record<Rpc, Answer>>) {
   return { calls, access: { config, fetch: fetcher as typeof fetch, now: () => NOW } };
 }
 
-function cancelPost(userId: string | null, init: { origin?: string | null; contentType?: string | null; body?: string; method?: string } = {}) {
+type PostInit = { origin?: string | null; contentType?: string | null; contentLength?: string; body?: BodyInit; method?: string };
+function cancelPost(userId: string | null, init: PostInit = {}) {
   const headers: Record<string, string> = {};
   if (userId) headers.cookie = `${TEACHER_SESSION_COOKIE}=${token(userId)}`;
   if (init.origin !== null) headers.origin = init.origin ?? ORIGIN;
   if (init.contentType !== null) headers['content-type'] = init.contentType ?? 'application/json';
+  if (init.contentLength) headers['content-length'] = init.contentLength;
   const method = init.method ?? 'POST';
   return new Request(ORIGIN + '/api/teacherSubscriptionCancel', {
     method, headers, body: method === 'GET' ? undefined : init.body ?? '{"confirm":true}',
-  });
+    ...(init.body instanceof ReadableStream ? { duplex: 'half' } : {}),
+  } as RequestInit);
+}
+function pageVisit(userId: string) {
+  return new Request(ORIGIN + '/teachers/subscription', { headers: { cookie: `${TEACHER_SESSION_COOKIE}=${token(userId)}` } });
 }
 
 /** A mail sender that records what it was asked to send. */
@@ -119,16 +151,73 @@ async function refusal(response: Response, status: number, code: string) {
 }
 
 test('a monthly cancellation is recorded, reported to the owner and answered with the day the access ends', async () => {
-  const { calls, access } = backend(TEACHER, { status: RUNNING, cancel: CANCELLED,
-    cancel_notified: { ...CANCELLED, cancelled: undefined, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' } });
+  const { calls, access } = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: MARKED });
   const { sent, sendNotice } = mail(true);
   const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice });
   assert.equal(response.status, 200);
   for (const [key, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) assert.equal(response.headers.get(key), value, key);
-  assert.deepEqual(await response.json(), { ok: true, cancelled: true, paidUntil: '2026-12-01T08:00:00.000Z', message: CANCELLED_LINE });
+  const body = await response.json();
+  assert.deepEqual(body, CANCELLED_REPLY);
+  // The sentence promises nothing about charges: only the owner stopping the standing order ends them.
+  assert.equal(body.message.includes('חיוב'), false);
   // Paid access first (read only), then the cancellation, then the mark, in that order.
   assert.deepEqual(calls, ['auth', 'status', 'cancel', 'cancel_notified']);
-  assert.deepEqual(sent, [{ email: TEACHER_EMAIL, paidUntil: '2026-12-01T08:00:00.000Z', cancelRequestedAt: '2026-11-02T09:00:00.000Z' }]);
+  assert.deepEqual(sent, [NOTICE]);
+});
+
+test('a yearly period that outlives the monthly one: the standing order is still cancelled and the owner is told about the month', async (t) => {
+  const lines = logs(t);
+  // Before the cancellation the status reports the yearly row. It says nothing of a cancellation afterwards either.
+  const { calls, access } = backend(TEACHER, { status: YEARLY_AND_RENEWING,
+    cancel: { ...YEARLY_AFTER_CANCEL, ...FACTS },
+    // The yearly row the status chooses carries no mark: the mark is read from pendingCancelNotice alone.
+    cancel_notified: { ...YEARLY_AFTER_CANCEL, pendingCancelNotice: null } });
+  const { sent, sendNotice } = mail(true);
+  const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice });
+  assert.equal(response.status, 200, 'a yearly headline is no reason to refuse or to answer "not recorded"');
+  assert.deepEqual(await response.json(), { ok: true, cancelled: true, cancelledUntil: '2026-12-01T08:00:00.000Z', message: BESIDE_YEARLY_LINE });
+  assert.deepEqual(calls, ['auth', 'status', 'cancel', 'cancel_notified'], 'the database is asked whatever plan the status reports');
+  // The notice is about the cancelled month, not about the yearly period.
+  assert.deepEqual(sent, [NOTICE]);
+  assert.equal(sent[0].paidUntil.startsWith('2027'), false);
+  assert.deepEqual(lines, [], 'nothing failed: the mark is confirmed although the chosen row is the yearly one');
+});
+
+test('the monthly row was the longest until the cancellation shortened it: the answer does not follow the row the status now chooses', async (t) => {
+  const lines = logs(t);
+  // Monthly ends 6.12 with its days of grace; a yearly period ends 3.12. Cancelled, the month ends 1.12 and the yearly row is the longest.
+  const yearlyNow = { active: true, plan: 'yearly', expiresAt: '2026-12-03T08:00:00+00:00', startsAt: '2025-12-03T08:00:00+00:00',
+    cancelRequestedAt: null, cancelNotifiedAt: null, renewing: false, pendingCancelNotice: { expiresAt: MONTH_END, cancelRequestedAt: ASKED } };
+  const { calls, access } = backend(TEACHER, { status: RUNNING, cancel: { ...yearlyNow, ...FACTS },
+    cancel_notified: { ...yearlyNow, pendingCancelNotice: null } });
+  const { sent, sendNotice } = mail(true);
+  const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.cancelled, true);
+  assert.equal(body.cancelledUntil, '2026-12-01T08:00:00.000Z');
+  assert.equal(body.message, BESIDE_YEARLY_LINE);
+  assert.deepEqual(sent, [NOTICE]);
+  assert.deepEqual(calls, ['auth', 'status', 'cancel', 'cancel_notified']);
+  assert.deepEqual(lines, []);
+});
+
+test('a confirmed cancellation is a success whatever the status part of the answer looks like', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  // The facts are readable and say "cancelled"; only the status keys around them are broken.
+  for (const statusPart of [
+    {}, { active: 'true' }, { active: false, plan: null, expiresAt: null }, { ...CANCELLED_STATUS, expiresAt: 'soon' },
+    { ...CANCELLED_STATUS, plan: 'lifetime' }, { ...CANCELLED_STATUS, pendingCancelNotice: 'yes' },
+    // The period ended between the two calls.
+    { ...CANCELLED_STATUS, expiresAt: '2026-11-02T08:59:59+00:00' },
+  ]) {
+    const { access } = backend(TEACHER, { status: RUNNING, cancel: { ...statusPart, ...FACTS }, cancel_notified: MARKED });
+    const { sent, sendNotice } = mail(true);
+    const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice });
+    assert.equal(response.status, 200, JSON.stringify(statusPart));
+    assert.deepEqual(await response.json(), CANCELLED_REPLY, JSON.stringify(statusPart));
+    assert.deepEqual(sent, [NOTICE], JSON.stringify(statusPart));
+  }
 });
 
 test('a mail that could not be sent leaves the cancellation in place and is logged without an address', async (t) => {
@@ -144,7 +233,7 @@ test('a mail that could not be sent leaves the cancellation in place and is logg
     const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER),
       { access, sendNotice: sendNotice as Parameters<typeof handleTeacherSubscriptionCancel>[1]['sendNotice'] });
     assert.equal(response.status, 200, name);
-    assert.deepEqual(await response.json(), { ok: true, cancelled: true, paidUntil: '2026-12-01T08:00:00.000Z', message: CANCELLED_LINE }, name);
+    assert.deepEqual(await response.json(), CANCELLED_REPLY, name);
     assert.deepEqual(calls, ['auth', 'status', 'cancel'], name + ': the mark is written only after the mail was accepted');
     assert.deepEqual(lines.map((line) => JSON.parse(line)), [{ event: 'teacher-subscription-cancel', code: 'OWNER_MAIL_FAILED' }], name);
     for (const line of lines) assert.doesNotMatch(line, /@|dana|synthetic|99999999|header\./, name);
@@ -152,11 +241,45 @@ test('a mail that could not be sent leaves the cancellation in place and is logg
   }
 });
 
+test('the first mail fails under a yearly headline, and the next visit finds the notice still owed and sends it', async (t) => {
+  const lines = logs(t);
+  // The cancellation: recorded, the mail refused.
+  const first = backend(TEACHER, { status: YEARLY_AND_RENEWING, cancel: { ...YEARLY_AFTER_CANCEL, ...FACTS } });
+  const refused = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: first.access, sendNotice: mail(false).sendNotice });
+  assert.equal(refused.status, 200);
+  assert.equal((await refused.json()).message, BESIDE_YEARLY_LINE);
+  assert.deepEqual(first.calls, ['auth', 'status', 'cancel']);
+  assert.deepEqual(lines.map((line) => JSON.parse(line)), [{ event: 'teacher-subscription-cancel', code: 'OWNER_MAIL_FAILED' }]);
+
+  // The next visit. The status reports the yearly row (no cancellation on it)
+  // and, apart from it, the notice that is still owed.
+  const visit = backend(TEACHER, { bind: YEARLY_AFTER_CANCEL, cancel_notified: { ...YEARLY_AFTER_CANCEL, pendingCancelNotice: null } });
+  const access = await requirePaidTeacher(pageVisit(TEACHER), { ...visit.access, bind: true });
+  assert.ok(access.ok);
+  assert.deepEqual([access.plan, access.cancelRequestedAt], ['yearly', null]);
+  const retry = mail(true);
+  await retryCancelNotice(pageVisit(TEACHER), access, { sendNotice: retry.sendNotice, access: visit.access });
+  assert.deepEqual(retry.sent, [NOTICE], 'the same notice the cancellation would have sent, so the same mail');
+  assert.deepEqual(visit.calls, ['auth', 'bind', 'cancel_notified']);
+  assert.equal(lines.length, 1, 'the retry logged nothing');
+
+  // Reported: the visit after that sends nothing.
+  const later = backend(TEACHER, { bind: { ...YEARLY_AFTER_CANCEL, pendingCancelNotice: null } });
+  const settled = await requirePaidTeacher(pageVisit(TEACHER), { ...later.access, bind: true });
+  assert.ok(settled.ok);
+  const quiet = mail(true);
+  await retryCancelNotice(pageVisit(TEACHER), settled, { sendNotice: quiet.sendNotice, access: later.access });
+  assert.equal(quiet.sent.length, 0);
+  assert.deepEqual(later.calls, ['auth', 'bind']);
+});
+
 test('the mail is accepted but the mark cannot be written: still a success, and the next visit sends it again', async (t) => {
   for (const [marked, reason] of [
     [() => new Response('{}', { status: 500 }), 'http-500'],
     [() => new Response('{"code":"PGRST202"}', { status: 404 }), 'http-404'],
-    [{ active: true, plan: 'monthly', expiresAt: CANCELLED.expiresAt }, 'answer-shape'],
+    // The status still reports the notice as owed, or does not report it at all.
+    [CANCELLED_STATUS, 'answer-shape'],
+    [{ active: true, plan: 'monthly', expiresAt: MONTH_END, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' }, 'answer-shape'],
   ] as const) {
     const lines = logs(t);
     const { calls, access } = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: marked });
@@ -184,22 +307,15 @@ test('before the migration is applied the route answers 503 and says that e-mail
   assert.deepEqual(lines.map((line) => JSON.parse(line)), [{ event: 'teacher-subscription-cancel', code: 'CANCEL_NOT_AVAILABLE', reason: 'http-404' }]);
 });
 
-test('an answer that does not confirm the cancellation is never reported as cancelled', async (t) => {
+test('an answer in which the database does not say "cancelled" is never reported as cancelled', async (t) => {
   t.mock.method(console, 'error', () => {});
   const unclear: Answer[] = [
     null, [], 'cancelled', {},
-    { cancelled: true },
+    CANCELLED_STATUS,
     { ...CANCELLED, cancelled: 'true' },
     { ...CANCELLED, cancelled: 1 },
+    { ...CANCELLED, cancelled: null },
     { ...CANCELLED, cancelled: undefined },
-    { ...CANCELLED, active: 'true' },
-    { ...CANCELLED, expiresAt: 'soon' },
-    // Confirmed, but the row carries no request time: not a recorded cancellation.
-    { ...CANCELLED, cancelRequestedAt: null },
-    { ...CANCELLED, cancelRequestedAt: 'yes' },
-    { ...CANCELLED, plan: 'yearly' },
-    // The period ended between the two calls.
-    { ...CANCELLED, expiresAt: '2026-11-02T08:59:59+00:00' },
     () => new Response('not json'),
     () => new Response('{"cancelled":true,"pad":"' + 'x'.repeat(3000) + '"}'),
     () => new Response('{}', { status: 401 }),
@@ -218,6 +334,27 @@ test('an answer that does not confirm the cancellation is never reported as canc
   }
 });
 
+test('a confirmed cancellation whose dates cannot be read is still a success, without a date; the notice waits for the next visit', async (t) => {
+  for (const facts of [
+    { cancelled: true },
+    { ...FACTS, cancelledUntil: 'soon' },
+    { ...FACTS, cancelledUntil: null },
+    { ...FACTS, cancelledAt: null },
+    { ...FACTS, cancelledAt: 1793520000 },
+  ]) {
+    const lines = logs(t);
+    const { calls, access } = backend(TEACHER, { status: RUNNING, cancel: { ...CANCELLED_STATUS, ...facts } });
+    const { sent, sendNotice } = mail(true);
+    const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice });
+    assert.equal(response.status, 200, JSON.stringify(facts));
+    assert.deepEqual(await response.json(), { ok: true, cancelled: true, cancelledUntil: null, message: 'המנוי החודשי בוטל.' }, JSON.stringify(facts));
+    assert.equal(sent.length, 0, 'a notice with no dates is not mailed');
+    assert.deepEqual(calls, ['auth', 'status', 'cancel']);
+    assert.deepEqual(lines.map((line) => JSON.parse(line)), [{ event: 'teacher-subscription-cancel', code: 'CANCEL_FACTS_UNREADABLE' }]);
+    t.mock.restoreAll();
+  }
+});
+
 test('a cancellation call that never answers is abandoned on time', async (t) => {
   t.mock.method(console, 'error', () => {});
   const { access } = backend(TEACHER, { status: RUNNING, cancel: () => new Promise<Response>(() => {}) });
@@ -226,29 +363,35 @@ test('a cancellation call that never answers is abandoned on time', async (t) =>
   assert.ok(Date.now() - started < 2000);
 });
 
-test('the database found no running monthly plan to cancel', async () => {
-  for (const cancel of [{ active: false, plan: null, expiresAt: null, cancelled: false }, { ...RUNNING, plan: 'yearly', cancelled: false }]) {
-    const { access } = backend(TEACHER, { status: RUNNING, cancel });
+test('nothing was renewing: a yearly account is told so, any other account that its monthly plan has ended', async () => {
+  const nothing = { cancelled: false, cancelledUntil: null, cancelledAt: null, cancelledNotifiedAt: null };
+  // A yearly plan alone. The database is asked, and finds no monthly row.
+  const yearlyOnly = { ...YEARLY_AND_RENEWING, renewing: false };
+  const yearly = backend(TEACHER, { status: yearlyOnly, cancel: { ...yearlyOnly, ...nothing } });
+  const yearlyMail = mail(true);
+  const yearlyMessage = await refusal(await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: yearly.access, sendNotice: yearlyMail.sendNotice }), 409, 'YEARLY_NOT_RENEWING');
+  assert.equal(yearlyMessage, `המנוי השנתי אינו מתחדש אוטומטית, ולכן אין חידוש לבטל. בקשה להחזר כספי מגישים לפי מדיניות הביטול, בדוא״ל ${business.email} או בטלפון ${business.phone}.`);
+  assert.deepEqual(yearly.calls, ['auth', 'status', 'cancel'], 'the plan in the status is not a reason to skip the database');
+
+  // A monthly account whose period ended, or was already gone, between the two calls.
+  for (const cancel of [{ active: false, plan: null, expiresAt: null, ...nothing }, { ...RUNNING, ...nothing }, { cancelled: false }]) {
+    const { calls, access } = backend(TEACHER, { status: RUNNING, cancel });
     const { sent, sendNotice } = mail(true);
     const message = await refusal(await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice }), 409, 'ALREADY_ENDED');
     assert.equal(message, CANCEL_MESSAGES.ALREADY_ENDED);
     assert.equal(sent.length, 0);
+    assert.deepEqual(calls, ['auth', 'status', 'cancel']);
   }
+  assert.equal(yearlyMail.sent.length, 0);
 });
 
-test('the owner account and a yearly plan have nothing to cancel, and the database is not asked to', async () => {
+test('the owner account has nothing to cancel, and the database is not asked', async () => {
   const owner = backend(config.ownerUserId, {});
   const ownerMail = mail(true);
   const ownerMessage = await refusal(await handleTeacherSubscriptionCancel(cancelPost(config.ownerUserId), { access: owner.access, sendNotice: ownerMail.sendNotice }), 409, 'OWNER_ACCOUNT');
   assert.equal(ownerMessage, 'לחשבון הזה יש גישה קבועה בלי מנוי בתשלום, ולכן אין מה לבטל.');
   assert.deepEqual(owner.calls, ['auth']);
-
-  const yearly = backend(TEACHER, { status: { active: true, plan: 'yearly', expiresAt: '2027-11-01T08:00:00+00:00', startsAt: STARTS } });
-  const yearlyMail = mail(true);
-  const yearlyMessage = await refusal(await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: yearly.access, sendNotice: yearlyMail.sendNotice }), 409, 'YEARLY_NOT_RENEWING');
-  assert.equal(yearlyMessage, `המנוי השנתי אינו מתחדש אוטומטית, ולכן אין חידוש לבטל. בקשה להחזר כספי מגישים לפי מדיניות הביטול, בדוא״ל ${business.email} או בטלפון ${business.phone}.`);
-  assert.deepEqual(yearly.calls, ['auth', 'status']);
-  assert.equal(ownerMail.sent.length + yearlyMail.sent.length, 0);
+  assert.equal(ownerMail.sent.length, 0);
 });
 
 test('only a signed-in teacher with a running paid period reaches the cancellation', async (t) => {
@@ -272,7 +415,7 @@ test('only a signed-in teacher with a running paid period reaches the cancellati
 });
 
 test('the POST is accepted only from the site itself, as JSON, with the confirmation of the page', async () => {
-  const refused: Array<[string, Parameters<typeof cancelPost>[1], number, string]> = [
+  const refused: Array<[string, PostInit, number, string]> = [
     ['another site', { origin: 'https://evil.example.test' }, 403, 'ORIGIN_NOT_ALLOWED'],
     ['no Origin header', { origin: null }, 403, 'ORIGIN_NOT_ALLOWED'],
     ['a look-alike host', { origin: 'https://www.noamdoronmath.co.il.evil.example.test' }, 403, 'ORIGIN_NOT_ALLOWED'],
@@ -283,7 +426,6 @@ test('the POST is accepted only from the site itself, as JSON, with the confirma
     ['a confirmation that is not true', { body: '{"confirm":"true"}' }, 400, 'INVALID_REQUEST'],
     ['not JSON', { body: 'confirm' }, 400, 'INVALID_REQUEST'],
     ['null', { body: 'null' }, 400, 'INVALID_REQUEST'],
-    ['an oversized body', { body: JSON.stringify({ confirm: true, pad: 'x'.repeat(2000) }) }, 400, 'INVALID_REQUEST'],
     ['a GET', { method: 'GET' }, 405, 'METHOD_NOT_ALLOWED'],
   ];
   for (const [name, init, status, code] of refused) {
@@ -295,95 +437,189 @@ test('the POST is accepted only from the site itself, as JSON, with the confirma
   }
 });
 
+test('a body that declares more than the cap is refused before it is read, and one that hides its size after', async () => {
+  // Declared too large. The stream below is never pulled: nothing is read.
+  let pulled = 0;
+  const unread = new ReadableStream<Uint8Array>({ pull(controller) {
+    pulled++;
+    controller.enqueue(new TextEncoder().encode('{"confirm":true}'));
+    controller.close();
+  } }, { highWaterMark: 0 });
+  const declared = backend(TEACHER, { status: RUNNING });
+  const large = cancelPost(TEACHER, { contentLength: '1001', body: unread });
+  await refusal(await handleTeacherSubscriptionCancel(large, { access: declared.access, sendNotice: mail(true).sendNotice }), 413, 'INVALID_REQUEST');
+  assert.equal(pulled, 0, 'refused on the declared size alone');
+  assert.equal(large.bodyUsed, false);
+  assert.deepEqual(declared.calls, ['auth', 'status']);
+
+  // No size declared, or a smaller one than was sent: measured after reading. Even a confirmation is not accepted in it.
+  const oversized = JSON.stringify({ confirm: true, pad: 'x'.repeat(2000) });
+  for (const init of [{ body: oversized }, { body: oversized, contentLength: '16' }] as PostInit[]) {
+    const hidden = backend(TEACHER, { status: RUNNING });
+    await refusal(await handleTeacherSubscriptionCancel(cancelPost(TEACHER, init), { access: hidden.access, sendNotice: mail(true).sendNotice }), 413, 'INVALID_REQUEST');
+    assert.deepEqual(hidden.calls, ['auth', 'status']);
+  }
+
+  // At the cap and honestly declared, the request goes through.
+  const atCap = JSON.stringify({ confirm: true, pad: 'x'.repeat(1000 - '{"confirm":true,"pad":""}'.length) });
+  assert.equal(atCap.length, 1000);
+  const fits = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: MARKED });
+  const accepted = await handleTeacherSubscriptionCancel(cancelPost(TEACHER, { body: atCap, contentLength: '1000' }), { access: fits.access, sendNotice: mail(true).sendNotice });
+  assert.equal(accepted.status, 200);
+});
+
 test('cancelling twice is harmless: the same answer, and no second mail once the owner was told', async () => {
-  const told = { ...CANCELLED, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' };
-  const { cancelled: _cancelled, ...toldStatus } = told;
-  const again = backend(TEACHER, { status: toldStatus, cancel: told });
+  const told = { ...MARKED, ...FACTS, cancelledNotifiedAt: '2026-11-02T09:00:01+00:00' };
+  const again = backend(TEACHER, { status: MARKED, cancel: told });
   const quiet = mail(true);
   const second = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: again.access, sendNotice: quiet.sendNotice });
-  assert.deepEqual(await second.json(), { ok: true, cancelled: true, paidUntil: '2026-12-01T08:00:00.000Z', message: CANCELLED_LINE });
+  assert.deepEqual(await second.json(), CANCELLED_REPLY);
   assert.deepEqual(again.calls, ['auth', 'status', 'cancel']);
   assert.equal(quiet.sent.length, 0);
 
   // Cancelled before, but the owner was never told: this request tells him.
-  const { cancelled: _again, ...pendingStatus } = CANCELLED;
-  const pending = backend(TEACHER, { status: pendingStatus, cancel: CANCELLED, cancel_notified: told });
+  const pending = backend(TEACHER, { status: CANCELLED_STATUS, cancel: CANCELLED, cancel_notified: MARKED });
   const retry = mail(true);
   const third = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: pending.access, sendNotice: retry.sendNotice });
   assert.equal((await third.json()).message, CANCELLED_LINE);
-  assert.equal(retry.sent.length, 1);
+  assert.deepEqual(retry.sent, [NOTICE]);
   assert.deepEqual(pending.calls, ['auth', 'status', 'cancel', 'cancel_notified']);
 });
 
-test('where the host can keep work alive, the answer does not wait for the mail', async () => {
-  const { calls, access } = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: { ...CANCELLED, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' } });
+test('no response waits on the mail: the host keeps the notice alive, or the wait is cut short', async (t) => {
+  assert.deepEqual(NOTICE_LIMIT_MS, { cancel: 7000, pageVisit: 2500 });
+
+  // A host with waitUntil: the answer goes out while the mail is still on its way.
+  const kept = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: MARKED });
   let release!: (accepted: boolean) => void;
-  const sendNotice = () => new Promise<boolean>((resolve) => { release = resolve; });
+  const slowMail = () => new Promise<boolean>((resolve) => { release = resolve; });
   const jobs: Promise<unknown>[] = [];
-  const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access, sendNotice, waitUntil: (job) => { jobs.push(job); } });
+  const response = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: kept.access, sendNotice: slowMail, waitUntil: (job) => { jobs.push(job); } });
   assert.equal(response.status, 200);
   assert.equal(jobs.length, 1);
-  assert.deepEqual(calls, ['auth', 'status', 'cancel'], 'answered while the mail is still on its way');
+  assert.deepEqual(kept.calls, ['auth', 'status', 'cancel'], 'answered while the mail is still on its way');
   release(true);
   await jobs[0];
-  assert.deepEqual(calls, ['auth', 'status', 'cancel', 'cancel_notified']);
+  assert.deepEqual(kept.calls, ['auth', 'status', 'cancel', 'cancel_notified']);
 
-  // A host whose waitUntil refuses: the notice is sent before the answer instead of being lost.
-  const strict = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: { ...CANCELLED, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' } });
+  // No waitUntil and a mail service that never answers: the cancellation is still answered, after the bounded wait.
+  const stalled = backend(TEACHER, { status: RUNNING, cancel: CANCELLED });
+  const never = () => new Promise<boolean>(() => {});
+  let started = Date.now();
+  const bounded = await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: stalled.access, sendNotice: never, noticeLimitMs: 30 });
+  assert.equal(bounded.status, 200);
+  assert.deepEqual(await bounded.json(), CANCELLED_REPLY);
+  assert.ok(Date.now() - started < 1500, 'the answer did not wait for the mail');
+  assert.deepEqual(stalled.calls, ['auth', 'status', 'cancel'], 'nothing is marked for a mail that was not accepted');
+
+  // The limit can be shortened, never extended: asking for longer than the built-in one changes nothing.
+  // (Checked on the source, so the test does not sit through seven seconds.)
+  const handler = readFileSync(new URL('../src/lib/teacherSubscriptionCancel.ts', import.meta.url), 'utf8');
+  assert.match(handler, /const limit = Number\.isFinite\(deps\.noticeLimitMs\) \? Math\.max\(1, Math\.min\(limitMs, deps\.noticeLimitMs!\)\) : limitMs;/);
+  assert.match(handler, /deps, NOTICE_LIMIT_MS\.cancel\);/);
+  assert.match(handler, /deps, NOTICE_LIMIT_MS\.pageVisit\);/);
+
+  // A host whose waitUntil refuses is a host without one: the same bounded wait, and a mail that answers in time is marked.
+  const strict = backend(TEACHER, { status: RUNNING, cancel: CANCELLED, cancel_notified: MARKED });
   const inline = mail(true);
   await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: strict.access, sendNotice: inline.sendNotice,
     waitUntil: () => { throw new Error('inactive context'); } });
   assert.equal(inline.sent.length, 1);
   assert.deepEqual(strict.calls, ['auth', 'status', 'cancel', 'cancel_notified']);
+
+  // The page visit: with waitUntil the retry is handed over and not awaited at all.
+  const visitJobs: Promise<unknown>[] = [];
+  const visit = backend(TEACHER, { cancel_notified: MARKED });
+  let releaseVisit!: (accepted: boolean) => void;
+  const pending = paidAccess({ pendingCancelNotice: { paidUntil: NOTICE.paidUntil, cancelRequestedAt: NOTICE.cancelRequestedAt } });
+  await retryCancelNotice(pageVisit(TEACHER), pending, { access: visit.access, waitUntil: (job) => { visitJobs.push(job); },
+    sendNotice: () => new Promise<boolean>((resolve) => { releaseVisit = resolve; }) });
+  assert.equal(visitJobs.length, 1);
+  assert.deepEqual(visit.calls, [], 'the page went on before the mail answered');
+  releaseVisit(true);
+  await visitJobs[0];
+  assert.deepEqual(visit.calls, ['cancel_notified']);
+
+  // Without waitUntil the page waits a short moment at most, then is served.
+  t.mock.method(console, 'error', () => {});
+  const slowVisit = backend(TEACHER, {});
+  started = Date.now();
+  await retryCancelNotice(pageVisit(TEACHER), pending, { access: slowVisit.access, sendNotice: never, noticeLimitMs: 30 });
+  assert.ok(Date.now() - started < 1500, 'the page did not wait for the mail');
+  assert.deepEqual(slowVisit.calls, []);
 });
 
-const paidAccess = (extra: Partial<PaidTeacherAccess>): PaidTeacherAccess => ({
-  ok: true, userId: TEACHER, expiresAt: Math.floor(NOW / 1000) + 600, email: TEACHER_EMAIL,
-  entitlement: 'paid', plan: 'monthly', paidUntil: '2026-12-01T08:00:00.000Z', periodStart: '2026-11-01T08:00:00.000Z',
-  cancelRequestedAt: null, cancelNotifiedAt: null, ...extra,
-});
+function paidAccess(extra: Partial<PaidTeacherAccess>): PaidTeacherAccess {
+  return {
+    ok: true, userId: TEACHER, expiresAt: Math.floor(NOW / 1000) + 600, email: TEACHER_EMAIL,
+    entitlement: 'paid', plan: 'monthly', paidUntil: '2026-12-01T08:00:00.000Z', periodStart: '2026-11-01T08:00:00.000Z',
+    cancelRequestedAt: null, cancelNotifiedAt: null, renewing: false, pendingCancelNotice: null, ...extra,
+  };
+}
 
-test('the retry sends the notice only for a recorded cancellation the owner was not told about', async (t) => {
-  const request = new Request(ORIGIN + '/teachers/subscription', { headers: { cookie: `${TEACHER_SESSION_COOKIE}=${token(TEACHER)}` } });
+test('the retry follows the notice the database says is owed, whatever period the status reports', async (t) => {
+  const owed = { paidUntil: NOTICE.paidUntil, cancelRequestedAt: NOTICE.cancelRequestedAt };
+  const send: Array<[string, PaidTeacherAccess]> = [
+    ['a cancelled monthly period', paidAccess({ cancelRequestedAt: NOTICE.cancelRequestedAt, pendingCancelNotice: owed })],
+    ['a yearly period beside the cancelled month', paidAccess({ plan: 'yearly', paidUntil: '2027-10-01T08:00:00.000Z', pendingCancelNotice: owed })],
+    ['a newer monthly charge beside the cancelled month', paidAccess({ paidUntil: '2027-01-05T08:00:00.000Z', renewing: true, pendingCancelNotice: owed })],
+  ];
+  for (const [name, access] of send) {
+    const { calls, access: options } = backend(TEACHER, { cancel_notified: MARKED });
+    const { sent, sendNotice } = mail(true);
+    await retryCancelNotice(pageVisit(TEACHER), access, { sendNotice, access: options });
+    assert.deepEqual(sent, [NOTICE], name + ': the dates are the cancelled month\'s, not the reported period\'s');
+    assert.deepEqual(calls, ['cancel_notified'], name);
+  }
+
   const quiet: Array<[string, PaidTeacherAccess]> = [
-    ['not cancelled', paidAccess({})],
-    ['already reported', paidAccess({ cancelRequestedAt: '2026-11-02T09:00:00.000Z', cancelNotifiedAt: '2026-11-02T09:00:01.000Z' })],
-    ['yearly', paidAccess({ plan: 'yearly', cancelRequestedAt: '2026-11-02T09:00:00.000Z' })],
-    ['the owner', paidAccess({ entitlement: 'owner', plan: null, paidUntil: null, periodStart: null })],
+    ['reported: nothing is owed', paidAccess({})],
+    // The chosen row looks cancelled and unreported, but the database says nothing is owed: its word is final.
+    ['nothing owed, though the chosen row carries a cancellation', paidAccess({ cancelRequestedAt: NOTICE.cancelRequestedAt, pendingCancelNotice: null })],
+    ['a yearly period with nothing owed', paidAccess({ plan: 'yearly', pendingCancelNotice: null })],
+    ['the owner', paidAccess({ entitlement: 'owner', plan: null, paidUntil: null, periodStart: null, pendingCancelNotice: owed })],
   ];
   for (const [name, access] of quiet) {
     const { calls, access: options } = backend(TEACHER, {});
     const { sent, sendNotice } = mail(true);
-    await retryCancelNotice(request, access, { sendNotice, access: options });
+    await retryCancelNotice(pageVisit(TEACHER), access, { sendNotice, access: options });
     assert.equal(sent.length, 0, name);
     assert.deepEqual(calls, [], name);
   }
-
-  const pendingAccess = paidAccess({ cancelRequestedAt: '2026-11-02T09:00:00.000Z' });
-  const ok = backend(TEACHER, { cancel_notified: { ...CANCELLED, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' } });
-  const sentMail = mail(true);
-  await retryCancelNotice(request, pendingAccess, { sendNotice: sentMail.sendNotice, access: ok.access });
-  assert.deepEqual(sentMail.sent, [{ email: TEACHER_EMAIL, paidUntil: '2026-12-01T08:00:00.000Z', cancelRequestedAt: '2026-11-02T09:00:00.000Z' }]);
-  assert.deepEqual(ok.calls, ['cancel_notified']);
 
   // Still failing: one log line, no mark, and the page is served.
   const lines = logs(t);
   for (const sendNotice of [mail(false).sendNotice, mail(() => { throw new Error('down'); }).sendNotice, null]) {
     const failing = backend(TEACHER, {});
-    await retryCancelNotice(request, pendingAccess, { sendNotice, access: failing.access });
+    await retryCancelNotice(pageVisit(TEACHER), send[0][1], { sendNotice, access: failing.access });
     assert.deepEqual(failing.calls, []);
   }
   assert.deepEqual(lines.map((line) => JSON.parse(line)), Array(3).fill({ event: 'teacher-subscription-cancel', code: 'OWNER_MAIL_FAILED' }));
-  // Handed to the host when it can keep the work alive.
-  const jobs: Promise<unknown>[] = [];
-  const background = backend(TEACHER, { cancel_notified: { ...CANCELLED, cancelNotifiedAt: '2026-11-02T09:00:01+00:00' } });
-  await retryCancelNotice(request, pendingAccess, { sendNotice: mail(true).sendNotice, access: background.access, waitUntil: (job) => { jobs.push(job); } });
-  assert.equal(jobs.length, 1);
-  assert.equal(await jobs[0], true);
-  assert.equal(await notifyOwnerOfCancel(request, sentMail.sent[0], { sendNotice: mail(false).sendNotice, access: background.access }), false);
+  const other = backend(TEACHER, {});
+  assert.equal(await notifyOwnerOfCancel(pageVisit(TEACHER), NOTICE, { sendNotice: mail(false).sendNotice, access: other.access }), false);
 });
 
-const NOTICE: TeacherCancelNotice = { email: TEACHER_EMAIL, paidUntil: '2026-12-01T08:00:00.000Z', cancelRequestedAt: '2026-11-02T09:00:00.000Z' };
+test('a database that does not report the owed notice falls back to the period it did report', async () => {
+  // The key is absent, not null: only then does the chosen row decide.
+  const unreported = (extra: Partial<PaidTeacherAccess>) => paidAccess({ pendingCancelNotice: undefined, renewing: null, ...extra });
+  const { calls, access: options } = backend(TEACHER, { cancel_notified: MARKED });
+  const { sent, sendNotice } = mail(true);
+  await retryCancelNotice(pageVisit(TEACHER), unreported({ cancelRequestedAt: NOTICE.cancelRequestedAt }), { sendNotice, access: options });
+  assert.deepEqual(sent, [NOTICE]);
+  assert.deepEqual(calls, ['cancel_notified']);
+
+  for (const [name, access] of [
+    ['not cancelled', unreported({})],
+    ['already reported', unreported({ cancelRequestedAt: NOTICE.cancelRequestedAt, cancelNotifiedAt: '2026-11-02T09:00:01.000Z' })],
+    ['yearly', unreported({ plan: 'yearly', cancelRequestedAt: NOTICE.cancelRequestedAt })],
+  ] as Array<[string, PaidTeacherAccess]>) {
+    const none = backend(TEACHER, {});
+    const quiet = mail(true);
+    await retryCancelNotice(pageVisit(TEACHER), access, { sendNotice: quiet.sendNotice, access: none.access });
+    assert.equal(quiet.sent.length, 0, name);
+    assert.deepEqual(none.calls, [], name);
+  }
+});
 
 test('the notice tells the owner who cancelled, the plan, when the access ends and that Grow has to be stopped', async () => {
   const built = await buildTeacherCancelMail(NOTICE);
@@ -497,12 +733,15 @@ test('the mail key stays in middleware: the route and the page receive a functio
   assert.equal(handler.split('console.').length - 1, 1);
   assert.match(handler, /console\.error\(JSON\.stringify\(\{ event: 'teacher-subscription-cancel', code, \.\.\.\(reason \? \{ reason \} : \{\}\) \}\)\);/);
   const logCalls = [...handler.matchAll(/(?<!function )\blog\(([^)]*)\)/g)];
-  assert.ok(logCalls.length >= 4);
+  assert.ok(logCalls.length >= 5);
   for (const call of logCalls) {
     assert.match(call[1], /^(?:'[A-Z_]+'|missing \? 'CANCEL_NOT_AVAILABLE' : 'CANCEL_FAILED')(?:, (?:'answer-shape'|answer\.reason|marked\.reason))?$/, call[0]);
   }
   assert.equal(notice.includes('console.'), false);
   assert.equal(transport.includes('console.'), false);
+  // The route never decides from the plan the status reports before it asks the database.
+  const body = handler.slice(handler.indexOf('export async function handleTeacherSubscriptionCancel'));
+  assert.equal(body.slice(0, body.indexOf("callTeacherAccessRpc(request, 'cancel'")).includes('access.plan'), false);
   // The page asks before it sends, on the page itself.
   assert.equal(/\b(?:confirm|alert|prompt)\(/.test(page.replace(/JSON\.stringify\(\{ confirm: true \}\)/, '')), false, 'no browser dialog');
   assert.match(page, /fetch\('\/api\/teacherSubscriptionCancel', \{\s*method: 'POST',\s*credentials: 'same-origin',\s*cache: 'no-store',\s*headers: \{ 'Content-Type': 'application\/json' \},\s*body: JSON\.stringify\(\{ confirm: true \}\),/);
