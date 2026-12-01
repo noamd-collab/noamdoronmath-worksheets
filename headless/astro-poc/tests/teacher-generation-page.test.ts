@@ -89,16 +89,16 @@ test('the public landing defaults to closed checkout and displays the individual
   const section = (html: string) => parseHTML(html).document.querySelector('#pricing')!;
   const closed = await container.renderToString(Landing, { props: { trial } });
   assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
-  assert.equal(section(closed).querySelector('a[href="/payment"], button, form'), null);
+  assert.equal(section(closed).querySelector('a[href^="/payment"], button, form'), null);
   assert.match(section(closed).textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./);
-  for (const forbidden of ['href="/payment"', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
+  for (const forbidden of ['href="/payment', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
     assert.equal(closed.includes(forbidden), false);
   }
 
   const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
   const offer = section(open);
   const text = offer.textContent.replace(/\s+/g, ' ');
-  assert.equal(offer.querySelectorAll('a[href="/payment"]').length, 2);
+  assert.equal(offer.querySelectorAll('a[href^="/payment"]').length, 2);
   assert.equal(offer.querySelector('button, input, form'), null);
   assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
   assert.match(text, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
