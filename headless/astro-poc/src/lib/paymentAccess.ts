@@ -5,6 +5,7 @@ import {
   type TeacherAccessOptions,
   type TeacherAccessResult,
 } from './teacherAccess';
+import { paidAccessFor, type PaidTeacherAccess } from './teacherEntitlement';
 
 /**
  * The owner account may always open the payment page and create a Grow
@@ -140,6 +141,38 @@ export async function purchaseStateFor(
   const teacher = await requireGoogleTeacher(request, options);
   const owner = teacher.ok && isPaymentTestOwnerEmail(teacher.email);
   return { open: purchaseFlowOpen({ owner, ready }), teacher, linkEnv };
+}
+
+/** What the account already holds, as far as a new purchase is concerned. */
+export type ExistingPaidPeriod =
+  /** Nothing stands in the way: no session yet, no paid period, or the owner rehearsing. */
+  | { state: 'none' }
+  /** A paid period is running: show it, and sell nothing. */
+  | { state: 'active'; access: PaidTeacherAccess }
+  /** The database could not say. Nothing is sold until it can. */
+  | { state: 'unknown' };
+
+/**
+ * A teacher who already pays is not sold a second plan. /payment shows the
+ * running period instead of the form, and /api/checkout builds no Grow link.
+ * The answer is the one the tools use (paidAccessFor), read for the identity
+ * purchaseStateFor already verified, so Auth is still asked once.
+ *
+ * An answer that could not be read sells nothing either: a payment taken
+ * while the database is unreachable could be a second charge, and could not
+ * be turned into access anyway. The owner keeps the form in every case, to
+ * rehearse the purchase.
+ */
+export async function existingPaidPeriodFor(
+  request: Request,
+  purchase: PurchaseRequestState,
+  options: TeacherAccessOptions = {}
+): Promise<ExistingPaidPeriod> {
+  const teacher = purchase.teacher;
+  if (!purchase.open || !teacher.ok || isPaymentTestOwnerEmail(teacher.email)) return { state: 'none' };
+  const paid = await paidAccessFor(request, teacher, options);
+  if (paid.ok) return paid.entitlement === 'paid' ? { state: 'active', access: paid } : { state: 'none' };
+  return paid.status === 402 ? { state: 'none' } : { state: 'unknown' };
 }
 
 /**

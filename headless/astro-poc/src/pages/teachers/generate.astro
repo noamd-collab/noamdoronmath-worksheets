@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
 import { requirePaidTeacher, TEACHER_PURCHASE_PATH } from '../../lib/teacherEntitlement';
+import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
 export const prerender = false;
 // Paid tool: the generator and the saved drafts open only for a paid account or the owner.
 const access = await requirePaidTeacher(Astro.request, { bind: true });
@@ -13,11 +14,12 @@ if (!access.ok && access.status !== 403) return new Response(null, {status: acce
 }});
 for (const [key,value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(key,value);
 if (!access.ok) Astro.response.status = 403;
+const subscription = access.ok ? describeSubscription(access, Date.now()) : null;
 ---
 <BaseLayout companionTeacher={access.ok} title={access.ok ? 'יצירת דף לשיעור | אזור המורים' : 'התחברות ליצירת דפי עבודה | אזור המורים'} description="יצירת טיוטת דף לפי נושא ופרטי השיעור." activeNav="teachers" skipHref="#generation" noindex>
  {access.ok ? <Fragment>
  <main id="generation" class="generation" dir="rtl">
-  <nav class="generation-top" data-teacher-auth="workspace"><a href="/teachers/start">חזרה לאזור המורים</a><span>יצירת דפי עבודה</span><button type="button" data-teacher-logout>התנתקות</button><p id="teacher-auth-status" role="status" aria-live="polite"></p></nav>
+  <nav class="generation-top" data-teacher-auth="workspace"><a href="/teachers/start">חזרה לאזור המורים</a><span>יצירת דפי עבודה</span>{subscription && <a href={TEACHER_SUBSCRIPTION_PATH} data-subscription-link>{subscription.shortLine}</a>}<button type="button" data-teacher-logout>התנתקות</button><p id="teacher-auth-status" role="status" aria-live="polite"></p></nav>
   <header><p class="eyebrow">מהשיעור האחרון, לדף הבא</p><h1>מכינים דף לשיעור</h1><p>בוחרים כיתה, נושא ורמה. ממשיכים לפרטי השיעור ולאישור הטיוטה.</p></header>
   <p id="generation-quota" class="notice" role="status" aria-live="polite">בודקים את מכסת היצירה שלך…</p>
   <p id="generator-availability" class="availability" role="status">בודקים אילו נושאים זמינים ליצירה…</p>

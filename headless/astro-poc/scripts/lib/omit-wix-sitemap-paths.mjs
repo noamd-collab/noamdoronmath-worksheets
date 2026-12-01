@@ -9,8 +9,9 @@
  *   /teachers/login      noindex
  *   /teachers/start      noindex, signed-out visitors are redirected
  *   /teachers/generate   noindex, signed-out visitors are redirected
+ *   /teachers/subscription  noindex, signed-out visitors are redirected
  * The routes themselves are unchanged; only the Wix page list drops them.
- * Our own /sitemap-pages.xml already leaves all six out (siteSitemaps.ts).
+ * Our own /sitemap-pages.xml already leaves all seven out (siteSitemaps.ts).
  * Re-applied from PR #449 (/404 and /dev-loops) and extended for SEO-1.
  */
 
@@ -21,6 +22,7 @@ export const WIX_SITEMAP_OMITTED_PATHS = Object.freeze([
   '/teachers/login',
   '/teachers/start',
   '/teachers/generate',
+  '/teachers/subscription',
 ]);
 
 const PAGES_EXPORT = /export const pages = handlePages\(([\s\S]*?)\);/;

@@ -1,8 +1,9 @@
 /**
  * /payment and the offer on /teachers, rendered through their real server
- * branches. Only three things are substituted: the site shell, the Google
- * identity (one of the results requireGoogleTeacher can return) and the trial
- * lookup. Nothing here contacts Auth, Grow or a database.
+ * branches. Only four things are substituted: the site shell, the Google
+ * identity (one of the results requireGoogleTeacher can return), the paid
+ * period the database reports for that identity, and the trial lookup.
+ * Nothing here contacts Auth, Grow or a database.
  *
  * The harness follows tests/teacher-generation-page.test.ts and adds nested
  * .astro imports, because both pages render a component.
@@ -20,6 +21,8 @@ import { parseHTML } from 'linkedom';
 import { PLANS } from '../src/lib/checkout';
 import { TEACHER_FAQ } from '../src/lib/teacherLandingContent';
 import { PAYMENT_TEST_OWNER_EMAIL } from '../src/lib/paymentAccess';
+import { monthlyCoverageEnd } from '../src/lib/teacherSubscription';
+import business from '../src/data/business.json';
 
 const require = createRequire(import.meta.url);
 // resolvePath is async here: the compiler awaits it for the page's own <script>.
@@ -43,6 +46,7 @@ async function compilePage(relative: string) {
       builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'export const getSecret = () => undefined;', loader: 'js' }));
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
+      builder.onResolve({ filter: /\/teacherEntitlement$/ }, () => ({ path: 'paid', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherGenerationStore$/ }, () => ({ path: 'trial', namespace: 'fixture' }));
       builder.onLoad({ filter: /^shell$/, namespace: 'fixture' }, () => ({ contents: shell.code, loader: 'ts' }));
       // 'anonymous' is a request with no session. 'google:<address>' is a
@@ -54,6 +58,18 @@ async function compilePage(relative: string) {
           if (result === '503') return { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' };
           if (result.startsWith('google:')) return { ok: true, userId: 'test-user', expiresAt: 9999999999, email: result.slice(7) };
           throw new Error('Missing access fixture');
+        }
+      ` }));
+      // What the database reports for the signed-in identity. No header is an
+      // account that never paid; '503' is a lookup that failed; otherwise the
+      // header is the paid period as JSON.
+      builder.onLoad({ filter: /^paid$/, namespace: 'fixture' }, () => ({ loader: 'js', contents: `
+        export async function paidAccessFor(request, access) {
+          const paid = request.headers.get('x-test-paid') || '';
+          if (!paid) return { ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' };
+          if (paid === '503') return { ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' };
+          return { ...access, entitlement: 'paid', periodStart: null, cancelRequestedAt: null, cancelNotifiedAt: null,
+            ...JSON.parse(decodeURIComponent(paid)) };
         }
       ` }));
       builder.onLoad({ filter: /^trial$/, namespace: 'fixture' }, () => ({ loader: 'js', contents: `
@@ -82,10 +98,12 @@ const READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK },
 const NOT_READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fteachers%2Fstart';
 
-async function render(page: Promise<unknown>, path: string, access: string, locals: Record<string, unknown>) {
+async function render(page: Promise<unknown>, path: string, access: string, locals: Record<string, unknown>, paid?: Record<string, unknown> | '503') {
   const container = await AstroContainer.create();
+  const headers: Record<string, string> = { 'x-test-access': access };
+  if (paid) headers['x-test-paid'] = paid === '503' ? paid : encodeURIComponent(JSON.stringify(paid));
   const response = await container.renderToResponse((await page) as Parameters<typeof container.renderToResponse>[0], {
-    request: new Request('https://www.noamdoronmath.co.il' + path, { headers: { 'x-test-access': access } }),
+    request: new Request('https://www.noamdoronmath.co.il' + path, { headers }),
     locals,
   });
   const html = await response.text();
@@ -114,6 +132,7 @@ test('/payment stays closed to a visitor and to a signed-in teacher while a paym
 
 test('/payment, open, shows a visitor the whole checkout form before sign-in, and hands off only after it', async () => {
   for (const access of ['anonymous', '503']) {
+    const rendered = Date.now();
     const { response, html, document } = await render(paymentPage, '/payment', access, READY);
     assert.equal(response.status, 200);
     assertPrivate(response);
@@ -157,6 +176,12 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     assert.equal(plans.length, 2);
     assert.match(plans[0], new RegExp(`^חודשי — ${PLANS.monthly.price} ש״ח לחודש`));
     assert.match(plans[0], /הוראת קבע/);
+    // Until when one charge covers, and what a cancellation leaves in place.
+    const covers = plans[0].match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
+    // One calendar month from the moment the page was rendered (either side of midnight).
+    assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), plans[0]);
+    assert.ok(plans[0].includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'), plans[0]);
+    assert.equal(plans[0].includes('לא יהיה חיוב נוסף'), false, 'the form does not promise what only the owner can make true');
     assert.match(plans[1], new RegExp(`^שנתי — ${PLANS.yearly.price} ש״ח לשנה`));
     assert.match(plans[1], /תשלום אחד\. לא מתחדש אוטומטית\./);
     assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
@@ -228,6 +253,80 @@ test('the owner can rehearse the form on /payment while it is closed to everyone
   assert.equal(response.status, 200);
   assert.equal(response.headers.has('x-robots-tag'), false);
   assert.equal(document.querySelector('form[data-checkout-form] input[name="email"]')!.getAttribute('value'), PAYMENT_TEST_OWNER_EMAIL);
+  // The rehearsal does not depend on what the database holds for the owner's address.
+  for (const paid of [{ plan: 'yearly', paidUntil: '2027-12-01T08:00:00.000Z' }, '503'] as const) {
+    for (const locals of [READY, NOT_READY]) {
+      const rehearsal = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, locals, paid);
+      assert.ok(rehearsal.document.querySelector('form[data-checkout-form]'), JSON.stringify(paid));
+      assert.equal(rehearsal.document.querySelector('[data-existing-subscription]'), null);
+    }
+  }
+});
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const iso = (ms: number) => new Date(ms).toISOString();
+
+test('/payment shows a teacher who already pays the running period instead of the form', async () => {
+  const now = Date.now();
+  const periods = [
+    { name: 'monthly, renewing', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY), periodStart: iso(now - DAY) },
+      line: /^מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\.$/ },
+    { name: 'monthly, before the cancellation migration', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY) },
+      line: /^מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\.$/ },
+    { name: 'monthly, cancelled', paid: { plan: 'monthly', paidUntil: iso(now + 20 * DAY), periodStart: iso(now - 10 * DAY), cancelRequestedAt: iso(now - DAY) },
+      line: /^המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\.$/ },
+    { name: 'yearly', paid: { plan: 'yearly', paidUntil: iso(now + 300 * DAY), periodStart: iso(now - 65 * DAY) },
+      line: /^מנוי שנתי פעיל עד \d{1,2}\.\d{1,2}\.\d{4}\. לא מתחדש אוטומטית\.$/ },
+  ];
+  for (const { name, paid, line } of periods) {
+    const { response, html, document } = await render(paymentPage, '/payment', 'google:teacher@example.test', READY, paid);
+    assert.equal(response.status, 200, name);
+    assertPrivate(response);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', name);
+    assert.ok(document.querySelector('meta[name="robots"][content="noindex, nofollow"]'), name);
+    const main = document.querySelector('main#checkout-main[data-existing-subscription="active"]')!;
+    assert.ok(main, name);
+    assert.equal(document.querySelectorAll('form, input, button, [data-checkout-form]').length, 0, name + ': nothing to fill in or submit');
+    assert.equal(main.querySelector('h1')!.textContent, 'כבר יש לך מנוי לאזור המורים', name);
+    assert.match(main.querySelector('[data-subscription-line]')!.textContent.trim(), line, name);
+    const text = main.textContent.replace(/\s+/g, ' ');
+    assert.match(text, /אין צורך לשלם שוב, ולא נפתח תשלום נוסף\./, name);
+    const link = main.querySelector('a[href="/teachers/subscription"]')!;
+    assert.equal(link.textContent.trim(), 'לעמוד „המנוי שלי”', name);
+    assert.ok(main.querySelector('a[href="/teachers/start"]'), name);
+    assert.equal(text.includes('מנוי חדש אפשר לרכוש אחרי שהגישה מסתיימת.'), name === 'monthly, cancelled', name);
+    // The purchase terms allow extending a yearly plan before it ends; the form is closed, so the page says how.
+    assert.equal(text.includes('כדי להאריך את המנוי השנתי לפני שהוא מסתיים, אפשר לפנות בדוא״ל'), name === 'yearly', name);
+    for (const gone of ['pay.example', '/api/checkout', 'בחירת מסלול', 'teacher@example.test']) {
+      assert.equal(html.includes(gone), false, `${name}: ${gone}`);
+    }
+    assert.ok(text.includes(business.phone) && text.includes(business.email), name + ': help details');
+  }
+});
+
+test('/payment keeps the form closed while the paid period cannot be checked, and opens it for a teacher who never paid', async () => {
+  const unknown = await render(paymentPage, '/payment', 'google:teacher@example.test', READY, '503');
+  assert.equal(unknown.response.status, 200);
+  assertPrivate(unknown.response);
+  assert.equal(unknown.response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const main = unknown.document.querySelector('main#checkout-main[data-existing-subscription="unknown"]')!;
+  assert.ok(main);
+  assert.equal(unknown.document.querySelectorAll('form, input, button').length, 0);
+  assert.equal(main.querySelector('h1')!.textContent, 'לא הצלחנו לבדוק את המנוי שלך');
+  assert.match(main.textContent.replace(/\s+/g, ' '), /התשלום לא נפתח ולא בוצע חיוב\. אפשר לנסות שוב בעוד כמה דקות\./);
+  assert.equal(main.querySelector('[data-subscription-line]'), null);
+  assert.equal(unknown.html.includes('/api/checkout'), false);
+
+  // No paid period: the form, exactly as before.
+  const unpaid = await render(paymentPage, '/payment', 'google:teacher@example.test', READY);
+  assert.ok(unpaid.document.querySelector('form[data-checkout-form]'));
+  assert.equal(unpaid.document.querySelector('[data-existing-subscription]'), null);
+  assert.equal(unpaid.response.headers.has('x-robots-tag'), false);
+
+  // While the purchase is closed, the closed page is shown and nothing is looked up.
+  const closed = await render(paymentPage, '/payment', 'google:teacher@example.test', NOT_READY, '503');
+  assert.equal(closed.document.querySelector('h1')!.textContent, 'בקרוב');
 });
 
 function plansSection(document: Document) {
