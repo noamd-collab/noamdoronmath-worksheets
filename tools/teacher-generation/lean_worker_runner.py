@@ -1,0 +1,469 @@
+"""Cloud worker bridge to the frozen 2.8.17-cloud-pdf-docx lean skill.
+
+Verifies exact per-file SHA-256 hashes of the bundled lean skill and middle-7.3.4
+reference skill before running, uses provider.py's bounded TLS transport for
+OpenAI calls (at most 3 calls total: 1 initial + up to 2 targeted slot repairs),
+and never modifies any skill file on disk.
+"""
+from __future__ import annotations
+
+import argparse
+from copy import deepcopy
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import sys
+import tarfile
+import time
+
+from provider import OPENAI_CHAT_URL, author_config, author_provider, request_author_json
+from validation import GenerationError, reject
+
+HERE = Path(__file__).resolve().parent
+LEAN_MODEL_WINDOW_SECONDS = 420
+LEAN_CALL_TIMEOUT_SECONDS = 240
+LEAN_MAX_CALLS = 3
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _safe_rel(name: str) -> PurePosixPath:
+    p = PurePosixPath(name)
+    if not name or p.is_absolute() or ".." in p.parts or str(p) != name or "\\" in name:
+        raise ValueError("Unsafe skill member path")
+    return p
+
+
+def load_lean_lock(app_dir: Path = HERE) -> dict:
+    lock_path = app_dir / "lean-skill-lock.json"
+    if not lock_path.is_file() or lock_path.is_symlink():
+        raise GenerationError("RUNTIME_NOT_CONFIGURED", "Lean skill lockfile is missing")
+    return json.loads(lock_path.read_text(encoding="utf-8"))
+
+
+def _verify_tree_against_map(root: Path, expected_files: dict[str, str], expected_agg_sha: str, code: str) -> None:
+    if not root.is_dir() or root.is_symlink():
+        reject(code, f"Skill directory missing or symlink: {root}")
+    canonical = json.dumps(expected_files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if _sha(canonical) != expected_agg_sha:
+        reject(code, "Invalid aggregate lock hash")
+    seen: set[str] = set()
+    for p in sorted(root.rglob("*")):
+        if p.is_symlink():
+            reject(code, "Symlinks are forbidden inside locked skill directories")
+        if not p.is_file():
+            continue
+        if "__pycache__" in p.parts or p.name == ".DS_Store":
+            continue
+        rel = p.relative_to(root).as_posix()
+        _safe_rel(rel)
+        if rel not in expected_files or _sha(p.read_bytes()) != expected_files[rel]:
+            reject(code, f"Skill file hash mismatch: {rel}")
+        seen.add(rel)
+    if seen != set(expected_files):
+        reject(code, "Skill directory file set differs from lock")
+
+
+def lean_paths(app_dir: Path = HERE) -> tuple[Path, Path, Path]:
+    lean_dir = Path(os.environ.get("LEAN_SKILL_PATH") or (app_dir / "lean_skill"))
+    elem_raw = os.environ.get("ELEMENTARY_SKILL_PATH")
+    if not elem_raw:
+        reject("RUNTIME_NOT_CONFIGURED", "ELEMENTARY_SKILL_PATH is not configured")
+    mid_raw = os.environ.get("LEAN_MIDDLE_SKILL_PATH")
+    if not mid_raw:
+        default_container = Path("/opt/noam/skills/middle-7.3.4")
+        local_staged = Path("/Users/noamdoron/agy-site/staged-reference-skills/middle-7.3.4/hebrew-math-worksheet-v5")
+        mid_dir = default_container if default_container.is_dir() else local_staged
+    else:
+        mid_dir = Path(mid_raw)
+    return lean_dir, Path(elem_raw), mid_dir
+
+
+def verify_lean_runtime(app_dir: Path = HERE, *, require_extracted_middle: bool = False) -> dict:
+    lock = load_lean_lock(app_dir)
+    lean_spec = lock.get("leanSkill") or {}
+    mid_spec = lock.get("middleReferenceSkill") or {}
+    if lean_spec.get("version") != "2.8.17-cloud-pdf-docx":
+        reject("RUNTIME_NOT_CONFIGURED", "Unexpected lean skill version")
+    lean_dir, elem_dir, mid_dir = lean_paths(app_dir)
+    _verify_tree_against_map(lean_dir, lean_spec["files"], lean_spec["sha256"], "SKILL_LOCK_MISMATCH")
+    if mid_dir.is_dir():
+        _verify_tree_against_map(mid_dir, mid_spec["files"], mid_spec["sha256"], "SKILL_LOCK_MISMATCH")
+    elif require_extracted_middle:
+        reject("RUNTIME_NOT_CONFIGURED", f"Middle 7.3.4 skill directory missing: {mid_dir}")
+    else:
+        archive_path = app_dir / mid_spec["archivePath"]
+        if not archive_path.is_file() or archive_path.is_symlink():
+            reject("RUNTIME_NOT_CONFIGURED", "Middle 7.3.4 skill archive missing")
+        blob = archive_path.read_bytes()
+        if len(blob) != mid_spec["archiveBytes"] or _sha(blob) != mid_spec["archiveSha256"]:
+            reject("SKILL_LOCK_MISMATCH", "Middle 7.3.4 skill archive hash mismatch")
+    if not elem_dir.is_dir():
+        reject("RUNTIME_NOT_CONFIGURED", "Elementary reference skill directory missing")
+    return {
+        "leanSkillVersion": lean_spec["version"],
+        "leanSkillSha256": lean_spec["sha256"],
+        "middleReferenceVersion": mid_spec["version"],
+        "middleReferenceSha256": mid_spec["sha256"],
+        "leanDir": lean_dir,
+        "elementaryDir": elem_dir,
+        "middleDir": mid_dir,
+    }
+
+
+def install_middle_734_archive(app_dir: Path, target_dir: Path) -> None:
+    lock = load_lean_lock(app_dir)
+    spec = lock["middleReferenceSkill"]
+    archive_path = app_dir / spec["archivePath"]
+    blob = archive_path.read_bytes()
+    if len(blob) != spec["archiveBytes"] or _sha(blob) != spec["archiveSha256"]:
+        raise ValueError("middle-7.3.4 archive checksum mismatch")
+    expected_files = spec["files"]
+    canonical = json.dumps(expected_files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if _sha(canonical) != spec["sha256"]:
+        raise ValueError("middle-7.3.4 aggregate lock hash mismatch")
+    found: dict[str, bytes] = {}
+    total = 0
+    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tf:
+        for member in tf:
+            _safe_rel(member.name)
+            if not member.isfile() or member.name not in expected_files or member.name in found:
+                raise ValueError("Unexpected, duplicate or non-file member in middle-7.3.4 archive")
+            total += member.size
+            if member.size > 16_000_000 or total > 32_000_000:
+                raise ValueError("middle-7.3.4 archive exceeds size bound")
+            data = tf.extractfile(member).read()
+            if _sha(data) != expected_files[member.name]:
+                raise ValueError("middle-7.3.4 member hash mismatch: " + member.name)
+            found[member.name] = data
+    if set(found) != set(expected_files):
+        raise ValueError("middle-7.3.4 archive is incomplete")
+    if target_dir.exists():
+        raise ValueError("Target directory for middle-7.3.4 already exists")
+    target_dir.mkdir(mode=0o755, parents=True)
+    for rel, data in found.items():
+        out = target_dir / rel
+        out.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+        with out.open("xb") as f:
+            f.write(data)
+        out.chmod(0o644)
+
+
+def _normalize_lesson_for_lean_skill(lesson: dict, entry: dict) -> dict:
+    if lesson.get("version") == 3 and isinstance(lesson.get("lessonBoundary"), dict) and lesson["lessonBoundary"].get("kind") == "curriculum_scope":
+        return lesson
+    from runtime_catalog import catalog as load_runtime_catalog
+
+    rc = load_runtime_catalog()
+    concept_ids = [f"{entry['topicId']}#{idx}" for idx in range(len(entry.get("allowedConcepts") or [0]))] or [f"{entry['topicId']}#0"]
+    adapted = deepcopy(lesson)
+    adapted["version"] = 3
+    adapted["lessonBoundary"] = {
+        "version": 1,
+        "kind": "curriculum_scope",
+        "curriculumSha256": rc.sha256,
+        "conceptIds": concept_ids,
+    }
+    return adapted
+
+
+def _catalog_title_and_rule(cat: dict, entry: dict, rules: dict, goal: str, fallback_title: str, fallback_rule: str) -> tuple[str, str]:
+    key = entry.get("structuredSourceKey")
+    src = (cat.get("structuredSources") or {}).get(key) if key else None
+    if isinstance(src, dict):
+        goal_rules = src.get("goalRules") or {}
+        rule_txt = goal_rules.get(goal) or src.get("rule") or fallback_rule
+        title_txt = src.get("title") or entry.get("title") or fallback_title
+        return str(title_txt), str(rule_txt)
+    return str(fallback_title or entry.get("title") or "דף עבודה"), str(fallback_rule or "קראו ופתרו.")
+
+
+def author_and_render_lean_job(
+    lesson: dict,
+    target: Path,
+    *,
+    app_dir: Path = HERE,
+    set_phase,
+    lost_check,
+    claimed_at: float | None = None,
+    metadata: dict | None = None,
+    summary: dict | None = None,
+) -> tuple[dict, Path]:
+    """Run one cloud job end-to-end through the verified 2.8.17-cloud-pdf-docx pipeline."""
+    if author_provider() != "openai":
+        reject("PROVIDER_CONFIG_INVALID", "Lean skill cloud runner requires TEACHER_AUTHOR_PROVIDER=openai")
+    verified = verify_lean_runtime(app_dir, require_extracted_middle=True)
+    key, endpoint, chosen_model = author_config()
+    if endpoint != OPENAI_CHAT_URL:
+        reject("PROVIDER_CONFIG_INVALID", "Unexpected OpenAI endpoint")
+
+    lean_dir = verified["leanDir"]
+    elem_dir = verified["elementaryDir"]
+    mid_dir = verified["middleDir"]
+    scripts_dir = lean_dir / "scripts"
+    for p in (str(app_dir), str(scripts_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    import catalog_registry
+    import cloud_author_adapter as caa
+    import rule_extractor
+    import teacher_generator as tg
+
+    tg.DEFAULT_GENERATOR_REPO = app_dir
+    tg.DEFAULT_ELEMENTARY_SKILL = elem_dir
+    tg.DEFAULT_MIDDLE_SKILL = mid_dir
+    caa._ENGINE_REPO_DIR = app_dir
+
+    state = summary if isinstance(summary, dict) else {}
+    measured = metadata if isinstance(metadata, dict) else {}
+    state.update(stage="author", attempts=0, corrections=0)
+    t_start = time.monotonic()
+    claimed = t_start if claimed_at is None else claimed_at
+
+    if target.is_symlink() or target.exists():
+        raise RuntimeError("JOB_PATH_DENIED")
+    target.mkdir(mode=0o700)
+
+    cat = catalog_registry.load_topic_catalog(lean_dir / "topic_catalog.json")
+    try:
+        entry = catalog_registry.resolve_topic_entry(
+            cat,
+            grade_number=int(lesson["gradeNumber"]),
+            topic_id=str(lesson["topicId"]),
+            level=str(lesson["level"]),
+            question_count=int(lesson["questionCount"]),
+            explicit_short_sheet=bool(lesson.get("explicitShortSheet")),
+        )
+    except catalog_registry.CatalogResolutionError as exc:
+        reject("TOPIC_NOT_SUPPORTED_YET", exc.code)
+
+    lean_lesson = _normalize_lesson_for_lean_skill(lesson, entry)
+    grade = int(lean_lesson["gradeNumber"])
+    goal = str(lean_lesson.get("lessonGoal", "practice"))
+    rules = rule_extractor.extract_relevant_rules(
+        grade_number=grade,
+        topic_entry=entry,
+        level=str(lean_lesson["level"]),
+        lesson_goal=goal,
+        elementary_skill_dir=elem_dir,
+        middle_skill_dir=mid_dir,
+    )
+    cfg = caa.validate_backend_provider("openai", chosen_model, "https://api.openai.com/v1", grade=grade)
+    body = caa.build_cloud_request_body(config=cfg, lesson=lean_lesson, extracted_rules=rules)
+
+    agg_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cached_tokens": 0, "reasoning_tokens": 0}
+
+    def _accumulate_usage(u: dict) -> None:
+        if not isinstance(u, dict):
+            return
+        for k in ("prompt_tokens", "completion_tokens", "total_tokens"):
+            if type(u.get(k)) is int:
+                agg_usage[k] += u[k]
+        ptd = u.get("prompt_tokens_details")
+        if isinstance(ptd, dict) and type(ptd.get("cached_tokens")) is int:
+            agg_usage["cached_tokens"] += ptd["cached_tokens"]
+        ctd = u.get("completion_tokens_details")
+        if isinstance(ctd, dict) and type(ctd.get("reasoning_tokens")) is int:
+            agg_usage["reasoning_tokens"] += ctd["reasoning_tokens"]
+
+    def _call_openai(req_body: dict, is_repair: bool) -> dict:
+        if lost_check():
+            raise RuntimeError("JOB_LEASE_LOST")
+        if time.monotonic() - claimed >= LEAN_MODEL_WINDOW_SECONDS:
+            reject("PROVIDER_UNAVAILABLE", "Model call window expired before completion")
+        set_phase("authoring")
+        call_meta: dict = {}
+        try:
+            reply = request_author_json(endpoint, key, req_body, call_meta, LEAN_CALL_TIMEOUT_SECONDS)
+        finally:
+            measured["provider"] = "openai"
+            measured["providerCalled"] = True
+            measured["requestedModel"] = chosen_model
+            if "responseModel" in call_meta:
+                measured["responseModel"] = call_meta["responseModel"]
+            if "responseReceived" in call_meta:
+                measured["responseReceived"] = call_meta["responseReceived"]
+            for k in ("httpStatus", "attempts", "finishReason", "providerError", "timeoutPhase", "replyDefect", "httpDiagnostic"):
+                if k in call_meta:
+                    measured[k] = call_meta[k]
+            _accumulate_usage(call_meta.get("usage") or {})
+            usage_out = {k: agg_usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens") if agg_usage[k] > 0}
+            if agg_usage["cached_tokens"] > 0:
+                usage_out["prompt_tokens_details"] = {"cached_tokens": agg_usage["cached_tokens"]}
+            if agg_usage["reasoning_tokens"] > 0:
+                usage_out["completion_tokens_details"] = {"reasoning_tokens": agg_usage["reasoning_tokens"]}
+            measured["usage"] = usage_out
+            if is_repair:
+                measured["correctionRequested"] = True
+        if not isinstance(reply, dict):
+            reject("INVALID_MODEL_OUTPUT", "Model reply must be a JSON object")
+        return reply
+
+    try:
+        state["attempts"] = 1
+        raw_v2 = _call_openai(body, is_repair=False)
+        state["stage"] = "source"
+        allow_figures = bool((rules.get("figurePolicy") or {}).get("geometryFiguresAllowed"))
+        last_attempt_draft = deepcopy(raw_v2)
+
+        def _repair_slot_cb(*, empty_slots: list[int], refusals: list[dict]) -> dict:
+            nonlocal last_attempt_draft
+            state["corrections"] += 1
+            case_title, case_rule = _catalog_title_and_rule(
+                cat, entry, rules, goal, raw_v2.get("title") or entry.get("title") or "", raw_v2.get("rule_hebrew") or ""
+            )
+            rep_body = caa.build_targeted_repair_request_body(
+                config=cfg,
+                lesson=lean_lesson,
+                empty_slots=empty_slots,
+                refusals=refusals,
+                topic_title=case_title,
+                topic_rule=case_rule,
+                allow_figures=allow_figures,
+                extracted_rules=rules,
+                rejected_draft=last_attempt_draft,
+            )
+            rep_json = _call_openai(rep_body, is_repair=True)
+            state["stage"] = "source"
+            patches: dict = {}
+            for slot_idx, q_patch in zip(empty_slots, rep_json.get("questions") or []):
+                patches[f"Q{slot_idx}"] = q_patch
+            if len(empty_slots) >= int(lean_lesson.get("questionCount") or 20):
+                last_attempt_draft = deepcopy(rep_json)
+                if isinstance(rep_json.get("reserves"), list) and rep_json["reserves"]:
+                    patches["_reserves"] = rep_json["reserves"]
+                if isinstance(rep_json.get("title"), str) and rep_json["title"].strip():
+                    raw_v2["title"] = rep_json["title"]
+                if isinstance(rep_json.get("rule_hebrew"), str) and rep_json["rule_hebrew"].strip():
+                    raw_v2["rule_hebrew"] = rep_json["rule_hebrew"]
+            return patches
+
+        sel = caa.select_with_reserves_and_repairs(
+            raw_v2,
+            grade=grade,
+            requested_count=int(lean_lesson["questionCount"]),
+            eval_fn=caa.safe_eval_math_expr,
+            repair_slot_fn=_repair_slot_cb,
+            max_calls=LEAN_MAX_CALLS,
+            allow_figures=allow_figures,
+            topic_meta=entry,
+        )
+        if not sel.get("passed"):
+            fail_code = str(sel.get("failureCode") or "QUALITY_GATE_FAILED").split(":", 1)[0]
+            if not fail_code.isascii() or not fail_code.replace("_", "").isalnum():
+                fail_code = "QUALITY_GATE_FAILED"
+            state["gate"] = "fail"
+            state["firstCode"] = fail_code[:60]
+            reject("QUALITY_GATE_FAILED", f"Lean skill selection did not pass ({fail_code})")
+
+        clean_title, clean_rule = _catalog_title_and_rule(
+            cat,
+            entry,
+            rules,
+            goal,
+            caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("title") or ""), grade)),
+            caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("rule_hebrew") or ""), grade)),
+        )
+        compiled_for_pipeline = {
+            "version": 4,
+            "title": clean_title,
+            "rule": clean_rule,
+            "sections": [
+                {
+                    "title": clean_title,
+                    "conceptIds": lean_lesson["lessonBoundary"]["conceptIds"],
+                    "questions": [
+                        {
+                            **{k: v for k, v in q.items() if k != "items"},
+                            "items": [{ik: iv for ik, iv in it.items() if ik != "_verifiedAnswer"} for it in q["items"]],
+                        }
+                        for q in sel["questions"]
+                    ],
+                }
+            ],
+        }
+        set_phase("rendering")
+        state["stage"] = "render"
+        pipeline_dir = target / "pipeline"
+        lean_manifest = tg.generate_teacher_worksheet(
+            lean_lesson,
+            pipeline_dir,
+            output_mode="pdf_and_docx",
+            author_fn=(lambda **_kw: compiled_for_pipeline),
+            generator_repo_dir=app_dir,
+            elementary_skill_dir=elem_dir,
+            middle_skill_dir=mid_dir,
+        )
+        gates = lean_manifest.get("gates") or []
+        if lean_manifest.get("status") != "needs_review" or lean_manifest.get("automatedChecksPassed") is not True or not gates or not all(
+            g.get("status") == "PASS" for g in gates
+        ):
+            state["gate"] = "fail"
+            bad_gate = next((str(g.get("name")) for g in gates if g.get("status") != "PASS"), None)
+            if bad_gate:
+                state["gateCode"] = bad_gate[:40]
+            reject("QUALITY_GATE_FAILED", str(lean_manifest.get("errorCode") or "QUALITY_GATE_FAILED"))
+
+        raw_artifacts = lean_manifest.get("artifacts") or []
+        artifacts = []
+        for art in raw_artifacts:
+            kind = art.get("kind")
+            rel_path = str(art.get("path") or "")
+            if kind in ("pdf", "docx") and rel_path in ("deliverables/sheet.pdf", "deliverables/sheet.docx") and (pipeline_dir / rel_path).is_file():
+                artifacts.append({"kind": kind, "path": rel_path, "sha256": art["sha256"], "bytes": art["bytes"]})
+        if {a["kind"] for a in artifacts} != {"pdf", "docx"} or len(artifacts) != 2:
+            reject("QUALITY_GATE_FAILED", "Lean skill did not produce both PDF and DOCX artifacts")
+
+        measured["validated"] = True
+        measured["authorContract"] = "worksheet-source/4"
+        state.update(
+            gate="deliver",
+            printed=len(sel["questions"]),
+            replaced=int(sel.get("reservesUsed", 0)) + int(sel.get("repairedCount", 0)),
+            dropped=max(0, int(lean_lesson["questionCount"]) - len(sel["questions"])),
+        )
+        worker_manifest = {
+            "status": "needs_review",
+            "authoringProfile": "general-skill-source/v1",
+            "automatedChecksPassed": True,
+            "renderingChecksPassed": True,
+            "humanReviewRequired": True,
+            "skill": {
+                "name": "teacher-worksheet-generator",
+                "version": verified["leanSkillVersion"],
+                "sha256": verified["leanSkillSha256"],
+            },
+            "steps": [{"name": str(g["name"]), "status": "PASS"} for g in gates],
+            "artifacts": artifacts,
+            "reviewFindings": [],
+            "unverifiedAnswers": [],
+        }
+        return worker_manifest, pipeline_dir
+    finally:
+        measured["elapsedSeconds"] = round(time.monotonic() - t_start, 3)
+        measured["authorCalls"] = state.get("attempts", 0)
+        measured["correctionCalls"] = state.get("corrections", 0)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--install-middle-734", type=Path, help="Verify and extract middle-7.3.4.tar.gz to target directory")
+    parser.add_argument("--verify", action="store_true", help="Verify lean-skill-lock.json against installed directories")
+    args = parser.parse_args()
+    if args.install_middle_734:
+        install_middle_734_archive(HERE, args.install_middle_734)
+        return
+    if args.verify:
+        info = verify_lean_runtime(HERE)
+        print(json.dumps({k: str(v) if isinstance(v, Path) else v for k, v in info.items()}, ensure_ascii=False))
+        return
+    parser.error("Pass --install-middle-734 <dir> or --verify")
+
+
+if __name__ == "__main__":
+    main()

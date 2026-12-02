@@ -51,7 +51,8 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       if (id && !uuid(id)) return error('INVALID_JOB');
       if (!id) {
         const quota = await store.quota();
-        const health = quota.active && quota.remainingTotal !== 0
+        const quotaExhausted = quota.remainingTotal === 0 || (quota.mode === 'paid' && quota.remainingToday === 0);
+        const health = quota.active && !quotaExhausted
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
         const [jobs, history] = await Promise.all([store.list(), store.createdWorksheets()]);
@@ -91,6 +92,11 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       ? reply({ ok: true, job: existing, reused: true, ...await queuedDispatch(existing, deps.wake) }) : error('REQUEST_CONFLICT', 409);
     const quota = await store.quota();
     if (!quota.active) return error('TRIAL_CLOSED', 403);
+    if (quota.mode === 'paid' && quota.remainingToday === 0) {
+      const jobs = await store.list();
+      return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')
+        ? error('GENERATION_ACTIVE', 423) : error('DAILY_GENERATION_LIMIT', 429);
+    }
     if (quota.remainingTotal === 0) {
       const jobs = await store.list();
       return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')

@@ -213,6 +213,66 @@ class RuleTests(unittest.TestCase):
             with self.subTest(untouched=untouched):
                 self.assertEqual(normalize_rich(untouched, 8, domain=geometry), (untouched, []))
 
+    def test_plural_adjective_and_preposition_closed_lists_and_negatives(self):
+        geometry = "גיאומטרי"
+        positives = [
+            ("האלכסונים AC ו־BD חוצים זה את זה.",
+             "האלכסונים [[segment:AC]] ו־[[segment:BD]] חוצים זה את זה.",
+             "האלכסונים $AC$ ו־$BD$ חוצים זה את זה."),
+            ("אורכי הבסיסים AB ו־CD נתונים.",
+             "אורכי הבסיסים [[segment:AB]] ו־[[segment:CD]] נתונים.",
+             "אורכי הבסיסים $AB$ ו־$CD$ נתונים."),
+            ("הניצבים AB ו־AC מאונכים זה לזה.",
+             "הניצבים [[segment:AB]] ו־[[segment:AC]] מאונכים זה לזה.",
+             "הניצבים $AB$ ו־$AC$ מאונכים זה לזה."),
+            ("חשבו את אורך השוק המשופעת BC.",
+             "חשבו את אורך השוק המשופעת [[segment:BC]].",
+             "חשבו את אורך השוק המשופעת $BC$."),
+            ("בטרפז ישר־זווית ABCD נתון גובה.",
+             "בטרפז ישר־זווית [[polygon:ABCD]] נתון גובה.",
+             "בטרפז ישר־זווית $ABCD$ נתון גובה."),
+            ("בטרפז ישר־הזווית ABCD נתון גובה.",
+             "בטרפז ישר־הזווית [[polygon:ABCD]] נתון גובה.",
+             "בטרפז ישר־הזווית $ABCD$ נתון גובה."),
+            ("בטרפז שווה־שוקיים ABCD נתון שוק.",
+             "בטרפז שווה־שוקיים [[polygon:ABCD]] נתון שוק.",
+             "בטרפז שווה־שוקיים $ABCD$ נתון שוק."),
+            ("בטרפז שווה־השוקיים ABCD נתון שוק.",
+             "בטרפז שווה־השוקיים [[polygon:ABCD]] נתון שוק.",
+             "בטרפז שווה־השוקיים $ABCD$ נתון שוק."),
+            ("הקטע CH הוא גובה אל AB.",
+             "הקטע [[segment:CH]] הוא גובה אל [[segment:AB]].",
+             "הקטע $CH$ הוא גובה אל $AB$."),
+        ]
+        for before, after, printed in positives:
+            with self.subTest(before=before):
+                result, notes = normalize_rich(before, 8, domain=geometry)
+                self.assertEqual(result, after)
+                self.assertIn("LABEL_NOUN", [note["code"] for note in notes])
+                self.assertEqual(normalize_rich(result, 8, domain=geometry), (result, []))
+                self.assertEqual(rich_text(accepted(result, 8), 8), printed)
+                # Grades 1-6 are unaffected by middle-school label typing.
+                self.assertEqual(normalize_rich(before, 6), (before, []))
+                self.assertEqual(normalize_rich(before, 4), (before, []))
+
+        # Unapproved expressions: possessives, defective spellings, open words, wrong lengths, bare prepositions.
+        negatives = [
+            "צלעו AB נתונה.",
+            "אלכסונו AC שווה ליתר.",
+            "הריבוע שצלעו BC.",
+            "השוק המשפעת BC.",
+            "המשלש ABC נתון.",
+            "דני שאל AB.",
+            "בעל AB נתון.",
+            "ל-AB יש אורך.",
+            "הקוד XYZ נתון.",
+            "גובה הטרפז AD.",
+            "הבסיס הוא AB.",
+        ]
+        for untouched in negatives:
+            with self.subTest(untouched=untouched):
+                self.assertEqual(normalize_rich(untouched, 8, domain=geometry), (untouched, []))
+
     def test_spellings_with_two_readings_stay_untouched(self):
         for grade, value in [(8, "[[3,5]]"), (8, "[[5\u201310]]"), (4, "[[2½]]"), (4, "[[3_8]]"), (4, "[[3x = 12]]"),
                              (8, "[[√25x]]"), (4, "[[5 + ... = 9]]"), (4, "[[1 000]]")]:

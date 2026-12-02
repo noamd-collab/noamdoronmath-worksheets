@@ -532,3 +532,51 @@ test('trial admissions require the actor-safe renderer and a remaining slot; clo
   assert.equal((await (await handleTeacherGeneration(post(),f.deps)).json()).reused,true);
   assert.ok(!f.calls.includes('enqueue'));
 });
+
+test('paid monthly subscriber gets 3 sheets per day, skips wake when exhausted, and maps DAILY_GENERATION_LIMIT', async () => {
+  const subscriber = '55555555-5555-4555-8555-555555555555';
+  const paidRaw = {
+    mode: 'paid' as const,
+    active: true,
+    plan: 'monthly' as const,
+    paidUntil: '2027-01-02T10:00:00Z',
+    totalLimit: null,
+    remainingTotal: null,
+    dailyLimit: 3,
+    remainingToday: 2,
+    resetsAt: '2026-12-02T22:00:00Z',
+    startsAt: null,
+    endsAt: null,
+  };
+  const store = createGenerationStore('sub-token', async (url, init) => {
+    if (String(url).endsWith('/rpc/noam_teacher_generation_quota_status')) return Response.json({ ...paidRaw, extra: 'ignored' });
+    return Response.json({ code: 'PT429', message: 'DAILY_GENERATION_LIMIT' }, { status: 429 });
+  }, 'fixture-server-key');
+  assert.deepEqual(await store.quota(), paidRaw);
+  await assert.rejects(store.enqueue({}), e => e instanceof GenerationStoreError && e.code === 'DAILY_GENERATION_LIMIT' && e.status === 429);
+
+  const f = fixture();
+  f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9 });
+  let remainingToday = 3;
+  f.store.quota = async () => ({ ...paidRaw, remainingToday });
+  const baseline = await f.store.health(); f.calls.length = 0;
+  f.store.health = async () => { f.calls.push('health'); return { ...baseline, capabilities: { ...baseline.capabilities, trialActorIsolation: 1 } }; };
+  f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
+  f.store.enqueue = async (row) => { assert.equal(row.owner_id, subscriber); f.calls.push('enqueue'); return job; };
+
+  assert.equal((await handleTeacherGeneration(post(), f.deps)).status, 202);
+  assert.ok(f.calls.includes('enqueue'));
+
+  // Exhausted daily cap: no wake, no bot verification, no enqueue; returns 429 DAILY_GENERATION_LIMIT (or 423 if active)
+  remainingToday = 0; f.calls.length = 0;
+  const statusGet = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+  assert.equal(statusGet.online, false);
+  assert.ok(!f.calls.includes('wake') && !f.calls.includes('health'));
+
+  f.calls.length = 0;
+  await code(await handleTeacherGeneration(post(), f.deps), 429, 'DAILY_GENERATION_LIMIT');
+  assert.ok(!f.calls.includes('wake') && !f.calls.includes('bot') && !f.calls.includes('enqueue'));
+
+  f.store.list = async () => [{ id: jobId, status: 'running' }];
+  await code(await handleTeacherGeneration(post(), f.deps), 423, 'GENERATION_ACTIVE');
+});

@@ -201,6 +201,10 @@ for (const identity of ['owner','teacher'] as const) test(identity+' can access 
   assert.equal(document.querySelectorAll('#create-button').length, 1);
   assert.equal(document.querySelectorAll('script[src="/teachers/generation-v3.js"]').length, 1);
   assert.ok(document.querySelector('#generation-history')!.hasAttribute('open'));
+  assert.equal(
+    document.querySelector('#generation-beta-notice')!.textContent.trim(),
+    'המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים',
+  );
 });
 
 test('anonymous history link retains the requested view through sign-in', async()=>{

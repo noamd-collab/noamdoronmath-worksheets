@@ -62,7 +62,7 @@ class PrintedProseTests(unittest.TestCase):
 
     def test_ambiguous_or_unsupported_strings_still_fail_strict_validation(self):
         for raw in ("12–18", "12-18", "12:30", "1/2/2026", "2x+1", "x + 2 = 5", "12 34",
-                    "1,23", "1e3", ".5", "abc", "XYZ", "A1", "3+x", "מלאו <A> כאן", "$2",
+                    "1,23", "1e3", ".5", "abc", "ABCDEF", "A1", "3+x", "מלאו <A> כאן", "$2",
                     "1.2.3", "25%%", "קוד#123", "ערך (1,234)"):
             with self.subTest(raw=raw), self.assertRaises(GeneralSourceError):
                 rich(spans("הנתון הוא " + raw + ".", 8), 8)

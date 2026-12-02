@@ -18,8 +18,11 @@ const generalCapabilities={profile:'general-skill-source/v1',curriculumSha256:GE
  topics:curriculum.topics.map(t=>({...t,enabled:true,readiness:'private_draft',e2eVerified:false,
   levels:t.topicId.startsWith('g9m:')?['b']:t.topicId.startsWith('g9r:')?['a','e']:['b','a','e'],
   questionCounts:Array.from({length:31-getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!},(_,i)=>getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!+i)}))};
-type Quota = {mode:'owner'|'trial';totalLimit:null|5;remainingTotal:number|null;startsAt:string|null;endsAt:string|null;active:boolean};
+type Quota = {mode:'owner'|'paid'|'trial';totalLimit:null|5;remainingTotal:number|null;dailyLimit?:number|null;remainingToday?:number|null;resetsAt?:string|null;plan?:'monthly'|'yearly'|null;paidUntil?:string|null;startsAt:string|null;endsAt:string|null;active:boolean};
 const ownerQuota: Quota = {mode:'owner',totalLimit:null,remainingTotal:null,active:true,startsAt:null,endsAt:null};
+function paidQuota(remainingToday:number, resetsAt:string, dailyLimit=3): Quota {
+  return {mode:'paid',active:true,plan:'monthly',paidUntil:new Date(Date.parse(resetsAt)+30*86400000).toISOString(),totalLimit:null,remainingTotal:null,dailyLimit,remainingToday,resetsAt,startsAt:null,endsAt:null};
+}
 function trialQuota(remainingTotal:number, endsAt:string, active=true): Quota {
   return {mode:'trial',totalLimit:5,remainingTotal,active,startsAt:new Date(Date.parse(endsAt)-72*3600000).toISOString(),endsAt};
 }
@@ -699,4 +702,58 @@ test('a saved job outside recent activity recovers by its owner-scoped ID; 404 a
   assert.equal(app.timers.size,0);assert.equal(app.posts.length,0);
   assert.equal(Boolean(app.element('generation-history').open),false);
  }
+});
+
+test('paid subscriber sees permanent beta notice, 3-per-day quota, exhausted cap block, and 1-click retry on failed sheet', async () => {
+ const resetsAt = new Date(Date.now() + 8 * 3600_000).toISOString();
+ const app = harness({ quota: paidQuota(3, resetsAt, 3), general: true });
+ await app.flush();
+ assert.equal(
+  app.element('generation-beta-notice').textContent,
+  'המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים',
+ );
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'מנוי פעיל · יתרת היצירות להיום: 3 מתוך 3 (מתחדשת בחצות לפי שעון ישראל). יצירה שלא הושלמה אינה נספרת במכסה.',
+ );
+ assert.equal(app.element('generation-creator').hidden, false);
+
+ await app.choose('7', 'g7:equations');
+ await app.submit();
+ assert.equal(app.element('create-button').disabled, false);
+
+ app.pendingReplies.push({
+  body: { ok: true, job: { id: '10000000-0000-4000-8000-000000000044', status: 'queued', phase: 'queued', request_key: '00000000-0000-4000-8000-000000000001' } },
+ });
+ app.setJobs([
+  { id: '10000000-0000-4000-8000-000000000044', request_key: '00000000-0000-4000-8000-000000000001', lesson: { topicId: 'g7:equations' }, status: 'failed', error_code: 'QUALITY_GATE_FAILED', created_at: new Date().toISOString() },
+ ]);
+ await app.click('create-button');
+ assert.equal(app.posts.length, 1);
+ assert.match(app.element('generation-status').textContent, /התוכן שנוצר לא עבר את בדיקות הדף.*ניסיון שלא הושלם אינו נספר במכסה היומית/);
+ assert.equal(app.element('retry-generation').hidden, false);
+ assert.equal(app.element('retry-generation').disabled, false);
+ assert.equal(app.element('retry-generation').textContent, 'נסו שוב');
+
+ app.pendingReplies.push({
+  body: { ok: true, job: { id: '10000000-0000-4000-8000-000000000045', status: 'queued', phase: 'queued', request_key: '00000000-0000-4000-8000-000000000002' } },
+ });
+ app.setQuota(paidQuota(2, resetsAt, 3));
+ app.setJobs([
+  { id: '10000000-0000-4000-8000-000000000045', request_key: '00000000-0000-4000-8000-000000000002', lesson: { topicId: 'g7:equations' }, status: 'running', phase: 'authoring', created_at: new Date().toISOString() },
+ ]);
+ await app.click('retry-generation');
+ assert.equal(app.posts.length, 2);
+ assert.notEqual(app.posts[1].requestKey, app.posts[0].requestKey);
+ assert.deepEqual(app.posts[1].lesson, app.posts[0].lesson);
+
+ app.setQuota(paidQuota(0, resetsAt, 3));
+ app.setJobs([]);
+ await app.click('refresh-generation');
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',
+ );
+ assert.equal(app.element('generation-creator').hidden, true);
+ assert.equal(Boolean(app.element('generation-history').open), true);
 });

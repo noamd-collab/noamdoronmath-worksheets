@@ -666,6 +666,7 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(links[0].getAttribute('href'), '/teachers/subscription');
   assert.equal(clean(links[0].textContent), `המנוי שלי: חודשי, החיוב הבא ${formatSubscriptionDate(addCalendarMonth(start))}`);
   assert.ok(header.querySelector('[data-teacher-logout]'), 'the header keeps its other controls');
+  assert.ok(monthly.document.querySelector('.trial-entry a[href="/teachers/generate"]'), 'a paid teacher sees the generator entry on /teachers/start even when free trial is closed');
   t.mock.restoreAll();
 
   const end = addCalendarMonth(start);
