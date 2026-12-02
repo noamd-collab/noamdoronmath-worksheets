@@ -161,13 +161,14 @@ export function grantDaysFor(
 // Keep the accepted Grow amounts independent of when the new offer is displayed.
 // A payment at the former price may arrive after the checkout changes.
 const YEARLY_CHARGES_AGOROT = new Set([22_750, 32_500, 40_000]);
+const INTRODUCTORY_MONTH_AGOROT = 2_730;
 
 /** The price is the plan identity: the browser never sends an amount. */
 export function planForAmount(amountAgorot: number): { plan: PlanId; days: number } | null {
   if (YEARLY_CHARGES_AGOROT.has(amountAgorot)) {
     return { plan: 'yearly', days: grantDaysFor('yearly') };
   }
-  if (amountAgorot === 2_730 || amountAgorot === Math.round(PLANS.monthly.price * 100)) {
+  if (amountAgorot === INTRODUCTORY_MONTH_AGOROT || amountAgorot === Math.round(PLANS.monthly.price * 100)) {
     return { plan: 'monthly', days: grantDaysFor('monthly') };
   }
   return null;
@@ -450,6 +451,13 @@ export async function handleGrowNotification(input: {
         // Non-2xx on purpose: the payment is real and the grant must be retried.
         log({ kind: 'grant_failed', reason: granted.code });
         return refuse(500, granted.code);
+      }
+      // Grow identifies an actual later collection by its recurring-run source and standing order ID.
+      // The first PaymentLinks notification and older static-page events can have different shapes.
+      if (!granted.alreadyGranted && notification.amountAgorot === INTRODUCTORY_MONTH_AGOROT &&
+          notification.recurring && notification.directDebitId &&
+          text(parsed.payload.paymentSource) === 'ריצת הוראת קבע') {
+        log({ kind: 'price_mismatch', reason: 'INTRODUCTORY_AMOUNT_ON_RENEWAL' });
       }
       return { status: 200, body: { ok: true, handled: 'granted', duplicate: granted.alreadyGranted } };
     }

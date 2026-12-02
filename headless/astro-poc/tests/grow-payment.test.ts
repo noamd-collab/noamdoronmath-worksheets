@@ -631,10 +631,37 @@ describe('notification endpoint — outcomes', () => {
   });
 
   it('grants the discounted first monthly charge and the regular renewal', async () => {
-    for (const price of [27.30, 39]) {
-      const result = await notify(jsonRequest(paymentLinkBody(price)));
-      assert.equal(result.status, 200);
-      assert.deepEqual(result.calls[0].body, expectedGrant('monthly', 'grow-1234567', price));
+    const first = await notify(jsonRequest(paymentLinkBody(27.30)));
+    assert.equal(first.status, 200);
+    assert.deepEqual(first.calls[0].body, expectedGrant('monthly', 'grow-1234567', 27.30));
+    assert.deepEqual(first.lines, []);
+
+    const renewal = await notify(jsonRequest(flatBody(39)));
+    assert.equal(renewal.status, 200);
+    assert.deepEqual(renewal.calls[0].body, expectedGrant('monthly', 'grow-ABCD1234', 39));
+    assert.deepEqual(renewal.lines, []);
+  });
+
+  it('flags the introductory amount once on a confirmed renewal and preserves the paid month', async () => {
+    const result = await notify(jsonRequest(flatBody(27.30)));
+    assert.deepEqual(result.calls[0].body, expectedGrant('monthly', 'grow-ABCD1234', 27.30));
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.body, { ok: true, handled: 'granted', duplicate: false });
+    assert.deepEqual(result.lines, ['{"event":"grow-notify","kind":"price_mismatch","reason":"INTRODUCTORY_AMOUNT_ON_RENEWAL"}']);
+
+    const replay = await notify(jsonRequest(flatBody(27.30)), { reply: { granted: false, duplicate: true } });
+    assert.deepEqual(replay.body, { ok: true, handled: 'granted', duplicate: true });
+    assert.deepEqual(replay.lines, []);
+  });
+
+  it('does not identify a first or ambiguous flat charge as a renewal by price or type alone', async () => {
+    for (const override of [
+      { paymentSource: undefined }, { paymentSource: 'עמוד מכירה' },
+      { directDebitId: undefined }, { paymentType: 'רגיל' },
+    ]) {
+      const result = await notify(jsonRequest(flatBody(27.30, override)));
+      assert.equal(result.body.handled, 'granted');
+      assert.deepEqual(result.lines, []);
     }
   });
 
