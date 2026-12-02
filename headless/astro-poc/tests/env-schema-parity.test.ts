@@ -46,7 +46,7 @@ describe('env schema parity', () => {
     }
     for (const file of ['astro.config.mjs', 'astro.config.preview.mjs']) {
       const config = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-      for (const key of [...checkoutLinks, 'GROW_PAYMENT_URL_PRIVATE_LESSON_200']) {
+      for (const key of [...checkoutLinks, 'GROW_PAYMENT_URL_PRIVATE_LESSON_200', 'GROW_NEW_PURCHASES_OPEN']) {
         assert.ok(
           config.includes(`${key}: envField.string({ context: 'server', access: 'secret', optional: true })`),
           `${file}: ${key} must be an optional server secret`

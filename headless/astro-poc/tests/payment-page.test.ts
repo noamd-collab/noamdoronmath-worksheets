@@ -43,7 +43,7 @@ async function compilePage(relative: string) {
     plugins: [{ name: 'payment-page-test', setup(builder) {
       // Local renderer has no Wix runtime binding for the optional demonstration video.
       builder.onResolve({ filter: /^astro:env\/server$/ }, () => ({ path: 'env', namespace: 'fixture' }));
-      builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'export const getSecret = () => undefined;', loader: 'js' }));
+      builder.onLoad({ filter: /^env$/, namespace: 'fixture' }, () => ({ contents: 'export const getSecret = () => undefined; export const GROW_PAYMENT_URL_PRIVATE_LESSON_200 = "https://pay.grow.link/synthetic-200";', loader: 'js' }));
       builder.onResolve({ filter: /BaseLayout\.astro$/ }, () => ({ path: 'shell', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherAccess$/ }, () => ({ path: 'access', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/teacherEntitlement$/ }, () => ({ path: 'paid', namespace: 'fixture' }));
@@ -94,8 +94,8 @@ const teachersPage = compilePage('../src/pages/teachers.astro');
 
 const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
-const READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
-const NOT_READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
+const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
+const NOT_READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
 async function render(page: Promise<unknown>, path: string, access: string, locals: Record<string, unknown>, paid?: Record<string, unknown> | '503') {
@@ -275,13 +275,14 @@ test('/payment, open and signed in, shows the form with the Google address read-
 });
 
 test('the owner can rehearse the form on /payment while it is closed to everyone else', async () => {
-  const { response, document } = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, NOT_READY);
+  const rehearsalShop = { ...NOT_READY, growPaymentUrls: { ...NOT_READY.growPaymentUrls, decemberMonthly: MONTHLY_LINK } };
+  const { response, document } = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, rehearsalShop);
   assert.equal(response.status, 200);
   assert.equal(response.headers.has('x-robots-tag'), false);
   assert.equal(document.querySelector('form[data-checkout-form] input[name="email"]')!.getAttribute('value'), PAYMENT_TEST_OWNER_EMAIL);
   // The rehearsal does not depend on what the database holds for the owner's address.
   for (const paid of [{ plan: 'yearly', paidUntil: '2027-12-01T08:00:00.000Z' }, '503'] as const) {
-    for (const locals of [READY, NOT_READY]) {
+    for (const locals of [READY, rehearsalShop]) {
       const rehearsal = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, locals, paid);
       assert.ok(rehearsal.document.querySelector('form[data-checkout-form]'), JSON.stringify(paid));
       assert.equal(rehearsal.document.querySelector('[data-existing-subscription]'), null);
@@ -422,4 +423,31 @@ test('the public teacher page exposes its sales metadata, one H1 and matching FA
     assert.equal(details.querySelector('p')!.textContent.trim(), entry.acceptedAnswer.text);
   });
   assert.ok(questions.at(-1)!.querySelector('a[href="/cancellation"]'));
+});
+
+test('during a sales pause the public prices are visible and customer details stay out of the page', async () => {
+  for (const locals of [{ ...READY, growNewPurchasesOpen: false }, {}]) {
+    for (const access of ['anonymous', 'google:' + PAYMENT_TEST_OWNER_EMAIL, 'google:teacher@example.test']) {
+      const { document } = await render(paymentPage, '/payment', access, locals);
+      const pricing = document.querySelector('[data-checkout-paused]')!;
+      assert.ok(pricing);
+      assert.match(pricing.textContent, /חודשי.*שנתי/s);
+      assert.ok(pricing.querySelector('a[href="/teachers/subscription"]'));
+      assert.equal(document.querySelector('form, input[name="email"], [data-checkout-login]'), null);
+    }
+    const { document } = await render(teachersPage, '/teachers', 'anonymous', locals);
+    assert.ok(document.querySelector('#pricing'));
+    assert.equal(document.querySelector('a[href^="/payment?"]'), null);
+  }
+});
+
+test('the lesson keeps the public price and exposes the new Grow URL only after the separate release', async () => {
+  const lesson = compilePage('../src/pages/private-lesson.astro');
+  for (const open of [false, true]) {
+    const { document } = await render(lesson, '/private-lesson', 'anonymous', { growNewPurchasesOpen: open });
+    assert.match(document.querySelector('.co-lede')!.textContent, /200 ₪/);
+    assert.equal(document.querySelector('[data-payment-url]')?.getAttribute('data-payment-url') ?? null,
+      open ? 'https://pay.grow.link/synthetic-200' : null);
+    assert.equal(document.querySelector('input[name="firstName"]') !== null, open);
+  }
 });

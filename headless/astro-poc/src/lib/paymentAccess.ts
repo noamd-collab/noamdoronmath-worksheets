@@ -32,6 +32,7 @@ export async function allowPaymentTesting(
  * env schema declares these names in both Astro configs.
  */
 export type PurchaseSettings = {
+  GROW_NEW_PURCHASES_OPEN?: string | null;
   GROW_PAYMENT_URL_MONTHLY?: string | null;
   GROW_PAYMENT_URL_YEARLY?: string | null;
   GROW_PAYMENT_URL_YEARLY_325?: string | null;
@@ -87,12 +88,14 @@ export function purchaseFlowOpen(input: { owner: boolean; ready: boolean }): boo
  * answer. The four secrets stay in middleware and never enter locals.
  */
 export type PurchaseLocals = {
+  growNewPurchasesOpen?: boolean;
   growPaymentUrls?: { monthly: string; yearly: string; yearly325?: string; decemberMonthly?: string; decemberYearly?: string };
   growPurchaseReady?: boolean;
 };
 
 export function purchaseLocalsFrom(settings: PurchaseSettings): Required<PurchaseLocals> {
   return {
+    growNewPurchasesOpen: settings.GROW_NEW_PURCHASES_OPEN === 'true',
     growPaymentUrls: {
       monthly: text(settings.GROW_PAYMENT_URL_MONTHLY),
       yearly: text(settings.GROW_PAYMENT_URL_YEARLY),
@@ -102,6 +105,14 @@ export function purchaseLocalsFrom(settings: PurchaseSettings): Required<Purchas
     },
     growPurchaseReady: purchaseCanBeHonoured(settings),
   };
+}
+
+/** New sales need a separate, explicit server-side release after Grow is ready. */
+export function newPurchasesOpen(
+  locals: PurchaseLocals | undefined,
+  env: Record<string, string | undefined> = runtimeProcessEnv()
+): boolean {
+  return locals ? locals.growNewPurchasesOpen === true : env.GROW_NEW_PURCHASES_OPEN === 'true';
 }
 
 /**
@@ -121,7 +132,7 @@ export function purchaseSettingsFrom(
     GROW_PAYMENT_URL_DEC2026_MONTHLY: urls.decemberMonthly,
     GROW_PAYMENT_URL_DEC2026_YEARLY: urls.decemberYearly,
   } : env;
-  const linkEnv = linksForOffer(settings, offer);
+  const linkEnv = linksForOffer(newPurchasesOpen(locals, env) ? settings : {}, offer);
   const ready = typeof locals?.growPurchaseReady === 'boolean'
     ? locals.growPurchaseReady
     : purchaseCanBeHonoured(env, offer);
@@ -151,7 +162,7 @@ export async function purchaseStateFor(
   const { ready, linkEnv } = purchaseSettingsFrom(locals, undefined, offer);
   const teacher = await requireGoogleTeacher(request, options);
   const owner = teacher.ok && isPaymentTestOwnerEmail(teacher.email);
-  return { open: purchaseFlowOpen({ owner, ready }), teacher, linkEnv, offer };
+  return { open: !newPurchasesOpen(locals) || purchaseFlowOpen({ owner, ready }), teacher, linkEnv, offer };
 }
 
 /** What the account already holds, as far as a new purchase is concerned. */
@@ -196,6 +207,7 @@ export async function purchaseOpenFor(
   locals: PurchaseLocals | undefined,
   options: TeacherAccessOptions = {}
 ): Promise<boolean> {
+  if (!newPurchasesOpen(locals)) return true; // The prices remain public during a sales pause.
   const { ready } = purchaseSettingsFrom(locals);
   const owner = ready ? false : await allowPaymentTesting(request, options);
   return purchaseFlowOpen({ owner, ready });

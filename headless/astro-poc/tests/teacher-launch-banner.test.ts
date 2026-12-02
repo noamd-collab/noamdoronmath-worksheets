@@ -9,7 +9,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { build, transform } from 'esbuild';
 import { parseHTML } from 'linkedom';
 
-const componentFile = new URL('../src/components/TeacherLaunchBanner.astro', import.meta.url);
+const componentFile = new URL('../src/components/TeachersAdvertisement.astro', import.meta.url);
 const source = readFileSync(componentFile, 'utf8');
 const start = Date.parse('2026-12-01T00:00:00+02:00');
 const end = Date.parse('2027-01-01T00:00:00+02:00');
@@ -32,15 +32,15 @@ before(async () => {
   const container = await AstroContainer.create();
   render = () => container.renderToString(component);
   assert.equal(compiled.scripts[0]?.type, 'inline');
-  client = (await transform(compiled.scripts[0].code, { loader: 'ts' })).code;
+  client = (await transform(compiled.scripts[0].code.replace(/^\s*import [^;]+;/m, ''), { loader: 'ts' })).code;
 });
 
 function mountBrowser(document: Document) {
   const window = Object.assign(new EventTarget(), {
     setTimeout, clearTimeout, matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
   });
-  class Observer { observe() {} }
-  runInNewContext(client, { document, window, Date, MutationObserver: Observer, IntersectionObserver: Observer });
+  class Observer { observe() {} disconnect() {} }
+  runInNewContext(client, { document, window, Date, sitePrefersReducedMotion: () => false, MutationObserver: Observer, IntersectionObserver: Observer });
   return window;
 }
 
@@ -48,13 +48,11 @@ describe('teacher launch banner', () => {
   it('appears once on the homepage above the seasonal greeting and headline', () => {
     const index = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
     const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
-    assert.equal((index.match(/<TeacherLaunchBanner\b/g) || []).length, 1);
-    assert.match(index, /<TeacherLaunchBanner\b[\s\S]*?<KislevGreeting\b[\s\S]*?<h1\b/);
+    assert.equal((index.match(/<TeachersAdvertisement\b/g) || []).length, 1);
+    assert.match(index, /<TeachersAdvertisement\b[\s\S]*?<KislevGreeting\b[\s\S]*?<h1\b/);
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
-    assert.doesNotMatch(layout, /TeacherLaunchBanner/);
-    assert.match(source, /prefers-reduced-motion:\s*reduce/);
-    assert.match(source, /html\.nd-motion-off/);
-    assert.match(source, /html\.noam-a11y-motion/);
+    assert.doesNotMatch(layout, /TeachersAdvertisement/);
+    assert.match(source, /sitePrefersReducedMotion/);
     assert.match(source, /data-nd-motion/);
   });
 
@@ -69,7 +67,7 @@ describe('teacher launch banner', () => {
       assert.deepEqual([...banner.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers#pricing']);
       assert.ok(banner.querySelector('[data-teacher-launch-dismiss]')?.getAttribute('aria-label'));
       const heading = document.getElementById(banner.getAttribute('aria-labelledby')!);
-      assert.match(heading?.textContent || '', /דף עבודה.*נושא ורמה/);
+      assert.match(heading?.textContent || '', /דף עבודה.*לכיתה שלכם/);
       assert.equal(banner.querySelector('h1'), null);
       const offer = banner.querySelector('[data-teacher-launch-offer]');
       assert.equal(Boolean(offer), active, new Date(instant).toISOString());

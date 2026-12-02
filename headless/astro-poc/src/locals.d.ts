@@ -17,6 +17,8 @@ declare namespace App {
      * Only this answer is shared; the secrets themselves stay in middleware.
      */
     growPurchaseReady?: boolean;
+    /** Explicit release of new Grow purchases. Independent of subscription fulfillment. */
+    growNewPurchasesOpen?: boolean;
     /**
      * Opens one sealed teacher file (lib/teacherSealedFiles.ts). Made in
      * middleware from the Wix secret NOAM_TEACHER_FILES_PRIVATE_KEY; null while

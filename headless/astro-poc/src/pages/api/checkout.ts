@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { buildPaymentRedirect, paymentUrlFor, validateCheckout, type CheckoutInput } from '../../lib/checkout';
-import { existingPaidPeriodFor, purchaseStateFor } from '../../lib/paymentAccess';
+import { existingPaidPeriodFor, newPurchasesOpen, purchaseStateFor } from '../../lib/paymentAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH, TEACHER_SUBSCRIPTION_TITLE } from '../../lib/teacherSubscription';
 
 export const prerender = false;
@@ -27,6 +27,7 @@ const closed = () =>
   );
 
 export const POST: APIRoute = async ({ request, locals }) => {
+  if (!newPurchasesOpen(locals)) return closed();
   const purchase = await purchaseStateFor(request, locals);
   if (!purchase.open) return closed();
 
@@ -114,6 +115,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 };
 
 export const GET: APIRoute = async ({ request, locals }) => {
+  if (!newPurchasesOpen(locals)) return closed();
   const { open, linkEnv } = await purchaseStateFor(request, locals);
   if (!open) return closed();
   return json({

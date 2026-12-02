@@ -99,7 +99,7 @@ const CURRENT_LINKS = {
   GROW_PAYMENT_URL_DEC2026_MONTHLY: MONTHLY_LINK,
   GROW_PAYMENT_URL_DEC2026_YEARLY: YEARLY_LINK,
 };
-const ALL_SETTINGS = { ...ALL_SIX, ...CURRENT_LINKS };
+const ALL_SETTINGS = { ...ALL_SIX, ...CURRENT_LINKS, GROW_NEW_PURCHASES_OPEN: 'true' };
 /** What middleware puts in locals when a payment can be honoured, and when it cannot. */
 const READY = purchaseLocalsFrom(ALL_SETTINGS);
 const NOT_READY = purchaseLocalsFrom({ ...ALL_SETTINGS, GROW_IPN_SECRET: '' });
@@ -217,7 +217,7 @@ test('December charges only the intended verified products, then switches to reg
   const seasonal = { monthly: 27.3, yearly: 227.5 };
   const regular = { monthly: 39, yearly: 325 };
   const settings = {
-    ...ALL_SIX, GROW_PAYMENT_URL_YEARLY: '', GROW_PAYMENT_URL_YEARLY_325: 'https://pay.example.test/standard-325',
+    ...ALL_SIX, GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY: '', GROW_PAYMENT_URL_YEARLY_325: 'https://pay.example.test/standard-325',
     GROW_PAYMENT_URL_DEC2026_MONTHLY: 'https://pay.example.test/first-2730',
     GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.example.test/launch-22750',
   };
@@ -242,15 +242,15 @@ test('December charges only the intended verified products, then switches to reg
 });
 
 test('locals carry the two plan links and one answer, never a secret', () => {
-  assert.deepEqual(READY, { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true });
-  assert.deepEqual(NOT_READY, { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: false });
+  assert.deepEqual(READY, { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true });
+  assert.deepEqual(NOT_READY, { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: false });
   for (const locals of [READY, NOT_READY]) {
     const printed = JSON.stringify(locals);
     for (const secret of [ALL_SIX.GROW_IPN_SECRET, ALL_SIX.NOAM_TEACHER_GRANT_SECRET, ALL_SIX.SUPABASE_URL, ALL_SIX.SUPABASE_ANON_KEY]) {
       assert.equal(printed.includes(secret), false);
     }
   }
-  assert.deepEqual(purchaseLocalsFrom({}), { growPaymentUrls: { monthly: '', yearly: '', yearly325: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false });
+  assert.deepEqual(purchaseLocalsFrom({}), { growNewPurchasesOpen: false, growPaymentUrls: { monthly: '', yearly: '', yearly325: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false });
 
   // Middleware's answer wins over process.env; process.env is only the
   // fallback for a caller that has no locals at all.
@@ -308,9 +308,9 @@ test('middleware resolves the six settings once and shares only the links and th
       const locals = await localsFor({ ...ALL_SIX, [name]: '' });
       const onlyLegacyAnnualMissing = name === 'GROW_PAYMENT_URL_YEARLY' && !teacherOfferAt().promotion;
       assert.equal(locals.growPurchaseReady, onlyLegacyAnnualMissing, `${name} missing`);
-      assert.deepEqual(Object.keys(locals).sort(), ['growPaymentUrls', 'growPurchaseReady', 'openTeacherFile', 'sendTeacherCancelNotice']);
+      assert.deepEqual(Object.keys(locals).sort(), ['growNewPurchasesOpen', 'growPaymentUrls', 'growPurchaseReady', 'openTeacherFile', 'sendTeacherCancelNotice']);
     }
-    assert.deepEqual(await localsFor({}), { growPaymentUrls: { monthly: '', yearly: '', yearly325: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false,
+    assert.deepEqual(await localsFor({}), { growNewPurchasesOpen: false, growPaymentUrls: { monthly: '', yearly: '', yearly325: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false,
       openTeacherFile: null, sendTeacherCancelNotice: null });
     // With the key saved, routes get a function. The key text itself is never placed on locals.
     const key = 'v1.' + ['d', 'x', 'y'].map((part) => part.repeat(43)).join('.');
@@ -386,7 +386,7 @@ test('while a payment cannot be honoured, checkout rejects everyone except the o
     const missing = await POST(context(checkoutPost({ ...body, plan: 'monthly' }, USER_ID)));
     assert.equal(missing.status, 503);
     assert.equal((await missing.json()).code, 'PAYMENT_NOT_CONFIGURED');
-  }, { GROW_PAYMENT_URL_YEARLY_325: 'https://pay.grow.business/example', GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.grow.business/example' });
+  }, { GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY_325: 'https://pay.grow.business/example', GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.grow.business/example' });
 });
 
 test('open checkout answers an anonymous visitor 401 and builds no Grow link', async (t) => {
@@ -670,4 +670,26 @@ test('sitemap-pages leaves /payment out', () => {
   const paths = listMainPagePaths(keys);
   assert.equal(paths.includes('/payment'), false);
   assert.equal(renderPagesSitemapXml(keys).includes('/payment'), false);
+});
+
+test('configured Grow products stay closed by default for guests, teachers and the owner across the new year', async (t) => {
+  for (const date of ['2026-12-31T23:59:59+02:00', '2027-01-27T12:00:00+02:00']) {
+    t.mock.method(Date, 'now', () => Date.parse(date));
+    const configured = { ...ALL_SETTINGS, GROW_NEW_PURCHASES_OPEN: '' };
+    await withoutPurchaseEnv(async () => {
+      for (const locals of [purchaseLocalsFrom(configured), undefined]) {
+        assert.deepEqual(purchaseSettingsFrom(locals).linkEnv, { GROW_PAYMENT_URL_MONTHLY: '', GROW_PAYMENT_URL_YEARLY: '' });
+        for (const id of [undefined, USER_ID, TEACHER_ID]) {
+          for (const plan of ['monthly', 'yearly']) {
+            const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan }, id), locals));
+            assert.equal(response.status, 403);
+            const body = await response.json();
+            assert.equal(body.code, 'PAYMENT_CLOSED');
+            assert.equal(body.redirectUrl, undefined);
+          }
+        }
+      }
+    }, configured);
+    t.mock.restoreAll();
+  }
 });

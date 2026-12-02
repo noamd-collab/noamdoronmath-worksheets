@@ -143,6 +143,23 @@ const plans = [
       </p>
     </header>
 
+    {!availability.monthly && !availability.yearly ? (
+      <section class="co-form" data-checkout-paused aria-labelledby="paused-plans">
+        <h2 class="co-sub" id="paused-plans">מסלולי המנוי</h2>
+        <p class="co-lede">הרכישה עדיין סגורה. אפשר לעיין במחירים כאן.</p>
+        {offer.promotion && <p>הנחת דצמבר של 30% למצטרפים עד סוף 31 בדצמבר 2026, לפי שעון ישראל.</p>}
+        {plans.map((plan) => (
+          <div class="co-plan">
+            <span class="co-plan__body">
+              <strong class="co-plan__name">{plan.name} — {plan.priceLabel}</strong>
+              <span class="co-plan__note">{plan.note}</span>
+              <span class="co-plan__meta">{plan.meta}</span>
+            </span>
+          </div>
+        ))}
+        <a href={TEACHER_SUBSCRIPTION_PATH}>כבר יש לך מנוי? כניסה למנוי שלי</a>
+      </section>
+    ) : (
     <form
       class="co-form"
       method={signedIn ? 'post' : 'dialog'}
@@ -283,6 +300,7 @@ const plans = [
       </noscript>
       <p class="co-status" role="status" aria-live="polite" data-checkout-status></p>
     </form>
+    )}
 
     <section class="co-help" aria-label="עזרה">
       <h2>צריך עזרה?</h2>

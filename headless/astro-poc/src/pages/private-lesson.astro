@@ -11,7 +11,7 @@ export const prerender = false;
 // come first, and only then the customer moves on to the Grow payment page.
 // The details are checked in the browser and are not sent to this site or
 // stored by it; the payer details are entered on the payment page itself.
-const paymentUrl = privateLessonPaymentUrl(GROW_PAYMENT_URL_PRIVATE_LESSON_200);
+const paymentUrl = Astro.locals.growNewPurchasesOpen === true ? privateLessonPaymentUrl(GROW_PAYMENT_URL_PRIVATE_LESSON_200) : null;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
 ---
