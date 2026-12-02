@@ -620,8 +620,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתות ז׳–ח׳',
     gradeOrder: 7,
     emoji: '📊',
-    links: [{ href: '/data-collection-reading-grade-7', label: 'איסוף וקריאת מידע לכיתה ז׳' }, { href: '/frequency-grade-7', label: 'שכיחות לכיתה ז׳' }, { href: '/bar-charts-pictograms-grade-8', label: 'עמודות ופיקטוגרמות לכיתה ח׳' }],
-    topics: [{ grade: 7, topic: 24, coverage: 'partial' }, { grade: 7, topic: 25, coverage: 'partial' }, { grade: 8, topic: 17, coverage: 'partial' }],
+    links: [
+      { href: '/data-collection-reading-grade-7', label: 'איסוף וקריאת מידע לכיתה ז׳' }, { href: '/frequency-grade-7', label: 'שכיחות לכיתה ז׳' }, { href: '/bar-charts-pictograms-grade-8', label: 'עמודות ופיקטוגרמות לכיתה ח׳' },
+      { href: '/statistics-grade-8', label: 'ארגון נתונים לכיתה ח׳' }
+    ],
+    topics: [
+      { grade: 7, topic: 24, coverage: 'partial' }, { grade: 7, topic: 25, coverage: 'partial' }, { grade: 8, topic: 17, coverage: 'partial' },
+      { grade: 8, topic: 16, coverage: 'partial' }
+    ],
     theme: CYAN,
     kind: 'engine',
     playPath: '/games/tavlat-hashkichut/play'
@@ -695,8 +701,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '🛤️',
-    links: [{ href: '/parallel-lines-angles-grade-9', label: 'זוויות בין מקבילים לכיתה ט׳' }, { href: '/co-interior-angles-grade-9', label: 'זוויות חד־צדדיות לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 50, coverage: 'partial' }, { grade: 9, topic: 51, coverage: 'partial' }],
+    links: [
+      { href: '/parallel-lines-angles-grade-9', label: 'זוויות בין מקבילים לכיתה ט׳' }, { href: '/co-interior-angles-grade-9', label: 'זוויות חד־צדדיות לכיתה ט׳' },
+      { href: '/parallel-lines-angles-grade-8', label: 'זוויות בין ישרים מקבילים לכיתה ח׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 50, coverage: 'partial' }, { grade: 9, topic: 51, coverage: 'partial' },
+      { grade: 8, topic: 62, coverage: 'partial' }
+    ],
     theme: TEAL,
     kind: 'engine',
     playPath: '/games/yesharim-makbilim/play'
@@ -1516,8 +1528,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/pythagoras-basics-grade-9', label: 'פיתגורס חלק 1 — היכרות וחישוב — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 24, coverage: 'partial' }],
+    links: [
+      { href: '/pythagoras-basics-grade-9', label: 'פיתגורס חלק 1 — היכרות וחישוב — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/pythagorean-theorem-grade-8', label: 'משפט פיתגורס לכיתה ח׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 24, coverage: 'partial' },
+      { grade: 8, topic: 11, coverage: 'partial' }
+    ],
     theme: FOREST,
     kind: 'engine',
     playPath: '/games/pythagoras-introduction-grade9/play'
@@ -1636,8 +1654,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/equations-numeric-denominator-grade-9', label: 'משוואות עם מכנה מספרי — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 49, coverage: 'partial' }],
+    links: [
+      { href: '/equations-numeric-denominator-grade-9', label: 'משוואות עם מכנה מספרי — תרגול לכיתה ט׳' },
+      { href: '/equations-with-fractions-grade-8', label: 'משוואות עם מכנים מספריים לכיתה ח׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 49, coverage: 'partial' },
+      { grade: 8, topic: 3, coverage: 'partial' }
+    ],
     theme: PLUM,
     kind: 'engine',
     playPath: '/games/numerical-denominator-equations-grade9/play'
