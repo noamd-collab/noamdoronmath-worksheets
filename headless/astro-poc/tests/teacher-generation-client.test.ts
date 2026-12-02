@@ -18,8 +18,11 @@ const generalCapabilities={profile:'general-skill-source/v1',curriculumSha256:GE
  topics:curriculum.topics.map(t=>({...t,enabled:true,readiness:'private_draft',e2eVerified:false,
   levels:t.topicId.startsWith('g9m:')?['b']:t.topicId.startsWith('g9r:')?['a','e']:['b','a','e'],
   questionCounts:Array.from({length:31-getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!},(_,i)=>getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!+i)}))};
-type Quota = {mode:'owner'|'trial';totalLimit:null|5;remainingTotal:number|null;startsAt:string|null;endsAt:string|null;active:boolean};
+type Quota = {mode:'owner'|'trial'|'paid';totalLimit:null|5|10;remainingTotal:number|null;startsAt:string|null;endsAt:string|null;active:boolean;resetsAt?:string};
 const ownerQuota: Quota = {mode:'owner',totalLimit:null,remainingTotal:null,active:true,startsAt:null,endsAt:null};
+function paidQuota(remainingTotal:number, resetsAt:string): Quota {
+  return {mode:'paid',totalLimit:10,remainingTotal,active:true,startsAt:null,endsAt:null,resetsAt};
+}
 function trialQuota(remainingTotal:number, endsAt:string, active=true): Quota {
   return {mode:'trial',totalLimit:5,remainingTotal,active,startsAt:new Date(Date.parse(endsAt)-72*3600000).toISOString(),endsAt};
 }
@@ -142,6 +145,28 @@ test('the quota notice shows the verified owner exemption before planning', asyn
   await app.choose();await app.submit();
   assert.equal(app.element('create-button').disabled,false);
   assert.equal(app.element('create-button').getAttribute('aria-describedby'),'generation-quota');
+});
+
+// Noam, 2 Dec 2026: the subscription includes AI generation, ten sheets in a calendar week.
+test('a paid subscription shows what is left this week, and the day the count starts again when none is left', async()=>{
+  const resetsAt='2026-12-05T22:00:00.000Z'; // Sunday 6 December 2026, 00:00 in Israel
+  const app=harness({quota:paidQuota(7,resetsAt)});
+  await app.flush();await app.choose();await app.submit();
+  assert.match(app.element('generation-quota').textContent,/המנוי שלך · נשארו 7 מתוך 10 דפים השבוע\./);
+  assert.equal(app.element('create-button').disabled,false);
+  app.setQuota(paidQuota(0,resetsAt));
+  await app.visible();await app.click('create-button');
+  const blocked=app.element('generation-quota').textContent;
+  assert.match(blocked,/יצרתם השבוע את כל 10 הדפים שבמנוי\. המכסה מתחדשת ביום ראשון.*6 בדצמבר/);
+  assert.equal(/התנסות|חינמי/.test(blocked),false,'a subscription is never described as a free trial');
+  assert.equal(app.element('create-button').disabled,true);
+  assert.equal(app.posts.length,0);
+  app.setQuota(paidQuota(10,resetsAt));await app.visible();
+  assert.equal(app.element('create-button').disabled,false);
+  // A paid answer the page cannot read in full never allows creation.
+  app.setQuota({...paidQuota(3,resetsAt),resetsAt:undefined});await app.visible();
+  assert.match(app.element('generation-quota').textContent,/יתרת היצירות אינה זמינה כרגע/);
+  assert.equal(app.element('create-button').disabled,true);
 });
 
 test('trial shows one cumulative balance across midnight and releases a failed reservation', async()=>{

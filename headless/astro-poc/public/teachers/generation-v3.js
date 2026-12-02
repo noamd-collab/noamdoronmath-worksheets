@@ -127,6 +127,15 @@
      requestRefresh(true);
     },Math.min(delay,2147483647));
    }
+  } else if(quota?.mode==='paid' && quota.active===true && quota.totalLimit===10) {
+   // A paid subscription: a count for the calendar week, and the day it starts again.
+   const remaining=quota.remainingTotal;
+   if(Number.isInteger(remaining) && remaining>=0 && remaining<=quota.totalLimit && Number.isFinite(Date.parse(quota.resetsAt))) {
+    quotaAllowsCreation=remaining>0;
+    const renews=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Jerusalem'}).format(new Date(quota.resetsAt));
+    quotaBlock=quotaAllowsCreation?'':'יצרתם השבוע את כל '+quota.totalLimit+' הדפים שבמנוי. המכסה מתחדשת ב'+renews+'. הדפים שהכנתם זמינים ב„הדפים שלי”.';
+    message=quotaBlock || 'המנוי שלך · נשארו '+remaining+' מתוך '+quota.totalLimit+' דפים השבוע.';
+   }
   }
   const creator=$('generation-creator');
   if(creator)creator.hidden=Boolean(quotaBlock);
@@ -453,7 +462,8 @@
    if(e.code==='TRIAL_CLOSED' || e.code==='GENERATION_LIMIT' || e.code==='GENERATION_ACTIVE') {
     if(e.code!=='GENERATION_ACTIVE')quotaAllowsCreation=false;
     await requestRefresh(true);
-    if(!accessDenied && !busy)status(e.message);
+    // The refreshed quota knows whether this was a trial or a subscription week.
+    if(!accessDenied && !busy)status(quotaBlock || e.message);
    }
    if(e.code==='GENERATOR_WAKING'){online=false;await requestRefresh(true);}
    $('create-button').disabled=busy || terminal || !canCreate(planned);}

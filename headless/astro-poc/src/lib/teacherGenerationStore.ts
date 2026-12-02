@@ -1,6 +1,6 @@
 import { TEACHER_ACCESS_CONFIG } from './teacherAccessConfig';
 import { TEACHER_SESSION_COOKIE } from './teacherAccess';
-import { GENERAL_GENERATION_PROFILE, GENERATION_CURRICULUM_SHA256 } from './teacherGenerationContract';
+import { GENERAL_GENERATION_PROFILE, GENERATION_CURRICULUM_SHA256, PAID_GENERATION_WEEKLY_LIMIT } from './teacherGenerationContract';
 
 export const GENERATION_BUCKET = 'teacher-generation-private';
 export const GENERATION_STATES = ['queued', 'running', 'needs_review', 'failed'] as const;
@@ -46,9 +46,11 @@ export interface PublicGenerationTrial {
   endsAt: string | null;
 }
 export interface GenerationQuota extends PublicGenerationTrial {
-  mode: 'owner' | 'trial';
-  totalLimit: 5 | null;
+  mode: 'owner' | 'trial' | 'paid';
+  totalLimit: 5 | typeof PAID_GENERATION_WEEKLY_LIMIT | null;
   remainingTotal: number | null;
+  /** Paid mode only: when the week's count starts again. */
+  resetsAt?: string;
 }
 function validWindow(value: any): boolean {
   return typeof value?.active === 'boolean' && (
@@ -137,9 +139,14 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
       const owner = quota?.mode === 'owner' && quota.totalLimit === null && quota.remainingTotal === null && quota.active === true;
       const trial = quota?.mode === 'trial' && quota.totalLimit === 5 && Number.isInteger(quota.remainingTotal) &&
         quota.remainingTotal >= 0 && quota.remainingTotal <= 5 && (!quota.active || quota.startsAt !== null);
-      if (!validWindow(quota) || !(owner || trial)) throw new GenerationStoreError('GENERATION_UNAVAILABLE');
+      // A paid subscription: always open, a weekly count, and the time it starts again.
+      const paid = quota?.mode === 'paid' && quota.active === true && quota.startsAt === null && quota.endsAt === null &&
+        quota.totalLimit === PAID_GENERATION_WEEKLY_LIMIT && Number.isInteger(quota.remainingTotal) &&
+        quota.remainingTotal >= 0 && quota.remainingTotal <= PAID_GENERATION_WEEKLY_LIMIT &&
+        typeof quota.resetsAt === 'string' && Number.isFinite(Date.parse(quota.resetsAt));
+      if (!validWindow(quota) || !(owner || trial || paid)) throw new GenerationStoreError('GENERATION_UNAVAILABLE');
       const { mode, totalLimit, remainingTotal, startsAt, endsAt, active } = quota;
-      return { mode, totalLimit, remainingTotal, startsAt, endsAt, active };
+      return { mode, totalLimit, remainingTotal, startsAt, endsAt, active, ...(paid ? { resetsAt: quota.resetsAt } : {}) };
     },
     async list() { return request('/rest/v1/noam_teacher_generation_jobs?select=' + columns + '&order=created_at.desc&limit=20'); },
     async createdWorksheets() {

@@ -2,6 +2,7 @@
 import { getSecret } from 'astro:env/server';
 import { PAID_GENERATION_OPEN, TEACHER_FAQ } from '../lib/teacherLandingContent';
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
+import { PAID_GENERATION_WEEKLY_LIMIT } from '../lib/teacherGenerationContract';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { PLANS } from '../lib/checkout';
 import Icon from './TeacherSalesIcon.astro';
@@ -20,7 +21,7 @@ const freeTrial = trial.active && !paidGeneration;
 const generatorOpen = paidGeneration || trial.active;
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
 const benefits = ['תואם לתוכנית הלימודים', '3 רמות לכל נושא', 'תשובות בלחיצה', 'ייצוא ל-Word'];
-const planFeatures = [...(paidGeneration ? ['יצירת דפים חדשים עם AI'] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
+const planFeatures = [...(paidGeneration ? [`יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} בשבוע`] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
 const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
 ---
 <main class="teacher-sales" id="teacher-coming-soon" dir="rtl">
@@ -65,7 +66,7 @@ const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
             <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a>
           </article>)}
         </div>
-        <p class="sales-price-note">{paidGeneration ? 'המנוי כולל יצירת דפים חדשים עם AI.' : 'יצירת דפים חדשים עם AI תיפתח למנויים בקרוב.'}</p>
+        <p class="sales-price-note">{paidGeneration ? `המנוי כולל יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} דפים בשבוע.` : 'יצירת דפים חדשים עם AI תיפתח למנויים בקרוב.'}</p>
         <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
       </div>
     </details> : <div class="sales-closed" id="pricing">

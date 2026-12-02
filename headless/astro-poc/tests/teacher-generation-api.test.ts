@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { handleTeacherGeneration, type GenerationDependencies } from '../src/lib/teacherGeneration';
 import { createGenerationStore, GenerationStoreError, generationSessionToken, readPublicGenerationTrial, type GenerationQuota } from '../src/lib/teacherGenerationStore';
 import { loadGenerationCurriculum } from '../src/lib/teacherGenerationCurriculum';
-import { parseTeacherGenerationCurriculum, GENERATION_CURRICULUM_SHA256 } from '../src/lib/teacherGenerationContract';
+import { parseTeacherGenerationCurriculum, GENERATION_CURRICULUM_SHA256, PAID_GENERATION_WEEKLY_LIMIT } from '../src/lib/teacherGenerationContract';
 import { authorizeTeacherRequest, TEACHER_SESSION_COOKIE, TEACHER_PRIVATE_HEADERS } from '../src/lib/teacherAccess';
 import { TEACHER_ACCESS_CONFIG } from '../src/lib/teacherAccessConfig';
 import { createTeacherWorkerWake } from '../src/lib/teacherWorkerWake';
@@ -86,6 +86,26 @@ test('status uses the authorized database session for the Jerusalem allowance an
     return Response.json({...remaining,ignored:'not returned'});
   },'fixture-server-key');
   assert.deepEqual(await store.quota(),remaining);
+});
+
+// Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI», ten sheets in a calendar week.
+test('a paid subscription reports its weekly count, and a malformed paid answer is not trusted', async () => {
+  const paid={mode:'paid',active:true,startsAt:null,endsAt:null,totalLimit:PAID_GENERATION_WEEKLY_LIMIT,remainingTotal:7,resetsAt:'2026-12-05T22:00:00+00:00'};
+  const read=(body:unknown)=>createGenerationStore('unit-user-token',async()=>Response.json(body),'fixture-server-key').quota();
+  assert.equal(PAID_GENERATION_WEEKLY_LIMIT,10);
+  assert.deepEqual(await read({...paid,ignored:'not returned'}),paid);
+  assert.deepEqual(await read({...paid,remainingTotal:0}),{...paid,remainingTotal:0});
+  for(const wrong of [{totalLimit:5},{totalLimit:11},{remainingTotal:11},{remainingTotal:-1},{remainingTotal:2.5},{remainingTotal:null},
+    {active:false},{resetsAt:null},{resetsAt:'next week'},{startsAt:'2026-11-22T15:00:00Z',endsAt:'2026-11-25T15:00:00Z'}]){
+    await assert.rejects(read({...paid,...wrong}),(e:unknown)=>e instanceof GenerationStoreError && e.code==='GENERATION_UNAVAILABLE',JSON.stringify(wrong));
+  }
+  // The weekly count gates creation like the trial count: none left answers GENERATION_LIMIT before any worker wake.
+  const f=fixture();
+  f.store.quota=async()=>({...paid,remainingTotal:0} as GenerationQuota);
+  const limited=await handleTeacherGeneration(post(),f.deps);
+  assert.equal(limited.status,429);
+  assert.equal((await limited.json()).code,'GENERATION_LIMIT');
+  assert.equal(f.calls.includes('enqueue'),false);
 });
 
 test('active creation and exhausted trial quota have distinct responses, gateway throttles stay service errors', async () => {

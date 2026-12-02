@@ -1,5 +1,8 @@
 export type TeacherGenerationLevel = 'b' | 'a' | 'e';
 export type TeacherGenerationGoal = 'practice' | 'review' | 'introduce' | 'assessment';
+/** Sheets a paid subscription may create in one calendar week (Noam, 2 Dec 2026).
+ * The database enforces the same number; a test keeps the two together. */
+export const PAID_GENERATION_WEEKLY_LIMIT = 10;
 export const GENERATION_CURRICULUM_SHA256 = '57adca1891cbc2ef333709a6adee18045da23035f9e981f091673d2f8547527b';
 export const GENERAL_GENERATION_PROFILE = 'general-skill-source/v1';
 /** Only worker-authored private drafts with successful rendering may download.

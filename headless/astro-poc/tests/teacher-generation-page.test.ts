@@ -137,13 +137,13 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.equal(today.includes('אינה כלולה במנוי'), false);
   assert.equal(today.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
   const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
-  assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI\./);
+  assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI, עד 10 דפים בשבוע\./);
   const paid = parseHTML(included).document;
   const open = paid.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
   assert.match(open.querySelector('.sales-go')!.textContent!, /ליצירת דף/);
   assert.equal(open.textContent!.includes('בחינם'), false);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
-  assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI/);
+  assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI, עד 10 בשבוע/);
 });
 
 test('the public landing defaults to closed checkout and displays the individual prices only when open', async () => {
