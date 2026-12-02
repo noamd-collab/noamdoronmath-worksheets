@@ -384,7 +384,7 @@ test('/teachers no longer promises the tools to anyone with a Google account, in
     }
     assert.match(text, /חשבון Google וגישה בתשלום לאזור המורים\. אחרי ההתחברות והרכישה אפשר/);
     assert.match(html, /"text":"חשבון Google וגישה בתשלום לאזור המורים\./, 'the FAQ structured data carries the same answer');
-    assert.equal(document.querySelector('main a[href="/teachers/start"]')!.textContent.trim().replace(/\s+/g, ' '), 'להתחיל להכין דפים');
+    assert.equal(document.querySelector('main a[href="/teachers/start"] .sales-go')!.textContent.trim().replace(/\s+/g, ' '), 'לבחירת שאלות');
   }
 });
 
@@ -399,10 +399,10 @@ test('the public teacher page exposes its sales metadata, one H1 and matching FA
   const faqs = schemas.filter(schema => schema['@type'] === 'FAQPage');
   assert.equal(faqs.length, 1);
   assert.equal(faqs[0].mainEntity.length, TEACHER_FAQ.length);
-  const questions = [...document.querySelectorAll('main details')];
+  const questions = [...document.querySelectorAll('main .sales-questions details')];
   assert.equal(questions.length, TEACHER_FAQ.length);
   questions.forEach((details, i) => {
-    assert.equal(details.hasAttribute('open'), i === 0);
+    assert.equal(details.hasAttribute('open'), false, 'the short page opens nothing before a click');
     const entry = faqs[0].mainEntity[i];
     assert.equal(details.querySelector('summary')!.textContent.trim(), entry.name);
     assert.equal(details.querySelector('p')!.textContent.trim(), entry.acceptedAnswer.text);

@@ -82,6 +82,70 @@ test('the verified public trial is offered only in its window alongside the norm
   }
 });
 
+// Noam, 2 Dec 2026: many teachers have attention difficulties, so the page stays
+// short. One headline, two big choices, and everything else behind one click.
+test('the public landing is one short screen: two choices, and the rest folded', async () => {
+  const container = await AstroContainer.create();
+  const Landing = await landing;
+  const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
+  const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
+
+  for (const paymentOpen of [true, false]) {
+    const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen } })).document;
+    const main = document.querySelector('main')!;
+    const folded = [...main.querySelectorAll('details.sales-fold')];
+    const unfolded = words(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
+    const titles = folded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
+    assert.ok(unfolded + titles <= 90, `${unfolded + titles} words are visible before any click`);
+    assert.equal(main.querySelectorAll('section').length, 2);
+    assert.equal(folded.some(fold => fold.hasAttribute('open')), false, 'nothing is open before a click');
+    assert.equal(main.querySelectorAll('.sales-choice').length, 2);
+    assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
+
+    // Outside a trial the generator does not open for a visitor, so it is not a link.
+    const soon = main.querySelector('.sales-choice.soon')!;
+    assert.equal(soon.tagName, 'DIV');
+    assert.match(soon.textContent!, /דף חדש עם AI/);
+    assert.match(soon.textContent!, /בקרוב/);
+    assert.equal(main.querySelector('a[href^="/teachers/generate"]'), null);
+    const bank = main.querySelector('a.sales-choice.featured[href="/teachers/start"]')!;
+    assert.match(bank.textContent!, /דף מהמאגר/);
+
+    const pricing = document.querySelector('#pricing')!;
+    assert.equal(pricing.tagName, paymentOpen ? 'DETAILS' : 'DIV', 'the plans are folded; the closed notice is one plain line');
+    if (paymentOpen) assert.match(pricing.querySelector('summary')!.textContent!, new RegExp(`${PLANS.monthly.price} ש״ח לחודש או ${PLANS.yearly.price} ש״ח לשנה`));
+    const faq = folded.at(-1)!;
+    assert.match(faq.querySelector('summary')!.textContent!, /שאלות נפוצות/);
+    assert.ok(faq.querySelectorAll('details').length >= 4, 'the questions stay on the page for readers and for search');
+    // No demo video is configured in this fixture, so no empty player is offered.
+    assert.equal(main.querySelector('[data-teacher-demo]'), null);
+    for (const gone of ['כאן תופיע פסקת ההיכרות שלי', 'מספיק עם גזור-הדבק']) assert.equal(main.textContent!.includes(gone), false, gone);
+  }
+
+  // Inside a trial the generator is the main choice and the bank the second one.
+  const trial = parseHTML(await container.renderToString(Landing, { props: { trial: { active: true, ...dates }, paymentOpen: true } })).document;
+  const generate = trial.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
+  assert.match(generate.textContent!, /דף חדש עם AI/);
+  assert.equal(trial.querySelector('.sales-choice.soon'), null);
+  assert.equal(trial.querySelector('a.sales-choice[href="/teachers/start"]')!.classList.contains('featured'), false);
+
+  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI». The page says so only from the
+  // moment the quota accepts a paid subscription; until then it says "soon".
+  const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
+  const today = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } }));
+  assert.match(today, /יצירת דפים חדשים עם AI תיפתח למנויים בקרוב\./);
+  assert.equal(today.includes('אינה כלולה במנוי'), false);
+  assert.equal(today.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
+  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
+  assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI\./);
+  const paid = parseHTML(included).document;
+  const open = paid.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
+  assert.match(open.querySelector('.sales-go')!.textContent!, /ליצירת דף/);
+  assert.equal(open.textContent!.includes('בחינם'), false);
+  assert.equal(paid.querySelector('.sales-choice.soon'), null);
+  assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI/);
+});
+
 test('the public landing defaults to closed checkout and displays the individual prices only when open', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;

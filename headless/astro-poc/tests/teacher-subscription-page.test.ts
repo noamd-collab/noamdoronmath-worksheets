@@ -688,6 +688,34 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(owner.html.includes('/teachers/subscription'), false);
 });
 
+// Noam, 2 Dec 2026: little text. The signed-in page opens with one question and three big choices.
+test('/teachers/start opens with three big choices, and the generator is a link only when it opens for the visitor', async (t) => {
+  network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
+  const paid = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
+  const tiles = paid.document.querySelector('nav.teacher-tiles')!;
+  assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
+  // A paying teacher cannot generate outside a trial, so that choice is not a link.
+  const soon = tiles.querySelector('.teacher-tile.soon')!;
+  assert.equal(soon.tagName, 'SPAN');
+  assert.equal(clean(soon.textContent), 'דף חדש עם AI בקרוב');
+  assert.equal(tiles.querySelector('a[href="/teachers/generate"]'), null);
+  assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');
+  assert.ok(tiles.querySelector('a.teacher-tile[href="/teachers/generate?view=history#generation-history"]'));
+  // The picker (stubbed in this file) carries the target of that choice, and folds its explanations behind one line.
+  const picker = readFileSync(new URL('../src/components/TeacherLanding.astro', import.meta.url), 'utf8');
+  assert.match(picker, /<form id="teacher-start"/);
+  assert.match(picker, /<details class="landing-more">\s*<summary>[^<]+<\/summary>\s*<section id="how"[\s\S]*class="faqs"[\s\S]*<\/details>\s*<dialog/);
+  t.mock.restoreAll();
+
+  network(t, live.ownerUserId, () => { throw new Error('the owner is not looked up'); });
+  const owner = await render(startPage, '/teachers/start', sessionCookie(live.ownerUserId));
+  const generate = owner.document.querySelector('nav.teacher-tiles a.teacher-tile.featured[href="/teachers/generate"]')!;
+  assert.match(clean(generate.textContent), /^דף חדש עם AI/);
+  assert.equal(owner.document.querySelector('.teacher-tile.soon'), null);
+  assert.equal(owner.document.querySelector('a.teacher-tile[href="#teacher-start"]')!.classList.contains('featured'), false);
+});
+
 test('the generator and the wizard carry the same line, from the same paid-access answer', () => {
   const read = (path: string) => readFileSync(new URL('../src/pages/teachers/' + path, import.meta.url), 'utf8');
   const generate = read('generate.astro');
