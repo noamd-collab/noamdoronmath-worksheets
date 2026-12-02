@@ -37,6 +37,11 @@ import { reviewedPcm53 } from './fixtures/pcm53-pdf';
 import { afterLandingCorrections } from './fixtures/landing-corrections-20261118';
 import { afterRamziActivationCopy } from './fixtures/ramzi-activation-copy-20261119';
 
+function worksheetAndTutorLinks(level: { href: string }): string[] {
+  const media = /_([0-9a-f]{32})\.pdf$/.exec(level.href);
+  return media ? [level.href, '/ramzi-partial?pdf=' + media[1]] : [level.href];
+}
+
 const require = createRequire(import.meta.url);
 // The receipt-backed reviewed activation (headless/catalog/ramzi-additional-trust.v1.json)
 // opens these editions' own PDFs in the Ramzi viewer; every other edition keeps its direct PDF link.
@@ -243,7 +248,7 @@ test('real equation, signed-number and factoring landings expose nine PDF links 
         assert.equal(target, topicId === 23 ? '#topic-levels' : `#topic-levels-hero-${topicId}`);
         const control = hero.querySelector(target)!;
         const expected = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
-        assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), expected.flatMap(e => e.levels.map(l => l.href)));
+        assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), expected.flatMap(e => e.levels.flatMap(worksheetAndTutorLinks)));
         assert.equal(control.querySelectorAll(`a[data-edition-id="${addition.editionId}"]`).length, topicId === 32 ? 3 : 0);
       }
     }
@@ -264,8 +269,7 @@ test('real algebra landing routes all three hero topics to distinct groups and e
     assert.equal(controls.length, 1, `one target for topic ${topicId}`);
     const groups = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
     assert.deepEqual([...controls[0].querySelectorAll('a')].map(a => a.getAttribute('href')),
-      groups.flatMap(group => group.levels.flatMap(level =>
-        level.partialHints ? [level.href, level.partialHints.href] : [level.href])));
+      groups.flatMap(group => group.levels.flatMap(worksheetAndTutorLinks)));
   }
   const commonFactorPdfIds = [
     '9023d70c7ee24eb185454683d723c60b', '58f6082fb2734aa2998fa899e3c02023', '5ae9b8d9161444b1b17df22793c172ab',
@@ -295,7 +299,7 @@ test('real single-topic hero retains one download group and direct level-B/excel
     groups[0].levels.find(level => level.key === 'b')!.href,
     groups[0].levels.find(level => level.key === 'c')!.href]);
   assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')),
-    groups.flatMap(group => group.levels.map(level => level.href)));
+    groups.flatMap(group => group.levels.flatMap(worksheetAndTutorLinks)));
   assert.equal(hero.querySelector('[data-topic-levels]')?.previousElementSibling, ctas.at(-1)!.parentElement);
 });
 
@@ -446,8 +450,7 @@ test('actual SAO/WPC pages expose six PDFs while preserving legacy 38 and 41/40/
       assert.equal(target, i === 0 ? '#topic-levels' : `#topic-levels-hero-${topicId}`);
       const control = hero.querySelector(target)!;
       const expected = topicWorksheetEditionLinks(catalog, addition.grade, topicId, `/worksheets?grade=${addition.grade}&topic=${topicId}`);
-      const hrefs = expected.flatMap(e => e.levels.flatMap(level =>
-        level.partialHints ? [level.href, level.partialHints.href] : [level.href]));
+      const hrefs = expected.flatMap(e => e.levels.flatMap(worksheetAndTutorLinks));
       assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), hrefs);
       const legacy = [...control.querySelectorAll('a[data-edition-id="legacy"]')];
       assert.equal(legacy.length, 0); legacyLinks += legacy.length;
@@ -949,14 +952,14 @@ test('real batch-13 pages expose all 30 direct PDFs as the first edition after t
   assert.equal(urls.size, 30);
 });
 
-test('the new reduced-track landing percentages-grade-9 exposes exactly the three reviewed PCM PDFs and no hint tool', async () => {
+test('the new reduced-track landing percentages-grade-9 exposes three reviewed PCM PDFs with a matching section tutor beside each download', async () => {
   const document = await renderTopic('percentages-grade-9'), hero = document.querySelector('.exact-topic-copy')!;
   const pdfs = reviewedPcm53.pdfIds.map(id => `https://static.wixstatic.com/ugd/d8e7ad_${id}.pdf`);
   const hrefs = [...hero.querySelectorAll('a[href]')].map(link => link.getAttribute('href')!);
   assert.deepEqual(hrefs.filter(href => href.includes('static.wixstatic.com')), pdfs);
   assert.ok(hrefs.every(href => !href.includes('viewer')), 'no viewer link');
-  const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-  assert.ok(!/רמזי|רמזים|נועם AI/.test(mainText), 'no hint tool on a PDF-only topic');
+  assert.deepEqual(hrefs.filter(href => href.startsWith('/ramzi-partial?')),
+    reviewedPcm53.pdfIds.map(id => '/ramzi-partial?pdf=' + id));
   const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
   assert.equal(new Set(anchors).size, anchors.length, 'unique anchors');
 });

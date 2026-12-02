@@ -1,14 +1,18 @@
 import type { CatalogEdition, CatalogTopic, CatalogV1 } from './catalog/types';
 import { resolveEdition, studentFacingEditions, topicEditions, worksheetEditionNote } from './catalog/editions';
 import { buildWorksheetHref } from './worksheetLinks';
-import { partialHintCount } from './catalog/partialHints';
+import { hasSectionChat, partialHintCount } from './catalog/partialHints';
 
 export interface TopicWorksheetEditionLinks {
   editionId: string;
   label: string;
   pdfOnly: boolean;
   note: string | null;
-  levels: Array<{ key: string; label: string; href: string; partialHints?: { href: string; label: string } }>;
+  levels: Array<{
+    key: string; label: string; href: string;
+    partialHints?: { href: string; label: string };
+    sectionChat?: { href: string; label: string };
+  }>;
 }
 
 const printLevelLabels = { a: 'רמה א׳', b: 'רמה ב׳', c: 'מצוינות' } as const;
@@ -66,11 +70,10 @@ export function topicWorksheetEditionLinks(
       const link = { key: level.key, label: level.label, href: buildWorksheetHref({
         catalog, grade, topic, levelKey: level.key, editionId: edition.editionId, backPath,
       }) };
-      if (!partialHintCount(edition, level)) return link;
-      return { ...link, partialHints: {
-        href: '/ramzi-partial?pdf=' + level.pdfId,
-        label: 'רמזי',
-      } };
+      const ramzi = { href: '/ramzi-partial?pdf=' + level.pdfId, label: 'רמזי' };
+      if (partialHintCount(edition, level)) return { ...link, partialHints: ramzi };
+      if (grade >= 7 && grade <= 9 && hasSectionChat(edition, level)) return { ...link, sectionChat: ramzi };
+      return link;
     }),
   }));
   const print = elementaryPrintEdition(catalog, grade, topic.id);
