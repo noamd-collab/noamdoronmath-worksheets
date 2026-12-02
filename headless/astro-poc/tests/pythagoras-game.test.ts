@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { resolveActiveNav } from '../src/lib/activeNav';
 import {
   PYTHAGORAS_GAME_DESCRIPTION,
-  PYTHAGORAS_GAME_H1,
   PYTHAGORAS_GAME_PATH,
   PYTHAGORAS_GAME_PLAY_PATH,
   PYTHAGORAS_GAME_TITLE,

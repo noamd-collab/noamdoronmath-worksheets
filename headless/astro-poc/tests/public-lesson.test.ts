@@ -1,5 +1,5 @@
 /**
- * Public lesson: permanent path, indexable on production, linked from Eliyahu's games corner.
+ * The private lesson retains its permanent route and appears in the teachers' game catalog.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -22,9 +22,9 @@ const lesson = readFileSync(fromTest('../src/public-lesson/lesson.html'), 'utf8'
 const root = fromTest('..');
 
 describe('public lesson menu page', () => {
-  it('is indexable on the production host and keeps the lesson body', () => {
-    const html = renderPublicLesson(lesson, 'www.noamdoronmath.co.il');
-    assert.match(html, /content="index,follow"/);
+  it('keeps the lesson body and its private robots metadata', () => {
+    const html = renderPublicLesson(lesson);
+    assert.match(html, /name="robots" content="noindex,\s*nofollow"/);
     assert.ok(html.includes(`<title>${PUBLIC_LESSON_TITLE}</title>`));
     assert.ok(html.includes(`name="description" content="${PUBLIC_LESSON_DESCRIPTION}"`));
     assert.ok(html.includes(`rel="canonical" href="${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}"`));
@@ -35,13 +35,6 @@ describe('public lesson menu page', () => {
     assert.match(html, /בוא נחקור ←/);
     assert.match(html, /<script src="\/noam-site-companion\.js\?v=20261130-middle-grades" data-noam-ai-grade="8" defer><\/script>/);
     assert.equal(html.includes('__OG_'), false);
-    assert.equal(html.includes('noindex'), false);
-  });
-
-  it('stays noindex on a preview host, like the other public pages', () => {
-    const html = renderPublicLesson(lesson, '127.0.0.1');
-    assert.match(html, /content="noindex,nofollow"/);
-    assert.ok(html.includes(`rel="canonical" href="${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}"`));
   });
 
   it('keeps the member lesson out of the public sitemap', () => {

@@ -9,8 +9,8 @@ import { renderPublicLesson } from '../../../lib/publicLesson';
 
 export const prerender = false;
 
-export const GET: APIRoute = ({ url }) => {
-  const html = renderPublicLesson(lessonHtml, url.hostname);
+export const GET: APIRoute = () => {
+  const html = renderPublicLesson(lessonHtml);
   return new Response(html, {
     status: 200,
     headers: {
