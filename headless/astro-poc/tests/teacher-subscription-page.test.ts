@@ -522,11 +522,12 @@ test('a visitor who may not enter is redirected exactly as /teachers/start does'
   t.mock.method(console, 'error', () => {});
   const unpaidAnswer = { active: false, plan: null, expiresAt: null };
   for (const page of [subscriptionPage, startPage]) {
-    // Not signed in: to sign-in, with a return path the sign-in page accepts.
+    // Not signed in: to sign-in, with a return path the sign-in page accepts,
+    // back to the page that was asked for (QA 2.12.2026: not to the tools).
     t.mock.method(globalThis, 'fetch', async () => { throw new Error('an anonymous request contacts nothing'); });
     const anonymous = await render(page, '/teachers/subscription', null);
     assert.equal(anonymous.response.status, 303);
-    assert.equal(anonymous.response.headers.get('location'), '/teachers/login?returnTo=%2Fteachers%2Fstart');
+    assert.equal(anonymous.response.headers.get('location'), '/teachers/login?returnTo=%2Fteachers%2Fsubscription');
     assertPrivate(anonymous.response);
     assert.equal(anonymous.html, '');
     t.mock.restoreAll();

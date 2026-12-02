@@ -237,7 +237,7 @@ const plans = [
 
       <div class="co-consent">
         <label class="co-check">
-          <input type="checkbox" name="terms" value="1" required data-terms-checkbox />
+          <input type="checkbox" name="terms" value="1" required autocomplete="off" data-terms-checkbox />
           <span>
             אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול,
             <span data-plan-consent="monthly" hidden={initialPlan !== 'monthly'}>
@@ -359,15 +359,40 @@ const plans = [
         : 'התחברת. נשאר לאשר את התקנון ולעבור לתשלום.';
     }
 
+    // The consent is given on this screen only, for the plan shown on it.
+    function resetConsent() {
+      const consent = form?.querySelector('[data-terms-checkbox]');
+      if (consent instanceof HTMLInputElement) consent.checked = false;
+    }
+
+    // The address follows the chosen plan, so Back from the sign-in returns to it.
+    function rememberPlan(plan: PlanId) {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('plan') === plan) return;
+        url.searchParams.set('plan', plan);
+        history.replaceState(history.state, '', url);
+      } catch {
+        // The address stays as it is; the form still shows the chosen plan.
+      }
+    }
+
     form?.querySelectorAll('input[name="plan"]').forEach((input) => {
       input.addEventListener('change', () => {
-        const consent = form.querySelector('[data-terms-checkbox]');
-        if (consent instanceof HTMLInputElement) consent.checked = false;
+        resetConsent();
         syncSummary();
+        rememberPlan(selectedPlan());
       });
     });
     restoreDraft();
+    resetConsent();
     syncSummary();
+    // Back from the sign-in may restore the page with the box still ticked
+    // (back-forward cache or form restore). The visitor ticks it again.
+    window.addEventListener('pageshow', () => {
+      resetConsent();
+      syncSummary();
+    });
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
