@@ -11,8 +11,8 @@ import '../styles/teacher-sales.css';
 // A short page on purpose (Noam, 2 Dec 2026): many teachers have attention
 // difficulties and cannot work through a page with a lot of text. One screen,
 // two big choices, everything else folded away behind one click.
-interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; }
-const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen } } = Astro.props;
+interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; }
+const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false } = Astro.props;
 const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jerusalem' }).format(new Date(trial.endsAt)) : '';
 // The generator choice is a link only while it really opens for a teacher:
 // with a paid subscription once the quota accepts one, or inside a trial window.
@@ -72,7 +72,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
             {offer.promotion && <p>{plan === 'monthly' ? `לאחר החודש הראשון המחיר הוא ${PLANS.monthly.price} ש״ח לחודש.` : `מחיר רגיל: ${PLANS.yearly.price} ש״ח לשנה.`}</p>}
             <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת שנה במסלול החודשי.`}</p>
             <ul role="list">{planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}</ul>
-            {paymentOpen && availability[plan] ? <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a> : <p class="sales-plan-status">הרכישה במסלול הזה תיפתח בקרוב.</p>}
+            {paymentOpen && availability[plan] ? <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a> : <><p class="sales-plan-status">הרכישה במסלול הזה תיפתח בקרוב.</p>{checkoutPreview && <a class="sales-plan-checkout" href={`/payment?plan=${plan}`} data-teacher-checkout-preview={plan}>לעמוד התשלום: פרטים, תקנון ותנאי רכישה</a>}</>}
           </article>)}
         </div>
         <p class="sales-price-note">{paidGeneration ? 'המנוי כולל יצירת דפים חדשים עם AI.' : 'יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית.'}</p>

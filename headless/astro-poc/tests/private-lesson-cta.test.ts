@@ -185,7 +185,10 @@ describe('private lesson checkout page', () => {
     assert.ok(page.includes('privateLessonOfferText()'));
     assert.ok(page.includes('data-payment-url={paymentUrl}'));
     assert.ok(page.includes('privateLessonPaymentUrl(GROW_PAYMENT_URL_PRIVATE_LESSON_200)'));
-    assert.ok(page.includes('{paymentUrl && ('), 'an unavailable handoff never renders the customer form');
+    // While ordering is closed the form is shown with its consent and terms,
+    // but the button stays disabled and the page has no payment address.
+    assert.ok(!page.includes('{paymentUrl && ('), 'the customer form is always on the page');
+    assert.ok(page.includes('disabled={!paymentUrl}'), 'an unavailable handoff keeps the button disabled');
     assert.ok(!page.includes('pay.grow.link'));
     assert.ok(!/calendly/i.test(page));
     assert.ok(page.includes('Grow'));
