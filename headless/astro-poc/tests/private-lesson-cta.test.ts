@@ -29,7 +29,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAYMENT_URL =
   'https://pay.grow.link/MTA5MzAw~bffc76f350cb0213e9c97b53a04e493b-NDM3NzM1OQ';
 const CHECKOUT_PATH = '/private-lesson';
-const ARIA_LABEL = 'לתשלום וקביעת שיעור עם נועם, שעה שלמה, 250 שקלים כולל מע״מ.';
+const ARIA_LABEL = 'לתשלום וקביעת שיעור עם נועם, שעה שלמה, 200 שקלים כולל מע״מ.';
 
 /** Literal text for use inside a RegExp. */
 function escapeRegExp(text: string): string {
@@ -58,17 +58,17 @@ describe('private lesson offer', () => {
   it('keeps the checkout path, payment URL, price and duration in one config', () => {
     assert.equal(PRIVATE_LESSON.checkoutPath, CHECKOUT_PATH);
     assert.equal(PRIVATE_LESSON.paymentUrl, PAYMENT_URL);
-    assert.equal(PRIVATE_LESSON.priceIls, 250);
+    assert.equal(PRIVATE_LESSON.priceIls, 200);
     assert.equal(PRIVATE_LESSON.durationLabel, 'שעה שלמה');
-    assert.equal(privateLessonOfferText(), 'שעה שלמה · 250 ₪ כולל מע״מ');
+    assert.equal(privateLessonOfferText(), 'שעה שלמה · 200 ₪ כולל מע״מ');
     assert.equal(
       privateLessonPriceLine(),
-      'שעה שלמה · 250 ₪ כולל מע״מ · מחיר שווה לכל כיס',
+      'שעה שלמה · 200 ₪ כולל מע״מ · מחיר שווה לכל כיס',
     );
     const source = readFileSync(join(root, 'src/lib/privateLesson.ts'), 'utf8');
     assert.equal(source.split('https://').length - 1, 1);
     assert.equal(source.split('pay.grow.link').length - 1, 1);
-    assert.equal(source.split('250').length - 1, 1);
+    assert.equal(source.split(String(PRIVATE_LESSON.priceIls)).length - 1, 1);
     assert.ok(!source.includes('180'));
   });
 
@@ -105,10 +105,10 @@ describe('private lesson offer', () => {
     assert.equal(link.target, undefined, 'the checkout page opens in the same tab');
     assert.equal(link['aria-label'], ARIA_LABEL);
 
-    // The card never links straight to the payment page, and the price is 250.
+    // The card never links straight to the payment page, or displays a retired price.
     assert.equal(html.includes('http'), false);
     assert.equal(html.includes('pay.grow.link'), false);
-    assert.ok(!html.includes('180'));
+    assert.doesNotMatch(html, /(?:180|250) (?:₪|שקלים)/);
     assert.ok(!/calendly/i.test(html));
   });
 
@@ -175,7 +175,7 @@ describe('private lesson checkout page', () => {
     assert.ok(page.includes('PRIVATE_LESSON.priceIls'));
     assert.ok(page.includes('privateLessonOfferText()'));
     assert.ok(page.includes('data-payment-url={PRIVATE_LESSON.paymentUrl}'));
-    assert.ok(!page.includes('250'));
+    assert.ok(!page.includes(String(PRIVATE_LESSON.priceIls)));
     assert.ok(!page.includes('pay.grow.link'));
     assert.ok(!/calendly/i.test(page));
     assert.ok(page.includes('Grow'));
