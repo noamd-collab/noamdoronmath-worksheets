@@ -1,5 +1,5 @@
 /**
- * Private-lesson offer. Change the payment URL, price, or duration here only.
+ * Private-lesson offer. Shared display price and duration for a private lesson.
  * People pay first and choose the lesson time after the payment.
  *
  * The offer card links to the checkout page on this site. Only that page
@@ -9,9 +9,8 @@
 export const PRIVATE_LESSON = {
   /** The checkout page on this site: details, terms consent, then payment. */
   checkoutPath: '/private-lesson',
-  paymentUrl: 'https://pay.grow.link/MTA5MzAw~bffc76f350cb0213e9c97b53a04e493b-NDM3NzM1OQ',
   /** Shekels per full hour, VAT included. */
-  priceIls: 250,
+  priceIls: 200,
   /** Shown length of the lesson. */
   durationLabel: 'שעה שלמה',
 } as const;

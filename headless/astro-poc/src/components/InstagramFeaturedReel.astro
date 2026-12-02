@@ -1,4 +1,5 @@
 ---
+import MobiusBloomEmbed from './MobiusBloomEmbed.astro';
 import {
   CAT_FILM_AI_NOTE,
   CAT_FILM_POSTER,
@@ -50,6 +51,7 @@ const reelUrl = featuredReelUrl();
       </a>
     )}
   </div>
+  <MobiusBloomEmbed />
   <p class="ig-feature__profile">
     <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener">לעמוד האינסטגרם שלנו<span class="ig-feature__sr"> (נפתח בחלון חדש)</span></a>
   </p>
@@ -98,6 +100,14 @@ const reelUrl = featuredReelUrl();
     padding-inline: 24px;
     box-sizing: border-box;
     text-align: center;
+  }
+  @media (min-width: 1280px) {
+    .ig-feature {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(50%, 36em) minmax(0, 1fr);
+    }
+    .ig-feature__title, .ig-feature__profile { grid-column: 1 / -1; }
+    .cat-film { grid-column: 2; grid-row: 2; }
   }
   .ig-feature__title {
     position: relative;

@@ -146,8 +146,8 @@ export function cancelledSubscriptionLine(untilMs: number): string {
 }
 
 const PLAN_LINES: Record<PlanId, string> = {
-  monthly: `מסלול חודשי — ${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`,
-  yearly: `מסלול שנתי — ${PLANS.yearly.price} ש״ח בתשלום אחד, ל־${PLANS.yearly.days} יום, בלי חידוש אוטומטי`,
+  monthly: `מסלול חודשי — מחיר החידוש הוא ${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`,
+  yearly: `מסלול שנתי — תשלום אחד ל־${PLANS.yearly.days} יום, בלי חידוש אוטומטי`,
 };
 
 /**

@@ -15,6 +15,47 @@ export interface GenerationDependencies {
   wake?: TeacherWorkerWake;
 }
 const error = (code: string, status = 400) => reply({ ok: false, code }, status);
+
+export interface PaidLaunchTopicSpec {
+  readonly gradeNumber: number;
+  readonly levels: readonly ('b')[];
+  readonly questionCounts: readonly number[];
+  readonly goals: readonly ('practice' | 'review')[];
+}
+
+/** Launch allowlist for paying subscribers: only the 4 live-measured topics, level, counts, and goals. Owner is unrestricted. */
+export const PAID_LAUNCH_TOPICS: Readonly<Record<string, PaidLaunchTopicSpec>> = {
+  'ג10': { gradeNumber: 3, levels: ['b'], questionCounts: [12], goals: ['practice', 'review'] },
+  'ה16': { gradeNumber: 5, levels: ['b'], questionCounts: [14], goals: ['practice'] },
+  'g7:equations': { gradeNumber: 7, levels: ['b'], questionCounts: [20], goals: ['practice'] },
+  'g8:pythagoras': { gradeNumber: 8, levels: ['b'], questionCounts: [20], goals: ['practice'] },
+};
+
+function scopeCapabilitiesForQuota(capabilities: any, quota: GenerationQuota): any {
+  if (!capabilities || quota.mode !== 'paid' || !Array.isArray(capabilities.topics)) return capabilities;
+  return {
+    ...capabilities,
+    topics: capabilities.topics.map((topic: any) => {
+      const launch = PAID_LAUNCH_TOPICS[topic?.topicId];
+      if (!launch || topic?.gradeNumber !== launch.gradeNumber || topic?.enabled !== true) {
+        return { ...topic, enabled: false, levels: [], questionCounts: [], goals: [] };
+      }
+      const levels = Array.isArray(topic.levels) ? topic.levels.filter((l: string) => launch.levels.includes(l as any)) : [];
+      const questionCounts = Array.isArray(topic.questionCounts) ? topic.questionCounts.filter((n: number) => launch.questionCounts.includes(n)) : [];
+      return {
+        ...topic,
+        enabled: levels.length > 0 && questionCounts.length > 0,
+        levels,
+        questionCounts,
+        goals: [...launch.goals],
+      };
+    }),
+  };
+}
+
+function paidQuotaExhausted(quota: GenerationQuota): boolean {
+  return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0);
+}
 async function boundedBody(request: Request): Promise<string | null> {
   if(!request.body)return '';
   const reader=request.body.getReader(), decoder=new TextDecoder('utf-8',{fatal:true});
@@ -51,11 +92,12 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       if (id && !uuid(id)) return error('INVALID_JOB');
       if (!id) {
         const quota = await store.quota();
-        const health = quota.active && quota.remainingTotal !== 0
+        const quotaExhausted = quota.remainingTotal === 0 || paidQuotaExhausted(quota);
+        const health = quota.active && !quotaExhausted
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
         const [jobs, history] = await Promise.all([store.list(), store.createdWorksheets()]);
-        return reply({ ok: true, ...health, quota, jobs, history });
+        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history });
       }
       const job = await store.get(id);
       if (!job) return error('JOB_NOT_FOUND', 404);
@@ -91,18 +133,35 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       ? reply({ ok: true, job: existing, reused: true, ...await queuedDispatch(existing, deps.wake) }) : error('REQUEST_CONFLICT', 409);
     const quota = await store.quota();
     if (!quota.active) return error('TRIAL_CLOSED', 403);
+    if (paidQuotaExhausted(quota)) {
+      const jobs = await store.list();
+      return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')
+        ? error('GENERATION_ACTIVE', 423)
+        : error(quota.remainingToday === 0 ? 'DAILY_GENERATION_LIMIT' : 'DAILY_ATTEMPT_LIMIT', 429);
+    }
     if (quota.remainingTotal === 0) {
       const jobs = await store.list();
       return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')
         ? error('GENERATION_ACTIVE', 423) : error('GENERATION_LIMIT', 429);
     }
+    if (quota.mode === 'paid') {
+      const launch = PAID_LAUNCH_TOPICS[checked.value.topicId];
+      if (!launch || checked.value.gradeNumber !== launch.gradeNumber ||
+        !launch.levels.includes(checked.value.level as any) ||
+        !launch.questionCounts.includes(checked.value.questionCount) ||
+        !launch.goals.includes(checked.value.lessonGoal) ||
+        checked.value.explicitShortSheet) {
+        return error('TOPIC_NOT_SUPPORTED_YET', 422);
+      }
+    }
     const health = await workerReadiness(store, quota, deps.wake);
     if (!health.online) return error(health.waking ? 'GENERATOR_WAKING' : 'GENERATOR_OFFLINE', 503);
-    const capability = health.capabilities?.topics?.find((t: any) => t.topicId === checked.value.topicId && t.gradeNumber === checked.value.gradeNumber);
+    const scopedCapabilities = scopeCapabilitiesForQuota(health.capabilities, quota);
+    const capability = scopedCapabilities?.topics?.find((t: any) => t.topicId === checked.value.topicId && t.gradeNumber === checked.value.gradeNumber);
     const legacyCapability = capability?.legacy?.intakeVersion === 2 ? capability.legacy : capability;
     const compatible = checked.value.version === 3
-      ? workerAcceptsCurriculumIntake(health.capabilities) && capability?.readiness === 'private_draft'
-      : health.capabilities?.acceptedIntakeVersions?.includes(2) && legacyCapability?.e2eVerified === true && checked.value.level === 'b' &&
+      ? workerAcceptsCurriculumIntake(scopedCapabilities) && capability?.readiness === 'private_draft'
+      : scopedCapabilities?.acceptedIntakeVersions?.includes(2) && legacyCapability?.e2eVerified === true && checked.value.level === 'b' &&
         legacyCapability.levels?.includes(checked.value.level) && legacyCapability.questionCounts?.includes(checked.value.questionCount) &&
         ((checked.value.topicId === 'ג10' && checked.value.gradeNumber === 3 && checked.value.questionCount === 12) ||
          (checked.value.topicId === 'g7:equations' && checked.value.gradeNumber === 7 && checked.value.questionCount === 20));
