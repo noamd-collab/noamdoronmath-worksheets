@@ -324,7 +324,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '🧪',
     links: [{ href: '/combining-like-terms-grade-7', label: 'כינוס איברים וחוק הפילוג לכיתה ז׳' }],
-    topics: [{ grade: 7, topic: 29, coverage: 'full' }],
+    topics: [{ grade: 7, topic: 29, coverage: 'partial' }],
     theme: PLUM,
     kind: 'engine',
     playPath: '/games/bituyim-shkulim/play'
@@ -580,7 +580,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '🔁',
     links: [{ href: '/number-patterns-grade-7', label: 'חוקיות לכיתה ז׳' }, { href: '/patterns-and-graphs-grade-7', label: 'חוקיות וגרפים לכיתה ז׳' }],
-    topics: [{ grade: 7, topic: 21, coverage: 'full' }],
+    topics: [{ grade: 7, topic: 21, coverage: 'partial' }],
     theme: FOREST,
     kind: 'engine',
     playPath: '/games/chukiyot-vedfusim/play'
@@ -595,7 +595,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '⚙️',
     links: [{ href: '/algebraic-expressions-grade-7', label: 'ביטויים אלגבריים לכיתה ז׳' }, { href: '/algebraic-language-grade-7', label: 'שפה אלגברית לכיתה ז׳' }],
-    topics: [{ grade: 7, topic: 22, coverage: 'partial' }, { grade: 7, topic: 23, coverage: 'full' }],
+    topics: [{ grade: 7, topic: 22, coverage: 'partial' }, { grade: 7, topic: 23, coverage: 'partial' }],
     theme: AMBER,
     kind: 'engine',
     playPath: '/games/mechonat-hahatsava/play'
@@ -610,7 +610,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '🧱',
     links: [{ href: '/equations-advanced-grade-7', label: 'סוגריים וחוק הפילוג לכיתה ז׳' }, { href: '/distributive-law-grade-9', label: 'חוק הפילוג המורחב לכיתה ט׳' }],
-    topics: [{ grade: 7, topic: 38, coverage: 'full' }, { grade: 9, topic: 1, coverage: 'partial' }],
+    topics: [{ grade: 7, topic: 38, coverage: 'partial' }, { grade: 9, topic: 1, coverage: 'partial' }],
     theme: EMBER,
     kind: 'engine',
     playPath: '/games/model-hashetach/play'
