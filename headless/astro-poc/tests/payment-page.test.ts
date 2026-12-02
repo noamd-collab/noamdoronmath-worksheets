@@ -448,7 +448,7 @@ test('during a sales pause the whole checkout is visible, the terms must be acce
       for (const plan of form.querySelectorAll<HTMLInputElement>('input[name="plan"]')) {
         assert.equal(plan.getAttribute('data-plan-available'), '0');
       }
-      assert.ok(form.querySelector('button.co-submit')!.hasAttribute('disabled'), 'nothing can be paid yet');
+      assert.equal(form.querySelector('button.co-submit')!.hasAttribute('disabled'), false, 'the button can be pressed to check the form');
       assert.match(form.querySelector('[data-purchase-closed-note]')!.textContent, /לא נשלחים ולא נשמרים/);
       assert.equal(document.querySelector('[data-checkout-login]'), null, 'no sign-in hand-off while closed');
       assert.ok(document.querySelector('a[href="/teachers/subscription"]'));
@@ -484,10 +484,25 @@ test('the lesson keeps the public price and exposes the new Grow URL only after 
     const terms = document.querySelector('input[name="terms"]')!;
     assert.ok(terms.hasAttribute('required'));
     assert.ok(terms.closest('label')!.querySelector('a[href="/purchase-terms#private-lesson"]'));
-    assert.equal(document.querySelector('button.co-submit')!.hasAttribute('disabled'), !open);
+    assert.equal(document.querySelector('button.co-submit')!.hasAttribute('disabled'), false, 'the button can always be pressed');
     assert.equal(document.querySelector('[data-purchase-closed-note]') !== null, !open);
     assert.match(document.querySelector('[data-privacy-notice]')!.textContent, /לא נשלחים לאתר ולא נשמרים בו/);
     assert.ok(document.querySelector('[data-privacy-notice] a[href="/privacy"]'));
     assert.ok(document.querySelector('[data-delivery-note] a[href="/delivery"]'));
   }
+});
+
+test('while closed the button checks the details and the consent before saying purchase is not open', () => {
+  const source = readFileSync(fileURLToPath(new URL('../src/pages/payment.astro', import.meta.url)), 'utf8');
+  const script = source.slice(source.indexOf('<script>'));
+  const handler = script.slice(script.indexOf("addEventListener('submit'"));
+  const validity = handler.indexOf('form.reportValidity()');
+  const customer = handler.indexOf('validateCustomer(customer)');
+  const closed = handler.indexOf("dataset.planAvailable !== '1'");
+  const signIn = handler.indexOf('window.location.assign(checkoutSignInPath');
+  const send = handler.indexOf("fetch('/api/checkout'");
+  for (const index of [validity, customer, closed, signIn, send]) assert.ok(index > 0);
+  assert.ok(validity < closed && customer < closed, 'the fields and the terms box are checked first');
+  assert.ok(closed < signIn && closed < send, 'a closed plan is never handed to the sign-in or sent');
+  assert.ok(!/disabled=\{!availability/.test(source), 'the button is not disabled while closed');
 });

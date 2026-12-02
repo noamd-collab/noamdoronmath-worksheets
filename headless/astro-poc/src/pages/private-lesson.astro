@@ -41,7 +41,8 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
     <!-- The whole checkout form is shown also while online ordering is closed,
          so the customer and the payment provider's site review see every field,
          the consent and the terms before payment. Without a payment address the
-         button stays disabled and nothing leaves the page. -->
+         button checks the details and the consent, then says that ordering is
+         not open yet, and nothing leaves the page. -->
     <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={paymentUrl}>
       <CheckoutSecurity checkout="lesson" />
       <h2 class="co-sub">פרטים להזמנת השיעור</h2>
@@ -123,11 +124,11 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
         <strong>{priceLabel}</strong>
       </div>
 
-      <button class="co-submit" type="submit" disabled={!paymentUrl}>מעבר לתשלום מאובטח</button>
+      <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
       {!paymentUrl && (
         <p class="co-hint" data-purchase-closed-note>
-          ההזמנה המקוונת עדיין לא נפתחה, ולכן הכפתור אינו פעיל ואי אפשר לשלם כרגע.
-          הפרטים שבטופס לא נשלחים ולא נשמרים. לתיאום שיעור אפשר לפנות לנועם בטלפון
+          ההזמנה המקוונת עדיין לא נפתחה, ולכן אי אפשר לשלם כרגע. לחיצה על הכפתור בודקת את הפרטים ואת אישור התקנון בלבד.
+          הפרטים שבטופס לא נשלחים ולא נשמרים, ולא מתבצע חיוב. לתיאום שיעור אפשר לפנות לנועם בטלפון
           <a href={`tel:${business.phoneHref}`}>{business.phone}</a> או בדוא״ל
           <a href={`mailto:${business.email}`}>{business.email}</a>.
         </p>
@@ -194,7 +195,7 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
         // The details stay in this page: nothing is added to the payment address.
         const paymentUrl = form.getAttribute('data-payment-url');
         if (!paymentUrl) {
-          status.textContent = 'ההזמנה המקוונת עדיין לא נפתחה. הפרטים לא נשלחו ולא בוצע חיוב.';
+          status.textContent = 'הפרטים תקינים ואישור התקנון נקלט, אבל ההזמנה המקוונת עדיין לא נפתחה. הפרטים לא נשלחו ולא נשמרו, ולא בוצע חיוב.';
           status.setAttribute('data-state', 'error');
           return;
         }
