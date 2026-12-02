@@ -206,11 +206,13 @@ def author_and_render_lean_job(
         if p not in (str(mid_dir), str(scripts_dir), str(app_resolved), prev_mid_env, prev_mid_resolved)
     ]
     sys.path[:] = [str(mid_dir), str(scripts_dir), str(app_resolved)] + cleaned_path
-    for mod_name in ("describe", "figkit", "math_tasks", "deliver", "emit_html", "emit_plus", "wspec_build"):
+    for mod_name in ("describe", "figkit", "deliver", "emit_html", "emit_plus", "wspec_build"):
         cached_mod = sys.modules.get(mod_name)
         mod_file = getattr(cached_mod, "__file__", None) if cached_mod is not None else None
-        if mod_file and not Path(mod_file).resolve().is_relative_to(mid_dir):
-            sys.modules.pop(mod_name, None)
+        if mod_file:
+            resolved_mod = Path(mod_file).resolve()
+            if not resolved_mod.is_relative_to(mid_dir) and not resolved_mod.is_relative_to(app_resolved):
+                sys.modules.pop(mod_name, None)
     try:
         return _run_lean_job_body(
             lesson=lesson,
@@ -439,11 +441,6 @@ def _run_lean_job_body(
         set_phase("rendering")
         state["stage"] = "render"
         pipeline_dir = target / "pipeline"
-        render_lesson = (
-            lean_lesson
-            if len(sel["questions"]) == int(lean_lesson["questionCount"])
-            else {**lean_lesson, "questionCount": len(sel["questions"])}
-        )
         secret_keys = (
             "OPENAI_API_KEY",
             "QWEN_API_KEY",
@@ -455,7 +452,7 @@ def _run_lean_job_body(
         saved_secrets = {k: os.environ.pop(k) for k in secret_keys if k in os.environ}
         try:
             lean_manifest = tg.generate_teacher_worksheet(
-                render_lesson,
+                lean_lesson,
                 pipeline_dir,
                 output_mode="pdf_and_docx",
                 author_fn=(lambda **_kw: compiled_for_pipeline),

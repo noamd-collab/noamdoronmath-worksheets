@@ -404,11 +404,21 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 self.assertEqual(len(observed_render_env_keys), 1)
                 self.assertNotIn("OPENAI_API_KEY", observed_render_env_keys[0])
                 self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", observed_render_env_keys[0])
+
+                # Check 10: engine math_tasks module was NOT evicted/reloaded; only 1 MathTaskError class exists
+                cur_mt = sys.modules.get("math_tasks")
+                self.assertIsNotNone(cur_mt)
+                mt_cls_ids = {id(cur_mt.MathTaskError)}
+                for mod in list(sys.modules.values()):
+                    cls = getattr(mod, "MathTaskError", None)
+                    if cls is not None:
+                        mt_cls_ids.add(id(cls))
+                self.assertEqual(len(mt_cls_ids), 1)
             finally:
                 sys.path[:] = prev_path
 
     @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
-    def test_shorter_sheet_above_grade_minimum_delivers_instead_of_source_volume(self):
+    def test_shorter_sheet_remains_rejected_by_source_volume_matching_verified_2817(self):
         cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
         rc = load_rc()
         rc_topics = {t["topicId"]: t for t in rc.topics}
@@ -417,7 +427,7 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
         raw_reply_bytes = (saved_dir / "raw-response.json").read_bytes()
         topic = rc_topics[case["topicId"]]
         lesson = dict(rce._build_lesson(cat, case))
-        lesson["questionCount"] = 14  # Saved reply has 12 questions (>= grade 3 minimum 12, < requested 14)
+        lesson["questionCount"] = 14  # Unfilled slots above 12 remain rejected by SOURCE_VOLUME unless Noam decides otherwise
         lesson["lessonBoundary"] = {
             "version": 1,
             "kind": "curriculum_scope",
@@ -447,19 +457,15 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
                 "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
             }
-            # 1 initial call + up to 2 repair calls returning empty questions -> still delivers 12 >= 12 minimum!
             empty_repair = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"questions": []})}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}).encode("utf-8")
             opener = _SeqFakeOpener([raw_reply_bytes, empty_repair, empty_repair])
             fake_remote = _FakeSupabaseRemote(job_id, owner_id)
             with patch.dict(os.environ, env, clear=False), \
                  patch("provider.build_opener", return_value=opener), \
-                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
+                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")), \
+                 self.assertRaises(GenerationError) as caught:
                 remote_worker.process_job(fake_remote, job, work_root)
-
-            final_patch = fake_remote.patches[-1]
-            self.assertEqual(final_patch["status"], "needs_review")
-            findings = final_patch["result"].get("reviewFindings") or []
-            self.assertTrue(any(f.get("code") == "SHORTER_SHEET" and f.get("count") == 2 for f in findings), findings)
+            self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
 
 
 if __name__ == "__main__":

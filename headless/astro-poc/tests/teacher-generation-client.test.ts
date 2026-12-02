@@ -41,15 +41,29 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
   Object.defineProperty(window.HTMLInputElement.prototype,'checked',{configurable:true,get(){return this.hasAttribute('checked');},set(value){if(value)this.setAttribute('checked','');else this.removeAttribute('checked');}});
   const fields = new Map(Array.from(form.querySelectorAll('[name]')).map((el: any) => [el.getAttribute('name'), el]));
   Object.defineProperty(form, 'elements', { value: { namedItem: (name: string) => fields.get(name) } });
-  // Browser properties absent/incomplete in linkedom; user handlers remain unmodified.
+  const optionsCollectionProto = {
+    item(this: any, index: number) { return this[index] ?? null; },
+    [Symbol.iterator](this: any) {
+      let i = 0;
+      return { next: () => (i < this.length ? { value: this[i++], done: false } : { value: undefined, done: true }) };
+    },
+  };
+  const makeOptionsCollection = (items: any[]) => {
+    const col = Object.create(optionsCollectionProto);
+    items.forEach((item, idx) => { col[idx] = item; });
+    Object.defineProperty(col, 'length', { value: items.length, enumerable: false });
+    return col;
+  };
+  // Browser properties absent/incomplete in linkedom; options is an HTMLOptionsCollection without Array methods.
   for (const select of form.querySelectorAll('select') as any) {
     let selected = select.querySelector('option')?.getAttribute('value') || '';
-    Object.defineProperty(select, 'options', { get: () => Array.from(select.querySelectorAll('option')) });
+    const rawOptions = () => Array.from(select.querySelectorAll('option')) as any[];
+    Object.defineProperty(select, 'options', { get: () => makeOptionsCollection(rawOptions()) });
     Object.defineProperty(select, 'value', {
-      get: () => select.options.some((o: any) => o.value === selected) ? selected : select.options[0]?.value || '',
+      get: () => rawOptions().some((o: any) => o.value === selected) ? selected : rawOptions()[0]?.value || '',
       set: (value: string) => { selected = String(value); },
     });
-    Object.defineProperty(select, 'selectedOptions', { get: () => select.options.filter((o: any) => o.value === select.value) });
+    Object.defineProperty(select, 'selectedOptions', { get: () => makeOptionsCollection(rawOptions().filter((o: any) => o.value === select.value)) });
   }
   for (const el of form.querySelectorAll('[name]') as any) {
     if (el.type === 'checkbox') Object.defineProperty(el, 'checked', { get: () => el.hasAttribute('checked'), set: (value: boolean) => { if(value)el.setAttribute('checked','');else el.removeAttribute('checked'); } });
@@ -319,12 +333,12 @@ test('worker changes preserve supported levels and counts and require an explici
   assert.equal(app.field('questionCount').value, '12');
   assert.equal(app.field('questionCount').readOnly, true);
   assert.equal(app.field('level').value, '');
-  assert.equal(app.field('level').options.find((o:any) => o.value === 'e').disabled, true);
+  assert.equal(Array.from(app.field('level').options).find((o:any) => o.value === 'e').disabled, true);
   assert.equal(app.focused(), 'level-title');
   await app.click('refresh-generation');
   assert.equal(app.field('questionCount').max, '30');
   assert.equal(app.field('questionCount').readOnly, false);
-  assert.equal(app.field('level').options.find((o:any) => o.value === 'e').disabled, false);
+  assert.equal(Array.from(app.field('level').options).find((o:any) => o.value === 'e').disabled, false);
 });
 
 test('an initial access refusal locks planning even if the public catalog finishes loading', async () => {
@@ -401,8 +415,8 @@ test('planning uses enabled exact topic/level/count and makes no billed request'
   const app = harness(); await app.flush(); await app.choose();
   assert.equal(app.field('topicId').options.length,26);
   assert.equal(app.field('questionCount').value, '12'); assert.equal(app.field('questionCount').readOnly, true);
-  assert.equal(app.field('level').options.find((o: any) => o.value === 'a').disabled, true);
-  assert.equal(app.field('level').options.find((o: any) => o.value === 'e').disabled, true);
+  assert.equal(Array.from(app.field('level').options).find((o: any) => o.value === 'a').disabled, true);
+  assert.equal(Array.from(app.field('level').options).find((o: any) => o.value === 'e').disabled, true);
   await app.submit(); assert.equal(app.form.hidden, true); assert.equal(app.element('generation-plan').hidden, false);
   assert.match(app.element('plan-details').textContent, /12 שאלות/); assert.equal(app.posts.length, 0);
   await app.click('edit-plan'); await app.choose('7', 'g7:equations');
@@ -625,11 +639,11 @@ test('grade9 tracks are distinct and only expose their own level choices',async(
  const app=harness({general:true});await app.flush();await app.choose('9','g9m:equations');
  assert.equal(app.field('topicId').options.length,43);
  assert.match(app.field('topicId').selectedOptions[0].textContent,/מצומצמת/);
- assert.equal(app.field('level').options.find((o:any)=>o.value==='a').disabled,true);
+ assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='a').disabled,true);
  await app.click('wizard-back');await app.click('wizard-back');app.field('topicId').value='g9r:alg_technique';await app.dispatch(app.field('topicId'),'change');
  assert.match(app.field('topicId').selectedOptions[0].textContent,/רגילה/);
- assert.equal(app.field('level').options.find((o:any)=>o.value==='b').disabled,true);
- assert.equal(app.field('level').options.find((o:any)=>o.value==='e').disabled,false);
+ assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='b').disabled,true);
+ assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='e').disabled,false);
 });
 test('catalog tampering and revoked owner access fail closed before any creation',async()=>{
  const invalid=harness({general:true,catalogMismatch:true});await invalid.flush();await invalid.click('create-button');
@@ -732,20 +746,25 @@ test('paid subscriber sees only 4 measured launch topics, locked minimum questio
  );
  assert.equal(app.element('generation-creator').hidden, false);
 
+ // Check 9: options is an HTMLOptionsCollection-like object without Array methods
+ assert.equal(Array.isArray(app.field('gradeNumber').options), false);
+ assert.equal(typeof (app.field('gradeNumber').options as any).some, 'undefined');
+
  // Check 5 & 8 on the page: only grades 3, 5, 7, 8 are enabled, and each offers only the single measured topic, level b, and fixed questionCount
- const enabledGrades = app.field('gradeNumber').options.filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ const enabledGrades = Array.from(app.field('gradeNumber').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
  assert.deepEqual(enabledGrades, ['3', '5', '7', '8']);
 
  await app.choose('7', 'g7:equations');
- const grade7Topics = app.field('topicId').options.filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ const grade7Topics = Array.from(app.field('topicId').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
  assert.deepEqual(grade7Topics, ['g7:equations']);
- const enabledLevels = app.field('level').options.filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ const enabledLevels = Array.from(app.field('level').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
  assert.deepEqual(enabledLevels, ['b']);
  assert.equal(app.field('questionCount').value, '20');
  assert.equal(app.field('questionCount').min, '20');
  assert.equal(app.field('questionCount').max, '20');
  assert.equal(app.field('questionCount').readOnly, true);
- const enabledGoals = app.field('lessonGoal').options.filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ assert.equal(app.element('volume-help').textContent, 'ייתכנו כמה סעיפים בכל שאלה.');
+ const enabledGoals = Array.from(app.field('lessonGoal').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
  assert.deepEqual(enabledGoals, ['practice']);
 
  await app.submit();

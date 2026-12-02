@@ -226,21 +226,22 @@
   }).catch(refreshFailed).finally(()=>{refreshing=null;refreshButton.disabled=false;});
   return refreshing;
  }
+ const paidLaunchGrades=new Set([3,5,7,8]), paidLaunchTopics=new Set(['ג10','ה16','g7:equations','g8:pythagoras']);
  function syncGradeOptions() {
-  const gradeSelect=field('gradeNumber'), restrictGrades=currentQuota?.mode==='paid' && capabilities.length>0;
+  const gradeSelect=field('gradeNumber'), restrictGrades=currentQuota?.mode==='paid';
   for(const option of gradeSelect.options) {
    if(!option.value)continue;
    const g=Number(option.value);
-   option.disabled=restrictGrades && !capabilities.some(t=>t.gradeNumber===g && t.enabled===true);
+   option.disabled=restrictGrades && !(capabilities.length?capabilities.some(t=>t.gradeNumber===g && t.enabled===true):paidLaunchGrades.has(g));
   }
-  if(restrictGrades && gradeSelect.value && gradeSelect.options.some(o=>o.value===gradeSelect.value && o.disabled))gradeSelect.value='';
+  if(restrictGrades && gradeSelect.value && Array.from(gradeSelect.options).some(o=>o.value===gradeSelect.value && o.disabled))gradeSelect.value='';
  }
  function updateTopics() {
   syncGradeOptions();
   const grade=Number(field('gradeNumber').value), select=field('topicId'); select.replaceChildren(node('option','בחירת נושא'));
   select.options[0].value='';
-  const restrictTopics=currentQuota?.mode==='paid' && capabilities.length>0;
-  for(const topic of catalog.filter(t=>t.gradeNumber===grade && (!restrictTopics || capabilities.some(c=>c.topicId===t.topicId && c.gradeNumber===grade && c.enabled===true)))) { const o=node('option',topic.title);o.value=topic.topicId;select.append(o); }
+  const restrictTopics=currentQuota?.mode==='paid';
+  for(const topic of catalog.filter(t=>t.gradeNumber===grade && (!restrictTopics || (capabilities.length?capabilities.some(c=>c.topicId===t.topicId && c.gradeNumber===grade && c.enabled===true):paidLaunchTopics.has(t.topicId))))) { const o=node('option',topic.title);o.value=topic.topicId;select.append(o); }
   select.disabled=select.options.length<2;
   $('topic-unavailable').hidden=!grade || !select.disabled;
   updateTopicSettings(false);
@@ -248,20 +249,20 @@
  function updateTopicSettings(preserve) {
   const topic=selectedTopic(), grade=Number(field('gradeNumber').value);
   const cap=capabilities.find(t=>t.topicId===topic?.topicId && t.gradeNumber===grade && t.enabled===true);
-  const levels=(currentQuota?.mode==='paid' && cap?.levels?.length) || legacyTopic()?cap?.levels:topic?.levels;
+  const levels=(currentQuota?.mode==='paid' && (cap?.levels?.length || !capabilities.length))?(cap?.levels || ['b']):legacyTopic()?cap?.levels:topic?.levels;
   const level=field('level');
   for(const option of level.options)option.disabled=Boolean(option.value) && !levels?.includes(option.value);
   if(!preserve || !levels?.includes(level.value))level.value='';
   if(!preserve || boundaryLegacy!==legacyTopic())resetBoundary();
-  const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid' && Array.isArray(cap?.goals) && cap.goals.length?cap.goals:['practice','review'];
+  const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid'?(Array.isArray(cap?.goals) && cap.goals.length?cap.goals:(topic?.topicId==='ג10'?['practice','review']:['practice'])):['practice','review'];
   for(const option of goalSelect.options)option.disabled=Boolean(option.value) && !allowedGoals.includes(option.value);
   if(!allowedGoals.includes(goalSelect.value))goalSelect.value=allowedGoals[0] || 'practice';
   const floor=grade<=2?8:grade<=4?12:grade<=6?14:20;
-  const counts=cap?.questionCounts?.length?cap.questionCounts:Array.from({length:31-floor},(_,i)=>floor+i);
+  const counts=cap?.questionCounts?.length?cap.questionCounts:(currentQuota?.mode==='paid'?[floor]:Array.from({length:31-floor},(_,i)=>floor+i));
   const count=field('questionCount'), min=String(Math.min(...counts)), max=String(Math.max(...counts));
   if(!preserve || (count.min!==min || count.max!==max) && !counts.includes(Number(count.value)))count.value=min;
   count.min=min;count.max=max;count.readOnly=counts.length===1;
-  $('volume-help').textContent=count.readOnly?`בשלב הניסיון נוצר דף של ${count.value} שאלות ראשיות.`:`בוחרים בין ${min} ל־${max} שאלות ראשיות.`;
+  $('volume-help').textContent=count.readOnly?(currentQuota?.mode==='paid'?'ייתכנו כמה סעיפים בכל שאלה.':`בשלב הניסיון נוצר דף של ${count.value} שאלות ראשיות.`):`בוחרים בין ${min} ל־${max} שאלות ראשיות.`;
   if(preserve && step===3 && !level.value)showStep(2);
   updateWizard();
  }
@@ -283,16 +284,17 @@
    SOURCE_NOTATION:'בטיוטה הופיע סימון מתמטי שגוי או לא נתמך, ולכן לא נוצר קובץ להורדה.',
    SOURCE_RICH_TEXT:'מבנה הטקסט בטיוטה מנע את הפקתו בקובץ להורדה.'
   };
+  const attemptsExhausted=currentQuota?.mode==='paid' && currentQuota.remainingAttemptsToday===0;
   const note=currentQuota?.mode==='paid'
-   ? (currentQuota.remainingAttemptsToday===0
+   ? (attemptsExhausted
      ? ' '+errors.DAILY_ATTEMPT_LIMIT
      : ' ניסיון שלא הושלם אינו גורע מ־'+currentQuota.dailyLimit+' הדפים היומיים (נותרו '+currentQuota.remainingAttemptsToday+' מתוך '+currentQuota.dailyAttemptLimit+' ניסיונות להיום).')
    : '';
-  if(Object.hasOwn(sourceReasons,code))return sourceReasons[code]+' אפשר לשלוח בקשה חדשה לאותו שיעור.'+note;
-  if(draftValidationErrors.has(code))return 'התוכן שנוצר לא עבר את בדיקות הדף. אפשר לשלוח בקשה חדשה לאותו שיעור.'+note;
-  if(['PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR'].includes(code))return 'שירות הכנת השאלות לא היה זמין בזמן היצירה. אפשר לנסות שוב מאוחר יותר.'+note;
-  if(code==='WORKER_INTERRUPTED' || code==='WORKER_FAILED')return 'עיבוד הדף בשרת נפסק לפני שהטיוטה הושלמה. אפשר לשלוח בקשת יצירה חדשה.'+note;
-  return 'הטיוטה לא הושלמה. כדי לנסות שוב, יש לשלוח בקשת יצירה חדשה.'+note;
+  if(Object.hasOwn(sourceReasons,code))return sourceReasons[code]+(attemptsExhausted?'':' אפשר לשלוח בקשה חדשה לאותו שיעור.')+note;
+  if(draftValidationErrors.has(code))return 'התוכן שנוצר לא עבר את בדיקות הדף.'+(attemptsExhausted?'':' אפשר לשלוח בקשה חדשה לאותו שיעור.')+note;
+  if(['PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR'].includes(code))return 'שירות הכנת השאלות לא היה זמין בזמן היצירה.'+(attemptsExhausted?'':' אפשר לנסות שוב מאוחר יותר.')+note;
+  if(code==='WORKER_INTERRUPTED' || code==='WORKER_FAILED')return 'עיבוד הדף בשרת נפסק לפני שהטיוטה הושלמה.'+(attemptsExhausted?'':' אפשר לשלוח בקשת יצירה חדשה.')+note;
+  return 'הטיוטה לא הושלמה.'+(attemptsExhausted?'':' כדי לנסות שוב, יש לשלוח בקשת יצירה חדשה.')+note;
  }
  function renderHistory(history) {
   const root=$('generation-jobs'), worksheets=new Set();
