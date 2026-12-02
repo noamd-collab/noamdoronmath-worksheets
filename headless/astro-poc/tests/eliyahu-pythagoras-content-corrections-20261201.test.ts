@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../src/games/eliyahu-pythagoras.html', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../public/games/eliyahu-pythagoras.html', import.meta.url), 'utf8');
 const script = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
 
 class ElementStub {
