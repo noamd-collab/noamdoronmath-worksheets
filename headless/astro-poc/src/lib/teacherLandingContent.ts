@@ -13,7 +13,7 @@ export const TEACHER_LANDING_DESCRIPTION =
  * "soon" instead of promising it. Turn this on in the same change that opens
  * the quota, not before.
  */
-export const PAID_GENERATION_OPEN = true;
+export const PAID_GENERATION_OPEN = false;
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */
