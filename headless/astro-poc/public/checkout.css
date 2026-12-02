@@ -442,6 +442,11 @@
 }
 
 @media (max-width: 560px) {
+  /* The floating accessibility control sits at the left edge of this header. */
+  #checkout-main .co-head {
+    padding-inline-end: 44px;
+  }
+
   #checkout-main .co-grid {
     grid-template-columns: minmax(0, 1fr);
   }
