@@ -28,9 +28,13 @@ const subscription = describeSubscription(access, Date.now());
     <p id="teacher-auth-status" role="status" aria-live="polite"></p>
   </div>
   {(owner || trial?.active) && <section class="trial-entry" dir="rtl" aria-labelledby="trial-entry-title">
-    <div><h2 id="trial-entry-title">{owner ? 'יצירת דף לשיעור' : 'התנסות חינם ביצירת דפי עבודה'}</h2>
-      <p>{owner ? 'אפשר להכין דפים בכל נושאי הקטלוג.' : 'עד 5 דפים בסך הכול לחשבון Google במהלך ההתנסות, בכל נושאי הקטלוג לכיתות א׳–ט׳.'}</p></div>
-    <a href="/teachers/generate">{owner ? 'ליצירת דף עבודה' : 'ליצירת דף עבודה בחינם'} ←</a>
+    <div class="trial-copy">
+      <span class="trial-badge">גרסת בטא</span>
+      <h2 id="trial-entry-title">יוצרים את השיעור הבא <span>עם <bdi lang="en">AI</bdi></span></h2>
+      <p>בוחרים כיתה, נושא ורמה ומקבלים טיוטת דף עבודה. יצירת מערך שיעור מלא עדיין בתכנון.</p>
+      {!owner && <p>בהתנסות החינמית אפשר ליצור עד 5 דפים בסך הכול לחשבון Google, בנושאי הקטלוג לכיתות א׳–ט׳.</p>}
+    </div>
+    <a href="/teachers/generate">כניסה למחולל <span aria-hidden="true">←</span></a>
   </section>}
   <TeacherLanding />
   <script src="/noam-learning-config.js" defer></script>
@@ -40,8 +44,50 @@ const subscription = describeSubscription(access, Date.now());
 </BaseLayout>
 
 <style>
-  .trial-entry { max-width: 66rem; margin: 1rem auto; padding: 1rem 1.25rem; border-inline-start: .3rem solid #487070; border-radius: .35rem; background: #edf3f1; color: #252b4b; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  .trial-entry h2, .trial-entry p { margin: 0; line-height: 1.6; }
-  .trial-entry a { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1rem; border-radius: .5rem; background: #22305a; color: white; font-weight: bold; }
-  .trial-entry a:focus-visible { outline: 3px solid #2a7c7a; outline-offset: 3px; }
+  .trial-entry {
+    box-sizing: border-box;
+    width: min(66rem, calc(100% - 2rem));
+    margin: 1rem auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(115deg, #174b53, #202d53 78%);
+    color: white;
+  }
+  .trial-copy { flex: 1 1 30rem; min-width: 0; }
+  .trial-badge {
+    display: inline-block;
+    padding: .15rem .7rem;
+    border-radius: 2rem;
+    background: #ffe2a3;
+    color: #302841;
+    font-weight: 700;
+  }
+  .trial-entry h2 {
+    margin: .65rem 0 .4rem;
+    font: 700 clamp(1.7rem, 3.5vw, 2.65rem)/1.18 Assistant, Arial, sans-serif;
+    color: white;
+    text-wrap: balance;
+  }
+  .trial-entry h2 span { color: #ffdc8e; white-space: nowrap; }
+  .trial-entry p { margin: .25rem 0 0; color: #edf5f4; line-height: 1.55; }
+  .trial-entry a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    padding: .65rem 1.1rem;
+    border-radius: .7rem;
+    background: white;
+    color: #22305a;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .trial-entry a:hover { background: #ffe2a3; }
+  .trial-entry a:focus-visible { outline: 3px solid #ffdc8e; outline-offset: 4px; }
 </style>
