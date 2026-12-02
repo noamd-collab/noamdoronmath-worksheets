@@ -185,6 +185,17 @@ def validate_figure(fig, scope):
             bounded_int(value, 1, 8)
         if fig["shape"]=="cube" and len(set(fig["dimensions"]))!=1:
             bad("SOURCE_FIGURE","Cube dimensions must all be equal")
+    elif kind == "describe" and middle:
+        exact(fig, ("kind", "description"), ("seed", "rotate", "placement"))
+        desc = text(fig["description"], 600)
+        if NIQQUD.search(desc):
+            bad("SOURCE_NIQQUD", "Grades three and up use unvocalized prose")
+        if "seed" in fig:
+            bounded_int(fig["seed"], 0, 1000)
+        if "rotate" in fig:
+            bounded_int(fig["rotate"], -180, 180)
+        if fig.get("placement", "side") not in ("side", "wide"):
+            bad("SOURCE_FIGURE", "Unknown describe figure placement")
     else:
         bad("SOURCE_FIGURE", "Figure constructor is not supported by this pinned skill")
     return deepcopy(fig)
@@ -498,6 +509,7 @@ def authoring_schema(lesson, scope):
         for shape, keys in SHAPES.items():
             figures.append(obj({"kind": {"const": "shape"}, "shape": {"const": shape}, "parameters": obj({k: {"type": "integer", "minimum": 0 if k == "dx" else 1, "maximum": 179 if k == "angle" else 100} for k in sorted(keys)}), "names": {"type": "string", "pattern": "^[A-Z]{1,8}$"}, "rotate": {"type": "integer", "minimum": -180, "maximum": 180}}))
         figures.append(obj({"kind":{"const":"coordinate_plane"},"xr":arr({"type":"integer","minimum":-10,"maximum":10},2,2),"yr":arr({"type":"integer","minimum":-10,"maximum":10},2,2),"points":arr(obj({"name":{"type":"string","pattern":"^[A-Z]$"},"x":{"type":"integer","minimum":-10,"maximum":10},"y":{"type":"integer","minimum":-10,"maximum":10}}),1,8),"segments":arr(arr({"type":"string","pattern":"^[A-Z]$"},2,2),0,10),"placement":{"enum":["side","wide"]}},["kind","xr","yr","points","segments"]))
+        figures.append(obj({"kind":{"const":"describe"},"description":st,"seed":{"type":"integer","minimum":0,"maximum":1000},"rotate":{"type":"integer","minimum":-180,"maximum":180},"placement":{"enum":["side","wide"]}},["kind","description"]))
     elif scope["topic"]["skillId"] == "elementary" and geometry_topic(scope):
         figures += [obj({"kind": {"const": "grid_shape"}, "cells": arr(arr({"enum": [0, 1]}, 1, 10), 1, 8)}), obj({"kind": {"const": "solid"}, "shape": {"enum": ["box", "cube", "prism", "pyramid"]}, "dimensions": arr({"type": "integer", "minimum": 1, "maximum": 8}, 3, 3)})]
     props = {"intro": rt, "star": {"type": "boolean"}, "items": arr(obj({"prompt": rt, "answer": answer}), 5 if lesson["gradeNumber"]<=2 else 3, 9), "table": obj({"head": arr(rt, 2, 6), "rows": arr(arr(rt, 2, 6), 1, 12)})}

@@ -314,8 +314,10 @@ describe('Grow readiness — checkout page', () => {
       'the consent sentence states the terms of the chosen plan');
     assert.ok(page.includes('חשבון Google'), 'the buyer is told which e-mail opens the access');
     assert.ok(!page.includes('גישה מלאה'), 'the page lists what is included instead of promising everything');
-    assert.ok(page.includes('בחירת שאלות מהמאגר') && page.includes('אינה חלק מהגישה'),
-      'what the access includes, and that AI generation is not part of it');
+    assert.ok(
+      page.includes('הגישה כוללת את כלי המורים: בחירת שאלות מהמאגר, הרכבת דף עם תשובות, הדפסה, ייצוא ל־Word ויצירת דפים חדשים עם AI.') &&
+      !page.includes('אינה חלק מהגישה'),
+      'what the access includes, matching the approved checkout line');
     assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
     // The monthly plan says until when one charge covers and what a cancellation leaves in place.
     assert.ok(page.includes('כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}.'));

@@ -118,3 +118,53 @@ test('desktop and phone wizard use native keyboard validation with one visible q
     await page.close();
   }
 });
+
+test('real Chromium paid subscriber wizard populates launch topics without HTMLOptionsCollection errors', { timeout: 30000 }, async t => {
+  const browser = await puppeteer.launch({ executablePath: resolveTestBrowser(), headless: true });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1366, height: 768 });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.setRequestInterception(true);
+  const launchSet = new Set(['ג10', 'ה16', 'g7:equations', 'g8:pythagoras']);
+  const paidTopics = topics.map(topic => launchSet.has(topic.topicId)
+    ? { ...topic, enabled: true, levels: ['b'], questionCounts: [getTeacherGenerationMinimumQuestionCount(topic.gradeNumber)], goals: topic.topicId === 'ג10' ? ['practice', 'review'] : ['practice'] }
+    : { ...topic, enabled: false, levels: [], questionCounts: [], goals: [] });
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.origin !== 'https://wizard.test') return void request.abort();
+    if (url.pathname === '/') return void request.respond({ status: 200, contentType: 'text/html',
+      body: `<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><style>body{margin:0;font-family:Arial,sans-serif;background:#fafbf8}${css}</style></head><body>${markup}<script>${script}</script></body></html>` });
+    if (url.pathname === '/teachers/generation-curriculum.json') return void request.respond({ status: 200, contentType: 'application/json', body: catalog });
+    if (url.pathname === '/api/teacherGeneration' && request.method() === 'GET') return void request.respond({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        online: true,
+        quota: {
+          mode: 'paid', active: true, plan: 'monthly', paidUntil: '2027-01-02T10:00:00Z',
+          totalLimit: null, remainingTotal: null, dailyLimit: 3, remainingToday: 3, dailyAttemptLimit: 6, remainingAttemptsToday: 6,
+          resetsAt: new Date(Date.now() + 8 * 3600_000).toISOString(), startsAt: null, endsAt: null,
+        },
+        capabilities: { profile: 'general-skill-source/v1', curriculumSha256: GENERATION_CURRICULUM_SHA256, acceptedIntakeVersions: [2, 3], topics: paidTopics },
+        jobs: [],
+        history: [],
+      }),
+    });
+    return void request.respond({ status: 204, body: '' });
+  });
+  await page.goto('https://wizard.test/', { waitUntil: 'networkidle0' });
+  await page.select('[name=gradeNumber]', '7');
+  await page.focus('#plan-button'); await page.keyboard.press('Enter');
+  const available = await page.$$eval('[name=topicId] option', options => options.filter(o => o.value && !o.disabled).map(o => o.value));
+  assert.deepEqual(available, ['g7:equations']);
+  await page.select('[name=topicId]', 'g7:equations');
+  await page.focus('#plan-button'); await page.keyboard.press('Enter');
+  const levels = await page.$$eval('[name=level] option', options => options.filter(o => o.value && !o.disabled).map(o => o.value));
+  assert.deepEqual(levels, ['b']);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

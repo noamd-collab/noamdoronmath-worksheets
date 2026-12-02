@@ -117,17 +117,35 @@ class SelectionTests(unittest.TestCase):
         self.assertIs(provider.author_body(QWEN_URL, body, example={'question': {}}), body)
 
     def test_unknown_provider_and_cross_provider_configuration_fail_closed(self):
-        for name in ('Gemini', ' gemini', 'openai', 'gemini,qwen'):
+        for name in ('Gemini', ' gemini', 'OpenAI', 'anthropic', 'gemini,qwen'):
             with self.subTest(name=name), environment({**QWEN, **GEMINI, 'TEACHER_AUTHOR_PROVIDER': name}):
                 with self.assertRaises(GenerationError) as caught:
                     provider.author_config()
                 self.assertEqual(caught.exception.code, 'PROVIDER_CONFIG_INVALID')
-        # A Gemini key alone never configures Qwen, and a Qwen key never configures Gemini.
-        for values in ({'GEMINI_API_KEY': GEMINI_KEY}, {**QWEN, 'TEACHER_AUTHOR_PROVIDER': 'gemini'}):
+        # A Gemini or OpenAI key alone never configures Qwen, and a Qwen key never configures Gemini or OpenAI.
+        for values in ({'GEMINI_API_KEY': GEMINI_KEY}, {'OPENAI_API_KEY': 'sk-proj-FIXTURE'},
+                       {**QWEN, 'TEACHER_AUTHOR_PROVIDER': 'gemini'}, {**QWEN, 'TEACHER_AUTHOR_PROVIDER': 'openai'}):
             with self.subTest(values=sorted(values)), environment(values):
                 with self.assertRaises(GenerationError) as caught:
                     provider.author_config()
                 self.assertEqual(caught.exception.code, 'PROVIDER_NOT_CONFIGURED')
+
+    def test_openai_has_one_endpoint_closed_model_list_and_qwen_forbids_token_plan(self):
+        self.assertEqual(provider.OPENAI_CHAT_URL, 'https://api.openai.com/v1/chat/completions')
+        self.assertEqual(provider.OPENAI_MODELS, ('gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-5-mini'))
+        self.assertNotIn('token-plan.maas.qwencloudapi.com', provider.QWEN_HOSTS)
+        with self.assertRaises(GenerationError) as tp_err:
+            provider.qwen_chat_url('https://token-plan.maas.qwencloudapi.com/compatible-mode/v1')
+        self.assertEqual(tp_err.exception.code, 'PROVIDER_CONFIG_INVALID')
+        openai_env = {'TEACHER_AUTHOR_PROVIDER': 'openai', 'OPENAI_API_KEY': 'sk-proj-FIXTURE-never-real'}
+        with environment({**QWEN, **openai_env}):
+            self.assertEqual(provider.author_provider(), 'openai')
+            self.assertEqual(provider.author_config(), ('sk-proj-FIXTURE-never-real', provider.OPENAI_CHAT_URL, 'gpt-6.1-terra'))
+            self.assertEqual(provider.author_config(model='gpt-6.1-sol')[2], 'gpt-6.1-sol')
+            for bad_args in ({'api_key': QWEN_KEY}, {'base_url': QWEN['QWEN_BASE_URL']}, {'model': 'qwen3.8-flash'}, {'model': 'gpt-4o'}):
+                with self.subTest(bad_args=bad_args), self.assertRaises(GenerationError) as caught:
+                    provider.author_config(**bad_args)
+                self.assertEqual(caught.exception.code, 'PROVIDER_CONFIG_INVALID')
 
     def test_gemini_has_one_endpoint_and_a_closed_model_list(self):
         self.assertEqual(provider.GEMINI_CHAT_URL,

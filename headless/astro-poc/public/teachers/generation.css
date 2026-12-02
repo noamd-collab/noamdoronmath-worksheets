@@ -6,4 +6,9 @@
 .generation .concept-choices label { display: flex; align-items: center; gap: .65rem; min-height: 44px; margin: 0; padding: .4rem .65rem; border: 1px solid #c9d3cf; border-radius: .6rem; cursor: pointer; }
 .generation .concept-choices input { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; flex: 0 0 auto; margin: 0; padding: 0; accent-color: #252b4b; }
 
-.generation #generation-quota { box-sizing: border-box; max-width: 760px; margin: 0 auto 12px; font-weight: 700; }
+.generation #generation-quota, .generation #generation-beta-notice { box-sizing: border-box; max-width: 760px; margin: 0 auto 8px; padding: 8px 12px; font-size: .92rem; line-height: 1.45; }
+.generation #generation-quota { font-weight: 700; }
+.generation .beta-notice { background: #fdf6e7; border-inline-start-color: #b37616; }
+.generation .availability { margin-bottom: 8px; }
+.generation form { margin-top: 10px; padding: 20px 24px; }
+@media (max-width: 600px) { .generation form { padding: 16px; } }
