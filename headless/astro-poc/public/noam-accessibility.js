@@ -110,6 +110,12 @@
           top:calc(var(--a11y-top,0px) + .4 * var(--a11y-height,100dvh));
           translate:-50% -50%;
           color-scheme:light; font:16px Arial,sans-serif; }
+        /* Dragged by the visitor: the centre stays where it was dropped, as a
+           share of the visible screen, and never closer than 30px to an edge. */
+        :host([data-moved]) {
+          left:calc(var(--a11y-left,0px) + clamp(30px, calc(var(--a11y-fx,.06) * var(--a11y-width,100vw)), calc(var(--a11y-width,100vw) - 30px)));
+          top:calc(var(--a11y-top,0px) + clamp(30px, calc(var(--a11y-fy,.4) * var(--a11y-height,100dvh)), calc(var(--a11y-height,100dvh) - 30px)));
+        }
         * { box-sizing:border-box; }
         button { font:700 16px Heebo,Arial,sans-serif; cursor:pointer; color:#22305a; background:#fff; border:2px solid #22305a; border-radius:18px 6px 20px 8px / 8px 20px 6px 18px; min-height:44px; padding:8px 12px; box-shadow:3px 3px 0 #e6a534; }
         button:focus-visible,a:focus-visible { outline:3px solid #1e605e; outline-offset:3px; }
@@ -117,6 +123,8 @@
         button:disabled { opacity:.45; cursor:default; }
         #launch { width:48px; height:48px; padding:8px; border-radius:18px 6px 20px 8px / 8px 20px 6px 18px; background:#2a7c7a; color:white; border:2px solid #22305a; box-shadow:3px 3px 0 #e6a534; display:grid; place-items:center; }
         #launch svg { width:28px; height:28px; }
+        #launch { touch-action:none; cursor:grab; }
+        :host([data-dragging]) #launch { cursor:grabbing; }
         :host-context(html.noam-a11y-pad) #launch {
           width:44px; height:44px; padding:8px;
           background:rgba(42,124,122,0.9); border-color:#22305a;
@@ -173,6 +181,7 @@
         <button class="option" id="stop-anim" type="button" aria-pressed="false">עצירת אנימציות</button>
         <button id="reset" type="button">איפוס הגדרות</button>
         <p>ההעדפות נשמרות בדפדפן עבור אתר זה. להגדלת דף העבודה עצמו השתמשו בסליידר הזום של הדף.</p>
+        <p>אפשר לגרור את כפתור הנגישות לכל מקום במסך. איפוס ההגדרות מחזיר אותו למקומו.</p>
       </dialog>
     `;
     // Pinch zoom and the software keyboard change the visible part of the layout viewport.
@@ -192,7 +201,63 @@
     const dialog = root.getElementById('menu');
     const launch = root.getElementById('launch');
 
+    // The button can be dragged anywhere on the screen, so it never has to
+    // stay over a price, a link or a form. The place is kept in this browser.
+    const POS_KEY = 'noam-accessibility-pos-v1';
+    function placeAt(fx, fy) {
+      host.style.setProperty('--a11y-fx', String(fx));
+      host.style.setProperty('--a11y-fy', String(fy));
+      host.setAttribute('data-moved', '');
+    }
+    function clearPlace() {
+      host.style.removeProperty('--a11y-fx');
+      host.style.removeProperty('--a11y-fy');
+      host.removeAttribute('data-moved');
+      try { localStorage.setItem(POS_KEY, ''); } catch (_) {}
+    }
+    try {
+      const pos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+      if (pos && pos.x >= 0 && pos.x <= 1 && pos.y >= 0 && pos.y <= 1) placeAt(pos.x, pos.y);
+    } catch (_) { /* The button stays in its usual place. */ }
+    let drag = null;
+    let draggedAt = 0;
+    function visibleBox() {
+      const v = window.visualViewport;
+      return v ? { left: v.offsetLeft, top: v.offsetTop, width: v.width, height: v.height }
+        : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    }
+    launch.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false, fx: 0, fy: 0 };
+      try { launch.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+    launch.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      // A small slip of the finger is still a tap that opens the menu.
+      if (!drag.moving && Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) < 8) return;
+      drag.moving = true;
+      host.setAttribute('data-dragging', '');
+      event.preventDefault();
+      const box = visibleBox();
+      drag.fx = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+      drag.fy = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+      placeAt(drag.fx, drag.fy);
+    });
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moving) {
+        draggedAt = Date.now();
+        try { localStorage.setItem(POS_KEY, JSON.stringify({ x: drag.fx, y: drag.fy })); } catch (_) {}
+      }
+      host.removeAttribute('data-dragging');
+      drag = null;
+    }
+    launch.addEventListener('pointerup', endDrag);
+    launch.addEventListener('pointercancel', endDrag);
+
     launch.addEventListener('click', () => {
+      // The click that ends a drag does not open the menu.
+      if (draggedAt && Date.now() - draggedAt < 500) { draggedAt = 0; return; }
       dialog.showModal();
       launch.setAttribute('aria-expanded','true');
       root.getElementById('close').focus();
@@ -279,6 +344,7 @@
     });
     root.getElementById('reset').addEventListener('click', () => {
       prefs = { ...defaults, motionChosen: false, stopAnim: false, stopAnimChosen: false };
+      clearPlace();
       apply(true);
     });
     reducedMotion.addEventListener('change', () => apply(false));
