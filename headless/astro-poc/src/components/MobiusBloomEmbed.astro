@@ -1,0 +1,175 @@
+---
+interface Props {
+  formula?: 'full' | 'simple';
+}
+const { formula = 'full' } = Astro.props;
+---
+<aside hidden class="mbe" data-mobius-embed aria-label="אנימציה של רצועת מביוס">
+  <div class="mbe__stage" data-mobius-mount></div>
+
+  <div class="mbe__formula" role="img" aria-label={formula === 'full'
+    ? 'רצועת מביוס. איקס שווה לסוגריים אר ועוד וי כפול קוסינוס של חצי יו, כפול קוסינוס יו. וואי שווה וי כפול סינוס של חצי יו. זד שווה לאותם סוגריים כפול סינוס יו. יו נע מאפס עד שני פאי. חצי כפול 360 מעלות שווה 180 מעלות.'
+    : 'רצועת מביוס. חצי כפול 360 מעלות שווה 180 מעלות.'}>
+    {formula === 'full' && (
+      <Fragment>
+        <div class="mbe__eq" dir="ltr" aria-hidden="true">
+          <div><i>x</i> = (<i>R</i> + <i>v</i><span class="fn">cos</span><span class="half"><i>u</i><span>2</span></span>) <span class="fn">cos</span><i>u</i></div>
+          <div><i>y</i> = <i>v</i><span class="fn">sin</span><span class="half"><i>u</i><span>2</span></span></div>
+          <div><i>z</i> = (<i>R</i> + <i>v</i><span class="fn">cos</span><span class="half"><i>u</i><span>2</span></span>) <span class="fn">sin</span><i>u</i></div>
+          <div class="mbe__domain">0 ≤ <i>u</i> ≤ 2π</div>
+        </div>
+        <div class="mbe__sep" aria-hidden="true"></div>
+      </Fragment>
+    )}
+    <div class="mbe__twist" dir="ltr" aria-hidden="true">
+      <span>½</span><span>×</span><span>360°</span><span>=</span><span class="hl">180°</span>
+      <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M24 12a9.5 9.5 0 1 0-1.6 9.4" fill="none" stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round"></path><path d="M25.5 5.5 24.2 12.6 17.4 10.8" fill="none" stroke="#8a5a10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </div>
+  </div>
+
+  <button class="mbe__toggle" type="button" aria-pressed="false" aria-label="השהיית האנימציה" data-paused="false" hidden>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <path class="mbe__icon-pause" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"></path>
+      <path class="mbe__icon-play" d="M4 2.2 13 8l-9 5.8z"></path>
+    </svg>
+  </button>
+</aside>
+
+<style>
+  .mbe {
+    position: relative;
+    width: min(420px, 100%);
+    margin: 28px auto 0;
+    color: #22305a;
+  }
+  .mbe[hidden] { display: none; }
+
+  .mbe__stage { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+  .mbe__stage :global(canvas) { display: block; width: 100% !important; height: 100% !important; }
+
+  .mbe__formula {
+    margin-top: 10px;
+    padding: 14px 18px 12px;
+    background: rgba(251, 248, 238, 0.92);
+    border: 1px solid rgba(34, 48, 90, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(34, 48, 90, 0.10);
+    font-family: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.7;
+    text-align: center;
+  }
+  .mbe__eq { text-align: left; display: inline-block; }
+  .mbe__eq i { font-style: italic; }
+  .mbe__eq .fn { font-style: normal; margin: 0 0.22em; }
+  .mbe__eq .half {
+    display: inline-grid; vertical-align: middle; text-align: center; line-height: 1;
+    font-size: 0.85em; color: #8a5a10; background: rgba(230, 165, 52, 0.22);
+    border-radius: 6px; padding: 0.08em 0.22em; margin-block: 0.08em;
+  }
+  .mbe__eq .half i { border-bottom: 1px solid currentColor; padding-inline: 0.15em; }
+
+  .mbe__domain { font-size: 16px; color: #3b4666; }
+  .mbe__sep { height: 1px; margin: 8px 0 6px; background: rgba(34, 48, 90, 0.16); }
+  .mbe__twist { display: flex; align-items: center; justify-content: center; gap: 0.35em; font-size: 21px; }
+  .mbe__twist .hl { color: #8a5a10; font-weight: 600; }
+
+  .mbe__toggle {
+    position: absolute; top: 8px; left: 8px;
+    width: 44px; height: 44px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #22305a; color: #fff6df;
+    border: 2px solid #22305a; border-radius: 12px 4px 14px 6px / 6px 14px 4px 12px;
+    box-shadow: 2px 2px 0 #e6a534;
+    cursor: pointer;
+  }
+  .mbe__toggle[hidden] { display: none; }
+  .mbe__toggle:focus-visible { outline: 3px solid #2a7c7a; outline-offset: 3px; }
+  .mbe__toggle svg { fill: currentColor; }
+  .mbe__toggle .mbe__icon-play { display: none; }
+  .mbe__toggle[data-paused="true"] .mbe__icon-play { display: inline; }
+  .mbe__toggle[data-paused="true"] .mbe__icon-pause { display: none; }
+
+  @media (min-width: 1280px) {
+    .mbe { grid-column: 3; grid-row: 2; justify-self: end; align-self: start; width: min(290px, 100%); margin: 0; }
+    .mbe__formula { font-size: 16px; padding: 12px 12px 10px; }
+    .mbe__domain { font-size: 14px; }
+    .mbe__twist { font-size: 18px; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-mobius-embed]');
+  if (root && 'IntersectionObserver' in window) {
+    root.hidden = false;
+    const mount = root.querySelector<HTMLElement>('[data-mobius-mount]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.mbe__toggle')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const siteMotionOff = () => document.documentElement.matches('.nd-motion-off, .noam-a11y-motion, [data-nd-motion="off"]');
+    let world: ReturnType<typeof import('../lib/mobius/mobius.js').createMobiusScene> | undefined;
+    let visible = false;
+    let siteReduced = siteMotionOff();
+    let userPaused = reduce.matches || siteReduced;
+    let disposed = false;
+
+    const sync = () => {
+      if (!world) return;
+      const shouldPlay = visible && !userPaused && !document.hidden;
+      if (shouldPlay !== world.playing) world.setPlaying(shouldPlay);
+      toggle.dataset.paused = String(userPaused);
+      toggle.setAttribute('aria-pressed', String(userPaused));
+      toggle.setAttribute('aria-label', userPaused ? 'הפעלת האנימציה' : 'השהיית האנימציה');
+    };
+
+    const nearViewport = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearViewport.disconnect();
+      try {
+        const { createMobiusScene } = await import('../lib/mobius/mobius.js');
+        if (disposed) return;
+        world = createMobiusScene(mount, { reducedMotion: true, framing: 'embed' });
+        toggle.hidden = false;
+        sync();
+      } catch {
+        root.hidden = true;
+        onScreen.disconnect();
+      }
+    }, { rootMargin: '200px 0px' });
+
+    const onScreen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    nearViewport.observe(mount);
+    onScreen.observe(mount);
+    toggle.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    const pauseForPreference = () => {
+      userPaused = true;
+      sync();
+    };
+    const onReducedMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) pauseForPreference();
+    };
+    const preferenceChanges = new MutationObserver(() => {
+      const current = siteMotionOff();
+      if (current && !siteReduced) pauseForPreference();
+      siteReduced = current;
+    });
+    preferenceChanges.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-nd-motion'] });
+    reduce.addEventListener('change', onReducedMotionChange);
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', (event) => {
+      if (event.persisted) return;
+      disposed = true;
+      nearViewport.disconnect();
+      onScreen.disconnect();
+      preferenceChanges.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pageshow', sync);
+      reduce.removeEventListener('change', onReducedMotionChange);
+      world?.dispose();
+    });
+  }
+</script>
