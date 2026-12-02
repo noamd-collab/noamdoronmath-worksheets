@@ -167,10 +167,10 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
 
     const buttons = [...form.querySelectorAll('button[type="submit"]')];
     assert.equal(buttons.length, 1, 'exactly one primary action');
-    assert.equal(buttons[0].textContent.trim(), 'המשך לתשלום מאובטח');
+    assert.equal(buttons[0].textContent.trim(), 'המשך להתחברות עם Google');
     const signIn = [...main.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`)];
     assert.equal(signIn.length, 1, 'one plain sign-in link, for a teacher who already has an account');
-    assert.match(form.textContent.replace(/\s+/g, ' '), /בשלב הבא מתחברים עם Google, ואז עוברים לדף התשלום/);
+    assert.match(form.textContent.replace(/\s+/g, ' '), /לאחר החזרה מאשרים שוב את תנאי הרכישה וממשיכים ל־Grow/);
 
     const plans = [...form.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
     assert.equal(plans.length, 2);
@@ -204,6 +204,14 @@ test('the requested offer renders the selected plan, total and consent before sc
     const displayedVat = plan === 'yearly';
     assert.equal(form.querySelector('.co-summary')!.textContent.includes('כולל מע״מ'), displayedVat);
     assert.equal(form.querySelector('[data-plan-consent]:not([hidden])')!.textContent.includes('כולל מע״מ'), displayedVat);
+    const single = form.querySelector('[data-wallets-single]')!;
+    const recurring = form.querySelector('[data-wallets-recurring]')!;
+    assert.equal(single.hasAttribute('hidden'), plan !== 'yearly', 'one-time payment methods follow the actual selected plan');
+    assert.equal(recurring.hasAttribute('hidden'), plan !== 'monthly', 'the recurring option describes the monthly payment');
+    const planChooser = form.querySelector('.co-plans')!;
+    const customerName = form.querySelector('input[name="firstName"]')!;
+    const inReadingOrder = [...form.querySelectorAll('[data-wallets-single], [data-wallets-recurring], .co-plans, input[name="firstName"]')];
+    assert.deepEqual(inReadingOrder.slice(2), [planChooser, customerName], 'payment information appears before plan choices and contact details');
     assert.deepEqual([...form.querySelectorAll('[data-plan-consent]:not([hidden])')].map(el => el.getAttribute('data-plan-consent')), [plan]);
     assert.equal(form.querySelector('input[name="terms"]')!.hasAttribute('checked'), false);
     assert.equal(form.querySelector('[data-checkout-login]')!.getAttribute('href'),
@@ -244,7 +252,8 @@ test('/payment, open and signed in, shows the form with the Google address read-
   assert.equal(form.getAttribute('action'), '/api/checkout');
   assert.equal(form.getAttribute('data-signed-in'), '1');
   assert.equal(form.getAttribute('method'), 'post');
-  assert.equal(form.querySelector('button[type="submit"]')!.textContent.trim(), 'מעבר לתשלום מאובטח');
+  assert.equal(form.querySelector('button[type="submit"]')!.textContent.trim(), 'מעבר לתשלום ב־Grow');
+  assert.ok(form.querySelector('[data-wallets-recurring]:not([hidden])'), 'signed-in teachers receive the same security information');
   assert.equal(document.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`).length, 0, 'a signed-in teacher is not asked to sign in');
 
   const email = form.querySelector('input[name="email"]')!;
