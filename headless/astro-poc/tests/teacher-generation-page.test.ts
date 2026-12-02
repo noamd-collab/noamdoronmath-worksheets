@@ -68,7 +68,7 @@ test('the verified public trial is offered only in its window alongside the norm
   const container = await AstroContainer.create();
   for (const active of [true, false]) {
     const html = await container.renderToString(await landing, {
-      props: { trial: { active, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' } },
+      props: { trial: { active, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' }, paidGeneration: false },
     });
     const document = parseHTML(html).document;
     assert.ok(document.querySelector('a[href="/teachers/start"]'));
@@ -91,7 +91,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
 
   for (const paymentOpen of [true, false]) {
-    const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen } })).document;
+    const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen, paidGeneration: false } })).document;
     const main = document.querySelector('main')!;
     const folded = [...main.querySelectorAll('details.sales-fold')];
     const unfolded = words(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
@@ -102,7 +102,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
     assert.equal(main.querySelectorAll('.sales-choice').length, 2);
     assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
 
-    // Outside a trial the generator does not open for a visitor, so it is not a link.
+    // Outside a trial when paidGeneration is false, the generator does not open for a visitor, so it is not a link.
     const soon = main.querySelector('.sales-choice.soon')!;
     assert.equal(soon.tagName, 'DIV');
     assert.equal(main.querySelector('.sales-choices')!.firstElementChild?.getAttribute('data-teacher-cta'), 'choice_bank');
@@ -125,24 +125,28 @@ test('the public landing is one short screen: two choices, and the rest folded',
     for (const gone of ['כאן תופיע פסקת ההיכרות שלי', 'מספיק עם גזור-הדבק']) assert.equal(main.textContent!.includes(gone), false, gone);
   }
 
-  // Inside a trial the generator is the main choice and the bank the second one.
-  const trial = parseHTML(await container.renderToString(Landing, { props: { trial: { active: true, ...dates }, paymentOpen: true } })).document;
+  // Inside a trial (with paidGeneration false) the generator is the main choice and the bank the second one.
+  const trial = parseHTML(await container.renderToString(Landing, { props: { trial: { active: true, ...dates }, paymentOpen: true, paidGeneration: false } })).document;
   const generate = trial.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
   assert.match(generate.textContent!, /יוצרים שיעור עם AI/);
   assert.equal(trial.querySelector('.sales-choices')!.firstElementChild, generate);
   assert.equal(trial.querySelector('.sales-choice.soon'), null);
   assert.equal(trial.querySelector('a.sales-choice[href="/teachers/start"]')!.classList.contains('featured'), false);
 
-  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI». The page says so only from the
-  // moment the quota accepts a paid subscription; until then it says "soon".
+  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI». Now that PAID_GENERATION_OPEN is true,
+  // default rendering includes AI generation; paidGeneration: false keeps the "soon" copy.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
-  const today = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } }));
-  assert.match(today, /יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית\./);
-  assert.equal(today.includes('אינה כלולה במנוי'), false);
-  assert.equal(today.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
-  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
+  const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
+  assert.match(beforeOpen, /יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית\./);
+  assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
+  assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
+  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } });
   assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI\./);
   const paid = parseHTML(included).document;
+  const paidMain = paid.querySelector('main')!;
+  const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
+  const paidVisibleWords = words(paidMain) - paidFolded.reduce((sum, fold) => sum + words(fold), 0) + paidFolded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
+  assert.ok(paidVisibleWords <= 90, `${paidVisibleWords} words are visible before any click`);
   const open = paid.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
   assert.match(open.querySelector('.sales-go')!.textContent!, /כניסה למחולל/);
   assert.equal(open.textContent!.includes('בחינם'), false);
