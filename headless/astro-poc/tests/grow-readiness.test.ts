@@ -221,7 +221,7 @@ describe('Grow readiness — required legal sections', () => {
       assert.ok(pageText(slug).includes('עודכן לאחרונה: 2 בדצמבר 2026'), slug);
     }
     assert.ok(html.includes('עודכן לאחרונה: 2 בדצמבר 2026'));
-    assert.ok(pageText('privacy').includes('עודכן לאחרונה: 1 בדצמבר 2026'));
+    assert.ok(pageText('privacy').includes('עודכן לאחרונה: 2 בדצמבר 2026'));
   });
 
   it('delivery page explains that the service is digital and when access opens', () => {

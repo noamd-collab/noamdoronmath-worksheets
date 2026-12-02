@@ -38,12 +38,25 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
 
     <!-- method="dialog": without the script below a submit does nothing, so the
          details can never be sent as a query string of this page. -->
-    {paymentUrl && (
+    <!-- The whole checkout form is shown also while online ordering is closed,
+         so the customer and the payment provider's site review see every field,
+         the consent and the terms before payment. Without a payment address the
+         button stays disabled and nothing leaves the page. -->
     <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={paymentUrl}>
       <CheckoutSecurity checkout="lesson" />
       <h2 class="co-sub">פרטים להזמנת השיעור</h2>
       <p class="co-hint">
         כל השדות חובה. הפרטים נשארים בדפדפן. בשלב התשלום ממלאים את פרטי המשלם גם ב־Grow.
+      </p>
+      <p class="co-hint co-privacy" data-privacy-notice>
+        <strong>מסירת הפרטים ופרטיות.</strong>
+        הפרטים בטופס הזה נבדקים בדפדפן בלבד: הם לא נשלחים לאתר ולא נשמרים בו.
+        את פרטי המשלם ממלאים בדף התשלום של Grow, ספק הסליקה, ואת מועד השיעור קובעים אחרי התשלום במערכת לתיאום מועדים.
+        אין חובה חוקית למסור את הפרטים, אבל בלעדיהם אי אפשר לשלם ולתאם שיעור.
+        הם משמשים לתשלום, להפקת מסמך מס, לתיאום השיעור ולטיפול בביטול או בהחזר, ומגיעים ל־Grow, למערכת תיאום המועדים ולנועם.
+        בעל השליטה במאגר: {business.name}, <a href={`mailto:${business.email}`}>{business.email}</a>.
+        יש לך זכות לעיין במידע עליך ולבקש לתקן אותו (סעיפים 13 ו־14 לחוק הגנת הפרטיות).
+        <a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>
       </p>
 
       <div class="co-grid">
@@ -98,19 +111,33 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
         </label>
       </div>
 
+      <p class="co-hint" data-delivery-note>
+        <strong>אספקה וביטול.</strong>
+        משלמים מראש, ואחרי התשלום קובעים את מועד השיעור מתוך המועדים הפנויים. השיעור ניתן במועד שנקבע.
+        לפני שנקבע מועד אפשר לבטל בכל עת ולקבל החזר מלא; שיעור שנקבע אפשר לבטל או להעביר עד 24 שעות לפני מועדו, בלי דמי ביטול.
+        <a href="/delivery" target="_blank" rel="noopener">מדיניות אספקת השירות</a>
+      </p>
+
       <div class="co-summary" aria-live="polite">
         <span>סה״כ לתשלום</span>
         <strong>{priceLabel}</strong>
       </div>
 
-      <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+      <button class="co-submit" type="submit" disabled={!paymentUrl}>מעבר לתשלום מאובטח</button>
+      {!paymentUrl && (
+        <p class="co-hint" data-purchase-closed-note>
+          ההזמנה המקוונת עדיין לא נפתחה, ולכן הכפתור אינו פעיל ואי אפשר לשלם כרגע.
+          הפרטים שבטופס לא נשלחים ולא נשמרים. לתיאום שיעור אפשר לפנות לנועם בטלפון
+          <a href={`tel:${business.phoneHref}`}>{business.phone}</a> או בדוא״ל
+          <a href={`mailto:${business.email}`}>{business.email}</a>.
+        </p>
+      )}
 
       <noscript>
         <p class="co-status" data-state="error">כדי להמשיך לתשלום צריך להפעיל JavaScript בדפדפן.</p>
       </noscript>
       <p class="co-status" role="status" aria-live="polite" data-checkout-status></p>
     </form>
-    )}
 
     <section class="co-help" aria-label="עזרה">
       <h2>צריך עזרה?</h2>
@@ -166,7 +193,11 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
 
         // The details stay in this page: nothing is added to the payment address.
         const paymentUrl = form.getAttribute('data-payment-url');
-        if (!paymentUrl) return;
+        if (!paymentUrl) {
+          status.textContent = 'ההזמנה המקוונת עדיין לא נפתחה. הפרטים לא נשלחו ולא בוצע חיוב.';
+          status.setAttribute('data-state', 'error');
+          return;
+        }
         status.textContent = 'מעבירים אותך לדף התשלום…';
         window.location.assign(paymentUrl);
       });

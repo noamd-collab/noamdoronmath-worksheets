@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { readPublicGenerationTrial } from '../lib/teacherGenerationStore';
 import TeacherComingSoon from '../components/TeacherComingSoon.astro';
 import { availableTeacherPlans } from '../lib/checkout';
-import { purchaseOpenFor, purchaseSettingsFrom } from '../lib/paymentAccess';
+import { newPurchasesOpen, purchaseOpenFor, purchaseSettingsFrom } from '../lib/paymentAccess';
 import {
   TEACHER_FAQ,
   legacyTeacherToolRedirect,
@@ -36,6 +36,9 @@ const trial = await readPublicGenerationTrial();
 // appear only when the purchase is open for this visitor.
 const paymentOpen = await purchaseOpenFor(Astro.request, Astro.locals);
 const availability = availableTeacherPlans(purchaseSettingsFrom(Astro.locals).linkEnv);
+// While new sales are paused, each plan links to the checkout page: it shows
+// the fields, the consent and the terms, and its button stays disabled.
+const checkoutPreview = !newPurchasesOpen(Astro.locals);
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 ---
@@ -46,5 +49,5 @@ Astro.response.headers.set('Vary', 'Cookie');
   skipHref="#teacher-start"
 >
   <script type="application/ld+json" set:html={JSON.stringify(teacherFaqJsonLd)} />
-  <TeacherComingSoon trial={trial} paymentOpen={paymentOpen} availability={availability} />
+  <TeacherComingSoon trial={trial} paymentOpen={paymentOpen} availability={availability} checkoutPreview={checkoutPreview} />
 </BaseLayout>

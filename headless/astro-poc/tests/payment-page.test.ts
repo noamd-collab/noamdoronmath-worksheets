@@ -425,19 +425,49 @@ test('the public teacher page exposes its sales metadata, one H1 and matching FA
   assert.ok(questions.at(-1)!.querySelector('a[href="/cancellation"]'));
 });
 
-test('during a sales pause the public prices are visible and customer details stay out of the page', async () => {
+test('during a sales pause the whole checkout is visible, the terms must be accepted, and nothing can be paid', async () => {
   for (const locals of [{ ...READY, growNewPurchasesOpen: false }, {}]) {
     for (const access of ['anonymous', 'google:' + PAYMENT_TEST_OWNER_EMAIL, 'google:teacher@example.test']) {
       const { document } = await render(paymentPage, '/payment', access, locals);
-      const pricing = document.querySelector('[data-checkout-paused]')!;
-      assert.ok(pricing);
-      assert.match(pricing.textContent, /חודשי.*שנתי/s);
-      assert.ok(pricing.querySelector('a[href="/teachers/subscription"]'));
-      assert.equal(document.querySelector('form, input[name="email"], [data-checkout-login]'), null);
+      assert.equal(document.querySelector('[data-checkout-paused]'), null, 'the pause no longer hides the checkout');
+      const form = document.querySelector('[data-checkout-form]')!;
+      assert.ok(form, 'the payment provider\'s site review sees the checkout page');
+      assert.equal(form.getAttribute('data-purchase-closed'), '1');
+      assert.match(form.textContent, /חודשי.*שנתי/s);
+      for (const name of ['firstName', 'lastName', 'phone', 'country', 'email']) {
+        const field = form.querySelector(`[name="${name}"]`)!;
+        assert.ok(field, `${name} is on the page`);
+        // A signed-in teacher sees the account e-mail filled in and read-only.
+        assert.ok(field.hasAttribute('required') || field.hasAttribute('readonly'), `${name} is required`);
+      }
+      const terms = form.querySelector<HTMLInputElement>('input[name="terms"]')!;
+      assert.equal(terms.type, 'checkbox');
+      assert.ok(terms.hasAttribute('required'));
+      assert.equal(terms.hasAttribute('checked'), false, 'the terms box is never ticked in advance');
+      assert.ok(terms.closest('label')!.querySelector('a[href="/purchase-terms"]'), 'the terms link sits by the consent');
+      for (const plan of form.querySelectorAll<HTMLInputElement>('input[name="plan"]')) {
+        assert.equal(plan.getAttribute('data-plan-available'), '0');
+      }
+      assert.ok(form.querySelector('button.co-submit')!.hasAttribute('disabled'), 'nothing can be paid yet');
+      assert.match(form.querySelector('[data-purchase-closed-note]')!.textContent, /לא נשלחים ולא נשמרים/);
+      assert.equal(document.querySelector('[data-checkout-login]'), null, 'no sign-in hand-off while closed');
+      assert.ok(document.querySelector('a[href="/teachers/subscription"]'));
+
+      const notice = form.querySelector('[data-privacy-notice]')!;
+      assert.ok(notice, 'the privacy notice sits where the details are collected');
+      for (const needed of [/אין חובה חוקית/, /Grow/, /בעל השליטה במאגר/, /noamd@noamdoronmath\.co\.il/, /סעיפים 13 ו־14/]) {
+        assert.match(notice.textContent, needed);
+      }
+      assert.ok(notice.querySelector('a[href="/privacy"]'));
+      const delivery = form.querySelector('[data-delivery-note]')!;
+      assert.match(delivery.textContent, /24 שעות/);
+      assert.ok(delivery.querySelector('a[href="/delivery"]'));
     }
     const { document } = await render(teachersPage, '/teachers', 'anonymous', locals);
     assert.ok(document.querySelector('#pricing'));
-    assert.equal(document.querySelector('a[href^="/payment?"]'), null);
+    const previews = [...document.querySelectorAll('a[data-teacher-checkout-preview]')];
+    assert.deepEqual(previews.map((a) => a.getAttribute('href')), ['/payment?plan=monthly', '/payment?plan=yearly']);
+    assert.equal(document.querySelector('a[data-teacher-cta^="plan_"]'), null, 'no plan is offered for purchase');
   }
 });
 
@@ -448,6 +478,16 @@ test('the lesson keeps the public price and exposes the new Grow URL only after 
     assert.match(document.querySelector('.co-lede')!.textContent, /200 ₪/);
     assert.equal(document.querySelector('[data-payment-url]')?.getAttribute('data-payment-url') ?? null,
       open ? 'https://pay.grow.link/synthetic-200' : null);
-    assert.equal(document.querySelector('input[name="firstName"]') !== null, open);
+    for (const name of ['firstName', 'lastName', 'phone', 'country', 'email']) {
+      assert.ok(document.querySelector(`[name="${name}"][required]`), `${name} is on the lesson checkout`);
+    }
+    const terms = document.querySelector('input[name="terms"]')!;
+    assert.ok(terms.hasAttribute('required'));
+    assert.ok(terms.closest('label')!.querySelector('a[href="/purchase-terms#private-lesson"]'));
+    assert.equal(document.querySelector('button.co-submit')!.hasAttribute('disabled'), !open);
+    assert.equal(document.querySelector('[data-purchase-closed-note]') !== null, !open);
+    assert.match(document.querySelector('[data-privacy-notice]')!.textContent, /לא נשלחים לאתר ולא נשמרים בו/);
+    assert.ok(document.querySelector('[data-privacy-notice] a[href="/privacy"]'));
+    assert.ok(document.querySelector('[data-delivery-note] a[href="/delivery"]'));
   }
 });
