@@ -5,6 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1 \
     LANG=C.UTF-8 LC_ALL=C.UTF-8 HOME=/home/worker \
     ELEMENTARY_SKILL_PATH=/opt/noam/skills/elementary \
     MIDDLE_SKILL_PATH=/opt/noam/skills/middle \
+    LEAN_SKILL_PATH=/opt/noam/app/lean_skill \
+    LEAN_MIDDLE_SKILL_PATH=/opt/noam/skills/middle-7.3.4 \
     WSPEC_OCR=/opt/noam/app/wspec_ocr_tesseract.py
 
 # Frozen signed Debian indexes pin all native transitives, not just direct libs.
@@ -29,6 +31,7 @@ RUN python -m pip --isolated install --no-cache-dir --index-url https://pypi.org
     && python -m pip check \
     && chmod 0755 /opt/noam/app/wspec_ocr_tesseract.py \
     && python /opt/noam/app/cloud/container/skill_bundle.py --install /opt/noam/skills \
+    && python /opt/noam/app/lean_worker_runner.py --install-middle-734 /opt/noam/skills/middle-7.3.4 \
     && mkdir -p /usr/local/share/fonts/noam /work/jobs /home/worker \
     && cp /opt/noam/skills/elementary/assets/DavidLibre-*.ttf /usr/local/share/fonts/noam/ \
     && fc-cache -f \

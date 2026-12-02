@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { webcrypto } from 'node:crypto';
 import { GENERATION_CURRICULUM_SHA256, parseTeacherGenerationCurriculum, getTeacherGenerationMinimumQuestionCount } from '../src/lib/teacherGenerationContract';
+import { PAID_LAUNCH_TOPICS } from '../src/lib/teacherGeneration';
 
 const pageSource = readFileSync(new URL('../src/pages/teachers/generate.astro', import.meta.url), 'utf8');
 const markup = pageSource.match(/<main[\s\S]*?<\/main>/)![0].replace(' open={historyRequested}','');
@@ -18,8 +19,11 @@ const generalCapabilities={profile:'general-skill-source/v1',curriculumSha256:GE
  topics:curriculum.topics.map(t=>({...t,enabled:true,readiness:'private_draft',e2eVerified:false,
   levels:t.topicId.startsWith('g9m:')?['b']:t.topicId.startsWith('g9r:')?['a','e']:['b','a','e'],
   questionCounts:Array.from({length:31-getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!},(_,i)=>getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!+i)}))};
-type Quota = {mode:'owner'|'trial';totalLimit:null|5;remainingTotal:number|null;startsAt:string|null;endsAt:string|null;active:boolean};
+type Quota = {mode:'owner'|'paid'|'trial';totalLimit:null|5;remainingTotal:number|null;dailyLimit?:number|null;remainingToday?:number|null;dailyAttemptLimit?:number|null;remainingAttemptsToday?:number|null;resetsAt?:string|null;plan?:'monthly'|'yearly'|null;paidUntil?:string|null;startsAt:string|null;endsAt:string|null;active:boolean};
 const ownerQuota: Quota = {mode:'owner',totalLimit:null,remainingTotal:null,active:true,startsAt:null,endsAt:null};
+function paidQuota(remainingToday:number, resetsAt:string, dailyLimit=3, remainingAttemptsToday=6, dailyAttemptLimit=6): Quota {
+  return {mode:'paid',active:true,plan:'monthly',paidUntil:new Date(Date.parse(resetsAt)+30*86400000).toISOString(),totalLimit:null,remainingTotal:null,dailyLimit,remainingToday,dailyAttemptLimit,remainingAttemptsToday,resetsAt,startsAt:null,endsAt:null};
+}
 function trialQuota(remainingTotal:number, endsAt:string, active=true): Quota {
   return {mode:'trial',totalLimit:5,remainingTotal,active,startsAt:new Date(Date.parse(endsAt)-72*3600000).toISOString(),endsAt};
 }
@@ -37,15 +41,29 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
   Object.defineProperty(window.HTMLInputElement.prototype,'checked',{configurable:true,get(){return this.hasAttribute('checked');},set(value){if(value)this.setAttribute('checked','');else this.removeAttribute('checked');}});
   const fields = new Map(Array.from(form.querySelectorAll('[name]')).map((el: any) => [el.getAttribute('name'), el]));
   Object.defineProperty(form, 'elements', { value: { namedItem: (name: string) => fields.get(name) } });
-  // Browser properties absent/incomplete in linkedom; user handlers remain unmodified.
+  const optionsCollectionProto = {
+    item(this: any, index: number) { return this[index] ?? null; },
+    [Symbol.iterator](this: any) {
+      let i = 0;
+      return { next: () => (i < this.length ? { value: this[i++], done: false } : { value: undefined, done: true }) };
+    },
+  };
+  const makeOptionsCollection = (items: any[]) => {
+    const col = Object.create(optionsCollectionProto);
+    items.forEach((item, idx) => { col[idx] = item; });
+    Object.defineProperty(col, 'length', { value: items.length, enumerable: false });
+    return col;
+  };
+  // Browser properties absent/incomplete in linkedom; options is an HTMLOptionsCollection without Array methods.
   for (const select of form.querySelectorAll('select') as any) {
     let selected = select.querySelector('option')?.getAttribute('value') || '';
-    Object.defineProperty(select, 'options', { get: () => Array.from(select.querySelectorAll('option')) });
+    const rawOptions = () => Array.from(select.querySelectorAll('option')) as any[];
+    Object.defineProperty(select, 'options', { get: () => makeOptionsCollection(rawOptions()) });
     Object.defineProperty(select, 'value', {
-      get: () => select.options.some((o: any) => o.value === selected) ? selected : select.options[0]?.value || '',
+      get: () => rawOptions().some((o: any) => o.value === selected) ? selected : rawOptions()[0]?.value || '',
       set: (value: string) => { selected = String(value); },
     });
-    Object.defineProperty(select, 'selectedOptions', { get: () => select.options.filter((o: any) => o.value === select.value) });
+    Object.defineProperty(select, 'selectedOptions', { get: () => makeOptionsCollection(rawOptions().filter((o: any) => o.value === select.value)) });
   }
   for (const el of form.querySelectorAll('[name]') as any) {
     if (el.type === 'checkbox') Object.defineProperty(el, 'checked', { get: () => el.hasAttribute('checked'), set: (value: boolean) => { if(value)el.setAttribute('checked','');else el.removeAttribute('checked'); } });
@@ -94,7 +112,20 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
     const initial=firstHealth;firstHealth=undefined;
     const reply = initial ? await initial : pendingReads.shift() || {};
     if (reply.error) throw reply.error;
-    return { ok: reply.ok ?? true, status:reply.status, json: async () => reply.body || ({ ok: true, online, waking, quota, history: structuredClone(history), jobs: structuredClone(jobs), capabilities: options.general?{...generalCapabilities,topics:emptyCapabilities?[]:generalCapabilities.topics}:{ acceptedIntakeVersions:[2],topics: emptyCapabilities ? [] : [topic, middle, disabled] } }) };
+    const rawCaps = options.general
+      ? { ...generalCapabilities, topics: emptyCapabilities ? [] : generalCapabilities.topics }
+      : { acceptedIntakeVersions: [2], topics: emptyCapabilities ? [] : [topic, middle, disabled] };
+    const scopedCaps = quota.mode === 'paid' && !emptyCapabilities
+      ? {
+        ...rawCaps,
+        topics: rawCaps.topics.map((t: any) => {
+          const launch = PAID_LAUNCH_TOPICS[t.topicId];
+          if (!launch || t.gradeNumber !== launch.gradeNumber || t.enabled !== true) return { ...t, enabled: false, levels: [], questionCounts: [], goals: [] };
+          return { ...t, enabled: true, levels: [...launch.levels], questionCounts: [...launch.questionCounts], goals: [...launch.goals] };
+        }),
+      }
+      : rawCaps;
+    return { ok: reply.ok ?? true, status:reply.status, json: async () => reply.body || ({ ok: true, online, waking, quota, history: structuredClone(history), jobs: structuredClone(jobs), capabilities: scopedCaps }) };
   };
   vm.runInNewContext(shipped, {
     document, window:browserWindow, URL, TextDecoder, fetch: fetchLocal, crypto: { subtle:webcrypto.subtle,randomUUID: () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, '0')}` },
@@ -302,12 +333,12 @@ test('worker changes preserve supported levels and counts and require an explici
   assert.equal(app.field('questionCount').value, '12');
   assert.equal(app.field('questionCount').readOnly, true);
   assert.equal(app.field('level').value, '');
-  assert.equal(app.field('level').options.find((o:any) => o.value === 'e').disabled, true);
+  assert.equal(Array.from(app.field('level').options).find((o:any) => o.value === 'e').disabled, true);
   assert.equal(app.focused(), 'level-title');
   await app.click('refresh-generation');
   assert.equal(app.field('questionCount').max, '30');
   assert.equal(app.field('questionCount').readOnly, false);
-  assert.equal(app.field('level').options.find((o:any) => o.value === 'e').disabled, false);
+  assert.equal(Array.from(app.field('level').options).find((o:any) => o.value === 'e').disabled, false);
 });
 
 test('an initial access refusal locks planning even if the public catalog finishes loading', async () => {
@@ -384,8 +415,8 @@ test('planning uses enabled exact topic/level/count and makes no billed request'
   const app = harness(); await app.flush(); await app.choose();
   assert.equal(app.field('topicId').options.length,26);
   assert.equal(app.field('questionCount').value, '12'); assert.equal(app.field('questionCount').readOnly, true);
-  assert.equal(app.field('level').options.find((o: any) => o.value === 'a').disabled, true);
-  assert.equal(app.field('level').options.find((o: any) => o.value === 'e').disabled, true);
+  assert.equal(Array.from(app.field('level').options).find((o: any) => o.value === 'a').disabled, true);
+  assert.equal(Array.from(app.field('level').options).find((o: any) => o.value === 'e').disabled, true);
   await app.submit(); assert.equal(app.form.hidden, true); assert.equal(app.element('generation-plan').hidden, false);
   assert.match(app.element('plan-details').textContent, /12 שאלות/); assert.equal(app.posts.length, 0);
   await app.click('edit-plan'); await app.choose('7', 'g7:equations');
@@ -608,11 +639,11 @@ test('grade9 tracks are distinct and only expose their own level choices',async(
  const app=harness({general:true});await app.flush();await app.choose('9','g9m:equations');
  assert.equal(app.field('topicId').options.length,43);
  assert.match(app.field('topicId').selectedOptions[0].textContent,/מצומצמת/);
- assert.equal(app.field('level').options.find((o:any)=>o.value==='a').disabled,true);
+ assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='a').disabled,true);
  await app.click('wizard-back');await app.click('wizard-back');app.field('topicId').value='g9r:alg_technique';await app.dispatch(app.field('topicId'),'change');
  assert.match(app.field('topicId').selectedOptions[0].textContent,/רגילה/);
- assert.equal(app.field('level').options.find((o:any)=>o.value==='b').disabled,true);
- assert.equal(app.field('level').options.find((o:any)=>o.value==='e').disabled,false);
+ assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='b').disabled,true);
+ assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='e').disabled,false);
 });
 test('catalog tampering and revoked owner access fail closed before any creation',async()=>{
  const invalid=harness({general:true,catalogMismatch:true});await invalid.flush();await invalid.click('create-button');
@@ -699,4 +730,91 @@ test('a saved job outside recent activity recovers by its owner-scoped ID; 404 a
   assert.equal(app.timers.size,0);assert.equal(app.posts.length,0);
   assert.equal(Boolean(app.element('generation-history').open),false);
  }
+});
+
+test('paid subscriber sees only 4 measured launch topics, locked minimum question count, 3-sheet / 6-attempt caps, and 1-click retry', async () => {
+ const resetsAt = new Date(Date.now() + 8 * 3600_000).toISOString();
+ const app = harness({ quota: paidQuota(3, resetsAt, 3, 6, 6), general: true });
+ await app.flush();
+ assert.equal(
+  app.element('generation-beta-notice').textContent,
+  'המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים',
+ );
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'מנוי פעיל · יתרת הדפים להיום: 3 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל).',
+ );
+ assert.equal(app.element('generation-creator').hidden, false);
+
+ // Check 9: options is an HTMLOptionsCollection-like object without Array methods
+ assert.equal(Array.isArray(app.field('gradeNumber').options), false);
+ assert.equal(typeof (app.field('gradeNumber').options as any).some, 'undefined');
+
+ // Check 5 & 8 on the page: only grades 3, 5, 7, 8 are enabled, and each offers only the single measured topic, level b, and fixed questionCount
+ const enabledGrades = Array.from(app.field('gradeNumber').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ assert.deepEqual(enabledGrades, ['3', '5', '7', '8']);
+
+ await app.choose('7', 'g7:equations');
+ const grade7Topics = Array.from(app.field('topicId').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ assert.deepEqual(grade7Topics, ['g7:equations']);
+ const enabledLevels = Array.from(app.field('level').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ assert.deepEqual(enabledLevels, ['b']);
+ assert.equal(app.field('questionCount').value, '20');
+ assert.equal(app.field('questionCount').min, '20');
+ assert.equal(app.field('questionCount').max, '20');
+ assert.equal(app.field('questionCount').readOnly, true);
+ assert.equal(app.element('volume-help').textContent, 'ייתכנו כמה סעיפים בכל שאלה.');
+ const enabledGoals = Array.from(app.field('lessonGoal').options).filter((o: any) => o.value && !o.disabled).map((o: any) => o.value);
+ assert.deepEqual(enabledGoals, ['practice']);
+
+ await app.submit();
+ assert.equal(app.element('create-button').disabled, false);
+
+ // Failed attempt keeps 3/3 daily sheets while decrementing attempts to 5/6
+ app.pendingReplies.push({
+  body: { ok: true, job: { id: '10000000-0000-4000-8000-000000000044', status: 'queued', phase: 'queued', request_key: '00000000-0000-4000-8000-000000000001' } },
+ });
+ app.setQuota(paidQuota(3, resetsAt, 3, 5, 6));
+ app.setJobs([
+  { id: '10000000-0000-4000-8000-000000000044', request_key: '00000000-0000-4000-8000-000000000001', lesson: { topicId: 'g7:equations' }, status: 'failed', error_code: 'QUALITY_GATE_FAILED', created_at: new Date().toISOString() },
+ ]);
+ await app.click('create-button');
+ assert.equal(app.posts.length, 1);
+ assert.match(app.element('generation-status').textContent, /התוכן שנוצר לא עבר את בדיקות הדף.*ניסיון שלא הושלם אינו גורע מ־3 הדפים היומיים \(נותרו 5 מתוך 6 ניסיונות להיום\)/);
+ assert.equal(app.element('retry-generation').hidden, false);
+ assert.equal(app.element('retry-generation').disabled, false);
+ assert.equal(app.element('retry-generation').textContent, 'נסו שוב');
+
+ app.pendingReplies.push({
+  body: { ok: true, job: { id: '10000000-0000-4000-8000-000000000045', status: 'queued', phase: 'queued', request_key: '00000000-0000-4000-8000-000000000002' } },
+ });
+ app.setQuota(paidQuota(2, resetsAt, 3, 4, 6));
+ app.setJobs([
+  { id: '10000000-0000-4000-8000-000000000045', request_key: '00000000-0000-4000-8000-000000000002', lesson: { topicId: 'g7:equations' }, status: 'running', phase: 'authoring', created_at: new Date().toISOString() },
+ ]);
+ await app.click('retry-generation');
+ assert.equal(app.posts.length, 2);
+ assert.notEqual(app.posts[1].requestKey, app.posts[0].requestKey);
+ assert.deepEqual(app.posts[1].lesson, app.posts[0].lesson);
+
+ // Check 6: after 6 total attempts (even with remainingToday = 1), creation and retry are blocked with DAILY_ATTEMPT_LIMIT
+ app.setQuota(paidQuota(1, resetsAt, 3, 0, 6));
+ app.setJobs([]);
+ await app.click('refresh-generation');
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',
+ );
+ assert.equal(app.element('generation-creator').hidden, true);
+ assert.equal(app.element('retry-generation').hidden, true);
+ assert.equal(Boolean(app.element('generation-history').open), true);
+
+ // Exhausting 3 delivered sheets shows DAILY_GENERATION_LIMIT
+ app.setQuota(paidQuota(0, resetsAt, 3, 2, 6));
+ await app.click('refresh-generation');
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',
+ );
+ assert.equal(app.element('generation-creator').hidden, true);
 });

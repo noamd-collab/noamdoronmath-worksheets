@@ -177,20 +177,101 @@ _NUMBER_LIST = re.compile(
 _PREFIX = rf"(?<![{HEB}])[ובלכמשה]{{0,3}}"
 _JOIN = r"[־ -]"
 _LABEL_END = r"(?![A-Za-z0-9_'’′°]|\s*[=<>≤≥≠+*/^⊥∥]|\s*\(\s*[-−]?[0-9]|\s*-\s*[A-Z0-9])"
+
+# Closed lists for middle-school geometry label recognition (Grades 7-9).
+_TRIANGLE_NOUNS = ("משולש", "משולשים")
+_TRIANGLE_QUALIFIER_HEADS = ("שווה", "שוות", "שווי", "ישר", "ישרי", "חד", "חדי", "קהה", "קהי", "שונה", "שוני")
+_TRIANGLE_QUALIFIER_TAILS = ("שוקיים", "צלעות", "זווית", "זוויות")
+
+_ANGLE_NOUNS = ("זווית", "זוויות")
+_ANGLE_QUALIFIERS = (
+    "ראש", "בסיס", "חיצונית", "חיצוניות", "פנימית", "פנימיות",
+    "ישרה", "ישרות", "חדה", "חדות", "קהה", "קהות",
+)
+
+_SEGMENT_NOUNS = (
+    "קטע", "קטעים", "צלע", "צלעות", "שוק", "שוקיים", "בסיס", "בסיסים",
+    "גובה", "גבהים", "תיכון", "תיכונים", "אלכסון", "אלכסונים",
+    "ניצב", "ניצבים", "יתר", "יתרים", "מיתר", "מיתרים",
+    "קוטר", "קטרים", "רדיוס", "רדיוסים", "אנך", "אנכים",
+)
+_SEGMENT_ADJECTIVES = (
+    "משופע", "משופעת", "משופעים", "משופעות",
+    "מאונך", "מאונכת", "מאונכים", "מאונכות",
+    "אנכי", "אנכית", "אנכיים", "אנכיות",
+    "אופקי", "אופקית", "אופקיים", "אופקיות",
+    "ארוך", "ארוכה", "ארוכים", "ארוכות",
+    "קצר", "קצרה", "קצרים", "קצרות",
+    "גדול", "גדולה", "גדולים", "גדולות",
+    "קטן", "קטנה", "קטנים", "קטנות",
+    "עליון", "עליונה", "עליונים", "עליונות",
+    "תחתון", "תחתונה", "תחתונים", "תחתונות",
+    "ימני", "ימנית", "ימניים", "ימניות",
+    "שמאלי", "שמאלית", "שמאליים", "שמאליות",
+    "נגדי", "נגדית", "נגדיים", "נגדיות",
+    "סמוך", "סמוכה", "סמוכים", "סמוכות",
+    "מקביל", "מקבילה", "מקבילים", "מקבילות",
+    "משותף", "משותפת", "משותפים", "משותפות",
+    "שווה", "שוות", "שווים",
+    "ראשי", "ראשית", "משני", "משנית",
+)
+_SEGMENT_PREPOSITIONS = ("אל", "ואל", "על", "ועל", "שעל", "מול", "ומול", "שמול", "לאורך", "ולאורך")
+
+_POINT_NOUNS = ("נקודה", "נקודת", "נקודות", "קודקוד", "קודקודים")
+
+_POLYGON_PLAIN_NOUNS = (
+    "מרובע", "מרובעים", "מלבן", "מלבנים", "ריבוע", "ריבועים",
+    "מקבילית", "מקביליות", "מעוין", "מעוינים", "דלתון", "דלתונים",
+)
+_TRAPEZOID_NOUNS = ("טרפז", "טרפזים")
+_TRAPEZOID_QUALIFIER_HEADS = ("ישר", "ישרי", "שווה", "שווי")
+_TRAPEZOID_QUALIFIER_TAILS = ("זווית", "זוויות", "שוקיים")
+_REGULAR_POLYGON_NOUNS = ("מצולע", "מצולעים", "מחומש", "מחומשים", "משושה", "משושים")
+_REGULAR_POLYGON_QUALIFIERS = ("משוכלל", "משוכללים")
+
+_SEGMENT_NOUN_PATTERN = (
+    rf"(?:{'|'.join(_SEGMENT_NOUNS)}|חוצ[הי]{_JOIN}ה?זווי(?:ת|ות))"
+    rf"(?:\s+ה?(?:{'|'.join(_SEGMENT_ADJECTIVES)}))?"
+)
+_SEGMENT_PREP_PATTERN = rf"(?<![{HEB}])(?:{'|'.join(_SEGMENT_PREPOSITIONS)})(?:\s+|־)"
+
 _LABEL_NOUNS = (
-    ("triangle", 3, 3, rf"משולש(?:ים)?(?:\s+(?:שווה|שוות|ישר|חד|קהה|שונה){_JOIN}ה?(?:שוקיים|צלעות|זווית|זוויות))?"),
-    ("angle", 3, 3, r"זווי(?:ת|ות)(?:\s+ה?(?:ראש|בסיס|חיצונית|פנימית|ישרה|חדה|קהה))?"),
-    ("segment", 2, 2, rf"(?:קטע(?:ים)?|צלע(?:ות)?|שוק(?:יים)?|בסיס|גובה|תיכון|אלכסון|ניצב|יתר|מיתר|קוטר|רדיוס|אנך|חוצ[הי]{_JOIN}ה?זווית)"),
-    ("point", 1, 1, r"(?:נקוד(?:ה|ת|ות)|קודקוד(?:ים)?)"),
-    ("polygon", 4, 8, r"(?:מרובע|מלבן|ריבוע|טרפז|מקבילית|מעוין|דלתון|מצולע|מחומש|משושה)"),
+    ("triangle", 3, 3,
+     rf"(?:{'|'.join(_TRIANGLE_NOUNS)})"
+     rf"(?:\s+ה?(?:{'|'.join(_TRIANGLE_QUALIFIER_HEADS)}){_JOIN}ה?(?:{'|'.join(_TRIANGLE_QUALIFIER_TAILS)}))?"),
+    ("angle", 3, 3,
+     rf"(?:{'|'.join(_ANGLE_NOUNS)})(?:\s+ה?(?:{'|'.join(_ANGLE_QUALIFIERS)}))?"),
+    ("segment", 2, 2, _SEGMENT_NOUN_PATTERN),
+    ("point", 1, 1, rf"(?:{'|'.join(_POINT_NOUNS)})"),
+    ("polygon", 4, 8,
+     rf"(?:{'|'.join(_POLYGON_PLAIN_NOUNS)}"
+     rf"|(?:{'|'.join(_TRAPEZOID_NOUNS)})(?:\s+ה?(?:{'|'.join(_TRAPEZOID_QUALIFIER_HEADS)}){_JOIN}ה?(?:{'|'.join(_TRAPEZOID_QUALIFIER_TAILS)}))?"
+     rf"|(?:{'|'.join(_REGULAR_POLYGON_NOUNS)})(?:\s+ה?(?:{'|'.join(_REGULAR_POLYGON_QUALIFIERS)}))?)"),
+)
+_LABEL_PREFIX_SPECS = tuple(
+    (kind, low, high,
+     rf"(?:{_PREFIX}{noun}\s+|{_SEGMENT_PREP_PATTERN})" if kind == "segment" else rf"{_PREFIX}{noun}\s+")
+    for kind, low, high, noun in _LABEL_NOUNS
 )
 _LABEL_RULES = tuple(
-    (kind, low, high, re.compile(rf"({_PREFIX}{noun}\s+)([A-Z]{{{low},{high}}}){_LABEL_END}"))
-    for kind, low, high, noun in _LABEL_NOUNS)
+    (kind, low, high, re.compile(rf"({prefix})([A-Z]{{{low},{high}}}){_LABEL_END}"))
+    for kind, low, high, prefix in _LABEL_PREFIX_SPECS)
 _LABEL_MORE = re.compile(rf"((?:\s+ו[־-]?|,\s+|\s+או\s+))([A-Z]{{1,8}}){_LABEL_END}")
 _ISLAND_NOUN_RULES = tuple(
-    (kind, low, high, re.compile(rf"({_PREFIX}{noun}\s+)\[\[([A-Z]{{{low},{high}}})\]\]"))
-    for kind, low, high, noun in _LABEL_NOUNS)
+    (kind, low, high, re.compile(rf"({prefix})\[\[([A-Z]{{{low},{high}}})\]\]"))
+    for kind, low, high, prefix in _LABEL_PREFIX_SPECS)
+_LABEL_PREFIX_ENDS = tuple(
+    (low, high, re.compile(rf"{prefix}$"))
+    for _, low, high, prefix in _LABEL_PREFIX_SPECS
+)
+
+
+def has_typed_label_context(before, atom):
+    """Return True when the text before an isolated Latin name fixes its geometric kind and length."""
+    if not (atom.isupper() and len(set(atom)) == len(atom)):
+        return False
+    size = len(atom)
+    return any(low <= size <= high and pattern.search(before) for low, high, pattern in _LABEL_PREFIX_ENDS)
 _TYPED = r"\[\[(angle|segment|triangle|point|polygon):([A-Z]{1,8})\]\]"
 _REL = r"\s*[=<>≤≥≠]\s*"
 _TYPED_LEFT = re.compile(_TYPED + rf"(?={_REL}\[\[)")

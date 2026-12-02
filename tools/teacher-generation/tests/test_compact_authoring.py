@@ -335,3 +335,105 @@ class CompactAuthoringTests(unittest.TestCase):
         ]:
             payload = json.loads((root / case / "model-output.json").read_text())
             self.assertEqual(expand_source(payload, grade), payload)
+
+    def test_direct_spans_and_provider_span_array_closed_label_contexts(self):
+        from compact_authoring import provider_span_array
+
+        cases = [
+            ("האלכסונים AC ו־BD", ["AC", "BD"]),
+            ("הבסיסים AB ו־CD", ["AB", "CD"]),
+            ("הניצבים AB ו־AC", ["AB", "AC"]),
+            ("השוק המשופעת BC", ["BC"]),
+            ("בטרפז ישר־זווית ABCD", ["ABCD"]),
+            ("בטרפז ישר־הזווית ABCD", ["ABCD"]),
+            ("בטרפז שווה־שוקיים ABCD", ["ABCD"]),
+            ("בטרפז שווה־השוקיים ABCD", ["ABCD"]),
+            ("הקטע CH הוא גובה אל AB", ["CH", "AB"]),
+        ]
+        for text, expected_notations in cases:
+            with self.subTest(text=text):
+                direct = spans(text, 8)
+                self.assertEqual([s["notation"] for s in direct if s["kind"] == "formula"], expected_notations)
+                wrapped = provider_span_array([{"kind": "text", "text": text}], 8)
+                self.assertEqual([s["notation"] for s in wrapped if s["kind"] == "formula"], expected_notations)
+                # Grades 1-6 remain completely unaffected.
+                self.assertEqual(spans(text, 6), [{"kind": "text", "text": text}])
+                self.assertEqual(provider_span_array([{"kind": "text", "text": text}], 6), [{"kind": "text", "text": text}])
+
+        # v2.8.14 Change 1: standalone uppercase Latin labels (1..5 chars) in unvocalized Grade 7-9 prose
+        # are wrapped regardless of the preceding Hebrew word.
+        for accepted_cap, expected_cap in (
+            ("גובה הטרפז AD", ["AD"]),
+            ("צלעו AB", ["AB"]),
+            ("אלכסונו AC", ["AC"]),
+            ("הבסיס הוא AB", ["AB"]),
+            ("P", ["P"]),
+            ("Q", ["Q"]),
+            ("R", ["R"]),
+        ):
+            with self.subTest(accepted_cap=accepted_cap):
+                direct = spans(accepted_cap, 8)
+                self.assertEqual([s["notation"] for s in direct if s["kind"] == "formula"], expected_cap)
+                self.assertEqual(spans(accepted_cap, 6), [{"kind": "text", "text": accepted_cap}])
+
+        # Lowercase letters, digit-joined, 6+ letter tokens without context,
+        # and vocalized prose remain exact plain text; operator-joined stays a relation formula span (not a bare AB label).
+        for rejected in ("הצלע c", "AB3", "3AB", "ABCDEF", "הַצֵּלָע BC"):
+            with self.subTest(rejected=rejected):
+                direct = spans(rejected, 8)
+                self.assertEqual(direct, [{"kind": "text", "text": rejected}])
+        self.assertEqual(spans("AB = 6", 8), [{"kind": "formula", "notation": "AB = 6"}])
+
+    def test_v2813_verbal_coord_point_list_separator_chains_and_singular_leg_perp_bounds(self):
+        from general_source import rich
+
+        # 1. Verbal coordinates point list ("1, B" / "מינוס 2, B") in Grades 7-9
+        coord_cases = [
+            "במערכת הצירים מסומנות הנקודות A בשיעורים 1 ו־1, B בשיעורים 4 ו־5 ו־C בשיעורים 4 ו־1.",
+            "במערכת הצירים מסומנות הנקודות A בשיעורים מינוס 3 ו־מינוס 2, B בשיעורים 5 ו־4 ו־C בשיעורים 5 ו־מינוס 2.",
+            "הנקודה A בשיעורים 3 ו־4, B בראשית הצירים.",
+        ]
+        for sentence in coord_cases:
+            with self.subTest(coord=sentence):
+                expanded = expand_source({"version": 4, "sections": [{"questions": [{"intro": sentence}]}]}, 8)
+                intro_spans = rich(expanded["sections"][0]["questions"][0]["intro"], 8, provider=True)
+                self.assertEqual(
+                    [s.get("names") or s.get("notation") for s in intro_spans if s["kind"] in ("geometry", "formula")],
+                    ["A", "B", "C"] if "ו־C" in sentence else ["A", "B"],
+                )
+                # Grades 1-6 do NOT promote Latin labels into middle-school formula/geometry spans.
+                self.assertEqual([s for s in spans(sentence, 6) if s["kind"] in ("formula", "geometry")], [])
+
+        # Non-coordinate or multi-letter forms after "number, " remain rejected
+        for bad_comma in (
+            "אחרי 1, AB בשיעורים 4 ו־5.",
+            "אחרי 1, x בשיעורים 4 ו־5.",
+            "נתונים 1, B ו־C.",
+            "הנקודה A בשיעורים 1 ו־1, B נתונה.",
+        ):
+            with self.subTest(bad_comma=bad_comma):
+                with self.assertRaises(GeneralSourceError):
+                    rich(spans(bad_comma, 8), 8, provider=True)
+
+        # 2. Restored 2.8.11 forms across normalized geometry island + separator
+        for restored in (
+            "הולכים לאורך AB ל־CD.",
+            "מודדים לאורך AB ו־BCD.",
+            "משולשים שווי צלעות ABC ו־DE.",
+        ):
+            with self.subTest(restored=restored):
+                expanded = expand_source({"version": 4, "sections": [{"questions": [{"intro": restored}]}]}, 8)
+                rich(expanded["sections"][0]["questions"][0]["intro"], 8, provider=True)
+
+        # 3. Vocalized prose keeps singular "שוק"/"אנך" unpromoted (SOURCE_NIQQUD / SOURCE_PLAIN_MATH);
+        # non-vocalized standalone uppercase names (1..5 chars) are wrapped.
+        for bad_vocal in ("הַשּׁוֹק ABC אֲרֻכָּה.", "הָאֲנָךְ ABCD יוֹרֵד.", "הַצֵּלָע BC"):
+            with self.subTest(bad_vocal=bad_vocal):
+                expanded = expand_source({"version": 4, "sections": [{"questions": [{"intro": bad_vocal}]}]}, 8)
+                with self.assertRaises(GeneralSourceError):
+                    rich(expanded["sections"][0]["questions"][0]["intro"], 8, provider=True)
+
+        for ok_leg_perp in ("השוק BC", "האנך CH", "השוקיים AB ו־AC", "האנכים AB ו־CD"):
+            with self.subTest(ok_leg_perp=ok_leg_perp):
+                expanded = expand_source({"version": 4, "sections": [{"questions": [{"intro": ok_leg_perp}]}]}, 8)
+                rich(expanded["sections"][0]["questions"][0]["intro"], 8, provider=True)
