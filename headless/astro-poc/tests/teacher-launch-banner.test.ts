@@ -30,7 +30,7 @@ before(async () => {
   });
   const component = (await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`)).default;
   const container = await AstroContainer.create();
-  render = () => container.renderToString(component);
+  render = () => container.renderToString(component, { slots: { default: '<div id="teachers-launch-promo" data-teachers-ad></div>' } });
   const scripts = [...source.matchAll(/<script is:inline>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   client = (await transform(scripts[0][1], { loader: 'js' })).code;
@@ -38,7 +38,7 @@ before(async () => {
 
 function mountBrowser(document: Document, store = new Map<string, string>()) {
   const window = Object.assign(new EventTarget(), {
-    setTimeout, clearTimeout, matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
+    setTimeout, clearTimeout, matchMedia: () => Object.assign(new EventTarget(), { matches: true }),
   });
   class Observer { observe() {} disconnect() {} }
   const localStorage = { getItem: (key: string) => store.get(key), setItem: (key: string, value: string) => store.set(key, value) };
@@ -55,7 +55,7 @@ describe('teacher launch banner', () => {
     assert.match(index, /<TeachersLaunchPromo\b[\s\S]*?<KislevGreeting\b[\s\S]*?<h1\b/);
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
     assert.doesNotMatch(layout, /TeachersLaunchPromo/);
-    assert.match(source, /prefers-reduced-motion:\s*reduce/);
+    assert.match(index, /<TeachersLaunchPromo>\s*<TeachersAdvertisement \/>\s*<\/TeachersLaunchPromo>/);
   });
 
   it('renders both exact offers only during December 2026 in Israel', async (t) => {
@@ -64,9 +64,15 @@ describe('teacher launch banner', () => {
     for (const [instant, active] of [[start - 1, false], [start, true], [end - 1, true], [end, false]] as const) {
       now = instant;
       const { document } = parseHTML(`<html><body>${await render()}</body></html>`);
-      const banner = document.getElementById('teachers-launch-promo');
+      const banner = document.querySelector('#teachers-launch-promo[data-end]');
       assert.equal(Boolean(banner), active, new Date(instant).toISOString());
-      if (!banner) continue;
+      assert.equal(Boolean(document.querySelector('[data-teachers-ad]')), !active);
+      assert.equal(document.querySelectorAll('#teachers-launch-promo').length, 1);
+      if (!banner) {
+        mountBrowser(document, new Map([['tlp-dismissed-2026-12', '1']]));
+        assert.ok(document.querySelector('[data-teachers-ad]'), 'the seasonal countdown and dismissal leave the evergreen ad in place');
+        continue;
+      }
       assert.deepEqual([...banner.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers#pricing']);
       assert.ok(banner.querySelector('.tlp__close')?.getAttribute('aria-label'));
       const heading = document.getElementById(banner.getAttribute('aria-labelledby')!);
@@ -83,6 +89,13 @@ describe('teacher launch banner', () => {
       assert.ok(document.getElementById(clock.getAttribute('aria-labelledby')!)?.textContent);
       assert.equal(clock.closest('[aria-live="polite"],[aria-live="assertive"],[role="alert"],[role="status"]'), null);
     }
+  });
+
+  it('keeps the educational SVG animated under system reduction until the site requests a stop', async (t) => {
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: start });
+    const { document } = parseHTML(`<html><body>${await render()}</body></html>`);
+    mountBrowser(document);
+    assert.ok(document.querySelector('#teachers-launch-promo svg animate'));
   });
 
   it('remembers dismissal and shows the still illustration for the site motion preference', async (t) => {

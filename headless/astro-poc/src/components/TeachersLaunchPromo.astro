@@ -6,7 +6,7 @@ const offer = teacherOfferAt();
 const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' });
 ---
 
-{offer.promotion && (
+{offer.promotion ? (
 <div id="teachers-launch-promo" class="tlp" role="region" dir="rtl" aria-labelledby="tlp-title" data-end={TEACHER_LAUNCH_END_MS}>
   <div class="tlp__confetti" aria-hidden="true">
     <span class="c1"></span><span class="c2"></span><span class="c3"></span>
@@ -126,7 +126,7 @@ const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', 
     </svg>
   </div>
 </div>
-)}
+) : <slot />}
 
 <style>
 /* Teachers-area launch promo banner (tlp). Colors and shapes follow the site's existing .jh-launch banner. */
@@ -274,7 +274,7 @@ const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', 
 
 <script is:inline>
 (() => {
-  const root = document.getElementById('teachers-launch-promo');
+  const root = document.querySelector('#teachers-launch-promo[data-end]');
   if (!root) return;
 
   const key = 'tlp-dismissed-2026-12';
@@ -286,7 +286,6 @@ const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', 
 
   const clock = root.querySelector('.tlp__timer');
   const digits = root.querySelectorAll('[data-t]');
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const animations = Array.from(root.querySelectorAll('animate, animateTransform'), node => [node, node.parentNode]);
   const svgs = root.querySelectorAll('svg');
   const motionObserver = new MutationObserver(syncMotion);
@@ -303,7 +302,6 @@ const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', 
     window.removeEventListener('resize', layoutArrow);
     document.removeEventListener('visibilitychange', refresh);
     document.removeEventListener('visibilitychange', syncMotion);
-    motionQuery.removeEventListener('change', syncMotion);
     motionObserver.disconnect();
     viewportObserver.disconnect();
     root.remove();
@@ -313,10 +311,10 @@ const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', 
     removeBanner();
   });
 
-  // Remove SMIL effects to expose the static final drawing under either motion preference.
+  // Remove SMIL effects to expose the static final drawing when motion is stopped in the site's accessibility controls.
   function syncMotion() {
     const html = document.documentElement;
-    const reduce = motionQuery.matches || html.matches('.nd-motion-off, .noam-a11y-motion, [data-nd-motion="off"]');
+    const reduce = html.matches('.nd-motion-off, .noam-a11y-motion, [data-nd-motion="off"]');
     for (const [node, parent] of animations) {
       if (reduce && node.parentNode) node.remove();
       else if (!reduce && !node.parentNode) parent.appendChild(node);
@@ -340,7 +338,6 @@ const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', 
     clock.hidden = false;
     if (!document.hidden) timeout = window.setTimeout(refresh, remaining % 1000 || 1000);
   }
-  motionQuery.addEventListener('change', syncMotion);
   motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-nd-motion'] });
   viewportObserver.observe(root);
   document.addEventListener('visibilitychange', refresh);
