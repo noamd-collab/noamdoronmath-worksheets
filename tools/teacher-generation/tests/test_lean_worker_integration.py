@@ -33,7 +33,10 @@ EXP_ROOT = Path(
     "/Users/noamdoron/Desktop/הוראה ובית ספר/לאתר noamdoronmath/Skills for the Website/teacher-worksheet-generator/experiments"
 )
 SAVED_V2816_ROOT = EXP_ROOT / "claude-live-v2816-terra" / "live_work" / "gpt-6.1-terra"
-ELEM_105_DIR = Path("/Users/noamdoron/agy-site/staged-reference-skills/elementary-1.0.5/hebrew-math-worksheet-elementary")
+ELEM_105_DIR = Path(
+    os.environ.get("ELEMENTARY_SKILL_PATH")
+    or "/Users/noamdoron/agy-site/staged-reference-skills/elementary-1.0.5/hebrew-math-worksheet-elementary"
+)
 MULTICALL_CASES = (
     ("claude-v2817-replay-live-v2813/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),
     ("claude-v2817-replay-live-v289/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),

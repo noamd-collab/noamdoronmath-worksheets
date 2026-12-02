@@ -138,6 +138,65 @@ def general_cases(output):
             'providerCalled': False, 'humanVisualReview': 'PENDING'}
 
 
+def lean_2817_cases(output):
+    """Qualify the bundled 2.8.17-cloud-pdf-docx lean route on Linux across all 5 benchmark cases."""
+    from lean_worker_runner import verify_lean_runtime
+
+    verified = verify_lean_runtime(APP, require_extracted_middle=True)
+    lean_dir = verified['leanDir']
+    elem_dir = verified['elementaryDir']
+    mid_dir = verified['middleDir'].resolve()
+    scripts_dir = (lean_dir / 'scripts').resolve()
+    prev_path = list(sys.path)
+    prev_mid = os.environ.get('MIDDLE_SKILL_PATH')
+    os.environ['MIDDLE_SKILL_PATH'] = str(mid_dir)
+    sys.path[:] = [str(mid_dir), str(scripts_dir), str(APP.resolve())] + [
+        p for p in sys.path if p not in (str(mid_dir), str(scripts_dir), str(APP.resolve()), prev_mid)
+    ]
+    for mod_name in ('describe', 'figkit', 'deliver', 'emit_html', 'emit_plus', 'wspec_build'):
+        cached_mod = sys.modules.get(mod_name)
+        mod_file = getattr(cached_mod, '__file__', None) if cached_mod is not None else None
+        if mod_file and not Path(mod_file).resolve().is_relative_to(mid_dir) and not Path(mod_file).resolve().is_relative_to(APP.resolve()):
+            sys.modules.pop(mod_name, None)
+    try:
+        from catalog_registry import load_topic_catalog
+        import run_cloud_experiment as rce
+        import teacher_generator as tg
+
+        cat = load_topic_catalog(lean_dir / 'topic_catalog.json')
+        rows = []
+        for case in rce.BENCHMARK_CASES:
+            lesson = rce._build_lesson(cat, case)
+            case_dir = output / case['id']
+            manifest = tg.generate_teacher_worksheet(
+                lesson,
+                case_dir,
+                output_mode='pdf_and_docx',
+                generator_repo_dir=APP,
+                elementary_skill_dir=elem_dir,
+                middle_skill_dir=mid_dir,
+            )
+            gates = manifest.get('gates') or []
+            passed = (
+                manifest.get('status') == 'needs_review'
+                and manifest.get('automatedChecksPassed') is True
+                and manifest.get('skillVersion') == '2.8.17-cloud-pdf-docx'
+                and bool(gates)
+                and all(g.get('status') == 'PASS' for g in gates)
+                and {a.get('kind') for a in (manifest.get('artifacts') or [])} == {'pdf', 'docx'}
+            )
+            if not passed:
+                raise RuntimeError('Lean 2.8.17 offline qualification failed: ' + case['id'])
+            rows.append({'case': case['id'], 'topicId': case['topicId'], 'status': 'PASS'})
+        return {'skillVersion': '2.8.17-cloud-pdf-docx', 'cases': rows, 'providerCalled': False}
+    finally:
+        sys.path[:] = prev_path
+        if prev_mid is None:
+            os.environ.pop('MIDDLE_SKILL_PATH', None)
+        else:
+            os.environ['MIDDLE_SKILL_PATH'] = prev_mid
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--preflight-only', action='store_true')
@@ -151,6 +210,7 @@ def main():
     from qualify_ocr import qualify
     report['rasterOcr'] = qualify(args.out / 'ocr')
     report['generalSkillSource'] = general_cases(args.out / 'general')
+    report['leanSkill2817'] = lean_2817_cases(args.out / 'lean-2817')
     manifest = json.loads((HERE / 'fixtures/manifest.json').read_text())
     for name, entry in manifest['files'].items():
         data = (HERE / 'fixtures' / name).read_bytes()
