@@ -148,8 +148,43 @@ describe('Grow readiness — required legal sections', () => {
         const refund = agorot(PLANS.yearly.price, PLANS.yearly.days - used, PLANS.yearly.days);
         assert.ok(text.includes(`אחרי ${used} יום — ${refund} ש״ח`), `${slug}: yearly refund after ${used} days should be ${refund}`);
       }
-      assert.ok(text.includes(`${agorot(PLANS.monthly.price, 15, PLANS.monthly.days)} ש״ח`), `${slug}: monthly refund after 15 days`);
+      // Monthly plan: a paid month is not refunded. The one refund is the
+      // statutory cancellation inside the first 14 days, for the unused part.
+      const used = 10;
+      assert.ok(used < 14);
+      assert.ok(text.includes(`${used} ימים אחרי התשלום`), `${slug}: the monthly example is inside the 14 days`);
+      assert.ok(text.includes(`${agorot(PLANS.monthly.price, PLANS.monthly.days - used, PLANS.monthly.days)} ש״ח`), `${slug}: monthly refund ${used} days after the first purchase`);
+      const firstMonth = teacherOfferAt(Date.parse('2026-12-15T12:00:00+02:00')).prices.monthly;
+      const promoRefund = agorot(firstMonth, PLANS.monthly.days - used, PLANS.monthly.days);
+      assert.ok(text.includes(`${promoRefund} ש״ח למי ששילם ${formatTeacherPrice(firstMonth)} ש״ח`), `${slug}: refund on the discounted first month`);
+      assert.ok(text.includes('אחרי 14 יום אין החזר על חודש ששולם'), `${slug}: no refund for a paid month after the 14 days`);
+      assert.ok(!text.includes('19.50'), `${slug}: the old pro-rata monthly example is gone`);
     }
+  });
+
+  it('a paid month is not refunded, except the statutory cancellation in the first 14 days', () => {
+    const html = readFileSync('src/data/site-pages/authoritative/terms-legal.html', 'utf8');
+    for (const [slug, text] of [['terms', pageText('terms')], ['purchase-terms', pageText('purchase-terms')], ['terms-legal.html', html]]) {
+      for (const needle of [
+        'על חודש ששולם אין החזר כספי, פרט למה שהחוק מחייב',
+        'מי שמבטל בתוך 14 יום מהרכישה הראשונה או ממועד קבלת מסמך פרטי העסקה, לפי המאוחר, מקבל החזר על החלק היחסי של החודש שעוד לא נוצל',
+        'הביטול עוצר את החידוש, והגישה נשארת עד סוף החודש ששולם',
+        // The yearly plan keeps its rule.
+        'במסלול השנתי: בתוך 14 יום ממועד העסקה או ממועד קבלת מסמך פרטי העסקה, לפי המאוחר — החזר מלא',
+        'המחיר ששולם × הימים שנותרו ÷ 365',
+        'אין דמי ביטול על גישה לאזור המורים',
+      ]) assert.ok(text.includes(needle), `${slug} missing: ${needle}`);
+      assert.ok(!text.includes('ההחזר היחסי מחושב על החודש האחרון ששולם'), `${slug}: the old monthly pro-rata sentence is gone`);
+    }
+    const cancellation = pageText('cancellation');
+    for (const needle of [
+      'על חודש ששולם אין החזר, חוץ מביטול בתוך 14 יום מהרכישה הראשונה',
+      'אחרי 14 יום אין החזר על חודש ששולם',
+      'חודש ששולם במסלול החודשי: אחרי 14 הימים הראשונים מהרכישה אין החזר על חודש ששולם',
+      '14 הימים נספרים מהרכישה הראשונה; חיוב חודשי מתחדש אינו רכישה חדשה',
+      'היא אינה גורעת מזכויותיך על פי דין',
+      'הוראות החוק חלות גם אם נקבע בתנאים אחרת',
+    ]) assert.ok(cancellation.includes(needle), `cancellation missing: ${needle}`);
   });
 
   it('cancellation page explains how to cancel, the 14-day rule and the pro-rata formula', () => {
