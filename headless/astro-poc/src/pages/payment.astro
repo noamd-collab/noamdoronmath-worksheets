@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CheckoutSecurity from '../components/CheckoutSecurity.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
 import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
@@ -133,19 +134,8 @@ const plans = [
 
     <header class="co-head">
       <h1>תשלום על גישה לאזור המורים</h1>
-      {signedIn ? (
-        <p class="co-lede">
-          בוחרים מסלול, ממלאים פרטים וממשיכים לדף התשלום המאובטח. המסלול החודשי הוא הוראת קבע
-          שמתחדשת כל חודש עד שמבטלים. המסלול השנתי הוא תשלום אחד ואינו מתחדש.
-        </p>
-      ) : (
-        <p class="co-lede">
-          בוחרים מסלול, ממלאים פרטים, מתחברים עם Google וממשיכים לדף התשלום המאובטח. המסלול החודשי הוא
-          הוראת קבע שמתחדשת כל חודש עד שמבטלים. המסלול השנתי הוא תשלום אחד ואינו מתחדש.
-        </p>
-      )}
       <p class="co-lede">
-        הגישה כוללת את כלי המורים: בחירת שאלות מהמאגר, הרכבת דף עם תשובות, הדפסה וייצוא ל־Word.
+        הגישה כוללת בחירת שאלות מהמאגר, הרכבת דפי עבודה עם תשובות, הדפסה וייצוא ל־Word.
         יצירת דפים חדשים בבינה מלאכותית אינה חלק מהגישה.
       </p>
     </header>
@@ -159,6 +149,7 @@ const plans = [
       data-signed-in={signedIn ? '1' : '0'}
       data-requested-plan={requestedPlan}
     >
+      <CheckoutSecurity checkout="teachers" plan={initialPlan} />
       <fieldset class="co-plans">
         <legend>בחירת מסלול</legend>
         {
@@ -183,7 +174,10 @@ const plans = [
       </fieldset>
 
       <h2 class="co-sub">פרטי הלקוח</h2>
-      <p class="co-hint">כל השדות חובה. הפרטים משמשים לאספקת הגישה, לתיעוד העסקה ולמסמך המס.</p>
+      <p class="co-hint">
+        כל השדות חובה לצורך פתיחת הגישה והפקת מסמך המס.
+        {!signedIn && 'אחרי מילוי הפרטים מתחברים עם Google כדי לשייך את הגישה לחשבון המורים שלך.'}
+      </p>
 
       <div class="co-grid">
         <label class="co-field">
@@ -264,23 +258,19 @@ const plans = [
       </div>
 
       {signedIn ? (
-        <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+        <button class="co-submit" type="submit">מעבר לתשלום ב־Grow</button>
       ) : (
-        <button class="co-submit" type="submit">המשך לתשלום מאובטח</button>
+        <button class="co-submit" type="submit">המשך להתחברות עם Google</button>
       )}
       {!signedIn && (
         <p class="co-hint">
-          הגישה לאזור המורים נפתחת לחשבון Google שאיתו מתחברים, ולכן בשלב הבא מתחברים עם Google, ואז עוברים
-          לדף התשלום. הפרטים שמילאת נשמרים בלשונית הזו בלבד, עד שחוזרים מההתחברות. אם הדפדפן חוסם שמירה,
-          ממלאים אותם שוב.
-          <a data-checkout-login href={checkoutSignInPath(initialPlan)}>כבר יש לך חשבון? התחברות עם Google</a>
+          הפרטים שמילאת נשמרים בלשונית הזו עד החזרה מההתחברות, אם הדפדפן מאפשר זאת.
+          לאחר החזרה מאשרים שוב את תנאי הרכישה וממשיכים ל־Grow.
+          <a data-checkout-login href={checkoutSignInPath(initialPlan)}>אפשר גם להתחבר לפני מילוי הטופס</a>
         </p>
       )}
 
-      <p class="co-pay">
-        התשלום מתבצע בדף התשלום של Grow, חברת תשלומים בעלת רישיון מרשות ניירות ערך. אמצעי התשלום הזמינים
-        לכל מסלול מוצגים שם לפני אישור העסקה. איננו רואים ואיננו שומרים את פרטי הכרטיס או החשבון.
-      </p>
+      <p class="co-pay">חברת התשלומים Grow פועלת ברישיון מרשות ניירות ערך.</p>
       <noscript>
         <p class="co-status" data-state="error">כדי להמשיך לתשלום צריך להפעיל JavaScript בדפדפן.</p>
       </noscript>
@@ -312,6 +302,8 @@ const plans = [
     const totalNodes = document.querySelectorAll('[data-plan-total]');
     const periodNodes = document.querySelectorAll('[data-plan-period]');
     const consentNodes = document.querySelectorAll('[data-plan-consent]');
+    const singlePaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-single]');
+    const recurringPaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-recurring]');
     // A visitor fills the form before signing in. The details wait in this tab
     // only (lib/checkoutDraft.ts), are never sent before sign-in, and are removed
     // once the signed-in form has taken them back. The consent is never kept.
@@ -334,6 +326,8 @@ const plans = [
 
     function syncSummary() {
       const plan = selectedPlan();
+      if (singlePaymentMethods) singlePaymentMethods.hidden = plan !== 'yearly';
+      if (recurringPaymentMethods) recurringPaymentMethods.hidden = plan !== 'monthly';
       const login = form?.querySelector('[data-checkout-login]');
       if (login instanceof HTMLAnchorElement) login.href = checkoutSignInPath(plan);
       totalNodes.forEach((node) => (node.textContent = priceOf(plan)));
