@@ -192,14 +192,25 @@ def author_and_render_lean_job(
 
     lean_dir = verified["leanDir"]
     elem_dir = verified["elementaryDir"]
-    mid_dir = verified["middleDir"]
-    scripts_dir = lean_dir / "scripts"
-    for p in (str(mid_dir), str(app_dir), str(scripts_dir)):
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    mid_dir = verified["middleDir"].resolve()
+    scripts_dir = (lean_dir / "scripts").resolve()
+    app_resolved = app_dir.resolve()
 
+    prev_sys_path = list(sys.path)
     prev_mid_env = os.environ.get("MIDDLE_SKILL_PATH")
+    prev_mid_resolved = str(Path(prev_mid_env).resolve()) if prev_mid_env else None
     os.environ["MIDDLE_SKILL_PATH"] = str(mid_dir)
+    # Guarantee middle-7.3.4 precedes any 7.2.0 path and evict stale middle modules if cached from 7.2.0.
+    cleaned_path = [
+        p for p in sys.path
+        if p not in (str(mid_dir), str(scripts_dir), str(app_resolved), prev_mid_env, prev_mid_resolved)
+    ]
+    sys.path[:] = [str(mid_dir), str(scripts_dir), str(app_resolved)] + cleaned_path
+    for mod_name in ("describe", "figkit", "math_tasks", "deliver", "emit_html", "emit_plus", "wspec_build"):
+        cached_mod = sys.modules.get(mod_name)
+        mod_file = getattr(cached_mod, "__file__", None) if cached_mod is not None else None
+        if mod_file and not Path(mod_file).resolve().is_relative_to(mid_dir):
+            sys.modules.pop(mod_name, None)
     try:
         return _run_lean_job_body(
             lesson=lesson,
@@ -219,6 +230,7 @@ def author_and_render_lean_job(
             summary=summary,
         )
     finally:
+        sys.path[:] = prev_sys_path
         if prev_mid_env is None:
             os.environ.pop("MIDDLE_SKILL_PATH", None)
         else:
@@ -345,9 +357,10 @@ def _run_lean_job_body(
         state["stage"] = "source"
         allow_figures = bool((rules.get("figurePolicy") or {}).get("geometryFiguresAllowed"))
         last_attempt_draft = deepcopy(raw_v2)
+        repaired_slots_count = 0
 
         def _repair_slot_cb(*, empty_slots: list[int], refusals: list[dict]) -> dict:
-            nonlocal last_attempt_draft
+            nonlocal last_attempt_draft, repaired_slots_count
             state["corrections"] += 1
             case_title, case_rule = _catalog_title_and_rule(
                 cat, entry, rules, goal, raw_v2.get("title") or entry.get("title") or "", raw_v2.get("rule_hebrew") or ""
@@ -368,6 +381,7 @@ def _run_lean_job_body(
             patches: dict = {}
             for slot_idx, q_patch in zip(empty_slots, rep_json.get("questions") or []):
                 patches[f"Q{slot_idx}"] = q_patch
+            repaired_slots_count += sum(1 for k in patches if k.startswith("Q"))
             if len(empty_slots) >= int(lean_lesson.get("questionCount") or 20):
                 last_attempt_draft = deepcopy(rep_json)
                 if isinstance(rep_json.get("reserves"), list) and rep_json["reserves"]:
@@ -425,15 +439,32 @@ def _run_lean_job_body(
         set_phase("rendering")
         state["stage"] = "render"
         pipeline_dir = target / "pipeline"
-        lean_manifest = tg.generate_teacher_worksheet(
-            lean_lesson,
-            pipeline_dir,
-            output_mode="pdf_and_docx",
-            author_fn=(lambda **_kw: compiled_for_pipeline),
-            generator_repo_dir=app_dir,
-            elementary_skill_dir=elem_dir,
-            middle_skill_dir=mid_dir,
+        render_lesson = (
+            lean_lesson
+            if len(sel["questions"]) == int(lean_lesson["questionCount"])
+            else {**lean_lesson, "questionCount": len(sel["questions"])}
         )
+        secret_keys = (
+            "OPENAI_API_KEY",
+            "QWEN_API_KEY",
+            "DASHSCOPE_API_KEY",
+            "GEMINI_API_KEY",
+            "TEACHER_GENERATION_SERVICE_KEY",
+            "SUPABASE_SERVICE_ROLE_KEY",
+        )
+        saved_secrets = {k: os.environ.pop(k) for k in secret_keys if k in os.environ}
+        try:
+            lean_manifest = tg.generate_teacher_worksheet(
+                render_lesson,
+                pipeline_dir,
+                output_mode="pdf_and_docx",
+                author_fn=(lambda **_kw: compiled_for_pipeline),
+                generator_repo_dir=app_dir,
+                elementary_skill_dir=elem_dir,
+                middle_skill_dir=mid_dir,
+            )
+        finally:
+            os.environ.update(saved_secrets)
         gates = lean_manifest.get("gates") or []
         if lean_manifest.get("status") != "needs_review" or lean_manifest.get("automatedChecksPassed") is not True or not gates or not all(
             g.get("status") == "PASS" for g in gates
@@ -459,7 +490,7 @@ def _run_lean_job_body(
         state.update(
             gate="deliver",
             printed=len(sel["questions"]),
-            replaced=int(sel.get("reservesUsed", 0)) + int(sel.get("repairedCount", 0)),
+            replaced=int(sel.get("replacedFromReserves", 0)) + repaired_slots_count,
             dropped=max(0, int(lean_lesson["questionCount"]) - len(sel["questions"])),
         )
         worker_manifest = {

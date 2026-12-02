@@ -667,6 +667,7 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(clean(links[0].textContent), `המנוי שלי: חודשי, החיוב הבא ${formatSubscriptionDate(addCalendarMonth(start))}`);
   assert.ok(header.querySelector('[data-teacher-logout]'), 'the header keeps its other controls');
   assert.ok(monthly.document.querySelector('.trial-entry a[href="/teachers/generate"]'), 'a paid teacher sees the generator entry on /teachers/start even when free trial is closed');
+  assert.equal(monthly.html.includes('אפשר להכין דפים בכל נושאי הקטלוג.'), false, 'paid subscribers do not see the full-catalog sentence');
   t.mock.restoreAll();
 
   const end = addCalendarMonth(start);
@@ -687,6 +688,7 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(owner.response.status, 200);
   assert.equal(owner.document.querySelector('a[data-subscription-link]'), null);
   assert.equal(owner.html.includes('/teachers/subscription'), false);
+  assert.equal(owner.html.includes('אפשר להכין דפים בכל נושאי הקטלוג.'), true, 'owner retains the full-catalog sentence');
 });
 
 // Noam, 2 Dec 2026: little text. The signed-in page opens with one question and three big choices.

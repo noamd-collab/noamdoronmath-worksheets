@@ -314,6 +314,153 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
 
             self.assertEqual(total_requests_checked, 11)
 
+    @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
+    def test_lean_route_loads_describe_734_when_middle_skill_path_is_720_and_hides_secrets_in_render(self):
+        import tarfile
+        import cloud_author_adapter as caa
+        import teacher_generator as tg
+
+        cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
+        rc = load_rc()
+        rc_topics = {t["topicId"]: t for t in rc.topics}
+        case = next(c for c in rce.BENCHMARK_CASES if c["id"] == "05_g8_pythagoras_geo")
+        saved_dir = SAVED_V2816_ROOT / "05_g8_pythagoras_geo"
+        raw_reply_bytes = (saved_dir / "raw-response.json").read_bytes()
+        topic = rc_topics[case["topicId"]]
+        lesson = dict(rce._build_lesson(cat, case))
+        lesson["lessonBoundary"] = {
+            "version": 1,
+            "kind": "curriculum_scope",
+            "curriculumSha256": rc.sha256,
+            "conceptIds": [f"{case['topicId']}#{i}" for i in range(len(topic["concepts"]))],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mid_720 = (Path(tmp) / "middle-7.2.0").resolve()
+            mid_720.mkdir()
+            with tarfile.open(HERE / "cloud" / "container" / "skills" / "middle.tar.gz", "r:gz") as tf:
+                tf.extractall(mid_720, filter="data")
+            mid_734 = (Path(tmp) / "middle-7.3.4").resolve()
+            lwr.install_middle_734_archive(HERE, mid_734)
+            work_root = (Path(tmp) / "jobs").resolve()
+            work_root.mkdir()
+
+            # Pre-seed sys.path and sys.modules with describe from 7.2.0 to simulate container MIDDLE_SKILL_PATH=7.2.0
+            prev_path = list(sys.path)
+            sys.modules.pop("describe", None)
+            sys.path.insert(0, str(mid_720))
+            try:
+                import describe as desc_before
+
+                self.assertTrue(Path(desc_before.__file__).resolve().is_relative_to(mid_720))
+
+                observed_describe_files: list[Path] = []
+                observed_render_env_keys: list[set[str]] = []
+                orig_desc_fn = caa._describe_drawn_data_numbers
+                orig_gen_fn = tg.generate_teacher_worksheet
+
+                def wrapped_desc_fn(raw_desc: str):
+                    res = orig_desc_fn(raw_desc)
+                    observed_describe_files.append(Path(sys.modules["describe"].__file__).resolve())
+                    return res
+
+                def wrapped_gen_fn(*args, **kwargs):
+                    observed_render_env_keys.append(set(os.environ.keys()))
+                    return orig_gen_fn(*args, **kwargs)
+
+                job_id = "22222222-2222-4222-8222-000000000734"
+                owner_id = "33333333-3333-4333-8333-333333333333"
+                job = {
+                    "id": job_id,
+                    "owner_id": owner_id,
+                    "status": "running",
+                    "lease_token": "44444444-4444-4444-8444-444444444444",
+                    "lease_until": (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat(),
+                    "lesson": lesson,
+                }
+                env = {
+                    "TEACHER_AUTHOR_PROVIDER": "openai",
+                    "OPENAI_API_KEY": "sk-proj-FIXTURE-NEVER-SENT-OVER-NETWORK",
+                    "SUPABASE_SERVICE_ROLE_KEY": "sb-secret-fixture",
+                    "OPENAI_MODEL": "gpt-6.1-terra",
+                    "ELEMENTARY_SKILL_PATH": str(ELEM_105_DIR),
+                    "MIDDLE_SKILL_PATH": str(mid_720),
+                    "LEAN_MIDDLE_SKILL_PATH": str(mid_734),
+                    "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
+                }
+                fake_opener = _FakeOpener(raw_reply_bytes)
+                fake_remote = _FakeSupabaseRemote(job_id, owner_id)
+                with patch.dict(os.environ, env, clear=False), \
+                     patch.object(caa, "_describe_drawn_data_numbers", side_effect=wrapped_desc_fn), \
+                     patch.object(tg, "generate_teacher_worksheet", side_effect=wrapped_gen_fn), \
+                     patch("provider.build_opener", return_value=fake_opener), \
+                     patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
+                    remote_worker.process_job(fake_remote, job, work_root)
+                    self.assertEqual(os.environ.get("MIDDLE_SKILL_PATH"), str(mid_720))
+                    self.assertEqual(os.environ.get("OPENAI_API_KEY"), "sk-proj-FIXTURE-NEVER-SENT-OVER-NETWORK")
+
+                self.assertGreater(len(observed_describe_files), 0)
+                self.assertTrue(all(p.is_relative_to(mid_734) for p in observed_describe_files), observed_describe_files)
+                self.assertEqual(len(observed_render_env_keys), 1)
+                self.assertNotIn("OPENAI_API_KEY", observed_render_env_keys[0])
+                self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", observed_render_env_keys[0])
+            finally:
+                sys.path[:] = prev_path
+
+    @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
+    def test_shorter_sheet_above_grade_minimum_delivers_instead_of_source_volume(self):
+        cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
+        rc = load_rc()
+        rc_topics = {t["topicId"]: t for t in rc.topics}
+        case = next(c for c in rce.BENCHMARK_CASES if c["id"] == "01_g3_division_practice")
+        saved_dir = SAVED_V2816_ROOT / "01_g3_division_practice"
+        raw_reply_bytes = (saved_dir / "raw-response.json").read_bytes()
+        topic = rc_topics[case["topicId"]]
+        lesson = dict(rce._build_lesson(cat, case))
+        lesson["questionCount"] = 14  # Saved reply has 12 questions (>= grade 3 minimum 12, < requested 14)
+        lesson["lessonBoundary"] = {
+            "version": 1,
+            "kind": "curriculum_scope",
+            "curriculumSha256": rc.sha256,
+            "conceptIds": [f"{case['topicId']}#{i}" for i in range(len(topic["concepts"]))],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            mid_out = Path(tmp) / "middle-7.3.4"
+            lwr.install_middle_734_archive(HERE, mid_out)
+            work_root = (Path(tmp) / "jobs").resolve()
+            work_root.mkdir()
+            job_id = "22222222-2222-4222-8222-000000000814"
+            owner_id = "33333333-3333-4333-8333-333333333333"
+            job = {
+                "id": job_id,
+                "owner_id": owner_id,
+                "status": "running",
+                "lease_token": "44444444-4444-4444-8444-444444444444",
+                "lease_until": (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat(),
+                "lesson": lesson,
+            }
+            env = {
+                "TEACHER_AUTHOR_PROVIDER": "openai",
+                "OPENAI_API_KEY": "sk-proj-FIXTURE-NEVER-SENT-OVER-NETWORK",
+                "OPENAI_MODEL": "gpt-6.1-terra",
+                "ELEMENTARY_SKILL_PATH": str(ELEM_105_DIR),
+                "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
+                "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
+            }
+            # 1 initial call + up to 2 repair calls returning empty questions -> still delivers 12 >= 12 minimum!
+            empty_repair = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"questions": []})}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}).encode("utf-8")
+            opener = _SeqFakeOpener([raw_reply_bytes, empty_repair, empty_repair])
+            fake_remote = _FakeSupabaseRemote(job_id, owner_id)
+            with patch.dict(os.environ, env, clear=False), \
+                 patch("provider.build_opener", return_value=opener), \
+                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
+                remote_worker.process_job(fake_remote, job, work_root)
+
+            final_patch = fake_remote.patches[-1]
+            self.assertEqual(final_patch["status"], "needs_review")
+            findings = final_patch["result"].get("reviewFindings") or []
+            self.assertTrue(any(f.get("code") == "SHORTER_SHEET" and f.get("count") == 2 for f in findings), findings)
+
 
 if __name__ == "__main__":
     unittest.main()

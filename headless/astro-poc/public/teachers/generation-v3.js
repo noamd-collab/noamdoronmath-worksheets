@@ -7,7 +7,7 @@
  const curriculumHash='57adca1891cbc2ef333709a6adee18045da23035f9e981f091673d2f8547527b';
  let catalog=[], catalogLoading=null, generalReady=false, legacyReady=false, boundaryLegacy=false, accessDenied=false;
  const labels = {queued:'ממתין ליצירה',authoring:'מכינים את השאלות',checking:'בודקים את התוכן והתשובות',rendering:'מפיקים PDF ו־Word',needs_review:'טיוטה מוכנה לעיון שלך',failed:'היצירה נעצרה בבדיקה'};
- const errors = {TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. הדפים שהכנתם זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שכבר הכנתם מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
+ const errors = {TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. הדפים שהכנתם זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',DAILY_ATTEMPT_LIMIT:'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שכבר הכנתם מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
  let capabilities = [], online = false, planned = null, requestKey = null, polling = null, clock = null, startedAt = null, busy = false, submitting = false;
  let submittedJobId = null, terminal = false, pollFailures = 0, refreshing = null, initialized = false, dispatchPending = false;
  let wakingUntil = null, wakingChecks = 0, verificationAttempt=null, pendingLink=null, navigationTimer=null;
@@ -101,20 +101,21 @@
   }
   return Array.from(groups.values());
  }
- let quotaAllowsCreation=false, quotaBlock='', trialTimer=null;
+ let quotaAllowsCreation=false, quotaBlock='', trialTimer=null, currentQuota=null;
  function updateQuota(quota) {
   clearTimeout(trialTimer);
+  currentQuota=quota || null;
   quotaAllowsCreation=false;
   quotaBlock='';
   let message='יתרת היצירות אינה זמינה כרגע. אפשר לרענן את המצב.';
   if(quota?.mode==='owner' && quota.active===true && quota.totalLimit===null && quota.remainingTotal===null) {
    quotaAllowsCreation=true;
    message='חשבון בעל האתר · אפשר ליצור דפים ללא מכסה.';
-  } else if(quota?.mode==='paid' && quota.active===true && Number.isInteger(quota.dailyLimit) && quota.dailyLimit>=1 && Number.isInteger(quota.remainingToday) && quota.remainingToday>=0 && quota.remainingToday<=quota.dailyLimit && Number.isFinite(Date.parse(quota.resetsAt))) {
-   const remaining=quota.remainingToday, limit=quota.dailyLimit;
-   quotaAllowsCreation=remaining>0;
-   quotaBlock=quotaAllowsCreation?'':errors.DAILY_GENERATION_LIMIT;
-   message=quotaBlock || ('מנוי פעיל · יתרת היצירות להיום: '+remaining+' מתוך '+limit+' (מתחדשת בחצות לפי שעון ישראל). יצירה שלא הושלמה אינה נספרת במכסה.');
+  } else if(quota?.mode==='paid' && quota.active===true && Number.isInteger(quota.dailyLimit) && quota.dailyLimit>=1 && Number.isInteger(quota.remainingToday) && quota.remainingToday>=0 && quota.remainingToday<=quota.dailyLimit && Number.isInteger(quota.dailyAttemptLimit) && quota.dailyAttemptLimit>=quota.dailyLimit && Number.isInteger(quota.remainingAttemptsToday) && quota.remainingAttemptsToday>=0 && quota.remainingAttemptsToday<=quota.dailyAttemptLimit && Number.isFinite(Date.parse(quota.resetsAt))) {
+   const remaining=quota.remainingToday, limit=quota.dailyLimit, attemptsLeft=quota.remainingAttemptsToday, attemptLimit=quota.dailyAttemptLimit;
+   quotaAllowsCreation=remaining>0 && attemptsLeft>0;
+   quotaBlock=remaining===0?errors.DAILY_GENERATION_LIMIT:attemptsLeft===0?errors.DAILY_ATTEMPT_LIMIT:'';
+   message=quotaBlock || ('מנוי פעיל · יתרת הדפים להיום: '+remaining+' מתוך '+limit+' (ניסיונות נותרים להיום: '+attemptsLeft+' מתוך '+attemptLimit+' · מתחדש בחצות לפי שעון ישראל).');
    const delay=Date.parse(quota.resetsAt)-Date.now();
    if(delay>0)trialTimer=setTimeout(()=>{
     requestRefresh(true);
@@ -143,13 +144,13 @@
   const banner=$('generation-quota');
   if(banner.textContent!==message)banner.textContent=message;
   const previous=$('generation-status').textContent;
-  if(quotaAllowsCreation && (previous===errors.GENERATION_LIMIT || previous===errors.DAILY_GENERATION_LIMIT || previous===errors.TRIAL_CLOSED))status('');
+  if(quotaAllowsCreation && (previous===errors.GENERATION_LIMIT || previous===errors.DAILY_GENERATION_LIMIT || previous===errors.DAILY_ATTEMPT_LIMIT || previous===errors.TRIAL_CLOSED))status('');
  }
  function canCreate(lesson) {
   const topic=capabilities.find(t=>t.topicId===lesson?.topicId && t.gradeNumber===lesson?.gradeNumber);
   const legacy=topic?.legacy?.intakeVersion===2?topic.legacy:topic;
   return online && quotaAllowsCreation && topic?.enabled===true && (lesson.version===3?generalReady && topic.readiness==='private_draft':legacyReady && legacy?.e2eVerified===true && legacy.levels?.includes(lesson.level) && legacy.questionCounts?.includes(lesson.questionCount)) &&
-   topic.levels?.includes(lesson.level) && topic.questionCounts?.includes(lesson.questionCount);
+   topic.levels?.includes(lesson.level) && topic.questionCounts?.includes(lesson.questionCount) && (!Array.isArray(topic.goals) || topic.goals.includes(lesson.lessonGoal));
  }
  function status(text) { $('generation-status').textContent=text; }
  function updateWizard(focus=false) {
@@ -225,10 +226,21 @@
   }).catch(refreshFailed).finally(()=>{refreshing=null;refreshButton.disabled=false;});
   return refreshing;
  }
+ function syncGradeOptions() {
+  const gradeSelect=field('gradeNumber'), restrictGrades=currentQuota?.mode==='paid' && capabilities.length>0;
+  for(const option of gradeSelect.options) {
+   if(!option.value)continue;
+   const g=Number(option.value);
+   option.disabled=restrictGrades && !capabilities.some(t=>t.gradeNumber===g && t.enabled===true);
+  }
+  if(restrictGrades && gradeSelect.value && gradeSelect.options.some(o=>o.value===gradeSelect.value && o.disabled))gradeSelect.value='';
+ }
  function updateTopics() {
+  syncGradeOptions();
   const grade=Number(field('gradeNumber').value), select=field('topicId'); select.replaceChildren(node('option','בחירת נושא'));
   select.options[0].value='';
-  for(const topic of catalog.filter(t=>t.gradeNumber===grade)) { const o=node('option',topic.title);o.value=topic.topicId;select.append(o); }
+  const restrictTopics=currentQuota?.mode==='paid' && capabilities.length>0;
+  for(const topic of catalog.filter(t=>t.gradeNumber===grade && (!restrictTopics || capabilities.some(c=>c.topicId===t.topicId && c.gradeNumber===grade && c.enabled===true)))) { const o=node('option',topic.title);o.value=topic.topicId;select.append(o); }
   select.disabled=select.options.length<2;
   $('topic-unavailable').hidden=!grade || !select.disabled;
   updateTopicSettings(false);
@@ -236,11 +248,14 @@
  function updateTopicSettings(preserve) {
   const topic=selectedTopic(), grade=Number(field('gradeNumber').value);
   const cap=capabilities.find(t=>t.topicId===topic?.topicId && t.gradeNumber===grade && t.enabled===true);
-  const levels=legacyTopic()?cap.levels:topic?.levels;
+  const levels=(currentQuota?.mode==='paid' && cap?.levels?.length) || legacyTopic()?cap?.levels:topic?.levels;
   const level=field('level');
   for(const option of level.options)option.disabled=Boolean(option.value) && !levels?.includes(option.value);
   if(!preserve || !levels?.includes(level.value))level.value='';
   if(!preserve || boundaryLegacy!==legacyTopic())resetBoundary();
+  const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid' && Array.isArray(cap?.goals) && cap.goals.length?cap.goals:['practice','review'];
+  for(const option of goalSelect.options)option.disabled=Boolean(option.value) && !allowedGoals.includes(option.value);
+  if(!allowedGoals.includes(goalSelect.value))goalSelect.value=allowedGoals[0] || 'practice';
   const floor=grade<=2?8:grade<=4?12:grade<=6?14:20;
   const counts=cap?.questionCounts?.length?cap.questionCounts:Array.from({length:31-floor},(_,i)=>floor+i);
   const count=field('questionCount'), min=String(Math.min(...counts)), max=String(Math.max(...counts));
@@ -258,13 +273,21 @@
   'SOURCE_VOLUME','QUALITY_GATE_FAILED','INVALID_MODEL_OUTPUT','PROVIDER_INCOMPLETE','PROVIDER_INVALID_RESPONSE',
   'PROVIDER_OUTPUT_TOO_LARGE','WRONG_ANSWER','OUTSIDE_LESSON_BOUNDARY','UNVERIFIED_SOLUTION'
  ]);
+ const retryableJobErrors=new Set([
+  ...draftValidationErrors,'SOURCE_PLAIN_MATH','SOURCE_NOTATION','SOURCE_RICH_TEXT',
+  'PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR','WORKER_INTERRUPTED','WORKER_FAILED'
+ ]);
  function jobFailureMessage(code) {
   const sourceReasons={
    SOURCE_PLAIN_MATH:'בטיוטה הופיע ביטוי מתמטי בתוך טקסט רגיל, ולכן לא נוצר קובץ להורדה.',
    SOURCE_NOTATION:'בטיוטה הופיע סימון מתמטי שגוי או לא נתמך, ולכן לא נוצר קובץ להורדה.',
    SOURCE_RICH_TEXT:'מבנה הטקסט בטיוטה מנע את הפקתו בקובץ להורדה.'
   };
-  const note=' ניסיון שלא הושלם אינו נספר במכסה היומית.';
+  const note=currentQuota?.mode==='paid'
+   ? (currentQuota.remainingAttemptsToday===0
+     ? ' '+errors.DAILY_ATTEMPT_LIMIT
+     : ' ניסיון שלא הושלם אינו גורע מ־'+currentQuota.dailyLimit+' הדפים היומיים (נותרו '+currentQuota.remainingAttemptsToday+' מתוך '+currentQuota.dailyAttemptLimit+' ניסיונות להיום).')
+   : '';
   if(Object.hasOwn(sourceReasons,code))return sourceReasons[code]+' אפשר לשלוח בקשה חדשה לאותו שיעור.'+note;
   if(draftValidationErrors.has(code))return 'התוכן שנוצר לא עבר את בדיקות הדף. אפשר לשלוח בקשה חדשה לאותו שיעור.'+note;
   if(['PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR'].includes(code))return 'שירות הכנת השאלות לא היה זמין בזמן היצירה. אפשר לנסות שוב מאוחר יותר.'+note;
@@ -310,6 +333,12 @@
   generalReady=data.capabilities?.profile==='general-skill-source/v1' && data.capabilities.curriculumSha256===curriculumHash && Array.isArray(data.capabilities.acceptedIntakeVersions) && data.capabilities.acceptedIntakeVersions.includes(3);
   legacyReady=Array.isArray(data.capabilities?.acceptedIntakeVersions) && data.capabilities.acceptedIntakeVersions.includes(2);
   capabilities=Array.isArray(data.capabilities?.topics)?data.capabilities.topics:[];
+  syncGradeOptions();
+  if(!planned && !busy && currentQuota?.mode==='paid'){
+   const prevTopic=field('topicId').value;
+   updateTopics();
+   if(prevTopic && Array.from(field('topicId').options).some(o=>o.value===prevTopic)){field('topicId').value=prevTopic;updateTopicSettings(true);}
+  }
   $('generator-availability').textContent=online && generalReady?'היצירה זמינה לפי הנושאים והחומר שתבחרו. כל דף חדש נמסר כטיוטה לעיון.':waking
    ? 'מתחברים למנוע היצירה. אחרי זמן ללא שימוש ההתעוררות עשויה להימשך כדקה. לא נוצרת בקשה חדשה.'
    : data.waking===true ? 'המנוע עדיין אינו מוכן. אפשר לנסות שוב באמצעות „רענון מצב היצירה”. הדפים שכבר נוצרו נשארים זמינים.'
@@ -356,7 +385,7 @@
   // A timed-out POST may commit after the first owner status read. Only poll; never replay it.
   if(attempted && !submitting && !active && !awaitingCurrent && receiptChecks<3){receiptChecks++;scheduleRefresh(4000);}
   if(waking && !active && !awaitingCurrent){wakingChecks++;scheduleRefresh(Math.min(5000,Math.max(1,wakingUntil-Date.now())));}
-  const canRetryCurrent=Boolean(terminal && current?.status==='failed' && planned);
+  const canRetryCurrent=Boolean(terminal && current?.status==='failed' && planned && retryableJobErrors.has(current.error_code) && quotaAllowsCreation);
   $('create-button').hidden=terminal;$('edit-plan').hidden=terminal;retryButton.hidden=!canRetryCurrent;retryButton.disabled=!canRetryCurrent || busy || !canCreate(planned);newDraftButton.hidden=!terminal;newDraftButton.className=canRetryCurrent?'':'primary';newDraftButton.disabled=busy || !online || !quotaAllowsCreation;
   if(!planned && !busy && selectedTopic())updateTopicSettings(true);
   updateWizard();
@@ -469,7 +498,7 @@
    if(denied(e)){refreshFailed(e);return;}
    if(attempted && (!e.status || e.status<400 || e.status>=500)){await requestRefresh(true);return;}
    attempted=false;saveDraft();
-   if(e.code==='TRIAL_CLOSED' || e.code==='GENERATION_LIMIT' || e.code==='DAILY_GENERATION_LIMIT' || e.code==='GENERATION_ACTIVE') {
+   if(e.code==='TRIAL_CLOSED' || e.code==='GENERATION_LIMIT' || e.code==='DAILY_GENERATION_LIMIT' || e.code==='DAILY_ATTEMPT_LIMIT' || e.code==='GENERATION_ACTIVE') {
     if(e.code!=='GENERATION_ACTIVE')quotaAllowsCreation=false;
     await requestRefresh(true);
     if(!accessDenied && !busy)status(e.message);

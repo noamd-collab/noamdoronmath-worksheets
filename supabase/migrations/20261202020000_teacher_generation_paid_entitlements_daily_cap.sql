@@ -1,34 +1,40 @@
--- Paid teacher access to the worksheet generator, with a daily sheet cap.
+-- Paid teacher access to the worksheet generator, with a daily sheet cap and
+-- a daily total-attempt cap.
 --
 -- STATUS: Development branch only. NOT applied to Production.
 -- Applying this migration to Staging or Production requires explicit approval
 -- from Noam after pull-request review.
 --
 -- Decisions implemented here (02.12.2026):
---   1. Active subscribers in `noam_teacher_access.entitlements` (the 39 NIS
---      monthly standing order and 400 NIS yearly plan) may generate worksheets
+--   1. Active subscribers in `noam_teacher_access.entitlements` (`status = 'active'`
+--      and `expires_at > now`, matching `self_status()`) may generate worksheets
 --      and check worker readiness.
---   2. Monthly plan (`plan = 'monthly'`, 39 NIS): approved cap of 3 sheets per
---      day on the Asia/Jerusalem calendar (`noam_teacher_generation_day_bounds`).
---   3. Yearly plan (`plan = 'yearly'`, 400 NIS): seeded provisionally at 3
---      sheets per day in `noam_teacher_access.generation_plan_limits` pending
---      Noam's explicit decision on the yearly daily cap.
---   4. Counting rule: only active (`queued`, `running`) and delivered
---      (`needs_review`) jobs created today count toward the daily limit. A
---      failed job (`status = 'failed'`) never consumes a daily slot, and the
---      existing `generation_trial_release` trigger ensures an incomplete upload
---      cannot become `needs_review`.
+--   2. Monthly plan (`plan = 'monthly'`, 39 NIS): approved cap of 3 delivered/active
+--      sheets per day AND up to 6 total attempts per day (successes + failures
+--      combined) on the Asia/Jerusalem calendar (`noam_teacher_generation_day_bounds`).
+--   3. Yearly plan (`plan = 'yearly'`): seeded provisionally at 3 sheets / 6 attempts
+--      per day in `noam_teacher_access.generation_plan_limits` pending Noam's explicit
+--      decision on the yearly daily cap and yearly price alignment.
+--   4. Counting rules:
+--      - `daily_limit` (3): counts only `queued`, `running`, and `needs_review`
+--        jobs created today (`Asia/Jerusalem`). A `failed` job never subtracts
+--        from the 3 daily sheets.
+--      - `daily_attempt_limit` (6): counts ALL jobs created today in any status
+--        (`queued`, `running`, `needs_review`, `failed`). Once 6 jobs have been
+--        created on the same day, the 7th is refused with `PT429 DAILY_ATTEMPT_LIMIT`
+--        until midnight `Asia/Jerusalem`.
 begin;
 
 create table noam_teacher_access.generation_plan_limits (
   plan text primary key check (plan in ('monthly', 'yearly')),
-  daily_limit integer not null check (daily_limit between 1 and 50)
+  daily_limit integer not null check (daily_limit between 1 and 50),
+  daily_attempt_limit integer not null check (daily_attempt_limit between 1 and 100 and daily_attempt_limit >= daily_limit)
 );
 revoke all on table noam_teacher_access.generation_plan_limits from public, anon, authenticated, service_role;
 
-insert into noam_teacher_access.generation_plan_limits (plan, daily_limit) values
-  ('monthly', 3),
-  ('yearly', 3);
+insert into noam_teacher_access.generation_plan_limits (plan, daily_limit, daily_attempt_limit) values
+  ('monthly', 3, 6),
+  ('yearly', 3, 6);
 
 -- Server-only lookup for an explicit account UUID (used by the privileged insert
 -- trigger and service_role quota checks). Never callable by client roles, and
@@ -40,7 +46,7 @@ declare
   chosen record;
 begin
   mail := noam_teacher_access.google_email(actor);
-  select e.plan, e.expires_at, l.daily_limit, pg_catalog.hashtext(lower(e.email)) as lock_key
+  select e.plan, e.expires_at, l.daily_limit, l.daily_attempt_limit, pg_catalog.hashtext(lower(e.email)) as lock_key
     into chosen
     from noam_teacher_access.entitlements e
     join noam_teacher_access.generation_plan_limits l on l.plan = e.plan
@@ -57,6 +63,7 @@ begin
     'plan', chosen.plan,
     'expiresAt', chosen.expires_at,
     'dailyLimit', chosen.daily_limit,
+    'dailyAttemptLimit', chosen.daily_attempt_limit,
     'lockKey', chosen.lock_key
   );
 end $$;
@@ -99,7 +106,9 @@ declare
   day_start timestamptz;
   next_midnight timestamptz;
   daily_cap int;
+  attempt_cap int;
   used_today int;
+  attempts_today int;
 begin
   if p_account_id is not null then
     if current_user not in ('postgres', 'service_role') then
@@ -127,6 +136,8 @@ begin
       'remainingTotal', null,
       'dailyLimit', null,
       'remainingToday', null,
+      'dailyAttemptLimit', null,
+      'remainingAttemptsToday', null,
       'resetsAt', next_midnight
     );
   end if;
@@ -138,10 +149,13 @@ begin
 
   if coalesce((paid ->> 'active')::boolean, false) then
     daily_cap := (paid ->> 'dailyLimit')::int;
-    select count(*)::int into used_today
+    attempt_cap := (paid ->> 'dailyAttemptLimit')::int;
+    select
+      count(*) filter (where status in ('queued', 'running', 'needs_review'))::int,
+      count(*)::int
+      into used_today, attempts_today
       from public.noam_teacher_generation_jobs
      where owner_id = actor
-       and status in ('queued', 'running', 'needs_review')
        and created_at >= day_start
        and created_at < next_midnight;
     return campaign || jsonb_build_object(
@@ -153,6 +167,8 @@ begin
       'remainingTotal', null,
       'dailyLimit', daily_cap,
       'remainingToday', greatest(0, daily_cap - coalesce(used_today, 0)),
+      'dailyAttemptLimit', attempt_cap,
+      'remainingAttemptsToday', greatest(0, attempt_cap - coalesce(attempts_today, 0)),
       'resetsAt', next_midnight
     );
   end if;
@@ -176,9 +192,11 @@ declare
   subject bytea;
   until_at timestamptz;
   paid jsonb;
+  v_now timestamptz;
   day_start timestamptz;
   next_midnight timestamptz;
   used_today int;
+  attempts_today int;
 begin
   perform pg_advisory_xact_lock(1171212, hashtext(new.owner_id::text));
   if exists(select 1 from public.noam_teacher_generation_jobs where owner_id = new.owner_id and request_key = new.request_key) then
@@ -200,18 +218,23 @@ begin
     if new.status = 'needs_review' and not noam_teacher_trial.complete_pair(new.owner_id, new.id, new.result) then
       raise exception using errcode = '23514', message = 'GENERATION_INCOMPLETE_DRAFT';
     end if;
-    if new.status <> 'failed' then
-      select starts_at, resets_at into day_start, next_midnight
-        from public.noam_teacher_generation_day_bounds(clock_timestamp());
-      select count(*)::int into used_today
-        from public.noam_teacher_generation_jobs
-       where owner_id = new.owner_id
-         and status in ('queued', 'running', 'needs_review')
-         and created_at >= day_start
-         and created_at < next_midnight;
-      if coalesce(used_today, 0) >= (paid ->> 'dailyLimit')::int then
-        raise exception using errcode = 'PT429', message = 'DAILY_GENERATION_LIMIT';
-      end if;
+    v_now := coalesce(new.created_at, clock_timestamp());
+    new.created_at := v_now;
+    select starts_at, resets_at into day_start, next_midnight
+      from public.noam_teacher_generation_day_bounds(v_now);
+    select
+      count(*) filter (where status in ('queued', 'running', 'needs_review'))::int,
+      count(*)::int
+      into used_today, attempts_today
+      from public.noam_teacher_generation_jobs
+     where owner_id = new.owner_id
+       and created_at >= day_start
+       and created_at < next_midnight;
+    if new.status <> 'failed' and coalesce(used_today, 0) >= (paid ->> 'dailyLimit')::int then
+      raise exception using errcode = 'PT429', message = 'DAILY_GENERATION_LIMIT';
+    end if;
+    if coalesce(attempts_today, 0) >= (paid ->> 'dailyAttemptLimit')::int then
+      raise exception using errcode = 'PT429', message = 'DAILY_ATTEMPT_LIMIT';
     end if;
     return new;
   end if;
