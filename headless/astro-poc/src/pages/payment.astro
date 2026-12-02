@@ -44,7 +44,8 @@ const availability = availableTeacherPlans(purchase.linkEnv);
 // While new purchases are closed (no Grow product for either plan) the page
 // still shows the whole checkout form, so the customer and the payment
 // provider's site review see every field, the consent and the terms before
-// payment. The submit stays disabled and nothing is sent or kept.
+// payment. The submit can be pressed: it checks the details and the consent
+// and then says that purchase is not open yet. Nothing is sent or kept.
 const purchaseClosed = !availability.monthly && !availability.yearly;
 const monthlyPeriod = offer.promotion ? ' לחודש הראשון' : ' לחודש';
 const yearlySaving = PLANS.monthly.price * 11 + offer.prices.monthly - offer.prices.yearly;
@@ -285,14 +286,14 @@ const plans = [
       </div>
 
       {signedIn ? (
-        <button class="co-submit" type="submit" disabled={!availability[initialPlan]}>מעבר לתשלום ב־Grow</button>
+        <button class="co-submit" type="submit">מעבר לתשלום ב־Grow</button>
       ) : (
-        <button class="co-submit" type="submit" disabled={!availability[initialPlan]}>המשך להתחברות עם Google</button>
+        <button class="co-submit" type="submit">המשך להתחברות עם Google</button>
       )}
       {purchaseClosed && (
         <p class="co-hint" data-purchase-closed-note>
-          הרכישה המקוונת עדיין לא נפתחה, ולכן הכפתור אינו פעיל ואי אפשר לשלם כרגע.
-          הפרטים שבטופס לא נשלחים ולא נשמרים. לשאלות אפשר לפנות לנועם בטלפון
+          הרכישה המקוונת עדיין לא נפתחה, ולכן אי אפשר לשלם כרגע. לחיצה על הכפתור בודקת את הפרטים ואת אישור התקנון בלבד.
+          הפרטים שבטופס לא נשלחים ולא נשמרים, ולא מתבצע חיוב. לשאלות אפשר לפנות לנועם בטלפון
           <a href={`tel:${business.phoneHref}`}>{business.phone}</a> או בדוא״ל
           <a href={`mailto:${business.email}`}>{business.email}</a>.
         </p>
@@ -369,8 +370,10 @@ const plans = [
       totalNodes.forEach((node) => (node.textContent = priceOf(plan)));
       const radio = form?.querySelector<HTMLInputElement>(`input[name="plan"][value="${plan}"]`);
       periodNodes.forEach((node) => (node.textContent = radio?.dataset.planPeriodLabel || ''));
+      // The button stays pressable for every plan: a plan that cannot be bought
+      // yet is checked and then reported as closed by the submit handler.
       const submit = form?.querySelector<HTMLButtonElement>('.co-submit');
-      if (submit) submit.disabled = radio?.dataset.planAvailable !== '1';
+      if (submit) submit.disabled = false;
       consentNodes.forEach((node) => (node.hidden = node.getAttribute('data-plan-consent') !== plan));
     }
 
@@ -433,15 +436,6 @@ const plans = [
       status.textContent = '';
       status.removeAttribute('data-state');
 
-      // A plan without a Grow product is shown with its terms but cannot be
-      // bought: nothing is kept, sent or handed to the sign-in.
-      const chosen = form.querySelector<HTMLInputElement>('input[name="plan"]:checked');
-      if (chosen?.dataset.planAvailable !== '1') {
-        status.textContent = 'הרכישה במסלול הזה עדיין לא נפתחה. הפרטים לא נשלחו ולא בוצע חיוב.';
-        status.setAttribute('data-state', 'error');
-        return;
-      }
-
       const data = new FormData(form);
       const payload = {
         plan: selectedPlan(),
@@ -454,11 +448,28 @@ const plans = [
         terms: data.get('terms') === '1',
       };
 
-      if (!form.reportValidity()) return;
       const customer = { ...payload, email: String(data.get('email') || '') };
       const validation = validateCustomer(customer);
+      if (!form.reportValidity()) {
+        // The browser marks the field; the reason is also written in Hebrew.
+        if (!validation.ok) {
+          status.textContent = validation.message;
+          status.setAttribute('data-state', 'error');
+        }
+        return;
+      }
       if (!validation.ok) {
         status.textContent = validation.message;
+        status.setAttribute('data-state', 'error');
+        return;
+      }
+
+      // A plan without a Grow product is shown with its terms but cannot be
+      // bought. The details and the consent are checked first, then nothing is
+      // kept, sent or handed to the sign-in.
+      const chosen = form.querySelector<HTMLInputElement>('input[name="plan"]:checked');
+      if (chosen?.dataset.planAvailable !== '1') {
+        status.textContent = 'הפרטים תקינים ואישור התקנון נקלט, אבל הרכישה המקוונת עדיין לא נפתחה. הפרטים לא נשלחו ולא נשמרו, ולא בוצע חיוב.';
         status.setAttribute('data-state', 'error');
         return;
       }
