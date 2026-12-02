@@ -85,3 +85,47 @@ test('restores the unsent draft when a request fails and permits a retry', async
   assert.equal(root.querySelector('[role=status]')!.textContent,'');
   close();
 });
+
+test('displays the two recorded live answers as isolated MathML and keeps the original conversation', async () => {
+  const slope = "במונה כותבים את ההפרש בין ערכי ה-\\(y\\), ובמכנה את ההפרש בין ערכי ה-\\(x\\).\nחשוב לשמור על סדר אחיד: אם מתחילים מנקודה \\(B\\) ומחסרים ממנה את \\(A\\), יש לעשות כך גם במונה וגם במכנה.";
+  const equation = "המשוואה היא \\( 3(x+2)+2x = 26 \\).\nכדי לבדוק, החליף את ה-\\( x \\) שמצאת במשוואה. אם הצד השמאלי שווה ל-26, הפתרון נכון.";
+  const {root,submit,feedback} = fixture();
+  const doc = root.ownerDocument;
+  Object.defineProperty(doc, 'compatMode', {value:'CSS1Compat'});
+  const globals = ['document','Node'] as const;
+  const old = globals.map(k => Object.getOwnPropertyDescriptor(globalThis,k));
+  Object.defineProperty(globalThis,'document',{value:doc,configurable:true});
+  Object.defineProperty(globalThis,'Node',{value:doc.defaultView!.Node,configurable:true});
+  const calls: Parameters<AskSection>[] = [];
+  const fraction = String.raw`\[m=\frac{y_2-y_1}{x_2-x_1}\]`;
+  const messages = [slope, equation, fraction, String.raw`<img src=x> \(\href{https://example.com}{x}\)`];
+  const close = openSectionChat(root,async (...args) => {
+    calls.push(args);
+    return messages[calls.length-1];
+  },feedback,()=>{});
+  try {
+    const transcript = root.querySelector('#chat-exchange')!;
+    await submit('שאלת השיפוע');
+    const first = transcript.lastElementChild!;
+    assert.deepEqual(Array.from(first.querySelectorAll('math mi'), n=>n.textContent), ['y','x','B','A']);
+    assert.ok(Array.from(first.querySelectorAll('math')).every(m=>m.getAttribute('dir')==='ltr'));
+    assert.match(first.textContent!, /חשוב לשמור על סדר אחיד/);
+    assert.doesNotMatch(first.textContent!, /\\[()]/);
+    await submit('שאלת המשוואה');
+    const second = transcript.lastElementChild!;
+    assert.equal(second.querySelectorAll('math').length,2);
+    assert.equal(second.querySelector('math semantics > :first-child')!.textContent,'3(x+2)+2x=26');
+    assert.equal(calls[1][1][1].content,slope);
+    await submit('איך כותבים שבר?');
+    const quotient = transcript.lastElementChild!.querySelector('mfrac')!;
+    assert.equal(quotient.children.length,2);
+    assert.equal(quotient.querySelectorAll('msub').length,4);
+    assert.equal(calls[2][1][3].content,equation);
+    await submit('עוד שאלה');
+    assert.equal(transcript.querySelector('img, a, script'),null);
+    assert.match(transcript.lastElementChild!.textContent!, /<img src=x>/);
+  } finally {
+    close();
+    globals.forEach((key,i) => old[i] ? Object.defineProperty(globalThis,key,old[i]!) : Reflect.deleteProperty(globalThis,key));
+  }
+});

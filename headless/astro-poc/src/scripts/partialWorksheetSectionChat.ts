@@ -5,6 +5,29 @@ export interface ChatTurn {
 
 export type AskSection = (message: string, history: ChatTurn[], signal: AbortSignal, challengeHost: HTMLElement) => Promise<string>;
 
+async function formatTutorAnswer(text: string, doc: Document): Promise<string | HTMLElement> {
+  if (!/\\[([]|\$/.test(text)) return text;
+  const body = doc.createElement('span');
+  body.textContent = text;
+  try {
+    const {default: renderMath} = await import('katex/contrib/auto-render');
+    renderMath(body, {
+      delimiters: [
+        {left:'$$', right:'$$', display:true},
+        {left:'\\[', right:'\\]', display:true},
+        {left:'\\(', right:'\\)', display:false},
+        {left:'$', right:'$', display:false},
+      ],
+      output:'mathml', trust:false, strict:'ignore', throwOnError:false, maxSize:10,
+    });
+    for (const formula of body.querySelectorAll('math')) formula.setAttribute('dir','ltr');
+    return body;
+  } catch {
+    // Keep the answer available if this browser cannot load the local math bundle.
+    return text;
+  }
+}
+
 /** Each opening gets its own request, challenge element and in-memory conversation. */
 export function openSectionChat(root: HTMLElement, ask: AskSection, feedback: HTMLElement, onReply: () => void): () => void {
   const form = root.querySelector<HTMLFormElement>('#chat-form')!;
@@ -23,7 +46,7 @@ export function openSectionChat(root: HTMLElement, ask: AskSection, feedback: HT
   status.textContent = '';
   transcript.replaceChildren();
 
-  function appendTurn(role: ChatTurn['role'], message: string) {
+  function appendTurn(role: ChatTurn['role'], message: string | HTMLElement) {
     const row = root.ownerDocument.createElement('p');
     const speaker = root.ownerDocument.createElement('strong');
     speaker.textContent = role === 'user' ? 'השאלה שלך · ' : 'רמזי · ';
@@ -45,7 +68,9 @@ export function openSectionChat(root: HTMLElement, ask: AskSection, feedback: HT
       const answer = await ask(question, history.slice(-8), scope.signal, challenge);
       if (scope.signal.aborted) return;
       if (!answer.trim()) throw new Error('Empty reply');
-      appendTurn('assistant', answer);
+      const formatted = await formatTutorAnswer(answer, root.ownerDocument);
+      if (scope.signal.aborted) return;
+      appendTurn('assistant', formatted);
       history.push({role:'user', content:question}, {role:'assistant', content:answer});
       status.textContent = '';
       onReply();
