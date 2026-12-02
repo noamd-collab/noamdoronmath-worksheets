@@ -310,6 +310,9 @@ test('the committed public key seals, and the build step seals every input and r
       prepare();
       try { assert.throws(() => assertTeacherFilesOutput({ appRoot: root, clientDir: out }), pattern); } finally { restore(); }
     };
+    mkdirSync(join(out, '_astro'), { recursive: true });
+    const publicScript = join(out, '_astro/example.HASH.js');
+    fails(() => writeFileSync(publicScript, 'window.game = "example";'), () => rmSync(publicScript), /plain teacher game emitted/);
     const one = join(out, sealedPath(sample[0].sha256).slice(1));
     const kept = readFileSync(one);
     fails(() => mkdirSync(join(out, 'teachers/answers')), () => rmSync(join(out, 'teachers/answers'), { recursive: true }), /plain answers folder/);

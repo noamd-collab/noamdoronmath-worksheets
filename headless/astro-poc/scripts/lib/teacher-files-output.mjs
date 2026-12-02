@@ -11,6 +11,7 @@
  */
 import { existsSync, openSync, readSync, closeSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { teacherGameFiles, gameDescriptor } from './teacher-game-files.mjs';
 
 const SEALED_OVERHEAD_BYTES = 5 + 65 + 12 + 16;
@@ -60,7 +61,20 @@ export function assertTeacherFilesOutput({ appRoot, clientDir }) {
   const games = teacherGameFiles(appRoot);
   const manifest = JSON.parse(readFileSync(join(appRoot, 'src/data/teacher-game-files.json'), 'utf8'));
   if (JSON.stringify(manifest) !== JSON.stringify(gameDescriptor(games))) problems.push('stale teacher game manifest');
-  if (existsSync(join(clientDir, 'games/eliyahu-pythagoras.html'))) problems.push('plain Pythagoras game in public assets');
+  const publicGames = join(clientDir, 'games');
+  if (existsSync(publicGames) && walk(publicGames).some(file => /\.(?:html?|m?js)$/i.test(file))) {
+    problems.push('plain playable file in public games assets');
+  }
+  const compiled = join(clientDir, '_astro');
+  const protectedIds = new Set(games.map(game => game.sha256));
+  if (existsSync(compiled)) {
+    // A Vite ?url import would publish the exact script under a hashed, public name.
+    for (const asset of walk(compiled).filter(file => /\.(?:html?|m?js)$/i.test(file))) {
+      if (protectedIds.has(createHash('sha256').update(readFileSync(asset)).digest('hex'))) {
+        problems.push('plain teacher game emitted as a static build asset: ' + asset);
+      }
+    }
+  }
   for (const game of games) expected.set(game.sha256, game.bytes.length);
   const sealedDir = join(teachers, 'sealed');
   const present = new Set(existsSync(sealedDir) ? readdirSync(sealedDir) : []);

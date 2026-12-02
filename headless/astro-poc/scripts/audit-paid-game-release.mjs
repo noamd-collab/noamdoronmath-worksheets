@@ -1,5 +1,5 @@
 // Run against the game catalogue belonging to the checked-out release.
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const production = 'https://www.noamdoronmath.co.il';
@@ -54,6 +54,21 @@ export async function auditPaidGames({ app, base, check }) {
   });
   check('guest access: catalog, every wrapper and play document, including old links', !failed.length,
     failed.length ? 'unexpected response at ' + failed.join(', ') : paths.length + ' protected addresses');
+
+  // The generic engine and its stylesheet remain shared public assets. Compare
+  // their shipped bytes to the local build, as the public-games audit did.
+  const assetsDir = ['dist/_astro', 'dist/client/_astro'].map(dir => join(app, dir)).find(existsSync);
+  const assets = assetsDir ? readdirSync(assetsDir).filter(name => /^engine\.[\w-]+\.(css|js)$/.test(name)) : [];
+  let engineOk = false, cssOk = false;
+  for (const name of assets) {
+    const built = readFileSync(join(assetsDir, name));
+    if (name.endsWith('.js') && !built.includes('window.__lesson')) continue;
+    const response = await fetch(new URL('/_astro/' + name, base), { redirect: 'error', signal: AbortSignal.timeout(15000) });
+    const matches = response.status === 200 && Buffer.from(await response.arrayBuffer()).equals(built);
+    if (name.endsWith('.js')) engineOk = matches;
+    else cssOk = matches;
+  }
+  check('live shared game engine and stylesheet match the pinned build', engineOk && cssOk, 'checked compiled JS and CSS');
 
   // A broken upload can leave redirect tests green while every paying teacher gets a 503.
   // The bundle uses random encryption on every build; compare its format and length.
