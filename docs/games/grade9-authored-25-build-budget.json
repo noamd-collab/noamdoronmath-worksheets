@@ -1,0 +1,18 @@
+{
+  "fileCount": 904,
+  "rawBytes": 13875568,
+  "base64Bytes": 18501860,
+  "filesJsonBytes": 18562576,
+  "payloadBodyBytes": 18562604,
+  "metadataAllowanceBytes": 16384,
+  "budgetedPayloadBytes": 18578988,
+  "projectBudgetBytes": 19500000,
+  "ok": true,
+  "baseline": "2078f451c3c9b7bbb982a9d54b3d0722a8ea6227",
+  "branchBaseMerge": "d1d295b135b7668cf480b0689ff41d2eee3af15f",
+  "workingCeilingBytes": 19100000,
+  "workingHeadroomBytes": 521012,
+  "hardHeadroomBytes": 921012,
+  "sourceLog": "build-25-20261201.log",
+  "notice": "Measured local integrated 25-game build. Generated preview packaging was restored after proving byte-identical inflated data. No release/deploy."
+}

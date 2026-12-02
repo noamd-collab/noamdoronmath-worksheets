@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-01",
+  "slug": "common-factor-grade9",
+  "url": "http://127.0.0.1:4368/games/common-factor-grade9/play",
+  "method": "Real connected In-App Browser; accessibility-tree key operations; no pointer input and no state/DOM mutation",
+  "completedSteps": 9,
+  "finishTotal": 320,
+  "maxTotal": 320,
+  "consoleErrors": 0,
+  "consoleDroppedErrors": 0,
+  "observedWidthsCssPx": [
+    1280,
+    520,
+    483
+  ],
+  "stableFinishScreenshotCssPx": [
+    483,
+    808
+  ],
+  "screenshot": "grade9-smoke/common-factor-finish.png",
+  "screenshotSha256": "c63743351489beb05418b20d7ce484330389726b7e24c95b1f081665ccdc1bae",
+  "specSha256": "5059c2e5182ffc85a5a749090695c237be3bab7cd92fa852d8a60b481fa11a15",
+  "fullBrowserAudit": false,
+  "strictTabSweep": false,
+  "pending": [
+    "fixed phone viewport 390px",
+    "fixed desktop viewport 1280px",
+    "real drag regression for all draggable handles",
+    "strict Tab/focus sweep of all controls",
+    "44x44 CSS-px target measurements",
+    "reduced-motion playthrough"
+  ],
+  "limitations": [
+    "Viewport width changed during the run; this was not two fixed-width playthroughs.",
+    "Key operations focused elements via the accessibility tree; this does not prove all controls reachable using Tab.",
+    "SDK evaluate calls to read __lesson returned SCRIPT_FAILED; no state was written and inputs were not replayed."
+  ],
+  "actionsByScene": {
+    "1": "End and Space selected and checked factor 6; continue by keyboard",
+    "3": "Visible stepper buttons operated by keyboard selected 6x²y², followed by check",
+    "5": "ArrowRight/Enter set the final coefficient to 1; three expansion branches opened using Enter"
+  },
+  "quizzes": "Four correct answers selected from the live displayed text, each 80/80 without hints; final320/320"
+}

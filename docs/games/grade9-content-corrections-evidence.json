@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-01",
+  "baseCommit": "1f98d8a06565a0dfb49400a329bf944020bc32e7",
+  "workflow": "7a54de7a2521",
+  "authors": 8,
+  "independentReviewers": 8,
+  "originalIssues": 20,
+  "fixedOriginalIssuesOffline": 20,
+  "additionalFocusCorrections": 1,
+  "remainingOriginalIssuesOffline": 0,
+  "newRegressionTests": 45,
+  "integrationTests": 89,
+  "integrationPassed": 89,
+  "initialIntegrationFailures": 3,
+  "initialFailuresCorrected": [
+    "publicLesson source title sync (2 assertions)",
+    "replace obsolete inflated-strip expectation with exact-area requirement (1 assertion)"
+  ],
+  "allEngineSpecs": 92,
+  "new25Unchanged": true,
+  "sharedEngineAndRegistryUnchanged": true,
+  "fullBrowserAuditsCompleted": 0,
+  "browser": {
+    "date": "2026-12-01",
+    "method": "Manus In-App Browser; real UI keyboard actions; AX snapshots and screenshots",
+    "baseUrl": "http://127.0.0.1:4368",
+    "baseCommitBeforeUncommittedCorrections": "1f98d8a06565a0dfb49400a329bf944020bc32e7",
+    "fullBrowserAuditsCompleted": 0,
+    "summaryHe": "המקבילית הושלמה בדפדפן אמיתי, בכל תשעת שלבי החובה, עם 320/320 וארבע תשובות נכונות בניסיון ראשון, באמצעות Enter וחיצים וללא עכבר; אפס שגיאות קונסול. הרוחב השתנה מ־844 ל־575 פיקסלים. בנוסחת השורשים נבדק המסלול הרגיל עד השלמת סצנה 6 מתוך 9, ברוחב 575×808: המשוב להצבת x=1 מציג 2 ולא 0; המסיח 3 במשבצת −b מסביר מספר נגדי ולא הופכי; מילוי 7,5,4 מציג 5 ללא סימן שורש נוסף, והחישוב מציג שני פתרונות נפרדים: 3 ו־½. אפס שגיאות קונסול. נוסחת השורשים לא הושלמה עד מסך הסיום. אלה בדיקות ממוקדות, לא ביקורת מלאה של Tab, גרירה, גדלי מטרות, 390/1280 או הפחתת תנועה.",
+    "items": [
+      {
+        "slug": "mishpachat-hamerubaim",
+        "completedAt": "2026-12-01T18:38:23+02:00",
+        "stepsCompleted": 9,
+        "stepsTotal": 9,
+        "score": 320,
+        "maximumScore": 320,
+        "quizzes": 4,
+        "quizFirstAttemptsCorrect": 4,
+        "pointerUsed": false,
+        "strictTabTraversal": false,
+        "keyboardMethod": "AX pressKey focuses the observed target; Enter and ArrowRight",
+        "observedViewportWidths": [
+          844,
+          575
+        ],
+        "finalViewport": {
+          "width": 575,
+          "height": 808
+        },
+        "actions": [
+          "Intro Enter; scene 1 top length 160→180→200 with on-screen button Enter; selected two pairs of parallel opposite sides.",
+          "Scene 2: a 4→6, b 5→4, angle 90→75→60 with button Enter; perimeter 20, general parallelogram neither rectangle nor rhombus.",
+          "Scene 3: OC 2→3 and OD 1→2 by ArrowRight on SVG controls; selected SAS proof.",
+          "Quiz answers: two equal opposite-side pairs; angles 110,70,110; perimeter 22; two pairs of equal half-diagonals with SAS."
+        ],
+        "consoleErrors": {
+          "returned": 0,
+          "dropped": 0
+        },
+        "screenshot": "parallelogram-finish.png",
+        "bonusTested": false,
+        "fullBrowserAuditPassed": false
+      },
+      {
+        "slug": "nuschat-hashorashim",
+        "checkedAt": "2026-12-01T18:43:59+02:00",
+        "lastStepCompleted": 6,
+        "stepsTotal": 9,
+        "gameCompleted": false,
+        "scoreAtStop": 160,
+        "pointerUsed": false,
+        "strictTabTraversal": false,
+        "viewport": {
+          "width": 575,
+          "height": 808
+        },
+        "actions": [
+          "Reached scene 2 from intro normally; increased c from 3 to 6 using Enter on the plus button.",
+          "Step 3: deliberately selected roots 1 and 6, observed feedback 1 − 5 + 6 = 2 ≠ 0; then selected correct roots 2 and 3.",
+          "Scene 4: a=1,b=−2; increased c from −3 through −2,−1,0 to 1; delta became 0 and continuation unlocked.",
+          "Step 5: selected delta −31, no real roots; score became 160.",
+          "Scene 6: selected distractor 3 in the −b row; AX feedback: 3 הוא c. בנוסחה צריך את −b, כלומר המספר הנגדי של b = −7.",
+          "Scene 6: Enter on 7,5,4; screenshot confirmed numerator 7 ± 5 without another radical; denominator 4.",
+          "Enter on calculate; stable screenshot confirmed separate branches (7+5) over 4 = 3 and (7−5) over 4 = one half; continue enabled."
+        ],
+        "consoleErrors": {
+          "returned": 0,
+          "dropped": 0
+        },
+        "documentRevisionAtConsoleRead": "rev_a5ee371f-07b6-432a-9ea1-a1c4a6207a46",
+        "screenshot": "quadratic-formula-corrected.png",
+        "fullBrowserAuditPassed": false
+      }
+    ],
+    "limitations": [
+      "No full 390px and 1280px fixed-viewport runs in this correction pass.",
+      "No strict Tab sweep, all-target focus verification, or CSS target-size measurements.",
+      "No real drag regression or reduced-motion run in this correction pass; viewport/media emulation unavailable in the installed browser tool.",
+      "AX key actions focus their target directly; not evidence that every control is reachable by Tab.",
+      "Six other corrected games, including the two legacy games, were reviewed offline but not played in a real browser in this pass.",
+      "No game state or DOM mutation was used to skip stages.",
+      "Initial screenshots sometimes showed animation transitions; retained formula and finish images are subsequent stable captures."
+    ],
+    "notMerged": true,
+    "notPublished": true
+  },
+  "buildBudget": {
+    "fileCount": 904,
+    "rawBytes": 13878378,
+    "base64Bytes": 18505608,
+    "filesJsonBytes": 18566324,
+    "payloadBodyBytes": 18566352,
+    "metadataAllowanceBytes": 16384,
+    "budgetedPayloadBytes": 18582736,
+    "projectBudgetBytes": 19500000,
+    "ok": true,
+    "workingCeilingBytes": 19100000,
+    "workingHeadroomBytes": 517264,
+    "hardHeadroomBytes": 917264
+  },
+  "items": [
+    {
+      "slug": "kefel-mekutsar-2",
+      "name": "כפל מקוצר — ריבוע סכום",
+      "source": "headless/astro-poc/src/public-lesson/lesson.html",
+      "beforeSha256": "09876503b52be3489ed0ba705825b29b518f76368917bbb0c17196b6eda76c9d",
+      "afterSha256": "137d6542319e984e8f74698498b4592ecdd508f0442d8a067b8603d5fac15591",
+      "sourceBytes": 109729,
+      "fixedOriginalIssues": 4,
+      "regressionTests": 8,
+      "test": "headless/astro-poc/tests/kefel-mekutsar-2-content-corrections-20261201.test.ts",
+      "testSha256": "2b11a309c1be7cdc1d70d3b031c9290e4c5c109bccba14075605e43584f805b2",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "נוסחה כללית גם במקרי התנגשות; מקרי אפס; היקף מלבן; קבלת שני מלבני המכפלה בשתי המשבצות בלי תלות באנימציה."
+    },
+    {
+      "slug": "nuschat-hashorashim",
+      "name": "נוסחת השורשים",
+      "source": "headless/astro-poc/src/games/specs/nuschat-hashorashim.js",
+      "beforeSha256": "1ac10b6cfa60eb83cf22c0c0682c3b5e1dd29d113c7fe7e17553f796b2c57712",
+      "afterSha256": "5386d1782dac6c722360139ffcad665c9a48ea280e3342e687e5720a69c4ebd8",
+      "sourceBytes": 43622,
+      "fixedOriginalIssues": 3,
+      "regressionTests": 4,
+      "test": "headless/astro-poc/tests/nuschat-hashorashim-content-corrections-20261201.test.ts",
+      "testSha256": "3ec81b23f6490814fc4521287a06c05d5e9fb7d990473db14148a17854bd71eb",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "הוסר השורש הנוסף סביב ערך שורש הדלתא; הצבה של אחת נותנת שתיים; מספר נגדי ולא הופכי."
+    },
+    {
+      "slug": "yesharim-makbilim",
+      "name": "ישרים מקבילים",
+      "source": "headless/astro-poc/src/games/specs/yesharim-makbilim.js",
+      "beforeSha256": "f7575ab914e570a300f199cf228599d6acef4a269e770d43967572b168a2f386",
+      "afterSha256": "5c31c1ec4750fddf0288b7223af5b27ae4c649e111cbe8af93e2171ac2e8b2ff",
+      "sourceBytes": 44736,
+      "fixedOriginalIssues": 5,
+      "regressionTests": 9,
+      "test": "headless/astro-poc/tests/yesharim-makbilim-content-corrections-20261201.test.ts",
+      "testSha256": "65f9b7153097d22d5741d48ac2a2f924fdce4d420d1e5ec9b92bd99893648f3d",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "משוב מותנה במקבילות ובזוויות בפועל; חד־צדדיות עשויות להיות שוות; אימות מצב נוכחי; תיקון כיוון הניחוש וההנמקה."
+    },
+    {
+      "slug": "gozrim-umadbikim",
+      "name": "גוזרים ומדביקים",
+      "source": "headless/astro-poc/src/games/specs/gozrim-umadbikim.js",
+      "beforeSha256": "ea5fe3adc005f329db1e98bb9565e303a86700c22b7cad9b1096826b0fa37dbf",
+      "afterSha256": "a7cbef0e1ea0983f26fe57d11173e05e9d651ec540bae03f595b14274e932531",
+      "sourceBytes": 35209,
+      "fixedOriginalIssues": 1,
+      "regressionTests": 4,
+      "test": "headless/astro-poc/tests/gozrim-umadbikim-content-corrections-20261201.test.ts",
+      "testSha256": "49acddfe9903323f304d9f11e64dc65b9f0a650a0c9cdcbb03e06b9a76bca1d3",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "בסיס עליון ותחתון במקום קצר וארוך — מתאים גם לשינוי סדר האורכים."
+    },
+    {
+      "slug": "bonim-minsara",
+      "name": "בונים מנסרה",
+      "source": "headless/astro-poc/src/games/specs/bonim-minsara.js",
+      "beforeSha256": "9a4813d481fcc8da01bc21efcf6f46f9a06c163ee753e094f247442433f2d013",
+      "afterSha256": "8cb280acad2151b989ab50f3632066fd64a565cc48f7237897841d688b3afc65",
+      "sourceBytes": 35201,
+      "fixedOriginalIssues": 2,
+      "regressionTests": 3,
+      "test": "headless/astro-poc/tests/bonim-minsara-content-corrections-20261201.test.ts",
+      "testSha256": "6ca0fcaedc4e140c0fb752fbf60be8f2353e5fbe39d64b49d39dd50a24199d64",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "חצי תיבה רק בבנייה המתאימה; הבחנה בין שני הגבהים; התאמת המשולשים לרצועת שלוש־ארבע־חמש בפריסה."
+    },
+    {
+      "slug": "shipua-kavi",
+      "name": "שיפוע קווי",
+      "source": "headless/astro-poc/src/games/specs/shipua-kavi.js",
+      "beforeSha256": "246d6de2693952fdd1badec8eb4f61ec05c3e21bcbc395fdcde68dffc9a4398c",
+      "afterSha256": "e7c30e3ff9a7d7de6a9e1a4ed0cd8bc4b77dfcb3d96db5f0c7d0aa8a4a0a26b5",
+      "sourceBytes": 31131,
+      "fixedOriginalIssues": 2,
+      "regressionTests": 4,
+      "test": "headless/astro-poc/tests/shipua-kavi-content-corrections-20261201.test.ts",
+      "testSha256": "7951bb514b2302cecb3e91788ff926b3c8b1205c1b7613a504c93a6569d89052",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "תלילות נקבעת לפי ערך מוחלט; נוסחת ישר עם שיפוע אינה כוללת ישר אנכי."
+    },
+    {
+      "slug": "eliyahu-pythagoras",
+      "name": "משפט פיתגורס",
+      "source": "headless/astro-poc/src/games/eliyahu-pythagoras.html",
+      "beforeSha256": "c9ac0c972f62a86553d764120ebcae30863aac1e7aa8799e8aa6e53c1f2c43cf",
+      "afterSha256": "1bda9ea0442d4ad1e2bc20b4386069deb04c8b51a45d5927ad0f9c0dfe1bf153",
+      "sourceBytes": 756516,
+      "fixedOriginalIssues": 3,
+      "regressionTests": 4,
+      "test": "headless/astro-poc/tests/eliyahu-pythagoras-content-corrections-20261201.test.ts",
+      "testSha256": "18bae59ceed24e6bfaa2c30f06bc6c4a41e3fd1d48fa1636371880d22f118f4e",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "רשת יחידה ושארית משמרת שטח; הגדרה נכונה של גובה; ניסוח תנאי משפט פרמה."
+    },
+    {
+      "slug": "mishpachat-hamerubaim",
+      "name": "המקבילית",
+      "source": "headless/astro-poc/src/games/specs/mishpachat-hamerubaim.js",
+      "beforeSha256": "941abd9d4efb31eaf0dc7b2f5927acb976b310074492da03c5dfaa946d972f1a",
+      "afterSha256": "d6d175317e413dc6beafcf6bbece823d69c5b34357761426915930e371667934",
+      "sourceBytes": 30907,
+      "fixedOriginalIssues": 0,
+      "regressionTests": 9,
+      "test": "headless/astro-poc/tests/mishpachat-hamerubaim-content-corrections-20261201.test.ts",
+      "testSha256": "12f5c059433d84163214cbb474dfaa4a396ab0b2072d9f1aab1de3d624fef388",
+      "reviewVerdict": "pass-offline",
+      "remainingOriginalIssues": [],
+      "summary": "שלוש סצנות חובה למקבילית כללית: הגדרה, זוויות־צלעות־היקף, וחציית אלכסונים עם הוכחת חפיפה. מרובעים מיוחדים נשארו רשות."
+    }
+  ],
+  "limitations": [
+    "Node VM and event stubs are not real-browser drag or accessibility tests.",
+    "Targeted browser smoke is not the complete 390/1280, Tab, target-size and reduced-motion rubric.",
+    "25 newly authored games still need independent full browser audits."
+  ],
+  "notMerged": true,
+  "notPublished": true,
+  "companionPackingTests": 17,
+  "companionPackingPassed": 17,
+  "finalTargetedRerun": {
+    "tests": 26,
+    "passed": 26,
+    "distinctFromPriorCounts": false,
+    "scope": "3 plan + 6 wrapper + 17 packing; repeat verification, not 26 extra unique tests"
+  }
+}
