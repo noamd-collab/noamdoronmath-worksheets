@@ -601,6 +601,13 @@ describe('exact-design protected live-baseline boundaries', () => {
   for (const [file, expected] of Object.entries(protectedFiles)) {
     it(`preserves ${file}`, () => {
       let content = beforeActivation(file, read(file));
+      if (file === 'astro.config.mjs') {
+        // Reverse the one lesson checkout setting before checking the December pricing baseline.
+        const yearly = "      GROW_PAYMENT_URL_YEARLY_325: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        const lesson = "      GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        assert.equal(content.split(yearly + lesson).length, 2, 'the lesson link is declared once beside the existing Grow links');
+        content = content.replace(yearly + lesson, yearly);
+      }
       if (file === 'src/data/catalog.v1.json') {
         // Noam's elementary renewal adds exactly these four grade-one editions.
         // Strip only that reviewed addition, then require the complete prior
