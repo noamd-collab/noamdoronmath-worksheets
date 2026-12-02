@@ -99,13 +99,51 @@ test('a paid subscription reports its weekly count, and a malformed paid answer 
     {active:false},{resetsAt:null},{resetsAt:'next week'},{startsAt:'2026-11-22T15:00:00Z',endsAt:'2026-11-25T15:00:00Z'}]){
     await assert.rejects(read({...paid,...wrong}),(e:unknown)=>e instanceof GenerationStoreError && e.code==='GENERATION_UNAVAILABLE',JSON.stringify(wrong));
   }
-  // The weekly count gates creation like the trial count: none left answers GENERATION_LIMIT before any worker wake.
+  // Opened: the weekly count gates creation like the trial count. None left answers GENERATION_LIMIT before any worker wake.
   const f=fixture();
+  f.deps.paidGenerationOpen=true;
   f.store.quota=async()=>({...paid,remainingTotal:0} as GenerationQuota);
   const limited=await handleTeacherGeneration(post(),f.deps);
   assert.equal(limited.status,429);
   assert.equal((await limited.json()).code,'GENERATION_LIMIT');
   assert.equal(f.calls.includes('enqueue'),false);
+  f.store.quota=async()=>({...paid,remainingTotal:4} as GenerationQuota);
+  const shown=await (await handleTeacherGeneration(new Request(origin+'/api/teacherGeneration'),f.deps)).json();
+  assert.deepEqual(shown.quota,{...paid,remainingTotal:4});
+  // Like a trial account, a subscription is served only by a worker that keeps accounts apart.
+  f.calls.length=0;
+  await code(await handleTeacherGeneration(post(),f.deps),503,'GENERATOR_OFFLINE');
+  assert.equal(f.calls.includes('enqueue'),false);
+  const health=f.store.health;
+  f.store.health=async()=>{const h=await health();return {...h,capabilities:{...h.capabilities,trialActorIsolation:1}};};
+  f.calls.length=0;
+  assert.equal((await handleTeacherGeneration(post(),f.deps)).status,202);
+  assert.ok(f.calls.includes('enqueue'));
+});
+
+test('until the generator is opened to subscriptions, a database that already knows the paid week changes nothing for a paid account', async () => {
+  const paid={mode:'paid',active:true,startsAt:null,endsAt:null,totalLimit:PAID_GENERATION_WEEKLY_LIMIT,remainingTotal:10,resetsAt:'2026-12-05T22:00:00+00:00'};
+  const closed={mode:'trial',totalLimit:5,remainingTotal:0,active:false,startsAt:null,endsAt:null};
+  // The site's own switch decides when no test override is given, and it is off.
+  for(const deps of [{},{paidGenerationOpen:false}]){
+    const f=fixture(); Object.assign(f.deps,deps);
+    f.deps.wake=async()=>{f.calls.push('wake');return 'accepted';};
+    f.store.quota=async()=>paid as GenerationQuota;
+    const status=await handleTeacherGeneration(new Request(origin+'/api/teacherGeneration'),f.deps);
+    assert.equal(status.status,200);
+    const body=await status.json();
+    assert.deepEqual(body.quota,closed,'the page gets the closed answer it got before the migration');
+    assert.equal(body.online,false);
+    assert.ok(f.calls.includes('list') && f.calls.includes('history'),'earlier sheets are still listed');
+    assert.equal(f.calls.includes('wake') || f.calls.includes('health'),false,'a closed generator wakes no worker');
+    f.calls.length=0;
+    await code(await handleTeacherGeneration(post(),f.deps),403,'TRIAL_CLOSED');
+    assert.equal(f.calls.includes('enqueue') || f.calls.includes('wake') || f.calls.includes('bot'),false);
+  }
+  // The owner and a trial account are not touched by the switch.
+  const f=fixture();
+  assert.equal((await (await handleTeacherGeneration(new Request(origin+'/api/teacherGeneration'),f.deps)).json()).quota.mode,'owner');
+  assert.equal((await handleTeacherGeneration(post(),f.deps)).status,202);
 });
 
 test('active creation and exhausted trial quota have distinct responses, gateway throttles stay service errors', async () => {

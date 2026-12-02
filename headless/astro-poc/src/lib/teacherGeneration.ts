@@ -3,6 +3,7 @@ import { requirePaidTeacher } from './teacherEntitlement';
 import { sameOriginTeacherMutation } from './teacherSession';
 import { createGenerationStore, generationSessionToken, GenerationStoreError, uuid, workerAcceptsCurrentIntake, workerAcceptsCurriculumIntake, type GenerationQuota } from './teacherGenerationStore';
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
+import { PAID_GENERATION_OPEN } from './teacherLandingContent';
 import type { TeacherWorkerWake } from './teacherWorkerWake';
 
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: TEACHER_PRIVATE_HEADERS });
@@ -13,6 +14,18 @@ export interface GenerationDependencies {
   verifyBot: (token: unknown) => Promise<boolean>;
   enqueueKey?: string;
   wake?: TeacherWorkerWake;
+  /** Tests only. The site reads PAID_GENERATION_OPEN. */
+  paidGenerationOpen?: boolean;
+}
+/** The database may learn the paid week before the generator is opened to
+ * subscriptions. Until the switch is on, a paid account gets the answer it got
+ * before: a closed trial, its earlier sheets still listed, no worker wake and
+ * no new job. Without this the pages would say "soon" while a direct link
+ * created real jobs. */
+function untilOpened(quota: GenerationQuota, open: boolean): GenerationQuota {
+  return quota.mode === 'paid' && !open
+    ? { mode: 'trial', totalLimit: 5, remainingTotal: 0, active: false, startsAt: null, endsAt: null }
+    : quota;
 }
 const error = (code: string, status = 400) => reply({ ok: false, code }, status);
 async function boundedBody(request: Request): Promise<string | null> {
@@ -50,7 +63,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       const id = query.get('id');
       if (id && !uuid(id)) return error('INVALID_JOB');
       if (!id) {
-        const quota = await store.quota();
+        const quota = untilOpened(await store.quota(), deps.paidGenerationOpen ?? PAID_GENERATION_OPEN);
         const health = quota.active && quota.remainingTotal !== 0
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
@@ -89,7 +102,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
     const existing = await store.findRequest(input.requestKey);
     if (existing) return existing.request_hash === requestHash
       ? reply({ ok: true, job: existing, reused: true, ...await queuedDispatch(existing, deps.wake) }) : error('REQUEST_CONFLICT', 409);
-    const quota = await store.quota();
+    const quota = untilOpened(await store.quota(), deps.paidGenerationOpen ?? PAID_GENERATION_OPEN);
     if (!quota.active) return error('TRIAL_CLOSED', 403);
     if (quota.remainingTotal === 0) {
       const jobs = await store.list();

@@ -381,4 +381,135 @@ try {
     await as('postgres');assert.deepEqual(await oldState(),before);
   });
 
+  // A paid subscription: ten sheets in the Israeli calendar week (Noam, 2 Dec 2026).
+  // The three paid-access migrations and the weekly one run on top of the trial state above.
+  await as('postgres');
+  await db.exec('alter table auth.identities add identity_data jsonb');
+  for (const name of ['20261126020000_teacher_entitlements.sql','20261130120000_teacher_entitlements_grow_plans.sql',
+    '20261201120000_teacher_entitlements_cancel.sql','20261202120000_teacher_generation_paid_weekly.sql']) {
+    await db.exec(await readFile(path.join(root,'supabase/migrations',name),'utf8'));
+  }
+  const paid='55555555-5555-4555-8555-555555555555', byMail='66666666-6666-4666-8666-666666666666',
+    unpaid='77777777-7777-4777-8777-777777777777', twoIds='88888888-8888-4888-8888-888888888888',
+    lapsed='99999999-9999-4999-8999-999999999999';
+  async function account(id, subject, email) {
+    await query('insert into auth.users(id) values($1)',[id]);
+    await query("insert into auth.identities(user_id,provider,provider_id,identity_data) values($1,'google',$2,$3)",[id,subject,{email}]);
+  }
+  const entitle = (payment, email, userId, expires = "now()+interval '20 days'") => query(
+    `insert into noam_teacher_access.entitlements(payment_id,email,user_id,plan,days,amount_agorot,starts_at,expires_at)
+     values($1,$2,$3,'monthly',35,3900,now()-interval '5 days',${expires})`,[payment,email,userId]);
+  await account(paid,'paid-1','paid@example.test'); await account(byMail,'paid-2','mail@example.test');
+  await account(unpaid,'free-1','free@example.test'); await account(lapsed,'lapsed-1','lapsed@example.test');
+  // Two Google identities on one account: no single identity to count a week for.
+  await account(twoIds,'two-1','two@example.test');
+  await query("insert into auth.identities(user_id,provider,provider_id,identity_data) values($1,'google','two-2',$2)",[twoIds,{email:'two-b@example.test'}]);
+  await entitle('pay-paid-1','paid@example.test',paid);
+  await entitle('pay-mail-1','mail@example.test',null); // bought, not yet bound to the account
+  await entitle('pay-two-1','two@example.test',twoIds);
+  await entitle('pay-lapsed-1','lapsed@example.test',lapsed,"now()-interval '1 hour'");
+  const shape = q => ({mode:q.mode,active:q.active,totalLimit:q.totalLimit,remainingTotal:q.remainingTotal});
+  const week = async instant => (await query(`select to_char(starts_at at time zone 'Asia/Jerusalem','Dy YYYY-MM-DD HH24:MI') s,
+    to_char(resets_at at time zone 'Asia/Jerusalem','Dy YYYY-MM-DD HH24:MI') r from public.noam_teacher_generation_week_bounds($1::timestamptz)`,[instant]))[0];
+  const credits = async () => (await query('select count(*)::int n from noam_teacher_access.generation_credits'))[0].n;
+  const workers = () => query('select id from public.noam_teacher_generation_workers');
+
+  await test('a paid period reports ten sheets for the Israeli week; the owner, the trial and an unconfirmed identity keep their answers', async () => {
+    await as('service_role');
+    assert.equal((await window()).active,false,'no campaign is open: everything a paid account gets below comes from its week');
+    const answer=await quota(paid);
+    assert.deepEqual({...answer,resetsAt:null},{mode:'paid',active:true,startsAt:null,endsAt:null,totalLimit:10,remainingTotal:10,resetsAt:null});
+    assert.deepEqual(await query(`select extract(dow from ($1::timestamptz at time zone 'Asia/Jerusalem'))::int d,
+      to_char($1::timestamptz at time zone 'Asia/Jerusalem','HH24:MI:SS') t, $1::timestamptz>now() later, $1::timestamptz<=now()+interval '7 days' soon`,[answer.resetsAt]),
+      [{d:0,t:'00:00:00',later:true,soon:true}]);
+    assert.deepEqual(shape(await quota(byMail)),{mode:'paid',active:true,totalLimit:10,remainingTotal:10});
+    assert.deepEqual(shape(await quota(unpaid)),{mode:'trial',active:false,totalLimit:5,remainingTotal:5});
+    assert.deepEqual(shape(await quota(lapsed)),{mode:'trial',active:false,totalLimit:5,remainingTotal:5});
+    // Paid, but the insert trigger will refuse it: it is not told it has ten sheets.
+    assert.deepEqual(shape(await quota(twoIds)),{mode:'trial',active:false,totalLimit:5,remainingTotal:0});
+    const ownerAnswer=await quota(owner);
+    assert.deepEqual(shape(ownerAnswer),{mode:'owner',active:true,totalLimit:null,remainingTotal:null});
+    assert.equal(ownerAnswer.dailyLimit,null);
+    await as('authenticated',google(paid)); assert.deepEqual(shape(await quota()),{mode:'paid',active:true,totalLimit:10,remainingTotal:10});
+    await as('authenticated',google(unpaid)); assert.deepEqual(shape(await quota()),{mode:'trial',active:false,totalLimit:5,remainingTotal:5});
+    await as('authenticated',google(twoIds)); assert.deepEqual(shape(await quota()),{mode:'trial',active:false,totalLimit:5,remainingTotal:0});
+    await as('service_role');
+    assert.deepEqual(await week('2026-12-02T10:00:00Z'),{s:'Sun 2026-11-29 00:00',r:'Sun 2026-12-06 00:00'});
+    assert.deepEqual(await week('2026-12-05T21:59:59Z'),{s:'Sun 2026-11-29 00:00',r:'Sun 2026-12-06 00:00'});
+    assert.deepEqual(await week('2026-12-05T22:00:00Z'),{s:'Sun 2026-12-06 00:00',r:'Sun 2026-12-13 00:00'});
+    // The weeks in which the Israeli clocks move are 167 and 169 hours long, still Sunday to Sunday.
+    assert.deepEqual(await week('2027-03-25T10:00:00Z'),{s:'Sun 2027-03-21 00:00',r:'Sun 2027-03-28 00:00'});
+    assert.deepEqual(await week('2027-10-31T10:00:00Z'),{s:'Sun 2027-10-31 00:00',r:'Sun 2027-11-07 00:00'});
+  });
+
+  await test('ten sheets in the week under the trial checks; a failure gives one back; an old week does not count; nobody else gains anything', async () => {
+    await as('service_role');
+    await query("update public.noam_teacher_generation_workers set updated_at=now()-interval '91 seconds'");
+    await assert.rejects(sample({owner_id:paid}),e=>e.code==='PT503');
+    await query('update public.noam_teacher_generation_workers set updated_at=now()');
+    const first=(await sample({owner_id:paid}))[0];
+    assert.equal(await credits(),1); assert.equal((await quota(paid)).remainingTotal,9);
+    await assert.rejects(sample({owner_id:paid}),e=>e.code==='PT423');
+    await query("update public.noam_teacher_generation_jobs set status='failed',phase='failed' where id=$1",[first.id]);
+    assert.equal(await credits(),0); assert.equal((await quota(paid)).remainingTotal,10);
+    // A finished job without its two checked files is closed as failed and costs nothing, as in the trial.
+    const unfinished=(await sample({owner_id:paid}))[0];
+    assert.deepEqual(await query("update public.noam_teacher_generation_jobs set status='needs_review',phase='needs_review',result=$2 where id=$1 returning status,error_code",
+      [unfinished.id,{automatedChecksPassed:true}]),[{status:'failed',error_code:'DRAFT_NOT_AVAILABLE'}]);
+    assert.equal((await quota(paid)).remainingTotal,10);
+    const all=await Promise.allSettled(Array.from({length:13},()=>sample({...finished,owner_id:paid})));
+    assert.equal(all.filter(x=>x.status==='fulfilled').length,10);
+    assert.equal(all.filter(x=>x.status==='rejected' && x.reason.code==='PT429').length,3);
+    assert.equal((await quota(paid)).remainingTotal,0);
+    assert.deepEqual(await query(`select count(*)::int n from noam_teacher_trial.reservations r
+      join public.noam_teacher_generation_jobs j on j.id=r.job_id where j.owner_id=$1`,[paid]),[{n:0}],'a paid period never spends from the trial');
+    // Last week's sheets do not count this week.
+    await as('postgres'); await query("update noam_teacher_access.generation_credits set reserved_at=reserved_at-interval '7 days'");
+    await as('service_role'); assert.equal((await quota(paid)).remainingTotal,10);
+    assert.equal((await sample({...finished,owner_id:paid})).length,1);
+    assert.equal((await quota(paid)).remainingTotal,9);
+    // An unbound purchase counts through the Google address; the others keep the closed trial; the owner is unlimited.
+    assert.equal((await sample({...finished,owner_id:byMail})).length,1);
+    for (const id of [unpaid,lapsed]) await assert.rejects(sample({owner_id:id}),e=>e.code==='PT403');
+    await assert.rejects(sample({owner_id:twoIds}),e=>e.code==='42501');
+    for (let i=0;i<12;i++) assert.equal((await sample({...finished,owner_id:owner})).length,1);
+    // The period ends while a job runs: the account is back on the trial rules, and the failing job still returns its sheet.
+    const running=(await sample({owner_id:byMail}))[0];
+    const held=await credits();
+    await as('postgres');
+    await query("update noam_teacher_access.entitlements set starts_at=now()-interval '40 days',expires_at=now()-interval '1 minute' where payment_id='pay-mail-1'");
+    await as('service_role');
+    assert.deepEqual(shape(await quota(byMail)),{mode:'trial',active:false,totalLimit:5,remainingTotal:5});
+    await query("update public.noam_teacher_generation_jobs set status='failed',phase='failed' where id=$1",[running.id]);
+    assert.equal(await credits(),held-1);
+    await assert.rejects(sample({owner_id:byMail}),e=>e.code==='PT403');
+  });
+
+  await test('no client role reads or writes the weekly count; a paid account may read the worker heartbeat and nobody else gains that', async () => {
+    for (const [role,claims] of [['anon',{}],['authenticated',google(paid)]]) {
+      await as(role,claims);
+      await denied('select * from noam_teacher_access.generation_credits');
+      await denied("insert into noam_teacher_access.generation_credits values(gen_random_uuid(),'\\x00',now())");
+      await denied('delete from noam_teacher_access.generation_credits');
+      await denied('select noam_teacher_access.paid_actor($1)',[paid]);
+      await denied("select noam_teacher_access.generation_remaining('\\x00',now())");
+    }
+    await as('anon');
+    await denied('select noam_teacher_access.self_paid()'); await denied('select noam_teacher_access.self_generation_remaining()');
+    await denied('select * from public.noam_teacher_generation_week_bounds(now())');
+    await as('authenticated',google(paid));
+    assert.deepEqual(await query('select noam_teacher_access.self_paid() as paid'),[{paid:true}]);
+    assert.equal((await workers()).length,1);
+    await denied('select public.noam_teacher_generation_quota_status($1)',[unpaid]);
+    // No campaign is open, so an account without a paid period reads no heartbeat, as before.
+    for (const claims of [google(unpaid),google(lapsed),google(paid,{is_anonymous:true}),{sub:paid,app_metadata:{provider:'email'}}]) {
+      await as('authenticated',claims); assert.deepEqual(await workers(),[]);
+    }
+    // A session without an account answers false; it never raises inside the row policy.
+    await as('authenticated',{}); assert.deepEqual(await query('select noam_teacher_access.self_paid() as paid'),[{paid:false}]);
+    assert.deepEqual(await workers(),[]);
+    await as('authenticated',google(owner)); assert.equal((await workers()).length,1);
+    await as('postgres'); assert.deepEqual(await oldState(),before);
+  });
+
 } finally { await db.close(); }

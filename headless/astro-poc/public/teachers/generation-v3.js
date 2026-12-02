@@ -100,11 +100,14 @@
   }
   return Array.from(groups.values());
  }
- let quotaAllowsCreation=false, quotaBlock='', trialTimer=null;
+ let quotaAllowsCreation=false, quotaBlock='', trialTimer=null, quotaMode='';
+ // The server's limit text speaks of the free trial. A subscription gets its own.
+ const refusal=e=>e.code==='GENERATION_LIMIT' && quotaMode==='paid'?'יצרתם השבוע את כל הדפים שבמנוי. הדפים שהכנתם זמינים ב„הדפים שלי”.':e.message;
  function updateQuota(quota) {
   clearTimeout(trialTimer);
   quotaAllowsCreation=false;
   quotaBlock='';
+  quotaMode=typeof quota?.mode==='string'?quota.mode:quotaMode;
   let message='יתרת היצירות אינה זמינה כרגע. אפשר לרענן את המצב.';
   if(quota?.mode==='owner' && quota.active===true && quota.totalLimit===null && quota.remainingTotal===null) {
    quotaAllowsCreation=true;
@@ -455,7 +458,7 @@
    if(!followPendingLink())await requestRefresh();
   } catch(e) {
    if(attempt.cancelled)return;
-   verificationAttempt=null;submitting=false;busy=false;stopClock();status(e.message+(e.issues?.length?' '+e.issues.map(i=>i.message).join(' '):''));
+   verificationAttempt=null;submitting=false;busy=false;stopClock();status(refusal(e)+(e.issues?.length?' '+e.issues.map(i=>i.message).join(' '):''));
    if(denied(e)){refreshFailed(e);return;}
    if(attempted && (!e.status || e.status<400 || e.status>=500)){await requestRefresh(true);return;}
    attempted=false;saveDraft();
@@ -463,7 +466,7 @@
     if(e.code!=='GENERATION_ACTIVE')quotaAllowsCreation=false;
     await requestRefresh(true);
     // The refreshed quota knows whether this was a trial or a subscription week.
-    if(!accessDenied && !busy)status(quotaBlock || e.message);
+    if(!accessDenied && !busy)status(quotaBlock || refusal(e));
    }
    if(e.code==='GENERATOR_WAKING'){online=false;await requestRefresh(true);}
    $('create-button').disabled=busy || terminal || !canCreate(planned);}

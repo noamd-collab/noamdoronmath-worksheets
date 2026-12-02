@@ -4,10 +4,13 @@
 -- calendar. The owner stays unlimited. An account without a running paid
 -- period keeps the trial rules exactly as they were.
 --
--- Until this file is applied the quota knows only the owner and the trial, and
--- the site keeps PAID_GENERATION_OPEN off. A site build older than this file
--- does not know the 'paid' mode and answers GENERATION_UNAVAILABLE for a paid
--- account, which is what such an account gets today outside a trial.
+-- Order matters. The site build that knows the 'paid' answer must be live
+-- before this file is applied, and must stay live afterwards: an older build
+-- rejects the answer, and a paid teacher then loses the whole generator page,
+-- the list of earlier sheets included. Apply it together with turning
+-- PAID_GENERATION_OPEN on, not earlier: while the switch is off the site hides
+-- the paid week and shows a paid account the closed trial, also during a
+-- campaign in which that account could otherwise have used the trial.
 --
 -- Do not apply this file by hand in the dashboard. It runs through the
 -- reviewed migration tool, after the pull request that carries it is approved.
@@ -104,9 +107,14 @@ begin
     -- A paid period: ten sheets in the calendar week, whatever the trial window says.
     if p_account_id is null then quota := noam_teacher_access.self_generation_remaining();
     else quota := noam_teacher_access.generation_remaining(noam_teacher_trial.google_subject(actor),statement_timestamp()); end if;
-    return jsonb_build_object('mode','paid','active',true,'startsAt',null,'endsAt',null,
-      'totalLimit',10,'remainingTotal',coalesce(quota,0),
-      'resetsAt',(select resets_at from public.noam_teacher_generation_week_bounds(statement_timestamp())));
+    -- No count means the Google identity could not be confirmed. The insert
+    -- trigger refuses such an account, so it is not told it has a week to
+    -- spend: it gets the closed trial answer below.
+    if quota is not null then
+      return jsonb_build_object('mode','paid','active',true,'startsAt',null,'endsAt',null,
+        'totalLimit',10,'remainingTotal',quota,
+        'resetsAt',(select resets_at from public.noam_teacher_generation_week_bounds(statement_timestamp())));
+    end if;
   end if;
   campaign := noam_teacher_trial.window_status();
   if not is_owner then

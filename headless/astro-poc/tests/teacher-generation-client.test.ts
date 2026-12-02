@@ -169,6 +169,30 @@ test('a paid subscription shows what is left this week, and the day the count st
   assert.equal(app.element('create-button').disabled,true);
 });
 
+test('a creation refused because the subscription week is used up never shows the free-trial wording', async()=>{
+  const resetsAt='2026-12-05T22:00:00.000Z';
+  // The tab still believes a sheet is left; another tab used it. The server refuses with the shared limit code.
+  const refused={ok:false,status:429,body:{ok:false,code:'GENERATION_LIMIT'}};
+  const stale=harness({quota:paidQuota(1,resetsAt)});
+  await stale.flush();await stale.choose();await stale.submit();
+  assert.equal(stale.element('create-button').disabled,false);
+  stale.pendingReplies.push(refused);stale.setQuota(paidQuota(0,resetsAt));
+  await stale.click('create-button');await stale.flush();
+  assert.equal(stale.posts.length,1);
+  for(const id of ['generation-status','generation-quota']){
+    const text=stale.element(id).textContent;
+    assert.match(text,/יצרתם השבוע את כל (10 )?הדפים שבמנוי/,id);
+    assert.equal(/התנסות|חינמי|כל 5/.test(text),false,id);
+  }
+  // Even when the refresh after the refusal still reports a sheet left, the wording stays the subscription's.
+  const lagging=harness({quota:paidQuota(1,resetsAt)});
+  await lagging.flush();await lagging.choose();await lagging.submit();
+  lagging.pendingReplies.push(refused);
+  await lagging.click('create-button');await lagging.flush();
+  assert.match(lagging.element('generation-status').textContent,/יצרתם השבוע את כל הדפים שבמנוי/);
+  assert.equal(/התנסות|חינמי|כל 5/.test(lagging.element('generation-status').textContent),false);
+});
+
 test('trial shows one cumulative balance across midnight and releases a failed reservation', async()=>{
   const endsAt=new Date(Date.now()+48*3600000).toISOString();
   const app=harness({quota:trialQuota(1,endsAt)});
