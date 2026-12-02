@@ -11,7 +11,7 @@ export const PRIVATE_LESSON = {
   checkoutPath: '/private-lesson',
   paymentUrl: 'https://pay.grow.link/MTA5MzAw~bffc76f350cb0213e9c97b53a04e493b-NDM3NzM1OQ',
   /** Shekels per full hour, VAT included. */
-  priceIls: 250,
+  priceIls: 200,
   /** Shown length of the lesson. */
   durationLabel: 'שעה שלמה',
 } as const;
