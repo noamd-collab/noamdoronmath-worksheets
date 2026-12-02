@@ -731,6 +731,22 @@ test('weekly cap: the store reads all three weekly fields or none, and a used-up
   quota = { ...daily, ...week, remainingToday: 0, remainingThisWeek: 0 };
   f.store.list = async () => [{ id: jobId, status: 'running' }];
   await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 423, 'GENERATION_ACTIVE');
+  // The last sheet of the week (or of the day) is still in the making: a status call keeps waking its worker.
+  for (const state of [{ remainingToday: 0, remainingThisWeek: 0 }, { remainingToday: 0, remainingThisWeek: 5 }, { remainingToday: 1, remainingThisWeek: 1, remainingAttemptsToday: 0 }]) {
+    for (const status of ['queued', 'running']) {
+      quota = { ...daily, ...week, ...state }; f.calls.length = 0;
+      f.store.list = async () => { f.calls.push('list'); return [{ id: jobId, status }]; };
+      const making = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+      assert.equal(making.online, true, JSON.stringify(state) + status);
+      assert.ok(f.calls.includes('wake') && f.calls.includes('health'));
+      assert.equal(f.calls.filter(call => call === 'list').length, 1, 'the job list is read once');
+      assert.deepEqual(making.jobs, [{ id: jobId, status }]);
+    }
+    // Once it is done or has failed, a used-up cap wakes nothing again.
+    f.calls.length = 0; f.store.list = async () => { f.calls.push('list'); return [{ id: jobId, status: 'needs_review' }, { id: jobId, status: 'failed' }]; };
+    assert.equal((await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json()).online, false);
+    assert.ok(idle()); assert.equal(f.calls.filter(call => call === 'list').length, 1);
+  }
   // A race the status check missed: the database's own refusal reaches the teacher as the weekly code.
   quota = { ...daily, ...week }; f.store.list = async () => [];
   f.store.enqueue = async () => { throw new GenerationStoreError('WEEKLY_GENERATION_LIMIT', 429); };

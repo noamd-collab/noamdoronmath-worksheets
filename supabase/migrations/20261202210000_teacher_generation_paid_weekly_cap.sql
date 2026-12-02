@@ -27,8 +27,25 @@
 -- functions, because it ignores fields it does not know and reads
 -- `remainingToday`. But once the week is used up it tells the teacher that the
 -- daily cap was reached and that it renews at midnight, which is wrong.
+--
+-- This file runs once. It stops, changing nothing, if the plan table lacks the
+-- daily caps, or if the column or the week function it adds already exist.
+-- Applied in the middle of a week, it counts the sheets already made that week.
 begin;
 set local lock_timeout = '5s';
+
+-- The functions below read both daily columns, and a function body is not
+-- checked against the table when it is created. So refuse to run on a database
+-- whose plan table is not the one from 20261202020000, instead of leaving every
+-- paying teacher with a quota call that fails.
+do $$
+begin
+  if (select count(*) from information_schema.columns
+       where table_schema = 'noam_teacher_access' and table_name = 'generation_plan_limits'
+         and column_name in ('daily_limit', 'daily_attempt_limit')) <> 2 then
+    raise exception 'generation_plan_limits does not have the daily caps this migration builds on';
+  end if;
+end $$;
 
 -- No default: a plan row added later has to state its own weekly limit.
 alter table noam_teacher_access.generation_plan_limits add column weekly_limit integer;

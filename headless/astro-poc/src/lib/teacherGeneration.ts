@@ -98,10 +98,15 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       if (!id) {
         const quota = await store.quota();
         const quotaExhausted = quota.remainingTotal === 0 || paidQuotaExhausted(quota);
-        const health = quota.active && !quotaExhausted
+        // A sheet that is still in the making counts against the caps, so the last
+        // sheet a cap allows uses the cap up while it waits. It still needs its
+        // worker: the page promises that a status refresh tries to wake the engine.
+        const listed = quota.active && quotaExhausted ? await store.list() : null;
+        const working = listed?.some((job: { status: string }) => job.status === 'queued' || job.status === 'running') === true;
+        const health = quota.active && (!quotaExhausted || working)
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
-        const [jobs, history] = await Promise.all([store.list(), store.createdWorksheets()]);
+        const [jobs, history] = await Promise.all([listed ?? store.list(), store.createdWorksheets()]);
         return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history });
       }
       const job = await store.get(id);

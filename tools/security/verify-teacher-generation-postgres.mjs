@@ -591,7 +591,8 @@ try {
     await query("update public.noam_teacher_generation_jobs set status='failed', phase='failed' where id=$1", [queued.id]);
     assert.equal((await sheet(5)).length, 1);
     await assert.rejects(sheet(6), refused('WEEKLY_GENERATION_LIMIT'));
-    // Requests that arrive together for the last place in a week: exactly one gets it.
+    // Five requests for the last place in a week: exactly one gets it. This engine has one
+    // connection, so they run one after another and the advisory locks are not put to the test here.
     await resetJobs(); await as('service_role');
     for (const day of [1, 2, 3]) for (let i = 0; i < 3; i++) await sheet(day);
     const race = await Promise.allSettled(Array.from({ length: 5 }, () => sheet(4)));
@@ -631,6 +632,13 @@ try {
     const used = await read();
     assert.deepEqual([used.remainingThisWeek, used.remainingToday, used.weeklyLimit], [0, 0, 10]);
     await assert.rejects(sample({ ...finished, owner_id: paidMonthly }), e => e.code === 'PT429' && e.message === 'WEEKLY_GENERATION_LIMIT');
+    // A week that is already over the cap (the migration applied mid-week, or a limit lowered later):
+    // nothing is left, the answer stays well-formed, and the next sheet is refused for the week.
+    await as('postgres'); await query("update noam_teacher_access.generation_plan_limits set weekly_limit=5");
+    const over = await read();
+    assert.deepEqual([over.weeklyLimit, over.remainingThisWeek, over.remainingToday], [5, 0, 0]);
+    await assert.rejects(sample({ ...finished, owner_id: paidMonthly }), e => e.code === 'PT429' && e.message === 'WEEKLY_GENERATION_LIMIT');
+    await as('postgres'); await query("update noam_teacher_access.generation_plan_limits set weekly_limit=10");
     // Last week's sheets do not count in this week.
     await as('postgres');
     await query("update public.noam_teacher_generation_jobs set created_at = created_at - interval '7 days' where owner_id=$1", [paidMonthly]);
