@@ -354,8 +354,8 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
       if (!ramzi) return pdfButton;
       return <span className="level-with-ramzi" key={level.key + edition.editionId}>
         {pdfButton}
-        <a className="partial-ramzi-link" href={ramzi.href} target="_blank"
-          rel="noopener noreferrer" aria-label={`${topic.title} · ${level.label} · ${ramzi.label}`}>
+        <a className="partial-ramzi-link" href={ramzi.href}
+          aria-label={`${topic.title} · ${level.label} · ${ramzi.label}`}>
           {ramzi.label}
         </a>
       </span>;

@@ -276,6 +276,7 @@ test('real algebra landing routes all three hero topics to distinct groups and e
   ];
   const hintLinks = [...hero.querySelectorAll('#topic-levels a.partial-ramzi-link')];
   assert.deepEqual(hintLinks.map(link => link.getAttribute('href')), commonFactorPdfIds.map(id => `/ramzi-partial?pdf=${id}`));
+  assert.ok(hintLinks.every(link => !link.hasAttribute('target')), 'Back returns to the topic in the same tab');
   assert.equal(hero.querySelectorAll('a[data-edition-id="legacy"]').length, 0);
   const newPdfIds = ['b376976911234b758027329c9ea05cbf', 'b6a76fb3eccd477b9788958efefbded2', '0fe476657595498194b93cdc46e39e5f'];
   const additions = [...hero.querySelectorAll('a[data-edition-id="ms-20261115-alg-01-r1"]')];
