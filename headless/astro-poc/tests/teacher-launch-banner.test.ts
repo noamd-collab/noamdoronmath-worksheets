@@ -9,7 +9,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { build, transform } from 'esbuild';
 import { parseHTML } from 'linkedom';
 
-const componentFile = new URL('../src/components/TeacherLaunchBanner.astro', import.meta.url);
+const componentFile = new URL('../src/components/TeachersLaunchPromo.astro', import.meta.url);
 const source = readFileSync(componentFile, 'utf8');
 const start = Date.parse('2026-12-01T00:00:00+02:00');
 const end = Date.parse('2027-01-01T00:00:00+02:00');
@@ -31,16 +31,19 @@ before(async () => {
   const component = (await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`)).default;
   const container = await AstroContainer.create();
   render = () => container.renderToString(component);
-  assert.equal(compiled.scripts[0]?.type, 'inline');
-  client = (await transform(compiled.scripts[0].code, { loader: 'ts' })).code;
+  const scripts = [...source.matchAll(/<script is:inline>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1);
+  client = (await transform(scripts[0][1], { loader: 'js' })).code;
 });
 
-function mountBrowser(document: Document) {
+function mountBrowser(document: Document, store = new Map<string, string>()) {
   const window = Object.assign(new EventTarget(), {
     setTimeout, clearTimeout, matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
   });
-  class Observer { observe() {} }
-  runInNewContext(client, { document, window, Date, MutationObserver: Observer, IntersectionObserver: Observer });
+  class Observer { observe() {} disconnect() {} }
+  const localStorage = { getItem: (key: string) => store.get(key), setItem: (key: string, value: string) => store.set(key, value) };
+  const getComputedStyle = () => ({ display: 'none' });
+  runInNewContext(client, { document, window, Date, localStorage, getComputedStyle, MutationObserver: Observer, IntersectionObserver: Observer });
   return window;
 }
 
@@ -48,66 +51,65 @@ describe('teacher launch banner', () => {
   it('appears once on the homepage above the seasonal greeting and headline', () => {
     const index = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
     const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
-    assert.equal((index.match(/<TeacherLaunchBanner\b/g) || []).length, 1);
-    assert.match(index, /<TeacherLaunchBanner\b[\s\S]*?<KislevGreeting\b[\s\S]*?<h1\b/);
+    assert.equal((index.match(/<TeachersLaunchPromo\b/g) || []).length, 1);
+    assert.match(index, /<TeachersLaunchPromo\b[\s\S]*?<KislevGreeting\b[\s\S]*?<h1\b/);
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
-    assert.doesNotMatch(layout, /TeacherLaunchBanner/);
+    assert.doesNotMatch(layout, /TeachersLaunchPromo/);
     assert.match(source, /prefers-reduced-motion:\s*reduce/);
-    assert.match(source, /html\.nd-motion-off/);
-    assert.match(source, /html\.noam-a11y-motion/);
-    assert.match(source, /data-nd-motion/);
   });
 
-  it('renders one teacher link all year and the exact offer throughout December 2026 in Israel', async (t) => {
+  it('renders both exact offers only during December 2026 in Israel', async (t) => {
     let now = start;
     t.mock.method(Date, 'now', () => now);
-    for (const [instant, active] of [[start - 1, false], [start, true], [Date.parse('2026-12-11T00:00:00+02:00'), true], [end - 1, true], [end, false]] as const) {
+    for (const [instant, active] of [[start - 1, false], [start, true], [end - 1, true], [end, false]] as const) {
       now = instant;
-      const { document } = parseHTML(await render());
-      const banner = document.querySelector('[data-teacher-launch]');
-      assert.ok(banner);
+      const { document } = parseHTML(`<html><body>${await render()}</body></html>`);
+      const banner = document.getElementById('teachers-launch-promo');
+      assert.equal(Boolean(banner), active, new Date(instant).toISOString());
+      if (!banner) continue;
       assert.deepEqual([...banner.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers#pricing']);
-      assert.ok(banner.querySelector('[data-teacher-launch-dismiss]')?.getAttribute('aria-label'));
+      assert.ok(banner.querySelector('.tlp__close')?.getAttribute('aria-label'));
       const heading = document.getElementById(banner.getAttribute('aria-labelledby')!);
-      assert.match(heading?.textContent || '', /דף עבודה.*נושא ורמה/);
+      assert.match(heading?.textContent || '', /אזור המורים.*30% הנחה/);
       assert.equal(banner.querySelector('h1'), null);
-      const offer = banner.querySelector('[data-teacher-launch-offer]');
-      assert.equal(Boolean(offer), active, new Date(instant).toISOString());
-      if (active) {
-        assert.ok(offer);
-        const copy = offer.textContent.replace(/\s+/g, ' ');
-        assert.ok([...offer.querySelectorAll('bdi')].some(b => b.textContent === '30%'));
-        for (const part of ['הנחת השקה', '30%', 'למצטרפים בדצמבר 2026', 'הנחה כזו לא תחזור!']) {
-          assert.ok(copy.includes(part), part);
-        }
-        assert.match(copy, /27\.30\s*₪ לחודש הראשון, אחריו 39\s*₪ לחודש/);
-        assert.match(copy, /מנוי שנתי בתשלום אחד של 227\.50\s*₪ במקום 325\s*₪/);
-        assert.match(copy, /כולל(?:ים)?\s+מע[״"]מ/);
-        assert.match(copy, /עד סוף\s+31\.12\.2026\s*\(שעון ישראל\)/);
-        const clock = offer.querySelector('[data-teacher-countdown]');
-        assert.ok(clock);
-        const clockLabel = document.getElementById(clock.getAttribute('aria-labelledby')!);
-        assert.match(clockLabel?.textContent || '', /סיום הנחת ההשקה/);
-        assert.equal(clock.getAttribute('role'), 'timer');
-        assert.equal(clock.getAttribute('aria-live'), 'off');
-        assert.ok(clock.hasAttribute('hidden'), 'the fixed deadline remains available without JavaScript');
-        assert.equal(clock.closest('[aria-live="polite"],[aria-live="assertive"],[role="alert"],[role="status"]'), null);
-      } else {
-        assert.equal(banner.querySelector('[data-teacher-countdown]'), null);
-        assert.doesNotMatch(banner.textContent, /30%|27\.30|הנחת השקה|הנחה כזו לא תחזור/);
-      }
+      const copy = banner.textContent.replace(/\s+/g, ' ');
+      assert.match(copy, /27\.30\s*₪ לחודש הראשון, אחריו 39\s*₪ לחודש/);
+      assert.match(copy, /227\.50\s*₪ לשנה בתשלום אחד\s*במקום 325\s*₪/);
+      assert.match(copy, /המחירים כוללים מע״מ/);
+      assert.match(copy, /עד סוף 31\.12\.2026 \(שעון ישראל\)/);
+      const clock = banner.querySelector('[role="timer"]')!;
+      assert.equal(clock.getAttribute('aria-live'), 'off');
+      assert.ok(clock.hasAttribute('hidden'), 'the static deadline remains available without JavaScript');
+      assert.ok(document.getElementById(clock.getAttribute('aria-labelledby')!)?.textContent);
+      assert.equal(clock.closest('[aria-live="polite"],[aria-live="assertive"],[role="alert"],[role="status"]'), null);
     }
+  });
+
+  it('remembers dismissal and shows the still illustration for the site motion preference', async (t) => {
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: start });
+    const markup = await render();
+    const store = new Map<string, string>();
+    const { document } = parseHTML(`<html class="noam-a11y-motion"><body>${markup}</body></html>`);
+    const banner = document.getElementById('teachers-launch-promo')!;
+    assert.ok(banner.querySelector('animate'));
+    mountBrowser(document, store);
+    assert.equal(banner.querySelector('animate, animateTransform'), null);
+    banner.querySelector<HTMLElement>('.tlp__close')!.click();
+    assert.equal(document.getElementById('teachers-launch-promo'), null);
+    const reload = parseHTML(`<html><body>${markup}</body></html>`).document;
+    mountBrowser(reload, store);
+    assert.equal(reload.getElementById('teachers-launch-promo'), null);
   });
 
   it('ticks across midnight and recomputes elapsed wall time when the page is restored', async (t) => {
     t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-30T23:59:59+02:00') });
-    const { document } = parseHTML(await render());
+    const { document } = parseHTML(`<html><body>${await render()}</body></html>`);
     const window = mountBrowser(document);
-    const clock = document.querySelector('[data-teacher-countdown]');
+    const clock = document.querySelector('[role="timer"]');
     assert.ok(clock);
     assert.equal(clock.hasAttribute('hidden'), false);
-    const units = ['days', 'hours', 'minutes', 'seconds'];
-    const digits = () => units.map(unit => clock.querySelector(`[data-unit="${unit}"]`)?.textContent?.trim());
+    const units = ['d', 'h', 'm', 's'];
+    const digits = () => units.map(unit => clock.querySelector(`[data-t="${unit}"]`)?.textContent?.trim());
     assert.deepEqual(digits(), ['01', '00', '00', '01']);
     t.mock.timers.tick(1000);
     assert.deepEqual(digits(), ['01', '00', '00', '00']);
@@ -120,22 +122,20 @@ describe('teacher launch banner', () => {
   });
 
   for (const wake of ['scheduled timer', 'back-forward cache restore'] as const) {
-    it(`removes an expired offer on ${wake} and keeps the teacher link until dismissal`, async (t) => {
+    it(`removes an expired offer on ${wake} including prices and CTA`, async (t) => {
       t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: end - 10 });
-      const { document } = parseHTML(await render());
+      const { document } = parseHTML(`<html><body>${await render()}</body></html>`);
       const window = mountBrowser(document);
       t.mock.timers.tick(9);
-      assert.ok(document.querySelector('[data-teacher-launch-offer]'));
+      assert.ok(document.getElementById('teachers-launch-promo'));
+      assert.equal(document.querySelector('[data-t="s"]')?.textContent, '01');
       if (wake === 'scheduled timer') {
         t.mock.timers.tick(1);
       } else {
         t.mock.timers.setTime(end + 60_000);
         window.dispatchEvent(new Event('pageshow'));
       }
-      assert.equal(document.querySelector('[data-teacher-launch-offer]'), null);
-      assert.ok(document.querySelector('[data-teacher-launch] a[href="/teachers#pricing"]'));
-      document.querySelector<HTMLElement>('[data-teacher-launch-dismiss]')!.click();
-      assert.equal(document.querySelector('[data-teacher-launch]'), null);
+      assert.equal(document.getElementById('teachers-launch-promo'), null);
     });
   }
 });

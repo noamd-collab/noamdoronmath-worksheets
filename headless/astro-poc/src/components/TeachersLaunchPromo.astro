@@ -1,0 +1,405 @@
+---
+import { formatTeacherPrice, PLANS, teacherOfferAt } from '../lib/checkout';
+import { TEACHER_LAUNCH_END_MS } from '../lib/teacherLaunchOffer';
+
+const offer = teacherOfferAt();
+const lastDay = new Date(TEACHER_LAUNCH_END_MS - 1).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' });
+---
+
+{offer.promotion && (
+<div id="teachers-launch-promo" class="tlp" role="region" dir="rtl" aria-labelledby="tlp-title" data-end={TEACHER_LAUNCH_END_MS}>
+  <div class="tlp__confetti" aria-hidden="true">
+    <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+    <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+    <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+    <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+  </div>
+  <div class="tlp__inner">
+    <div class="tlp__copy">
+      <p class="tlp__kicker">
+        <span class="tlp__stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#e6a534" stroke="#22305a" stroke-width="1.3" stroke-linejoin="round" d="M12 1.8 14.7 8.2 21.4 8.8 16.4 13.4 18 20 12 16.6 6 20 7.6 13.4 2.6 8.8 9.3 8.2Z"></path></svg>מבצע השקה!</span>
+        <span class="tlp__when">למצטרפים לאזור המורים עד סוף <bdi>{lastDay}</bdi> (שעון ישראל)</span>
+      </p>
+      <h2 id="tlp-title" class="tlp__title">אזור המורים: <span class="tlp__tag"><bdi>30%</bdi> הנחה</span> על המנוי השנתי
+        <svg class="tlp__graph" width="240" height="94" viewBox="0 0 240 94" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="#22305a" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 82 H200" stroke-width="1.6">
+            </path>
+            <path d="M194 77.5 L201 82 L194 86.5" stroke-width="1.6">
+            </path>
+            <path d="M20 90 V5" stroke-width="1.6">
+            </path>
+            <path d="M15.5 11 L20 4 L24.5 11" stroke-width="1.6">
+            </path>
+            <path d="M35 79 V85 M50 79 V85 M65 79 V85 M80 79 V85 M95 79 V85 M110 79 V85 M125 79 V85 M140 79 V85 M155 79 V85 M170 79 V85 M185 79 V85 M17 67 H23 M17 52 H23 M17 37 H23 M17 22 H23" stroke-width="1.2" opacity="0.5">
+            </path>
+          </g>
+          <text x="205" y="92" font-size="12" font-weight="700" font-style="italic" fill="#22305a">x</text>
+          <text x="26" y="10" font-size="12" font-weight="700" font-style="italic" fill="#22305a">y</text>
+          <text x="9" y="93" font-size="10" font-weight="600" fill="#5b6478">0</text>
+          <line x1="11" y1="71.5" x2="149" y2="2.5" stroke="#a84434" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="155" stroke-dashoffset="0">
+            <animate attributeName="stroke-dashoffset" values="155;155;0;0" keyTimes="0;0.28;0.40;1" dur="10s" repeatCount="indefinite"></animate>
+            <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.28;0.29;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </line>
+          <circle cx="20" cy="67" r="3.6" fill="#e6a534" stroke="#22305a" stroke-width="1.3">
+            <animate attributeName="r" values="0;0;3.6;3.6;0" keyTimes="0;0.04;0.065;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </circle>
+          <text x="25" y="79" font-size="10" font-weight="700" fill="#22305a">(0,1)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.04;0.065;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </text>
+          <circle cx="50" cy="52" r="3.6" fill="#e6a534" stroke="#22305a" stroke-width="1.3">
+            <animate attributeName="r" values="0;0;3.6;3.6;0" keyTimes="0;0.10;0.125;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </circle>
+          <text x="55" y="64" font-size="10" font-weight="700" fill="#22305a">(2,2)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.10;0.125;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </text>
+          <circle cx="80" cy="37" r="3.6" fill="#e6a534" stroke="#22305a" stroke-width="1.3">
+            <animate attributeName="r" values="0;0;3.6;3.6;0" keyTimes="0;0.16;0.185;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </circle>
+          <text x="85" y="49" font-size="10" font-weight="700" fill="#22305a">(4,3)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.16;0.185;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </text>
+          <circle cx="110" cy="22" r="3.6" fill="#e6a534" stroke="#22305a" stroke-width="1.3">
+            <animate attributeName="r" values="0;0;3.6;3.6;0" keyTimes="0;0.22;0.245;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </circle>
+          <text x="115" y="34" font-size="10" font-weight="700" fill="#22305a">(6,4)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.22;0.245;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </text>
+          <text x="160" y="62" font-size="12" font-weight="800" fill="#22305a"><tspan font-style="italic">y</tspan> = ½<tspan font-style="italic">x</tspan> + 1<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.41;0.44;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+          </text>
+        </svg>
+      </h2>
+      <ul class="tlp__chips">
+        <li class="tlp__chip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="#e6a534" stroke="#22305a" stroke-width="1.6"></circle><path d="M6 10.3 L8.8 13 L14.2 7.4" fill="none" stroke="#22305a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>דף חזרה למבחן</li>
+        <li class="tlp__chip"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="#e6a534" stroke="#22305a" stroke-width="1.6"></circle><path d="M6 10.3 L8.8 13 L14.2 7.4" fill="none" stroke="#22305a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>דף עבודה לחופש</li>
+        <li class="tlp__chip tlp__chip--soon"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" focusable="false"><path d="M10 2 L4.2 18 H15.8 Z" fill="#a84434" stroke="#22305a" stroke-width="1.4" stroke-linejoin="round"></path><path d="M7.6 10.5 H12.4 L13.3 13.2 H6.7 Z" fill="#fff6df"></path><rect x="2.5" y="18" width="15" height="2.6" rx="1" fill="#22305a"></rect></svg>ועוד הרבה יותר בבנייה!</li>
+      </ul>
+      <div class="tlp__slogan">
+        <svg class="tlp__clock" width="40" height="42" viewBox="0 0 40 42" aria-hidden="true" focusable="false">
+          <path d="M7 9 L12 5 M33 9 L28 5" fill="none" stroke="#22305a" stroke-width="2.4" stroke-linecap="round"></path>
+          <path d="M11 37 L9 40 M29 37 L31 40" fill="none" stroke="#22305a" stroke-width="2.4" stroke-linecap="round"></path>
+          <circle cx="20" cy="22" r="15" fill="#e6a534" stroke="#22305a" stroke-width="2.4"></circle>
+          <circle cx="20" cy="22" r="11.5" fill="#fff6df" stroke="#22305a" stroke-width="1.2"></circle>
+          <line x1="20" y1="22" x2="20" y2="15.5" stroke="#22305a" stroke-width="2.4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 20 22" to="360 20 22" dur="72s" repeatCount="indefinite"></animateTransform></line>
+          <line x1="20" y1="22" x2="20" y2="12.5" stroke="#a84434" stroke-width="1.8" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 20 22" to="360 20 22" dur="6s" repeatCount="indefinite"></animateTransform></line>
+          <circle cx="20" cy="22" r="1.8" fill="#22305a"></circle>
+        </svg>
+        <div>
+          <p class="tlp__slogan-main">חוסכים בזמן, חוסכים בממון!</p>
+          <p class="tlp__slogan-sub">שעות של הכנת דפים הופכות לדקות.</p>
+        </div>
+      </div>
+      <p class="tlp__monthly"><bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש הראשון, אחריו <bdi>{formatTeacherPrice(PLANS.monthly.price)} ₪</bdi> לחודש.</p>
+      <p class="tlp__price">
+        <span class="tlp__price-now"><bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה בתשלום אחד</span>
+        <span class="tlp__price-was" data-anchor="price">במקום <s><bdi>{formatTeacherPrice(PLANS.yearly.price)} ₪</bdi></s></span>
+      </p>
+      <p class="tlp__vat">המחירים כוללים מע״מ.</p>
+    </div>
+    <div class="tlp__offer">
+      <div class="tlp__timer" role="timer" aria-labelledby="tlp-timer-label" aria-live="off" hidden>
+        <span id="tlp-timer-label" class="tlp__timer-label">המבצע נגמר בעוד</span>
+        <div class="tlp__boxes" data-anchor="timer">
+          <div class="tlp__unit"><span class="tlp__box" data-t="d"></span><span class="tlp__unit-name">ימים</span></div>
+          <span class="tlp__colon" aria-hidden="true">:</span>
+          <div class="tlp__unit"><span class="tlp__box" data-t="h"></span><span class="tlp__unit-name">שעות</span></div>
+          <span class="tlp__colon" aria-hidden="true">:</span>
+          <div class="tlp__unit"><span class="tlp__box" data-t="m"></span><span class="tlp__unit-name">דקות</span></div>
+          <span class="tlp__colon" aria-hidden="true">:</span>
+          <div class="tlp__unit"><span class="tlp__box" data-t="s"></span><span class="tlp__unit-name">שניות</span></div>
+        </div>
+      </div>
+      <a class="tlp__cta" href="/teachers#pricing">לאזור המורים ←</a>
+    </div>
+    <button type="button" class="tlp__close" aria-label="סגירת ההודעה על מבצע ההשקה">×</button>
+    <svg class="tlp__arrow" width="0" height="0" aria-hidden="true" focusable="false" style="visibility: hidden">
+      <g>
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.47;0.92;1" dur="10s" repeatCount="indefinite"></animate>
+        <path data-part="v" d="M0 0" fill="none" stroke="#2a7c7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2000" stroke-dashoffset="0">
+          <animate data-part="morph" attributeName="d" values="M0 0;M0 0" keyTimes="0;1" dur="10s" repeatCount="indefinite"></animate>
+          <animate attributeName="stroke-dashoffset" values="2000;2000;1920;0;0" keyTimes="0;0.46;0.54;0.58;1" dur="10s" repeatCount="indefinite"></animate>
+        </path>
+        <path data-part="head" d="M0 0" fill="none" stroke="#2a7c7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.70;0.73;1" dur="10s" repeatCount="indefinite"></animate>
+        </path>
+        <text data-part="lblA" x="0" y="0" text-anchor="middle" font-size="12" font-weight="700" fill="#2a7c7a" opacity="0"><tspan font-style="italic">y</tspan> = |<tspan font-style="italic">x</tspan>|<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.50;0.58;0.62;1" dur="10s" repeatCount="indefinite"></animate>
+        </text>
+        <text data-part="lblB" x="0" y="0" text-anchor="middle" font-size="12" font-weight="700" fill="#2a7c7a"><tspan font-style="italic">y</tspan> = ¼|<tspan font-style="italic">x</tspan> − 3| + 1<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.70;0.74;1" dur="10s" repeatCount="indefinite"></animate>
+        </text>
+      </g>
+    </svg>
+  </div>
+</div>
+)}
+
+<style>
+/* Teachers-area launch promo banner (tlp). Colors and shapes follow the site's existing .jh-launch banner. */
+.tlp {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  background: #fff6df;
+  border-bottom: 2px solid #22305a;
+  color: #22305a;
+  font-family: Heebo, "Heebo Fallback", sans-serif;
+}
+.tlp [hidden] { display: none; }
+.tlp bdi { white-space: nowrap; }
+.tlp *, .tlp *::before, .tlp *::after { box-sizing: border-box; }
+
+.tlp__confetti { display: flex; justify-content: space-between; height: 12px; padding: 0 10px; }
+.tlp__confetti span { display: block; }
+.tlp__confetti .c1 { width: 5px; height: 11px; background: #2a7c7a; border-radius: 1px; transform: rotate(-18deg); }
+.tlp__confetti .c2 { width: 7px; height: 8px; background: #e5735c; border-radius: 1px; transform: rotate(16deg); }
+.tlp__confetti .c3 { width: 8px; height: 8px; background: #e6a534; border-radius: 50%; }
+
+.tlp__inner {
+  position: relative; /* anchor for the absolute-value arrow and the close button */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px 12px 60px;
+}
+.tlp__copy { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.tlp__kicker { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tlp__stamp {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #a84434; color: #fff6df;
+  border: 2px solid #22305a;
+  border-radius: 12px 5px 14px 6px / 6px 14px 5px 12px;
+  box-shadow: 3px 3px 0 #22305a;
+  padding: 4px 12px 4px 14px;
+  font-family: "Secular One", "Secular One Fallback", sans-serif; font-size: 22px; line-height: 1.1;
+  transform: rotate(-1.5deg);
+}
+.tlp__when { font-size: 15px; font-weight: 700; line-height: 1.2; color: #a84434; }
+
+.tlp__title {
+  position: relative; /* anchor for the line graph */
+  margin: 0;
+  font-family: "Secular One", "Secular One Fallback", sans-serif; font-weight: 400;
+  font-size: clamp(23px, 2.5vw, 31px); line-height: 1.25; color: #22305a;
+}
+.tlp__tag {
+  display: inline-block; background: #e6a534; color: #22305a;
+  border: 2px solid #22305a; border-radius: 10px 4px 12px 6px / 6px 12px 4px 10px;
+  box-shadow: 2px 2px 0 #22305a; padding: 0 8px; transform: rotate(-2deg);
+}
+
+/* Line graph y = ½x + 1 with ordered pairs, in the empty space left of the title */
+.tlp__graph {
+  position: absolute; left: 80px; top: -46px; width: 240px; height: 94px;
+  overflow: visible; pointer-events: none; direction: ltr; unicode-bidi: isolate;
+  font-family: Heebo, sans-serif;
+}
+
+.tlp__chips { list-style: none; margin: 2px 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tlp__chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px 5px 10px;
+  background: #fffdf7; color: #22305a;
+  border: 2px solid #22305a; border-radius: 12px 5px 14px 6px / 6px 14px 5px 12px;
+  box-shadow: 2px 2px 0 #22305a;
+  font-size: clamp(15px, 1.4vw, 17px); font-weight: 700; line-height: 1.2;
+}
+.tlp__chip svg { flex: none; }
+.tlp__chip--soon { background: transparent; border-style: dashed; box-shadow: none; }
+
+.tlp__slogan { display: flex; align-items: center; gap: 10px; }
+.tlp__clock { flex: none; }
+.tlp__slogan-main { margin: 0; font-family: "Secular One", "Secular One Fallback", sans-serif; font-size: 22px; line-height: 1.15; color: #22305a; }
+.tlp__slogan-sub { margin: 2px 0 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: #4a5368; }
+
+.tlp__monthly, .tlp__vat { margin: 0; font-size: 15px; line-height: 1.35; }
+.tlp__monthly { font-weight: 650; }
+.tlp__vat { font-size: 13px; color: #4a5368; }
+.tlp__price { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tlp__price-now { font-size: 26px; font-weight: 800; line-height: 1; color: #22305a; }
+.tlp__price-was { font-size: 16px; font-weight: 600; line-height: 1; color: #5b6478; }
+
+.tlp__offer { flex: 1 1 220px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tlp__timer { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tlp__timer-label { font-size: 13px; font-weight: 700; line-height: 1; color: #a84434; }
+.tlp__boxes { display: flex; gap: 4px; align-items: flex-start; }
+.tlp__unit { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tlp__box {
+  min-width: 40px; padding: 4px 6px;
+  background: #22305a; color: #fff6df;
+  border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px;
+  box-shadow: 2px 2px 0 #e6a534;
+  font-size: 20px; font-weight: 700; line-height: 1.1;
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.tlp__unit-name { font-size: 11px; font-weight: 600; line-height: 1; color: #22305a; }
+.tlp__colon { font-size: 20px; font-weight: 700; line-height: 1; padding-top: 5px; color: #22305a; }
+
+.tlp__cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 8px 14px;
+  background: #e6a534; color: #22305a;
+  border: 2px solid #22305a; border-radius: 16px 6px 18px 8px / 8px 18px 6px 16px;
+  box-shadow: 3px 3px 0 #22305a;
+  font-size: 16px; font-weight: 800; line-height: 1; text-decoration: none;
+}
+.tlp__cta:hover { color: #22305a; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #22305a; }
+.tlp__cta:focus-visible, .tlp__close:focus-visible { outline: 3px solid #2a7c7a; outline-offset: 3px; }
+
+.tlp__close {
+  position: absolute; left: 10px; top: 8px;
+  width: 44px; height: 44px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #fbfaf5; color: #22305a;
+  border: 2px solid #22305a; border-radius: 12px 4px 14px 6px / 6px 14px 4px 12px;
+  font-family: Heebo, sans-serif; font-size: 26px; line-height: 1; cursor: pointer;
+}
+
+/* Absolute-value arrow from the price to the timer; geometry is set by the script */
+.tlp__arrow {
+  position: absolute; left: 0; top: 0;
+  overflow: visible; pointer-events: none; direction: ltr; unicode-bidi: isolate;
+  font-family: Heebo, sans-serif;
+}
+
+/* The graph and the arrow live in empty desktop space only */
+@media (max-width: 1199px) {
+  .tlp__graph, .tlp__arrow { display: none; }
+}
+@media (max-width: 640px) {
+  .tlp__inner { padding: 8px 14px 14px 58px; }
+  .tlp__stamp { font-size: 19px; }
+  .tlp__slogan-main { font-size: 19px; }
+}
+</style>
+
+<script is:inline>
+(() => {
+  const root = document.getElementById('teachers-launch-promo');
+  if (!root) return;
+
+  const key = 'tlp-dismissed-2026-12';
+  const end = Number(root.dataset.end);
+  try {
+    if (localStorage.getItem(key) === '1') { root.remove(); return; }
+  } catch { /* Storage is optional. */ }
+  if (!(end > Date.now())) { root.remove(); return; }
+
+  const clock = root.querySelector('.tlp__timer');
+  const digits = root.querySelectorAll('[data-t]');
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const animations = Array.from(root.querySelectorAll('animate, animateTransform'), node => [node, node.parentNode]);
+  const svgs = root.querySelectorAll('svg');
+  const motionObserver = new MutationObserver(syncMotion);
+  const viewportObserver = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    syncMotion();
+  });
+  let onScreen = true;
+  let timeout;
+
+  function removeBanner() {
+    window.clearTimeout(timeout);
+    window.removeEventListener('pageshow', refresh);
+    window.removeEventListener('resize', layoutArrow);
+    document.removeEventListener('visibilitychange', refresh);
+    document.removeEventListener('visibilitychange', syncMotion);
+    motionQuery.removeEventListener('change', syncMotion);
+    motionObserver.disconnect();
+    viewportObserver.disconnect();
+    root.remove();
+  }
+  root.querySelector('.tlp__close').addEventListener('click', () => {
+    try { localStorage.setItem(key, '1'); } catch { /* Dismiss for this page. */ }
+    removeBanner();
+  });
+
+  // Remove SMIL effects to expose the static final drawing under either motion preference.
+  function syncMotion() {
+    const html = document.documentElement;
+    const reduce = motionQuery.matches || html.matches('.nd-motion-off, .noam-a11y-motion, [data-nd-motion="off"]');
+    for (const [node, parent] of animations) {
+      if (reduce && node.parentNode) node.remove();
+      else if (!reduce && !node.parentNode) parent.appendChild(node);
+    }
+    for (const svg of svgs) {
+      if (reduce || document.hidden || !onScreen) svg.pauseAnimations?.();
+      else svg.unpauseAnimations?.();
+    }
+  }
+
+  function refresh() {
+    window.clearTimeout(timeout);
+    const remaining = end - Date.now();
+    if (!(remaining > 0)) { removeBanner(); return; }
+    const seconds = Math.ceil(remaining / 1000);
+    const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
+    digits.forEach((digit, index) => {
+      const value = String(values[index]).padStart(2, '0');
+      if (digit.textContent !== value) digit.textContent = value;
+    });
+    clock.hidden = false;
+    if (!document.hidden) timeout = window.setTimeout(refresh, remaining % 1000 || 1000);
+  }
+  motionQuery.addEventListener('change', syncMotion);
+  motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-nd-motion'] });
+  viewportObserver.observe(root);
+  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('visibilitychange', syncMotion);
+  window.addEventListener('pageshow', refresh);
+  syncMotion();
+  refresh();
+
+  // Absolute-value arrow: a V (y = |x|) that is shifted and stretched until it runs
+  // from the promo price to the timer. Points are measured from the real layout.
+  var inner = root.querySelector('.tlp__inner');
+  var price = root.querySelector('[data-anchor="price"]');
+  var timer = root.querySelector('[data-anchor="timer"]');
+  var svg = root.querySelector('.tlp__arrow');
+  const arrowMorph = animations.find(([node]) => node.getAttribute('data-part') === 'morph')?.[0];
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function offset(el) {
+    var x = 0, y = 0, n = el;
+    while (n && n !== inner) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return n === inner ? { x: x, y: y } : null;
+  }
+  function layoutArrow() {
+    if (!root.isConnected) return;
+    if (getComputedStyle(svg).display === 'none') return;
+    var po = offset(price), to = offset(timer);
+    if (!po || !to) { svg.style.visibility = 'hidden'; return; }
+    var ih = inner.clientHeight;
+    var sx = po.x - 12, sy = po.y + price.offsetHeight / 2;
+    var tx = to.x + timer.offsetWidth + 10, ty = to.y + timer.offsetHeight / 2;
+    var yv = Math.min(ih - 6, Math.max(sy, ty) + 16);
+    var ka = yv - sy, kb = yv - ty;
+    if (sx < tx + 120 || ka <= 0 || kb <= 0) { svg.style.visibility = 'hidden'; return; }
+    var xv = (kb * sx + ka * tx) / (ka + kb); // vertex where both arms share one slope
+    var dFinal = 'M ' + r1(sx) + ' ' + r1(sy) + ' L ' + r1(xv) + ' ' + r1(yv) + ' L ' + r1(tx) + ' ' + r1(ty);
+    var cx = (sx + tx) / 2, cy = yv - 30;
+    var dInit = 'M ' + r1(cx + 28) + ' ' + r1(cy - 28) + ' L ' + r1(cx) + ' ' + r1(cy) + ' L ' + r1(cx - 28) + ' ' + r1(cy - 28);
+    var ux = tx - xv, uy = ty - yv, ul = Math.hypot(ux, uy) || 1;
+    var bx = -ux / ul, by = -uy / ul, cs = Math.cos(0.5), sn = Math.sin(0.5), hl = 14;
+    var headD = 'M ' + r1(tx + hl * (bx * cs - by * sn)) + ' ' + r1(ty + hl * (bx * sn + by * cs)) +
+      ' L ' + r1(tx) + ' ' + r1(ty) +
+      ' L ' + r1(tx + hl * (bx * cs + by * sn)) + ' ' + r1(ty + hl * (by * cs - bx * sn));
+    svg.setAttribute('width', inner.clientWidth);
+    svg.setAttribute('height', ih);
+    svg.querySelector('[data-part="v"]').setAttribute('d', dFinal);
+    var morph = arrowMorph;
+    if (morph) {
+      morph.setAttribute('values', dInit + ';' + dInit + ';' + dFinal + ';' + dFinal);
+      morph.setAttribute('keyTimes', '0;0.58;0.70;1');
+    }
+    svg.querySelector('[data-part="head"]').setAttribute('d', headD);
+    var a = svg.querySelector('[data-part="lblA"]');
+    a.setAttribute('x', r1(cx)); a.setAttribute('y', r1(cy - 36));
+    var b = svg.querySelector('[data-part="lblB"]');
+    b.setAttribute('x', r1((xv + tx) / 2)); b.setAttribute('y', r1((yv + ty) / 2 + 22));
+    svg.style.visibility = 'visible';
+  }
+  layoutArrow();
+  window.addEventListener('resize', layoutArrow);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutArrow);
+
+})();
+</script>
