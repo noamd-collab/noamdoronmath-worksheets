@@ -163,14 +163,14 @@ describe('game specs', () => {
     }
   });
 
-  it('runs the same nine-step shape with four quizzes and four skills', () => {
+  it('scores every quiz: at least four quizzes, one named skill each', () => {
     for (const [slug, source] of specSources) {
       assert.match(source, /steps\s*:/, slug);
       const skillsAt = source.indexOf('skills: [');
       assert.ok(skillsAt > 0, `${slug} declares no skills`);
       const block = source.slice(skillsAt, source.indexOf(']', skillsAt));
       const rows = block.match(/\{\s*step:\s*\d+/g) || [];
-      assert.equal(rows.length, 4, `${slug} has ${rows.length} skills`);
+      assert.ok(rows.length >= 4, `${slug} has only ${rows.length} skills`);
       for (const label of block.match(/name:\s*'([^']+)'/g) || []) {
         assert.match(label, /[\u0590-\u05FF]/, `${slug}: ${label} is not Hebrew`);
       }

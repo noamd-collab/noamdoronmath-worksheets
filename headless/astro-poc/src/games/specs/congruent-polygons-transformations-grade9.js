@@ -221,14 +221,82 @@
     ctx.note('גרור את הידית בתחתית הציר הסגול, או לחץ על כפתורי הזזת הציר. בידית: ימינה או למעלה מזיזים ימינה; שמאלה או למטה שמאלה. Enter, רווח או כפתור הבדיקה מאשרים.');
   }
 
+  function copyScene(ctx) {
+    var scale = 22, oy = 165, rd = 0, pick = -1, ok = false, hits = 0, last = null, N = ['A', 'B', 'C'], HX = [11, 146, 281];
+    var KINDS = ['הזזה', 'שיקוף', 'סיבוב'], SRC = [[-4, 1], [-2, 1], [-4, 4]];
+    var ROUNDS = [
+      { img: [[1, -2], [3, -2], [1, 1]], kind: 0, good: 'A עבר 5 ימינה ו־3 למטה, וגם B ו־C. אותו וקטור לכל הקודקודים — זו הזזה.',
+        bad: { 1: 'בשיקוף הסדר A→B→C מתהפך. כאן הוא נשמר, לכן זו לא שיקוף.', 2: 'בסיבוב הצורה מסתובבת. כאן AB נשארה אופקית, לכן זו לא סיבוב.' } },
+      { img: [[4, 1], [2, 1], [4, 4]], kind: 1, good: 'כל קודקוד ותמונתו באותו מרחק מציר y משני צדדיו, והסדר A→B→C התהפך — זה שיקוף.',
+        bad: { 0: 'בהזזה הוקטור זהה לכל קודקוד. כאן A זז 8 ימינה ו־B זז 4 ימינה, לכן זו לא הזזה.', 2: 'בסיבוב כיוון ההקפה נשמר. כאן הוא התהפך, לכן זו לא סיבוב.' } },
+      { img: [[-1, -4], [-1, -2], [-4, -4]], kind: 2, good: 'כל קודקוד נשאר באותו מרחק מ־O והצורה הסתובבה. המרחק של A מ־O לא השתנה: ' + m('OA = OA′ = √17') + ' — זה סיבוב.',
+        bad: { 0: 'בהזזה הוקטור זהה לכל קודקוד. כאן A זז ' + m('(3, −5)') + ' ו־B זז ' + m('(1, −3)') + ', לכן זו לא הזזה.', 1: 'בשיקוף הסדר A→B→C מתהפך. כאן הוא נשאר באותו כיוון.' } }
+    ];
+    var tiles = KINDS.map(function (k, i) {
+      return '<g id="cpt-tile-' + i + '" aria-hidden="true" style="cursor:grab"><rect x="' + HX[i] + '" y="314" width="110" height="44" rx="10" fill="#fff" stroke="' + ORANGE + '" stroke-width="2.5"/>'
+        + text(HX[i] + 55, 342, k, ORANGE, 17) + '</g>';
+    }).join('');
+    ctx.draw(focusCSS() + grid(scale, oy, 8) + '<g id="cpt-pair"></g>'
+      + '<rect x="146" y="28" width="110" height="44" rx="10" fill="#fff" stroke="' + PURPLE + '" stroke-width="2.5" stroke-dasharray="6 4"/>'
+      + '<g id="cpt-slot"></g>' + tiles);
+    var box = ctx.extra('<div class="cptReadout" id="cpt-read" role="status" aria-live="polite"></div><div class="cptControls" role="radiogroup" aria-label="איזו העתקה העבירה את המקור לתמונה?">'
+      + KINDS.map(function (k, i) { return '<button type="button" role="radio" aria-checked="false" id="cpt-kind-' + i + '" style="min-width:96px">' + k + '</button>'; }).join('') + '</div>');
+    var chk = checkControl(ctx, check);
+    function show() {
+      var R = ROUNDS[rd], parts = [];
+      ctx.el('cpt-pair').innerHTML = polygon('cpt-source', SRC, scale, oy, '#e2e8f0', MUTED, true) + polygon('cpt-target', R.img, scale, oy, '#dcfce7', GOOD, false)
+        + labels(SRC, N, scale, oy, MUTED) + labels(R.img, ['A′', 'B′', 'C′'], scale, oy, GOOD);
+      ctx.el('cpt-slot').innerHTML = text(201, 56, pick < 0 ? 'גרור לכאן' : KINDS[pick], PURPLE, 17);
+      KINDS.forEach(function (k, i) {
+        var b = box.querySelector('#cpt-kind-' + i);
+        b.setAttribute('aria-checked', pick === i ? 'true' : 'false'); b.tabIndex = (pick < 0 ? i === 0 : pick === i) ? 0 : -1;
+        b.style.background = pick === i ? '#dcfce7' : '#fff'; b.style.borderColor = pick === i ? GOOD : PAL.line;
+      });
+      SRC.forEach(function (p, i) { parts.push(N[i] + '(' + fmt(p[0]) + ', ' + fmt(p[1]) + ') → ' + N[i] + '′(' + fmt(R.img[i][0]) + ', ' + fmt(R.img[i][1]) + ')'); });
+      box.querySelector('#cpt-read').textContent = 'סבב ' + (rd + 1) + ' מתוך 3. אורכים וזוויות נשמרים בכל שלוש ההעתקות, לכן הצורה חופפת למקור.';
+      ctx.caption(m(parts.join(', ')));
+      chk.textContent = ok ? 'לסבב הבא ←' : 'בדוק את ההתאמה';
+      chk.setAttribute('aria-label', chk.textContent);
+    }
+    function check() {
+      if (hits === 3) return;
+      if (ok) { rd++; pick = -1; ok = false; ctx.note(''); show(); return; }
+      if (pick < 0) { ctx.note('קודם בחר העתקה: גרור לוחית או לחץ על כפתור.'); ctx.sfx('error'); return; }
+      var R = ROUNDS[rd];
+      if (pick !== R.kind) { ctx.note(R.bad[pick]); ctx.sfx('error'); return; }
+      ok = true; hits++; show();
+      if (hits === 3) success(ctx, R.good + ' שלושה סבבים נכונים.');
+      else { ctx.note(R.good, 'good'); ctx.sfx('correct'); }
+    }
+    KINDS.forEach(function (k, i) {
+      var b = box.querySelector('#cpt-kind-' + i), tile = ctx.el('cpt-tile-' + i);
+      b.addEventListener('click', function () { if (ok) return; if (pick === i) check(); else { pick = i; show(); } });
+      b.addEventListener('keydown', function (event) {
+        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (d) { event.preventDefault(); box.querySelector('#cpt-kind-' + ((i + d + 3) % 3)).focus(); }
+      });
+      ctx.drag(tile, {
+        start: function () { last = null; },
+        move: function (x, y) { if (ok) return; last = [x, y]; tile.setAttribute('transform', 'translate(' + round(x - HX[i] - 55) + ' ' + round(y - 336) + ')'); },
+        end: function () {
+          tile.removeAttribute('transform');
+          if (!ok && last && last[0] >= 136 && last[0] <= 266 && last[1] >= 18 && last[1] <= 82) { pick = i; show(); }
+          last = null;
+        }
+      });
+    });
+    ctx.register('copy', box.querySelector('#cpt-kind-0')); show();
+    ctx.note('גרור לוחית לחריץ, או לחץ על כפתור. במקלדת: חיצים עוברים בין הכפתורים, Enter או רווח בוחרים, ו־Enter שוב בודק.');
+  }
+
   var steps = [
     {
       mode: 'intro', tA: 'מצולעים חופפים וטרנספורמציות עם אליהו',
       sub: 'מזיזים, מסובבים ומשקפים מצולעים — בלי למתוח, לכווץ או לשנות זוויות.',
       tip: 'שלום, אני אליהו. חפיפה אינה תלויה במיקום או בכיוון. נבדוק מחומש, משושה קעור ומרובע, ונעקוב אחרי כל קודקוד.',
       emoji: '↔', eq: m('ABCDE ≅ A′B′C′D′E′'),
-      note: 'הזזה, סיבוב ושיקוף שומרים על אורכים ועל גדלי זוויות. אם טרנספורמציה כזו, או רצף שלהן, מעבירה מצולע שלם אל מצולע אחר, המצולעים חופפים. סדר האותיות מתאר את התאמת הקודקודים.',
-      cue: 'שלושה מודלים, ארבע משימות חשיבה', btn: 'בוא נתחיל ←'
+      note: 'הזזה, סיבוב ושיקוף שומרים על אורכים ועל גדלי זוויות. אם טרנספורמציה כזו, או רצף שלהן, מעבירה מצולע שלם אל מצולע אחר, המצולעים חופפים. סדר האותיות מתאר את התאמת הקודקודים. לפעמים תמונת קודקוד נקראת באות אחרת, ולכן מתאימים לפי סדר האותיות.',
+      cue: 'ארבע סצנות ושש שאלות', btn: 'בוא נתחיל ←'
     },
     {
       mode: 'scene', tA: 'הזזה: אותו וקטור לחמש פינות',
@@ -250,6 +318,19 @@
         { t: m('(4, 2)'), f: 'זהו וקטור ההזזה, לא שיעורי הנקודה. יש להוסיף את הווקטור לשיעורי D.' }
       ],
       hints: ['ימינה מגדיל את שיעור x; למעלה מגדיל את שיעור y.', 'חשב בנפרד: ' + m('x′ = −2 + 4') + ', ' + m('y′ = 1 + 2') + '.']
+    },
+    {
+      mode: 'quiz', tA: 'ספירה מקודקוד מתאים',
+      sub: 'המשולש ABC הוזז. הקודקוד ' + m('A(2, 3)') + ' עבר אל ' + m('A′(6, 1)') + '. נתון ' + m('B(5, 4)') + '. איפה ' + m('B′') + '?',
+      tip: 'סופרים תמיד מנקודה אל הדמות שלה: A אל A′.', btn: 'המשך ←',
+      win: 'נכון. מצאת את ההזזה מ־A אל A′ והפעלת אותה על B.', wrongSay: 'חשב קודם כמה A זז ימינה וכמה למטה.',
+      opts: [
+        { t: m('(9, 6)'), f: 'הזזת למעלה במקום למטה. A ירד מ־3 ל־1, לכן גם B יורד: ' + m('4 − 2 = 2') + '.' },
+        { t: m('(1, 2)'), f: 'הזזת בכיוון ההפוך. A עבר ימינה, לכן ' + m('5 + 4 = 9') + '.' },
+        { t: m('(9, 2)'), c: true, f: 'ההזזה היא 4 ימינה ו־2 למטה. על B: ' + m('5 + 4 = 9') + ' ו־' + m('4 − 2 = 2') + '.' },
+        { t: m('(4, −2)'), f: 'זה וקטור ההזזה, לא נקודה. מוסיפים אותו לשיעורי B.' }
+      ],
+      hints: ['כמה A זז ימינה וכמה למטה?', 'הוסף אותו מספר לכל קודקוד.']
     },
     {
       mode: 'scene', tA: 'סיבוב: מדרגה סביב מרכז קבוע',
@@ -294,6 +375,27 @@
       hints: ['התאם אות ראשונה לראשונה ושנייה לשנייה: ' + m('A ↔ R, B ↔ S') + '.', 'הצלע AB מתאימה ל־RS; הזווית A מתאימה לזווית R. השיקוף שומר את שתיהן.']
     },
     {
+      mode: 'scene', tA: 'איזו העתקה?',
+      sub: 'המקור אפור מקווקו והתמונה ירוקה. גרור לוחית לחריץ, לחץ על כפתור, או במקלדת: חיצים, Enter או רווח, ו־Enter בודק.',
+      tip: 'עוקבים אחרי כל קודקוד. אותו וקטור לכולם: הזזה. הסדר A→B→C מתהפך: שיקוף. הסדר נשמר והמרחק מ־O נשמר: סיבוב.',
+      aspect: [W, 366], alt: 'רשת עם משולש מקור אפור מקווקו ומשולש תמונה ירוק, חריץ סגול ושלוש לוחיות: הזזה, שיקוף וסיבוב.',
+      cue: 'זהה את ההעתקה בשלושה סבבים', cueDone: 'זיהית הזזה, שיקוף וסיבוב. אפשר להמשיך ←', btn: 'המשך ←',
+      nudge: { target: 'copy', text: 'בחר הזזה, שיקוף או סיבוב בכפתור, בגרירה או במקלדת, ואז בדוק.' }, setup: copyScene
+    },
+    {
+      mode: 'quiz', tA: 'כיוון הקודקודים בשיקוף',
+      sub: 'קוראים את הקודקודים ' + m('A → B → C') + ' של המשולש ' + m('A(−4, 3), B(−1, 3), C(−1, 1)') + ' עם כיוון השעון. בתמונה אחרי שיקוף בציר y, איך נקראים ' + m('A′ → B′ → C′') + '?',
+      tip: 'ב־A→B הולכים מזרחה ואז דרומה. ב־A′→B′ מערבה ואז דרומה.', btn: 'המשך ←',
+      win: 'נכון. שיקוף הופך כיוון, ולא פוגע באורכים ובזוויות.', wrongSay: 'בכל שיקוף כיוון הקודקודים מתהפך, והאורכים והזוויות נשמרים.',
+      opts: [
+        { t: 'עם כיוון השעון, כמו במקור', f: 'זה נכון בהזזה ובסיבוב. בשיקוף הכיוון מתהפך.' },
+        { t: 'נגד כיוון השעון, ולכן המשולשים אינם חופפים', f: 'היפוך כיוון אינו משנה אורכים או זוויות. ' + m('A′B′ = 3 = AB') + ', ולכן עדיין חופפים.' },
+        { t: 'נגד כיוון השעון, והמשולשים עדיין חופפים', c: true, f: 'A→B מזרחה ואז דרומה, ואילו A′→B′ מערבה ואז דרומה. הכיוון התהפך, אבל האורכים והזוויות נשמרים.' },
+        { t: 'תלוי באיזה ציר משקפים', f: 'בכל שיקוף כיוון הקודקודים מתהפך, בכל ציר.' }
+      ],
+      hints: ['צייר את הכיוונים במקור ובתמונה.', 'האם הכיוון משנה אורכים?']
+    },
+    {
       mode: 'quiz', tA: 'שלוש פעולות — מה נשאר?',
       sub: 'במחומש ' + m('KLMNP') + ' נתון ' + m('KL = 8') + ' ס״מ ו־' + m('∠K = 110°') + '. מבצעים הזזה, סיבוב ושיקוף בלבד. מה נכון על הצלע והזווית המתאימות בתמונה?',
       tip: 'כל אחת משלוש הפעולות שומרת אורכים וגדלי זוויות. אין ברצף הגדלה או כיווץ.', btn: 'לסיכום ←',
@@ -319,9 +421,11 @@
     slug: 'congruent-polygons-transformations-grade9', mascot: 'אליהו', steps: steps,
     skills: [
       { step: 2, name: 'הזזת כל קודקודי המצולע', math: 'D(−2, 1) → D′(2, 3)' },
-      { step: 4, name: 'סיבוב סביב מרכז ובכיוון נתון', math: '(3, 1) → (−1, 3)' },
-      { step: 6, name: 'התאמת צלעות וזוויות בשיקוף', math: 'ABCD ≅ RSPQ' },
-      { step: 7, name: 'שמירת מידות ברצף טרנספורמציות', math: '8 → 8, 110° → 110°' }
+      { step: 3, name: 'ספירה מקודקוד אל הדמות שלו', math: 'B(5, 4) → B′(9, 2)' },
+      { step: 5, name: 'סיבוב סביב מרכז ובכיוון נתון', math: '(3, 1) → (−1, 3)' },
+      { step: 7, name: 'התאמת צלעות וזוויות בשיקוף', math: 'ABCD ≅ RSPQ' },
+      { step: 9, name: 'היפוך כיוון בשיקוף', math: 'A′B′ = AB = 3' },
+      { step: 10, name: 'שמירת מידות ברצף טרנספורמציות', math: '8 → 8, 110° → 110°' }
     ]
   });
 }());
