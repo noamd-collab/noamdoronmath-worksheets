@@ -3,8 +3,8 @@
 // NOAM_PGLITE_MODULE to its dist/index.js. Migrations under test, in order:
 //   supabase/migrations/20261126020000_teacher_entitlements.sql
 //   supabase/migrations/20261130120000_teacher_entitlements_grow_plans.sql
-// The second file re-prices the plans to what the Grow pages charge
-// (monthly 39 NIS standing order, yearly 400 NIS one payment).
+//   supabase/migrations/20261201120000_teacher_entitlements_cancel.sql
+//   supabase/migrations/20261202010000_teacher_entitlements_yearly_325.sql
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,6 +17,8 @@ const { PGlite } = await import(moduleName ? pathToFileURL(moduleName).href : '@
 const read = (name) => readFile(path.join(root, 'supabase/migrations', name), 'utf8');
 const base = await read('20261126020000_teacher_entitlements.sql');
 const growPlans = await read('20261130120000_teacher_entitlements_grow_plans.sql');
+const cancellation = await read('20261201120000_teacher_entitlements_cancel.sql');
+const annualPrice = await read('20261202010000_teacher_entitlements_yearly_325.sql');
 
 const db = new PGlite();
 const firstValue = (row) => (row.value !== undefined ? row.value : Object.values(row)[0]);
@@ -77,6 +79,20 @@ await db.query(`select public.noam_teacher_access_grant('${SECRET}','PAY-LEGACY'
 await db.exec('reset role');
 
 await db.exec(growPlans);
+await db.exec(cancellation);
+await db.exec('set role anon');
+const existingAnnual = await grant('PAY-OLD-YEAR', 'old-year@example.com', 'yearly', 365, 40000);
+await db.exec('reset role');
+await db.exec(annualPrice);
+
+await test('a 400 NIS payment recorded before the price change keeps its amount and expiry when retried', async () => {
+  await db.exec('set role anon');
+  const retry = await grant('PAY-OLD-YEAR', 'old-year@example.com', 'yearly', 365, 40000);
+  assert.deepEqual(retry, { granted: false, duplicate: true, expiresAt: existingAnnual.expiresAt });
+  await db.exec('reset role');
+  const stored = await db.query("select days, amount_agorot from noam_teacher_access.entitlements where payment_id='PAY-OLD-YEAR'");
+  assert.deepEqual(stored.rows, [{ days: 365, amount_agorot: 40000 }]);
+});
 
 await test('the migration keeps the legacy row and names the new checks', async () => {
   await db.exec('reset role');
@@ -102,6 +118,8 @@ await test('the old one-time prices and day counts are refused', async () => {
   for (const [plan, days, agorot] of [
     ['monthly', 30, 1800], ['yearly', 365, 18000], ['monthly', 30, 3900], ['monthly', 35, 1800],
     ['yearly', 365, 3900], ['monthly', 35, 40000], ['yearly', 35, 40000],
+    ['monthly', 35, 32500], ['yearly', 35, 32500], ['yearly', 365, 32499], ['yearly', 365, 32501],
+    ['yearly', 365, null], ['yearly', null, 32500],
   ]) {
     await assert.rejects(db.query(
       `select public.noam_teacher_access_grant('${SECRET}','PAY-OLD-${plan}-${days}-${agorot}','x@example.com','${plan}',${days},${agorot})`
@@ -127,6 +145,21 @@ await test('a monthly charge of 39 NIS grants 35 days exactly once', async () =>
   assert.equal(await scalar("select email as value from noam_teacher_access.entitlements where payment_id='PAY-M-0001'"), 'buyer@example.com');
 });
 
+await test('both December charges open the paid plan once and preserve the actual amount', async () => {
+  for (const [plan, days, agorot] of [['monthly', 35, 2730], ['yearly', 365, 22750]]) {
+    const id = 'PAY-DEC2026-' + plan;
+    await db.exec('set role anon');
+    const first = await grant(id, plan + '@promo.example', plan, days, agorot);
+    const retry = await grant(id, plan + '@promo.example', plan, days, agorot);
+    assert.equal(first.granted, true);
+    assert.equal(retry.duplicate, true);
+    assert.equal(retry.expiresAt, first.expiresAt);
+    await db.exec('reset role');
+    assert.equal(await daysFromNow(id), days);
+    assert.equal(await scalar(`select amount_agorot as value from noam_teacher_access.entitlements where payment_id='${id}'`), agorot);
+  }
+});
+
 await test('monthly charges never accumulate: the next charge counts from its own arrival', async () => {
   await db.exec('set role anon');
   await grant('PAY-M-0002', 'buyer@example.com', 'monthly', 35, 3900);
@@ -141,7 +174,7 @@ await test('monthly charges never accumulate: the next charge counts from its ow
   await db.exec('reset role');
 });
 
-await test('a yearly payment of 400 NIS grants 365 days, and an early renewal is added to the end', async () => {
+await test('a late 400 NIS charge and a new 325 NIS charge each grant one annual period at their actual price', async () => {
   await db.exec('set role anon');
   const first = await grant('PAY-Y-0001', 'year@example.com', 'yearly', 365, 40000);
   assert.equal(first.granted, true);
@@ -152,14 +185,18 @@ await test('a yearly payment of 400 NIS grants 365 days, and an early renewal is
                     set starts_at = starts_at - interval '300 days', expires_at = expires_at - interval '300 days'
                   where payment_id = 'PAY-Y-0001'`);
   await db.exec('set role anon');
-  const renewal = await grant('PAY-Y-0002', 'Year@Example.com', 'yearly', 365, 40000);
+  const renewal = await grant('PAY-Y-0002', 'Year@Example.com', 'yearly', 365, 32500);
   assert.equal(renewal.granted, true);
-  const retried = await grant('PAY-Y-0002', 'year@example.com', 'yearly', 365, 40000);
+  const retried = await grant('PAY-Y-0002', 'year@example.com', 'yearly', 365, 32500);
   assert.equal(retried.duplicate, true);
   assert.equal(retried.expiresAt, renewal.expiresAt);
   await db.exec('reset role');
   assert.equal(await daysFromNow('PAY-Y-0002'), 65 + 365);
-  assert.equal(await scalar("select count(*)::int as value from noam_teacher_access.entitlements where email='year@example.com'"), 2);
+  const stored = await db.query("select payment_id, days, amount_agorot from noam_teacher_access.entitlements where email='year@example.com' order by payment_id");
+  assert.deepEqual(stored.rows, [
+    { payment_id: 'PAY-Y-0001', days: 365, amount_agorot: 40000 },
+    { payment_id: 'PAY-Y-0002', days: 365, amount_agorot: 32500 },
+  ]);
 });
 
 await test('a yearly purchase after the period ended starts from today, and other buyers are unaffected', async () => {
@@ -250,3 +287,5 @@ await test('clients still cannot read the table or call the inner function set d
     await db.exec('reset role');
   }
 });
+
+await db.close();

@@ -9,7 +9,7 @@ import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import { TEACHER_PRIVATE_HEADERS } from '../src/lib/teacherAccess';
-import { PLANS } from '../src/lib/checkout';
+import { PLANS, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
 
 const require = createRequire(import.meta.url);
 
@@ -115,8 +115,8 @@ test('the public landing is one short screen: two choices, and the rest folded',
     assert.match(bank.textContent!, /דף מהמאגר/);
 
     const pricing = document.querySelector('#pricing')!;
-    assert.equal(pricing.tagName, paymentOpen ? 'DETAILS' : 'DIV', 'the plans are folded; the closed notice is one plain line');
-    if (paymentOpen) assert.match(pricing.querySelector('summary')!.textContent!, new RegExp(`${PLANS.monthly.price} ש״ח לחודש או ${PLANS.yearly.price} ש״ח לשנה`));
+    assert.equal(pricing.tagName, 'DETAILS', 'prices are available to read even when payment is closed');
+    assert.ok(pricing.querySelector('summary')!.textContent!.includes(formatTeacherPrice(teacherOfferAt().prices.yearly)));
     const faq = folded.at(-1)!;
     assert.match(faq.querySelector('summary')!.textContent!, /שאלות נפוצות/);
     assert.ok(faq.querySelectorAll('details').length >= 4, 'the questions stay on the page for readers and for search');
@@ -154,7 +154,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI/);
 });
 
-test('the public landing defaults to closed checkout and displays the individual prices only when open', async () => {
+test('the public landing always shows prices and links only to available plans', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
@@ -162,10 +162,8 @@ test('the public landing defaults to closed checkout and displays the individual
   const closed = await container.renderToString(Landing, { props: { trial } });
   assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
   assert.equal(section(closed).querySelector('a[href^="/payment"], button, form'), null);
-  assert.match(section(closed).textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./);
-  for (const forbidden of ['href="/payment', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
-    assert.equal(closed.includes(forbidden), false);
-  }
+  assert.match(section(closed).textContent, /הרכישה במסלול הזה תיפתח בקרוב/);
+  assert.ok(section(closed).textContent.includes(formatTeacherPrice(teacherOfferAt().prices.yearly)));
 
   const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
   const offer = section(open);
