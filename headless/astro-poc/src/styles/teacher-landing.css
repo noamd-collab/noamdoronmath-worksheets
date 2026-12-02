@@ -762,6 +762,11 @@ main.teacher-landing .wrap {
 }
 main.teacher-landing #teacher-start {
   scroll-margin-top: 145px;
+  margin-top: 0;
+}
+main.teacher-landing #teacher-start:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 5px;
 }
 main.teacher-landing #how {
   scroll-margin-top: 145px;
@@ -967,3 +972,11 @@ main.teacher-coming-soon .teacher-faq-item p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The explanations are folded: the picker stays the one thing on the screen. */
+main.teacher-landing .landing-more { border-top: 1px solid var(--line); }
+main.teacher-landing .landing-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 14px 20px; color: var(--ink); font-size: 1.1rem; font-weight: 800; }
+main.teacher-landing .landing-more > summary::-webkit-details-marker { display: none; }
+main.teacher-landing .landing-more > summary::after { content: '+'; color: var(--teal); font-size: 1.5rem; line-height: 1; }
+main.teacher-landing .landing-more[open] > summary::after { content: '\2212'; }
+main.teacher-landing .landing-more > summary:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
