@@ -27,7 +27,7 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
             <button id="next" type="button">הבא</button>
           </nav>
           <label id="reviewed-pages" for="reviewed-page" hidden>
-            עמודים עם רמזים
+            עמודים עם רמזי
             <select id="reviewed-page"><option value="" disabled>בחירת עמוד</option></select>
           </label>
           <div class="zoom"><button id="zoom" type="button" aria-pressed="false">הגדלה</button></div>
@@ -40,6 +40,16 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
           <section id="hints" hidden aria-labelledby="hint-title" tabindex="-1">
             <div class="hint-heading"><h2 id="hint-title"></h2><button id="close-hints" type="button" aria-label="סגירת הרמזים">סגירה</button></div>
             <ol id="hint-list" aria-live="polite"></ol>
+            <div id="section-chat" hidden>
+              <div id="chat-exchange" role="log" aria-label="שיחה עם רמזי על הסעיף" aria-live="polite"></div>
+              <form id="chat-form">
+                <label for="chat-question">מה תרצו לשאול את רמזי על הסעיף?</label>
+                <input id="chat-question" name="question" type="text" required maxlength="700" autocomplete="off" />
+                <button id="chat-send" type="submit">שליחה לרמזי</button>
+              </form>
+              <div id="chat-challenge"></div>
+              <p id="chat-status" role="status"></p>
+            </div>
             <div id="feedback" aria-label="משוב על הרמז"><button id="understood" type="button">הבנתי</button><button id="not-understood" type="button">לא הבנתי</button></div>
             <p id="last-hint" role="status" hidden>זה היה הרמז האחרון לסעיף הזה.</p>
           </section>
@@ -96,6 +106,13 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
   ol { line-height:1.6; padding-inline-start:1.4rem; overflow-wrap:anywhere }
   li + li { margin-top:.6rem }
   #feedback { display:flex; gap:.5rem }
+  #chat-form { display:grid; gap:.45rem; margin-block:1rem .5rem; }
+  #chat-form label { font-weight:600 }
+  #chat-question { width:100%; min-width:0; min-height:44px; padding:.45rem; font:inherit; border:1px solid #809a9d; border-radius:.4rem }
+  #chat-question:focus-visible { outline:3px solid #a15317; outline-offset:2px }
+  #chat-send { justify-self:start; background:#1b5b62; border-color:#1b5b62; color:white }
+  #chat-exchange p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; margin-block:.55rem }
+  #chat-status:empty { margin:0 }
   #understood { background:#1b5b62; border-color:#1b5b62; color:white }
   @media(max-width:760px){
     .workspace { display:block }

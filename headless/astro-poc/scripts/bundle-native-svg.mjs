@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { generateSectionPacks, sectionAssetRoute, verifyBuiltSectionPacks } from './lib/section-asset-packs.mjs';
 import { compactManifestStyleStrings } from './lib/compact-astro-manifest.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -12,6 +13,7 @@ export const staticNoamRules = [
   '/noam-ai/manifests/*',
   '/noam-ai/learning-scopes/*',
   '/noam-ai/partial-hints/*',
+  '/noam-ai/section-packs/*',
   '/noam-ai/sync-provenance.json',
   '/noam-ai/catalog-migrations.json',
   '/noam-ai/catalog-migrations.js',
@@ -103,7 +105,7 @@ export async function baselineRoutesFromManifest(manifest, root) {
   const temporary = await mkdtemp(join(tmpdir(), 'native-svg-routes-'));
   try {
     const routes = manifest.routes
-      .filter(({ routeData }) => routeData.route !== '/noam-ai/native/[...asset]')
+      .filter(({ routeData }) => !['/noam-ai/native/[...asset]', '/noam-ai/section-chat/[asset]', '/noam-ai/section-figures/[asset]'].includes(routeData.route))
       .map(({ routeData }) => ({ ...routeData, isPrerendered: routeData.prerender }));
     await createRoutesFile({
       base: manifest.base,
@@ -116,15 +118,19 @@ export async function baselineRoutesFromManifest(manifest, root) {
 }
 
 // Astro App.match and the Cloudflare handler both consult manifest.assets
-// before matching an endpoint. Pruned SVG copies must leave this Set as well.
+// before matching an endpoint. Pruned public copies must leave this Set as well.
 // Replace only the serialized assets array; preserve all other manifest bytes.
-export function removeBundledSvgAssetRegistrations(source, svgPaths) {
+export function removeBundledSvgAssetRegistrations(source, svgPaths, sectionPaths = []) {
   const declarations = [...source.matchAll(/const manifest = deserializeManifest\((\{[^\n]+\})\);/g)];
   if (declarations.length !== 1) throw new Error('Unsupported built Astro manifest serialization');
   const serialized = JSON.parse(declarations[0][1]);
   if (!Array.isArray(serialized.assets)) throw new Error('Built Astro manifest has no assets array');
   const remove = new Set(svgPaths.map((path) => '/' + path));
   if (remove.size !== svgPaths.length || [...remove].some((path) => !path.startsWith('/noam-ai/native/') || !path.endsWith('.svg'))) throw new Error('Invalid SVG asset registration removal set');
+  for (const path of sectionPaths) {
+    if (!sectionAssetRoute(path) || remove.has('/' + path)) throw new Error('Invalid section asset registration removal set');
+    remove.add('/' + path);
+  }
   const removed = serialized.assets.filter((path) => remove.has(path));
   if (removed.length !== remove.size || new Set(removed).size !== remove.size) throw new Error('Built Astro SVG asset registration inventory mismatch');
   const assets = serialized.assets.filter((path) => !remove.has(path));
@@ -134,7 +140,7 @@ export function removeBundledSvgAssetRegistrations(source, svgPaths) {
   return { source: source.replace(oldToken, newToken), assets, removed: removed.length };
 }
 
-export async function finalizeNativeSvg(root = projectRoot) {
+export async function finalizeNativeSvg(root = projectRoot, section = { paths: [], descriptor: {} }) {
   const dist = join(root, 'dist');
   const descriptor = JSON.parse(await readFile(join(root, 'src/generated/native-svg-bundle.json'), 'utf8'));
   if (!/^\/noam-ai\/native-svg-bundle\.[a-f0-9]{64}\.json$/.test(descriptor.bundlePath)) throw new Error('Invalid static SVG bundle path');
@@ -150,15 +156,21 @@ export async function finalizeNativeSvg(root = projectRoot) {
   if (JSON.stringify(current) !== json.toString('utf8')) throw new Error('SVG sources changed after generation');
   const files = await filesBelow(dist);
   const svgPaths = Object.keys(entries).map((path) => prefix + path);
-  const svgSet = new Set(svgPaths);
+  const bundledPaths = [...svgPaths, ...section.paths];
+  const bundledSet = new Set(bundledPaths);
   const actualSvgPaths = files.filter((path) => path.startsWith(prefix) && path.endsWith('.svg'));
   if (JSON.stringify(actualSvgPaths) !== JSON.stringify([...svgPaths].sort())) throw new Error('Built SVG inventory mismatch');
   // Require this exact static bundle binding in the worker; no payload is embedded.
   let embedded = false;
+  let sectionEmbedded = !section.paths.length;
+  const sectionDigests = Object.values(section.descriptor).map(shard => shard.sha256);
   for (const path of files.filter((path) => path.startsWith('_worker.js/') && /\.[cm]?js$/.test(path))) {
     const code = await readFile(join(dist, path), 'utf8');
-    if (code.includes(descriptor.bundlePath) && code.includes(descriptor.bundleSha256) && code.includes(descriptor.sha256)) { embedded = true; break; }
+    if (code.includes(descriptor.bundlePath) && code.includes(descriptor.bundleSha256) && code.includes(descriptor.sha256)) embedded = true;
+    if (!sectionEmbedded && sectionDigests.every(digest => code.includes(digest))) sectionEmbedded = true;
+    if (embedded && sectionEmbedded) break;
   }
+  if (!sectionEmbedded) throw new Error('Exact section asset descriptors absent from built worker');
   if (!embedded) throw new Error('Exact SVG bundle absent from built worker');
   const manifestFiles = files.filter((path) => /^_worker\.js\/manifest_[^/]+\.mjs$/.test(path));
   if (manifestFiles.length !== 1) throw new Error('Expected one built Astro manifest');
@@ -167,12 +179,13 @@ export async function finalizeNativeSvg(root = projectRoot) {
     throw new Error('Native SVG server endpoint absent from built Astro manifest');
   }
   const manifestPath = join(dist, manifestFiles[0]);
-  const registration = removeBundledSvgAssetRegistrations(await readFile(manifestPath, 'utf8'), svgPaths);
+  const registration = removeBundledSvgAssetRegistrations(await readFile(manifestPath, 'utf8'), svgPaths, section.paths);
   const remainingAssets = new Set(registration.assets);
   const { App } = await import('astro/app');
   const app = new App({ ...manifest, assets: remainingAssets });
-  for (const path of svgPaths) {
-    if (remainingAssets.has('/' + path) || app.match(new Request('https://native-svg-build.invalid/' + path))?.route !== '/noam-ai/native/[...asset]') throw new Error(`Pruned SVG still blocked before endpoint: ${path}`);
+  for (const path of bundledPaths) {
+    const route = sectionAssetRoute(path) ?? '/noam-ai/native/[...asset]';
+    if (remainingAssets.has('/' + path) || app.match(new Request('https://asset-build.invalid/' + path))?.route !== route) throw new Error(`Packed asset still blocked before endpoint: ${path}`);
   }
   const originalRoutes = JSON.parse(await readFile(join(dist, '_routes.json'), 'utf8'));
   const routes = narrowNativeRoutes(await baselineRoutesFromManifest(manifest, root), descriptor.bundlePath);
@@ -186,26 +199,31 @@ export async function finalizeNativeSvg(root = projectRoot) {
   for (const path of svgPaths) {
     const bytes = await readFile(join(dist, path));
     if (sha256(bytes) !== entries[path.slice(prefix.length)].sha256) throw new Error(`Built SVG changed: ${path}`);
-    if (excluded(path) || !routes.include.some((rule) => matchesRoute(rule, '/' + path))) throw new Error(`SVG does not reach server: ${path}`);
   }
-  for (const path of files.filter((path) => path.startsWith('noam-ai/') && !svgSet.has(path))) {
+  for (const path of bundledPaths) {
+    if (excluded(path) || !routes.include.some((rule) => matchesRoute(rule, '/' + path))) throw new Error(`Packed asset does not reach server: ${path}`);
+  }
+  for (const path of files.filter((path) => path.startsWith('noam-ai/') && !bundledSet.has(path))) {
     if (!excluded(path)) throw new Error(`Retained noam-ai asset lost static route: ${path}`);
   }
-  const remaining = files.filter((path) => !svgSet.has(path));
+  const remaining = files.filter((path) => !bundledSet.has(path));
   const staticCount = remaining.filter((path) => !path.startsWith('_worker.js/')).length;
   if (staticCount >= 5000) throw new Error(`Static deployment still has ${staticCount} files`);
   const compact = compactManifestStyleStrings(registration.source);
-  // All checks precede mutation. Only these verified SVG copies and _routes.json
-  // plus SVG registrations/repeated manifest CSS serialization are touched.
+  // All checks precede mutation. Remove only byte-verified copies and their
+  // registrations before updating the adapter routes and repeated manifest CSS.
   // Compaction preserves the complete post-pruning manifest data tree.
-  for (const path of svgPaths) await unlink(join(dist, path));
+  for (const path of bundledPaths) await unlink(join(dist, path));
   await writeFile(manifestPath, compact.source);
   await writeFile(join(dist, '_routes.json'), JSON.stringify(routes, null, 2));
-  return { removedSvg: svgPaths.length, removedAssetRegistrations: registration.removed, staticCount, sourceBytes: bundle.sourceBytes, bundleSha256: bundle.sha256, manifestStyleBytesSaved: compact.savedBytes };
+  return { removedSvg: svgPaths.length, removedSectionAssets: section.paths.length, removedAssetRegistrations: registration.removed, staticCount, sourceBytes: bundle.sourceBytes, bundleSha256: bundle.sha256, manifestStyleBytesSaved: compact.savedBytes };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2];
   if (mode !== 'generate' && mode !== 'finalize') throw new Error('Usage: bundle-native-svg.mjs generate|finalize');
-  console.log(JSON.stringify(await (mode === 'generate' ? generateNativeSvg() : finalizeNativeSvg())));
+  const result = mode === 'generate'
+    ? { ...await generateNativeSvg(), ...await generateSectionPacks(projectRoot) }
+    : await finalizeNativeSvg(projectRoot, await verifyBuiltSectionPacks(projectRoot));
+  console.log(JSON.stringify(result));
 }
