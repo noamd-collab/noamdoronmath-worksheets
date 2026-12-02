@@ -25,28 +25,42 @@ const canGenerate = owner || PAID_GENERATION_OPEN || freeTrial;
 // A paying teacher sees where the subscription stands; the owner has none.
 const subscription = describeSubscription(access, Date.now());
 ---
-<BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-start" noindex>
+<BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-tiles-title" noindex>
   <div class="teacher-private-access" data-teacher-auth="workspace">
     <span>אזור המורים · כלי עבודה</span>
     {subscription && <a href={TEACHER_SUBSCRIPTION_PATH} data-subscription-link>{subscription.shortLine}</a>}
     <button type="button" data-teacher-logout>התנתקות</button>
     <p id="teacher-auth-status" role="status" aria-live="polite"></p>
   </div>
-  {/* One question and three big choices, before anything else (Noam, 2 Dec 2026: little text). */}
   <nav class="teacher-tiles" dir="rtl" aria-labelledby="teacher-tiles-title">
-    <p id="teacher-tiles-title">מה מכינים היום?</p>
-    <div>
-      {canGenerate ? <a class="teacher-tile featured" href="/teachers/generate">
-        <Icon name="spark" size={28} /> <strong>דף חדש עם AI</strong> <span>{freeTrial ? 'התנסות חינם: עד 5 דפים' : 'כותבים מה למדתם'}</span>
-      </a> : <span class="teacher-tile soon">
-        <Icon name="spark" size={28} /> <strong>דף חדש עם AI</strong> <span>בקרוב</span>
-      </span>}
-      <a class:list={['teacher-tile', { featured: !canGenerate }]} href="#teacher-start">
-        <Icon name="book" size={28} /> <strong>דף מהמאגר</strong> <span>בוחרים שאלות מוכנות</span>
+    <h1 id="teacher-tiles-title" tabindex="-1">מה מכינים היום?</h1>
+    <div class="teacher-choices">
+      {canGenerate && <a class="teacher-tile featured ai" href="/teachers/generate" aria-labelledby="workspace-ai-title workspace-ai-action" aria-describedby="workspace-ai-status workspace-ai-detail">
+        <div class="tile-top"><Icon name="spark" size={28} /><span class="tile-badge" id="workspace-ai-status">גרסת בטא</span></div>
+        <strong id="workspace-ai-title">יוצרים שיעור עם <bdi dir="ltr">AI</bdi></strong>
+        <div id="workspace-ai-detail">
+          <p>המחולל מכין טיוטת דף עבודה לפי מה שלימדתם. מערך שיעור מלא עדיין בתכנון.</p>
+          {freeTrial && <p class="trial-limit">בהתנסות החינמית אפשר ליצור עד 5 דפים לחשבון Google.</p>}
+        </div>
+        <span class="tile-action" id="workspace-ai-action">כניסה למחולל <Icon name="arrow" size={18} /></span>
+      </a>}
+      <a class:list={['teacher-tile bank', { featured: !canGenerate }]} href="#teacher-start" aria-labelledby="workspace-bank-title workspace-bank-action" aria-describedby="workspace-bank-detail">
+        <div class="tile-top"><Icon name="book" size={28} /></div>
+        <strong id="workspace-bank-title">דף מהמאגר</strong>
+        <p id="workspace-bank-detail">בוחרים שאלות מוכנות לפי כיתה, נושא ורמה.</p>
+        <span class="tile-action" id="workspace-bank-action">לבחירת שאלות <Icon name="arrow" size={18} /></span>
       </a>
-      <a class="teacher-tile" href="/teachers/generate?view=history#generation-history">
-        <Icon name="folder" size={28} /> <strong>הדפים שלי</strong> <span>דפים שיצרתי עם AI</span>
+      <a class="teacher-tile history" href="/teachers/generate?view=history#generation-history" aria-labelledby="workspace-history-title workspace-history-action" aria-describedby="workspace-history-detail">
+        <div class="tile-top"><Icon name="folder" size={28} /></div>
+        <strong id="workspace-history-title">הדפים שלי</strong>
+        <p id="workspace-history-detail">פותחים דפי עבודה שכבר יצרתם במחולל.</p>
+        <span class="tile-action" id="workspace-history-action">לפתיחת הדפים <Icon name="arrow" size={18} /></span>
       </a>
+      {!canGenerate && <div class="teacher-tile soon">
+        <div class="tile-top"><Icon name="spark" size={28} /><span class="tile-badge">בקרוב</span></div>
+        <strong>יצירת שיעור עם <bdi dir="ltr">AI</bdi></strong>
+        <p>מחולל דפי העבודה בגרסת בטא. הגישה למנויים ומערכי שיעור מלאים עדיין בתכנון.</p>
+      </div>}
     </div>
   </nav>
   <TeacherLanding />
@@ -57,19 +71,33 @@ const subscription = describeSubscription(access, Date.now());
 </BaseLayout>
 
 <style>
-  .teacher-tiles { box-sizing: border-box; max-width: 66rem; margin: 1.5rem auto .5rem; padding-inline: 1.25rem; color: #22305a; text-align: center; }
-  .teacher-tiles > p { margin: 0 0 1rem; font: 400 clamp(1.7rem, 4vw, 2.3rem)/1.2 'Secular One', 'Secular One Fallback', sans-serif; }
-  .teacher-tiles > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .teacher-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 8rem; padding: 1rem .75rem; border: 2px solid #22305a; border-radius: 1.1rem 1rem 1.25rem .9rem; background: white; color: #22305a; text-decoration: none; }
-  .teacher-tile strong { font-size: 1.25rem; line-height: 1.3; }
-  .teacher-tile span { color: #3b4466; }
-  .teacher-tile.featured { border-width: 3px; background: #fffdf5; box-shadow: 5px 5px 0 #2a7c7a; }
-  a.teacher-tile:hover { background: #edf3f1; }
-  a.teacher-tile:focus-visible { outline: 3px solid #2a7c7a; outline-offset: 3px; }
-  /* The choice that is not open yet comes last and is plainly not a button. */
-  .teacher-tile.soon { order: 3; border-style: dashed; border-color: #a29a83; background: #f2efe6; }
-  @media (max-width: 640px) {
-    .teacher-tiles > div { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-    .teacher-tile { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: .25rem .75rem; min-height: 4.5rem; padding-inline: 1.1rem; text-align: start; }
+  .teacher-tiles { max-width: 74rem; margin: 1.6rem auto 2rem; padding-inline: clamp(1rem, 3vw, 2rem); color: #22305a; }
+  .teacher-tiles h1 { width: fit-content; margin: 0 0 .9rem; font: 400 clamp(1.85rem, 4vw, 2.6rem)/1.2 'Secular One', 'Secular One Fallback', sans-serif; }
+  .teacher-choices { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  .teacher-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: clamp(1rem, 2vw, 1.55rem); border: 1.5px solid #bbc5c5; border-radius: 1.25rem; background: #fff; color: #22305a; text-decoration: none; }
+  .tile-top { display: flex; align-items: center; gap: .65rem; margin-bottom: .35rem; color: #256b69; }
+  .teacher-tile strong { font: 400 clamp(1.25rem, 2.5vw, 1.75rem)/1.25 'Secular One', 'Secular One Fallback', sans-serif; }
+  .teacher-tile p { margin: 0; font-size: 1rem; line-height: 1.5; }
+  .tile-action { display: inline-flex; align-items: center; gap: .45rem; margin-top: auto; padding-top: .65rem; color: #285d61; font-weight: 750; }
+  .teacher-tile.featured { border: 2px solid #236663; background: #e4f2ed; box-shadow: 3px 4px 0 #acd4c6; }
+  .teacher-tile.featured.ai { border-color: #22305a; background: #233457; color: #fff; box-shadow: 3px 4px 0 #efbd60; }
+  .ai .tile-top, .ai .tile-action { color: #ffdf97; }
+  .tile-badge { border-radius: 999px; padding: .15rem .65rem; background: #ffe29e; color: #253256; font-size: .83rem; font-weight: 750; }
+  .teacher-tile .trial-limit { margin-top: .3rem; color: #ffe6b2; font-size: .9rem; }
+  .teacher-tile.soon { background: #f2f0e8; border-style: dashed; border-color: #aaa89e; color: #51596a; }
+  .soon .tile-top { color: inherit; }
+  .soon .tile-badge { background: #e1dfd5; color: #454a54; }
+  @media (hover: hover) { a.teacher-tile:hover { border-color: #326665; } a.teacher-tile:hover .tile-action { text-decoration: underline; text-underline-offset: .2em; } }
+  a.teacher-tile:focus-visible, .teacher-tiles h1:focus-visible { outline: 3px solid #276e6b; outline-offset: 5px; }
+  @media (max-width: 720px) {
+    .teacher-tiles { margin-block: 1.2rem 1.7rem; }
+    .teacher-choices { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .teacher-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: .7rem; row-gap: .2rem; padding: .85rem 1rem; }
+    .tile-top { grid-row: 1; grid-column: 1; display: contents; }
+    .tile-top > :global(svg) { grid-row: 1; grid-column: 1; width: 24px; height: 24px; }
+    .teacher-tile strong, .teacher-tile > p, .teacher-tile > div[id], .tile-action, .tile-badge { grid-column: 2; }
+    .teacher-tile strong { grid-row: 1; }
+    .tile-badge { justify-self: start; margin-block: .12rem; }
+    .tile-action { padding-top: .2rem; }
   }
 </style>

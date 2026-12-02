@@ -14,6 +14,8 @@ export const TEACHER_LANDING_DESCRIPTION =
  * sheets a week, PAID_GENERATION_WEEKLY_LIMIT) is in the migration
  * 20261202120000_teacher_generation_paid_weekly.sql. Turn this on only after
  * that migration is applied and the generator passes reliably, not before.
+ * While it is off, the generation API also shows a paid account the closed
+ * trial, whatever the database answers.
  */
 export const PAID_GENERATION_OPEN = false;
 

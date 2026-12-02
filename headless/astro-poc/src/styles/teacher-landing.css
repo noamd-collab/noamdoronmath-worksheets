@@ -762,6 +762,11 @@ main.teacher-landing .wrap {
 }
 main.teacher-landing #teacher-start {
   scroll-margin-top: 145px;
+  margin-top: 0;
+}
+main.teacher-landing #teacher-start:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 5px;
 }
 main.teacher-landing #how {
   scroll-margin-top: 145px;

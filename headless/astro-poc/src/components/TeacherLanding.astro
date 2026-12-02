@@ -8,13 +8,10 @@ const defaultTopic = defaultGrade.topics.find(topic => topic.id === picker.defau
 const pickerJson = JSON.stringify(picker).replace(/</g, '\\u003c');
 ---
 <main class="teacher-landing" id="teacher-landing">
-    <section class="hero wrap" aria-labelledby="hero-title">
+    <section class="hero wrap" aria-labelledby="picker-title">
       <div class="hero-content">
-        <p class="eyebrow"><span></span> מהמאגר של נועם, לשיעור שלכם</p>
-        <h1 id="hero-title">בוחרים שאלות.<br>מכינים דף <span class="underline">לשיעור.</span></h1>
-        <p class="intro">התרגול שמתאים לכיתה שלכם, מתוך דפי המקור באתר. בוחרים שאלות, רואים את הדף ומדפיסים.</p>
         <form id="teacher-start" class="picker" tabindex="-1" aria-labelledby="picker-title">
-          <div class="picker-heading"><h2 id="picker-title">מה מלמדים היום?</h2><button id="show-sample-link" type="button" class="sample-link" aria-haspopup="dialog">לראות דוגמה <span aria-hidden="true">↙</span></button></div>
+          <div class="picker-heading"><h2 id="picker-title">בוחרים שאלות מהמאגר</h2><button id="show-sample-link" type="button" class="sample-link" aria-haspopup="dialog">לראות דוגמה <span aria-hidden="true">↙</span></button></div>
           <div class="fields">
             <label for="grade">כיתה<select id="grade" name="grade" disabled>{picker.grades.map(grade => <option value={grade.grade} selected={grade.grade === picker.defaultScope.grade}>{grade.label}</option>)}</select></label>
             <label for="topic">נושא<select id="topic" name="topic" disabled>{defaultGrade.topics.map(topic => <option value={topic.id} selected={topic.id === picker.defaultScope.topic}>{topic.title}</option>)}</select></label>
@@ -22,7 +19,6 @@ const pickerJson = JSON.stringify(picker).replace(/</g, '\\u003c');
           <fieldset id="levels"><legend>רמת התרגול</legend><div id="level-options" class="level-options">{defaultTopic.levels.map(level => <label><input type="radio" name="level" value={level.value} checked={level.value === picker.defaultScope.level} disabled /><span>{level.label}</span></label>)}</div></fieldset>
           <p id="edition-label" class="edition" hidden={defaultTopic.edition.id === 'all' || defaultTopic.edition.id === 'legacy'}>{defaultTopic.edition.label}</p>
           <a id="open-tool" class="button primary" href={picker.defaultTeacherPath}>לבחירת השאלות <span aria-hidden="true">←</span></a>
-          <p class="under-button">הבחירה נפתחת בכלי הקיים. אפשר לשנות ולעיין לפני ההדפסה.</p>
           <p id="catalog-status" class="status" role="status"></p>
           <noscript><p class="under-button">לשינוי הכיתה והנושא אפשר <a href="/teachers/app">לפתוח את כלי המורים</a>.</p></noscript>
         </form>

@@ -20,33 +20,40 @@ const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', { dateStyle: 'l
 const freeTrial = trial.active && !paidGeneration;
 const generatorOpen = paidGeneration || trial.active;
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
-const benefits = ['תואם לתוכנית הלימודים', '3 רמות לכל נושא', 'תשובות בלחיצה', 'ייצוא ל-Word'];
+const choices = generatorOpen ? ['generator', 'bank'] : ['bank', 'generator'];
+const GeneratorCard = generatorOpen ? 'a' : 'div';
+const benefits = ['לפי תוכנית הלימודים', 'תשובות לבחירה', 'ייצוא ל־Word בדפים נתמכים'];
 const planFeatures = [...(paidGeneration ? [`יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} בשבוע`] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
 const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
 ---
 <main class="teacher-sales" id="teacher-coming-soon" dir="rtl">
   <section class="sales-hero sales-gridpaper" aria-labelledby="teacher-coming-soon-title">
     <div class="sales-wrap sales-hero-copy" id="teacher-start" tabindex="-1">
-      <p class="sales-eyebrow sales-hero-eyebrow">אזור המורים · מתמטיקה לכיתות א׳–ט׳ <span class="sales-beta" lang="en">Beta</span></p>
-      <h1 id="teacher-coming-soon-title">דף עבודה מוכן.<br /><span class="sales-mark">בכמה רגעים.</span></h1>
+      <p class="sales-eyebrow sales-hero-eyebrow">אזור המורים · מתמטיקה לכיתות א׳–ט׳</p>
+      <h1 id="teacher-coming-soon-title">מה הכיתה צריכה<br /><span class="sales-mark">לתרגל היום?</span></h1>
       <div class="sales-choices">
-        {generatorOpen ? <a class="sales-choice featured" href="/teachers/generate" data-teacher-cta="choice_generate">
-          <span class="sales-iconbox gold"><Icon name="spark" size={28} /></span>
-          <h2>דף חדש עם AI</h2>
-          {freeTrial ? <p>התנסות חינם: עד 5 דפים בסך הכול לכל חשבון Google, עד <time datetime={trial.endsAt}>{deadline}</time>.</p> : <p>כותבים מה למדתם, מקבלים דף.</p>}
-          <span class="sales-go">{freeTrial ? 'ליצירת דף עבודה בחינם' : 'ליצירת דף'} <Icon name="arrow" /></span>
-        </a> : <div class="sales-choice soon">
-          <span class="sales-iconbox gold"><Icon name="spark" size={28} /></span>
-          <h2>דף חדש עם AI</h2>
-          <p>כותבים מה למדתם, מקבלים דף.</p>
-          <span class="sales-soon">בקרוב</span>
-        </div>}
-        <a class:list={['sales-choice', { featured: !generatorOpen }]} href="/teachers/start" data-teacher-cta="choice_bank">
-          <span class="sales-iconbox"><Icon name="book" size={28} /></span>
-          <h2>דף מהמאגר</h2>
-          <p>בוחרים שאלות מוכנות.</p>
-          <span class="sales-go">לבחירת שאלות <Icon name="arrow" /></span>
-        </a>
+        {choices.map(choice => choice === 'generator' ? (
+          <GeneratorCard class:list={['sales-choice', generatorOpen ? 'featured' : 'soon']}
+            href={generatorOpen ? '/teachers/generate' : undefined} data-teacher-cta={generatorOpen ? 'choice_generate' : undefined}>
+            <div class="sales-choice-top">
+              <span class="sales-iconbox gold"><Icon name="spark" size={26} /></span>
+              <span class="sales-beta">גרסת בטא</span>
+            </div>
+            <h2>יוצרים שיעור עם <bdi lang="en">AI</bdi></h2>
+            <p>המחולל מכין טיוטת דף לפי מה שלימדתם. מערך שיעור מלא עדיין בתכנון.</p>
+            {freeTrial && <p class="sales-trial-limit">עד 5 דפים בסך הכול לכל חשבון Google, עד <time datetime={trial.endsAt}>{deadline}</time>.</p>}
+            {generatorOpen
+              ? <span class="sales-go">{freeTrial ? 'ליצירת דף עבודה בחינם' : 'כניסה למחולל'} <Icon name="arrow" /></span>
+              : <span class="sales-soon">בקרוב למנויים</span>}
+          </GeneratorCard>
+        ) : (
+          <a class:list={['sales-choice', { featured: !generatorOpen }]} href="/teachers/start" data-teacher-cta="choice_bank">
+            <div class="sales-choice-top"><span class="sales-iconbox"><Icon name="book" size={26} /></span></div>
+            <h2>דף מהמאגר</h2>
+            <p>בוחרים שאלות לפי כיתה, נושא ורמה ומרכיבים דף להדפסה.</p>
+            <span class="sales-go">לבחירת שאלות <Icon name="arrow" /></span>
+          </a>
+        ))}
       </div>
       <ul class="sales-benefits" role="list">{benefits.map(label => <li><Icon name="check" size={17} />{label}</li>)}</ul>
     </div>
@@ -66,7 +73,7 @@ const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
             <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a>
           </article>)}
         </div>
-        <p class="sales-price-note">{paidGeneration ? `המנוי כולל יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} דפים בשבוע.` : 'יצירת דפים חדשים עם AI תיפתח למנויים בקרוב.'}</p>
+        <p class="sales-price-note">{paidGeneration ? `המנוי כולל יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} דפים בשבוע.` : 'יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית.'}</p>
         <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
       </div>
     </details> : <div class="sales-closed" id="pricing">
@@ -94,7 +101,9 @@ const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
   });
   // A link to a folded part (for example /teachers#pricing) opens that part.
   const openTarget = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); }
+    catch { return; }
     const target = id ? document.getElementById(id) : null;
     const fold = target?.closest<HTMLDetailsElement>('.teacher-sales details.sales-fold');
     if (fold && !fold.open) { fold.open = true; target?.scrollIntoView(); }
