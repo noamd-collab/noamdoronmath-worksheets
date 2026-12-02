@@ -1,0 +1,35 @@
+# TEST ONLY. Never merge this branch and never copy this file to another branch.
+#
+# Shows whether the environment "wix-publish-key" hands its values to a job
+# started from a branch that the environment's rule does not allow.
+# Expected while only "main" is allowed: GitHub refuses the job and no step runs.
+# A job that runs and prints "empty" is NOT a pass (a misspelt name looks the same).
+#
+# ENV_MARKER is not a password. The step prints only "present" or "empty".
+# Every later use of this test is an empty commit pushed to this branch.
+name: test-only env branch rule
+
+on:
+  push:
+    branches:
+      - claude/test-only-env-branch-rule-20261202
+
+permissions: {}
+
+jobs:
+  read-marker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: wix-publish-key
+      deployment: false
+    steps:
+      - name: Say whether the marker is present
+        env:
+          MARKER: ${{ secrets.ENV_MARKER }}
+        run: |
+          if [ -n "$MARKER" ]; then
+            echo "ENV_MARKER: present"
+          else
+            echo "ENV_MARKER: empty"
+          fi
