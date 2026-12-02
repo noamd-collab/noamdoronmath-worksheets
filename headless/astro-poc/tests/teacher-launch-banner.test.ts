@@ -35,6 +35,15 @@ before(async () => {
   client = (await transform(compiled.scripts[0].code, { loader: 'ts' })).code;
 });
 
+function mountBrowser(document: Document) {
+  const window = Object.assign(new EventTarget(), {
+    setTimeout, clearTimeout, matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
+  });
+  class Observer { observe() {} }
+  runInNewContext(client, { document, window, Date, MutationObserver: Observer, IntersectionObserver: Observer });
+  return window;
+}
+
 describe('teacher launch banner', () => {
   it('appears once on the homepage above the seasonal greeting and headline', () => {
     const index = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
@@ -65,23 +74,56 @@ describe('teacher launch banner', () => {
       const offer = banner.querySelector('[data-teacher-launch-offer]');
       assert.equal(Boolean(offer), active, new Date(instant).toISOString());
       if (active) {
-        assert.equal(offer?.querySelector('bdi')?.textContent, '30%');
-        assert.match(offer!.textContent.replace(/\s+/g, ' '), /הנחת השקה של 30% \(בתשלום מופחת רק לחודש כסלו\)\. הנחה כזו לא תחזור!/);
+        assert.ok(offer);
+        const copy = offer.textContent.replace(/\s+/g, ' ');
+        assert.ok([...offer.querySelectorAll('bdi')].some(b => b.textContent === '30%'));
+        for (const part of ['הנחת השקה', '30%', '(בתשלום מופחת רק לחודש כסלו)', 'הנחה כזו לא תחזור!']) {
+          assert.ok(copy.includes(part), part);
+        }
+        assert.match(copy, /27\.30\s*₪ לחודש הראשון, אחריו 39\s*₪ לחודש/);
+        assert.match(copy, /מנוי שנתי ב־224\s*₪ במקום 320\s*₪/);
+        assert.match(copy, /כולל(?:ים)?\s+מע[״"]מ/);
+        assert.match(copy, /עד סוף\s+10\.12\.2026\s*\(שעון ישראל\)/);
+        const clock = offer.querySelector('[data-teacher-countdown]');
+        assert.ok(clock);
+        const clockLabel = document.getElementById(clock.getAttribute('aria-labelledby')!);
+        assert.match(clockLabel?.textContent || '', /סיום הנחת ההשקה/);
+        assert.equal(clock.getAttribute('role'), 'timer');
+        assert.equal(clock.getAttribute('aria-live'), 'off');
+        assert.ok(clock.hasAttribute('hidden'), 'the fixed deadline remains available without JavaScript');
+        assert.equal(clock.closest('[aria-live="polite"],[aria-live="assertive"],[role="alert"],[role="status"]'), null);
       } else {
-        assert.doesNotMatch(banner.textContent, /30%|הנחת השקה|הנחה כזו לא תחזור/);
+        assert.equal(banner.querySelector('[data-teacher-countdown]'), null);
+        assert.doesNotMatch(banner.textContent, /30%|27\.30|הנחת השקה|הנחה כזו לא תחזור/);
       }
     }
+  });
+
+  it('ticks across midnight and recomputes elapsed wall time when the page is restored', async (t) => {
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-09T23:59:59+02:00') });
+    const { document } = parseHTML(await render());
+    const window = mountBrowser(document);
+    const clock = document.querySelector('[data-teacher-countdown]');
+    assert.ok(clock);
+    assert.equal(clock.hasAttribute('hidden'), false);
+    const units = ['days', 'hours', 'minutes', 'seconds'];
+    const digits = () => units.map(unit => clock.querySelector(`[data-unit="${unit}"]`)?.textContent?.trim());
+    assert.deepEqual(digits(), ['01', '00', '00', '01']);
+    t.mock.timers.tick(1000);
+    assert.deepEqual(digits(), ['01', '00', '00', '00']);
+    t.mock.timers.tick(1000);
+    assert.deepEqual(digits(), ['00', '23', '59', '59']);
+    t.mock.timers.setTime(Date.parse('2026-12-10T22:57:56+02:00'));
+    window.dispatchEvent(new Event('pageshow'));
+    assert.deepEqual(digits(), ['00', '01', '02', '04']);
+    assert.equal(clock.getAttribute('aria-live'), 'off');
   });
 
   for (const wake of ['scheduled timer', 'back-forward cache restore'] as const) {
     it(`removes an expired offer on ${wake} and keeps the teacher link until dismissal`, async (t) => {
       t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: end - 10 });
       const { document } = parseHTML(await render());
-      const window = Object.assign(new EventTarget(), {
-        setTimeout, clearTimeout, matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
-      });
-      class Observer { observe() {} }
-      runInNewContext(client, { document, window, Date, MutationObserver: Observer, IntersectionObserver: Observer });
+      const window = mountBrowser(document);
       t.mock.timers.tick(9);
       assert.ok(document.querySelector('[data-teacher-launch-offer]'));
       if (wake === 'scheduled timer') {
