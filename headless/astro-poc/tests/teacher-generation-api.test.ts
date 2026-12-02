@@ -532,3 +532,129 @@ test('trial admissions require the actor-safe renderer and a remaining slot; clo
   assert.equal((await (await handleTeacherGeneration(post(),f.deps)).json()).reused,true);
   assert.ok(!f.calls.includes('enqueue'));
 });
+
+test('paid monthly subscriber gets 3 sheets / 6 attempts per day, only the 4 measured launch topics, and owner stays unrestricted', async () => {
+  const subscriber = '55555555-5555-4555-8555-555555555555';
+  const paidRaw = {
+    mode: 'paid' as const,
+    active: true,
+    plan: 'monthly' as const,
+    paidUntil: '2027-01-02T10:00:00Z',
+    totalLimit: null,
+    remainingTotal: null,
+    dailyLimit: 3,
+    remainingToday: 2,
+    dailyAttemptLimit: 6,
+    remainingAttemptsToday: 5,
+    resetsAt: '2026-12-02T22:00:00Z',
+    startsAt: null,
+    endsAt: null,
+  };
+  let sqlErrorCode = 'DAILY_GENERATION_LIMIT';
+  const store = createGenerationStore('sub-token', async (url) => {
+    if (String(url).endsWith('/rpc/noam_teacher_generation_quota_status')) return Response.json({ ...paidRaw, extra: 'ignored' });
+    return Response.json({ code: 'PT429', message: sqlErrorCode }, { status: 429 });
+  }, 'fixture-server-key');
+  assert.deepEqual(await store.quota(), paidRaw);
+  await assert.rejects(store.enqueue({}), e => e instanceof GenerationStoreError && e.code === 'DAILY_GENERATION_LIMIT' && e.status === 429);
+  sqlErrorCode = 'DAILY_ATTEMPT_LIMIT';
+  await assert.rejects(store.enqueue({}), e => e instanceof GenerationStoreError && e.code === 'DAILY_ATTEMPT_LIMIT' && e.status === 429);
+
+  const fullCaps = {
+    profile: 'general-skill-source/v1',
+    curriculumSha256: GENERATION_CURRICULUM_SHA256,
+    acceptedIntakeVersions: [2, 3],
+    trialActorIsolation: 1,
+    topics: curriculum.topics.map(t => ({
+      topicId: t.topicId,
+      gradeNumber: t.gradeNumber,
+      enabled: true,
+      e2eVerified: false,
+      readiness: 'private_draft',
+      levels: t.topicId.startsWith('g9m:') ? ['b'] : t.topicId.startsWith('g9r:') ? ['a', 'e'] : ['b', 'a', 'e'],
+      questionCounts: [t.gradeNumber <= 2 ? 8 : t.gradeNumber <= 4 ? 12 : t.gradeNumber <= 6 ? 14 : 20, 25],
+    })),
+  };
+
+  const f = fixture();
+  f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9 }) as any;
+  let remainingToday = 3;
+  let remainingAttemptsToday = 6;
+  f.store.quota = async () => ({ ...paidRaw, remainingToday, remainingAttemptsToday });
+  f.store.health = async () => { f.calls.push('health'); return { online: true, capabilities: structuredClone(fullCaps) } as any; };
+  f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
+  f.store.enqueue = async (row) => { assert.equal(row.owner_id, subscriber); f.calls.push('enqueue'); return job; };
+
+  // GET scopes capabilities for paid subscriber to ONLY the 4 measured topics, level b, and exact minimum counts
+  const paidGet = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+  const enabledPaid = paidGet.capabilities.topics.filter((t: any) => t.enabled === true);
+  assert.deepEqual(
+    enabledPaid.map((t: any) => [t.topicId, t.gradeNumber, t.levels, t.questionCounts, t.goals]),
+    [
+      ['ג10', 3, ['b'], [12], ['practice', 'review']],
+      ['ה16', 5, ['b'], [14], ['practice']],
+      ['g7:equations', 7, ['b'], [20], ['practice']],
+      ['g8:pythagoras', 8, ['b'], [20], ['practice']],
+    ],
+  );
+
+  // Paid subscriber succeeds on each of the 4 measured topics at measured level/count
+  const mkV3 = (gradeNumber: number, topicId: string, level: string, questionCount: number, lessonGoal = 'practice') => ({
+    ...lesson,
+    version: 3,
+    gradeNumber,
+    topicId,
+    level,
+    questionCount,
+    lessonGoal,
+    alreadyLearned: [],
+    lessonBoundary: { version: 1, kind: 'curriculum_scope', curriculumSha256: GENERATION_CURRICULUM_SHA256, conceptIds: [`${topicId}#0`] },
+  });
+  for (const [g, tid, cnt, goal] of [[3, 'ג10', 12, 'practice'], [3, 'ג10', 12, 'review'], [5, 'ה16', 14, 'practice'], [7, 'g7:equations', 20, 'practice'], [8, 'g8:pythagoras', 20, 'practice']] as const) {
+    f.calls.length = 0;
+    assert.equal((await handleTeacherGeneration(post(input({ lesson: mkV3(g, tid, 'b', cnt, goal) })), f.deps)).status, 202);
+    assert.ok(f.calls.includes('enqueue'));
+  }
+
+  // Direct API request from paid subscriber for unmeasured topic, level, count, or goal is rejected BEFORE wake/CAPTCHA/enqueue
+  for (const blockedLesson of [
+    mkV3(8, 'g8:congruence', 'b', 20),
+    mkV3(7, 'g7:equations', 'a', 20),
+    mkV3(3, 'ג10', 'b', 14),
+    mkV3(7, 'g7:equations', 'b', 25),
+    mkV3(7, 'g7:equations', 'b', 20, 'review'),
+  ]) {
+    f.calls.length = 0;
+    await code(await handleTeacherGeneration(post(input({ lesson: blockedLesson })), f.deps), 422, 'TOPIC_NOT_SUPPORTED_YET');
+    assert.ok(!f.calls.includes('wake') && !f.calls.includes('health') && !f.calls.includes('bot') && !f.calls.includes('enqueue'));
+  }
+
+  // Owner remains completely unrestricted (all 232 topics, higher counts, levels a/e)
+  const ownerFix = fixture();
+  ownerFix.store.health = async () => ({ online: true, capabilities: structuredClone(fullCaps) }) as any;
+  const ownerGet = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), ownerFix.deps)).json();
+  assert.equal(ownerGet.capabilities.topics.filter((t: any) => t.enabled === true).length, 232);
+  assert.equal((await handleTeacherGeneration(post(input({ lesson: mkV3(8, 'g8:congruence', 'e', 25, 'review') })), ownerFix.deps)).status, 202);
+
+  // After 6 attempts (e.g. 2 delivered + 4 failed -> remainingToday=1, remainingAttemptsToday=0), 7th attempt is refused with DAILY_ATTEMPT_LIMIT
+  remainingToday = 1; remainingAttemptsToday = 0; f.calls.length = 0;
+  const attemptsExhaustedGet = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+  assert.equal(attemptsExhaustedGet.online, false);
+  assert.ok(!f.calls.includes('wake') && !f.calls.includes('health'));
+  f.calls.length = 0;
+  await code(await handleTeacherGeneration(post(input({ lesson: mkV3(7, 'g7:equations', 'b', 20) })), f.deps), 429, 'DAILY_ATTEMPT_LIMIT');
+  assert.ok(!f.calls.includes('wake') && !f.calls.includes('bot') && !f.calls.includes('enqueue'));
+
+  // Exhausted 3-sheets daily cap returns 429 DAILY_GENERATION_LIMIT (or 423 if active)
+  remainingToday = 0; remainingAttemptsToday = 3; f.calls.length = 0;
+  const statusGet = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+  assert.equal(statusGet.online, false);
+  assert.ok(!f.calls.includes('wake') && !f.calls.includes('health'));
+
+  f.calls.length = 0;
+  await code(await handleTeacherGeneration(post(input({ lesson: mkV3(7, 'g7:equations', 'b', 20) })), f.deps), 429, 'DAILY_GENERATION_LIMIT');
+  assert.ok(!f.calls.includes('wake') && !f.calls.includes('bot') && !f.calls.includes('enqueue'));
+
+  f.store.list = async () => [{ id: jobId, status: 'running' }];
+  await code(await handleTeacherGeneration(post(input({ lesson: mkV3(7, 'g7:equations', 'b', 20) })), f.deps), 423, 'GENERATION_ACTIVE');
+});

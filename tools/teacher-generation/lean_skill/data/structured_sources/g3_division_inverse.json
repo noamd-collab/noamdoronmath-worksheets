@@ -1,0 +1,1202 @@
+{
+  "schema": "noam-structured-question-bank/v1",
+  "bankId": "g3-division-inverse-v1",
+  "topicId": "ג10",
+  "gradeNumber": 3,
+  "titleByGoal": {
+    "practice": "תרגול ממוקד: חילוק והקשר ההפוך לכפל",
+    "review": "חזרה מסכמת: חילוק, בדיקה בכפל ונעלמים"
+  },
+  "sectionTitleByGoal": {
+    "practice": "חלוקה לקבוצות שוות ועובדות חילוק",
+    "review": "בדיקה בכפל ונעלמים בתרגילי חילוק"
+  },
+  "ruleByGoal": {
+    "practice": "בחילוק אנו מוצאים כמה בכל קבוצה או כמה קבוצות שוות נוצרות. לכל תרגיל חילוק מתאים תרגיל כפל מלוח הכפל.",
+    "review": "בחזרה מסכמת בודקים תוצאת חילוק באמצעות כפל הפוך, ומוצאים נעלמים בעזרת הקשר בין כפל לחילוק."
+  },
+  "questions": [
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו את המנה בכל אחד מתרגילי החילוק הבאים:",
+      "items": [
+        {
+          "prompt": "חשבו: [[18 : 3]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "18 / 3"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[24 : 4]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "24 / 4"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[35 : 5]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "35 / 5"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חלקו לקבוצות שוות וחשבו כמה פריטים יהיו בכל קבוצה:",
+      "items": [
+        {
+          "prompt": "מחלקים 20 תפוזים שווה בשווה ל־4 סלסילות. כמה תפוזים בסלסילה אחת?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "20 / 4"
+            },
+            "unit": "תפוזים"
+          }
+        },
+        {
+          "prompt": "מחלקים 27 עפרונות שווה בשווה ל־3 קלמרים. כמה עפרונות בקלמר אחד?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "27 / 3"
+            },
+            "unit": "עפרונות"
+          }
+        },
+        {
+          "prompt": "מחלקים 40 מדבקות שווה בשווה ל־5 ילדים. כמה מדבקות מקבל ילד אחד?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "40 / 5"
+            },
+            "unit": "מדבקות"
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו כמה קבוצות שוות נוצרות בכל מצב (חילוק להכלה):",
+      "items": [
+        {
+          "prompt": "אורזים 30 עוגיות בשקיות של 6 עוגיות לשקית. כמה שקיות ממלאים?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "30 / 6"
+            },
+            "unit": "שקיות"
+          }
+        },
+        {
+          "prompt": "מסדרים 32 כיסאות בשורות של 8 כיסאות בשורה. כמה שורות מתקבלות?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "32 / 8"
+            },
+            "unit": "שורות"
+          }
+        },
+        {
+          "prompt": "מוזגים 16 ליטרים של מים לבקבוקים של 2 ליטרים לבקבוק. כמה בקבוקים ממלאים?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "16 / 2"
+            },
+            "unit": "בקבוקים"
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו את המנה בעזרת לוח הכפל:",
+      "items": [
+        {
+          "prompt": "חשבו: [[21 : 3]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "21 / 3"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[54 : 6]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "54 / 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[42 : 7]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "42 / 7"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו את המנה בחילוק ב־2, ב־5 וב־10:",
+      "items": [
+        {
+          "prompt": "חשבו: [[50 : 10]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "50 / 10"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[45 : 5]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "45 / 5"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[18 : 2]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "18 / 2"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "השלימו את הטבלה הבאה על ידי חישוב המנה בכל שורה:",
+      "table": {
+        "head": [
+          "מחולק",
+          "מחלק",
+          "מנה"
+        ],
+        "rows": [
+          [
+            "36",
+            "4",
+            "___"
+          ],
+          [
+            "48",
+            "6",
+            "___"
+          ],
+          [
+            "63",
+            "7",
+            "___"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "prompt": "המנה בשורה הראשונה ([[36 : 4]]):",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "36 / 4"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המנה בשורה השנייה ([[48 : 6]]):",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "48 / 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המנה בשורה השלישית ([[63 : 7]]):",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "63 / 7"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו את ערך הביטוי לפי סדר פעולות חשבון (חילוק לפני חיבור וחיסור):",
+      "items": [
+        {
+          "prompt": "חשבו: [[10 + 24 : 6]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "10 + 24 / 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[30 - 15 : 3]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "30 - 15 / 3"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[28 : 4 + 9]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "28 / 4 + 9"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו את התרגילים עם הסוגריים:",
+      "items": [
+        {
+          "prompt": "חשבו: [[(14 + 10) : 3]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(14 + 10) / 3"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[(50 - 14) : 9]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(50 - 14) / 9"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[36 : (2 + 4)]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "36 / (2 + 4)"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "קראו את השאלות המילוליות וחשבו את התשובה:",
+      "items": [
+        {
+          "prompt": "מחיר 4 מחברות שוות הוא 28 שקלים. מה מחיר מחברת אחת?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "28 / 4"
+            },
+            "unit": "שקלים"
+          }
+        },
+        {
+          "prompt": "בספרייה סידרו 56 ספרים ב־7 מדפים שווים. כמה ספרים על מדף אחד?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "56 / 7"
+            },
+            "unit": "ספרים"
+          }
+        },
+        {
+          "prompt": "אורך סרט הוא 80 ס״מ. גזרו אותו ל־10 רצועות שוות. מה אורך רצועה אחת?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "80 / 10"
+            },
+            "unit": "ס״מ"
+          }
+        }
+      ]
+    },
+    {
+      "role": "challenge",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "מצאו את המספר החסר בכל שוויון בעזרת הקשר בין כפל לחילוק:",
+      "items": [
+        {
+          "prompt": "המספר החסר הוא ___: [[___ : 6 = 5]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "6 * 5"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המספר החסר הוא ___: [[49 : ___ = 7]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "49 / 7"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המספר החסר הוא ___: [[___ : 9 = 4]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "9 * 4"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "challenge",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "השוו בין שני הביטויים בכל סעיף וסמנו <, > או =:",
+      "items": [
+        {
+          "prompt": "השוו: [[36 : 4]] לבין [[45 : 5]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "compare",
+              "left": "36 / 4",
+              "right": "45 / 5"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "השוו: [[64 : 8]] לבין [[27 : 3]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "compare",
+              "left": "64 / 8",
+              "right": "27 / 3"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "השוו: [[(18 + 6) : 3]] לבין [[18 + 6 : 3]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "compare",
+              "left": "(18 + 6) / 3",
+              "right": "18 + 6 / 3"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "challenge",
+      "goals": [
+        "practice"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "פתרו את הבעיות הדו־שלביות הבאות:",
+      "items": [
+        {
+          "prompt": "בכיתה היו 29 תלמידים, ואליהם הצטרפו עוד 3 תלמידים. המורה חילקה את כולם ל־4 קבוצות שוות. כמה תלמידים בקבוצה אחת?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(29 + 3) / 4"
+            },
+            "unit": "תלמידים"
+          }
+        },
+        {
+          "prompt": "דניאל אפה 42 מאפים. הוא שמר 6 מאפים לבית ואת השאר חילק שווה בשווה בין 6 קופסאות. כמה מאפים בקופסה אחת?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(42 - 6) / 6"
+            },
+            "unit": "מאפים"
+          }
+        },
+        {
+          "prompt": "נועה קנתה חבילה של 5 עטים ב־35 שקלים ומחק אחד ב־4 שקלים. כמה עולים עט אחד ומחק אחד יחד?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "35 / 5 + 4"
+            },
+            "unit": "שקלים"
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "בדקו כל תוצאת חילוק באמצעות תרגיל כפל הפוך, וכתבו את המנה הנכונה:",
+      "items": [
+        {
+          "prompt": "איזה מספר כפול 8 נותן 56? חשבו את [[56 : 8]]:",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "56 / 8"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "איזה מספר כפול 7 נותן 63? חשבו את [[63 : 7]]:",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "63 / 7"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "איזה מספר כפול 9 נותן 81? חשבו את [[81 : 9]]:",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "81 / 9"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "בכל שורה בטבלה חסר המחולק או המחלק. השלימו את המספר החסר:",
+      "table": {
+        "head": [
+          "מחולק",
+          "מחלק",
+          "מנה"
+        ],
+        "rows": [
+          [
+            "___",
+            "7",
+            "6"
+          ],
+          [
+            "54",
+            "___",
+            "6"
+          ],
+          [
+            "___",
+            "8",
+            "9"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "prompt": "המחולק החסר בשורה הראשונה ([[___ : 7 = 6]]):",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "7 * 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המחלק החסר בשורה השנייה ([[54 : ___ = 6]]):",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "54 / 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המחולק החסר בשורה השלישית ([[___ : 8 = 9]]):",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "8 * 9"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "התבוננו בתרגילים וזהו איזו פעולה מתבצעת ראשונה לפי כללי סדר הפעולות:",
+      "items": [
+        {
+          "prompt": "איזו פעולה מבצעים ראשונה: [[25 - 15 : 5]]?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "15 / 5"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "איזו פעולה מבצעים ראשונה: [[(28 - 8) : 4]]?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "28 - 8"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "איזו פעולה מבצעים ראשונה: [[12 + 36 : 6]]?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "36 / 6"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו והשוו בין זוגות תרגילים שבהם אותם מספרים אך סדר פעולות שונה:",
+      "items": [
+        {
+          "prompt": "השוו: [[(24 + 12) : 6]] לבין [[24 + 12 : 6]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "compare",
+              "left": "(24 + 12) / 6",
+              "right": "24 + 12 / 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "השוו: [[40 - 16 : 4]] לבין [[(40 - 16) : 4]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "compare",
+              "left": "40 - 16 / 4",
+              "right": "(40 - 16) / 4"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "השוו: [[48 : (4 x 2)]] לבין [[48 : 4 x 2]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "compare",
+              "left": "48 / (4 * 2)",
+              "right": "48 / 4 * 2"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "יישמו את סימני ההתחלקות ב־2, ב־5 וב־10 וחשבו את המנה:",
+      "items": [
+        {
+          "prompt": "המספר 90 מתחלק גם ב־10 וגם ב־9. חשבו: [[90 : 10]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "90 / 10"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המספר 35 מסתיים בספרה 5 ולכן מתחלק ב־5. חשבו: [[35 : 5]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "35 / 5"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המספר 14 זוגי ולכן מתחלק ב־2. חשבו: [[14 : 2]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "14 / 2"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "מצאו את המספר החסר במשוואות המשלבות חילוק וחיבור או חיסור:",
+      "items": [
+        {
+          "prompt": "המספר החסר הוא ___: [[___ : 4 + 5 = 12]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(12 - 5) * 4"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המספר החסר הוא ___: [[20 - ___ : 3 = 14]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(20 - 14) * 3"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המספר החסר הוא ___: [[(___ + 6) : 5 = 8]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "8 * 5 - 6"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "כתבו תרגיל וחשבו את התוצאה:",
+      "items": [
+        {
+          "prompt": "הסכום של 18 ו־14, מחולק ב־4.",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(18 + 14) / 4"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "ההפרש בין 60 ל־15, מחולק ב־9.",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(60 - 15) / 9"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "המכפלה של 6 ו־4, מחולקת ב־8.",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(6 * 4) / 8"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "קראו את בעיות ההשוואה והחלוקה וחשבו את הגודל המבוקש:",
+      "items": [
+        {
+          "prompt": "כרטיס להצגה עולה 36 שקלים, והוא יקר פי 4 מבקבוק שתייה. מה מחיר בקבוק שתייה אחד?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "36 / 4"
+            },
+            "unit": "שקלים"
+          }
+        },
+        {
+          "prompt": "בחוג שחמט 24 תלמידים, שהם פי 3 ממספר התלמידים בחוג דרמה. כמה תלמידים בחוג דרמה?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "24 / 3"
+            },
+            "unit": "תלמידים"
+          }
+        },
+        {
+          "prompt": "בקופסה גדולה 45 גולות, ובה פי 5 גולות מאשר בקופסה קטנה. כמה גולות בקופסה הקטנה?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "45 / 5"
+            },
+            "unit": "גולות"
+          }
+        }
+      ]
+    },
+    {
+      "role": "practice",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשבו ביטויים רב־שלביים המשלבים כפל וחילוק:",
+      "items": [
+        {
+          "prompt": "חשבו: [[36 : 6 + 4 x 5]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "36 / 6 + 4 * 5"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[7 x 8 - 42 : 6]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "7 * 8 - 42 / 6"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבו: [[(64 : 8) x (15 : 3)]]",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(64 / 8) * (15 / 3)"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "challenge",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "איתור טעות בחישוב: עידו שכח את סדר הפעולות בכל סעיף. חשבו ורשמו את התוצאה הנכונה:",
+      "items": [
+        {
+          "prompt": "עידו חישב [[24 - 12 : 4 = 12 : 4 = 3]]. התוצאה הנכונה היא ___",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "24 - 12 / 4"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "עידו חישב [[16 + 8 : 2 = 24 : 2 = 12]]. התוצאה הנכונה היא ___",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "16 + 8 / 2"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "עידו חישב [[(30 - 6) : 6 = 30 - 1 = 29]]. התוצאה הנכונה היא ___",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(30 - 6) / 6"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "challenge",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "חשיבה הפוכה מתוצאה נתונה:",
+      "items": [
+        {
+          "prompt": "חשבתי על מספר, חילקתי אותו ב־7, הוספתי 9 וקיבלתי 15. מה המספר שחשבתי עליו? ___",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(15 - 9) * 7"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבתי על מספר, הוספתי לו 11, חילקתי את הסכום ב־6 וקיבלתי 8. מה המספר? ___",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "8 * 6 - 11"
+            },
+            "unit": ""
+          }
+        },
+        {
+          "prompt": "חשבתי על מספר, כפלתי אותו ב־4, חילקתי ב־6 וקיבלתי 6. מה המספר? ___",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "6 * 6 / 4"
+            },
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "role": "challenge",
+      "goals": [
+        "review"
+      ],
+      "levels": [
+        "b",
+        "a",
+        "e"
+      ],
+      "intro": "שילוב שתי קבוצות בחלוקה שווה:",
+      "items": [
+        {
+          "prompt": "בשתי כיתות ג׳ יש 26 ו־28 תלמידים. בטיול חילקו את כל התלמידים יחד לקבוצות של 6. כמה קבוצות נוצרו?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(26 + 28) / 6"
+            },
+            "unit": "קבוצות"
+          }
+        },
+        {
+          "prompt": "למוכר היו 70 פרחים. לאחר שמכר 16 פרחים סידר את הנותרים ב־9 זרים שווים. כמה פרחים בכל זר?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "(70 - 16) / 9"
+            },
+            "unit": "פרחים"
+          }
+        },
+        {
+          "prompt": "בחנות שתי אריזות: באחת 36 עפרונות ב־6 חבילות שוות, ובשנייה 40 עפרונות ב־5 חבילות שוות. בכמה עפרונות גדולה חבילה מהאריזה השנייה?",
+          "answer": {
+            "kind": "computed",
+            "task": {
+              "kind": "evaluate",
+              "expression": "40 / 5 - 36 / 6"
+            },
+            "unit": "עפרונות"
+          }
+        }
+      ]
+    }
+  ]
+}
