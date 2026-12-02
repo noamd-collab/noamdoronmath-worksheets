@@ -12,6 +12,12 @@
     return '<text x="' + x + '" y="' + y + '" direction="ltr" font-family="Secular One, sans-serif" font-size="'
       + (size || 15) + '" font-weight="700" fill="' + (colour || INK) + '" text-anchor="middle">' + text + '</text>';
   }
+  function gridSvg(x, y, cols, rows, cw, ch) {
+    var out = '<rect x="' + x + '" y="' + y + '" width="' + (cols * cw) + '" height="' + (rows * ch) + '" rx="8" fill="' + SOFT + '" stroke="' + MAIN + '" stroke-width="3"/>', i;
+    for (i = 1; i < cols; i++) out += '<line x1="' + (x + i * cw) + '" y1="' + y + '" x2="' + (x + i * cw) + '" y2="' + (y + rows * ch) + '" stroke="' + LINE + '" stroke-width="2"/>';
+    for (i = 1; i < rows; i++) out += '<line x1="' + x + '" y1="' + (y + i * ch) + '" x2="' + (x + cols * cw) + '" y2="' + (y + i * ch) + '" stroke="' + LINE + '" stroke-width="2"/>';
+    return out;
+  }
   function numberLineScene(ctx) {
     var index = 2, solved = false, handle, readout, controls;
     var left = 50, right = 352, span = right - left;
@@ -47,15 +53,15 @@
       readout.textContent = value.toFixed(1);
       if (index === 5) {
         ctx.caption(m('4 < √20 < 5') + ' · ' + m('4.5') + ' הוא אומדן לעשירית');
-        ctx.note('נכון: ' + m('4² = 16 < 20 < 25 = 5²') + '. לכן ' + m('√20') + ' בין 4 ל־5; ערכו בערך 4.47, כלומר כ־4.5 לעשירית.', 'good');
+        ctx.note('נכון: ' + m('4² = 16 < 20 < 25 = 5²') + ', לכן ' + m('√20') + ' בין 4 ל־5. לעשירית: ' + m('4.45² = 19.8025 < 20 < 20.7025 = 4.55²') + ', כלומר ' + m('√20 ≈ 4.5') + '.', 'good');
         if (acted && !solved) {
           solved = true; ctx.sfx('correct'); ctx.burst(14); ctx.solved();
           ctx.say('יפה! הריבועים 16 ו־25 תוחמים את 20, ולכן השורש בין 4 ל־5.', { mood: 'happy', attn: true });
         }
       } else {
         ctx.caption(m('16 < 20 < 25'));
-        ctx.note(value < 4.4 ? 'הסמן עוד קרוב מדי ל־4. ' + m('20') + ' גדול מ־' + m('16') + ', לכן השורש גדול מ־4.'
-          : 'הסמן עבר את התחום המשוער. ' + m('20 < 25') + ', לכן השורש קטן מ־5; חפשו בין 4 ל־5.');
+        ctx.note(index < 5 ? 'הסמן עדיין קרוב מדי ל־4. ' + m('20') + ' גדול מ־' + m('16') + ', לכן השורש גדול מ־4. לעשירית, ' + m('4.45² = 19.8025 < 20') + ', לכן אפשר להתקדם עד 4.5.'
+          : 'הסמן עבר את האומדן. ' + m('4.55² = 20.7025 > 20') + ', לכן השורש קטן מ־4.55; חזרו אחורה ל־4.5.');
       }
     }
     function commit(next, acted) {
@@ -81,13 +87,8 @@
 
   function factorScene(ctx) {
     var answered = false;
-    ctx.draw('<rect x="92" y="38" width="218" height="150" rx="16" fill="' + SOFT + '" stroke="' + LINE + '" stroke-width="3"/>'
-      + '<line x1="201" y1="39" x2="201" y2="187" stroke="' + LINE + '" stroke-width="2"/>'
-      + '<line x1="93" y1="88" x2="309" y2="88" stroke="' + LINE + '" stroke-width="2"/>'
-      + '<line x1="93" y1="138" x2="309" y2="138" stroke="' + LINE + '" stroke-width="2"/>'
-      + label(201, 28, '12 = 4 · 3', 17, MAIN) + label(146, 70, '3', 16) + label(255, 70, '3', 16)
-      + label(146, 120, '3', 16) + label(255, 120, '3', 16) + label(146, 169, '3', 16) + label(255, 169, '3', 16)
-      + label(201, 225, '√12', 14, INK));
+    ctx.draw(gridSvg(111, 38, 3, 4, 60, 40) + label(201, 28, '12 = 4 · 3', 17, MAIN)
+      + label(201, 225, '4 × 3 = 12', 14, INK));
     var options = ctx.extra('<div class="sceneStrip" style="gap:8px;padding:9px"><b>איזה פישוט תקין?</b>'
       + '<div style="display:grid;grid-template-columns:1fr;gap:7px">'
       + '<button type="button" data-factor="split" style="min-height:46px">' + '√12 = √9 + √3' + '</button>'
@@ -116,9 +117,8 @@
 
   function principalRootScene(ctx) {
     var answered = false;
-    ctx.draw('<rect x="111" y="35" width="180" height="160" rx="15" fill="' + SOFT + '" stroke="' + MAIN + '" stroke-width="3"/>'
-      + '<path d="M171 35V195 M231 35V195 M111 88H291 M111 142H291" stroke="' + LINE + '" stroke-width="2"/>'
-      + label(201, 24, '36', 17, MAIN) + label(201, 222, '6 × 6 = 36', 14, INK));
+    ctx.draw(gridSvg(111, 35, 6, 6, 30, 30) + label(201, 24, '36', 17, MAIN)
+      + label(201, 240, '6 × 6 = 36', 14, INK));
     ctx.caption(m('6 · 6 = 36'));
     var plus = ctx.button('√36 = 6 — השורש הראשי', function () {
       if (answered) return;
@@ -208,11 +208,11 @@
       cue: 'מתחילים באומדן בין שני ריבועים', btn: 'בואו נתחיל ←'
     },
     {
-      mode: 'scene', tA: 'אומדים את √20', sub: 'מקמו את השורש בין 4 ל־5. בגרירה, בכפתורים או בחיצים.',
-      tip: 'השוו את 20 לריבועים 16 ו־25. אחר כך מקמו את √20 על הישר; אפשר לפעול בגרירה, בכפתורים או בחיצים.',
+      mode: 'scene', tA: 'אומדים את √20', sub: 'מקמו את השורש בין 4 ל־5, לעשירית הקרובה. בגרירה, בכפתורים או בחיצים.',
+      tip: 'השוו את 20 לריבועים 16 ו־25. אחר כך מקמו את √20 על הישר, לעשירית הקרובה (4.5); אפשר בגרירה, בכפתורים או בחיצי המקלדת.',
       aspect: [W, H], alt: 'ישר מספרים מ־4 עד 5, עם סמן נגיש להזזה, סימון משוער של √20 והקשר 16 קטן מ־20 קטן מ־25',
       cue: 'מקמו את √20 בין 4 ל־5', cueDone: 'האומדן נמצא בין הריבועים הסמוכים. אפשר להמשיך ←', btn: 'המשך ←',
-      nudge: { target: 'rootHandle', text: 'הזיזו את הסמן אל 4.4 או 4.5 בגרירה, בכפתורים או בחיצים.' },
+      nudge: { target: 'rootHandle', text: 'הזיזו את הסמן אל 4.5 (אומדן לעשירית) בגרירה, בכפתורים או בחיצים.' },
       setup: numberLineScene
     },
     {
@@ -287,8 +287,8 @@
       mode: 'finish', tA: 'יודעים לעבוד עם שורשים', sub: 'אומדן בין ריבועים, שורשים שלמים, גורם ריבועי והשורש הראשי.',
       tip: 'כל הכבוד. שורש ראשי אינו שלילי, ופירוק לגורמים אינו מתיר לפצל שורש של סכום.',
       cue: 'אפשר לתרגל עוד או לשחק שוב', btn: 'שחקו שוב ↻',
-      finalLead: 'שורש של מכפלה אפשר לפשט בתנאים המתאימים; שורש של סכום אינו מתפצל. תמיד זכרו את תחום הסימן:',
-      formula: m('√(x²) = |x|') + ' · ' + m('√(a + b) ≠ √a + √b'),
+      finalLead: 'שורש של מכפלה אפשר לפשט; אין פיצול שורש של סכום, כמו בדוגמה הנגדית. ' + m('x² = a') + ' נותנת שני פתרונות כש־a חיובי, אחד כש־a = 0 ואף פתרון כש־a שלילי. לדוגמה ' + m('√((−3)²) = √9 = 3 = |−3|') + ':',
+      formula: m('√(x²) = |x|') + ' · ' + m('√(9 + 16) = 5') + ' · ' + m('√9 + √16 = 7'),
     }
   ];
 
