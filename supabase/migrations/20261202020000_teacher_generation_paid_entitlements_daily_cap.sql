@@ -24,6 +24,7 @@
 --        created on the same day, the 7th is refused with `PT429 DAILY_ATTEMPT_LIMIT`
 --        until midnight `Asia/Jerusalem`.
 begin;
+set local lock_timeout = '5s';
 
 create table noam_teacher_access.generation_plan_limits (
   plan text primary key check (plan in ('monthly', 'yearly')),
@@ -142,10 +143,11 @@ begin
     );
   end if;
 
-  paid := case
-    when p_account_id is null then noam_teacher_access.self_generation_entitlement()
-    else noam_teacher_access.generation_entitlement(actor)
-  end;
+  if p_account_id is null then
+    paid := noam_teacher_access.self_generation_entitlement();
+  else
+    paid := noam_teacher_access.generation_entitlement(actor);
+  end if;
 
   if coalesce((paid ->> 'active')::boolean, false) then
     daily_cap := (paid ->> 'dailyLimit')::int;
