@@ -1,4 +1,6 @@
 ---
+import { GROW_PAYMENT_URL_PRIVATE_LESSON_200 } from 'astro:env/server';
+import { privateLessonPaymentUrl } from '../lib/privateLessonPayment';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CheckoutSecurity from '../components/CheckoutSecurity.astro';
 import business from '../data/business.json';
@@ -9,6 +11,8 @@ export const prerender = false;
 // come first, and only then the customer moves on to the Grow payment page.
 // The details are checked in the browser and are not sent to this site or
 // stored by it; the payer details are entered on the payment page itself.
+const paymentUrl = privateLessonPaymentUrl(GROW_PAYMENT_URL_PRIVATE_LESSON_200);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
 ---
 <BaseLayout
@@ -28,13 +32,14 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
       <h1>הזמנת שיעור פרטי עם נועם</h1>
       <p class="co-lede">
         <strong>{privateLessonOfferText()}</strong><br />
-        משלמים פעם אחת. אחרי התשלום מתאמים עם נועם מועד לשיעור.
+        {paymentUrl ? 'משלמים פעם אחת. אחרי התשלום מתאמים עם נועם מועד לשיעור.' : 'ההזמנה המקוונת אינה זמינה כרגע. אפשר לפנות לנועם לתיאום שיעור.'}
       </p>
     </header>
 
     <!-- method="dialog": without the script below a submit does nothing, so the
          details can never be sent as a query string of this page. -->
-    <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={PRIVATE_LESSON.paymentUrl}>
+    {paymentUrl && (
+    <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={paymentUrl}>
       <CheckoutSecurity checkout="lesson" />
       <h2 class="co-sub">פרטים להזמנת השיעור</h2>
       <p class="co-hint">
@@ -105,6 +110,7 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
       </noscript>
       <p class="co-status" role="status" aria-live="polite" data-checkout-status></p>
     </form>
+    )}
 
     <section class="co-help" aria-label="עזרה">
       <h2>צריך עזרה?</h2>

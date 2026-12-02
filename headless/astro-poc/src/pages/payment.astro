@@ -50,7 +50,7 @@ const plans = [
     price: formatTeacherPrice(offer.prices.monthly),
     priceLabel: `${formatTeacherPrice(offer.prices.monthly)} ש״ח${monthlyPeriod}`,
     note: `${offer.promotion ? `מחודש התשלום השני המחיר הוא ${PLANS.monthly.price} ש״ח לחודש. ` : ''}גישה לכלי המורים. כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.`,
-    meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.',
+    meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת בלי דמי ביטול. החיובים הבאים נעצרים בתוך שלושה ימי עסקים ממסירת הודעת הביטול. הגישה נשמרת עד סוף החודש ששולם.',
   },
   {
     id: 'yearly' as PlanId,
