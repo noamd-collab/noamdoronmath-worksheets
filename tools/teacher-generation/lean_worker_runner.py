@@ -171,17 +171,6 @@ def _normalize_lesson_for_lean_skill(lesson: dict, entry: dict) -> dict:
     return adapted
 
 
-def _catalog_title_and_rule(cat: dict, entry: dict, rules: dict, goal: str, fallback_title: str, fallback_rule: str) -> tuple[str, str]:
-    key = entry.get("structuredSourceKey")
-    src = (cat.get("structuredSources") or {}).get(key) if key else None
-    if isinstance(src, dict):
-        goal_rules = src.get("goalRules") or {}
-        rule_txt = goal_rules.get(goal) or src.get("rule") or fallback_rule
-        title_txt = src.get("title") or entry.get("title") or fallback_title
-        return str(title_txt), str(rule_txt)
-    return str(fallback_title or entry.get("title") or "דף עבודה"), str(fallback_rule or "קראו ופתרו.")
-
-
 def author_and_render_lean_job(
     lesson: dict,
     target: Path,
@@ -205,13 +194,59 @@ def author_and_render_lean_job(
     elem_dir = verified["elementaryDir"]
     mid_dir = verified["middleDir"]
     scripts_dir = lean_dir / "scripts"
-    for p in (str(app_dir), str(scripts_dir)):
+    for p in (str(mid_dir), str(app_dir), str(scripts_dir)):
         if p not in sys.path:
             sys.path.insert(0, p)
 
+    prev_mid_env = os.environ.get("MIDDLE_SKILL_PATH")
+    os.environ["MIDDLE_SKILL_PATH"] = str(mid_dir)
+    try:
+        return _run_lean_job_body(
+            lesson=lesson,
+            target=target,
+            app_dir=app_dir,
+            lean_dir=lean_dir,
+            elem_dir=elem_dir,
+            mid_dir=mid_dir,
+            verified=verified,
+            key=key,
+            endpoint=endpoint,
+            chosen_model=chosen_model,
+            set_phase=set_phase,
+            lost_check=lost_check,
+            claimed_at=claimed_at,
+            metadata=metadata,
+            summary=summary,
+        )
+    finally:
+        if prev_mid_env is None:
+            os.environ.pop("MIDDLE_SKILL_PATH", None)
+        else:
+            os.environ["MIDDLE_SKILL_PATH"] = prev_mid_env
+
+
+def _run_lean_job_body(
+    *,
+    lesson: dict,
+    target: Path,
+    app_dir: Path,
+    lean_dir: Path,
+    elem_dir: Path,
+    mid_dir: Path,
+    verified: dict,
+    key: str,
+    endpoint: str,
+    chosen_model: str,
+    set_phase,
+    lost_check,
+    claimed_at: float | None,
+    metadata: dict | None,
+    summary: dict | None,
+) -> tuple[dict, Path]:
     import catalog_registry
     import cloud_author_adapter as caa
     import rule_extractor
+    from run_cloud_experiment import _catalog_title_and_rule
     import teacher_generator as tg
 
     tg.DEFAULT_GENERATOR_REPO = app_dir

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -12,17 +13,33 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import docx
+import fitz
+
 HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE))
+for _p in (str(HERE), str(HERE / "lean_skill" / "scripts")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from catalog_registry import load_topic_catalog
 import lean_worker_runner as lwr
 import provider
 import remote_worker
+import run_cloud_experiment as rce
+from runtime_catalog import catalog as load_rc
 from validation import GenerationError
 
-SAVED_V2816_ROOT = Path(
-    "/Users/noamdoron/Desktop/הוראה ובית ספר/לאתר noamdoronmath/Skills for the Website/teacher-worksheet-generator/experiments/claude-live-v2816-terra/live_work/gpt-6.1-terra"
+EXP_ROOT = Path(
+    "/Users/noamdoron/Desktop/הוראה ובית ספר/לאתר noamdoronmath/Skills for the Website/teacher-worksheet-generator/experiments"
 )
+SAVED_V2816_ROOT = EXP_ROOT / "claude-live-v2816-terra" / "live_work" / "gpt-6.1-terra"
 ELEM_105_DIR = Path("/Users/noamdoron/agy-site/staged-reference-skills/elementary-1.0.5/hebrew-math-worksheet-elementary")
+MULTICALL_CASES = (
+    ("claude-v2817-replay-live-v2813/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),
+    ("claude-v2817-replay-live-v289/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),
+    ("claude-v2817-replay-stability/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", False),
+    ("claude-v2817-replay-terra-v26run/live_work/gpt-6.1-terra/03_g5_tables_average", True),
+)
 
 
 class _FakeHTTPResponse:
@@ -48,6 +65,19 @@ class _FakeOpener:
     def open(self, req, timeout=None):
         self.requests.append((req, timeout))
         return _FakeHTTPResponse(self.reply_bytes, 200)
+
+
+class _SeqFakeOpener:
+    def __init__(self, replies: list[bytes]):
+        self.replies = list(replies)
+        self.requests = []
+
+    def open(self, req, timeout=None):
+        idx = len(self.requests)
+        self.requests.append((req, timeout))
+        if idx >= len(self.replies):
+            raise AssertionError("Worker made more HTTP calls than saved replies")
+        return _FakeHTTPResponse(self.replies[idx], 200)
 
 
 class _FakeSupabaseRemote:
@@ -78,6 +108,33 @@ class _FakeSupabaseRemote:
         raise AssertionError(f"Unexpected remote call: {method} {path}")
 
 
+def _pdf_pages_pixel_equal(pdf_a: bytes, pdf_b: bytes, dpi: int = 150) -> tuple[int, list[int]]:
+    doc_a = fitz.open(stream=pdf_a, filetype="pdf")
+    doc_b = fitz.open(stream=pdf_b, filetype="pdf")
+    try:
+        if len(doc_a) != len(doc_b):
+            return max(len(doc_a), len(doc_b)), list(range(1, max(len(doc_a), len(doc_b)) + 1))
+        changed: list[int] = []
+        for idx in range(len(doc_a)):
+            pix_a = doc_a[idx].get_pixmap(dpi=dpi, alpha=False)
+            pix_b = doc_b[idx].get_pixmap(dpi=dpi, alpha=False)
+            if (pix_a.width, pix_a.height, pix_a.samples) != (pix_b.width, pix_b.height, pix_b.samples):
+                changed.append(idx + 1)
+        return len(doc_a), changed
+    finally:
+        doc_a.close()
+        doc_b.close()
+
+
+def _docx_lines(blob: bytes) -> list[str]:
+    doc = docx.Document(io.BytesIO(blob))
+    lines = [p.text for p in doc.paragraphs if p.text.strip()]
+    for table in doc.tables:
+        for row in table.rows:
+            lines.append(" | ".join(cell.text.strip() for cell in row.cells))
+    return lines
+
+
 class LeanWorkerIntegrationTests(unittest.TestCase):
     def test_lean_lock_verifies_bundled_2817_and_extracts_middle_734_deterministically(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,24 +152,19 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 info = lwr.verify_lean_runtime(HERE, require_extracted_middle=True)
                 self.assertEqual(info["leanSkillVersion"], "2.8.17-cloud-pdf-docx")
                 self.assertEqual(info["middleReferenceVersion"], "7.3.4-dev")
-                # Tampering with any file inside extracted middle-7.3.4 fails closed
                 (mid_out / "SKILL.md").write_text("tampered", encoding="utf-8")
                 with self.assertRaises(GenerationError) as caught:
                     lwr.verify_lean_runtime(HERE, require_extracted_middle=True)
                 self.assertEqual(caught.exception.code, "SKILL_LOCK_MISMATCH")
 
     @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
-    def test_remote_worker_processes_openai_lean_job_end_to_end_at_zero_cost(self):
-        from runtime_catalog import catalog as load_rc
-
+    def test_remote_worker_processes_all_5_paid_sheets_pixel_identically_at_zero_cost(self):
+        cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
         rc = load_rc()
-        cases = [
-            ("01_g3_division_practice", 3, "ג10", 12, "22222222-2222-4222-8222-222222222201"),
-            ("04_g7_equations", 7, "g7:equations", 20, "22222222-2222-4222-8222-222222222204"),
-            ("05_g8_pythagoras_geo", 8, "g8:pythagoras", 20, "22222222-2222-4222-8222-222222222205"),
-        ]
+        rc_topics = {t["topicId"]: t for t in rc.topics}
         owner_id = "33333333-3333-4333-8333-333333333333"
         lease_token = "44444444-4444-4444-8444-444444444444"
+        total_pages = 0
 
         with tempfile.TemporaryDirectory() as tmp:
             mid_out = Path(tmp) / "middle-7.3.4"
@@ -127,30 +179,21 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
                 "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
             }
-            for folder_name, grade_num, topic_id, q_count, job_id in cases:
-                with self.subTest(case=folder_name):
-                    raw_reply_bytes = (SAVED_V2816_ROOT / folder_name / "raw-response.json").read_bytes()
-                    req_saved = json.loads((SAVED_V2816_ROOT / folder_name / "request.json").read_text(encoding="utf-8"))
-                    user_payload = json.loads(req_saved["messages"][1]["content"])
-                    topic_concepts = len(next(t for t in rc.topics if t["topicId"] == topic_id)["concepts"])
-                    lesson = {
-                        "version": 3,
-                        "gradeNumber": grade_num,
-                        "topicId": topic_id,
-                        "level": "b",
-                        "lessonGoal": user_payload.get("lessonGoal", "practice"),
-                        "lastLesson": user_payload.get("lastLesson") or "תרגלנו בשיעור האחרון את הנושא.",
-                        "alreadyLearned": user_payload.get("alreadyLearned") or ["בסיס הנושא"],
-                        "minutes": 45,
-                        "questionCount": q_count,
-                        "explicitShortSheet": False,
-                        "lessonBoundary": {
-                            "version": 1,
-                            "kind": "curriculum_scope",
-                            "curriculumSha256": rc.sha256,
-                            "conceptIds": [f"{topic_id}#{i}" for i in range(min(4, topic_concepts))],
-                        },
+            for idx, case in enumerate(rce.BENCHMARK_CASES, start=1):
+                cid = case["id"]
+                with self.subTest(case=cid):
+                    saved_dir = SAVED_V2816_ROOT / cid
+                    raw_reply_bytes = (saved_dir / "raw-response.json").read_bytes()
+                    saved_req = json.loads((saved_dir / "request.json").read_text(encoding="utf-8"))
+                    topic = rc_topics[case["topicId"]]
+                    lesson = dict(rce._build_lesson(cat, case))
+                    lesson["lessonBoundary"] = {
+                        "version": 1,
+                        "kind": "curriculum_scope",
+                        "curriculumSha256": rc.sha256,
+                        "conceptIds": [f"{case['topicId']}#{i}" for i in range(len(topic["concepts"]))],
                     }
+                    job_id = f"22222222-2222-4222-8222-{idx:012d}"
                     job = {
                         "id": job_id,
                         "owner_id": owner_id,
@@ -170,23 +213,106 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                     self.assertEqual(len(fake_opener.requests), 1)
                     sent_req, _ = fake_opener.requests[0]
                     self.assertEqual(sent_req.full_url, provider.OPENAI_CHAT_URL)
-                    self.assertEqual(len(fake_remote.uploads), 2)
+                    self.assertEqual(json.loads(sent_req.data.decode("utf-8")), saved_req)
+
                     pdf_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.pdf"
                     docx_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.docx"
-                    self.assertTrue(fake_remote.uploads[pdf_key].startswith(b"%PDF-"))
-                    self.assertTrue(fake_remote.uploads[docx_key].startswith(b"PK"))
+                    self.assertEqual(len(fake_remote.uploads), 2)
+                    paid_pdf = (saved_dir / "pipeline" / "deliverables" / "sheet.pdf").read_bytes()
+                    paid_docx = (saved_dir / "pipeline" / "deliverables" / "sheet.docx").read_bytes()
+                    pages, changed = _pdf_pages_pixel_equal(fake_remote.uploads[pdf_key], paid_pdf)
+                    self.assertEqual(changed, [], f"PDF pixel diff in {cid}: pages {changed}")
+                    total_pages += pages
+                    self.assertEqual(_docx_lines(fake_remote.uploads[docx_key]), _docx_lines(paid_docx))
 
                     final_patch = fake_remote.patches[-1]
                     self.assertEqual(final_patch["status"], "needs_review")
-                    self.assertEqual(final_patch["phase"], "needs_review")
                     res = final_patch["result"]
                     self.assertIs(res["automatedChecksPassed"], True)
                     self.assertEqual(res["skill"]["version"], "2.8.17-cloud-pdf-docx")
-                    self.assertTrue(all(c["status"] == "PASS" for c in res["checks"]))
-                    self.assertEqual({a["kind"] for a in res["artifacts"]}, {"pdf", "docx"})
                     for a in res["artifacts"]:
                         uploaded = fake_remote.uploads[pdf_key if a["kind"] == "pdf" else docx_key]
                         self.assertEqual(hashlib.sha256(uploaded).hexdigest(), a["sha256"])
+
+            self.assertEqual(total_pages, 42)
+
+    @unittest.skipUnless(
+        all((EXP_ROOT / rel).is_dir() for rel, _ in MULTICALL_CASES) and ELEM_105_DIR.is_dir(),
+        "Requires local saved v2817 multicall replay dirs and elementary skill",
+    )
+    def test_remote_worker_multicall_repairs_match_verified_2817_runner_at_zero_cost(self):
+        cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
+        rc = load_rc()
+        rc_topics = {t["topicId"]: t for t in rc.topics}
+        owner_id = "33333333-3333-4333-8333-333333333333"
+        lease_token = "44444444-4444-4444-8444-444444444444"
+        total_requests_checked = 0
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mid_out = Path(tmp) / "middle-7.3.4"
+            lwr.install_middle_734_archive(HERE, mid_out)
+            work_root = (Path(tmp) / "jobs").resolve()
+            work_root.mkdir()
+            env = {
+                "TEACHER_AUTHOR_PROVIDER": "openai",
+                "OPENAI_API_KEY": "sk-proj-FIXTURE-NEVER-SENT-OVER-NETWORK",
+                "OPENAI_MODEL": "gpt-6.1-terra",
+                "ELEMENTARY_SKILL_PATH": str(ELEM_105_DIR),
+                "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
+                "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
+            }
+            for idx, (rel_dir, expect_pass) in enumerate(MULTICALL_CASES, start=51):
+                with self.subTest(run=rel_dir):
+                    saved_dir = EXP_ROOT / rel_dir
+                    cid = saved_dir.name
+                    case = next(c for c in rce.BENCHMARK_CASES if c["id"] == cid)
+                    topic = rc_topics[case["topicId"]]
+                    lesson = dict(rce._build_lesson(cat, case))
+                    lesson["lessonBoundary"] = {
+                        "version": 1,
+                        "kind": "curriculum_scope",
+                        "curriculumSha256": rc.sha256,
+                        "conceptIds": [f"{case['topicId']}#{i}" for i in range(len(topic["concepts"]))],
+                    }
+                    reply_files = ["raw-response.json"] + sorted(p.name for p in saved_dir.glob("repair-response-*.json"))
+                    req_files = ["request.json"] + sorted(p.name for p in saved_dir.glob("repair-request-*.json"))
+                    opener = _SeqFakeOpener([(saved_dir / name).read_bytes() for name in reply_files])
+                    job_id = f"22222222-2222-4222-8222-{idx:012d}"
+                    job = {
+                        "id": job_id,
+                        "owner_id": owner_id,
+                        "status": "running",
+                        "lease_token": lease_token,
+                        "lease_until": (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat(),
+                        "lesson": lesson,
+                    }
+                    fake_remote = _FakeSupabaseRemote(job_id, owner_id)
+                    if expect_pass:
+                        with patch.dict(os.environ, env, clear=False), \
+                             patch("provider.build_opener", return_value=opener), \
+                             patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
+                            remote_worker.process_job(fake_remote, job, work_root)
+                    else:
+                        with patch.dict(os.environ, env, clear=False), \
+                             patch("provider.build_opener", return_value=opener), \
+                             patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")), \
+                             self.assertRaises(GenerationError):
+                            remote_worker.process_job(fake_remote, job, work_root)
+
+                    self.assertEqual(len(opener.requests), len(req_files))
+                    for (sent_req, _), req_name in zip(opener.requests, req_files):
+                        sent_obj = json.loads(sent_req.data.decode("utf-8"))
+                        saved_obj = json.loads((saved_dir / req_name).read_text(encoding="utf-8"))
+                        self.assertEqual(sent_obj, saved_obj, f"Request mismatch in {rel_dir}/{req_name}")
+                        total_requests_checked += 1
+
+                    if expect_pass:
+                        pdf_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.pdf"
+                        paid_pdf = (saved_dir / "pipeline" / "deliverables" / "sheet.pdf").read_bytes()
+                        _, changed = _pdf_pages_pixel_equal(fake_remote.uploads[pdf_key], paid_pdf)
+                        self.assertEqual(changed, [], f"PDF pixel diff in {rel_dir}: pages {changed}")
+
+            self.assertEqual(total_requests_checked, 11)
 
 
 if __name__ == "__main__":
