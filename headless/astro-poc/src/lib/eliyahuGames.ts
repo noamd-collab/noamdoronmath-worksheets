@@ -580,7 +580,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '🔁',
     links: [{ href: '/number-patterns-grade-7', label: 'חוקיות לכיתה ז׳' }, { href: '/patterns-and-graphs-grade-7', label: 'חוקיות וגרפים לכיתה ז׳' }],
-    topics: [{ grade: 7, topic: 21, coverage: 'partial' }],
+    topics: [{ grade: 7, topic: 21, coverage: 'full' }],
     theme: FOREST,
     kind: 'engine',
     playPath: '/games/chukiyot-vedfusim/play'
@@ -595,7 +595,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '⚙️',
     links: [{ href: '/algebraic-expressions-grade-7', label: 'ביטויים אלגבריים לכיתה ז׳' }, { href: '/algebraic-language-grade-7', label: 'שפה אלגברית לכיתה ז׳' }],
-    topics: [{ grade: 7, topic: 22, coverage: 'partial' }, { grade: 7, topic: 23, coverage: 'partial' }],
+    topics: [{ grade: 7, topic: 22, coverage: 'partial' }, { grade: 7, topic: 23, coverage: 'full' }],
     theme: AMBER,
     kind: 'engine',
     playPath: '/games/mechonat-hahatsava/play'
@@ -610,7 +610,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     gradeOrder: 7,
     emoji: '🧱',
     links: [{ href: '/equations-advanced-grade-7', label: 'סוגריים וחוק הפילוג לכיתה ז׳' }, { href: '/distributive-law-grade-9', label: 'חוק הפילוג המורחב לכיתה ט׳' }],
-    topics: [{ grade: 7, topic: 38, coverage: 'partial' }, { grade: 9, topic: 1, coverage: 'partial' }],
+    topics: [{ grade: 7, topic: 38, coverage: 'full' }, { grade: 9, topic: 1, coverage: 'partial' }],
     theme: EMBER,
     kind: 'engine',
     playPath: '/games/model-hashetach/play'
@@ -1517,8 +1517,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/congruent-polygons-transformations-grade-9', label: 'מצולעים חופפים וטרנספורמציות — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 23, coverage: 'partial' }],
+    links: [
+      { href: '/congruent-polygons-transformations-grade-9', label: 'מצולעים חופפים וטרנספורמציות — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/congruent-polygons-transformations-grade-7', label: 'מצולעים חופפים וטרנספורמציות לכיתה ז׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 23, coverage: 'partial' },
+      { grade: 7, topic: 17, coverage: 'partial' }
+    ],
     theme: OCEAN,
     kind: 'engine',
     playPath: '/games/congruent-polygons-transformations-grade9/play'
@@ -1555,8 +1561,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/pythagoras-applications-grade-9', label: 'פיתגורס חלק 2 — שימושים — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 25, coverage: 'partial' }],
+    links: [
+      { href: '/pythagoras-applications-grade-9', label: 'פיתגורס חלק 2 — שימושים — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/pythagoras-applications-grade-7', label: 'פיתגורס חלק 2 — שימושים לכיתה ז׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 25, coverage: 'partial' },
+      { grade: 7, topic: 43, coverage: 'partial' }
+    ],
     theme: EMBER,
     kind: 'engine',
     playPath: '/games/pythagoras-applications-grade9/play'
@@ -1570,8 +1582,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/rectangle-square-area-grade-9', label: 'שטח מלבן וריבוע — העמקה — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 26, coverage: 'partial' }],
+    links: [
+      { href: '/rectangle-square-area-grade-9', label: 'שטח מלבן וריבוע — העמקה — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/rectangle-square-area-grade-7', label: 'שטח מלבן וריבוע לכיתה ז׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 26, coverage: 'partial' },
+      { grade: 7, topic: 18, coverage: 'partial' }
+    ],
     theme: CYAN,
     kind: 'engine',
     playPath: '/games/rectangle-square-area-grade9/play'
@@ -1585,8 +1603,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/triangle-area-grade-9', label: 'שטח משולש — העמקה — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 27, coverage: 'partial' }],
+    links: [
+      { href: '/triangle-area-grade-9', label: 'שטח משולש — העמקה — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/triangle-area-grade-7', label: 'שטח משולש לכיתה ז׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 27, coverage: 'partial' },
+      { grade: 7, topic: 19, coverage: 'partial' }
+    ],
     theme: SLATE,
     kind: 'engine',
     playPath: '/games/triangle-area-grade9/play'
