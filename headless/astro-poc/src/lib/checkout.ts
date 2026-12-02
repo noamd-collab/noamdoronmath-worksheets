@@ -7,6 +7,7 @@
  * server environment so no key or link is ever shipped to the browser bundle.
  */
 
+import { isTeacherLaunchOfferActive } from './teacherLaunchOffer';
 import { normalizePhone, validateCustomer } from './customerDetails';
 
 export { normalizePhone };
@@ -22,6 +23,7 @@ export type CheckoutInput = {
   email?: unknown;
   terms?: unknown;
   reminder?: unknown;
+  quotedPrice?: unknown;
 };
 
 export type NormalizedCheckout = {
@@ -58,14 +60,24 @@ export type Plan = {
 };
 
 /**
- * The two plans exactly as the two Grow payment pages charge them:
- * monthly is a standing order of 39 NIS a month, yearly is one payment of
- * 400 NIS. The amount is the plan identity for a Grow notification.
+ * Standard teacher prices. The time-limited acquisition offer below changes
+ * the first charge only. The provider callback recognizes all valid amounts.
  */
 export const PLANS: Record<PlanId, Plan> = {
   monthly: { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true },
-  yearly: { id: 'yearly', days: 365, grantDays: 365, price: 400, label: 'שנתי', recurring: false },
+  yearly: { id: 'yearly', days: 365, grantDays: 365, price: 325, label: 'שנתי', recurring: false },
 };
+
+/** The sale is for the first monthly charge or one full year. Renewals stay at the base rate. */
+export function teacherOfferAt(now = Date.now()) {
+  const promotion = isTeacherLaunchOfferActive(now);
+  const price = (regular: number) => promotion ? Math.round(regular * 70) / 100 : regular;
+  return { promotion, prices: { monthly: price(PLANS.monthly.price), yearly: price(PLANS.yearly.price) } };
+}
+
+export function formatTeacherPrice(price: number): string {
+  return Number.isInteger(price) ? String(price) : price.toFixed(2);
+}
 
 export function isPlanId(value: unknown): value is PlanId {
   return value === 'monthly' || value === 'yearly';
@@ -98,16 +110,21 @@ export function paymentUrlFor(plan: PlanId, env: Record<string, string | undefin
   return url;
 }
 
+export function availableTeacherPlans(env: Record<string, string | undefined>) {
+  return { monthly: Boolean(paymentUrlFor('monthly', env)), yearly: Boolean(paymentUrlFor('yearly', env)) };
+}
+
 export function buildPaymentRedirect(
   value: NormalizedCheckout,
-  env: Record<string, string | undefined>
+  env: Record<string, string | undefined>,
+  offer = teacherOfferAt()
 ): string | null {
   const base = paymentUrlFor(value.plan, env);
   if (!base) return null;
   const url = new URL(base);
   // Grow pre-fills what it can. The price is fixed on the Grow page itself;
   // the sum here only repeats it.
-  url.searchParams.set('sum', String(PLANS[value.plan].price));
+  url.searchParams.set('sum', formatTeacherPrice(offer.prices[value.plan]));
   url.searchParams.set('description', PLANS[value.plan].recurring
     ? 'גישה לאזור המורים — מסלול חודשי מתחדש'
     : `גישה לאזור המורים — ${PLANS[value.plan].days} יום`);

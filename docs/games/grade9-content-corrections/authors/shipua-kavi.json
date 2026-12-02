@@ -1,0 +1,21 @@
+{
+  "slug": "shipua-kavi",
+  "beforeSha256": "246d6de2693952fdd1badec8eb4f61ec05c3e21bcbc395fdcde68dffc9a4398c",
+  "afterSha256": "e7c30e3ff9a7d7de6a9e1a4ed0cd8bc4b77dfcb3d96db5f0c7d0aa8a4a0a26b5",
+  "fixedIssueCount": 2,
+  "changes": [
+    "תוקנו בדיוק שני הממצאים מתוך שני mathematicalIssues בדוח המקורי, שניהם בחומרה נמוכה. טביעת המקור לפני התיקון תואמת ל-sourceSha256 בדוח.",
+    "ממצא 1: ההנחיה, משוב ההצלחה והרמז בשאלת התלילות מבהירים שמשווים את הערך המוחלט |m|. כלל m הגדול ביותר סויג לכך שכאן כל הישרים עולים. ארבע האפשרויות והתשובה הנכונה y = 6x + 1 נשארו ללא שינוי.",
+    "ממצא 2: הסיכום מייחס את קביעת הגרף באמצעות m ו-b לפונקציה מהצורה y = mx + b בלבד, מדייק ש-b הוא שיעור החיתוך, ומבהיר שלישר אנכי אין שיפוע מוגדר והוא אינו גרף של פונקציה בצורה זו.",
+    "נוספה בדיקת רגרסיה ייעודית לכל ממצא, הטוענת את המקור באמצעות Node VM ולוכדת את ה-spec בפועל. בנוסף נבדקו חישוב השיפועים בתשובות, קואורדינטות השרטוט היורד ושימור תשעה שלבים, ארבע שאלות וארבע מיומנויות, ללא עברית בארגומנטים שהועברו ל-m וללא שברי לוכסן בטקסט הרשום.",
+    "לא שונו מנגנוני גרירה, כפתורים, מקלדת, אנימציה, ממשק או מנוע משותף. לא נמצא flow ייעודי קיים ולכן לא נוצר ולא נערך flow. לא בוצעו פעולות Git, בנייה מלאה או התקנת תלויות."
+  ],
+  "testCommand": "node --check src/games/specs/shipua-kavi.js && node scripts/check-game-specs.mjs shipua-kavi && node --import tsx --test /Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/shipua-kavi-content-corrections-20261201.test.ts",
+  "testResult": "עבר בהרצה סופית מתוך headless/astro-poc: בדיקת תחביר JS תקינה; checker החזיר ok shipua-kavi.js; ארבע בדיקות Node עברו, אפס כישלונות ואפס דילוגים. בהרצה ראשונה היה כשל במבחן החדש עקב השוואת מערכים משני הקשרי VM, שתוקן באמצעות Array.from ללא שינוי בקוד המשחק או בהחלשת הטענה. אלה בדיקות קוד, תוכן וקואורדינטות ב-Node, לא בדיקות דפדפן.",
+  "reportPath": "/Users/noamdoron/CU-Test/.work/g9-topic-tools-20261130/reports/fix20/shipua-kavi.json",
+  "testPath": "/Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/shipua-kavi-content-corrections-20261201.test.ts",
+  "unresolved": [
+    "לא נותר ממצא מתמטי בלתי פתור מבין שני הממצאים שהוקצו. פערי ההיקף missingObjectives בדוח המקורי אינם חלק משני הממצאים ולא הורחבו.",
+    "בדיקות דפדפן בנייד ובמחשב, RTL חזותי, מיקוד, יעדי 44px, גרירה, כפתורים, מקלדת והפחתת תנועה לא בוצעו בהאצלה זו; אין לייחס למבחני Node אימות שלהם. נדרש אימות דפדפן בידי המתזמר."
+  ]
+}

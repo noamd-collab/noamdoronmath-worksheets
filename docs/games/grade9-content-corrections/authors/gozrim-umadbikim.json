@@ -1,0 +1,19 @@
+{
+  "slug": "gozrim-umadbikim",
+  "beforeSha256": "ea5fe3adc005f329db1e98bb9565e303a86700c22b7cad9b1096826b0fa37dbf",
+  "afterSha256": "a7cbef0e1ea0983f26fe57d11173e05e9d651ec540bae03f595b14274e932531",
+  "fixedIssueCount": 1,
+  "changes": [
+    "תוקן 1 מתוך 1 הממצאים במערך mathematicalIssues בדוח המקורי: בקרות a מכונות בסיס עליון ובקרות b מכונות בסיס תחתון, במקום קצר וארוך. גם הנחיית החצים הנגישה בידית a תוקנה לבסיס עליון.",
+    "השינוי במקור ממוקד בכינויים בלבד. לא שונו תחומי ערכים, קואורדינטות, נוסחת שטח, תנאי הצלחה, UI אחר או קובץ flow; לא בוצעו פעולות Git, התקנת תלויות או בנייה מלאה.",
+    "נוספה בדיקת Node VM עם DOM של linkedom: התאמת כינויים לצלעות בכל 360 צירופי הבסיסים והגובה, חישוב שטחים מקואורדינטות, חפיפה בחצי סיבוב והתאמת הצלע המשותפת.",
+    "נבדק שהפתרון a=8,b=2,h=4 מתקבל בכפתורים וגם בהפעלת מאזיני המקלדת והגרירה, ללא פסילת בסיס עליון ארוך מהתחתון. נשמרו תשעה שלבים, ארבעה חידונים, ארבע מיומנויות והנחיות לגרירה, כפתורים וחיצים."
+  ],
+  "testCommand": "node --check src/games/specs/gozrim-umadbikim.js && node scripts/check-game-specs.mjs gozrim-umadbikim && node --import tsx --test /Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/gozrim-umadbikim-content-corrections-20261201.test.ts",
+  "testResult": "עברו בדיקת תחביר JS, checker ממוקד ל-spec ובדיקת הרגרסיה: 4 בדיקות עברו, 0 נכשלו ו-0 דולגו. ההרצה בוצעה מתוך headless/astro-poc עם התלויות הקיימות בלבד. אלו בדיקות קוד ו-DOM מדומה, לא בדיקת דפדפן.",
+  "reportPath": "/Users/noamdoron/CU-Test/.work/g9-topic-tools-20261130/reports/fix20/gozrim-umadbikim.json",
+  "testPath": "/Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/gozrim-umadbikim-content-corrections-20261201.test.ts",
+  "unresolved": [
+    "אין ממצא תוכן פתוח מתוך הממצא היחיד בדוח. אימות חזותי בדפדפן בטלפון ובמחשב, פוקוס נראה, יעדי מגע של 44px והפחתת תנועה לא בוצעו בהאצלה; בדיקות Node אינן מוכיחות אותם."
+  ]
+}

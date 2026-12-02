@@ -1,0 +1,22 @@
+[
+  {
+    "path": "headless/astro-poc/src/data/companion-worker-data.json/guide/sha256",
+    "before": "f6ecae46b0d13c466edf07d97612ccf789398905a27fe4b3be7afd49548989fc",
+    "after": "6e634d5ede529f892a612f337c710759ccfbc165b886f2a043eb35d0c37179e2"
+  },
+  {
+    "path": "headless/astro-poc/src/data/companion-worker-data.json/guide/decoded/records/1513/contains",
+    "before": "שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b². למה (a + b)² ≠ a² + b²?",
+    "after": "שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b². ריבוע סכום — למה בדרך כלל אינו סכום הריבועים?"
+  },
+  {
+    "path": "headless/astro-poc/src/data/companion-worker-data.json/guide/rawBytes",
+    "before": 1483121,
+    "after": 1483172
+  },
+  {
+    "path": "headless/astro-poc/src/data/site-guide.v1.json/records/1513/contains",
+    "before": "שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b². למה (a + b)² ≠ a² + b²?",
+    "after": "שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b². ריבוע סכום — למה בדרך כלל אינו סכום הריבועים?"
+  }
+]

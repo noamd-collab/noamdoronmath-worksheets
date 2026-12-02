@@ -372,6 +372,79 @@
     ctx.draw(chainSvg(48, 67, true));
   }
 
+  function bisectScene(ctx) {
+    var cx = 90, cy = 235, R = 150, B0 = 30, TOT = 80, t = 55, done = false;
+    var s = '<path id="g1" d="" fill="' + WARM_SOFT + '" stroke="' + WARM + '" stroke-width="1.5"/>'
+      + '<path id="g2" d="" fill="' + SOFT + '" stroke="' + LINE + '" stroke-width="1.5"/>';
+    var e0 = P(cx, cy, R + 20, B0), e1 = P(cx, cy, R + 20, B0 + TOT);
+    s += seg(cx, cy, e0[0], e0[1], INK, 3) + seg(cx, cy, e1[0], e1[1], INK, 3)
+      + '<line id="mid" x1="' + cx + '" y1="' + cy + '" x2="0" y2="0" stroke="' + WARM + '" stroke-width="4" stroke-linecap="round"/>'
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + INK + '"/>'
+      + '<g id="lb"></g><style>#hG:focus-visible #hK{stroke:' + INK + ';stroke-width:5}#hG:focus{outline:none}</style>'
+      + '<g id="hG" tabindex="0" role="slider" aria-label="הקרן הכתומה; מקשי חצים" aria-valuemin="10" aria-valuemax="70" aria-valuenow="55" style="cursor:grab"><circle id="hK" cx="0" cy="0" r="12" fill="' + WARM + '"/><circle id="hGr" cx="0" cy="0" r="31" fill="transparent"/></g>';
+    ctx.draw(s);
+    function render() {
+      var a = B0 + t, u = TOT - t, q = P(cx, cy, R + 20, a);
+      ctx.el('g1').setAttribute('d', sector(cx, cy, R, B0, a));
+      ctx.el('g2').setAttribute('d', sector(cx, cy, R, a, B0 + TOT));
+      ctx.el('mid').setAttribute('x2', q[0]); ctx.el('mid').setAttribute('y2', q[1]);
+      ['hK', 'hGr'].forEach(function (i) { ctx.el(i).setAttribute('cx', q[0]); ctx.el(i).setAttribute('cy', q[1]); });
+      ctx.el('lb').innerHTML = label(cx, cy, 100, B0, a, t + '°', '#b45309', '', 15) + label(cx, cy, 100, a, B0 + TOT, u + '°', MAIN, '', 15);
+      ctx.el('hG').setAttribute('aria-valuenow', t);
+      ctx.el('hG').setAttribute('aria-valuetext', t + ' ו־' + u + ' מעלות');
+      ctx.caption(m(t + '° + ' + u + '° = 80°'));
+      if (!done) ctx.note(m(t + '°') + ' מול ' + m(u + '°') + ', הפרש ' + m(Math.abs(t - u) + '°') + '.');
+    }
+    function fin() {
+      if (done || t !== 40) return;
+      done = true;
+      ctx.sfx('correct'); ctx.burst(18);
+      ctx.note(m('80°') + ' חולקה ל־' + m('40°') + ' ו־' + m('40°') + '. חוצה זווית יוצר שתי זוויות שוות.', 'good');
+      ctx.solved();
+    }
+    function set(n) {
+      n = Math.max(10, Math.min(70, Math.round(n)));
+      if (n !== t) { t = n; ctx.sfx('tick'); render(); }
+    }
+    ctx.drag(ctx.el('hG'), {
+      move: function (x, y) {
+        var a = Math.atan2(cy - y, x - cx) * 180 / Math.PI;
+        if (a < 0) a += 360;
+        set(a - B0);
+      },
+      end: fin
+    });
+    ctx.el('hG').addEventListener('keydown', function (ev) {
+      var k = ev.key, d = 0;
+      if (k === 'ArrowLeft' || k === 'ArrowUp') d = 1;
+      else if (k === 'ArrowRight' || k === 'ArrowDown') d = -1;
+      else if (k === 'Home') { ev.preventDefault(); set(10); fin(); return; }
+      else if (k === 'End') { ev.preventDefault(); set(70); fin(); return; }
+      else return;
+      ev.preventDefault(); set(t + d); fin();
+    });
+    ctx.button('− הזז קרן', function () { set(t - 5); fin(); }, { id: 'bisMinus' });
+    ctx.button('+ הזז קרן', function () { set(t + 5); fin(); }, { id: 'bisPlus' });
+    ctx.register('bis', ctx.el('hG'));
+    render();
+  }
+
+  function fan(angs, labs) {
+    return function (ctx) {
+      var tot = 0, i;
+      angs.forEach(function (a) { tot += a; });
+      var cx = 201, cy = tot > 180 ? 150 : 215, a0 = 0, s = '';
+      for (i = 0; i < angs.length; i++) {
+        s += '<path d="' + sector(cx, cy, 100, a0, a0 + angs[i]) + '" fill="' + (i % 2 ? SOFT : WARM_SOFT) + '" stroke="' + (i % 2 ? LINE : WARM) + '" stroke-width="1.5"/>';
+        var e = P(cx, cy, 108, a0 + angs[i]);
+        s += seg(cx, cy, e[0], e[1], INK, 3) + label(cx, cy, 64, a0, a0 + angs[i], labs[i], i % 2 ? MAIN : '#b45309', '', 15);
+        a0 += angs[i];
+      }
+      if (tot <= 180) s += seg(30, cy, 372, cy, INK, 3);
+      ctx.draw(s + '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + INK + '"/>');
+    };
+  }
+
   /* ---------- the game ---------- */
   var W = 402, H = 300;
 
@@ -436,6 +509,19 @@
       setup: chainScene
     },
     {
+      mode: 'scene',
+      tA: 'חוצה זווית',
+      sub: 'זווית של ' + m('80°') + ' וקרן כתומה. הזז אותה בגרירה, בכפתורים או בחיצים עד ששתי הזוויות שוות.',
+      tip: 'חוצה זווית מחלק זווית לשתי זוויות שוות.',
+      cue: 'הזז את הקרן עד ששתי הזוויות שוות',
+      cueDone: 'שוות. אפשר להמשיך ←',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'זווית וקרן כתומה בתוכה',
+      nudge: { target: 'bis', text: 'הזז את הידית.' },
+      setup: bisectScene
+    },
+    {
       mode: 'quiz',
       tA: 'הזווית הקודקודית',
       sub: 'שני ישרים נחתכים, ואחת הזוויות היא ' + m('130°') + '. מה גודל הזווית שממול לה?',
@@ -498,7 +584,7 @@
       tA: 'חישוב בשרשרת',
       sub: 'על ישר יש שלוש זוויות עוקבות: ' + m('48°') + ', זווית חסרה, ו־' + m('67°') + '. מה גודל החסרה?',
       tip: 'כל הזוויות על ישר מסתכמות ב־' + m('180°') + '. חבר את הידועות והחסר את הסכום מ־' + m('180°') + '.',
-      btn: 'לסיכום ←',
+      btn: 'המשך ←',
       aspect: [W, H],
       alt: 'ישר ועליו שלוש זוויות עוקבות: ארבעים ושמונה מעלות, זווית חסרה, ושישים ושבע מעלות',
       setup: chainStill,
@@ -513,6 +599,111 @@
       hints: [
         m('48° + 67°') + ' הן שתי הזוויות הידועות.',
         'הסכום הוא ' + m('115°') + '. כמה חסר לו עד ' + m('180°') + '?'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'הפרש בין צמודות',
+      sub: 'שתי צמודות, אחת גדולה מהשנייה ב־' + m('40°') + '. מה גודלן?',
+      tip: 'סכום ' + m('180°') + ' והפרש ' + m('40°') + '.',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'שתי זוויות צמודות על ישר',
+      setup: fan([70, 110], ['a', 'a + 40']),
+      win: 'נכון.',
+      wrongSay: 'בדוק סכום והפרש.',
+      opts: [
+        { t: '70° ו־110°', c: true, f: m('70 + 110 = 180') + ', ' + m('110 − 70 = 40') + '.' },
+        { t: '75° ו־105°', f: 'ההפרש ' + m('30') + ', לא ' + m('40') + '.' },
+        { t: '60° ו־100°', f: 'הסכום ' + m('160') + ', לא ' + m('180') + '.' },
+        { t: '40° ו־140°', f: 'ההפרש ' + m('100') + '. ' + m('40°') + ' הוא ההפרש.' }
+      ],
+      hints: [
+        'סכום ' + m('180°') + '.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'x בצמודות',
+      sub: 'שתי זוויות צמודות: ' + m('(2x + 10)°') + ' ו־' + m('(3x − 20)°') + '. מה x?',
+      tip: 'צמודות: סכום ' + m('180°') + '.',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'שתי זוויות צמודות בביטויי x',
+      setup: fan([80, 100], ['2x + 10', '3x − 20']),
+      win: 'נכון. ' + m('5x − 10 = 180') + ', ' + m('x = 38') + '.',
+      wrongSay: 'בנה משוואה.',
+      opts: [
+        { t: 'x = 38', c: true, f: m('5x − 10 = 180') + '. הזוויות ' + m('86°') + ' ו־' + m('94°') + '.' },
+        { t: 'x = 36', f: 'הסכום הוא ' + m('5x − 10') + ', לא ' + m('5x') + '.' },
+        { t: 'x = 34', f: 'זה מ־' + m('5x + 10 = 180') + '. ' + m('10 − 20 = −10') + '.' },
+        { t: 'x = 30', f: 'זה מניח שוויון, אבל צמודות מסתכמות ב־' + m('180°') + '.' }
+      ],
+      hints: [
+        m('2x + 3x') + ' ו־' + m('10 − 20') + '.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'x בקודקודיות',
+      sub: 'שתי זוויות קודקודיות: ' + m('(4x − 15)°') + ' ו־' + m('(2x + 25)°') + '. מה גודל כל אחת?',
+      tip: 'קודקודיות שוות. השווה והצב.',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'שני ישרים נחתכים ושתי זוויות קודקודיות בביטויי x',
+      setup: fan([65, 115, 65, 115], ['4x − 15', '', '2x + 25', '']),
+      win: 'נכון. ' + m('x = 20') + ', ושתיהן ' + m('65°') + '.',
+      wrongSay: 'השווה והצב.',
+      opts: [
+        { t: '65°', c: true, f: m('4x − 15 = 2x + 25') + ', ' + m('x = 20') + '.' },
+        { t: '115°', f: 'זו הצמודה, ' + m('180 − 65') + '.' },
+        { t: '20°', f: 'זה x. צריך להציב בביטוי.' },
+        { t: '130°', f: 'זה סכום שתיהן. שאלו על אחת.' }
+      ],
+      hints: [
+        'קודקודיות שוות.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'חוצה זווית עם x',
+      sub: 'OC חוצה את AOB. ' + m('AOB = (5x − 10)°') + ' ו־' + m('AOC = (2x + 5)°') + '. מה גודל AOB?',
+      tip: 'AOB כפולה מ־AOC.',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'זווית AOB וחוצה זווית OC',
+      setup: fan([45, 45], ['2x + 5', '2x + 5']),
+      win: 'נכון. ' + m('x = 20') + ', ' + m('AOB = 90°') + '.',
+      wrongSay: 'AOB כפולה.',
+      opts: [
+        { t: '90°', c: true, f: m('5x − 10 = 4x + 10') + ', ' + m('x = 20') + '.' },
+        { t: '45°', f: 'זו AOC, החצי. שאלו על AOB.' },
+        { t: '15°', f: 'זה מ־' + m('5x − 10 = 2x + 5') + '. AOC רק חצי מ־AOB.' },
+        { t: '180°', f: 'זו זווית שטוחה.' }
+      ],
+      hints: [
+        m('5x − 10 = 2(2x + 5)') + '.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'סיבוב שלם',
+      sub: 'סביב נקודה: ' + m('110°') + ', ' + m('95°') + ' ו־' + m('x') + '. מה x?',
+      tip: 'סביב נקודה: ' + m('360°') + '.',
+      btn: 'לסיכום ←',
+      aspect: [W, H],
+      alt: 'שלוש זוויות סביב נקודה',
+      setup: fan([110, 95, 155], ['110°', '95°', 'x']),
+      win: 'מעולה. סיבוב שלם: ' + m('360°') + '.',
+      wrongSay: 'הפחת את הידועות מ־' + m('360°') + '.',
+      opts: [
+        { t: '155°', c: true, f: m('360 − 205 = 155') + '.' },
+        { t: '85°', f: 'זה ' + m('180 − 95') + '. סביב נקודה ' + m('360°') + '.' },
+        { t: '205°', f: 'זה סכום הידועות. הפחת מ־' + m('360°') + '.' },
+        { t: '70°', f: 'זה ' + m('180 − 110') + '. התעלמת מ־' + m('95°') + '.' }
+      ],
+      hints: [
+        m('110 + 95 = 205') + '.'
       ]
     },
     {
@@ -533,9 +724,14 @@
     steps: steps,
     skills: [
       { step: 2, name: 'זוויות צמודות', math: '180° − a' },
-      { step: 4, name: 'זוויות קודקודיות', math: 'a = a' },
-      { step: 6, name: 'זוויות מתאימות', math: '70° = 70°' },
-      { step: 7, name: 'שרשרת על ישר', math: '180° − 115°' }
+      { step: 5, name: 'זוויות קודקודיות', math: 'a = a' },
+      { step: 7, name: 'זוויות מתאימות', math: '70° = 70°' },
+      { step: 8, name: 'שרשרת על ישר', math: '180° − 115°' },
+      { step: 9, name: 'הפרש בין צמודות', math: 'a + b = 180°' },
+      { step: 10, name: 'משוואה עם x', math: '5x − 10 = 180' },
+      { step: 11, name: 'x בקודקודיות', math: '4x − 15 = 2x + 25' },
+      { step: 12, name: 'חוצה זווית', math: '5x − 10 = 2(2x + 5)' },
+      { step: 13, name: 'סיבוב שלם', math: '360° − 205°' }
     ],
     bonus: {
       label: 'מכונת הזוויות 🎲',

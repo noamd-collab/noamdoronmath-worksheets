@@ -40,6 +40,19 @@ def check(require_provider=False):
             result['skills'][kind]={'status':'PASS','version':pin['version'],'sha256':pin['sha256']}
         except GenerationError as e:
             result['ready']=False;result['skills'][kind]={'status':'FAIL','reason':e.code}
+    selected_provider = None
+    try:
+        selected_provider = author_provider()
+    except GenerationError:
+        selected_provider = None
+    try:
+        from lean_worker_runner import verify_lean_runtime
+        lean_info=verify_lean_runtime(Path(__file__).resolve().parent,require_extracted_middle=(selected_provider=='openai'))
+        result['skills']['lean']={'status':'PASS','version':lean_info['leanSkillVersion'],'sha256':lean_info['leanSkillSha256']}
+    except GenerationError as e:
+        if selected_provider=='openai':
+            result['ready']=False
+        result['skills']['lean']={'status':'FAIL','reason':e.code}
     try:
         from runtime_catalog import catalog, PROFILE
         from general_source import authoring_schema, validate_source

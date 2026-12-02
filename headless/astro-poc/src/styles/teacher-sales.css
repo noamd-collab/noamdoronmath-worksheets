@@ -106,6 +106,7 @@
 .teacher-sales .sales-price-note { margin: 30px auto 4px; font-size: 15px; text-align: center; }
 .teacher-sales .sales-free { margin-top: 12px; text-align: center; }
 .teacher-sales :is(.sales-free,.sales-questions,.sales-contact) a { display: inline; color: var(--teal-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.teacher-sales .sales-plan-checkout { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .teacher-sales .sales-free svg { vertical-align: middle; }
 
 .teacher-sales .sales-questions { display: grid; padding-top: 0; }

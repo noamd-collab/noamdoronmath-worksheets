@@ -58,7 +58,7 @@
       // The server returns only an allowlisted same-origin teacher path.
       var destination = new URL(result.returnTo, location.origin);
       var checkout = /^\/payment\?plan=(monthly|yearly)$/.test(result.returnTo);
-      var teacherPath = /^\/teachers\/(start|app|generate)$/.test(destination.pathname);
+      var teacherPath = /^\/teachers\/(start|app|generate|subscription)$/.test(destination.pathname);
       if (destination.origin !== location.origin || destination.hash || (!teacherPath && !checkout)) throw new Error('INVALID_RETURN');
       leaving = true;
       location.replace(destination.pathname + destination.search);

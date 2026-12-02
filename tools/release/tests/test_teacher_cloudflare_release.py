@@ -210,6 +210,16 @@ class GuardTests(unittest.TestCase):
                 with self.assertRaises(guard.GuardError):guard.runtime_secrets(path,repo,'a'*64)
             write();path.write_text(path.read_text()[:-1]+',"QWEN_MODEL":"duplicate"}')
             with self.assertRaisesRegex(guard.GuardError,'DUPLICATE_RUNTIME_SECRET'):guard.runtime_secrets(path,repo,'a'*64)
+            openai_values={'TEACHER_CLOUD_OPERATOR_KEY':'a'*64,'TEACHER_GENERATION_SERVICE_KEY':'fixture-service',
+                           'TEACHER_AUTHOR_PROVIDER':'openai','OPENAI_API_KEY':'fixture-openai-not-a-secret',
+                           'OPENAI_MODEL':'gpt-6.1-terra'}
+            write(openai_values)
+            self.assertEqual(guard.runtime_secrets(path,repo,'a'*64),openai_values)
+            for bad_openai in ({k:v for k,v in openai_values.items() if k!='OPENAI_API_KEY'},
+                               {**openai_values,'TEACHER_AUTHOR_PROVIDER':'unknown'},
+                               {**openai_values,'OPENAI_BASE_URL':'https://example.invalid'}):
+                write(bad_openai)
+                with self.assertRaises(guard.GuardError):guard.runtime_secrets(path,repo,'a'*64)
 
     def test_wrangler_environment_pins_destination_and_disables_sensitive_disk_logs(self):
         hostile={'WRANGLER_WRITE_LOGS':'true','WRANGLER_LOG_SANITIZE':'false',

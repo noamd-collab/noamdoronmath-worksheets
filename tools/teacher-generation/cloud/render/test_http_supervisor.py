@@ -83,6 +83,11 @@ class ConfigurationTests(unittest.TestCase):
         r = m.ProcessRunner({'WORKER_WAKE_SECRET': KEY, 'TEACHER_AUTHOR_PROVIDER': 'gemini', 'GEMINI_API_KEY': 'fake',
                              'GEMINI_MODEL': 'model', 'GEMINI_BASE_URL': 'https://example.invalid', 'GOOGLE_API_KEY': 'other'})
         self.assertEqual(r.env, {'TEACHER_AUTHOR_PROVIDER': 'gemini', 'GEMINI_API_KEY': 'fake', 'GEMINI_MODEL': 'model'})
+        r = m.ProcessRunner({'WORKER_WAKE_SECRET': KEY, 'TEACHER_AUTHOR_PROVIDER': 'openai', 'OPENAI_API_KEY': 'fake',
+                             'OPENAI_MODEL': 'gpt-6.1-terra', 'OPENAI_BASE_URL': 'https://example.invalid',
+                             'LEAN_SKILL_PATH': '/opt/noam/app/lean_skill', 'LEAN_MIDDLE_SKILL_PATH': '/opt/noam/skills/middle-7.3.4'})
+        self.assertEqual(r.env, {'TEACHER_AUTHOR_PROVIDER': 'openai', 'OPENAI_API_KEY': 'fake', 'OPENAI_MODEL': 'gpt-6.1-terra',
+                                 'LEAN_SKILL_PATH': '/opt/noam/app/lean_skill', 'LEAN_MIDDLE_SKILL_PATH': '/opt/noam/skills/middle-7.3.4'})
 
     def test_preflight_requires_all_no_side_effect_flags(self):
         proof = {'event': 'worker_preflight_pass', 'claimVerified': False,

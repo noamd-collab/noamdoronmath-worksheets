@@ -10,14 +10,10 @@ export const TEACHER_LANDING_DESCRIPTION =
  * Noam decided on 2 Dec 2026 that the subscription includes AI generation
  * («המנוי כולל יצירה ב-AI»). The generation quota still knows only the owner
  * and a trial window, so until it accepts paying teachers the pages say
- * "soon" instead of promising it. The quota for a paid subscription (ten
- * sheets a week, PAID_GENERATION_WEEKLY_LIMIT) is in the migration
- * 20261202120000_teacher_generation_paid_weekly.sql. Turn this on only after
- * that migration is applied and the generator passes reliably, not before.
- * While it is off, the generation API also shows a paid account the closed
- * trial, whatever the database answers.
+ * "soon" instead of promising it. Turn this on in the same change that opens
+ * the quota, not before.
  */
-export const PAID_GENERATION_OPEN = false;
+export const PAID_GENERATION_OPEN = true;
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */

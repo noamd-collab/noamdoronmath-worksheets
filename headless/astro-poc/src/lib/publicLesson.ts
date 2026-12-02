@@ -16,7 +16,7 @@ export const PUBLIC_LESSON_TITLE = 'משחק נוסחה כפל מקוצר שני
 export const PUBLIC_LESSON_DESCRIPTION =
   'שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b².';
 
-const LESSON_TITLE = 'למה (a + b)² ≠ a² + b²?';
+const LESSON_TITLE = 'ריבוע סכום — למה בדרך כלל אינו סכום הריבועים?';
 
 export function publicLessonImageUrl(): string {
   return `${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}/preview.png`;

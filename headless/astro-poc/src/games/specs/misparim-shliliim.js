@@ -1,39 +1,28 @@
-/**
- * מספרים שליליים — the number line is an elevator.
- *
- * The idea: adding goes up, subtracting goes down, and a minus in front of a
- * minus turns the direction around.
- */
+/** מספרים שליליים: מעלית, מרחק והיפוך כיוון. */
 (function () {
   'use strict';
   var m = window.NoamGame.m;
 
-  var W = 402, H = 300;
-  /* The palette of this game, from its theme in src/lib/eliyahuGames.ts. */
+  var W = 402, H = 300, CD = 'מצוין. אפשר להמשיך ←', BT = 'המשך ←';
   var P = window.NoamGame.palette;
   var INK = P.ink, MAIN = P.main, SOFT = P.soft, LINE = P.line;
   var WARM = '#f59e0b', WARM_SOFT = '#fdf0d8', GOOD = '#1d7a46', GOOD_SOFT = '#e9f9ef';
   var FONT = 'Secular One, sans-serif';
 
-  /** A number with a real minus sign. */
   function fmt(n) { return n < 0 ? '\u2212' + (-n) : String(n); }
-  /** A number that sits after an operator: negatives get parentheses. */
   function par(n) { return n < 0 ? '(' + fmt(n) + ')' : String(n); }
 
-  /** An SVG text that never gets reordered by RTL. */
   function T(x, y, str, size, fill, anchor, id) {
     return '<text' + (id ? ' id="' + id + '"' : '') + ' x="' + x + '" y="' + y + '" font-size="' + size + '"'
       + ' fill="' + fill + '" text-anchor="' + (anchor || 'middle') + '" direction="ltr"'
       + ' font-family="' + FONT + '">' + str + '</text>';
   }
-  /** A Hebrew SVG text. */
   function HT(x, y, str, size, fill, anchor, id) {
     return '<text' + (id ? ' id="' + id + '"' : '') + ' x="' + x + '" y="' + y + '" font-size="' + size + '"'
       + ' fill="' + fill + '" text-anchor="' + (anchor || 'middle') + '"'
       + ' font-family="Heebo, sans-serif" font-weight="700">' + str + '</text>';
   }
 
-  /* ---------- step 1: the elevator ---------- */
   var EY = function (v) { return 150 - 11 * v; };
 
   function elevatorScene(ctx) {
@@ -124,7 +113,6 @@
     setEnabled();
   }
 
-  /* ---------- step 3: subtraction as distance ---------- */
   var AX0 = 201, AU = 21.375, AY = 190;
   function dx(v) { return AX0 + AU * v; }
 
@@ -176,27 +164,11 @@
       ctx.say('חיסור הוא המרחק בין שני מספרים. ' + 'כשהראשון גדול יותר, התוצאה חיובית.', { mood: 'happy', attn: true });
       ctx.solved();
     }
-    ctx.drag(ctx.el('pA'), {
-      move: function (x) { var n = snap(x); if (n !== a) { a = n; ctx.sfx('tick'); render(); check(); } },
-      end: function () { check(); }
-    });
-    ctx.drag(ctx.el('pB'), {
-      move: function (x) { var n = snap(x); if (n !== b) { b = n; ctx.sfx('tick'); render(); check(); } },
-      end: function () { check(); }
-    });
     function setA(n) { n = Math.max(-8, Math.min(8, n)); if (n !== a) { a = n; ctx.sfx('tick'); render(); check(); } }
     function setB(n) { n = Math.max(-8, Math.min(8, n)); if (n !== b) { b = n; ctx.sfx('tick'); render(); check(); } }
-    function keys(id, get, set) {
-      ctx.el(id).addEventListener('keydown', function (e) {
-        var k = e.key, d = 0;
-        if (k === 'ArrowRight' || k === 'ArrowUp') d = 1;
-        else if (k === 'ArrowLeft' || k === 'ArrowDown') d = -1;
-        else if (k === 'Home') { e.preventDefault(); set(-8); return; }
-        else if (k === 'End') { e.preventDefault(); set(8); return; }
-        else return;
-        e.preventDefault(); set(get() + d);
-      });
-    }
+    ctx.drag(ctx.el('pA'), { move: function (x) { setA(snap(x)); }, end: check });
+    ctx.drag(ctx.el('pB'), { move: function (x) { setB(snap(x)); }, end: check });
+    function keys(id, get, set) { kb(ctx, id, -8, 8, get, set); }
     keys('pA', function () { return a; }, setA);
     keys('pB', function () { return b; }, setB);
     ctx.button('הכחולה ' + m('\u22121'), function () { setA(a - 1); }, { ghost: true, target: 'aminus' });
@@ -207,7 +179,6 @@
     render();
   }
 
-  /* ---------- step 5: minus of a minus ---------- */
   var TX0 = 201, TU = 18.1, TY = 215;
   function tx(v) { return TX0 + TU * v; }
 
@@ -276,7 +247,123 @@
     ctx.register('flipbtn', bFlip);
   }
 
-  /** A little picture for the quiz of the elevator: shows a number line. */
+
+  var FS = '<style>g[role]:focus-visible circle,g[role]:focus-visible rect{stroke:' + INK + ';stroke-width:4}g[role]{outline:none;cursor:pointer}</style>';
+  function kb(ctx, id, lo, hi, get, set) {
+    ctx.el(id).addEventListener('keydown', function (e) {
+      var k = e.key, d = 0;
+      if (k === 'ArrowRight' || k === 'ArrowUp') d = 1;
+      else if (k === 'ArrowLeft' || k === 'ArrowDown') d = -1;
+      else if (k === 'Home') { e.preventDefault(); set(lo); return; }
+      else if (k === 'End') { e.preventDefault(); set(hi); return; }
+      else return;
+      e.preventDefault(); set(get() + d);
+    });
+  }
+  function sliderScene(o) {
+    function pos(v) { return o.vert ? 150 - 11 * v : 201 + 17.5 * v; }
+    return function (ctx) {
+      var cur = o.start, done = false, V = o.vert, v, p, s = o.base + FS;
+      for (v = -10; v <= 10; v++) {
+        p = pos(v);
+        s += V ? '<line x1="164" y1="' + p + '" x2="172" y2="' + p + '" stroke="' + MAIN + '"/>' + (v % 2 ? '' : T(180, p + 4, fmt(v), 11, MAIN, 'start'))
+          : '<line x1="' + p + '" y1="165" x2="' + p + '" y2="175" stroke="' + INK + '"/>' + (v % 2 ? '' : T(p, 196, fmt(v), 11, MAIN, 'middle'));
+      }
+      var cx = V ? 150 : pos(o.start), cy = V ? pos(o.start) : 170;
+      s += '<g id="sl" tabindex="0" role="slider" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="' + cur + '" aria-label="הסמן; הזז בעזרת מקשי החצים"><circle cx="' + cx + '" cy="' + cy + '" r="25" fill="transparent"/><circle cx="' + cx + '" cy="' + cy + '" r="13" fill="' + MAIN + '"/>'
+        + T(cx, cy + 4, fmt(cur), 11, '#fff', 'middle', 'slt') + '</g>';
+      ctx.draw(s);
+      function render() {
+        var d = pos(cur) - pos(o.start);
+        ctx.el('sl').setAttribute('transform', 'translate(' + (V ? 0 : d) + ',' + (V ? d : 0) + ')');
+        ctx.el('slt').textContent = fmt(cur);
+        ctx.el('sl').setAttribute('aria-valuenow', cur);
+        ctx.caption(m(o.cap(cur, done)));
+      }
+      function check() {
+        if (done) return;
+        if (cur !== o.goal) { if (o.check) { ctx.sfx('error'); ctx.note(o.step(cur)); } return; }
+        done = true; render(); ctx.sfx('correct');
+        ctx.note(o.win, 'good'); ctx.solved();
+      }
+      function set(n) {
+        n = Math.max(-10, Math.min(10, n));
+        if (n === cur || done) return;
+        cur = n; ctx.sfx('tick'); render();
+        if (!o.check) check();
+        if (!done) ctx.note(o.step(cur));
+      }
+      ctx.drag(ctx.el('sl'), { move: function (x, y) { set(Math.round(V ? (150 - y) / 11 : (x - 201) / 17.5)); } });
+      kb(ctx, 'sl', -10, 10, function () { return cur; }, set);
+      ctx.button(o.b[0], function () { set(cur + (V ? 1 : -1)); }, { target: 'sb1' });
+      ctx.button(o.b[1], function () { set(cur + (V ? -1 : 1)); }, { ghost: true, target: 'sb2' });
+      ctx.button(o.b[2], function () { if (o.check) check(); else if (!done) { cur = o.start; render(); } }, { ghost: true, target: 'sb3' });
+      ctx.note(o.step(cur)); render();
+    };
+  }
+  var addNegScene = sliderScene({
+    start: -2, goal: -7, b: ['שמאלה ' + m('1'), 'ימינה ' + m('1'), 'איפוס'],
+    base: '<line x1="20" y1="170" x2="382" y2="170" stroke="' + INK + '" stroke-width="2.5"/>',
+    cap: function (c) { return c === -2 ? '\u22122 + (\u22125) = ?' : '\u22122 + (' + fmt(c + 2) + ') = ' + fmt(c); },
+    step: function (c) { return m(fmt(c)) + '. היעד: ' + m('\u22127') + '.'; },
+    win: 'חיבור שלילי = ללכת שמאלה: ' + m('\u22122 + (\u22125) = \u22127') + '.'
+  });
+  var thermoScene = sliderScene({
+    vert: true, check: true, start: -6, goal: 1, b: ['מעלה למעלה', 'מעלה למטה', 'בדוק'],
+    base: '<rect x="136" y="30" width="28" height="240" rx="14" fill="' + SOFT + '" stroke="' + LINE + '" stroke-width="2"/>',
+    cap: function (c, d) { return d ? '1 \u2212 (\u22126) = 7' : fmt(c) + '\u00b0'; },
+    step: function (c) { return m(fmt(c)) + '. היעד: ' + m('1') + ', ואז בדוק.'; },
+    win: 'סופי פחות התחלתי: ' + m('1 \u2212 (\u22126) = 7') + '. עלייה של ' + m('7') + ' מעלות.'
+  });
+
+  function bx(v) { return 201 + 13 * v; }
+  function whichFlipsScene(ctx) {
+    var chosen = false, busy = false, done = false, bGo;
+    function num(id, x, n) {
+      return '<g id="' + id + '" tabindex="0" role="button" aria-label="' + fmt(n) + '"><rect x="' + (x - 40) + '" y="40" width="80" height="48" rx="10" fill="' + SOFT + '" stroke="' + LINE + '" stroke-width="2"/>' + T(x, 73, '(' + fmt(n) + ')', 22, INK, 'middle', id + 't') + '</g>';
+    }
+    ctx.draw('<line x1="20" y1="235" x2="382" y2="235" stroke="' + INK + '" stroke-width="2.5"/>' + FS
+      + num('wf', 100, -7) + T(201, 73, '\u2212', 26, INK, 'middle') + num('ws', 302, -4)
+      + '<circle id="wdc" cx="' + bx(-7) + '" cy="235" r="11" fill="' + MAIN + '"/>' + T(bx(-7), 218, fmt(-7), 11, MAIN, 'middle', 'wdt'));
+    function putDot(x) { ctx.el('wdc').setAttribute('cx', bx(x)); ctx.el('wdt').setAttribute('x', bx(x)); ctx.el('wdt').textContent = fmt(Math.round(x)); }
+    function slide(a, b) { return ctx.tween(900, function (l) { putDot(a + (b - a) * window.NoamGame.ez(l)); }); }
+    function pick(w) {
+      if (busy || done) return;
+      busy = true; ctx.busy(true);
+      if (w === 0) {
+        ctx.el('wft').textContent = '7'; ctx.caption(m('7 \u2212 (\u22124)'));
+        ctx.note('הפכת את הראשון: ' + m('7 \u2212 (\u22124) = 11') + '.');
+        slide(-7, 11).then(function () {
+          ctx.el('wft').textContent = '(' + fmt(-7) + ')'; putDot(-7); ctx.caption(m('(\u22127) \u2212 (\u22124)'));
+          busy = false; ctx.busy(false);
+        });
+      } else {
+        chosen = true; ctx.el('wst').textContent = '4'; ctx.caption(m('(\u22127) + 4'));
+        ctx.note('נכון. לחץ סע.', 'good');
+        ctx.sfx('correct'); bGo.disabled = false; busy = false; ctx.busy(false);
+      }
+    }
+    ['wf', 'ws'].forEach(function (id, w) {
+      ctx.el(id).addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(w); } });
+      ctx.el(id).addEventListener('click', function () { pick(w); });
+    });
+    ctx.button('הפוך את הראשון', function () { pick(0); }, { target: 'wflip1' });
+    ctx.button('הפוך את השני', function () { pick(1); }, { target: 'wflip2' });
+    bGo = ctx.button('סע', function () {
+      if (busy || !chosen || done) return;
+      busy = true; ctx.busy(true);
+      slide(-7, -3).then(function () {
+        done = true; busy = false; ctx.busy(false); bGo.disabled = true;
+        ctx.caption(m('(\u22127) \u2212 (\u22124) = \u22123'));
+        ctx.note('חיסור שלילי לא תמיד נותן חיובי: ' + m('\u22123') + '.', 'good');
+        ctx.solved();
+      });
+    }, { ghost: true, target: 'wgo' });
+    bGo.disabled = true;
+    ctx.caption(m('(\u22127) \u2212 (\u22124)'));
+    ctx.note('איזה מספר מתהפך?');
+  }
+
   var steps = [
     {
       mode: 'intro',
@@ -296,7 +383,7 @@
       tip: 'המעלית עומדת בקומה ' + m('\u22123') + '. תביא אותה לקומה ' + m('2') + '.',
       cue: 'הגע לקומה 2',
       cueDone: 'הגעת. אפשר להמשיך ←',
-      btn: 'המשך ←',
+      btn: BT,
       aspect: [W, H],
       alt: 'ציר מספרים אנכי בצורת בניין, מקומה מינוס עשר עד קומה עשר, עם מעלית שנעה בין הקומות',
       nudge: { target: 'lift', text: 'לחץ על כפתור הפלוס כדי לעלות.' },
@@ -314,11 +401,40 @@
         { t: '2', c: true, f: 'שלוש קומות עד האפס, ועוד שתיים, ביחד חמש. התשובה ' + m('2') + '.' },
         { t: '\u22128', f: 'זה ' + m('\u22123 \u2212 5') + '. כאן עולים, לא יורדים.' },
         { t: '8', f: 'זה ' + m('3 + 5') + '. התחלת מקומה מינוס שלוש ולא משלוש.' },
-        { t: '\u22122', f: 'ירדת במקום לעלות, או שספרת עד האפס ושכחת להמשיך.' }
+        { t: '\u22122', f: 'זה ' + m('\u2212(5 \u2212 3)') + ': חיסרת את הקטן מהגדול. עולים חמש קומות וחוצים את האפס.' }
       ],
       hints: [
         'כמה קומות צריך לעלות כדי להגיע מ־' + m('\u22123') + ' לאפס?',
         'שלוש קומות עד האפס, ועוד ' + m('2') + ' שנשארו מתוך החמש.'
+      ]
+    },
+    {
+      mode: 'scene',
+      tA: 'שני שליליים ברצף',
+      sub: 'גרור את הנקודה, או השתמש בכפתורים ובחיצים.',
+      tip: 'חיבור שלילי הולך שמאלה.',
+      cue: 'הגע ל־' + m('\u22127'),
+      cueDone: CD,
+      btn: BT,
+      aspect: [W, H],
+      alt: 'ציר מספרים',
+      setup: addNegScene
+    },
+    {
+      mode: 'quiz',
+      tA: 'כמה זה ', tM: '\u22125 + (\u22123)', tB: '?',
+      tip: 'התחל ב־' + m('\u22125') + ' וזוז שלושה צעדים שמאלה.',
+      btn: 'המשך ←',
+      win: 'נכון. שני שליליים מצטרפים.',
+      wrongSay: 'שלילי הולך שמאלה.',
+      opts: [
+        { t: '\u22128', c: true, f: 'מ־' + m('\u22125') + ' הולכים 3 צעדים שמאלה ל־' + m('\u22128') + '.' },
+        { t: '\u22122', f: 'זה ' + m('\u22125 + 3') + '. ' + m('\u22123') + ' הולך שמאלה.' },
+        { t: '8', f: 'שני המספרים שליליים.' },
+        { t: '2', f: 'זה ' + m('5 \u2212 3') + '. שליליים לא מבטלים.' }
+      ],
+      hints: [
+        'לאן הולכים כשמוסיפים שלילי?'
       ]
     },
     {
@@ -328,7 +444,7 @@
       tip: 'חיסור הוא בעצם מרחק. הבא את הכחולה ל־' + m('2') + ' ואת הכתומה ל־' + m('\u22125') + '.',
       cue: 'הבא את הכחולה ל־' + m('2') + ' ואת הכתומה ל־' + m('\u22125'),
       cueDone: 'ראית את ההפרש. אפשר להמשיך ←',
-      btn: 'המשך ←',
+      btn: BT,
       aspect: [W, H],
       alt: 'ציר מספרים אופקי עם שתי נקודות שאפשר להזיז וקשת שמראה את המרחק ביניהן',
       nudge: { target: 'ptA', text: 'הזז את הנקודה הכחולה ימינה או שמאלה, בגרירה או בכפתורים.' },
@@ -360,11 +476,40 @@
       tip: 'מה קורה כשמחסרים מספר שלילי? קודם הפוך את החץ, ואז סע.',
       cue: 'הפעל את שני השלבים',
       cueDone: 'ראית איך הכיוון התהפך. אפשר להמשיך ←',
-      btn: 'המשך ←',
+      btn: BT,
       aspect: [W, H],
       alt: 'ציר מספרים אופקי עם חץ שמתהפך משמאל לימין, ונקודה שנוסעת ממינוס ארבע לשתיים',
       nudge: { target: 'flipbtn', text: 'לחץ על שלב 1 כדי להפוך את החץ.' },
       setup: flipScene
+    },
+    {
+      mode: 'scene',
+      tA: 'מי מתהפך?',
+      sub: 'בחר איזה מספר הופך לנגדי: לחץ עליו, או השתמש בכפתורים ובמקלדת.',
+      tip: 'הופכים רק את המספר שאחרי סימן החיסור.',
+      cue: 'בחר ואז סע',
+      cueDone: CD,
+      btn: BT,
+      aspect: [W, H],
+      alt: 'תרגיל חיסור',
+      setup: whichFlipsScene
+    },
+    {
+      mode: 'quiz',
+      tA: 'כמה זה ', tM: '(\u22127) \u2212 (\u22124)', tB: '?',
+      tip: 'כתוב כחיבור: ' + m('(\u22127) + 4') + '.',
+      btn: 'המשך ←',
+      win: 'נכון. חיסור שלילי לא תמיד נותן חיובי.',
+      wrongSay: 'הופכים רק את השני.',
+      opts: [
+        { t: '\u22123', c: true, f: m('(\u22127) + 4') + ': מ־' + m('\u22127') + ' עולים 4 צעדים ל־' + m('\u22123') + '.' },
+        { t: '11', f: 'הפכת גם את ' + m('\u22127') + '. הופכים רק את המספר שאחרי החיסור.' },
+        { t: '3', f: 'מתחילים ב־' + m('\u22127') + ', ולכן נשארים מתחת לאפס.' },
+        { t: '\u221211', f: 'זה ' + m('(\u22127) \u2212 4') + '. מחסרים שלילי: הולכים ימינה.' }
+      ],
+      hints: [
+        'איזה מספר הופך לנגדי?'
+      ]
     },
     {
       mode: 'quiz',
@@ -378,7 +523,7 @@
         { t: '2', c: true, f: m('\u22124 \u2212 (\u22126) = \u22124 + 6') + ', וזה ' + m('2') + '.' },
         { t: '\u221210', f: 'זה ' + m('\u22124 \u2212 6') + '. שכחת שהמספר שמחסרים הוא שלילי.' },
         { t: '10', f: 'זה ' + m('4 + 6') + '. התעלמת מהסימן של ' + m('\u22124') + '.' },
-        { t: '\u22122', f: 'ההפרש נכון, אבל הכיוון לא. אחרי ההיפוך נוסעים ימינה והתוצאה חיובית.' }
+        { t: '\u22122', f: 'זה ' + m('\u22126 + 4') + ': נסעת שמאלה. מחסרים שלילי, ולכן עולים שש קומות ימינה.' }
       ],
       hints: [
         'שני מינוסים ברצף הופכים לפלוס. מה התרגיל החדש?',
@@ -405,9 +550,39 @@
       ]
     },
     {
+      mode: 'scene',
+      tA: 'מדחום',
+      sub: 'הזז את הסמן בגרירה, בכפתורים או בחצים, ובדוק.',
+      tip: 'הזז את הסמן מ־' + m('\u22126') + ' ל־' + m('1') + '.',
+      cue: 'הגע ל־' + m('1') + ' ובדוק',
+      cueDone: CD,
+      btn: BT,
+      aspect: [W, H],
+      alt: 'מדחום',
+      setup: thermoScene
+    },
+    {
+      mode: 'quiz',
+      tA: 'מה השינוי? ', tM: '1 \u2212 (\u22126)', tB: '?',
+      sub: 'ביום ב׳ מינוס שש, וביום ג׳ אחת.',
+      tip: 'סופי פחות התחלתי.',
+      btn: 'לסיכום ←',
+      win: 'נכון. הטמפרטורה עלתה שבע מעלות.',
+      wrongSay: 'שינוי הוא סופי פחות התחלתי.',
+      opts: [
+        { t: '7', c: true, f: m('1 \u2212 (\u22126) = 1 + 6 = 7') + ', עלייה של 7 מעלות.' },
+        { t: '\u22125', f: 'זה ' + m('\u22126 + 1') + ', חיבור במקום חיסור.' },
+        { t: '\u22127', f: 'הטמפרטורה עלתה, ולכן השינוי חיובי.' },
+        { t: '5', f: 'זה ' + m('6 \u2212 1') + '. ' + m('\u22126') + ' מתחת לאפס.' }
+      ],
+      hints: [
+        'כמה מעלות מ־' + m('\u22126') + ' עד ' + m('1') + '?'
+      ]
+    },
+    {
       mode: 'finish',
       tA: 'סיימת את המעלית',
-      sub: 'חיבור מעלה, חיסור מוריד, ומינוס על מינוס הופך כיוון.',
+      sub: 'חיבור שלילי הולך שמאלה, וחיסור הוא חיבור של הנגדי.',
       tip: 'כל הכבוד. עכשיו אתה יודע לנסוע במעלית גם מתחת לאפס.',
       cue: 'אפשר לשחק שוב',
       btn: 'שחק שוב ↻',
@@ -422,9 +597,12 @@
     steps: steps,
     skills: [
       { step: 2, name: 'חיבור עם שלילי', math: '\u22123 + 5' },
-      { step: 4, name: 'חיסור מתחת לאפס', math: '2 \u2212 7' },
-      { step: 6, name: 'מינוס של מינוס', math: '\u22124 \u2212 (\u22126)' },
-      { step: 7, name: 'השוואת שליליים', math: '\u22122 , \u22127' }
+      { step: 4, name: 'חיבור שליליים', math: '\u22125 + (\u22123)' },
+      { step: 6, name: 'חיסור מתחת לאפס', math: '2 \u2212 7' },
+      { step: 9, name: 'מי מתהפך', math: '(\u22127) \u2212 (\u22124)' },
+      { step: 10, name: 'מינוס של מינוס', math: '\u22124 \u2212 (\u22126)' },
+      { step: 11, name: 'השוואת שליליים', math: '\u22122 , \u22127' },
+      { step: 13, name: 'שינוי טמפרטורה', math: '1 \u2212 (\u22126)' }
     ],
     bonus: {
       label: 'מכונת המעלית 🛗',

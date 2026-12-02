@@ -228,6 +228,54 @@
     ctx.note('ראית שב־' + m('x = 1') + ' שניהם נותנים ' + m('10') + '. מצא ערך אחר שבו הם שונים, ובדוק.');
   }
 
+  function cardKeys(ctx, id, k, count, pick, isDone) {
+    var h = ctx.el(id + k);
+    h.addEventListener('click', function () { pick(k); });
+    h.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(k); }
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        for (var t = 1; t <= count; t++) {
+          var j = (k + (ev.key === 'ArrowRight' ? t : -t) + count * 2) % count;
+          if (!isDone(j)) { ctx.el(id + j).focus(); break; }
+        }
+      }
+    });
+  }
+
+  function minusScene(ctx) {
+    var gone = [false, false], n = 0;
+    var out = [['x', '−2x', '(−2) · x = −2x'], ['−3', '+6', '(−2) · (−3) = +6']];
+    var d = mathText(201, 30, '5 − 2(x − 3)', 24)
+      + '<rect x="150" y="48" width="236" height="82" rx="14" fill="' + PAL.soft + '" stroke="' + PAL.main + '" stroke-width="2"/>' + mathText(76, 100, '−2', 30);
+    out.forEach(function (c, k) {
+      d += '<g id="mc' + k + '" transform="translate(' + (166 + k * 108) + ' 62)" tabindex="0" role="button" aria-label="הוצא את הכרטיס ' + m(c[0])
+        + '" style="cursor:pointer"><rect width="96" height="54" rx="10" fill="#fff" stroke="' + PAL.main + '" stroke-width="2"/>' + mathText(48, 37, c[0], 26) + '</g>';
+    });
+    for (var i = 0; i < 3; i++) d += '<rect x="' + (10 + i * 126) + '" y="150" width="112" height="48" rx="10" fill="' + PAL.warmSoft + '" stroke="' + PAL.warm + '"/>' + mathText(66 + i * 126, 181, i ? '' : '5', 20, null, 'mr' + i);
+    ctx.draw(d);
+    function take(k) {
+      if (gone[k]) return;
+      gone[k] = true; n += 1;
+      var g = ctx.el('mc' + k);
+      g.setAttribute('opacity', '.35'); g.setAttribute('tabindex', '-1'); g.setAttribute('aria-disabled', 'true');
+      ctx.el('mr' + (k + 1)).textContent = out[k][1];
+      ctx.note(m(out[k][2]) + (k ? '. מינוס כפול מינוס נותן פלוס.' : '.'), 'good');
+      ctx.sfx('tick');
+    }
+    for (var k = 0; k < 2; k++) cardKeys(ctx, 'mc', k, 2, take, function (j) { return gone[j]; });
+    ctx.button('הוצא את הכרטיס הבא', function () { take(gone[0] ? 1 : 0); }, { id: 'takeNext', target: 'takeNext' });
+    ctx.button('כנס את המספרים', function () {
+      if (n < 2) { ctx.note('קודם פתחו את כל הסוגריים.'); ctx.sfx('error'); return; }
+      ctx.el('mr0').textContent = '5 + 6 = 11';
+      ctx.caption(m('5 − 2(x − 3) = 11 − 2x'));
+      ctx.note('כינסת ' + m('5 + 6 = 11') + '. התוצאה: ' + m('11 − 2x') + '.', 'good');
+      ctx.sfx('correct'); ctx.burst(12); ctx.solved();
+    }, { id: 'combineNums', ghost: true });
+    ctx.caption(m('5 − 2(x − 3)'));
+    ctx.note('המכפיל ' + m('−2') + ' פועל על כל איבר בסוגריים. הוצא כרטיס.');
+  }
+
   var steps = [
     {
       mode: 'intro', tA: 'מעבדת הביטויים השקולים',
@@ -264,6 +312,14 @@
       cue: 'מיין את כל ארבעת הכרטיסים', cueDone: 'כינסת רק איברים דומים. המשך ←', btn: 'המשך ←',
       aspect: [402, 324], alt: 'ארבעה כרטיסים: שלוש איקס, ועוד שש, ועוד שתי איקס ומינוס אחת. מגש לאיברי איקס ומגש למספרים.',
       nudge: { target: 'scene', text: 'בחר כרטיס, ואז לחץ על כפתור המגש המתאים.' }, setup: sortScene
+    },
+    {
+      mode: 'scene', tA: 'מינוס לפני סוגריים',
+      sub: 'המכפיל ' + m('−2') + ' הופך סימן. הוצא כרטיס בלחיצה, ב־Enter או רווח, או בכפתור.',
+      tip: 'מינוס כפול מינוס נותן פלוס. הוצא את שני הכרטיסים, ואז כנס את המספרים.',
+      cue: 'הוצא את שני הכרטיסים וכנס', cueDone: 'מינוס כפול מינוס הוא פלוס. המשך ←', btn: 'המשך ←',
+      aspect: [402, 210], alt: 'הביטוי חמש פחות שתיים כפול סוגריים איקס פחות שלוש. כרטיסי איקס ומינוס שלוש בחבילה ושלוש משבצות תוצאה.',
+      nudge: { target: 'takeNext', text: 'לחץ על הוצא את הכרטיס הבא, או בחר כרטיס ב־Tab ולחץ Enter.' }, setup: minusScene
     },
     {
       mode: 'quiz', tA: 'כנס איברים דומים', tM: '7x − 3 + 2 − 4x',
@@ -311,11 +367,59 @@
       hints: ['נסה עוד הצבה, וחפש הבדל בין הערכים.', 'הצב ' + m('x = 2') + ' בשני הביטויים.', 'בביטוי הראשון מתקבל ' + m('13') + '. האם גם בשני?']
     },
     {
+      mode: 'quiz', tA: 'מינוס לפני סוגריים', tM: '5 − 2(x − 3)',
+      sub: 'פשטו את הביטוי.', tip: 'המינוס שלפני הסוגריים כופל כל איבר, כולל את המינוס שבפנים.', btn: 'המשך ←',
+      win: 'נכון. מינוס כפול מינוס נותן פלוס.', wrongSay: 'בדוק את הסימן של כל איבר אחרי הכפל.',
+      opts: [
+        { t: '11 − 2x', c: true, f: 'נכון: ' + m('−2 · x = −2x') + ' ו־' + m('−2 · (−3) = +6') + '. אחר כך ' + m('5 + 6 = 11') + '.' },
+        { t: '−2x − 1', f: m('(−2) · (−3)') + ' הוא ' + m('+6') + ' ולא ' + m('−6') + '. התוצאה: ' + m('5 − 2x + 6 = 11 − 2x') + '.' },
+        { t: '3x − 9', f: 'המינוס אחרי ' + m('5') + ' הוא כפל בסוגריים, לא חיסור של ' + m('2') + ' מ־' + m('5') + '.' },
+        { t: '11 + 2x', f: 'הפכת את הסימן של ' + m('x') + ': ' + m('−2 · x = −2x') + ', לא ' + m('+2x') + '.' }
+      ],
+      hints: ['כפול כל איבר בסוגריים ב־' + m('−2') + '.', 'חשב ' + m('−2 · x') + ' ו־' + m('−2 · (−3)') + ' בנפרד.', 'כנס את ' + m('5') + ' עם ' + m('+6') + '.']
+    },
+    {
+      mode: 'quiz', tA: 'איברים עם x²', tM: '3x² + 2x − x² + 5x',
+      sub: 'פשטו את הביטוי.', tip: 'כנס רק איברים עם אותו חלק משתני: x עם x, ו־x² עם x².', btn: 'המשך ←',
+      win: 'יפה. x ו־x² אינם איברים דומים.', wrongSay: 'בדוק איזה איברים באמת דומים.',
+      opts: [
+        { t: '2x² + 7x', c: true, f: 'נכון: ' + m('3x² − x² = 2x²') + ' ו־' + m('2x + 5x = 7x') + '.' },
+        { t: '9x²', f: m('x') + ' ו־' + m('x²') + ' אינם איברים דומים: החזקות שונות. אי אפשר לכנס אותם.' },
+        { t: '4x² + 7x', f: 'לפני ' + m('x²') + ' יש מינוס, לכן מחסרים: ' + m('3 − 1 = 2') + ', לא ' + m('4') + '.' },
+        { t: '2x + 7x²', f: 'הקבוצות הוחלפו: ' + m('2x²') + ' שייך ל־' + m('x²') + ', ו־' + m('7x') + ' ל־' + m('x') + '.' }
+      ],
+      hints: ['חלק את האיברים לשתי קבוצות: עם ' + m('x²') + ' ועם ' + m('x') + '.', 'חשב ' + m('3 − 1') + ' ואחר כך ' + m('2 + 5') + '.', 'המקדם של ' + m('x²') + ' הוא ' + m('2') + '.']
+    },
+    {
+      mode: 'quiz', tA: 'היקף משולש',
+      sub: 'צלעות משולש: ' + m('x + 3') + ', ' + m('2x − 1') + ', ' + m('3x + 4') + '. מה ההיקף המכונס?', tip: 'חבר את שלוש הצלעות וכנס איברים דומים.', btn: 'המשך ←',
+      win: 'נכון. אפשר לאמת בהצבה: ב־x = 2 שני הצדדים נותנים 18.', wrongSay: 'חבר את כל הצלעות ובדוק סימנים.',
+      opts: [
+        { t: '6x + 6', c: true, f: 'נכון: ' + m('x + 2x + 3x = 6x') + ' ו־' + m('3 − 1 + 4 = 6') + '.' },
+        { t: '6x + 8', f: 'התעלמת מהמינוס ב־' + m('2x − 1') + ' וחיברת ' + m('3 + 1 + 4') + '.' },
+        { t: '12x', f: m('6x') + ' ו־' + m('6') + ' אינם איברים דומים. ' + m('6x + 6') + ' נשאר כמו שהוא.' },
+        { t: '6x − 2', f: 'גם ' + m('+4') + ' מחוברת: ' + m('3 − 1 + 4 = 6') + ', לא ' + m('−2') + '.' }
+      ],
+      hints: ['כתוב ' + m('(x + 3) + (2x − 1) + (3x + 4)') + '.', 'כנס בנפרד את איברי ' + m('x') + ' ואת המספרים.', 'המספרים: ' + m('3 − 1 + 4') + '.']
+    },
+    {
+      mode: 'quiz', tA: 'הפיכת סימנים בסוגריים', tM: '−(3x − 5) + 4x',
+      sub: 'פשטו את הביטוי.', tip: 'מינוס לפני סוגריים הופך את הסימן של כל האיברים שבפנים.', btn: 'לסיכום ←',
+      win: 'נכון. הפכת את שני הסימנים.', wrongSay: 'בדוק אם הפכת את הסימן של שני האיברים בסוגריים.',
+      opts: [
+        { t: 'x + 5', c: true, f: 'נכון: ' + m('−(3x − 5) = −3x + 5') + ', ואז ' + m('−3x + 4x = x') + '.' },
+        { t: '7x − 5', f: 'שכחת להפוך את הסימנים: ' + m('−(3x)') + ' הוא ' + m('−3x') + ', לא ' + m('+3x') + '.' },
+        { t: 'x − 5', f: 'הפכת את ' + m('3x') + ' אבל לא את ' + m('−5') + ': ' + m('−(−5) = +5') + '.' },
+        { t: '7x + 5', f: 'הפכת את ' + m('−5') + ' אבל לא את ' + m('3x') + ': ' + m('−(3x) = −3x') + '.' }
+      ],
+      hints: ['המינוס כופל כל איבר ב־' + m('−1') + '.', 'פתח: ' + m('−3x') + ' ועוד ' + m('5') + '.', 'כנס ' + m('−3x + 4x') + '.']
+    },
+    {
       mode: 'finish', tA: 'סיימת את מעבדת הביטויים',
-      sub: 'פילוג על כל איבר, כינוס רק של דומים, ודוגמה נגדית לבדיקת שקילות.',
+      sub: 'פילוג על כל איבר, כינוס רק של דומים, ושקילות נבדקת בכל הצבה.',
       tip: 'כל הכבוד. עכשיו אתה משנה צורה של ביטוי וגם יודע להסביר למה זה חוקי.',
       cue: 'אפשר לתרגל או לשחק שוב', btn: 'שחק שוב ↻', finalLead: 'הכללים שגילית:',
-      formula: m('a(b + c) = ab + ac') + ' — מכנסים רק איברים דומים.'
+      formula: m('a(b + c) = ab + ac') + ' · ' + m('−(a − b) = −a + b') + ' — מכנסים רק איברים דומים.'
     }
   ];
 
@@ -323,9 +427,13 @@
     slug: 'bituyim-shkulim', mascot: 'אליהו', steps: steps,
     skills: [
       { step: 2, name: 'פילוג על שני איברים', math: '4(x + 3)' },
-      { step: 4, name: 'כינוס עם סימנים', math: '3x − 1' },
-      { step: 6, name: 'זיהוי ביטוי שקול', math: '5(x + 1)' },
-      { step: 7, name: 'דוגמה נגדית', math: '13 ≠ 15' }
+      { step: 5, name: 'כינוס עם סימנים', math: '3x − 1' },
+      { step: 7, name: 'זיהוי ביטוי שקול', math: '5(x + 1)' },
+      { step: 8, name: 'דוגמה נגדית', math: '13 ≠ 15' },
+      { step: 9, name: 'מינוס לפני סוגריים', math: '11 − 2x' },
+      { step: 10, name: 'כינוס עם x²', math: '2x² + 7x' },
+      { step: 11, name: 'היקף כביטוי מכונס', math: '6x + 6' },
+      { step: 12, name: 'הפיכת סימנים בסוגריים', math: 'x + 5' }
     ],
     bonus: {
       label: 'מכונת הביטויים', closeLabel: 'סגור את המכונה', hint: 'בחר את מקדם האיקס ואת המספר הקבוע, ואז בדוק.',
@@ -347,9 +455,10 @@
           box.querySelector('[data-solution]').hidden = true;
         }
         function newExpression() {
-          bonusData = { a: 2 + Math.floor(Math.random() * 4), b: Math.floor(Math.random() * 8) - 3, c: Math.floor(Math.random() * 8) - 3, d: Math.floor(Math.random() * 11) - 5 };
+          var mults = [2, 3, 4, 5, -2, -3, -4];
+          bonusData = { a: mults[Math.floor(Math.random() * 7)], b: Math.floor(Math.random() * 8) - 3, c: Math.floor(Math.random() * 8) - 3, d: Math.floor(Math.random() * 11) - 5 };
           var cPart = bonusData.c === 0 ? '' : bonusData.c < 0 ? ' − ' + variableTerm(-bonusData.c) : ' + ' + variableTerm(bonusData.c);
-          box.querySelector('[data-expression]').textContent = bonusData.a + '(x' + constantTail(bonusData.b) + ')' + cPart + constantTail(bonusData.d);
+          box.querySelector('[data-expression]').textContent = (bonusData.b === 0 ? signedNum(bonusData.a) + 'x' : signedNum(bonusData.a) + '(x' + constantTail(bonusData.b) + ')') + cPart + constantTail(bonusData.d);
           coefficientGuess = 0;
           constantGuess = 0;
           refreshGuess();

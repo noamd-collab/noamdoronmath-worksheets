@@ -49,3 +49,7 @@ public/noam-ai/native-svg-bundle.*.json
 public/teachers/sealed/
 public/teachers/word-content.*.json
 public/teachers/answers/
+
+# Rebuilt from the tracked per-PDF context JSON and original figure JPEGs.
+src/generated/section-asset-packs.json
+public/noam-ai/section-packs/

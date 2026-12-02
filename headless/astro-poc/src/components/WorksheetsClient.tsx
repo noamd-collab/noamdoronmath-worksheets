@@ -350,12 +350,13 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
           {worksheetActionLabel(level.label, href)}
         </a>
       );
-      if (!level.partialHints) return pdfButton;
+      const ramzi = level.partialHints ?? level.sectionChat;
+      if (!ramzi) return pdfButton;
       return <span className="level-with-ramzi" key={level.key + edition.editionId}>
         {pdfButton}
-        <a className="partial-ramzi-link" href={level.partialHints.href} target="_blank"
-          rel="noopener noreferrer" aria-label={`${topic.title} · ${level.label} · ${level.partialHints.label}`}>
-          {level.partialHints.label}
+        <a className="partial-ramzi-link" href={ramzi.href} target="_blank"
+          rel="noopener noreferrer" aria-label={`${topic.title} · ${level.label} · ${ramzi.label}`}>
+          {ramzi.label}
         </a>
       </span>;
     });

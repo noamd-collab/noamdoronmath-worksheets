@@ -108,10 +108,10 @@
       + '<line id="trapHeightLine" stroke="' + PAL.good + '" stroke-width="2" stroke-dasharray="4 3"/>'
       + mathLabel('trapA', 100, 140, '') + mathLabel('trapB', 100, 241, '') + mathLabel('trapH', 100, 170, '')
       + mathLabel('trapCombined', 230, 65, '')
-      + handleMarkup('trapAHandle', 'קצה הבסיס העליון: חצים משנים את הבסיס הקצר', true, 1, 8, shortBase)
+      + handleMarkup('trapAHandle', 'קצה הבסיס העליון: חצים משנים את הבסיס העליון', true, 1, 8, shortBase)
       + handleMarkup('trapHHandle', 'הפינה העליונה השמאלית: חצים משנים את הגובה', true, 2, 6, trapHeight));
     var aHandle = ctx.el('trapAHandle'), hHandle = ctx.el('trapHHandle');
-    var trapBox = ctx.extra(stepperMarkup('trap', [{ key: 'a', label: 'הבסיס הקצר' }, { key: 'b', label: 'הבסיס הארוך' }, { key: 'h', label: 'הגובה' }])
+    var trapBox = ctx.extra(stepperMarkup('trap', [{ key: 'a', label: 'הבסיס העליון' }, { key: 'b', label: 'הבסיס התחתון' }, { key: 'h', label: 'הגובה' }])
       + '<div class="sceneStrip" style="margin-top:8px"><b>שני טרפזים: שטח המקבילית</b><span class="math" dir="ltr" data-double></span>'
       + '<b>טרפז אחד: מחצית השטח</b><span class="math" dir="ltr" data-single></span></div>');
     ctx.register('trapControls', trapBox);
@@ -131,7 +131,7 @@
       trapBox.querySelector('[data-single]').textContent = twice + ' ÷ 2 = ' + twice / 2;
       ctx.caption(m('S = (a + b) · h ÷ 2'));
       if (shortBase === longBase) ctx.note('כששני הבסיסים שווים זו כבר מקבילית, ולא טרפז בעל בסיסים שונים. שנה אחד מהבסיסים.');
-      else if (twice === 20) ctx.note('זה שטח המקבילית של שני טרפזים: ' + m('20') + '. טרפז אחד הוא חצי ממנו: ' + m('10') + '. צריך שטח ' + m('20') + ' לטרפז אחד.');
+      else if (twice === 20) ctx.note('שטח המקבילית של שני העותקים הוא ' + m('20') + ', ולכן שטח טרפז אחד הוא ' + m('10') + '. כדי שטרפז אחד יהיה ' + m('20') + ', שטח המקבילית צריך להיות ' + m('40') + '.');
       else if (twice === 40 && copyShown) {
         ctx.note('שני העותקים יוצרים מקבילית בשטח ' + m('40') + '. כל טרפז הוא חצי: ' + m('40 ÷ 2 = 20') + '.', 'good');
         if (!completedTrap) { completedTrap = true; ctx.sfx('correct'); ctx.solved(); }
@@ -288,7 +288,7 @@
     { mode: 'quiz', tA: 'מוצאים את הגובה', sub: 'שטח מקבילית הוא ' + m('42') + ' סמ״ר והבסיס ' + m('7') + ' ס״מ. מה הגובה לבסיס הזה?',
       tip: 'בסיס כפול גובה נותנים את השטח. איזו פעולה מבטלת את הכפל בבסיס?', btn: 'לסיכום ←', win: 'נכון. גובה הוא השטח חלקי הבסיס.', wrongSay: 'חפש איזה גובה, כשהוא מוכפל בבסיס, נותן את השטח.',
       opts: [
-        { t: m('12') + ' ס״מ', f: 'הכפלת את השטח בשניים כמו בנוסחת משולש. זו מקבילית, ולכן אין גורם של שניים.' },
+        { t: m('12') + ' ס״מ', f: 'הכפלת את הגובה בשניים: ' + m('6 · 2 = 12') + '. בנוסחת מקבילית אין גורם של שניים, והגובה הוא ' + m('42 ÷ 7 = 6') + '.' },
         { t: m('35') + ' ס״מ', f: 'חיסרת בסיס משטח. כדי לבטל את הכפל בבסיס, מחלקים בו.' },
         { t: m('294') + ' ס״מ', f: 'כפלת שטח בבסיס במקום לחלק. הכפל בבסיס כבר נמצא בנוסחת השטח.' },
         { t: m('6') + ' ס״מ', c: true, f: 'נכון: ' + m('h = 42 ÷ 7 = 6') + '. בדיקה: ' + m('7 · 6 = 42') + '.' }
