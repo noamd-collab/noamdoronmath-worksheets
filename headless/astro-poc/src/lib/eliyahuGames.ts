@@ -904,7 +904,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     topics: [
       { grade: 8, topic: 63, coverage: 'full' },
       { grade: 8, topic: 13, coverage: 'full' },
-      { grade: 8, topic: 14, coverage: 'full' }
+      { grade: 8, topic: 14, coverage: 'partial' }
     ],
     theme: OCEAN,
     kind: 'engine',
@@ -1264,8 +1264,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '√',
-    links: [{ href: '/square-roots-grade-9', label: 'שורשים' }],
-    topics: [{ grade: 9, topic: 17, coverage: 'partial' }],
+    links: [
+      { href: '/square-roots-grade-9', label: 'שורשים' },
+      { href: '/square-root-grade-8', label: 'שורש ריבועי לכיתה ח׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 17, coverage: 'partial' },
+      { grade: 8, topic: 10, coverage: 'partial' }
+    ],
     theme: AMBER,
     kind: 'engine',
     playPath: '/games/square-roots-grade9/play'
@@ -1704,6 +1710,111 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     theme: ROSE,
     kind: 'engine',
     playPath: '/games/percent-representations-grade8/play'
+  },
+  {
+    slug: 'percentage-problems-grade8',
+    title: 'משחק בעיות האחוזים עם אליהו | נועם דורון',
+    h1: 'משחק בעיות האחוזים עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: זיהוי הנעלם בבעיית אחוזים, הקשר בין חלק, שלם ואחוז, חזרה למחיר המקורי וסדר הפעולות בהנחה ובקופון.',
+    short: 'מי החלק, מי השלם ומה מחפשים — בעיות אחוזים משלושה כיוונים.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🏷️',
+    links: [{ href: '/percentage-problems-grade-8', label: 'בעיות אחוזים לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 7, coverage: 'partial' }],
+    theme: EMBER,
+    kind: 'engine',
+    playPath: '/games/percentage-problems-grade8/play'
+  },
+  {
+    slug: 'successive-percent-changes-grade8',
+    title: 'משחק השינויים העוקבים עם אליהו | נועם דורון',
+    h1: 'משחק השינויים העוקבים עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: רצף של שינויים באחוזים, מכפילים שמצטברים, מציאת ערך התחלתי ומציאת שינוי חסר ברצף.',
+    short: 'שני שינויים ברצף אינם סכום האחוזים — בודקים עם מכפילים.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '📈',
+    links: [{ href: '/successive-percent-changes-grade-8', label: 'שינויים עוקבים לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 9, coverage: 'partial' }],
+    theme: PLUM,
+    kind: 'engine',
+    playPath: '/games/successive-percent-changes-grade8/play'
+  },
+  {
+    slug: 'advanced-pythagoras-grade8',
+    title: 'משחק פיתגורס המורכב עם אליהו | נועם דורון',
+    h1: 'משחק פיתגורס המורכב עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: שרשרת של שני יישומי פיתגורס, סימון הזווית הישרה, צלע מחושבת שהופכת לניצב, וחישוב ביניים עם בקרת ריבוע מול אורך.',
+    short: 'צלע שחישבת במשולש אחד הופכת לנתון במשולש הבא.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '📐',
+    links: [{ href: '/advanced-pythagoras-grade-8', label: 'פיתגורס מורכב לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 12, coverage: 'partial' }],
+    theme: SLATE,
+    kind: 'engine',
+    playPath: '/games/advanced-pythagoras-grade8/play'
+  },
+  {
+    slug: 'cylinder-volume-grade8',
+    title: 'משחק נפח הגליל עם אליהו | נועם דורון',
+    h1: 'משחק נפח הגליל עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: קריאת מידות הגליל, רדיוס מול קוטר, זיהוי הגובה המאונך, ובניית הנפח כשטח בסיס כפול גובה.',
+    short: 'שטח בסיס כפול גובה — ולשים לב לרדיוס מול קוטר.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🛢️',
+    links: [{ href: '/cylinder-volume-grade-8', label: 'נפח הגליל לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 14, coverage: 'partial' }],
+    theme: CYAN,
+    kind: 'engine',
+    playPath: '/games/cylinder-volume-grade8/play'
+  },
+  {
+    slug: 'cone-grade8',
+    title: 'משחק החרוט עם אליהו | נועם דורון',
+    h1: 'משחק החרוט עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: זיהוי הגובה המאונך בחרוט, השוואה לגליל בעל אותו בסיס ואותו גובה, והשליש בנוסחת הנפח.',
+    short: 'חרוט הוא שליש מגליל עם אותו בסיס ואותו גובה.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🔺',
+    links: [{ href: '/cone-grade-8', label: 'חרוט לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 15, coverage: 'partial' }],
+    theme: FOREST,
+    kind: 'engine',
+    playPath: '/games/cone-grade8/play'
+  },
+  {
+    slug: 'column-pictogram-grade8',
+    title: 'משחק העמודות והפיקטוגרמה עם אליהו | נועם דורון',
+    h1: 'משחק העמודות והפיקטוגרמה עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: בחירת קנה מידה לדיאגרמת עמודות, בניית פיקטוגרמה עם חצאי סמלים, וקריאת כמות מתוך מקרא.',
+    short: 'כמה שווה סמל אחד, וכמה סמלים צריך לצייר.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '📊',
+    links: [{ href: '/bar-charts-pictograms-grade-8', label: 'עמודות ופיקטוגרמות לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 17, coverage: 'partial' }],
+    theme: AMBER,
+    kind: 'engine',
+    playPath: '/games/column-pictogram-grade8/play'
+  },
+  {
+    slug: 'function-concept-grade8',
+    title: 'משחק מושג הפונקציה עם אליהו | נועם דורון',
+    h1: 'משחק מושג הפונקציה עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: מהי פונקציה, זיהוי פונקציה בארבעה ייצוגים, ומי המשתנה התלוי ומי הבלתי תלוי.',
+    short: 'לכל קלט בדיוק פלט אחד — בטבלה, בגרף, בחצים ובכלל.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🔗',
+    links: [{ href: '/function-concept-grade-8', label: 'מושג הפונקציה לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 19, coverage: 'partial' }],
+    theme: INDIGO,
+    kind: 'engine',
+    playPath: '/games/function-concept-grade8/play'
   },
 ];
 
