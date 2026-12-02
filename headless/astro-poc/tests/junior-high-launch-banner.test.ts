@@ -1,6 +1,6 @@
 /**
  * Homepage announcement for the new junior-high worksheet editions.
- * One component, included once on the home page.
+ * The old component remains available after its homepage slot changes.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,9 +11,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('junior-high launch banner', () => {
-  it('announces the new editions above the fold and links each grade hub', () => {
+  it('announces the new editions in its reusable component and links each grade hub', () => {
     const cmp = readFileSync(join(root, 'src/components/JuniorHighLaunchBanner.astro'), 'utf8');
-    const index = readFileSync(join(root, 'src/pages/index.astro'), 'utf8');
 
     assert.match(cmp, /גרסה חדשה לגמרי עלתה לדפי חטיבת הביניים!/);
     assert.match(cmp, /לא אהבתם את הקודמים\? <span class="jh-launch__love">עכשיו תתכוננו להתאהב מחדש\.<\/span>/);
@@ -32,11 +31,23 @@ describe('junior-high launch banner', () => {
     assert.match(cmp, /html\.noam-a11y-motion/);
     assert.match(cmp, /data-nd-motion/);
     assert.doesNotMatch(cmp, /<h1\b/);
+  });
+});
 
-    assert.match(index, /import JuniorHighLaunchBanner from '\.\.\/components\/JuniorHighLaunchBanner\.astro'/);
-    assert.equal((index.match(/<JuniorHighLaunchBanner \/>/g) || []).length, 1);
-    assert.ok(index.indexOf('<JuniorHighLaunchBanner />') < index.indexOf('<KislevGreeting />'));
-    assert.ok(index.indexOf('<JuniorHighLaunchBanner />') < index.indexOf('<h1'));
+describe('homepage teacher advertisement', () => {
+  it('presents the worksheet tools and links to the teacher area above the seasonal greeting', () => {
+    const index = readFileSync(join(root, 'src/pages/index.astro'), 'utf8');
+    const ad = readFileSync(join(root, 'src/components/TeachersAdvertisement.astro'), 'utf8');
+    assert.doesNotMatch(index, /<JuniorHighLaunchBanner/);
+    assert.equal((index.match(/<TeachersAdvertisement \/>/g) || []).length, 1);
+    assert.match(index, /<TeachersAdvertisement \/>[\s\S]*?<KislevGreeting \/>[\s\S]*?<h1/);
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
+    assert.match(ad, /href="\/teachers"/);
+    assert.match(ad, /חדש באזור המורים!/);
+    assert.match(ad, /דף עבודה/);
+    assert.match(ad, /תשובות לבחירה/);
+    assert.match(ad, /Word/);
+    assert.match(ad, /aria-label="סגירת הפרסומת לאזור המורים"/);
+    assert.doesNotMatch(ad.split('<style>')[0], /[%₪]|הנחה|חידוש|מבצע|role="timer"|href="\/payment/);
   });
 });
