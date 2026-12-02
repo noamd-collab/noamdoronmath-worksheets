@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
 import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
-import { isPlanId, PLANS } from '../lib/checkout';
+import { availableTeacherPlans, formatTeacherPrice, isPlanId, PLANS, type PlanId } from '../lib/checkout';
 import { checkoutSignInPath } from '../lib/checkoutDraft';
 import {
   describeSubscription,
@@ -38,22 +38,25 @@ Astro.response.headers.set('Vary', 'Cookie');
 if (!paymentOpen || existing.state !== 'none') Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 // Prices come from the one place the Grow notification also reads.
-const yearlySaving = PLANS.monthly.price * 12 - PLANS.yearly.price;
+const offer = purchase.offer;
+const availability = availableTeacherPlans(purchase.linkEnv);
+const monthlyPeriod = offer.promotion ? ' לחודש הראשון' : ' לחודש';
+const yearlySaving = PLANS.monthly.price * 11 + offer.prices.monthly - offer.prices.yearly;
 const plans = [
   {
-    id: 'monthly',
+    id: 'monthly' as PlanId,
     name: 'חודשי',
-    price: PLANS.monthly.price,
-    priceLabel: `${PLANS.monthly.price} ש״ח לחודש`,
-    note: `גישה לכלי המורים. כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.`,
+    price: formatTeacherPrice(offer.prices.monthly),
+    priceLabel: `${formatTeacherPrice(offer.prices.monthly)} ש״ח${monthlyPeriod}`,
+    note: `${offer.promotion ? `מחודש התשלום השני המחיר הוא ${PLANS.monthly.price} ש״ח לחודש. ` : ''}גישה לכלי המורים. כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.`,
     meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.',
   },
   {
-    id: 'yearly',
+    id: 'yearly' as PlanId,
     name: 'שנתי',
-    price: PLANS.yearly.price,
-    priceLabel: `${PLANS.yearly.price} ש״ח לשנה`,
-    note: `גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${yearlySaving} ש״ח לעומת 12 חודשים במסלול החודשי.`,
+    price: formatTeacherPrice(offer.prices.yearly),
+    priceLabel: `${formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה, כולל מע״מ`,
+    note: `${offer.promotion ? `מחיר רגיל: ${PLANS.yearly.price} ש״ח. ` : ''}גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת 12 חודשים במסלול החודשי.`,
     meta: 'תשלום אחד. לא מתחדש אוטומטית.',
   },
 ];
@@ -160,6 +163,7 @@ const plans = [
     >
       <fieldset class="co-plans">
         <legend>בחירת מסלול</legend>
+        {offer.promotion && <p>הנחת דצמבר של 30% למצטרפים עד סוף 31 בדצמבר 2026, לפי שעון ישראל.</p>}
         {
           plans.map((plan) => (
             <label class="co-plan">
@@ -170,11 +174,14 @@ const plans = [
                 checked={plan.id === initialPlan}
                 required
                 data-plan-price={plan.price}
+                data-plan-period-label={plan.id === 'monthly' ? monthlyPeriod : ' כולל מע״מ'}
+                data-plan-available={availability[plan.id] ? '1' : '0'}
               />
               <span class="co-plan__body">
                 <span class="co-plan__name">{plan.name} — {plan.priceLabel}</span>
                 <span class="co-plan__note">{plan.note}</span>
                 <span class="co-plan__meta">{plan.meta}</span>
+                {!availability[plan.id] && <strong>הרכישה במסלול הזה תיפתח בקרוב.</strong>}
               </span>
             </label>
           ))
@@ -240,11 +247,11 @@ const plans = [
           <span>
             אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול,
             <span data-plan-consent="monthly" hidden={initialPlan !== 'monthly'}>
-              ורוכש/ת גישה במסלול החודשי: {PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש
+              ורוכש/ת גישה במסלול החודשי: {offer.promotion && <>{formatTeacherPrice(offer.prices.monthly)} ש״ח לחודש הראשון, ולאחר מכן </>}{PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש
               עד לביטול.
             </span>
             <span data-plan-consent="yearly" hidden={initialPlan !== 'yearly'}>
-              ורוכש/ת גישה ל־{PLANS.yearly.days} יום ב־{PLANS.yearly.price} ש״ח, בתשלום אחד, בלי חידוש אוטומטי.
+              ורוכש/ת גישה ל־{PLANS.yearly.days} יום ב־{formatTeacherPrice(offer.prices.yearly)} ש״ח כולל מע״מ, בתשלום אחד, בלי חידוש אוטומטי.
             </span>
             <a href="/purchase-terms" target="_blank" rel="noopener">התקנון ותנאי הרכישה</a>
             ·
@@ -259,13 +266,13 @@ const plans = [
 
       <div class="co-summary" aria-live="polite">
         <span>סה״כ לתשלום</span>
-        <strong><span data-plan-total>{PLANS[initialPlan].price}</span> ש״ח<span data-plan-period>{initialPlan === 'monthly' ? ' לחודש' : ''}</span></strong>
+        <strong><span data-plan-total>{formatTeacherPrice(offer.prices[initialPlan])}</span> ש״ח<span data-plan-period>{initialPlan === 'monthly' ? monthlyPeriod : ' כולל מע״מ'}</span></strong>
       </div>
 
       {signedIn ? (
-        <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+        <button class="co-submit" type="submit" disabled={!availability[initialPlan]}>מעבר לתשלום מאובטח</button>
       ) : (
-        <button class="co-submit" type="submit">המשך לתשלום מאובטח</button>
+        <button class="co-submit" type="submit" disabled={!availability[initialPlan]}>המשך לתשלום מאובטח</button>
       )}
       {!signedIn && (
         <p class="co-hint">
@@ -336,7 +343,10 @@ const plans = [
       const login = form?.querySelector('[data-checkout-login]');
       if (login instanceof HTMLAnchorElement) login.href = checkoutSignInPath(plan);
       totalNodes.forEach((node) => (node.textContent = priceOf(plan)));
-      periodNodes.forEach((node) => (node.textContent = plan === 'monthly' ? ' לחודש' : ''));
+      const radio = form?.querySelector<HTMLInputElement>(`input[name="plan"][value="${plan}"]`);
+      periodNodes.forEach((node) => (node.textContent = radio?.dataset.planPeriodLabel || ''));
+      const submit = form?.querySelector<HTMLButtonElement>('.co-submit');
+      if (submit) submit.disabled = radio?.dataset.planAvailable !== '1';
       consentNodes.forEach((node) => (node.hidden = node.getAttribute('data-plan-consent') !== plan));
     }
 
@@ -377,6 +387,7 @@ const plans = [
       const data = new FormData(form);
       const payload = {
         plan: selectedPlan(),
+        quotedPrice: Number(priceOf(selectedPlan())),
         firstName: String(data.get('firstName') || '').trim(),
         lastName: String(data.get('lastName') || '').trim(),
         phone: String(data.get('phone') || '').trim(),
@@ -424,7 +435,7 @@ const plans = [
         status.textContent = 'לא הצלחנו להתחבר לשרת התשלום. אפשר לנסות שוב בעוד רגע.';
         status.setAttribute('data-state', 'error');
       } finally {
-        if (button instanceof HTMLButtonElement) button.disabled = false;
+        syncSummary();
       }
     });
   </script>

@@ -92,7 +92,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json({ ok: false, code: result.code, message: result.message }, 400);
   }
 
-  const redirectUrl = buildPaymentRedirect(result.value, purchase.linkEnv);
+  // If the offer changed while the form was open, ask for fresh consent
+  // before handing off to a hosted page with a different fixed charge.
+  if (body.quotedPrice !== purchase.offer.prices[result.value.plan]) {
+    return json({ ok: false, code: 'PRICE_CHANGED', message: 'המחיר עודכן. יש לרענן את העמוד ולבדוק את הסכום לפני המשך לתשלום.' }, 409);
+  }
+  const redirectUrl = buildPaymentRedirect(result.value, purchase.linkEnv, purchase.offer);
   if (!redirectUrl) {
     return json(
       {

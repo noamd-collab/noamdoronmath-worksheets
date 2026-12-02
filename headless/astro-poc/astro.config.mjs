@@ -65,6 +65,9 @@ export default defineConfig({
       // link. The purchase stays closed to teachers until both are saved.
       GROW_PAYMENT_URL_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_YEARLY_325: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_DEC2026_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_DEC2026_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Opens the paid teacher files, which are published only sealed
       // (src/lib/teacherSealedFiles.ts). Made by tools/security/new-teacher-files-key.mjs.
       // While it is missing the answer PDFs and the Word bank answer 503 to a

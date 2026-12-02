@@ -7,7 +7,7 @@
  * identifies the plan, a duplicate notification must not create a second
  * entitlement, and nothing about the payer is ever logged.
  *
- * Plan prices are read from PLANS, never written here as numbers.
+ * Current prices come from PLANS. Transition tests also pin the two actual annual prices.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -224,14 +224,14 @@ async function notify(
   return { ...result, calls, lines };
 }
 
-function expectedGrant(plan: 'monthly' | 'yearly', paymentId: string) {
+function expectedGrant(plan: 'monthly' | 'yearly', paymentId: string, paidPrice = PLANS[plan].price) {
   return {
     p_secret: 'grant-secret',
     p_payment_id: paymentId,
     p_email: 'test@test.com',
     p_plan: plan,
     p_days: grantDaysFor(plan),
-    p_amount_agorot: agorot(PLANS[plan].price),
+    p_amount_agorot: agorot(paidPrice),
   };
 }
 
@@ -243,10 +243,19 @@ describe('amount and plan', () => {
     assert.equal(toAgorot(8.5), 850);
     assert.equal(toAgorot('1,234.50'), 123450);
     assert.equal(toAgorot('₪ 13'), 1300);
+    assert.equal(toAgorot('325.0000'), 32_500);
+    assert.equal(toAgorot('400.00 ₪'), 40_000);
+    assert.equal(toAgorot('1 234.5000'), 123_450);
   });
 
   it('rejects amounts that are not positive numbers', () => {
     for (const value of ['', 'abc', '0', 0, '-13', -13, '1e3', null, undefined, true, {}, Number.NaN]) {
+      assert.equal(toAgorot(value), null, String(value));
+    }
+  });
+
+  it('refuses fractional agorot, malformed grouping and unsafe amounts', () => {
+    for (const value of [319.9999, '400.004', '32,0', '4 00', '3₪20', '9007199254740992']) {
       assert.equal(toAgorot(value), null, String(value));
     }
   });
@@ -348,6 +357,14 @@ describe('what is never a grant', () => {
     assert.deepEqual(normalizeGrowNotification(paymentLinkBody(MONTHLY, {}, { status: undefined })), notPaid);
     assert.deepEqual(normalizeGrowNotification(paymentLinkBody(MONTHLY, {}, { status: true })), notPaid);
     assert.deepEqual(normalizeGrowNotification(paymentLinkBody(MONTHLY, { statusCode: '22' })), notPaid);
+  });
+
+  it('ignores amounts near either yearly price without calling the grant RPC', async () => {
+    for (const sum of [324.99, '324.9999', 325.01, 227.49, 227.51, 27.29, 27.31, 320, 399.99, '400.004', 400.01, '32,0']) {
+      const result = await notify(jsonRequest(paymentLinkBody(YEARLY, { sum })));
+      assert.deepEqual(result.body, { ok: true, handled: 'ignored', reason: 'AMOUNT_NOT_A_PLAN' });
+      assert.equal(result.calls.length, 0);
+    }
   });
 
   it('ignores a paid charge whose amount is not a plan price', () => {
@@ -600,6 +617,27 @@ describe('notification endpoint — the body', () => {
 });
 
 describe('notification endpoint — outcomes', () => {
+  it('grants 365 days for all supported annual prices and records the amount actually paid', async () => {
+    for (const price of [227.50, 325, 400]) {
+      const wrapped = paymentLinkBody(price, { sum: price.toFixed(4) });
+      const flat = flatBody(price, { paymentType: 'רגיל', directDebitId: undefined });
+      for (const [payload, paymentId] of [[wrapped, 'grow-1234567'], [flat, 'grow-ABCD1234']] as const) {
+        const result = await notify(jsonRequest(payload));
+        assert.equal(result.status, 200);
+        assert.equal(result.calls.length, 1);
+        assert.deepEqual(result.calls[0].body, { ...expectedGrant('yearly', paymentId, price), p_days: 365 });
+      }
+    }
+  });
+
+  it('grants the discounted first monthly charge and the regular renewal', async () => {
+    for (const price of [27.30, 39]) {
+      const result = await notify(jsonRequest(paymentLinkBody(price)));
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.calls[0].body, expectedGrant('monthly', 'grow-1234567', price));
+    }
+  });
+
   it('grants a paid PaymentLinks charge through the RPC', async () => {
     const result = await notify(jsonRequest(paymentLinkBody(MONTHLY)));
     assert.equal(result.status, 200);

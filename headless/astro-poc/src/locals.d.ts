@@ -1,16 +1,19 @@
 declare namespace App {
   interface Locals {
     /**
-     * The two Grow hosted-payment links, resolved in middleware from
+     * The server-only links for the regular and promotional Grow products, resolved from
      * astro:env/server. Empty strings until the links are saved.
      */
     growPaymentUrls?: {
       monthly: string;
       yearly: string;
+      yearly325?: string;
+      decemberMonthly?: string;
+      decemberYearly?: string;
     };
     /**
-     * True when both plan links and the four settings that turn a payment into
-     * access are configured (purchaseCanBeHonoured in lib/paymentAccess.ts).
+     * True when payment fulfillment and an active product or existing merchant
+     * storefront are configured. Each redirect additionally requires its exact-price link.
      * Only this answer is shared; the secrets themselves stay in middleware.
      */
     growPurchaseReady?: boolean;
