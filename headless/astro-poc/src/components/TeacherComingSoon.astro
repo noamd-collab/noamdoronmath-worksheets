@@ -137,7 +137,7 @@ const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
             <p class="sales-price"><strong>{PLANS[plan].price}</strong> <span>ש״ח {plan === 'monthly' ? 'לחודש' : 'לשנה'}</span></p>
             <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : `תשלום אחד. יוצא כ-${Math.round(PLANS.yearly.price / 12)} ש״ח לחודש, חיסכון של ${saving} ש״ח לעומת המסלול החודשי.`}</p>
             <ul role="list">{planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}</ul>
-            <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href="/payment" data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a>
+            <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a>
           </article>)}
         </div>
         <p class="sales-price-note">יצירת דפים חדשים בבינה מלאכותית אינה כלולה במנוי.</p>

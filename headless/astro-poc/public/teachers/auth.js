@@ -38,6 +38,12 @@
       return;
     }
     tell('מאמתים את החשבון ואת הרשאת הכניסה…');
+    // A signed-in visitor can select a different plan without a new Google trip.
+    // Update the previous flow's return cookie before using that existing session.
+    if (navigate && root.getAttribute('data-refresh-checkout-return') === '1') {
+      var updated = await postSession({ action: 'start', returnTo: returnPath() });
+      if (!updated.ok) throw new Error('START_FAILED');
+    }
     var response = await postSession({ accessToken: session.access_token, returnTo: returnPath() });
     var result = await response.json();
     if (leaving) return;
@@ -51,7 +57,9 @@
     if (navigate) {
       // The server returns only an allowlisted same-origin teacher path.
       var destination = new URL(result.returnTo, location.origin);
-      if (destination.origin !== location.origin || !/^\/teachers\/(start|app|generate)$/.test(destination.pathname)) throw new Error('INVALID_RETURN');
+      var checkout = /^\/payment\?plan=(monthly|yearly)$/.test(result.returnTo);
+      var teacherPath = /^\/teachers\/(start|app|generate)$/.test(destination.pathname);
+      if (destination.origin !== location.origin || destination.hash || (!teacherPath && !checkout)) throw new Error('INVALID_RETURN');
       leaving = true;
       location.replace(destination.pathname + destination.search);
     }

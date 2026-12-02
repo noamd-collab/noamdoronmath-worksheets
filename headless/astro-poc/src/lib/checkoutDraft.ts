@@ -17,6 +17,10 @@ export type CheckoutDraftField = (typeof CHECKOUT_DRAFT_FIELDS)[number];
 
 export type CheckoutDraft = { plan: 'monthly' | 'yearly' } & Record<CheckoutDraftField, string>;
 
+export function checkoutSignInPath(plan: CheckoutDraft['plan']): string {
+  return '/teachers/login?returnTo=' + encodeURIComponent('/payment?plan=' + plan);
+}
+
 type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const MAX_FIELD_LENGTH = 120;
