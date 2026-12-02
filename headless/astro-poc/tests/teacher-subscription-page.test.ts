@@ -688,20 +688,19 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(owner.html.includes('/teachers/subscription'), false);
 });
 
-// Noam, 2 Dec 2026: little text. The signed-in page opens with one question and three big choices.
-test('/teachers/start opens with three big choices, and the generator is a link only when it opens for the visitor', async (t) => {
+test('/teachers/start includes the game library, and the generator is a link only when it opens for the visitor', async (t) => {
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
   const paid = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
   const tiles = paid.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 4);
   // A paying teacher cannot generate outside a trial, so that choice is not a link.
   const soon = tiles.querySelector('.teacher-tile.soon')!;
   assert.equal(soon.tagName, 'DIV');
   assert.equal(clean(soon.querySelector('.tile-badge')!.textContent), 'בקרוב');
   assert.match(clean(soon.textContent), /יצירת שיעור עם AI.*בגרסת בטא.*עדיין בתכנון/);
   assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), [
-    '#teacher-start', '/teachers/generate?view=history#generation-history', null,
+    '#teacher-start', '/teachers/generate?view=history#generation-history', '/teachers/games', null,
   ]);
   assert.equal(tiles.querySelector('a[href="/teachers/generate"]'), null);
   assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');

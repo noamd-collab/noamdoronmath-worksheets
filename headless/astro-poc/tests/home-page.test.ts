@@ -132,7 +132,6 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
       'href="/math-tools"',
       'href="/high-school-math"',
       'href="/learning.html"',
-      'משחקים',
       'מתמטיקה לתיכון',
       'href="/teachers"',
       'למורים',

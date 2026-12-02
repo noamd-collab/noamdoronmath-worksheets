@@ -56,6 +56,12 @@ const subscription = describeSubscription(access, Date.now());
         <p id="workspace-history-detail">פותחים דפי עבודה שכבר יצרתם במחולל.</p>
         <span class="tile-action" id="workspace-history-action">לפתיחת הדפים <Icon name="arrow" size={18} /></span>
       </a>
+      <a class="teacher-tile" href="/teachers/games" aria-labelledby="workspace-games-title workspace-games-action" aria-describedby="workspace-games-detail">
+        <div class="tile-top"><Icon name="game" size={28} /></div>
+        <strong id="workspace-games-title">פינת המשחקים של אליהו</strong>
+        <p id="workspace-games-detail">בוחרים משחק לפי כיתה ומתרגלים בשיעור.</p>
+        <span class="tile-action" id="workspace-games-action">לבחירת משחק <Icon name="arrow" size={18} /></span>
+      </a>
       {!canGenerate && <div class="teacher-tile soon">
         <div class="tile-top"><Icon name="spark" size={28} /><span class="tile-badge">בקרוב</span></div>
         <strong>יצירת שיעור עם <bdi dir="ltr">AI</bdi></strong>
@@ -73,7 +79,7 @@ const subscription = describeSubscription(access, Date.now());
 <style>
   .teacher-tiles { max-width: 74rem; margin: 1.6rem auto 2rem; padding-inline: clamp(1rem, 3vw, 2rem); color: #22305a; }
   .teacher-tiles h1 { width: fit-content; margin: 0 0 .9rem; font: 400 clamp(1.85rem, 4vw, 2.6rem)/1.2 'Secular One', 'Secular One Fallback', sans-serif; }
-  .teacher-choices { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  .teacher-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
   .teacher-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: clamp(1rem, 2vw, 1.55rem); border: 1.5px solid #bbc5c5; border-radius: 1.25rem; background: #fff; color: #22305a; text-decoration: none; }
   .tile-top { display: flex; align-items: center; gap: .65rem; margin-bottom: .35rem; color: #256b69; }
   .teacher-tile strong { font: 400 clamp(1.25rem, 2.5vw, 1.75rem)/1.25 'Secular One', 'Secular One Fallback', sans-serif; }

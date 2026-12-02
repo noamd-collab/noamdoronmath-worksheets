@@ -20,7 +20,7 @@
  * Cloudflare worker, in the build script and in the unit tests.
  */
 
-export type SealedKind = 'answer-pdf' | 'word-bank';
+export type SealedKind = 'answer-pdf' | 'word-bank' | 'game';
 
 export const SEALED_MAGIC = 'NDTF1';
 export const SEALED_HEADER_BYTES = 5 + 65 + 12;

@@ -47,34 +47,18 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
     }
   });
 
-  it('learning.html uses the same per-letter משחקים link as SiteHeader', () => {
+  it('keeps games in the teachers area and tools in the public learning menu', () => {
     const html = readFileSync(join(pub, 'learning.html'), 'utf8');
-    const css = readFileSync(join(pub, 'noam-learning.css'), 'utf8');
-    const games = html.match(/<a\b([^>]*\bclass="exact-nav-games"[^>]*)>([\s\S]*?)<\/a>/);
-    assert.ok(games, 'learning games control is a direct link');
-    assert.match(games[1], /href="\/games"/);
-    assert.match(games[1], /aria-label="משחקים"/);
-    assert.equal(games[1].includes('aria-haspopup'), false);
-    assert.match(games[2], /<span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span>/);
+    assert.equal(html.includes('exact-nav-games'), false);
+    assert.ok(html.includes('href="/teachers"'));
     assert.match(html, /<a href="\/math-tools">כלים<\/a>/);
-    assert.equal(html.includes('data-tools-toggle'), false);
-    assert.equal(html.includes('aria-haspopup'), false);
-    assert.equal(html.includes('addons-menu'), false);
-    assert.equal(html.includes('פינת המשחקים של אליהו'), false);
-    assert.equal(html.includes('משחקים וכלים'), false);
-    assert.equal(html.includes('/games/kefel-mekutsar-2'), false);
-    assert.equal(html.includes('/games/eliyahu-pythagoras'), false);
-    assert.equal(html.includes('>משחקים</button>'), false);
-    for (const rule of ['#c92f55', '#b85513', '#3f7f2a', '#2a60a7', 'exact-nav-games .exact-nav-rainbow']) {
-      assert.ok(css.includes(rule), rule);
-    }
   });
 
-  it('teacher workspace nav uses the same per-letter משחקים label', () => {
+  it('teacher workspace nav links to the member catalog', () => {
     const html = readFileSync(join(src, 'teacher-pages', 'wizard.html'), 'utf8');
     assert.match(
       html,
-      /class="exact-nav-games" href="https:\/\/www\.noamdoronmath\.co\.il\/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span><\/a>/
+      /class="exact-nav-games" href="\/teachers\/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ<\/span><span>ש<\/span><span>ח<\/span><span>ק<\/span><span>י<\/span><span>ם<\/span><\/span><\/a>/
     );
     assert.match(
       html,

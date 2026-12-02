@@ -1703,7 +1703,7 @@ export const ALL_GAMES: EliyahuGame[] = [...ENGINE_GAMES, ...LEGACY_GAMES]
   .slice()
   .sort((a, b) => a.gradeOrder - b.gradeOrder || a.slug.localeCompare(b.slug));
 
-export const GAMES_INDEX_PATH = '/games';
+export const GAMES_INDEX_PATH = '/teachers/games';
 export const GAMES_INDEX_TITLE = 'פינת המשחקים של אליהו | נועם דורון';
 export const GAMES_INDEX_H1 = 'פינת המשחקים של אליהו';
 export const GAMES_INDEX_DESCRIPTION =
@@ -1726,8 +1726,3 @@ export function findEngineGame(slug: string): EliyahuGame | undefined {
 
 /** Engine slugs, used by the dynamic routes and by the sitemap. */
 export const ENGINE_GAME_SLUGS: string[] = ENGINE_GAMES.map((game) => game.slug);
-
-/** Every indexable games path, for the sitemap. */
-export function listGamePaths(): string[] {
-  return [GAMES_INDEX_PATH, ...ENGINE_GAMES.map((game) => gamePath(game))];
-}

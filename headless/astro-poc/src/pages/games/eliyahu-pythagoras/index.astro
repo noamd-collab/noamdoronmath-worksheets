@@ -1,5 +1,5 @@
 ---
-import { LEGACY_GAMES, middleSchoolGameGrade } from '../../../lib/eliyahuGames';
+import { GAMES_INDEX_PATH, LEGACY_GAMES, middleSchoolGameGrade } from '../../../lib/eliyahuGames';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
   PYTHAGORAS_GAME_DESCRIPTION,
@@ -14,12 +14,15 @@ export const prerender = false;
   title={PYTHAGORAS_GAME_TITLE}
   companionGrade={middleSchoolGameGrade(LEGACY_GAMES.find(game => game.slug === 'eliyahu-pythagoras'))}
   description={PYTHAGORAS_GAME_DESCRIPTION}
-  activeNav="games"
+  activeNav="teachers"
+  noindex
   skipHref="#eliyahu-game"
 >
   <main id="eliyahu-game" class="eliyahu-game">
     <h1>{PYTHAGORAS_GAME_H1}</h1>
     <p class="eliyahu-game__links">
+      <a href={GAMES_INDEX_PATH}>פינת המשחקים</a>
+      <span aria-hidden="true"> · </span>
       <a href="/pythagorean-theorem-grade-8">משפט פיתגורס לכיתה ח׳</a>
       <span aria-hidden="true"> · </span>
       <a href="/pythagorean-theorem-grade-9">משפט פיתגורס לכיתה ט׳</a>

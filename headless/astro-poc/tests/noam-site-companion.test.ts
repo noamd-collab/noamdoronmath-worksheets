@@ -160,7 +160,7 @@ describe('Noam AI site manual', () => {
       name.endsWith('.json')
     );
     assert.equal(guide.counts.blog, blogFiles.length);
-    assert.equal(guide.counts.game, 2);
+    assert.equal(guide.records.some(row => row.href.startsWith('/games/')), false);
     assert.ok(guide.counts.page >= 10);
     assert.equal(typeof guide.manifestMatches, 'number');
     const level = factoringLevelA();
@@ -216,8 +216,7 @@ describe('Noam AI site manual', () => {
     assert.ok(guide.builtFrom.includes('src/lib/teacherLandingContent.ts'));
     assert.ok(guide.builtFrom.includes('src/teacher-pages/wizard.html'));
     assert.equal(guide.builtFrom.includes('public/teachers/index.html'), false);
-    assert.ok(guide.records.some((row) => row.type === 'game' && row.href === '/games/kefel-mekutsar-2'));
-    assert.ok(guide.records.some((row) => row.id === 'game-pythagoras' && row.href === '/games/eliyahu-pythagoras'));
+    assert.ok(guide.records.some(row => row.id === 'teacher-games' && row.href === '/teachers/games' && row.title.includes('בתשלום')));
   });
 
   it('fails when the committed guide differs from a fresh build', () => {

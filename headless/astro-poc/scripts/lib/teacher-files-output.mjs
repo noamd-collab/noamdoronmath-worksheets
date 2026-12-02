@@ -11,6 +11,7 @@
  */
 import { existsSync, openSync, readSync, closeSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { teacherGameFiles, gameDescriptor } from './teacher-game-files.mjs';
 
 const SEALED_OVERHEAD_BYTES = 5 + 65 + 12 + 16;
 
@@ -56,6 +57,11 @@ export function assertTeacherFilesOutput({ appRoot, clientDir }) {
   }
   const bank = JSON.parse(readFileSync(join(appRoot, 'src/data/teacher-word-descriptor.json'), 'utf8'));
   expected.set(bank.bundleSha256, bank.bundleBytes);
+  const games = teacherGameFiles(appRoot);
+  const manifest = JSON.parse(readFileSync(join(appRoot, 'src/data/teacher-game-files.json'), 'utf8'));
+  if (JSON.stringify(manifest) !== JSON.stringify(gameDescriptor(games))) problems.push('stale teacher game manifest');
+  if (existsSync(join(clientDir, 'games/eliyahu-pythagoras.html'))) problems.push('plain Pythagoras game in public assets');
+  for (const game of games) expected.set(game.sha256, game.bytes.length);
   const sealedDir = join(teachers, 'sealed');
   const present = new Set(existsSync(sealedDir) ? readdirSync(sealedDir) : []);
   for (const [id, bytes] of expected) {

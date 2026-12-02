@@ -7,8 +7,6 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { resolveActiveNav } from '../src/lib/activeNav';
 import {
-  PYTHAGORAS_GAME_CATALOG_GRADE,
-  PYTHAGORAS_GAME_CATALOG_TOPIC_ID,
   PYTHAGORAS_GAME_DESCRIPTION,
   PYTHAGORAS_GAME_H1,
   PYTHAGORAS_GAME_PATH,
@@ -25,7 +23,7 @@ function fromTest(relativePath: string): string {
   return fileURLToPath(new URL(relativePath, import.meta.url));
 }
 
-const gameHtml = readFileSync(fromTest('../public/games/eliyahu-pythagoras.html'), 'utf8');
+const gameHtml = readFileSync(fromTest('../src/games/legacy/eliyahu-pythagoras.html'), 'utf8');
 const page = readFileSync(fromTest('../src/pages/games/eliyahu-pythagoras/index.astro'), 'utf8');
 const play = readFileSync(fromTest('../src/pages/games/eliyahu-pythagoras/play.ts'), 'utf8');
 const header = readFileSync(fromTest('../src/components/SiteHeader.astro'), 'utf8');
@@ -74,10 +72,11 @@ describe('eliyahu pythagoras game page', () => {
     assert.match(page, /src=\{PYTHAGORAS_GAME_PLAY_PATH\}/);
   });
 
-  it('serves the file as a static document and redirects the old embed URL', () => {
-    assert.match(play, /PYTHAGORAS_GAME_DOCUMENT_PATH = '\/games\/eliyahu-pythagoras\.html'/);
-    assert.match(play, /status: 308/);
-    assert.match(play, /location: PYTHAGORAS_GAME_DOCUMENT_PATH/);
+  it('opens the sealed game for the iframe and preserves the old file URL without a public copy', () => {
+    assert.equal(existsSync(fromTest('../public/games/eliyahu-pythagoras.html')), false);
+    assert.match(play, /teacherGameFile\('eliyahu-pythagoras', request, locals.openTeacherFile/);
+    const alias = readFileSync(fromTest('../src/pages/games/eliyahu-pythagoras.html.ts'), 'utf8');
+    assert.match(alias, /Location: PYTHAGORAS_GAME_PLAY_PATH/);
     assert.equal(play.includes('?raw'), false);
     assert.match(gameHtml, /<meta name="robots" content="noindex">/);
     assert.match(page, new RegExp(`src=\\{PYTHAGORAS_GAME_PLAY_PATH\\}`));
@@ -88,35 +87,33 @@ describe('eliyahu pythagoras game page', () => {
     assert.match(page, /href="\/pythagorean-theorem-grade-9"/);
   });
 
-  it('is a local games route in the sitemap, nav, and link resolver', () => {
-    assert.equal(resolveActiveNav(PYTHAGORAS_GAME_PATH), 'games');
+  it('is a local teachers game omitted from the public sitemap', () => {
+    assert.equal(resolveActiveNav(PYTHAGORAS_GAME_PATH), 'teachers');
     assert.equal(isLocallyServedPath(PYTHAGORAS_GAME_PATH), true);
     assert.equal(isLocallyServedPath(PYTHAGORAS_GAME_PLAY_PATH), true);
     assert.equal(resolveSiteHrefString(`${PROD_ORIGIN}${PYTHAGORAS_GAME_PATH}`), PYTHAGORAS_GAME_PATH);
     const paths = listMainPagePaths(['./math-tools.astro', './aboutus.astro']);
-    assert.ok(paths.includes(PYTHAGORAS_GAME_PATH));
+    assert.equal(paths.includes(PYTHAGORAS_GAME_PATH), false);
     assert.equal(paths.includes(PYTHAGORAS_GAME_PLAY_PATH), false);
     assert.equal(header.includes('PYTHAGORAS_GAME_PATH'), false);
     assert.equal(header.includes('/games/eliyahu-pythagoras'), false);
-    assert.ok(header.includes('GAMES_INDEX_PATH'));
-    assert.ok(header.includes('aria-label="משחקים"'));
+    assert.equal(header.includes('GAMES_INDEX_PATH'), false);
+    assert.ok(header.includes('href="/teachers"'));
     const corner = readFileSync(fromTest('../src/lib/eliyahuGames.ts'), 'utf8');
     assert.ok(corner.includes("slug: 'eliyahu-pythagoras'"));
   });
 
-  it('is linked from the grade 8 and grade 9 theorem pages', () => {
+  it('is absent from the public grade 8 and grade 9 theorem pages', () => {
     for (const slug of ['pythagorean-theorem-grade-8', 'pythagorean-theorem-grade-9'] as const) {
       const topic = loadTopicPage(slug);
       const rel = topic.relatedTopics.find((item) => item.path === PYTHAGORAS_GAME_PATH);
-      assert.ok(rel, slug);
-      assert.equal(rel.label, PYTHAGORAS_GAME_H1);
-      assert.equal(rel.productionHref, `${PROD_ORIGIN}${PYTHAGORAS_GAME_PATH}`);
+      assert.equal(rel, undefined, slug);
     }
   });
 
   it('does not show the kefel or Pythagoras promo cards on the home page', () => {
     const home = readFileSync(fromTest('../src/pages/index.astro'), 'utf8');
-    const gamesPage = readFileSync(fromTest('../src/pages/games/index.astro'), 'utf8');
+    const gamesPage = readFileSync(fromTest('../src/pages/teachers/games.astro'), 'utf8');
     const corner = readFileSync(fromTest('../src/lib/eliyahuGames.ts'), 'utf8');
     assert.equal(existsSync(fromTest('../src/components/GamePromoCard.astro')), false);
     assert.equal(home.includes('GamePromoCard'), false);
@@ -143,18 +140,11 @@ describe('eliyahu pythagoras game page', () => {
     assert.equal(existsSync(fromTest('../src/pages/difference-of-squares-grade-9.astro')), true);
   });
 
-  it('is findable in search under the grade-8 Pythagoras catalog card', () => {
+  it('keeps the public grade-8 Pythagoras lesson in search and omits the subscription game', () => {
     const index = JSON.parse(readFileSync(fromTest('../src/data/search-index.v1.json'), 'utf8')) as SearchIndex;
-    const doc = index.docs.find((item) => item.href === PYTHAGORAS_GAME_PATH);
-    assert.ok(doc);
-    assert.equal(doc.kind, 'page');
-    assert.equal(doc.grade, PYTHAGORAS_GAME_CATALOG_GRADE);
-    assert.equal(doc.topicKey, `topic:${PYTHAGORAS_GAME_CATALOG_GRADE}:${PYTHAGORAS_GAME_CATALOG_TOPIC_ID}`);
-    assert.equal(doc.title, PYTHAGORAS_GAME_H1);
+    assert.equal(index.docs.some(item => item.href === PYTHAGORAS_GAME_PATH), false);
     const result = search(prepareIndex(index), 'פיתגורס', { grade: 8 });
     assert.equal(result.results[0]?.key, 'topic:8:11');
-    const card = result.results.find((item) => item.key === 'topic:8:11');
-    assert.ok(card?.explainers.some((item) => item.href === PYTHAGORAS_GAME_PATH && item.title === PYTHAGORAS_GAME_H1));
   });
 
   it('keeps non-integer hypotenuse slivers at their true area and explains the gN×gN whole-square grid in step 7', () => {

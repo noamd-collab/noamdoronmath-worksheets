@@ -1,14 +1,8 @@
 /**
  * Eliyahu's Pythagorean-theorem game.
  *
- * The interactive file is served unchanged at PYTHAGORAS_GAME_PLAY_PATH.
- * The public page is PYTHAGORAS_GAME_PATH: site header, navigation, and בס״ד,
- * with the game in an iframe.
- *
- * Placement follows the existing games path (`/games/…`, תוספים menu) and the
- * theorem explainers that already point at the catalog cards:
- * grade 8 topic 11 "פיתגורס", grade 9 topic 35 "משפט פיתגורס".
- * Search attaches the page to grade 8 topic 11 (one page, one catalog card).
+ * Signed-in subscribers open the game in an iframe on the original game URL.
+ * The standalone document is decrypted on the server after access is checked.
  */
 export const PYTHAGORAS_GAME_PATH = '/games/eliyahu-pythagoras';
 

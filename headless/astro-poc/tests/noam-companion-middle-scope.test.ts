@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { companionGrade, middleSchoolData } from '../../../noam-ai/site-companion/middle-school.js';
+import { navigateSite } from '../../../noam-ai/site-companion/navigation.js';
 import { handleNoamSiteCompanion } from '../../../noam-ai/site-companion/endpoint.js';
 import { findStudentWorksheet, outsideSchoolGradeRequest } from '../../../noam-ai/site-companion/student-worksheet.js';
 import { ALL_GAMES, gamePath, middleSchoolGameGrade } from '../src/lib/eliyahuGames';
@@ -58,4 +59,11 @@ test('all teacher, grade catalog, and guide records sent to Noam AI belong to gr
   assert.deepEqual(scoped.guide.records, expected);
   assert.deepEqual(scoped.teacherIndex, expected);
   assert.equal(rows.length, 12);
+});
+
+test('an explicit request for games opens the paid teacher catalog from a middle-school page', () => {
+  const data = middleSchoolData(settings);
+  const answer = navigateSite({ message: 'איפה המשחקים?', page: page('/grade-8') }, data.guide);
+  assert.equal(answer?.primary?.href, '/teachers/games');
+  assert.match(answer?.answer ?? '', /בתשלום/);
 });

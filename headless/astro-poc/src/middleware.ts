@@ -14,6 +14,7 @@
  * the bundled HTML body instead so the browser URL (and location.search) stay.
  */
 import { defineMiddleware } from 'astro:middleware';
+import { gameEntryFor, withPaidGameAccess } from './lib/teacherGameAccess';
 import { deduplicateSeoResponse } from './lib/serverSeo';
 import {
   CONTACT_BOT_INKBOX_KEY,
@@ -95,6 +96,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     console.error('Otterly AI log skipped');
   }
   const path = context.url.pathname;
+  const gameEntry = gameEntryFor(path, context.routePattern);
+  if (gameEntry) return withPaidGameAccess(context.request, gameEntry, async () => deduplicateSeoResponse(await next()));
   const retired = retiredJuniorRequestTarget(path, context.url.searchParams);
   if (retired) {
     return context.redirect(retired, 301);

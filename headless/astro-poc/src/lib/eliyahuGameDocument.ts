@@ -2,10 +2,8 @@
  * Compose one playable game document.
  *
  * The HTML itself is a small shell: the font faces, the theme and the mascot
- * sprite sheet. The fonts, the engine stylesheet and runtime, and the game's
- * own spec are content-hashed static files under /_astro/, so they stay out of
- * the Wix server bundle and are cached once for every game. Everything is
- * same-origin; nothing comes from a third-party host.
+ * sprite sheet. The fonts and generic engine are shared static assets. Only
+ * the private play route opens the authored script and places it in this shell.
  */
 import fontFacesCss from '../games/engine/fonts.css?raw';
 import engineCssUrl from '../games/engine/engine.css?url';
@@ -13,16 +11,13 @@ import engineJsUrl from '../games/engine/engine.js?url';
 import mascotHtml from '../games/engine/mascot.html?raw';
 import type { EliyahuGame, GameTheme } from './eliyahuGames';
 
+export { hasGameScript as hasSpec, gameScriptSlugs as listSpecSlugs } from './teacherGameFile';
+
 function byFileName(modules: Record<string, string>, extension: RegExp): Record<string, string> {
   return Object.fromEntries(
     Object.entries(modules).map(([path, url]) => [path.split('/').pop()!.replace(extension, ''), url])
   );
 }
-
-const SPEC_URLS = byFileName(
-  import.meta.glob('../games/specs/*.js', { query: '?url', import: 'default', eager: true }) as Record<string, string>,
-  /\.js$/
-);
 
 const FONT_URLS = byFileName(
   import.meta.glob('../games/engine/fonts/*.woff2', { query: '?url', import: 'default', eager: true }) as Record<string, string>,
@@ -46,14 +41,6 @@ const FONT_PRELOADS = [...new Set([...fontFacesCss.matchAll(/url\('(\/fonts\/[\w
   .map((url) => `<link rel="preload" href="${url}" as="font" type="font/woff2" crossorigin>`)
   .join('\n');
 
-export function hasSpec(slug: string): boolean {
-  return Object.prototype.hasOwnProperty.call(SPEC_URLS, slug);
-}
-
-export function listSpecSlugs(): string[] {
-  return Object.keys(SPEC_URLS).sort();
-}
-
 function themeVars(theme: GameTheme): string {
   return [
     `--ink:${theme.ink}`,
@@ -75,9 +62,9 @@ function escapeAttribute(value: string): string {
  * Build the document served at /games/<slug>/play.
  * It is noindex on purpose: the wrapper page at /games/<slug> is canonical.
  */
-export function renderGameDocument(game: EliyahuGame): string {
-  const specUrl = SPEC_URLS[game.slug];
-  if (!specUrl) throw new Error(`No game spec for ${game.slug}`);
+export function renderGameDocument(game: EliyahuGame, script: string): string {
+  // Preserve string literals containing an HTML end tag within the inline game script.
+  const inlineScript = script.replace(/<\/script/gi, match => '<\\/' + match.slice(2));
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -100,7 +87,7 @@ ${FONT_FACES}
 <div id="app" dir="rtl" lang="he"></div>
 ${mascotHtml}
 <script src="${engineJsUrl}"></script>
-<script src="${specUrl}"></script>
+<script>${inlineScript}</script>
 </body>
 </html>
 `;

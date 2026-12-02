@@ -44,13 +44,13 @@ describe('public lesson menu page', () => {
     assert.ok(html.includes(`rel="canonical" href="${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}"`));
   });
 
-  it('is in the sitemap with the other extras page', () => {
+  it('keeps the member lesson out of the public sitemap', () => {
     const keys = ['./math-tools.astro', './aboutus.astro'];
     const paths = listMainPagePaths(keys);
     assert.ok(paths.includes('/math-tools'));
-    assert.ok(paths.includes(PUBLIC_LESSON_PATH));
+    assert.equal(paths.includes(PUBLIC_LESSON_PATH), false);
     const xml = renderPagesSitemapXml(keys);
-    assert.ok(xml.includes(`${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}`));
+    assert.equal(xml.includes(`${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}`), false);
     assert.ok(xml.includes(`${SITE_CANONICAL_ORIGIN}/math-tools`));
   });
 
@@ -58,15 +58,15 @@ describe('public lesson menu page', () => {
     const home = readFileSync(fromTest('../src/pages/index.astro'), 'utf8');
     const header = readFileSync(fromTest('../src/components/SiteHeader.astro'), 'utf8');
     const corner = readFileSync(fromTest('../src/lib/eliyahuGames.ts'), 'utf8');
-    const gamesPage = readFileSync(fromTest('../src/pages/games/index.astro'), 'utf8');
+    const gamesPage = readFileSync(fromTest('../src/pages/teachers/games.astro'), 'utf8');
     assert.equal(existsSync(fromTest('../src/components/GamePromoCard.astro')), false);
     assert.equal(home.includes('GamePromoCard'), false);
     assert.equal(home.includes('data-home-game-promo'), false);
     assert.equal(home.includes('נסו את המשחק החדש!'), false);
     assert.equal(header.includes('PUBLIC_LESSON_PATH'), false);
     assert.equal(header.includes('/games/kefel-mekutsar-2'), false);
-    assert.ok(header.includes('GAMES_INDEX_PATH'));
-    assert.ok(header.includes('aria-label="משחקים"'));
+    assert.equal(header.includes('GAMES_INDEX_PATH'), false);
+    assert.ok(header.includes('href="/teachers"'));
     assert.equal(header.includes('aria-haspopup="true" aria-label="משחקים"'), false);
     assert.ok(corner.includes("slug: 'kefel-mekutsar-2'"));
     assert.ok(corner.includes("badge: '(beta)'"));

@@ -22,10 +22,10 @@ describe('M37 resolveActiveNav', () => {
   it('maps about / tools / highschool / learning', () => {
     assert.equal(resolveActiveNav('/aboutus'), 'about');
     assert.equal(resolveActiveNav('/math-tools'), 'tools');
-    assert.equal(resolveActiveNav('/games'), 'games');
-    assert.equal(resolveActiveNav('/games/'), 'games');
-    assert.equal(resolveActiveNav('/games/kefel-mekutsar-2'), 'games');
-    assert.equal(resolveActiveNav('/games/eliyahu-pythagoras'), 'games');
+    assert.equal(resolveActiveNav('/games'), 'teachers');
+    assert.equal(resolveActiveNav('/games/'), 'teachers');
+    assert.equal(resolveActiveNav('/games/kefel-mekutsar-2'), 'teachers');
+    assert.equal(resolveActiveNav('/games/eliyahu-pythagoras'), 'teachers');
     assert.equal(resolveActiveNav('/high-school-math'), 'highschool');
     assert.equal(resolveActiveNav('/high-school-math-1'), 'highschool');
     assert.equal(resolveActiveNav('/learning.html'), 'learning');
@@ -84,8 +84,8 @@ describe('M37 resolveActiveNav', () => {
     assert.equal(resolveActiveNav('/worksheet-viewer-noam.html'), null);
   });
 
-  it('maps both teacher pages without treating their static assets as destinations', () => {
-    for (const path of ['/teachers', '/teachers/', '/teachers/app', '/teachers/app/']) {
+  it('maps the teacher pages without treating their static assets as destinations', () => {
+    for (const path of ['/teachers', '/teachers/', '/teachers/app', '/teachers/app/', '/teachers/games']) {
       assert.equal(resolveActiveNav(path), 'teachers', path);
       assert.equal(resolveWorksheetsNavBand(path), null, path);
     }

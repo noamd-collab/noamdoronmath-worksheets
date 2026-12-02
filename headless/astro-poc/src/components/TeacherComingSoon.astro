@@ -22,7 +22,7 @@ const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro
 const choices = generatorOpen ? ['generator', 'bank'] : ['bank', 'generator'];
 const GeneratorCard = generatorOpen ? 'a' : 'div';
 const benefits = ['לפי תוכנית הלימודים', 'תשובות לבחירה', 'ייצוא ל־Word בדפים נתמכים'];
-const planFeatures = [...(paidGeneration ? ['יצירת דפים חדשים עם AI'] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
+const planFeatures = [...(paidGeneration ? ['יצירת דפים חדשים עם AI'] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה', 'גישה לכל משחקי הלמידה של אליהו'];
 const saving = 12 * PLANS.monthly.price - PLANS.yearly.price;
 ---
 <main class="teacher-sales" id="teacher-coming-soon" dir="rtl">

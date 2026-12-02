@@ -7,7 +7,7 @@ const STOP = new Set('אני אנחנו רוצה רוצים צריך צריכה 
 const ROUTES = [
   [/בלוג|פוסטים|מאמרים/, '/blog'],
   [/מחשבון|כלים למתמטיקה/, '/math-tools'],
-  [/משחק/, '/games/kefel-mekutsar-2'],
+  [/משחק/, 'teacher-games'],
   [/אודות|מי זה נועם|מי נועם/, '/aboutus'],
   [/וואטסאפ|ווטסאפ/, 'page-whatsapp'],
   [/הלמידה שלי|התקדמות|להתחבר|התחברות/, '/learning.html'],

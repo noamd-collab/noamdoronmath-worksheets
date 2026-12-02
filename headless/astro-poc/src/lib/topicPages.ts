@@ -1420,11 +1420,8 @@ function presentRelatedTopics(data: TopicPageContent): FamilyRelatedTopic[] {
   const rows = AUTHORED_RELATED_SLUGS.has(data.slug)
     ? [gradeHubRelatedTopic(data.grade), ...data.relatedTopics]
     : classified.length ? classified : data.relatedTopics || [];
-  // Family blocks replace captured related links. Keep an explicit game link
-  // from the page JSON so it still renders on the theorem pages.
   const extra = (data.relatedTopics || []).filter(
-    (rel) => (rel.path.startsWith('/games/') ||
-      (data.slug === 'rectangle-grade-9' && rel.path === '/median-to-hypotenuse-grade-9')) &&
+    (rel) => data.slug === 'rectangle-grade-9' && rel.path === '/median-to-hypotenuse-grade-9' &&
       !rows.some((row) => row.path === rel.path)
   );
   const children = (CHILD_LANDING_LINKS[data.slug] || []).filter(
