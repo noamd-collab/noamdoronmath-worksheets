@@ -587,105 +587,28 @@ def reveals_answer(solved):
 # Numbers that a story can state in words. A compound such as "עשרים וחמש"
 # is not assembled; it only costs a harmless printed task.
 _NUMBER_WORDS = {
-    # "אחד" / "אחת" stay excluded when standing alone ("כל אחד"), used inside compounds ("עשרים ואחד").
-    # "שני" stays excluded from bare _NUMBER_WORDS so answer_kinds ("יום שני") is unaffected.
+    # "אחד" is left out: "כל אחד" and "אף אחד" are not numbers of a story.
     "שניים": 2, "שתיים": 2, "שלוש": 3, "שלושה": 3, "ארבע": 4, "ארבעה": 4,
     "חמש": 5, "חמישה": 5, "שש": 6, "שישה": 6, "שבע": 7, "שבעה": 7, "שמונה": 8, "תשע": 9, "תשעה": 9,
     "עשר": 10, "עשרה": 10, "עשרים": 20, "שלושים": 30, "ארבעים": 40, "חמישים": 50, "שישים": 60,
     "שבעים": 70, "שמונים": 80, "תשעים": 90, "מאה": 100, "מאתיים": 200, "אלף": 1000, "אלפיים": 2000,
 }
-_UNITS_COMPOUND = {
-    "אחד": 1, "אחת": 1, "שניים": 2, "שתיים": 2, "שנים": 2, "שתים": 2, "שני": 2, "שתי": 2,
-    "שלוש": 3, "שלושה": 3, "ארבע": 4, "ארבעה": 4, "חמש": 5, "חמישה": 5,
-    "שש": 6, "שישה": 6, "שבע": 7, "שבעה": 7, "שמונה": 8, "תשע": 9, "תשעה": 9,
-}
-_TENS_COMPOUND = {
-    "עשרים": 20, "שלושים": 30, "ארבעים": 40, "חמישים": 50,
-    "שישים": 60, "שבעים": 70, "שמונים": 80, "תשעים": 90,
-}
-_TEEN_BASES = {"עשר": 10, "עשרה": 10}
-_HUNDREDS_VAL = {"מאה": 100, "מאתיים": 200}
 _PART_WORDS = {"חצי": 2, "מחצית": 2, "שליש": 3, "רבע": 4}
 
 
-def _strip_prefix(word: str, table: dict) -> tuple[int | None, str]:
-    for stem in (word, word[1:], word[2:]):
-        if stem != word and not re.fullmatch(r"[ובלמכשה]+", word[:len(word) - len(stem)]):
-            continue
-        if stem in table:
-            return table[stem], word[:len(word) - len(stem)]
-    return None, ""
-
-
 def word_numbers(words):
-    """The values of single and compound Hebrew number words in unpointed prose."""
+    """The values of the number words in unpointed prose, with a Hebrew prefix removed."""
     found = set()
-    tokens = re.findall(r"[א-ת]+", words)
-    i = 0
-    while i < len(tokens):
-        w0 = tokens[i]
-        # 1. Compound teens: "שתים עשרה", "שלושה עשר", "חמש עשרה"
-        if i + 1 < len(tokens) and tokens[i + 1] in _TEEN_BASES:
-            u_val, _ = _strip_prefix(w0, _UNITS_COMPOUND)
-            if u_val is not None:
-                found.add(Fraction(10 + u_val))
-                i += 2
+    for word in re.findall(r"[א-ת]+", words):
+        for stem in (word, word[1:], word[2:]):
+            if stem != word and not re.fullmatch(r"[ובלמכשה]+", word[:len(word) - len(stem)]):
                 continue
-        # 2. Compound tens + "ו-" + unit: "ארבעים וחמש", "שלושים ושש", "עשרים וארבע"
-        t_val, _ = _strip_prefix(w0, _TENS_COMPOUND)
-        if t_val is not None and i + 1 < len(tokens):
-            u_val, pref = _strip_prefix(tokens[i + 1], _UNITS_COMPOUND)
-            if u_val is not None and pref.startswith("ו"):
-                found.add(Fraction(t_val + u_val))
-                i += 2
-                continue
-        # 3. Compound hundreds: "מאה", "מאתיים", "שלוש מאות", plus optional tens+unit / "ו"+unit
-        h_val, _ = _strip_prefix(w0, _HUNDREDS_VAL)
-        h_next = 1
-        if h_val is None and i + 1 < len(tokens) and tokens[i + 1] == "מאות":
-            u_val, _ = _strip_prefix(w0, _UNITS_COMPOUND)
-            if u_val is not None:
-                h_val = u_val * 100
-                h_next = 2
-        if h_val is not None:
-            j = i + h_next
-            # Optional teen (e.g. "מאה שתים עשרה") or tens (+ "ו" unit) or "ו" + tens/unit
-            if j + 1 < len(tokens) and tokens[j + 1] in _TEEN_BASES:
-                u_val, _ = _strip_prefix(tokens[j], _UNITS_COMPOUND)
-                if u_val is not None:
-                    h_val += 10 + u_val
-                    j += 2
-                    found.add(Fraction(h_val))
-                    i = j
-                    continue
-            if j < len(tokens):
-                t_val, _ = _strip_prefix(tokens[j], _TENS_COMPOUND)
-                if t_val is not None:
-                    h_val += t_val
-                    j += 1
-                    if j < len(tokens):
-                        u_val, pref = _strip_prefix(tokens[j], _UNITS_COMPOUND)
-                        if u_val is not None and pref.startswith("ו"):
-                            h_val += u_val
-                            j += 1
-                else:
-                    u_val, pref = _strip_prefix(tokens[j], _UNITS_COMPOUND)
-                    if u_val is not None and pref.startswith("ו"):
-                        h_val += u_val
-                        j += 1
-            found.add(Fraction(h_val))
-            i = j
-            continue
-        # 4. Standalone single number/fraction words ("שני" only outside "יום שני")
-        val, _ = _strip_prefix(w0, _NUMBER_WORDS)
-        if val is None and w0 in ("שני", "שתי") and not (w0 == "שני" and i > 0 and tokens[i - 1] == "יום"):
-            val = 2
-        if val is not None:
-            found.add(Fraction(val))
-        part_val, _ = _strip_prefix(w0, _PART_WORDS)
-        if part_val is not None:
-            found.update({Fraction(part_val), Fraction(1, part_val)})
-        i += 1
+            if stem in _NUMBER_WORDS:
+                found.add(Fraction(_NUMBER_WORDS[stem]))
+                break
+            if stem in _PART_WORDS:
+                found.update({Fraction(_PART_WORDS[stem]), Fraction(1, _PART_WORDS[stem])})
+                break
     return found
 
 
@@ -693,12 +616,9 @@ def word_numbers(words):
 BACK_REFERENCE = re.compile(
     r"(?<![א-ת])(?:ה?קודמ(?:ת|ים|ות)?|ה?קודם|שכתבתם|שמצאתם|שקיבלתם|שחישבתם|שבניתם|שפתרתם|"
     r"(?:שתי|שני|בין) ה?תוצאות|ב?סעיף [א-ט]['׳]?|ב?סעיפים)(?![א-ת])")
-_VERBAL_GEOM_RE = re.compile(
-    r"(?:משולש|מלבן|ריבוע|מעוין|מקבילית|טרפז|דלתון|מצולע|מעגל|עיגול|אלכסו[ןנ]|ניצב|יתר|שוקיים|מערכת\s+צירים)"
-)
 
 
-def shows_task(question, item, solved, *, intro=None, middle_geometry=None):
+def shows_task(question, item, solved, *, intro=None):
     """Whether the typed task is printed after the pupil prompt.
 
     It is printed only for a prompt that carries no mathematics of its own,
@@ -713,59 +633,21 @@ def shows_task(question, item, solved, *, intro=None, middle_geometry=None):
         return True
     if task.get("kind") == "decide":
         return False  # the printed question is the claim; the claim beside it would be its answer
-    if "figure" in question:
-        # Geometry shapes and coordinate-plane figures must state their givens cleanly
-        # in the prose or coordinate labels — never print computed formulas like √(3² + 4²).
-        return False
     prompt = item["prompt"]
     if reveals_answer(solved) or carries_data(prompt):
         return False
     words = _words(prompt).strip()
     leaves = task_numbers(task)
-    leaves_no_exp = _written_terms({k: v for k, v in task.items() if k != "figure"}, set(), exponents=False)
     if BACK_REFERENCE.search(words):
         return False
     shared = question["intro"] if intro is None else intro
     story = visible_numbers(shared) | word_numbers(_words(shared)) | word_numbers(words)
-    if middle_geometry is True:
-        has_geom_context = True
-    elif middle_geometry is False:
-        has_geom_context = False
-    else:
-        has_geom_context = (
-            any(isinstance(p, dict) and p.get("kind") == "geometry" for p in (*shared, *prompt))
-            or bool(_VERBAL_GEOM_RE.search(f"{_words(shared)} {words}"))
-        )
-    is_verbal_story = (
-        has_geom_context
-        and carries_data(shared)
-        and "table" not in question
-        and not _GROUP_DIRECTIVE.fullmatch(" ".join(words.split()))
-        and sum(1 for other in question.get("items", ()) if _words(other["prompt"]).strip() == words) <= 1
-    )
-    if (
-        (question.get("drawingFromWords") or is_verbal_story)
-        and leaves_no_exp
-        and (leaves_no_exp - {Fraction(2)}) <= story
-        and (leaves_no_exp & story)
-    ):
-        # Drawing-from-words and middle-school geometry story questions state all measurements in the intro; ignore ^2 exponents and divisor/factor 2.
-        return False
     if leaves and leaves <= story:
         # The story states every number, in digits or in words; the calculation is the pupil's part.
         return False
-    if "table" in question and leaves & (story | visible_numbers(_table_spans(question))):
-        # Suppress printed calculation on distinct table prompts regardless of "." vs "?";
-        # keep it when the prompt is a bare directive ("חשבו.") or multiple identical placeholders.
-        if (not _GROUP_DIRECTIVE.fullmatch(" ".join(words.split()))
-                and sum(1 for other in question.get("items", ()) if _words(other["prompt"]).strip() == words) <= 1):
-            return False
     if words.endswith("?"):
         # A question about a story or a table that is printed once for all items.
         if leaves & (story | visible_numbers(_table_spans(question))):
-            return False
-        # Multi-sentence word problems ending in a question (even with idiomatic number words) never print their task.
-        if re.search(r"[.!]\s+\S+", words[:-1]):
             return False
     return True
 

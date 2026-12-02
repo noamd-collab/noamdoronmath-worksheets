@@ -27,166 +27,8 @@ from answer_kinds import TEACHER_CHECK, bind_decision
 
 LETTERS = "אבגדהוזחטי"
 LEVELS = {"a": "רמה א׳", "b": "רמה ב׳", "e": "מצוינות"}
-_FIX_CROSSING_DIAGS_SRC = r"""
-def _fix_crossing_diags(svg):
-    import math as _math
-    import re as _re
-
-    pm = _re.search(r'<polygon\b[^>]*\bpoints="([^"]+)"[^>]*\bid="poly-([A-Z]{4})"', svg)
-    if not pm:
-        return svg
-    pts = [tuple(map(float, pair.split(","))) for pair in pm.group(1).strip().split()]
-    if len(pts) != 4:
-        return svg
-    names = pm.group(2)
-    d1_pair = (names[0] + names[2], names[2] + names[0])
-    d2_pair = (names[1] + names[3], names[3] + names[1])
-
-    lines = {}
-    for lm in _re.finditer(r"<line\b[^>]*>", svg):
-        tag = lm.group(0)
-        idm = _re.search(r'\bid="seg-([A-Z]{2})"', tag)
-        if not idm:
-            continue
-        coords = []
-        ok_c = True
-        for attr in ("x1", "y1", "x2", "y2"):
-            cm = _re.search(r'\b' + attr + r'="([^"]+)"', tag)
-            if not cm:
-                ok_c = False
-                break
-            coords.append(float(cm.group(1)))
-        if ok_c:
-            lines[idm.group(1)] = tuple(coords)
-
-    d1_key = next((k for k in d1_pair if k in lines), None)
-    d2_key = next((k for k in d2_pair if k in lines), None)
-    if not d1_key or not d2_key:
-        return svg
-
-    texts = {}
-    for tm in _re.finditer(r"<text\b([^>]*)>([^<]*)</text>", svg):
-        attrs, val = tm.group(1), tm.group(2)
-        idm = _re.search(r'\bid="lbl-([A-Za-z0-9]+)"', attrs)
-        xm = _re.search(r'\bx="([^"]+)"', attrs)
-        ym = _re.search(r'\by="([^"]+)"', attrs)
-        if not (idm and xm and ym):
-            continue
-        fs_m = _re.search(r'\bfont-size="([^"]+)"', attrs)
-        fs = float(fs_m.group(1)) if fs_m else 10.67
-        texts[idm.group(1)] = (float(xm.group(1)), float(ym.group(1)), fs, val.strip(), tm.group(0))
-
-    diag_lbls = [k for k in (*d1_pair, *d2_pair) if k in texts]
-    if not diag_lbls:
-        return svg
-
-    ax1, ay1, ax2, ay2 = lines[d1_key]
-    bx1, by1, bx2, by2 = lines[d2_key]
-    denom = (ax1 - ax2) * (by1 - by2) - (ay1 - ay2) * (bx1 - bx2)
-    if abs(denom) < 1e-6:
-        return svg
-    t_int = ((ax1 - bx1) * (by1 - by2) - (ay1 - by1) * (bx1 - bx2)) / denom
-    ix = ax1 + t_int * (ax2 - ax1)
-    iy = ay1 + t_int * (ay2 - ay1)
-
-    u1_len = max(1e-6, _math.hypot(ax2 - ax1, ay2 - ay1))
-    u2_len = max(1e-6, _math.hypot(bx2 - bx1, by2 - by1))
-    e1 = ((ax2 - ax1) / u1_len, (ay2 - ay1) / u1_len)
-    e2 = ((bx2 - bx1) / u2_len, (by2 - by1) / u2_len)
-
-    def _quad_of(x, y):
-        dx, dy = x - ix, y - iy
-        return (1 if (dx * e1[0] + dy * e1[1]) >= 0 else -1, 1 if (dx * e2[0] + dy * e2[1]) >= 0 else -1)
-
-    def _pt_in_poly(x, y):
-        inside = False
-        for i in range(4):
-            x1p, y1p = pts[i]
-            x2p, y2p = pts[(i + 1) % 4]
-            if ((y1p > y) != (y2p > y)) and (x < (x2p - x1p) * (y - y1p) / (y2p - y1p + 1e-12) + x1p):
-                inside = not inside
-        return inside
-
-    def _seg_box_dist(cx, cy, hw, hh, seg):
-        x1s, y1s, x2s, y2s = seg
-        best = 1e9
-        for s_i in range(17):
-            s = s_i / 16.0
-            px = x1s + s * (x2s - x1s)
-            py = y1s + s * (y2s - y1s)
-            d = _math.hypot(max(abs(px - cx) - hw, 0.0), max(abs(py - cy) - hh, 0.0))
-            if d < best:
-                best = d
-        return best
-
-    poly_edges = [(pts[i][0], pts[i][1], pts[(i + 1) % 4][0], pts[(i + 1) % 4][1]) for i in range(4)]
-    obstacles = [(ix, iy, 3.0, 3.0)]
-    used_quads = set()
-    for lid, (tx, ty, fs, _val, _tag) in texts.items():
-        if lid not in diag_lbls and len(lid) == 1 and lid not in names:
-            cy_m = ty - 0.35 * fs
-            obstacles.append((tx, cy_m, 5.5, 5.5))
-            used_quads.add(_quad_of(tx, cy_m))
-
-    def _diag_len(lbl_k):
-        seg_k = d1_key if lbl_k in d1_pair else d2_key
-        lx1, ly1, lx2, ly2 = lines[seg_k]
-        return _math.hypot(lx2 - lx1, ly2 - ly1)
-
-    out_svg = svg
-    for lbl_k in sorted(diag_lbls, key=_diag_len):
-        _tx, _ty, fs, val, full_tag = texts[lbl_k]
-        hw = max(3.6, 3.0 * len(val))
-        hh = 0.40 * fs
-        my_seg = lines[d1_key] if lbl_k in d1_pair else lines[d2_key]
-        other_seg = lines[d2_key] if lbl_k in d1_pair else lines[d1_key]
-        best_score = -1e9
-        best_xy = None
-        for ex, ey in ((my_seg[0], my_seg[1]), (my_seg[2], my_seg[3])):
-            arm_len = _math.hypot(ex - ix, ey - iy)
-            if arm_len < 12.0:
-                continue
-            ux, uy = (ex - ix) / arm_len, (ey - iy) / arm_len
-            nx, ny = -uy, ux
-            for pad in (5.2, 3.4):
-                d_perp = abs(nx) * hw + abs(ny) * hh + pad
-                for frac in (0.44, 0.35, 0.26, 0.50):
-                    if frac * arm_len < 9.0:
-                        continue
-                    for sgn in (1.0, -1.0):
-                        cx = ix + (frac * arm_len) * ux + sgn * d_perp * nx
-                        cy = iy + (frac * arm_len) * uy + sgn * d_perp * ny
-                        if not _pt_in_poly(cx, cy):
-                            continue
-                        c_edges = min(_seg_box_dist(cx, cy, hw, hh, e) for e in poly_edges)
-                        c_other = _seg_box_dist(cx, cy, hw, hh, other_seg)
-                        c_obs = min(
-                            _math.hypot(max(abs(cx - ox) - (hw + ow), 0.0), max(abs(cy - oy) - (hh + oh), 0.0))
-                            for ox, oy, ow, oh in obstacles
-                        )
-                        min_c = min(c_edges, c_other, c_obs)
-                        if min_c < 1.5:
-                            continue
-                        q_tag = _quad_of(cx, cy)
-                        quad_bonus = 6.0 if q_tag not in used_quads else 0.0
-                        pad_bonus = 1.5 if pad > 4.0 else 0.0
-                        score = min(min_c, 16.0) + quad_bonus + pad_bonus - 0.015 * cy
-                        if score > best_score:
-                            best_score = score
-                            best_xy = (cx, cy, q_tag)
-        if best_xy is not None:
-            cx, cy, q_tag = best_xy
-            obstacles.append((cx, cy, hw + 2.0, hh + 2.0))
-            used_quads.add(q_tag)
-            new_x = "%.2f" % cx
-            new_y = "%.2f" % (cy + 0.35 * fs)
-            new_tag = _re.sub(r'\bx="[^"]+"', 'x="' + new_x + '"', full_tag, count=1)
-            new_tag = _re.sub(r'\by="[^"]+"', 'y="' + new_y + '"', new_tag, count=1)
-            out_svg = out_svg.replace(full_tag, new_tag, 1)
-    return out_svg
-"""
-exec(_FIX_CROSSING_DIAGS_SRC, globals())
-MIDDLE_BRIDGE = 'import json\nimport re\nfrom pathlib import Path\n' + _FIX_CROSSING_DIAGS_SRC + '''
+MIDDLE_BRIDGE = '''import json
+from pathlib import Path
 LEVELS = json.loads((Path(__file__).parent / "levels.json").read_text(encoding="utf-8"))
 def _recorded_figure(spec):
     if spec["kind"] == "coordinate_plane":
@@ -194,11 +36,6 @@ def _recorded_figure(spec):
         points = {p["name"]: (p["x"], p["y"]) for p in spec["points"]}
         builder = wide if spec.get("placement") == "wide" else plane
         return builder(tuple(spec["xr"]), tuple(spec["yr"]), points=[(xy, name) for name, xy in points.items()], solid=[(points[a], points[b]) for a, b in spec["segments"]])
-    if spec["kind"] == "describe":
-        from describe import build
-        desc = re.sub(r"\\(\\s*לא\\s+בסרטוט\\s*\\)", "(לא בשרטוט)", spec["description"])
-        size = 230.0 if spec.get("placement") == "wide" else None
-        return _fix_crossing_diags(build(desc, seed=spec.get("seed", 0), rotate=spec.get("rotate", 0), size=size))
     import shapekit as SK
     params = dict(spec["parameters"])
     if spec["shape"] == "triangle": params["variant"] = "sss"
@@ -461,34 +298,6 @@ def _mixed_number(value, grade, H):
     return sign + str(whole) + r"\f{" + str(rest) + "}{" + str(d) + "}"
 
 
-_SINGULAR_UNIT_FOR_ONE = {
-    "דקות": "דקה",
-    "עמודים": "עמוד",
-    "שקלים": "שקל",
-    "תלמידים": "תלמיד",
-    "ספרים": "ספר",
-    "שעות": "שעה",
-    "ימים": "יום",
-    "כדורים": "כדור",
-    "תפוזים": "תפוז",
-    "קלפים": "קלף",
-    "מדבקות": "מדבקה",
-    "עפרונות": "עיפרון",
-    "שקיות": "שקית",
-    "קבוצות": "קבוצה",
-    "פרחים": "פרח",
-    "אחים": "אח",
-}
-
-
-def _unit_for_value(unit: str, result: dict) -> str:
-    if result.get("type") == "expression":
-        v = result.get("value")
-        if isinstance(v, dict) and v.get("type") == "number" and v.get("numerator") == 1 and v.get("denominator") == 1:
-            return _SINGULAR_UNIT_FOR_ONE.get(unit.strip(), unit)
-    return unit
-
-
 def _answer_text(solved, unit, grade, H=None, *, original_variable=None, notation=None, forms=frozenset(), sides=None):
     """Print the exact key in the written form of its question.
 
@@ -553,8 +362,7 @@ def _answer_text(solved, unit, grade, H=None, *, original_variable=None, notatio
         else:
             answer = "כל מספר ממשי בתחום ההצבה"
     if unit:
-        unit_disp = _unit_for_value(unit, result)
-        answer += " " + (html.escape(unit_disp) if H else unit_disp)
+        answer += " " + (html.escape(unit) if H else unit)
     conditions = solved["domain"]["conditions"]
     if conditions:
         domain = []
@@ -606,7 +414,7 @@ def _decision_text(decision, grade, H=None):
 
 # The refusals of the pinned figure constructors: a shape they will not draw
 # and a layout their checker refuses. Anything else is a fault, not a refusal.
-FIGURE_REFUSALS = ("DescribeError", "GenerateError", "SolidUndrawable", "ShapeError", "LayoutError", "ValueError")
+FIGURE_REFUSALS = ("ShapeError", "LayoutError", "ValueError")
 
 
 def figure_refused(exc):
@@ -673,11 +481,6 @@ def _figure(fig, elementary, index, work):
             # A letter that falls on an axis number: the same points in a window
             # two units wider move the ticks. A second refusal stands.
             svg=draw(_wider(fig["xr"]), _wider(fig["yr"]))
-    elif kind == "describe":
-        from describe import build
-        desc = re.sub(r"\(\s*לא\s+בסרטוט\s*\)", "(לא בשרטוט)", fig["description"])
-        size = 230.0 if fig.get("placement") == "wide" else None
-        svg = _fix_crossing_diags(build(desc, seed=fig.get("seed", 0), rotate=fig.get("rotate", 0), size=size))
     else:
         import shapekit as SK
         shape, params = _shape_call(fig)
@@ -822,7 +625,7 @@ def _elementary_item(lesson, question, item, computed, n, j, grade, H, ledger, *
         if calculation:
             bound = True
             ledger.claim(f"{n}.{j}.calculation", "התשובה היא ערך התרגיל המודפס", calculation, method="closed_form")
-    show = not bound and (shows_task(seen, item, computed, middle_geometry=False) or needs_printed_task(lesson, n-1, j-1, item))
+    show = not bound and (shows_task(seen, item, computed) or needs_printed_task(lesson, n-1, j-1, item))
     task_text = _task_text(computed, grade, H, notation=notation) if show else ""
     # A fresh calculation, not a model-provided answer or boolean.
     repeated = solve_figure_task(question["figure"],item["answer"]["operation"],item["answer"].get("point")) if figure_task else validate_and_solve_task(item["answer"]["task"])
@@ -848,9 +651,8 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
             revised_intro = place_intro(lesson, question)
             intro_spans = [{"kind":"text","text":revised_intro}] if revised_intro else question["intro"]
             intro = rich_text(intro_spans, grade, H)
-            sec_hdr = ""
-            if question is section["questions"][0] and section["title"] != source["title"] and len(source["sections"]) > 1:
-                sec_hdr = '<div class="reminder section-title">' + html.escape(section["title"]) + '</div>'
+            if question is section["questions"][0] and not ((printed_answers is not None or printed_fractions) and len(source["sections"]) == 1):
+                pieces.append('<h3 class="section-title">' + html.escape(section["title"]) + '</h3>')
             if "table" in question:
                 table = question["table"]
                 pieces.append('<table class="work-table" dir="rtl"><thead><tr>' + ''.join('<th>'+rich_text(c, grade, H)+'</th>' for c in table["head"]) + '</tr></thead><tbody>' + ''.join('<tr>'+''.join('<td>'+rich_text(c, grade, H)+'</td>' for c in row)+'</tr>' for row in table["rows"]) + '</tbody></table>')
@@ -883,7 +685,7 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
             q = {"n": str(n), "intro": H.plain(intro), "items": items, "answer": H.plain(H.keyed(answers)), "star": question["star"]}
             if figpath:
                 q["fig"] = figpath
-            qs.append((q, sec_hdr + intro, ''.join(pieces), H.keyed(answers)))
+            qs.append((q, intro, ''.join(pieces), H.keyed(answers)))
             canon.append({"id": f"q{n}", "n": n, "section": section["title"], "conceptIds": section["conceptIds"], "intro": intro_spans, "table": question.get("table"), "figure": question.get("figure"), "items": source_items})
     cursor["question"] = None
     # The pinned content schema is {n, intro, items, answer, fig}. The star stays
@@ -901,8 +703,8 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
     # Keep long answer keys readable even when they continue across a page break.
     answer_layout = ("table.ans td{padding:8px}"
                      "table.ans tr:nth-last-child(-n+6):not(:last-child){break-after:avoid}")
-    head = head.replace('</head>', '<style>'+answer_layout+'.answers span.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}.work-table{border-collapse:collapse;width:100%;margin:8px 0}.work-table td,.work-table th{border:1px solid #9cb5c8;padding:6px;text-align:center}.section-title{font-size:18px;color:#286ca1}.rule-box{margin:8px 0 10px;padding:8px 12px;border:1px solid #93c5fd;border-radius:6px;background:#f8fafc}.open-work{min-height:3.2cm;margin:4px 0 8px;border:1px dashed #9cb5c8;border-radius:6px}</style></head>', 1)
-    body = ['<body class="'+('band-ab' if ab else 'band-gd' if lesson["gradeNumber"]<=4 else 'band-hv')+'">', '<div class="unit">'+html.escape(source["title"])+'</div><hr class="unit-rule">', '<div class="subtitle">'+LEVELS[lesson["level"]]+' · כיתה '+grade+'׳</div>', '<div class="details"><span>שם: ____________________</span><span>כיתה: ________</span><span>תאריך: __________</span></div>', '<p class="rule-box">'+rich_text(source["rule"], grade, H)+'</p>', '<ol class="questions">']
+    head = head.replace('</head>', '<style>'+answer_layout+'.answers span.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}.work-table{border-collapse:collapse;width:100%;margin:8px 0}.work-table td,.work-table th{border:1px solid #9cb5c8;padding:6px;text-align:center}.section-title{font-size:18px;color:#286ca1}.open-work{min-height:3.2cm;margin:4px 0 8px;border:1px dashed #9cb5c8;border-radius:6px}</style></head>', 1)
+    body = ['<body class="'+('band-ab' if ab else 'band-gd' if lesson["gradeNumber"]<=4 else 'band-hv')+'">', '<div class="unit">'+html.escape(source["title"])+'</div><hr class="unit-rule">', '<div class="subtitle">'+LEVELS[lesson["level"]]+' · כיתה '+grade+'׳</div>', '<div class="details"><span>שם: ____________________</span><span>כיתה: ________</span><span>תאריך: __________</span></div>', '<p>'+rich_text(source["rule"], grade, H)+'</p>', '<ol class="questions">']
     for q, intro, rendered, answer in qs:
         body.append('<li'+(' class="starred"' if q["star"] else '')+'>'+('<span class="star"></span> ' if q["star"] else '')+intro+rendered+'</li>')
     body += ['</ol><div class="goodluck">'+('בְּהַצְלָחָה!' if ab else 'בהצלחה!')+'</div>', '<div class="answers"><h2>'+('תְּשׁוּבוֹת סוֹפִיּוֹת' if ab else 'תשובות סופיות')+'</h2><table class="ans">']
@@ -914,8 +716,6 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
 
 def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None):
     cursor = {} if cursor is None else cursor  # compile_source reads the question being compiled
-    from general_source import geometry_topic
-    is_geo_topic = bool(geometry_topic(scope)) if scope.get("topic", {}).get("domain") else None
     solved = {row["itemId"]: row["computed"] for row in evidence["computations"]}
     qs, answers, canon, n = [], [], [], 0
     words_share={}
@@ -937,7 +737,7 @@ def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None
                     q["intro"] = intro
             if question.get("drawingFromWords"):
                 words_share[n]="משימת סרטוט על סמך נתונים מילוליים; מקום הסרטוט נשמר ריק"
-            if n == first and not (len(source["sections"]) == 1 and section["title"] == source["title"]):
+            if n == first:
                 q["part"] = [section["title"], str(first)+"–"+str(first+len(section["questions"])-1)]
             if "figure" in question:
                 try:
@@ -989,7 +789,7 @@ def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None
                 if printed:
                     printed_checks[item_id] = printed
                 show_task = (computed and not printed and not _prints_calculation(item, computed, lesson["gradeNumber"])
-                             and shows_task(question, item, computed, middle_geometry=is_geo_topic))
+                             and shows_task(question, item, computed))
                 body = prompt+(" "+_task_text(computed, lesson["gradeNumber"], notation=item["answer"].get("notation")) if show_task else "")
                 # The key prints only the solutions that the item's words ask for.
                 keyed = narrowed(computed, chosen_solutions(question, item, computed)) if computed and not decision else computed

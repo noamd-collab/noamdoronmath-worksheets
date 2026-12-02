@@ -21,7 +21,6 @@ const subscription = access.ok ? describeSubscription(access, Date.now()) : null
  <main id="generation" class="generation" dir="rtl">
   <nav class="generation-top" data-teacher-auth="workspace"><a href="/teachers/start">חזרה לאזור המורים</a><span>יצירת דפי עבודה</span>{subscription && <a href={TEACHER_SUBSCRIPTION_PATH} data-subscription-link>{subscription.shortLine}</a>}<button type="button" data-teacher-logout>התנתקות</button><p id="teacher-auth-status" role="status" aria-live="polite"></p></nav>
   <header><p class="eyebrow">מהשיעור האחרון, לדף הבא</p><h1>מכינים דף לשיעור</h1><p>בוחרים כיתה, נושא ורמה. ממשיכים לפרטי השיעור ולאישור הטיוטה.</p></header>
-  <p id="generation-beta-notice" class="notice beta-notice" role="note">המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים</p>
   <p id="generation-quota" class="notice" role="status" aria-live="polite">בודקים את מכסת היצירה שלך…</p>
   <p id="generator-availability" class="availability" role="status">בודקים אילו נושאים זמינים ליצירה…</p>
   <div id="generation-creator">

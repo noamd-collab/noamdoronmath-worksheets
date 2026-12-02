@@ -405,14 +405,6 @@ def execute(plan, context, adapter, ledger_path, *, now=None):
 
 RUNTIME_SECRET_KEYS = {'TEACHER_CLOUD_OPERATOR_KEY', 'TEACHER_GENERATION_SERVICE_KEY',
                        'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}
-CORE_RUNTIME_SECRET_KEYS = {'TEACHER_CLOUD_OPERATOR_KEY', 'TEACHER_GENERATION_SERVICE_KEY'}
-PROVIDER_RUNTIME_SECRET_RULES = {
-    'qwen': ({'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}, {'TEACHER_AUTHOR_PROVIDER'}),
-    'gemini': ({'TEACHER_AUTHOR_PROVIDER', 'GEMINI_API_KEY'},
-               {'GEMINI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
-    'openai': ({'TEACHER_AUTHOR_PROVIDER', 'OPENAI_API_KEY'},
-               {'OPENAI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
-}
 
 
 def runtime_secrets(path, repo, operator_key):
@@ -428,14 +420,7 @@ def runtime_secrets(path, repo, operator_key):
             result[key] = value
         return result
     values = json.loads(path.read_text(), object_pairs_hook=unique)
-    require(isinstance(values, dict), 'RUNTIME_SECRET_NAMES_MISMATCH')
-    provider = values.get('TEACHER_AUTHOR_PROVIDER', 'qwen')
-    require(isinstance(provider, str) and provider in PROVIDER_RUNTIME_SECRET_RULES, 'RUNTIME_SECRET_NAMES_MISMATCH')
-    required_provider_keys, optional_provider_keys = PROVIDER_RUNTIME_SECRET_RULES[provider]
-    required_keys = CORE_RUNTIME_SECRET_KEYS | required_provider_keys
-    allowed_keys = required_keys | optional_provider_keys
-    keys = set(values)
-    require(required_keys <= keys <= allowed_keys, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    require(isinstance(values, dict) and set(values) == RUNTIME_SECRET_KEYS, 'RUNTIME_SECRET_NAMES_MISMATCH')
     require(all(isinstance(v, str) and 0 < len(v) <= 8192 and not any(ord(c) < 32 for c in v)
                 for v in values.values()), 'RUNTIME_SECRET_VALUE_INVALID')
     require(re.fullmatch(r'[a-f0-9]{64}', values['TEACHER_CLOUD_OPERATOR_KEY'])

@@ -3,17 +3,15 @@ export interface RuntimeEnv {
   SOURCE_SHA: string;
   CF_VERSION_METADATA: { id: string };
   TEACHER_GENERATION_SERVICE_KEY: string;
-  QWEN_API_KEY?: string;
-  QWEN_BASE_URL?: string;
-  QWEN_MODEL?: string;
-  // Author switch (qwen when unset) and each alternative author's own credential and
+  QWEN_API_KEY: string;
+  QWEN_BASE_URL: string;
+  QWEN_MODEL: string;
+  // Author switch (qwen when unset) and the Gemini author's own credential and
   // model. Optional: the worker's preflight fails closed on an unknown or
   // unconfigured provider.
   TEACHER_AUTHOR_PROVIDER?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
-  OPENAI_API_KEY?: string;
-  OPENAI_MODEL?: string;
 }
 export interface ContainerPort {
   running: boolean;
@@ -105,32 +103,19 @@ export class Supervisor {
     return result;
   }
   private runtimeEnv(): Record<string, string> {
-    const provider = this.env.TEACHER_AUTHOR_PROVIDER ?? '';
-    const qwenRequired = provider === '' || provider === 'qwen';
-    const values: Record<string, string | undefined> = {
+    const values = {
       TEACHER_GENERATION_SERVICE_KEY: this.env.TEACHER_GENERATION_SERVICE_KEY,
+      QWEN_API_KEY: this.env.QWEN_API_KEY,
+      QWEN_BASE_URL: this.env.QWEN_BASE_URL,
+      QWEN_MODEL: this.env.QWEN_MODEL,
       ELEMENTARY_SKILL_PATH: '/opt/noam/skills/elementary',
       MIDDLE_SKILL_PATH: '/opt/noam/skills/middle',
-      LEAN_SKILL_PATH: '/opt/noam/app/lean_skill',
-      LEAN_MIDDLE_SKILL_PATH: '/opt/noam/skills/middle-7.3.4',
-      ...(qwenRequired ? {
-        QWEN_API_KEY: this.env.QWEN_API_KEY,
-        QWEN_BASE_URL: this.env.QWEN_BASE_URL,
-        QWEN_MODEL: this.env.QWEN_MODEL,
-      } : {}),
     };
     if (Object.values(values).some(value => typeof value !== 'string' || !value || value.includes('\0'))) throw failure();
     const optional: Record<string, string | undefined> = {
-      ...(!qwenRequired ? {
-        QWEN_API_KEY: this.env.QWEN_API_KEY,
-        QWEN_BASE_URL: this.env.QWEN_BASE_URL,
-        QWEN_MODEL: this.env.QWEN_MODEL,
-      } : {}),
       TEACHER_AUTHOR_PROVIDER: this.env.TEACHER_AUTHOR_PROVIDER,
       GEMINI_API_KEY: this.env.GEMINI_API_KEY,
       GEMINI_MODEL: this.env.GEMINI_MODEL,
-      OPENAI_API_KEY: this.env.OPENAI_API_KEY,
-      OPENAI_MODEL: this.env.OPENAI_MODEL,
     };
     const selected: Record<string, string> = {};
     for (const [name, value] of Object.entries(optional)) {
@@ -139,7 +124,7 @@ export class Supervisor {
       if (typeof value !== 'string' || value.includes('\0')) throw failure();
       selected[name] = value;
     }
-    return { ...(values as Record<string, string>), ...selected };
+    return { ...values, ...selected };
   }
   private async report() {
     const state = await this.state();

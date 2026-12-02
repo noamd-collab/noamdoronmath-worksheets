@@ -16,7 +16,7 @@ export function workerAcceptsCurriculumIntake(capabilities: any): boolean {
 export type GenerationState = typeof GENERATION_STATES[number];
 export const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
 export class GenerationStoreError extends Error {
-  constructor(public readonly code: 'GENERATION_UNAVAILABLE' | 'GENERATOR_OFFLINE' | 'GENERATION_ACTIVE' | 'GENERATION_LIMIT' | 'DAILY_GENERATION_LIMIT' | 'DAILY_ATTEMPT_LIMIT' | 'TRIAL_CLOSED' | 'REQUEST_CONFLICT', public readonly status = 503) { super(code); }
+  constructor(public readonly code: 'GENERATION_UNAVAILABLE' | 'GENERATOR_OFFLINE' | 'GENERATION_ACTIVE' | 'GENERATION_LIMIT' | 'TRIAL_CLOSED' | 'REQUEST_CONFLICT', public readonly status = 503) { super(code); }
 }
 
 async function readBoundedText(response: Response, maximum: number): Promise<string> {
@@ -46,16 +46,9 @@ export interface PublicGenerationTrial {
   endsAt: string | null;
 }
 export interface GenerationQuota extends PublicGenerationTrial {
-  mode: 'owner' | 'paid' | 'trial';
+  mode: 'owner' | 'trial';
   totalLimit: 5 | null;
   remainingTotal: number | null;
-  dailyLimit?: number | null;
-  remainingToday?: number | null;
-  dailyAttemptLimit?: number | null;
-  remainingAttemptsToday?: number | null;
-  resetsAt?: string | null;
-  plan?: 'monthly' | 'yearly' | null;
-  paidUntil?: string | null;
 }
 function validWindow(value: any): boolean {
   return typeof value?.active === 'boolean' && (
@@ -120,10 +113,6 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
             throw new GenerationStoreError('TRIAL_CLOSED', 403);
           if (response.status === 429 && providerError?.code === 'PT429' && providerError.message === 'GENERATION_LIMIT')
             throw new GenerationStoreError('GENERATION_LIMIT', 429);
-          if (response.status === 429 && providerError?.code === 'PT429' && providerError.message === 'DAILY_GENERATION_LIMIT')
-            throw new GenerationStoreError('DAILY_GENERATION_LIMIT', 429);
-          if (response.status === 429 && providerError?.code === 'PT429' && providerError.message === 'DAILY_ATTEMPT_LIMIT')
-            throw new GenerationStoreError('DAILY_ATTEMPT_LIMIT', 429);
         }
         throw new GenerationStoreError('GENERATION_UNAVAILABLE');
       }
@@ -146,24 +135,10 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
         method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
       });
       const owner = quota?.mode === 'owner' && quota.totalLimit === null && quota.remainingTotal === null && quota.active === true;
-      const paid = quota?.mode === 'paid' && quota.active === true && quota.totalLimit === null && quota.remainingTotal === null &&
-        (quota.plan === 'monthly' || quota.plan === 'yearly') &&
-        Number.isInteger(quota.dailyLimit) && quota.dailyLimit >= 1 && quota.dailyLimit <= 50 &&
-        Number.isInteger(quota.remainingToday) && quota.remainingToday >= 0 && quota.remainingToday <= quota.dailyLimit &&
-        Number.isInteger(quota.dailyAttemptLimit) && quota.dailyAttemptLimit >= quota.dailyLimit && quota.dailyAttemptLimit <= 100 &&
-        Number.isInteger(quota.remainingAttemptsToday) && quota.remainingAttemptsToday >= 0 && quota.remainingAttemptsToday <= quota.dailyAttemptLimit &&
-        typeof quota.resetsAt === 'string' && Number.isFinite(Date.parse(quota.resetsAt)) &&
-        typeof quota.paidUntil === 'string' && Number.isFinite(Date.parse(quota.paidUntil));
       const trial = quota?.mode === 'trial' && quota.totalLimit === 5 && Number.isInteger(quota.remainingTotal) &&
         quota.remainingTotal >= 0 && quota.remainingTotal <= 5 && (!quota.active || quota.startsAt !== null);
-      if (!validWindow(quota) || !(owner || paid || trial)) throw new GenerationStoreError('GENERATION_UNAVAILABLE');
+      if (!validWindow(quota) || !(owner || trial)) throw new GenerationStoreError('GENERATION_UNAVAILABLE');
       const { mode, totalLimit, remainingTotal, startsAt, endsAt, active } = quota;
-      if (paid) {
-        return { mode, totalLimit, remainingTotal, startsAt, endsAt, active,
-          dailyLimit: quota.dailyLimit, remainingToday: quota.remainingToday,
-          dailyAttemptLimit: quota.dailyAttemptLimit, remainingAttemptsToday: quota.remainingAttemptsToday,
-          resetsAt: quota.resetsAt, plan: quota.plan, paidUntil: quota.paidUntil };
-      }
       return { mode, totalLimit, remainingTotal, startsAt, endsAt, active };
     },
     async list() { return request('/rest/v1/noam_teacher_generation_jobs?select=' + columns + '&order=created_at.desc&limit=20'); },

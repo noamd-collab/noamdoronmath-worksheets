@@ -17,7 +17,7 @@ from author_quality import prepare_didactics
 from authoring_context import AuthoringContextError, build_authoring_context
 from runtime_catalog import catalog
 
-QWEN_HOSTS={'dashscope.aliyuncs.com','dashscope-intl.aliyuncs.com','dashscope-us.aliyuncs.com','cn-hongkong.dashscope.aliyuncs.com'}
+QWEN_HOSTS={'token-plan.maas.qwencloudapi.com','dashscope.aliyuncs.com','dashscope-intl.aliyuncs.com','dashscope-us.aliyuncs.com','cn-hongkong.dashscope.aliyuncs.com'}
 
 
 def qwen_chat_url(base):
@@ -36,11 +36,9 @@ def qwen_chat_url(base):
 # Provider switch. Unset or empty keeps the unchanged Qwen path. Gemini has one
 # fixed OpenAI-compatible endpoint and a closed model list.
 AUTHOR_PROVIDER_ENV='TEACHER_AUTHOR_PROVIDER'
-AUTHOR_PROVIDERS=('qwen','gemini','openai')
+AUTHOR_PROVIDERS=('qwen','gemini')
 GEMINI_CHAT_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 GEMINI_MODELS=('gemini-3.8-flash',)
-OPENAI_CHAT_URL='https://api.openai.com/v1/chat/completions'
-OPENAI_MODELS=('gpt-6.1-terra','gpt-6.1-sol','gpt-5-mini')
 GEMINI_REPLY_RULE=(
     ' Reply with exactly one JSON object and nothing else. It must conform to sourceSchema in the user '
     'message: the same field names, every required field, the exact array lengths and no other fields. '
@@ -62,8 +60,7 @@ def author_config(api_key=None, base_url=None, model=None):
     Each provider reads only its own credential, so one provider's key can
     never be sent to the other provider's host.
     """
-    selected=author_provider()
-    if selected=='gemini':
+    if author_provider()=='gemini':
         # Explicit Qwen-style arguments are refused, never forwarded to Google.
         if api_key is not None or base_url is not None:
             reject('PROVIDER_CONFIG_INVALID','Gemini uses its dedicated credential and fixed endpoint')
@@ -74,16 +71,6 @@ def author_config(api_key=None, base_url=None, model=None):
         if chosen not in GEMINI_MODELS:
             reject('PROVIDER_CONFIG_INVALID','Gemini model is outside the closed allowlist')
         return key,GEMINI_CHAT_URL,chosen
-    if selected=='openai':
-        if api_key is not None or base_url is not None:
-            reject('PROVIDER_CONFIG_INVALID','OpenAI uses its dedicated credential and fixed endpoint')
-        key=os.environ.get('OPENAI_API_KEY')
-        if not key:
-            reject('PROVIDER_NOT_CONFIGURED','Configure OPENAI_API_KEY on the private worker')
-        chosen=model or os.environ.get('OPENAI_MODEL') or OPENAI_MODELS[0]
-        if chosen not in OPENAI_MODELS:
-            reject('PROVIDER_CONFIG_INVALID','OpenAI model is outside the closed allowlist')
-        return key,OPENAI_CHAT_URL,chosen
     key=api_key or os.environ.get('QWEN_API_KEY') or os.environ.get('DASHSCOPE_API_KEY')
     base=base_url or os.environ.get('QWEN_BASE_URL')
     chosen=model or os.environ.get('QWEN_MODEL')
@@ -580,7 +567,7 @@ def request_author_json(target, key, body, measured, timeout):
     """One bounded TLS authoring call, shared by pilot and skill-source contracts."""
     # Guard for every caller: Google never receives the strict worksheet schema.
     body=author_body(target,body)
-    measured['provider']='gemini' if target==GEMINI_CHAT_URL else 'openai' if target==OPENAI_CHAT_URL else 'qwen'
+    measured['provider']='gemini' if target==GEMINI_CHAT_URL else 'qwen'
     started=time.monotonic()
     try:
         return parse_author_reply(fetch_author_reply(target,key,body,measured,timeout),measured)

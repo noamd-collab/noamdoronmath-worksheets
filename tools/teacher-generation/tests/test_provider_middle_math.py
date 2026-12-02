@@ -35,7 +35,7 @@ class ProviderMiddleMathTests(unittest.TestCase):
                 self.assertEqual(rich(spans(original, 8), 8), canonical)
 
     def test_untyped_or_unsafe_fragments_remain_invalid(self):
-        for value in ["הקוד ABCDEF.", "∠ABA = 20°", "AB ⊥ BCC", "ΔABC", "∠A°", "90°°", "קוד#123", "01/02/2026",
+        for value in ["הקוד XYZ.", "∠ABA = 20°", "AB ⊥ BCC", "ΔABC", "∠A°", "90°°", "קוד#123", "01/02/2026",
                       "בקרו בכתובת example.com", "הגובה abc.", "נתון <script>A</script>.",
                       "חשבו \\sqrt{36}.", "הנתון הוא 2x+1.", "x + 2 = 5"]:
             with self.subTest(value=value), self.assertRaises(GeneralSourceError):
@@ -65,7 +65,7 @@ class ProviderMiddleMathTests(unittest.TestCase):
                 self.assertEqual(canonical, rich(spans("".join(pieces), 8), 8))
                 self.assertEqual(rich_text(canonical, 8), expected)
                 self.assertEqual(raw, original)
-        for pieces in [["הקוד ABC", "DEF."], ["01/02/", "2026"], ["12 ", "34"]]:
+        for pieces in [["הקוד X", "YZ."], ["01/02/", "2026"], ["12 ", "34"]]:
             with self.subTest(pieces=pieces), self.assertRaises(GeneralSourceError):
                 rich(pieces, 8, provider=True)
 

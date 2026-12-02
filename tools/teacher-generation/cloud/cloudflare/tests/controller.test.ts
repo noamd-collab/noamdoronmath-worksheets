@@ -248,24 +248,10 @@ test('concurrent ticks start one process and busy ticks only refresh timeout', a
 
 test('the author switch and its own credential reach the worker only when set', async () => {
   const plain = fixture(); await plain.active(); await plain.supervisor.tick();
-  for (const name of ['TEACHER_AUTHOR_PROVIDER', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'OPENAI_API_KEY', 'OPENAI_MODEL']) {
+  for (const name of ['TEACHER_AUTHOR_PROVIDER', 'GEMINI_API_KEY', 'GEMINI_MODEL']) {
     assert.equal(name in plain.container.starts[1].env, false);
   }
-  assert.equal(plain.container.starts[1].env.LEAN_SKILL_PATH, '/opt/noam/app/lean_skill');
-  assert.equal(plain.container.starts[1].env.LEAN_MIDDLE_SKILL_PATH, '/opt/noam/skills/middle-7.3.4');
   plain.container.stop(); await flush();
-
-  const oa = fixture();
-  delete oa.env.QWEN_API_KEY; delete oa.env.QWEN_BASE_URL; delete oa.env.QWEN_MODEL;
-  Object.assign(oa.env, { TEACHER_AUTHOR_PROVIDER: 'openai', OPENAI_API_KEY: 'PRIVATE_OPENAI_SECRET', OPENAI_MODEL: 'gpt-6.1-terra' });
-  await oa.active(); await oa.supervisor.tick();
-  const oaEnv = oa.container.starts[1].env;
-  assert.equal(oaEnv.TEACHER_AUTHOR_PROVIDER, 'openai');
-  assert.equal(oaEnv.OPENAI_API_KEY, 'PRIVATE_OPENAI_SECRET');
-  assert.equal(oaEnv.OPENAI_MODEL, 'gpt-6.1-terra');
-  assert.equal('QWEN_API_KEY' in oaEnv, false);
-  assert.equal(JSON.stringify(await oa.supervisor.status()).includes('PRIVATE_'), false);
-  oa.container.stop(); await flush();
 
   const f = fixture();
   Object.assign(f.env, { TEACHER_AUTHOR_PROVIDER: 'gemini', GEMINI_API_KEY: 'PRIVATE_SECOND_PROVIDER_SECRET', GEMINI_MODEL: '' });
