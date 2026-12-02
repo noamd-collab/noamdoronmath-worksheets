@@ -19,7 +19,7 @@ const generalCapabilities={profile:'general-skill-source/v1',curriculumSha256:GE
  topics:curriculum.topics.map(t=>({...t,enabled:true,readiness:'private_draft',e2eVerified:false,
   levels:t.topicId.startsWith('g9m:')?['b']:t.topicId.startsWith('g9r:')?['a','e']:['b','a','e'],
   questionCounts:Array.from({length:31-getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!},(_,i)=>getTeacherGenerationMinimumQuestionCount(t.gradeNumber)!+i)}))};
-type Quota = {mode:'owner'|'paid'|'trial';totalLimit:null|5;remainingTotal:number|null;dailyLimit?:number|null;remainingToday?:number|null;dailyAttemptLimit?:number|null;remainingAttemptsToday?:number|null;resetsAt?:string|null;plan?:'monthly'|'yearly'|null;paidUntil?:string|null;startsAt:string|null;endsAt:string|null;active:boolean};
+type Quota = {mode:'owner'|'paid'|'trial';totalLimit:null|5;remainingTotal:number|null;dailyLimit?:number|null;remainingToday?:number|null;dailyAttemptLimit?:number|null;remainingAttemptsToday?:number|null;resetsAt?:string|null;weeklyLimit?:number;remainingThisWeek?:number;weekResetsAt?:string;plan?:'monthly'|'yearly'|null;paidUntil?:string|null;startsAt:string|null;endsAt:string|null;active:boolean};
 const ownerQuota: Quota = {mode:'owner',totalLimit:null,remainingTotal:null,active:true,startsAt:null,endsAt:null};
 function paidQuota(remainingToday:number, resetsAt:string, dailyLimit=3, remainingAttemptsToday=6, dailyAttemptLimit=6): Quota {
   return {mode:'paid',active:true,plan:'monthly',paidUntil:new Date(Date.parse(resetsAt)+30*86400000).toISOString(),totalLimit:null,remainingTotal:null,dailyLimit,remainingToday,dailyAttemptLimit,remainingAttemptsToday,resetsAt,startsAt:null,endsAt:null};
@@ -817,4 +817,62 @@ test('paid subscriber sees only 4 measured launch topics, locked minimum questio
   'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',
  );
  assert.equal(app.element('generation-creator').hidden, true);
+});
+
+test('paid subscriber sees the weekly balance, and a used-up week blocks creation with its own notice', async () => {
+ const resetsAt = new Date(Date.now() + 8 * 3600_000).toISOString();
+ const weekResetsAt = new Date(Date.now() + 3 * 86400_000).toISOString();
+ const week = (remainingToday:number, remainingThisWeek:number, attempts=6): Quota => ({...paidQuota(remainingToday, resetsAt, 3, attempts, 6), weeklyLimit:10, remainingThisWeek, weekResetsAt});
+ const weeklyNotice = 'נוצלו כל הדפים של השבוע במסלול המנוי שלך. המכסה מתחדשת בחצות שבין שבת ליום ראשון לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.';
+ const app = harness({ quota: week(3, 4), general: true });
+ await app.flush();
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'מנוי פעיל · יתרת הדפים להיום: 3 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל). השבוע נשארו 4 מתוך 10 דפים.',
+ );
+ assert.equal(app.element('generation-creator').hidden, false);
+
+ // The last sheet of the week: today's balance is already held down by the week.
+ app.setQuota(week(1, 1));
+ await app.click('refresh-generation');
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'מנוי פעיל · יתרת הדפים להיום: 1 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל). השבוע נשארו 1 מתוך 10 דפים.',
+ );
+ assert.equal(app.element('generation-creator').hidden, false);
+
+ // The server refuses a request made after the week ran out elsewhere.
+ await app.choose('7', 'g7:equations');
+ await app.submit();
+ app.setQuota(week(0, 0));
+ app.pendingReplies.push({ok:false,status:429,body:{ok:false,code:'WEEKLY_GENERATION_LIMIT'}});
+ await app.click('create-button');
+ assert.equal(app.posts.length, 1);
+ assert.equal(app.element('generation-status').textContent, weeklyNotice);
+ assert.equal(app.element('generation-quota').textContent, weeklyNotice);
+ assert.equal(app.element('generation-creator').hidden, true);
+ assert.equal(Boolean(app.element('generation-history').open), true);
+ // No free-trial or daily wording for a used-up week.
+ for (const id of ['generation-status','generation-quota']) {
+  assert.equal(app.element(id).textContent.includes('החינמיות'), false);
+  assert.equal(app.element(id).textContent.includes('היומיות'), false);
+ }
+
+ // The week outranks the attempts notice. A new week brings the creator back and clears the notice.
+ app.setQuota(week(0, 0, 0));
+ await app.click('refresh-generation');
+ assert.equal(app.element('generation-quota').textContent, weeklyNotice);
+ app.setQuota(week(3, 10));
+ await app.click('refresh-generation');
+ assert.equal(app.element('generation-creator').hidden, false);
+ assert.equal(app.element('generation-status').textContent, '');
+ assert.match(app.element('generation-quota').textContent, /השבוע נשארו 10 מתוך 10 דפים\.$/);
+
+ // An answer without the week (a database that has only the daily caps) reads exactly as before.
+ app.setQuota(paidQuota(2, resetsAt, 3, 5, 6));
+ await app.click('refresh-generation');
+ assert.equal(
+  app.element('generation-quota').textContent,
+  'מנוי פעיל · יתרת הדפים להיום: 2 מתוך 3 (ניסיונות נותרים להיום: 5 מתוך 6 · מתחדש בחצות לפי שעון ישראל).',
+ );
 });

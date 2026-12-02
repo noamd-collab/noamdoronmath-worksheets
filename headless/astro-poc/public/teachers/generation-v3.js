@@ -7,7 +7,7 @@
  const curriculumHash='57adca1891cbc2ef333709a6adee18045da23035f9e981f091673d2f8547527b';
  let catalog=[], catalogLoading=null, generalReady=false, legacyReady=false, boundaryLegacy=false, accessDenied=false;
  const labels = {queued:'ממתין ליצירה',authoring:'מכינים את השאלות',checking:'בודקים את התוכן והתשובות',rendering:'מפיקים PDF ו־Word',needs_review:'טיוטה מוכנה לעיון שלך',failed:'היצירה נעצרה בבדיקה'};
- const errors = {TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. הדפים שהכנתם זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',DAILY_ATTEMPT_LIMIT:'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שכבר הכנתם מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
+ const errors = {TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. הדפים שהכנתם זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',DAILY_ATTEMPT_LIMIT:'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',WEEKLY_GENERATION_LIMIT:'נוצלו כל הדפים של השבוע במסלול המנוי שלך. המכסה מתחדשת בחצות שבין שבת ליום ראשון לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שכבר הכנתם מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
  let capabilities = [], online = false, planned = null, requestKey = null, polling = null, clock = null, startedAt = null, busy = false, submitting = false;
  let submittedJobId = null, terminal = false, pollFailures = 0, refreshing = null, initialized = false, dispatchPending = false;
  let wakingUntil = null, wakingChecks = 0, verificationAttempt=null, pendingLink=null, navigationTimer=null;
@@ -113,9 +113,12 @@
    message='חשבון בעל האתר · אפשר ליצור דפים ללא מכסה.';
   } else if(quota?.mode==='paid' && quota.active===true && Number.isInteger(quota.dailyLimit) && quota.dailyLimit>=1 && Number.isInteger(quota.remainingToday) && quota.remainingToday>=0 && quota.remainingToday<=quota.dailyLimit && Number.isInteger(quota.dailyAttemptLimit) && quota.dailyAttemptLimit>=quota.dailyLimit && Number.isInteger(quota.remainingAttemptsToday) && quota.remainingAttemptsToday>=0 && quota.remainingAttemptsToday<=quota.dailyAttemptLimit && Number.isFinite(Date.parse(quota.resetsAt))) {
    const remaining=quota.remainingToday, limit=quota.dailyLimit, attemptsLeft=quota.remainingAttemptsToday, attemptLimit=quota.dailyAttemptLimit;
-   quotaAllowsCreation=remaining>0 && attemptsLeft>0;
-   quotaBlock=remaining===0?errors.DAILY_GENERATION_LIMIT:attemptsLeft===0?errors.DAILY_ATTEMPT_LIMIT:'';
-   message=quotaBlock || ('מנוי פעיל · יתרת הדפים להיום: '+remaining+' מתוך '+limit+' (ניסיונות נותרים להיום: '+attemptsLeft+' מתוך '+attemptLimit+' · מתחדש בחצות לפי שעון ישראל).');
+   // The weekly cap comes with the newer quota answer. Without it only the daily caps apply.
+   const weekly=Number.isInteger(quota.weeklyLimit) && quota.weeklyLimit>=1 && Number.isInteger(quota.remainingThisWeek) && quota.remainingThisWeek>=0 && quota.remainingThisWeek<=quota.weeklyLimit;
+   const weekLeft=weekly?quota.remainingThisWeek:null;
+   quotaAllowsCreation=remaining>0 && attemptsLeft>0 && weekLeft!==0;
+   quotaBlock=weekLeft===0?errors.WEEKLY_GENERATION_LIMIT:remaining===0?errors.DAILY_GENERATION_LIMIT:attemptsLeft===0?errors.DAILY_ATTEMPT_LIMIT:'';
+   message=quotaBlock || ('מנוי פעיל · יתרת הדפים להיום: '+remaining+' מתוך '+limit+' (ניסיונות נותרים להיום: '+attemptsLeft+' מתוך '+attemptLimit+' · מתחדש בחצות לפי שעון ישראל).'+(weekly?' השבוע נשארו '+weekLeft+' מתוך '+quota.weeklyLimit+' דפים.':''));
    const delay=Date.parse(quota.resetsAt)-Date.now();
    if(delay>0)trialTimer=setTimeout(()=>{
     requestRefresh(true);
@@ -144,7 +147,7 @@
   const banner=$('generation-quota');
   if(banner.textContent!==message)banner.textContent=message;
   const previous=$('generation-status').textContent;
-  if(quotaAllowsCreation && (previous===errors.GENERATION_LIMIT || previous===errors.DAILY_GENERATION_LIMIT || previous===errors.DAILY_ATTEMPT_LIMIT || previous===errors.TRIAL_CLOSED))status('');
+  if(quotaAllowsCreation && (previous===errors.GENERATION_LIMIT || previous===errors.DAILY_GENERATION_LIMIT || previous===errors.DAILY_ATTEMPT_LIMIT || previous===errors.WEEKLY_GENERATION_LIMIT || previous===errors.TRIAL_CLOSED))status('');
  }
  function canCreate(lesson) {
   const topic=capabilities.find(t=>t.topicId===lesson?.topicId && t.gradeNumber===lesson?.gradeNumber);
@@ -500,7 +503,7 @@
    if(denied(e)){refreshFailed(e);return;}
    if(attempted && (!e.status || e.status<400 || e.status>=500)){await requestRefresh(true);return;}
    attempted=false;saveDraft();
-   if(e.code==='TRIAL_CLOSED' || e.code==='GENERATION_LIMIT' || e.code==='DAILY_GENERATION_LIMIT' || e.code==='DAILY_ATTEMPT_LIMIT' || e.code==='GENERATION_ACTIVE') {
+   if(e.code==='TRIAL_CLOSED' || e.code==='GENERATION_LIMIT' || e.code==='DAILY_GENERATION_LIMIT' || e.code==='DAILY_ATTEMPT_LIMIT' || e.code==='WEEKLY_GENERATION_LIMIT' || e.code==='GENERATION_ACTIVE') {
     if(e.code!=='GENERATION_ACTIVE')quotaAllowsCreation=false;
     await requestRefresh(true);
     if(!accessDenied && !busy)status(e.message);

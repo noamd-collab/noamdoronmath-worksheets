@@ -54,7 +54,12 @@ function scopeCapabilitiesForQuota(capabilities: any, quota: GenerationQuota): a
 }
 
 function paidQuotaExhausted(quota: GenerationQuota): boolean {
-  return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0);
+  return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0 || quota.remainingThisWeek === 0);
+}
+/** The week is named first: when several caps are reached it is the longest wait. */
+function paidLimitCode(quota: GenerationQuota): string {
+  return quota.remainingThisWeek === 0 ? 'WEEKLY_GENERATION_LIMIT'
+    : quota.remainingToday === 0 ? 'DAILY_GENERATION_LIMIT' : 'DAILY_ATTEMPT_LIMIT';
 }
 async function boundedBody(request: Request): Promise<string | null> {
   if(!request.body)return '';
@@ -137,7 +142,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       const jobs = await store.list();
       return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')
         ? error('GENERATION_ACTIVE', 423)
-        : error(quota.remainingToday === 0 ? 'DAILY_GENERATION_LIMIT' : 'DAILY_ATTEMPT_LIMIT', 429);
+        : error(paidLimitCode(quota), 429);
     }
     if (quota.remainingTotal === 0) {
       const jobs = await store.list();
