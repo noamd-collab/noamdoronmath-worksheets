@@ -116,11 +116,15 @@ jobs:
           npm run prebuild
           npx astro build --config astro.config.preview.mjs
 
-      - name: Run 14 post-deploy integrity checks (20 live games + maznayim-2)
+      - name: Check the live game access policy of the pinned release
+        env:
+          GAMES_QA_SUBSCRIBER_SESSION: ${{ github.ref == 'refs/heads/main' && (!github.event.inputs.base_url || github.event.inputs.base_url == 'https://www.noamdoronmath.co.il') && secrets.GAMES_QA_SUBSCRIBER_SESSION || '' }}
         run: |
+          set -o pipefail
           node "$TOOLS/post-deploy-audit.mjs" "$GITHUB_WORKSPACE" "$BASE" | tee post-deploy-audit.txt
 
-      - name: Every live page must answer 200 before anything is audited
+      - name: Public releases must serve the requested play pages
+        if: hashFiles('headless/astro-poc/scripts/audit-paid-game-release.mjs') == ''
         run: |
           set -e
           for s in ${SLUGS//,/ }; do
@@ -197,13 +201,13 @@ jobs:
           set -o pipefail
           summary_rc=0
           {
-            echo '## Post-deploy integrity audit (14 checks — 20 live games + maznayim-2)'
+            echo '## Post-deploy integrity and access checks'
             echo
             echo '```text'
             cat post-deploy-audit.txt 2>/dev/null || true
             echo '```'
             echo
-            echo '## Live games browser & keyboard audit (`summarize_live.py`)'
+            echo '## Pinned release browser & keyboard audit (`summarize_live.py`)'
             echo
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$BROWSER_AUDIT" = "false" ]; then
