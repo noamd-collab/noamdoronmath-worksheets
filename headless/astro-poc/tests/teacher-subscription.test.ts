@@ -37,7 +37,7 @@ test('a monthly plan says when the next charge is and that it can always be canc
   assert.equal(view.state, 'monthly-active');
   assert.equal(view.line, 'מנוי חודשי פעיל. החיוב הבא: 1.12.2026. אפשר לבטל בכל עת.');
   assert.equal(view.shortLine, 'המנוי שלי: חודשי, החיוב הבא 1.12.2026');
-  assert.equal(view.planLine, 'מסלול חודשי — 39 ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים');
+  assert.equal(view.planLine, 'מסלול חודשי — מחיר החידוש הוא 39 ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים');
   assert.equal(view.paidOn, '1.11.2026');
   assert.equal(view.coveredUntil, '1.12.2026', 'one charge covers one calendar month, not the days of grace');
   assert.equal(view.nextCharge, '1.12.2026');
@@ -120,7 +120,7 @@ test('a yearly plan says until when it runs and that it does not renew', () => {
   assert.equal(view.state, 'yearly');
   assert.equal(view.line, 'מנוי שנתי פעיל עד 1.12.2027. לא מתחדש אוטומטית.');
   assert.equal(view.shortLine, 'המנוי שלי: שנתי, עד 1.12.2027');
-  assert.equal(view.planLine, 'מסלול שנתי — 400 ש״ח בתשלום אחד, ל־365 יום, בלי חידוש אוטומטי');
+  assert.equal(view.planLine, 'מסלול שנתי — תשלום אחד ל־365 יום, בלי חידוש אוטומטי');
   assert.equal(view.paidOn, '1.12.2026');
   assert.equal(view.coveredUntil, '1.12.2027');
   assert.equal(view.nextCharge, null);

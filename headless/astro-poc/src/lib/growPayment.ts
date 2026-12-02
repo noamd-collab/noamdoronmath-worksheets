@@ -132,14 +132,14 @@ function idText(value: unknown): string {
 
 /** Shekels as Grow sends them (a string or a number), as integer agorot. */
 export function toAgorot(value: unknown): number | null {
-  const raw = text(value);
-  if (!raw) return null;
-  const cleaned = raw.replace(/[,\s₪]/g, '');
-  if (!/^\d+(\.\d{1,4})?$/.test(cleaned)) return null;
-  const amount = Number(cleaned);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-  const agorot = Math.round(amount * 100);
-  return agorot > 0 ? agorot : null;
+  const raw = text(value).replace(/^₪\s*|\s*₪$/, '');
+  // Grow may pad to four decimals. Only zeros beyond the second represent whole agorot.
+  const match = /^(\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.(\d{1,2})0{0,2})?$/.exec(raw);
+  if (!match) return null;
+  const shekels = Number(match[1].replace(/[,\s]/g, ''));
+  const fraction = (match[2] ?? '').padEnd(2, '0');
+  const agorot = shekels * 100 + Number(fraction);
+  return Number.isSafeInteger(agorot) && agorot > 0 ? agorot : null;
 }
 
 /**
@@ -158,12 +158,17 @@ export function grantDaysFor(
     : entry.days;
 }
 
+// Keep the accepted Grow amounts independent of when the new offer is displayed.
+// A payment at the former price may arrive after the checkout changes.
+const YEARLY_CHARGES_AGOROT = new Set([22_750, 32_500, 40_000]);
+
 /** The price is the plan identity: the browser never sends an amount. */
 export function planForAmount(amountAgorot: number): { plan: PlanId; days: number } | null {
-  for (const plan of Object.values(PLANS)) {
-    if (Math.round(plan.price * 100) === amountAgorot) {
-      return { plan: plan.id, days: grantDaysFor(plan.id) };
-    }
+  if (YEARLY_CHARGES_AGOROT.has(amountAgorot)) {
+    return { plan: 'yearly', days: grantDaysFor('yearly') };
+  }
+  if (amountAgorot === 2_730 || amountAgorot === Math.round(PLANS.monthly.price * 100)) {
+    return { plan: 'monthly', days: grantDaysFor('monthly') };
   }
   return null;
 }
