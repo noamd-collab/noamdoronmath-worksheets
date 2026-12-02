@@ -1,15 +1,9 @@
-/**
- * השיפוע של הפונקציה הקווית — an engine game.
- *
- * The idea: in y = mx + b, the number m says how much you climb for every
- * single step to the right, and b says where the line crosses the y axis.
- */
+/* השיפוע של הפונקציה הקווית: y = mx + n. */
 (function () {
   'use strict';
   var m = window.NoamGame.m;
 
   var W = 402, H = 300;
-  /* The palette of this game, from its theme in src/lib/eliyahuGames.ts. */
   var P = window.NoamGame.palette;
   var INK = P.ink, MAIN = P.main, SOFT = P.soft, LINE = P.line;
   var WARM = '#f59e0b', WARM_SOFT = '#fdf0d8', GOOD = '#1d7a46', MUTED = '#64748b';
@@ -22,7 +16,7 @@
 
   function num(n) { return n < 0 ? '\u2212' + (-n) : String(n); }
 
-  /** The text of y = mx + b, with the usual shortcuts (1x becomes x). */
+  /** The text of y = mx + n, with the usual shortcuts (1x becomes x). */
   function eqText(sl, ic) {
     var mp = sl === 0 ? '' : (sl === 1 ? 'x' : (sl === -1 ? '\u2212x' : num(sl) + 'x'));
     if (sl === 0) return 'y = ' + num(ic);
@@ -78,7 +72,6 @@
     return '<div><b>' + label + '</b><span class="math" data-v="' + key + '" style="color:' + color + '">0</span></div>';
   }
 
-  /* ---------- step 1: two points, a staircase, the slope ---------- */
   function stairsScene(ctx) {
     var P = [{ x: -2, y: -1 }, { x: 1, y: 1 }];
     var done = false;
@@ -225,7 +218,6 @@
     render();
   }
 
-  /* ---------- step 3: two sliders, match the dashed line ---------- */
   function matchScene(ctx) {
     var TM = 3, TB = -2;
     var cm = 1, cb = 1, done = false;
@@ -238,7 +230,7 @@
         + ';width:30px;text-align:center">' + num(val) + '</span></div>';
     }
     var box = ctx.extra('<div class="sceneStrip" style="gap:10px;padding:12px 14px">'
-      + slider('m', 'השיפוע', 0, 4, cm, MAIN) + slider('b', 'נקודת החיתוך עם ציר y', -3, 3, cb, WARM) + '</div>');
+      + slider('m', 'השיפוע', 0, 4, cm, MAIN) + slider('n', 'נקודת החיתוך עם ציר y', -3, 3, cb, WARM) + '</div>');
     ctx.register('sliders', box);
     ctx.draw(base()
       + lineSVG('target', TM, TB, RED, 3, '8 7')
@@ -248,7 +240,7 @@
       setLine(ctx.el('mine'), cm, cb);
       ctx.el('bDot').setAttribute('cy', py(cb));
       box.querySelector('[data-r="m"]').textContent = num(cm);
-      box.querySelector('[data-r="b"]').textContent = num(cb);
+      box.querySelector('[data-r="n"]').textContent = num(cb);
       ctx.caption(m(eqText(cm, cb)));
       if (cm === TM && cb === TB) {
         ctx.el('mine').setAttribute('stroke', GOOD);
@@ -257,13 +249,13 @@
           ctx.sfx('correct');
           ctx.burst(18);
           ctx.note('הישר שלך יושב בדיוק על הישר המקווקו. השיפוע ' + m('3') + ' והחיתוך ' + m('\u22122') + '.', 'good');
-          ctx.say('בדיוק. ' + m('m') + ' קובע את התלילות, ו־' + m('b') + ' קובע איפה הישר חוצה את ציר ' + m('y') + '.', { mood: 'happy', attn: true });
+          ctx.say('בדיוק. ' + m('m') + ' קובע את התלילות, ו־' + m('n') + ' קובע איפה הישר חוצה את ציר ' + m('y') + '.', { mood: 'happy', attn: true });
           ctx.solved();
         }
       } else {
         ctx.el('mine').setAttribute('stroke', MAIN);
         if (!done) {
-          if (cm === TM) ctx.note('התלילות כבר נכונה. עכשיו הזז את הישר למעלה או למטה עם הסרגל של ' + m('b') + '.');
+          if (cm === TM) ctx.note('התלילות כבר נכונה. עכשיו הזז את הישר למעלה או למטה עם הסרגל של ' + m('n') + '.');
           else if (cb === TB) ctx.note('נקודת החיתוך נכונה. עכשיו שנה את התלילות עם הסרגל של ' + m('m') + '.');
           else ctx.note('התאם את שני הסרגלים עד שהישר הכחול יתכסה על הישר המקווקו.');
         }
@@ -280,9 +272,9 @@
     render();
   }
 
-  /* ---------- step 5: walking down a negative slope ---------- */
   function walkScene(ctx) {
     var X0 = -1, Y0 = 4, STEPS = 4, k = 0, busy = false, done = false;
+    var instant = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     ctx.draw(base()
       + lineSVG('ln', -2, 2, INK, 3)
       + '<g id="trail"></g>'
@@ -297,7 +289,7 @@
       ctx.busy(true);
       ctx.sfx('click');
       var sx = X0 + k, sy = Y0 - 2 * k;
-      ctx.tween(1100, function (l) {
+      ctx.tween(instant ? 0 : 1100, function (l) {
         var a = Math.min(1, l * 2), c = Math.max(0, l * 2 - 1);
         walker.setAttribute('cx', px(sx + a));
         walker.setAttribute('cy', py(sy - 2 * c));
@@ -326,6 +318,62 @@
       });
     }, { target: 'walk' });
     ctx.register('walk', btn);
+    var mot = ctx.button(instant ? 'מצב: בלי אנימציה' : 'מצב: עם אנימציה', function () {
+      instant = !instant;
+      mot.textContent = instant ? 'מצב: בלי אנימציה' : 'מצב: עם אנימציה';
+      mot.setAttribute('aria-pressed', instant ? 'true' : 'false');
+    }, { ghost: true });
+    mot.setAttribute('aria-pressed', instant ? 'true' : 'false');
+    mot.style.minHeight = '44px';
+  }
+
+  /* ---------- table: a constant rate of change ---------- */
+  function tableScene(ctx) {
+    var T = [[0, -3], [1, -1], [2, 1], [3, 3]];
+    var got = [false, false, false], done = false;
+    var pts = '';
+    T.forEach(function (r) { pts += dot(r[0], r[1], MAIN, 6); });
+    ctx.draw(base() + lineSVG('tl', 2, -3, LINE, 2, '6 6') + '<g id="gd"></g>' + pts);
+    var cs = 'padding:6px 4px;text-align:center;min-width:44px;font-family:Secular One,sans-serif;font-size:17px';
+    var h = '<table dir="ltr" style="margin:0 auto;border-collapse:collapse"><tr><th style="' + cs + ';color:' + MUTED + '">x</th>';
+    T.forEach(function (r) { h += '<td style="' + cs + '">' + r[0] + '</td>'; });
+    h += '</tr><tr><th style="' + cs + ';color:' + MUTED + '">y</th>';
+    T.forEach(function (r) { h += '<td style="' + cs + '">' + num(r[1]) + '</td>'; });
+    h += '</tr><tr><th style="' + cs + ';color:' + WARM + '">\u0394y</th><td style="' + cs + '"></td>';
+    for (var i = 0; i < 3; i++) h += '<td style="' + cs + ';color:' + RED + '" data-d="' + i + '"></td>';
+    h += '</tr></table><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px">';
+    for (i = 0; i < 3; i++) {
+      h += '<button type="button" data-k="' + i + '" style="min-height:44px;min-width:44px;padding:0 12px"'
+        + ' aria-label="חשב את ההפרש בין שורה ' + (i + 1) + ' לשורה ' + (i + 2) + '">הפרש ' + (i + 1) + '</button>';
+    }
+    var box = ctx.extra('<div class="sceneStrip" style="padding:10px;display:block">' + h + '</div>');
+    ctx.register('tbl', box);
+    ctx.caption(m('y = 2x \u2212 3'));
+    box.querySelectorAll('[data-k]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = Number(b.getAttribute('data-k'));
+        if (got[k]) return;
+        got[k] = true;
+        ctx.sfx('tick');
+        box.querySelector('[data-d="' + k + '"]').textContent = '+' + (T[k + 1][1] - T[k][1]);
+        b.disabled = true;
+        ctx.el('gd').insertAdjacentHTML('beforeend',
+          '<polyline points="' + px(k) + ',' + py(T[k][1]) + ' ' + px(k + 1) + ',' + py(T[k][1]) + ' ' + px(k + 1) + ',' + py(T[k + 1][1])
+          + '" fill="none" stroke="' + WARM + '" stroke-width="3.5" stroke-linejoin="round"/>');
+        var left = got.filter(function (g) { return !g; }).length;
+        if (left) {
+          ctx.note('בכל צעד של ' + m('1') + ' ב־' + m('x') + ' ה־' + m('y') + ' עולה ב־' + m('2') + '. נשארו עוד ' + left + ' הפרשים.');
+        } else if (!done) {
+          done = true;
+          ctx.sfx('correct');
+          ctx.burst(18);
+          ctx.note('ההפרש קבוע, ' + m('2') + ' בכל צעד, ולכן הקשר קווי. ' + m('m = (1 \u2212 (\u22121)) \u00F7 (2 \u2212 1) = 2') + '.', 'good');
+          ctx.say('כשההפרשים שווים, זה קצב שינוי אחיד, וזה שיפוע.', { mood: 'happy', attn: true });
+          ctx.solved();
+        }
+      });
+    });
+    ctx.note('לחץ על כל אחד משלושת הכפתורים, או הגע אליהם עם Tab ולחץ Enter, כדי לחשב הפרש בין שתי שורות.');
   }
 
   /** A static picture for a question: a line, optionally with a staircase. */
@@ -348,12 +396,12 @@
     {
       mode: 'intro',
       tA: 'השיפוע של הישר',
-      tM: 'y = mx + b',
+      tM: 'y = mx + n',
       sub: 'כמה אתה עולה על כל צעד ימינה, ומאיפה אתה מתחיל.',
       tip: 'שלום, אני אליהו. היום נלמד לקרוא ישר כמו מדרגות: כמה עולים בכל צעד.',
       emoji: '📈',
-      eq: m('y = mx + b'),
-      note: 'אליהו יראה לך ש־' + m('m') + ' הוא כמה עולים על כל צעד ימינה, ו־' + m('b') + ' הוא המקום שבו הישר חוצה את ציר ' + m('y') + '.',
+      eq: m('y = mx + n'),
+      note: 'אליהו יראה לך ש־' + m('m') + ' הוא כמה עולים על כל צעד ימינה, ו־' + m('n') + ' (בחלק מהספרים ' + m('b') + ') הוא המקום שבו הישר חוצה את ציר ' + m('y') + '.',
       cue: 'לחץ כדי להתחיל',
       btn: 'בוא נתחיל ←'
     },
@@ -395,14 +443,14 @@
     {
       mode: 'scene',
       tA: 'שני סרגלים, ישר אחד',
-      sub: 'הסרגל של ' + m('m') + ' משנה את התלילות. הסרגל של ' + m('b') + ' מזיז את הישר למעלה ולמטה.',
+      sub: 'הסרגל של ' + m('m') + ' משנה את התלילות. הסרגל של ' + m('n') + ' מזיז את הישר למעלה ולמטה.',
       tip: 'יש ישר מקווקו אדום. התאם אליו את הישר הכחול בעזרת שני הסרגלים.',
       cue: 'כסה את הישר המקווקו',
       cueDone: 'התאמה מושלמת. אפשר להמשיך ←',
       btn: 'המשך ←',
       aspect: [W, H],
       alt: 'מערכת צירים עם ישר מקווקו אדום ועם ישר כחול שמשנים בעזרת שני סרגלים',
-      nudge: { target: 'sliders', text: 'הזז את הסרגל של ' + m('m') + ' ואחר כך את הסרגל של ' + m('b') + '.' },
+      nudge: { target: 'sliders', text: 'הזז את הסרגל של ' + m('m') + ' ואחר כך את הסרגל של ' + m('n') + '.' },
       setup: matchScene
     },
     {
@@ -411,15 +459,15 @@
       tM: 'y',
       tB: '?',
       sub: 'הישר הוא ' + m('y = x + 3') + '. מה הנקודה שבה הוא חוצה את ציר ' + m('y') + '?',
-      tip: 'ב־' + m('b') + ' כתוב איפה הישר חוצה את ציר ' + m('y') + '. מה קורה שם לערך של ' + m('x') + '?',
+      tip: 'ב־' + m('n') + ' כתוב איפה הישר חוצה את ציר ' + m('y') + '. מה קורה שם לערך של ' + m('x') + '?',
       btn: 'המשך ←',
-      win: 'נכון. b הוא הגובה שבו הישר חוצה את ציר y.',
+      win: 'נכון. n הוא הגובה שבו הישר חוצה את ציר y.',
       wrongSay: 'על ציר y הערך של x הוא אפס. הצב ' + m('x = 0') + '.',
       opts: [
-        { t: '(0, 3)', c: true, f: 'כש־' + m('x = 0') + ' מקבלים ' + m('y = 3') + '. זה בדיוק ה־' + m('b') + '.' },
+        { t: '(0, 3)', c: true, f: 'כש־' + m('x = 0') + ' מקבלים ' + m('y = 3') + '. זה בדיוק ה־' + m('n') + '.' },
         { t: '(3, 0)', f: 'הספרות הוחלפו. ' + m('(3, 0)') + ' נמצאת על ציר x, לא על ציר y.' },
         { t: '(1, 3)', f: 'ב־' + m('x = 1') + ' מקבלים ' + m('y = 4') + '. וגם זו לא נקודה על ציר y.' },
-        { t: '(0, 1)', f: 'זה ה־' + m('m') + ' ולא ה־' + m('b') + '. הנקודה על ציר y נקבעת לפי ' + m('b') + '.' }
+        { t: '(0, 1)', f: 'זה ה־' + m('m') + ' ולא ה־' + m('n') + '. הנקודה על ציר y נקבעת לפי ' + m('n') + '.' }
       ],
       hints: [
         'כל נקודה על ציר y נראית כך: ' + m('x = 0') + '.',
@@ -466,29 +514,121 @@
       tA: 'איזה ישר תלול יותר?',
       sub: 'בחר את הישר שעולה הכי מהר כשהולכים ימינה.',
       tip: 'תלילות נקבעת לפי הערך המוחלט של השיפוע ' + m('|m|') + '. כאן כל הישרים עולים, ולכן משווים את ' + m('m') + '.',
-      btn: 'לסיכום ←',
+      btn: 'המשך ←',
       win: 'מעולה. כאן כל הישרים עולים, ולכן הישר עם ' + m('m') + ' הגדול ביותר עולה הכי מהר. בכלל, משווים תלילות לפי הערך המוחלט של השיפוע ' + m('|m|') + '.',
       wrongSay: 'חפש את המספר שעומד לפני ה־' + m('x') + '. אותו צריך להשוות.',
       opts: [
         { t: 'y = 6x + 1', c: true, f: 'כאן ' + m('m = 6') + ', הגדול מכולם. הישר הזה עולה הכי מהר.' },
-        { t: 'y = 3x + 8', f: 'ה־' + m('b = 8') + ' גבוה, אבל הוא רק מזיז את הישר למעלה. התלילות נקבעת לפי ' + m('m = 3') + '.' },
+        { t: 'y = 3x + 8', f: 'ה־' + m('n = 8') + ' גבוה, אבל הוא רק מזיז את הישר למעלה. התלילות נקבעת לפי ' + m('m = 3') + '.' },
         { t: 'y = 4x + 5', f: m('m = 4') + ' קטן מ־' + m('6') + '. הישר הזה עולה לאט יותר.' },
         { t: 'y = 5x + 2', f: m('m = 5') + ' קרוב, אבל ' + m('6') + ' גדול ממנו.' }
       ],
       hints: [
-        'בתלילות משווים את הערך המוחלט של השיפוע ' + m('|m|') + ', גם בישרים יורדים. את ' + m('b') + ' אפשר להתעלם ממנו.',
+        'בתלילות משווים את הערך המוחלט של השיפוע ' + m('|m|') + ', גם בישרים יורדים. את ' + m('n') + ' אפשר להתעלם ממנו.',
         'מצא בכל נוסחה את המספר שליד ה־' + m('x') + ', והשווה ביניהם.'
+      ]
+    },
+    {
+      mode: 'scene',
+      tA: 'טבלה וקצב אחיד',
+      sub: 'חשב את ההפרשים בין השורות של הטבלה, בלחיצה על הכפתורים או במקלדת עם Tab ו־Enter.',
+      tip: 'אם בכל צעד של ' + m('1') + ' ב־' + m('x') + ' ה־' + m('y') + ' משתנה באותו מספר, הקשר קווי.',
+      cue: 'חשב את שלושת ההפרשים',
+      cueDone: 'ההפרש קבוע. אפשר להמשיך ←',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'מערכת צירים עם ארבע נקודות על ישר ועם טבלת ערכים של x ו־y; כל הפרש מסומן כמדרגה',
+      nudge: { target: 'tbl', text: 'לחץ על הכפתור הראשון כדי לחשב הפרש.' },
+      setup: tableScene
+    },
+    {
+      mode: 'quiz',
+      tA: 'האם הטבלה קווית?',
+      sub: 'בטבלה ' + m('x = 1, 2, 3') + ' ו־' + m('y = 1, 4, 9') + '. האם ' + m('y') + ' פונקציה קווית של ' + m('x') + '?',
+      tip: 'חשב את ההפרש בין כל שתי שורות סמוכות. בקשר קווי כל ההפרשים שווים.',
+      btn: 'המשך ←',
+      win: 'נכון. ההפרשים ' + m('3') + ' ו־' + m('5') + ' שונים, ולכן אין קצב שינוי אחיד.',
+      wrongSay: 'חשב את שני ההפרשים ובדוק אם הם שווים.',
+      opts: [
+        { t: 'לא, ההפרשים 3 ו־5 שונים', c: true, f: 'מ־' + m('1') + ' ל־' + m('4') + ' עולים ' + m('3') + ', ומ־' + m('4') + ' ל־' + m('9') + ' עולים ' + m('5') + '. אין קצב אחיד.' },
+        { t: 'כן, כי y עולה', f: 'עלייה בלבד לא מספיקה. קווית אומרת שההפרשים שווים, כאן ' + m('3') + ' ואחר כך ' + m('5') + '.' },
+        { t: 'כן, השיפוע הוא 3', f: 'חישבת רק צעד אחד. הצעד השני הוא ' + m('5') + '.' },
+        { t: 'לא, כי 9 גדול', f: 'גודל המספר לא קובע. ההפרשים הם שקובעים אם הקשר קווי.' }
+      ],
+      hints: [
+        'חשב ' + m('4 \u2212 1') + ' ואחר כך ' + m('9 \u2212 4') + '.',
+        'בקשר קווי ההפרשים שווים.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'משוואה משתי נקודות',
+      sub: 'ישר עובר דרך ' + m('(0, \u22123)') + ' ודרך ' + m('(2, 1)') + '. מהי המשוואה שלו?',
+      tip: 'חשב ' + m('m') + ' כהפרש ה־' + m('y') + ' חלקי הפרש ה־' + m('x') + ', באותו סדר חיסור. אחר כך קרא את ' + m('n') + ' מהנקודה על ציר ' + m('y') + '.',
+      btn: 'המשך ←',
+      win: 'נכון. ' + m('m = (1 \u2212 (\u22123)) \u00F7 (2 \u2212 0) = 2') + ', ' + m('n = \u22123') + '.',
+      wrongSay: 'שמור על אותו סדר חיסור במונה ובמכנה, ואז קרא את n.',
+      opts: [
+        { t: 'y = 2x − 3', c: true, f: m('m = 4 \u00F7 2 = 2') + ', והנקודה ' + m('(0, \u22123)') + ' נותנת ' + m('n = \u22123') + '.' },
+        { t: 'y = −2x − 3', f: 'הפכת את הסדר רק במכנה: ' + m('(1 \u2212 (\u22123)) \u00F7 (0 \u2212 2) = \u22122') + '. הסדר חייב להיות זהה במונה ובמכנה.' },
+        { t: 'y = 2x + 3', f: 'השיפוע נכון, אבל ' + m('n') + ' הוא ה־' + m('y') + ' של הנקודה על ציר ' + m('y') + ', כלומר ' + m('\u22123') + '.' },
+        { t: 'y = x − 3', f: 'חילקת ' + m('4') + ' ב־' + m('4') + '. מחלקים בהפרש ה־' + m('x') + ', שהוא ' + m('2') + '.' }
+      ],
+      hints: [
+        'עלייה: ' + m('1 \u2212 (\u22123)') + '. צעד ימינה: ' + m('2 \u2212 0') + '.',
+        'הנקודה ' + m('(0, \u22123)') + ' נמצאת על ציר ' + m('y') + ', ולכן ' + m('n') + ' הוא הערך השני בה.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'חיתוך עם ציר x',
+      sub: 'הישר הוא ' + m('y = 2x \u2212 3') + '. באיזו נקודה הוא חוצה את ציר ' + m('x') + '?',
+      tip: 'על ציר ' + m('x') + ' מתקיים ' + m('y = 0') + '. פתור ' + m('0 = 2x \u2212 3') + '.',
+      btn: 'המשך ←',
+      aspect: [W, H],
+      alt: 'ישר עולה במערכת צירים שחוצה את ציר y מתחת לראשית ואת ציר x מימין לראשית',
+      setup: picture(2, -3),
+      win: 'נכון. ' + m('2x = 3') + ', ולכן ' + m('x = 1.5') + '.',
+      wrongSay: 'הצב ' + m('y = 0') + ' ופתור את ' + m('x') + '.',
+      opts: [
+        { t: '(1.5, 0)', c: true, f: m('0 = 2x \u2212 3') + ' נותן ' + m('x = 1.5') + ', והנקודה היא ' + m('(1.5, 0)') + '.' },
+        { t: '(−3, 0)', f: 'החלפת את סדר הקואורדינטות. ' + m('\u22123') + ' הוא ה־' + m('y') + ' בחיתוך עם ציר ' + m('y') + '.' },
+        { t: '(−1.5, 0)', f: 'טעית בהעברת אגף. מוסיפים ' + m('3') + ' לשני האגפים, לכן ' + m('2x = 3') + ' ולא ' + m('\u22123') + '.' },
+        { t: '(0, −3)', f: 'זו הנקודה על ציר ' + m('y') + '. כאן שואלים על ציר ' + m('x') + ', שם ' + m('y = 0') + '.' }
+      ],
+      hints: [
+        'על ציר ' + m('x') + ' הגובה ' + m('y') + ' הוא אפס.',
+        'מ־' + m('0 = 2x \u2212 3') + ' מוסיפים ' + m('3') + ' ואז מחלקים ב־' + m('2') + '.'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'ישר מקביל',
+      sub: 'איזה ישר מקביל ל־' + m('y = 2x \u2212 3') + ' ועובר דרך ' + m('(0, 1)') + '?',
+      tip: 'ישרים מקבילים הם באותה תלילות, כלומר אותו ' + m('m') + '. ה־' + m('n') + ' שונה.',
+      btn: 'לסיכום ←',
+      win: 'נכון. אותו ' + m('m = 2') + ' ו־' + m('n = 1') + ' כי הישר עובר דרך ' + m('(0, 1)') + '.',
+      wrongSay: 'מקבילים: אותו שיפוע. ה־' + m('n') + ' נקבע לפי הנקודה.',
+      opts: [
+        { t: 'y = 2x + 1', c: true, f: 'אותו שיפוע ' + m('2') + ' וחיתוך ' + m('1') + '. הישר מקביל.' },
+        { t: 'y = −2x + 1', f: 'עברת לשיפוע הפוך. ישר עם ' + m('m = \u22122') + ' יורד, ואינו מקביל.' },
+        { t: 'y = x − 3', f: 'שמרת את ' + m('n') + ' ולא את ' + m('m') + '. מקבילים חולקים שיפוע, לא חיתוך.' },
+        { t: 'y = 0.5x + 1', f: 'הפכת את השיפוע ל־' + m('0.5') + '. מקבילים צריכים ' + m('m = 2') + ' בדיוק.' }
+      ],
+      hints: [
+        'מקבילים הם ישרים עם אותו ' + m('m') + '.',
+        'הנקודה ' + m('(0, 1)') + ' אומרת מה ' + m('n') + ' של הישר החדש.'
       ]
     },
     {
       mode: 'finish',
       tA: 'סיימת את השיפוע של הישר',
-      sub: 'עכשיו אתה קורא ישר כמו מדרגות: כמה עולים או יורדים בכל צעד, ואיפה מתחילים.',
-      tip: 'כל גרף של פונקציה מהצורה ' + m('y = mx + b') + ' נקבע על ידי השיפוע ' + m('m') + ' ושיעור החיתוך ' + m('b') + ' עם ציר ' + m('y') + '. ישר אנכי אינו בעל שיפוע מוגדר ואינו גרף של פונקציה בצורה זו.',
+      sub: 'עכשיו אתה קורא ישר כמו מדרגות: כמה עולים או יורדים בכל צעד, ואיפה מתחילים, וגם כותב משוואה משתי נקודות.',
+      tip: 'ארבע המיומנויות: קריאת שיפוע, משמעות ' + m('n') + ', משוואה משתי נקודות וקצב שינוי אחיד. כל גרף של פונקציה מהצורה ' + m('y = mx + n') + ' נקבע על ידי השיפוע ' + m('m') + ' ושיעור החיתוך ' + m('n') + ' עם ציר ' + m('y') + '. ישר אנכי אינו בעל שיפוע מוגדר ואינו גרף של פונקציה בצורה זו.',
       cue: 'אפשר לשחק שוב',
       btn: 'שחק שוב ↻',
       finalLead: 'החוק שגילית:',
-      formula: m('y = mx + b')
+      formula: m('y = mx + n')
     }
   ];
 
@@ -498,9 +638,13 @@
     steps: steps,
     skills: [
       { step: 2, name: 'קריאת שיפוע', math: 'm = 2' },
-      { step: 4, name: 'משמעות b', math: 'b' },
+      { step: 4, name: 'משמעות n', math: 'n' },
       { step: 6, name: 'שיפוע שלילי', math: 'm < 0' },
-      { step: 7, name: 'השוואת תלילות', math: 'y = 6x + 1' }
+      { step: 7, name: 'השוואת תלילות', math: 'y = 6x + 1' },
+      { step: 9, name: 'קצב שינוי אחיד', math: '3 \u2260 5' },
+      { step: 10, name: 'משוואה משתי נקודות', math: 'y = 2x \u2212 3' },
+      { step: 11, name: 'חיתוך עם ציר x', math: '(1.5, 0)' },
+      { step: 12, name: 'ישרים מקבילים', math: 'y = 2x + 1' }
     ],
     bonus: {
       label: 'מכונת השיפועים 📐',
