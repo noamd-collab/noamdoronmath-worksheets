@@ -460,11 +460,13 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     emoji: '⚖️',
     links: [
       { href: '/two-step-equations-grade-7', label: 'משוואות דו־שלביות לכיתה ז׳' },
-      { href: '/equations-both-sides-word-problems-grade-7', label: 'הנעלם בשני האגפים לכיתה ז׳' }
+      { href: '/equations-both-sides-word-problems-grade-7', label: 'הנעלם בשני האגפים לכיתה ז׳' },
+      { href: '/linear-equations-grade-8', label: 'משוואות ליניאריות לכיתה ח׳' }
     ],
     topics: [
       { grade: 7, topic: 35, coverage: 'full' },
-      { grade: 7, topic: 39, coverage: 'full' }
+      { grade: 7, topic: 39, coverage: 'full' },
+      { grade: 8, topic: 2, coverage: 'partial' }
     ],
     theme: OCEAN,
     kind: 'engine',
@@ -1657,6 +1659,51 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     theme: FOREST,
     kind: 'engine',
     playPath: '/games/sides-angles-relations-grade9/play'
+  },
+  {
+    slug: 'prior-knowledge-diagnostic-grade8',
+    title: 'אבחון כניסה לכיתה ח׳ עם אליהו | נועם דורון',
+    h1: 'אבחון כניסה לכיתה ח׳ עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: ארבעה פריטי אבחון מכיתה ז׳ — סדר פעולות עם סימן, פילוג וכינוס, חיבור שברים וזוג סדור — ואחרי כל פריט תחנת תיקון קצרה.',
+    short: 'ארבעה פריטי אבחון מכיתה ז׳, ואחרי כל אחד תחנת תיקון.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🧭',
+    links: [{ href: '/prior-knowledge-diagnostic-grade-8', label: 'אבחון קדם־ידע לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 1, coverage: 'partial' }],
+    theme: TEAL,
+    kind: 'engine',
+    playPath: '/games/prior-knowledge-diagnostic-grade8/play'
+  },
+  {
+    slug: 'scale-grade8',
+    title: 'משחק קנה המידה עם אליהו | נועם דורון',
+    h1: 'משחק קנה המידה עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: קנה מידה כיחס בין תוכנית למציאות, מעבר בשני הכיוונים, יחידות תואמות והשפעת קנה המידה על שטח.',
+    short: 'יחידות, כיוון המעבר ויחס תוכנית מול מציאות — במפה ובתוכנית חדר.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🗺️',
+    links: [{ href: '/scale-grade-8', label: 'קנה מידה לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 5, coverage: 'partial' }],
+    theme: OCEAN,
+    kind: 'engine',
+    playPath: '/games/scale-grade8/play'
+  },
+  {
+    slug: 'percent-representations-grade8',
+    title: 'משחק שלישיות שקולות עם אליהו | נועם דורון',
+    h1: 'משחק שלישיות שקולות עם אליהו',
+    description: 'משחק לכיתה ח׳ עם אליהו: שקילות בין שבר, מספר עשרוני ואחוז, כולל אחוז שאינו שלם והבחנה בין ערך מדויק לקירוב.',
+    short: 'שבר, עשרוני ואחוז — שלוש דרכים לאותו גודל.',
+    grade: 'כיתה ח׳',
+    gradeOrder: 8,
+    emoji: '🔢',
+    links: [{ href: '/percent-representations-grade-8', label: 'אחוזים — ייצוגים לכיתה ח׳' }],
+    topics: [{ grade: 8, topic: 6, coverage: 'partial' }],
+    theme: ROSE,
+    kind: 'engine',
+    playPath: '/games/percent-representations-grade8/play'
   },
 ];
 
