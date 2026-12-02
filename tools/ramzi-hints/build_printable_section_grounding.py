@@ -90,6 +90,15 @@ def page_layout(page):
     bars = [d['rect'].y0 for d in page.get_drawings() if d['rect'].width > .84 * page.rect.width
             and d.get('fill') and all(abs(a-b) < .001 for a,b in zip(d['fill'], (.913725, .913725, .901961)))]
     body = [pymupdf.Rect(s['bbox']) for s in spans if page.rect.height * .045 < s['bbox'][1] < page.rect.height * .95]
+    # The number is vertically centred on an ordinary text line. A stacked
+    # numerator or a vector radical on that line can project above its glyph.
+    # Measure that ink (including outlined math) before cutting either neighbour.
+    ink = [pymupdf.Rect(box) for kind, box in page.get_bboxlog()
+           if kind in ('fill-text', 'fill-path', 'stroke-path', 'fill-image')]
+    def question_top(y):
+        first_line = [r.y0 for r in ink if y-14 <= r.y0 < y-1 and r.y1 >= y+1]
+        return min(first_line) - .3 if first_line else y-1
+    questions = [(n, question_top(y)) for n, y in questions]
     return questions, parts, bars, body
 
 
@@ -122,8 +131,8 @@ def printed_binding(doc, source):
         for pi in range(p0, markers[-1][0] + 1):
             page = doc[pi]
             bars, body = layout[pi]
-            start = y0 - 1 if pi == p0 else page.rect.height * .045
-            end = y1 - 2 if pi == p1 else page.rect.height * .95
+            start = y0 if pi == p0 else page.rect.height * .045
+            end = y1 - 1 if pi == p1 else page.rect.height * .95
             local_marks = [m for m in markers if m[0] == pi]
             last = max([start] + [m[1] for m in local_marks])
             section_after = [y for y in bars if last+2 < y < end]
@@ -158,7 +167,7 @@ def frozen_pairs(project, catalog_rows):
         level = row['level']
         source = bound(row['sourceSha256'], lambda n: n in (f'source/{level}-questions-only.json', f'source/{level}-student-index.json'))
         pdf = bound(row['pdfSha256'], lambda n: n.endswith('.pdf'))
-        yield row, pdf, source
+        yield {**row, 'editionLabel': edition['label']}, pdf, source
 
 
 def document(row, pdf, source, figure_dir):
@@ -169,6 +178,12 @@ def document(row, pdf, source, figure_dir):
                        if 65 < s['bbox'][1] < 105 and s['font'] == 'David-Libre-Bold']
         require(bool(title_spans), 'Printed worksheet title missing')
         title = ' '.join(s['text'].strip() for s in title_spans).strip()
+        # PDF extraction sometimes moves the final number of an RTL title to
+        # its left edge. Recover the catalog's logical order only for the same words.
+        for label in row['editionLabel'].split(' · '):
+            if sorted(label.split()) == sorted(title.split()):
+                title = label
+                break
         public_questions = []
         for number, group in questions.items():
             markers, crops = regions[number]
