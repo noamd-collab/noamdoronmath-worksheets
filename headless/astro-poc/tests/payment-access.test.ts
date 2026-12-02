@@ -619,7 +619,9 @@ test('the closed payment page has no pay link and the landing uses the same purc
   assert.match(teachers, /Vary', 'Cookie'/);
   // The landing computes the same rule as /payment and hands the answer down.
   assert.match(teachers, /const paymentOpen = await purchaseOpenFor\(Astro\.request, Astro\.locals\);/);
-  assert.match(teachers, /<TeacherComingSoon trial=\{trial\} paymentOpen=\{paymentOpen\} availability=\{availability\} \/>/);
+  assert.match(teachers, /<TeacherComingSoon trial=\{trial\} paymentOpen=\{paymentOpen\} availability=\{availability\} checkoutPreview=\{checkoutPreview\} \/>/);
+  // The checkout preview links exist only while the new-purchases switch is off.
+  assert.match(teachers, /const checkoutPreview = !newPurchasesOpen\(Astro\.locals\);/);
 
   for (const slug of ['purchase-terms', 'cancellation', 'delivery']) {
     const raw = readFileSync(new URL(`../src/data/site-pages/${slug}.json`, import.meta.url), 'utf8');
