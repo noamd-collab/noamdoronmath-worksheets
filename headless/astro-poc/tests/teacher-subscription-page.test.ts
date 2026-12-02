@@ -27,7 +27,7 @@ const require = createRequire(import.meta.url);
 const compileOptions = { internalURL: 'astro/compiler-runtime', resultScopedSlot: true,
   renderScript: true, resolvePath: async (specifier: string) => specifier };
 
-async function compilePage(relative: string) {
+async function compilePage(relative: string, trialActive = false) {
   const file = fileURLToPath(new URL(relative, import.meta.url));
   const compiled = await compileAstro(readFileSync(file, 'utf8'), { ...compileOptions, filename: file });
   // The shell prints the props a page passes, so the title and the noindex choice are visible.
@@ -47,7 +47,7 @@ async function compilePage(relative: string) {
       builder.onLoad({ filter: /^landing$/, namespace: 'fixture' }, () => ({ contents: landing.code, loader: 'ts' }));
       builder.onResolve({ filter: /\/teacherGenerationStore$/ }, () => ({ path: 'trial', namespace: 'fixture' }));
       builder.onLoad({ filter: /^trial$/, namespace: 'fixture' }, () => ({ loader: 'js',
-        contents: 'export async function readPublicGenerationTrial() { return { active: false }; }' }));
+        contents: `export async function readPublicGenerationTrial() { return { active: ${trialActive} }; }` }));
       builder.onLoad({ filter: /\.astro$/ }, async (args) => ({
         contents: (await compileAstro(readFileSync(args.path, 'utf8'), { ...compileOptions, filename: args.path })).code,
         loader: 'ts', resolveDir: dirname(args.path),
@@ -686,6 +686,48 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(owner.response.status, 200);
   assert.equal(owner.document.querySelector('a[data-subscription-link]'), null);
   assert.equal(owner.html.includes('/teachers/subscription'), false);
+});
+
+// Noam, 2 Dec 2026: little text. The signed-in page opens with one question and three big choices.
+test('/teachers/start opens with three big choices, and the generator is a link only when it opens for the visitor', async (t) => {
+  network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
+  const paid = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
+  const tiles = paid.document.querySelector('nav.teacher-tiles')!;
+  assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
+  // A paying teacher cannot generate outside a trial, so that choice is not a link.
+  const soon = tiles.querySelector('.teacher-tile.soon')!;
+  assert.equal(soon.tagName, 'DIV');
+  assert.equal(clean(soon.querySelector('.tile-badge')!.textContent), 'בקרוב');
+  assert.match(clean(soon.textContent), /יצירת שיעור עם AI.*בגרסת בטא.*עדיין בתכנון/);
+  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), [
+    '#teacher-start', '/teachers/generate?view=history#generation-history', null,
+  ]);
+  assert.equal(tiles.querySelector('a[href="/teachers/generate"]'), null);
+  assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');
+  assert.ok(tiles.querySelector('a.teacher-tile[href="/teachers/generate?view=history#generation-history"]'));
+  // The picker (stubbed in this file) carries the target of that choice, and folds its explanations behind one line.
+  const picker = readFileSync(new URL('../src/components/TeacherLanding.astro', import.meta.url), 'utf8');
+  assert.match(picker, /<form id="teacher-start"[^>]*tabindex="-1"[^>]*aria-labelledby="picker-title"/);
+  assert.match(picker, /<details class="landing-more">\s*<summary>[^<]+<\/summary>\s*<section id="how"[\s\S]*class="faqs"[\s\S]*<\/details>\s*<dialog/);
+  t.mock.restoreAll();
+
+  network(t, live.ownerUserId, () => { throw new Error('the owner is not looked up'); });
+  const owner = await render(startPage, '/teachers/start', sessionCookie(live.ownerUserId));
+  const generate = owner.document.querySelector('nav.teacher-tiles a.teacher-tile.featured[href="/teachers/generate"]')!;
+  assert.equal(clean(generate.querySelector('strong')!.textContent), 'יוצרים שיעור עם AI');
+  assert.equal(clean(generate.querySelector('.tile-badge')!.textContent), 'גרסת בטא');
+  assert.match(clean(generate.textContent), /טיוטת דף עבודה.*מערך שיעור מלא עדיין בתכנון/);
+  assert.equal(generate.querySelector('.trial-limit'), null);
+  assert.equal(owner.document.querySelector('.teacher-tile.soon'), null);
+  assert.equal(owner.document.querySelector('a.teacher-tile[href="#teacher-start"]')!.classList.contains('featured'), false);
+  t.mock.restoreAll();
+
+  network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
+  const trial = await render(compilePage('../src/pages/teachers/start.astro', true), '/teachers/start', sessionCookie(TEACHER));
+  const trialLink = trial.document.querySelector('nav.teacher-tiles a.featured[href="/teachers/generate"]')!;
+  assert.match(clean(trialLink.querySelector('.trial-limit')!.textContent), /עד 5 דפים לחשבון Google/);
+  assert.equal(trial.document.querySelector('.soon'), null);
 });
 
 test('the generator and the wizard carry the same line, from the same paid-access answer', () => {

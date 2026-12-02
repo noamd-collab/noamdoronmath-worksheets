@@ -5,6 +5,16 @@ export const TEACHER_LANDING_TITLE = 'אזור המורים: דפי עבודה �
 export const TEACHER_LANDING_DESCRIPTION =
   'כלי בחירת שאלות, הדפסה וייצוא ל־Word לאחר התחברות עם Google ורכישת גישה. מידע על התנסות ביצירת דפי עבודה חדשים לפי הכיתה והחומר שנלמד.';
 
+/**
+ * Whether a paid subscription can create new sheets with AI today.
+ * Noam decided on 2 Dec 2026 that the subscription includes AI generation
+ * («המנוי כולל יצירה ב-AI»). The generation quota still knows only the owner
+ * and a trial window, so until it accepts paying teachers the pages say
+ * "soon" instead of promising it. Turn this on in the same change that opens
+ * the quota, not before.
+ */
+export const PAID_GENERATION_OPEN = false;
+
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */
 export const TEACHER_FAQ: ReadonlyArray<{
