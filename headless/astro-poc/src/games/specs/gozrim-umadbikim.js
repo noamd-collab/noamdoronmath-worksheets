@@ -108,10 +108,10 @@
       + '<line id="trapHeightLine" stroke="' + PAL.good + '" stroke-width="2" stroke-dasharray="4 3"/>'
       + mathLabel('trapA', 100, 140, '') + mathLabel('trapB', 100, 241, '') + mathLabel('trapH', 100, 170, '')
       + mathLabel('trapCombined', 230, 65, '')
-      + handleMarkup('trapAHandle', 'קצה הבסיס העליון: חצים משנים את הבסיס הקצר', true, 1, 8, shortBase)
+      + handleMarkup('trapAHandle', 'קצה הבסיס העליון: חצים משנים את הבסיס העליון', true, 1, 8, shortBase)
       + handleMarkup('trapHHandle', 'הפינה העליונה השמאלית: חצים משנים את הגובה', true, 2, 6, trapHeight));
     var aHandle = ctx.el('trapAHandle'), hHandle = ctx.el('trapHHandle');
-    var trapBox = ctx.extra(stepperMarkup('trap', [{ key: 'a', label: 'הבסיס הקצר' }, { key: 'b', label: 'הבסיס הארוך' }, { key: 'h', label: 'הגובה' }])
+    var trapBox = ctx.extra(stepperMarkup('trap', [{ key: 'a', label: 'הבסיס העליון' }, { key: 'b', label: 'הבסיס התחתון' }, { key: 'h', label: 'הגובה' }])
       + '<div class="sceneStrip" style="margin-top:8px"><b>שני טרפזים: שטח המקבילית</b><span class="math" dir="ltr" data-double></span>'
       + '<b>טרפז אחד: מחצית השטח</b><span class="math" dir="ltr" data-single></span></div>');
     ctx.register('trapControls', trapBox);

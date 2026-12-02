@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-01",
+  "method": "Manus In-App Browser; real UI keyboard actions; AX snapshots and screenshots",
+  "baseUrl": "http://127.0.0.1:4368",
+  "baseCommitBeforeUncommittedCorrections": "1f98d8a06565a0dfb49400a329bf944020bc32e7",
+  "fullBrowserAuditsCompleted": 0,
+  "summaryHe": "המקבילית הושלמה בדפדפן אמיתי, בכל תשעת שלבי החובה, עם 320/320 וארבע תשובות נכונות בניסיון ראשון, באמצעות Enter וחיצים וללא עכבר; אפס שגיאות קונסול. הרוחב השתנה מ־844 ל־575 פיקסלים. בנוסחת השורשים נבדק המסלול הרגיל עד השלמת סצנה 6 מתוך 9, ברוחב 575×808: המשוב להצבת x=1 מציג 2 ולא 0; המסיח 3 במשבצת −b מסביר מספר נגדי ולא הופכי; מילוי 7,5,4 מציג 5 ללא סימן שורש נוסף, והחישוב מציג שני פתרונות נפרדים: 3 ו־½. אפס שגיאות קונסול. נוסחת השורשים לא הושלמה עד מסך הסיום. אלה בדיקות ממוקדות, לא ביקורת מלאה של Tab, גרירה, גדלי מטרות, 390/1280 או הפחתת תנועה.",
+  "items": [
+    {
+      "slug": "mishpachat-hamerubaim",
+      "completedAt": "2026-12-01T18:38:23+02:00",
+      "stepsCompleted": 9,
+      "stepsTotal": 9,
+      "score": 320,
+      "maximumScore": 320,
+      "quizzes": 4,
+      "quizFirstAttemptsCorrect": 4,
+      "pointerUsed": false,
+      "strictTabTraversal": false,
+      "keyboardMethod": "AX pressKey focuses the observed target; Enter and ArrowRight",
+      "observedViewportWidths": [
+        844,
+        575
+      ],
+      "finalViewport": {
+        "width": 575,
+        "height": 808
+      },
+      "actions": [
+        "Intro Enter; scene 1 top length 160→180→200 with on-screen button Enter; selected two pairs of parallel opposite sides.",
+        "Scene 2: a 4→6, b 5→4, angle 90→75→60 with button Enter; perimeter 20, general parallelogram neither rectangle nor rhombus.",
+        "Scene 3: OC 2→3 and OD 1→2 by ArrowRight on SVG controls; selected SAS proof.",
+        "Quiz answers: two equal opposite-side pairs; angles 110,70,110; perimeter 22; two pairs of equal half-diagonals with SAS."
+      ],
+      "consoleErrors": {
+        "returned": 0,
+        "dropped": 0
+      },
+      "screenshot": "parallelogram-finish.png",
+      "bonusTested": false,
+      "fullBrowserAuditPassed": false
+    },
+    {
+      "slug": "nuschat-hashorashim",
+      "checkedAt": "2026-12-01T18:43:59+02:00",
+      "lastStepCompleted": 6,
+      "stepsTotal": 9,
+      "gameCompleted": false,
+      "scoreAtStop": 160,
+      "pointerUsed": false,
+      "strictTabTraversal": false,
+      "viewport": {
+        "width": 575,
+        "height": 808
+      },
+      "actions": [
+        "Reached scene 2 from intro normally; increased c from 3 to 6 using Enter on the plus button.",
+        "Step 3: deliberately selected roots 1 and 6, observed feedback 1 − 5 + 6 = 2 ≠ 0; then selected correct roots 2 and 3.",
+        "Scene 4: a=1,b=−2; increased c from −3 through −2,−1,0 to 1; delta became 0 and continuation unlocked.",
+        "Step 5: selected delta −31, no real roots; score became 160.",
+        "Scene 6: selected distractor 3 in the −b row; AX feedback: 3 הוא c. בנוסחה צריך את −b, כלומר המספר הנגדי של b = −7.",
+        "Scene 6: Enter on 7,5,4; screenshot confirmed numerator 7 ± 5 without another radical; denominator 4.",
+        "Enter on calculate; stable screenshot confirmed separate branches (7+5) over 4 = 3 and (7−5) over 4 = one half; continue enabled."
+      ],
+      "consoleErrors": {
+        "returned": 0,
+        "dropped": 0
+      },
+      "documentRevisionAtConsoleRead": "rev_a5ee371f-07b6-432a-9ea1-a1c4a6207a46",
+      "screenshot": "quadratic-formula-corrected.png",
+      "fullBrowserAuditPassed": false
+    }
+  ],
+  "limitations": [
+    "No full 390px and 1280px fixed-viewport runs in this correction pass.",
+    "No strict Tab sweep, all-target focus verification, or CSS target-size measurements.",
+    "No real drag regression or reduced-motion run in this correction pass; viewport/media emulation unavailable in the installed browser tool.",
+    "AX key actions focus their target directly; not evidence that every control is reachable by Tab.",
+    "Six other corrected games, including the two legacy games, were reviewed offline but not played in a real browser in this pass.",
+    "No game state or DOM mutation was used to skip stages.",
+    "Initial screenshots sometimes showed animation transitions; retained formula and finish images are subsequent stable captures."
+  ],
+  "notMerged": true,
+  "notPublished": true
+}

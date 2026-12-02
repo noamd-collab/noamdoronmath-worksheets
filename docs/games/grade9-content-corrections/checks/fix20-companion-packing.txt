@@ -1,0 +1,41 @@
+✔ committed and freshly generated packs preserve every original byte, count, ID, and nested field (322.012ms)
+✔ source validation accepts alternate lossless gzip encodings but rejects stale metadata or bytes (77.315042ms)
+✔ cold concurrent calls share one decode, warm calls preserve object and promise identity (85.893625ms)
+✔ one failed shared decode rejects safely and retries successfully without poisoned cache (70.177875ms)
+✔ rejects damaged hash with a bounded error (74.827ms)
+✔ rejects damaged size with a bounded error (51.45775ms)
+✔ rejects damaged count with a bounded error (35.2745ms)
+{
+  event: 'noam-ai-model',
+  code: 'MODEL_JSON',
+  status: 0,
+  reason: 'model response was not usable',
+  providerCode: '',
+  model: 'qwen3.8-flash'
+}
+{
+  event: 'noam-ai-model',
+  code: 'MODEL_JSON',
+  status: 0,
+  reason: 'model response was not usable',
+  providerCode: '',
+  model: 'qwen3.8-flash'
+}
+✔ rejects damaged gzip with a bounded error (2.581375ms)
+✔ rejects damaged oversized with a bounded error (0.28175ms)
+✔ rejects damaged version with a bounded error (0.1535ms)
+✔ endpoint parity for original vs packed data path 0 (1.70575ms)
+✔ endpoint parity for original vs packed data path 1 (0.320334ms)
+✔ endpoint parity for original vs packed data path 2 (14.008708ms)
+✔ endpoint parity for original vs packed data path 3 (18.826458ms)
+✔ OPTIONS, inactive, origin denial, rate probes and rate denial never decode (0.595625ms)
+✔ decode failure returns bounded availability without a model or CAPTCHA call (0.218833ms)
+✔ teacher access and private headers stay before the endpoint boundary (1.041708ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1851.816625

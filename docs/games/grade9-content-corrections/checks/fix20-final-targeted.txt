@@ -1,0 +1,52 @@
+✔ committed and freshly generated packs preserve every original byte, count, ID, and nested field (367.978667ms)
+✔ source validation accepts alternate lossless gzip encodings but rejects stale metadata or bytes (161.914875ms)
+✔ cold concurrent calls share one decode, warm calls preserve object and promise identity (72.1735ms)
+✔ one failed shared decode rejects safely and retries successfully without poisoned cache (44.203417ms)
+✔ rejects damaged hash with a bounded error (31.335583ms)
+✔ rejects damaged size with a bounded error (27.45525ms)
+✔ rejects damaged count with a bounded error (71.6125ms)
+{
+  event: 'noam-ai-model',
+  code: 'MODEL_JSON',
+  status: 0,
+  reason: 'model response was not usable',
+  providerCode: '',
+  model: 'qwen3.8-flash'
+}
+{
+  event: 'noam-ai-model',
+  code: 'MODEL_JSON',
+  status: 0,
+  reason: 'model response was not usable',
+  providerCode: '',
+  model: 'qwen3.8-flash'
+}
+✔ rejects damaged gzip with a bounded error (6.815167ms)
+✔ rejects damaged oversized with a bounded error (0.3425ms)
+✔ rejects damaged version with a bounded error (2.419583ms)
+✔ endpoint parity for original vs packed data path 0 (4.468583ms)
+✔ endpoint parity for original vs packed data path 1 (1.21475ms)
+✔ endpoint parity for original vs packed data path 2 (22.869ms)
+✔ endpoint parity for original vs packed data path 3 (29.117958ms)
+✔ OPTIONS, inactive, origin denial, rate probes and rate denial never decode (2.221208ms)
+✔ decode failure returns bounded availability without a model or CAPTCHA call (0.304583ms)
+✔ teacher access and private headers stay before the endpoint boundary (0.901125ms)
+✔ grade 9 has one unique primary game assignment for each real catalog topic (1.315625ms)
+✔ prepared/existing primary games really teach the assigned topic; planned games are not counted as ready (0.464042ms)
+✔ overbroad curriculum-unit games are not included in the dedicated game branch (0.162625ms)
+▶ public lesson menu page
+  ✔ is indexable on the production host and keeps the lesson body (2.931958ms)
+  ✔ stays noindex on a preview host, like the other public pages (9.915958ms)
+  ✔ is in the sitemap with the other extras page (7.123125ms)
+  ✔ is offered from Eliyahu's games corner and not from a home promo card (7.828459ms)
+  ✔ keeps game formulas on one LTR line and a trailing question mark inside the math run (0.363417ms)
+  ✔ scales the square diagram with its frame instead of a fixed pixel cap (0.72625ms)
+✔ public lesson menu page (31.363541ms)
+ℹ tests 26
+ℹ suites 1
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4127.657875
