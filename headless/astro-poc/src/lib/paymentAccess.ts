@@ -1,4 +1,4 @@
-import { paymentUrlFor } from './checkout';
+import { paymentUrlFor, teacherOfferAt } from './checkout';
 import { runtimeProcessEnv } from './runtimeEnv';
 import {
   requireGoogleTeacher,
@@ -8,8 +8,8 @@ import {
 import { paidAccessFor, type PaidTeacherAccess } from './teacherEntitlement';
 
 /**
- * The owner account may always open the payment page and create a Grow
- * redirect, so the purchase can be rehearsed before it is open to teachers.
+ * The owner account may always open the payment page and use a configured Grow
+ * product, so the purchase can be rehearsed before it is open to teachers.
  * The address is compared to the Auth /user email, never to a query parameter,
  * form field, or client flag.
  */
@@ -28,12 +28,16 @@ export async function allowPaymentTesting(
 }
 
 /**
- * The six server settings a purchase depends on. The names are the ones the
- * env schema declares in both Astro configs.
+ * The server settings used to select a purchase product and deliver access. The
+ * env schema declares these names in both Astro configs.
  */
 export type PurchaseSettings = {
+  GROW_NEW_PURCHASES_OPEN?: string | null;
   GROW_PAYMENT_URL_MONTHLY?: string | null;
   GROW_PAYMENT_URL_YEARLY?: string | null;
+  GROW_PAYMENT_URL_YEARLY_325?: string | null;
+  GROW_PAYMENT_URL_DEC2026_MONTHLY?: string | null;
+  GROW_PAYMENT_URL_DEC2026_YEARLY?: string | null;
   GROW_IPN_SECRET?: string | null;
   NOAM_TEACHER_GRANT_SECRET?: string | null;
   SUPABASE_URL?: string | null;
@@ -42,30 +46,31 @@ export type PurchaseSettings = {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-/**
- * True only when a payment can be taken and then honoured: both plan links
- * exist as https links, and so do the four settings that turn a payment into
- * access. Grow reports the payment to /api/grow/notify, which checks the URL
- * key against GROW_IPN_SECRET and writes the access through Supabase with
- * SUPABASE_URL, SUPABASE_ANON_KEY and NOAM_TEACHER_GRANT_SECRET. If any one of
- * them is missing, that route answers NOT_CONFIGURED and the paid teacher stays
- * locked out. A teacher must never be able to pay while the site cannot open
- * access for that payment, so a half-configured set counts as not ready.
+type PlanLinkEnv = Record<'GROW_PAYMENT_URL_MONTHLY' | 'GROW_PAYMENT_URL_YEARLY', string>;
+
+/** A Grow product has a fixed price. An unconfigured offer has no substitute link. */
+function linksForOffer(settings: PurchaseSettings, offer: ReturnType<typeof teacherOfferAt>): PlanLinkEnv {
+  return {
+    GROW_PAYMENT_URL_MONTHLY: text(offer.promotion ? settings.GROW_PAYMENT_URL_DEC2026_MONTHLY : settings.GROW_PAYMENT_URL_MONTHLY),
+    GROW_PAYMENT_URL_YEARLY: text(offer.promotion ? settings.GROW_PAYMENT_URL_DEC2026_YEARLY : settings.GROW_PAYMENT_URL_YEARLY_325),
+  };
+}
+
+/** One verified active product is enough to offer that plan. A legacy shop can
+ * still show its updated prices while the newly priced products are being set up.
+ * The legacy annual product is never selected by linksForOffer.
  */
-export function purchaseCanBeHonoured(settings: PurchaseSettings): boolean {
-  // The same link check the redirect uses, so the two cannot disagree.
-  const links = {
+export function purchaseCanBeHonoured(settings: PurchaseSettings, offer = teacherOfferAt()): boolean {
+  const links = linksForOffer(settings, offer);
+  const hasActivePlan = Boolean(paymentUrlFor('monthly', links) || paymentUrlFor('yearly', links));
+  const oldShop = {
     GROW_PAYMENT_URL_MONTHLY: text(settings.GROW_PAYMENT_URL_MONTHLY),
     GROW_PAYMENT_URL_YEARLY: text(settings.GROW_PAYMENT_URL_YEARLY),
   };
-  return (
-    paymentUrlFor('monthly', links) !== null &&
-    paymentUrlFor('yearly', links) !== null &&
-    text(settings.GROW_IPN_SECRET) !== '' &&
-    text(settings.NOAM_TEACHER_GRANT_SECRET) !== '' &&
-    text(settings.SUPABASE_URL) !== '' &&
-    text(settings.SUPABASE_ANON_KEY) !== ''
-  );
+  const hasLegacyShop = Boolean(paymentUrlFor('monthly', oldShop) && paymentUrlFor('yearly', oldShop));
+  return (hasActivePlan || hasLegacyShop) &&
+    text(settings.GROW_IPN_SECRET) !== '' && text(settings.NOAM_TEACHER_GRANT_SECRET) !== '' &&
+    text(settings.SUPABASE_URL) !== '' && text(settings.SUPABASE_ANON_KEY) !== '';
 }
 
 /**
@@ -79,25 +84,36 @@ export function purchaseFlowOpen(input: { owner: boolean; ready: boolean }): boo
 }
 
 /**
- * What middleware hands to pages and routes: the two plan links and one
+ * What middleware hands to pages and routes: the product links and one
  * answer. The four secrets stay in middleware and never enter locals.
  */
 export type PurchaseLocals = {
-  growPaymentUrls?: { monthly: string; yearly: string };
+  growNewPurchasesOpen?: boolean;
+  growPaymentUrls?: { monthly: string; yearly: string; yearly325?: string; decemberMonthly?: string; decemberYearly?: string };
   growPurchaseReady?: boolean;
 };
 
 export function purchaseLocalsFrom(settings: PurchaseSettings): Required<PurchaseLocals> {
   return {
+    growNewPurchasesOpen: settings.GROW_NEW_PURCHASES_OPEN === 'true',
     growPaymentUrls: {
       monthly: text(settings.GROW_PAYMENT_URL_MONTHLY),
       yearly: text(settings.GROW_PAYMENT_URL_YEARLY),
+      yearly325: text(settings.GROW_PAYMENT_URL_YEARLY_325),
+      decemberMonthly: text(settings.GROW_PAYMENT_URL_DEC2026_MONTHLY),
+      decemberYearly: text(settings.GROW_PAYMENT_URL_DEC2026_YEARLY),
     },
     growPurchaseReady: purchaseCanBeHonoured(settings),
   };
 }
 
-type PlanLinkEnv = Record<'GROW_PAYMENT_URL_MONTHLY' | 'GROW_PAYMENT_URL_YEARLY', string>;
+/** New sales need a separate, explicit server-side release after Grow is ready. */
+export function newPurchasesOpen(
+  locals: PurchaseLocals | undefined,
+  env: Record<string, string | undefined> = runtimeProcessEnv()
+): boolean {
+  return locals ? locals.growNewPurchasesOpen === true : env.GROW_NEW_PURCHASES_OPEN === 'true';
+}
 
 /**
  * Read what middleware resolved. The Wix worker has no process.env and always
@@ -106,16 +122,20 @@ type PlanLinkEnv = Record<'GROW_PAYMENT_URL_MONTHLY' | 'GROW_PAYMENT_URL_YEARLY'
  */
 export function purchaseSettingsFrom(
   locals: PurchaseLocals | undefined,
-  env: Record<string, string | undefined> = runtimeProcessEnv()
+  env: Record<string, string | undefined> = runtimeProcessEnv(),
+  offer = teacherOfferAt()
 ): { ready: boolean; linkEnv: PlanLinkEnv } {
-  const linkEnv: PlanLinkEnv = {
-    GROW_PAYMENT_URL_MONTHLY: text(locals?.growPaymentUrls?.monthly) || text(env.GROW_PAYMENT_URL_MONTHLY),
-    GROW_PAYMENT_URL_YEARLY: text(locals?.growPaymentUrls?.yearly) || text(env.GROW_PAYMENT_URL_YEARLY),
-  };
-  const ready =
-    typeof locals?.growPurchaseReady === 'boolean'
-      ? locals.growPurchaseReady
-      : purchaseCanBeHonoured({ ...env, ...linkEnv });
+  const urls = locals?.growPaymentUrls;
+  const settings = urls ? {
+    GROW_PAYMENT_URL_MONTHLY: urls.monthly,
+    GROW_PAYMENT_URL_YEARLY_325: urls.yearly325,
+    GROW_PAYMENT_URL_DEC2026_MONTHLY: urls.decemberMonthly,
+    GROW_PAYMENT_URL_DEC2026_YEARLY: urls.decemberYearly,
+  } : env;
+  const linkEnv = linksForOffer(newPurchasesOpen(locals, env) ? settings : {}, offer);
+  const ready = typeof locals?.growPurchaseReady === 'boolean'
+    ? locals.growPurchaseReady
+    : purchaseCanBeHonoured(env, offer);
   return { ready, linkEnv };
 }
 
@@ -126,6 +146,7 @@ export type PurchaseRequestState = {
   teacher: TeacherAccessResult;
   /** The two plan links, in the shape buildPaymentRedirect reads. */
   linkEnv: PlanLinkEnv;
+  offer: ReturnType<typeof teacherOfferAt>;
 };
 
 /**
@@ -137,10 +158,11 @@ export async function purchaseStateFor(
   locals: PurchaseLocals | undefined,
   options: TeacherAccessOptions = {}
 ): Promise<PurchaseRequestState> {
-  const { ready, linkEnv } = purchaseSettingsFrom(locals);
+  const offer = teacherOfferAt();
+  const { ready, linkEnv } = purchaseSettingsFrom(locals, undefined, offer);
   const teacher = await requireGoogleTeacher(request, options);
   const owner = teacher.ok && isPaymentTestOwnerEmail(teacher.email);
-  return { open: purchaseFlowOpen({ owner, ready }), teacher, linkEnv };
+  return { open: !newPurchasesOpen(locals) || purchaseFlowOpen({ owner, ready }), teacher, linkEnv, offer };
 }
 
 /** What the account already holds, as far as a new purchase is concerned. */
@@ -185,6 +207,7 @@ export async function purchaseOpenFor(
   locals: PurchaseLocals | undefined,
   options: TeacherAccessOptions = {}
 ): Promise<boolean> {
+  if (!newPurchasesOpen(locals)) return true; // The prices remain public during a sales pause.
   const { ready } = purchaseSettingsFrom(locals);
   const owner = ready ? false : await allowPaymentTesting(request, options);
   return purchaseFlowOpen({ owner, ready });

@@ -1,7 +1,15 @@
 ---
+import { formatTeacherPrice, PLANS, teacherOfferAt } from '../lib/checkout';
+import { TEACHER_LAUNCH_END_MS } from '../lib/teacherLaunchOffer';
+const offer = teacherOfferAt();
+const units = [
+  ['days', 'ימים'], ['hours', 'שעות'], ['minutes', 'דקות'], ['seconds', 'שניות'],
+];
+const deadline = new Date(TEACHER_LAUNCH_END_MS - 1);
+const lastDay = deadline.toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' });
 const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשובות לבחירה'];
 ---
-<div role="region" id="teachers-launch-promo" class="tlp" data-teachers-ad dir="rtl" aria-labelledby="tlp-title">
+<div role="region" id="teachers-launch-promo" class="tlp" data-teachers-ad data-teacher-launch dir="rtl" aria-labelledby="tlp-title">
   <div class="tlp__confetti" aria-hidden="true">
     {[1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3].map(color => <span class={`c${color}`}></span>)}
   </div>
@@ -32,6 +40,32 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
           <p class="tlp__slogan-sub">בוחרים שאלות לפי נושא ורמה ומדפיסים. בדפים נתמכים אפשר גם לערוך ב־<bdi>Word</bdi>.</p>
         </div>
       </div>
+    {offer.promotion && (
+      <div class="teacher-launch__offer" data-teacher-launch-offer data-expires={TEACHER_LAUNCH_END_MS}>
+        <div class="teacher-launch__terms">
+          <p class="teacher-launch__punch">
+            <strong>הנחת השקה של <bdi>30%</bdi></strong> למצטרפים בדצמבר 2026.
+            <span class="teacher-launch__promise">הנחה כזו לא תחזור!</span>
+          </p>
+          <p class="teacher-launch__prices">
+            <span><bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש הראשון, אחריו <bdi>{formatTeacherPrice(PLANS.monthly.price)} ₪</bdi> לחודש.</span>
+            <span>מנוי שנתי בתשלום אחד של <bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> במקום <bdi>{formatTeacherPrice(PLANS.yearly.price)} ₪</bdi>. המחירים כוללים מע״מ.</span>
+          </p>
+        </div>
+        <div class="teacher-launch__clock">
+          <p id="teacher-launch-clock-label">עד לסיום הנחת ההשקה</p>
+          <div class="teacher-launch__digits" role="timer" aria-live="off" aria-labelledby="teacher-launch-clock-label" data-teacher-countdown hidden>
+            {units.map(([unit, label]) => (
+              <span class="teacher-launch__unit">
+                <bdi dir="ltr" data-unit={unit}></bdi>
+                <span>{label}</span>
+              </span>
+            ))}
+          </div>
+          <small>עד סוף <bdi>{lastDay}</bdi> (שעון ישראל)</small>
+        </div>
+      </div>
+    )}
     </div>
     <div class="tlp__art" aria-hidden="true">
       <svg class="tlp__graph" width="240" height="94" viewBox="0 0 240 94" aria-hidden="true" focusable="false">
@@ -83,8 +117,8 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
         </g>
       </svg>
     </div>
-    <a class="tlp__cta" href="/teachers">לאזור המורים ←</a>
-    <button type="button" class="tlp__close" aria-label="סגירת הפרסומת לאזור המורים" hidden>×</button>
+    <a class="tlp__cta" href="/teachers#pricing">למסלולים באזור המורים ←</a>
+    <button type="button" class="tlp__close" data-teacher-launch-dismiss aria-label="סגירת הפרסומת לאזור המורים" hidden>×</button>
   </div>
 </div>
 
@@ -194,6 +228,58 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
   .tlp__stamp, .tlp__slogan-main { font-size: 19px; }
   .tlp__chips { gap: 7px; }
 }
+.teacher-launch__offer { display: flex; gap: 10px 20px; flex-wrap: wrap; align-items: center; margin-block-start: 6px; }
+.teacher-launch__terms { flex: 1 1 250px; }
+.teacher-launch__prices span { display: block; }
+  .teacher-launch__prices {
+    margin: 2px 0 0;
+    font: 500 15px/1.45 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__prices bdi { white-space: nowrap; font-weight: 750; }
+  .teacher-launch__clock {
+    justify-self: start;
+    width: max-content;
+    padding: 8px 12px;
+    border-radius: 14px 5px 14px 6px;
+    background: #22305a;
+    color: #fff6df;
+    text-align: center;
+  }
+  .teacher-launch__clock p {
+    margin: 0; color: #ffce72;
+    font: 750 14px/1.35 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__clock small {
+    display: block; margin-block-start: 4px;
+    font: 500 12px/1.35 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__digits:not([hidden]) {
+    display: grid; grid-template-columns: repeat(4, minmax(40px, 1fr));
+    direction: rtl; margin-block: 5px;
+  }
+  .teacher-launch__unit {
+    display: grid; gap: 2px; padding-inline: 5px;
+    font: 500 12px/1.2 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__unit + .teacher-launch__unit { border-inline-start: 1px solid #69749a; }
+  .teacher-launch__unit bdi {
+    color: #fff; font-size: 24px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  .teacher-launch__punch {
+    margin: 4px 0 0;
+    font-family: Heebo, 'Heebo Fallback', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .teacher-launch__punch strong {
+    font-size: 1.12em;
+    font-weight: 800;
+  }
+  .teacher-launch__promise {
+    color: #1f6462;
+  }
+
 </style>
 
 <script>
@@ -206,6 +292,37 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
     try {
       if (localStorage.getItem(key) === '1') { banner.remove(); return; }
     } catch { /* The ad also works without persistent storage. */ }
+
+    const offer = banner.querySelector<HTMLElement>('[data-teacher-launch-offer]');
+    const countdown = offer?.querySelector<HTMLElement>('[data-teacher-countdown]');
+    const digits = countdown?.querySelectorAll<HTMLElement>('[data-unit]');
+    const end = Number(offer?.dataset.expires);
+    let timer: number;
+    function refreshOffer() {
+      window.clearTimeout(timer);
+      if (!offer?.isConnected) return;
+      const remaining = end - Date.now();
+      if (!(remaining > 0)) {
+        offer.remove();
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      const values = [
+        Math.floor(seconds / 86400),
+        Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+      ];
+      digits?.forEach((digit, index) => {
+        const value = String(values[index]).padStart(2, '0');
+        if (digit.textContent !== value) digit.textContent = value;
+      });
+      if (countdown) countdown.hidden = false;
+      if (!document.hidden) timer = window.setTimeout(refreshOffer, remaining % 1000 || 1000);
+    }
+    refreshOffer();
+    window.addEventListener('pageshow', refreshOffer);
+    document.addEventListener('visibilitychange', refreshOffer);
 
     const effects = Array.from(banner.querySelectorAll('animate, animateTransform'), node => [node, node.parentElement!] as const);
     const artwork = banner.querySelectorAll('svg');
@@ -232,6 +349,9 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
     close.hidden = false;
     close.addEventListener('click', () => {
       try { localStorage.setItem(key, '1'); } catch { /* Dismiss for this visit. */ }
+      window.clearTimeout(timer);
+      window.removeEventListener('pageshow', refreshOffer);
+      document.removeEventListener('visibilitychange', refreshOffer);
       viewport.disconnect();
       preferences.disconnect();
       document.removeEventListener('visibilitychange', syncMotion);

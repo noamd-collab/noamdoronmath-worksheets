@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { buildPaymentRedirect, paymentUrlFor, validateCheckout, type CheckoutInput } from '../../lib/checkout';
-import { existingPaidPeriodFor, purchaseStateFor } from '../../lib/paymentAccess';
+import { existingPaidPeriodFor, newPurchasesOpen, purchaseStateFor } from '../../lib/paymentAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH, TEACHER_SUBSCRIPTION_TITLE } from '../../lib/teacherSubscription';
 
 export const prerender = false;
@@ -27,6 +27,7 @@ const closed = () =>
   );
 
 export const POST: APIRoute = async ({ request, locals }) => {
+  if (!newPurchasesOpen(locals)) return closed();
   const purchase = await purchaseStateFor(request, locals);
   if (!purchase.open) return closed();
 
@@ -92,7 +93,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json({ ok: false, code: result.code, message: result.message }, 400);
   }
 
-  const redirectUrl = buildPaymentRedirect(result.value, purchase.linkEnv);
+  // If the offer changed while the form was open, ask for fresh consent
+  // before handing off to a hosted page with a different fixed charge.
+  if (body.quotedPrice !== purchase.offer.prices[result.value.plan]) {
+    return json({ ok: false, code: 'PRICE_CHANGED', message: 'המחיר עודכן. יש לרענן את העמוד ולבדוק את הסכום לפני המשך לתשלום.' }, 409);
+  }
+  const redirectUrl = buildPaymentRedirect(result.value, purchase.linkEnv, purchase.offer);
   if (!redirectUrl) {
     return json(
       {
@@ -109,6 +115,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 };
 
 export const GET: APIRoute = async ({ request, locals }) => {
+  if (!newPurchasesOpen(locals)) return closed();
   const { open, linkEnv } = await purchaseStateFor(request, locals);
   if (!open) return closed();
   return json({

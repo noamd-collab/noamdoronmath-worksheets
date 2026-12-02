@@ -8,7 +8,7 @@ it('the merged middleware emits exactly one Otterly event per crawler page reque
     'astro:middleware': 'export const defineMiddleware = (handler) => handler;',
     // Middleware also resolves the six purchase settings; empty here.
     'astro:env/server': 'export const OTTERLY_API_KEY = "test-key";' +
-      ['GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY', 'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'NOAM_TEACHER_FILES_PRIVATE_KEY', 'CONTACT_BOT_INKBOX_KEY']
+      ['GROW_NEW_PURCHASES_OPEN', 'GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY', 'GROW_PAYMENT_URL_YEARLY_325', 'GROW_PAYMENT_URL_DEC2026_MONTHLY', 'GROW_PAYMENT_URL_DEC2026_YEARLY', 'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'NOAM_TEACHER_FILES_PRIVATE_KEY', 'CONTACT_BOT_INKBOX_KEY']
         .map((name) => ` export const ${name} = "";`).join(''),
     './lib/wixMedia': 'export const redirectTargetForSiteUgdPath = () => null;',
     './lib/redirects': 'export const resolveRedirect = () => null;',

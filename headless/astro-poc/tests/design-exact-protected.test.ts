@@ -525,7 +525,9 @@ const protectedFiles: Record<string, string> = {
   // Removing those five exact lines restores bf7bb941; no key is committed,
   // and tests/env-schema-parity.test.ts keeps the preview config in step.
   // This is a reviewed configuration change, not a regen.
-  'astro.config.mjs': '50ceb92c0fdc63420f9d576d8b2997e09e36445f2ee24d5171ea778473fd87a2',
+  // December pricing adds three optional server-side Grow checkout links. Removing
+  // their declarations restores 50ceb92c; no other configuration changed.
+  'astro.config.mjs': 'a2e0048fb83b5363e079c82a1233518afd278f1b7ca7ad3df49ebbcc8978d9d7',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
@@ -599,6 +601,14 @@ describe('exact-design protected live-baseline boundaries', () => {
   for (const [file, expected] of Object.entries(protectedFiles)) {
     it(`preserves ${file}`, () => {
       let content = beforeActivation(file, read(file));
+      if (file === 'astro.config.mjs') {
+        // Reverse the one lesson checkout setting before checking the December pricing baseline.
+        const yearly = "      GROW_PAYMENT_URL_YEARLY_325: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        const release = "      GROW_NEW_PURCHASES_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        const lesson = "      GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        assert.equal(content.split(yearly + release + lesson).length, 2, 'the lesson link is declared once beside the existing Grow links');
+        content = content.replace(yearly + release + lesson, yearly);
+      }
       if (file === 'src/data/catalog.v1.json') {
         // Noam's elementary renewal adds exactly these four grade-one editions.
         // Strip only that reviewed addition, then require the complete prior
