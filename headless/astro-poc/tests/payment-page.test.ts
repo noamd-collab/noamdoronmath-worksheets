@@ -96,7 +96,7 @@ const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
 const READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK }, growPurchaseReady: true };
 const NOT_READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
-const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fteachers%2Fstart';
+const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
 async function render(page: Promise<unknown>, path: string, access: string, locals: Record<string, unknown>, paid?: Record<string, unknown> | '503') {
   const container = await AstroContainer.create();
@@ -144,7 +144,7 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     const form = main.querySelector('form[data-checkout-form]')!;
     assert.ok(form, 'the form is rendered for a visitor');
     assert.equal(form.getAttribute('data-signed-in'), '0');
-    assert.equal(form.getAttribute('data-sign-in-href'), SIGN_IN_HREF);
+    assert.equal(form.hasAttribute('data-requested-plan'), false);
     assert.equal(form.getAttribute('method'), 'dialog', 'without the page script a visitor\'s submit posts nothing');
     assert.match(form.querySelector('noscript')!.textContent, /JavaScript/);
     for (const name of ['firstName', 'lastName', 'phone', 'country', 'email']) {
@@ -194,6 +194,20 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
   }
 });
 
+test('the requested offer renders the selected plan, total and consent before scripts or sign-in', async () => {
+  for (const [query, plan] of [['monthly', 'monthly'], ['yearly', 'yearly'], ['unknown', 'monthly']] as const) {
+    const { document } = await render(paymentPage, '/payment?plan=' + query, 'anonymous', READY);
+    const form = document.querySelector('form[data-checkout-form]')!;
+    assert.equal(form.getAttribute('data-requested-plan'), query === 'unknown' ? null : query);
+    assert.equal(form.querySelector('input[name="plan"][checked]')!.getAttribute('value'), plan);
+    assert.equal(form.querySelector('[data-plan-total]')!.textContent, String(PLANS[plan].price));
+    assert.deepEqual([...form.querySelectorAll('[data-plan-consent]:not([hidden])')].map(el => el.getAttribute('data-plan-consent')), [plan]);
+    assert.equal(form.querySelector('input[name="terms"]')!.hasAttribute('checked'), false);
+    assert.equal(form.querySelector('[data-checkout-login]')!.getAttribute('href'),
+      '/teachers/login?returnTo=' + encodeURIComponent('/payment?plan=' + plan));
+  }
+});
+
 test('/payment keeps a visitor\'s details in the tab only, and sends nothing before sign-in', () => {
   const source = readFileSync(fileURLToPath(new URL('../src/pages/payment.astro', import.meta.url)), 'utf8');
   const script = source.slice(source.indexOf('<script>'));
@@ -201,8 +215,8 @@ test('/payment keeps a visitor\'s details in the tab only, and sends nothing bef
   const send = script.indexOf("fetch('/api/checkout'");
   assert.ok(guard > 0 && send > guard, 'the sign-in branch comes before the checkout request');
   const branch = script.slice(guard, send);
-  assert.match(branch, /saveCheckoutDraft\(tabStorage\(\), \{ \.\.\.payload, email: /);
-  assert.match(branch, /window\.location\.assign\(form\.getAttribute\('data-sign-in-href'\)/);
+  assert.match(branch, /saveCheckoutDraft\(tabStorage\(\), customer\)/);
+  assert.match(branch, /window\.location\.assign\(checkoutSignInPath\(payload\.plan\)\)/);
   assert.match(branch, /window\.location\.assign\([^\n]*\n\s*return;\n\s*\}/, 'the branch returns: nothing after it runs');
   // The storage rules live in lib/checkoutDraft.ts (tests/checkout-draft.test.ts);
   // the page touches the tab storage only through that module.
@@ -339,7 +353,11 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
   const open = await render(teachersPage, '/teachers', 'anonymous', READY);
   assertPrivate(open.response);
   const offer = plansSection(open.document);
-  assert.deepEqual([...offer.querySelectorAll('a[href="/payment"]')].map((link) => link.textContent.trim()), ['לבחירת המסלול החודשי', 'לבחירת המסלול השנתי']);
+  const planLinks = [...offer.querySelectorAll('a[data-teacher-cta^="plan_"]')];
+  assert.deepEqual(planLinks.map((link) => [link.textContent.trim(), link.getAttribute('href')]), [
+    ['לבחירת המסלול החודשי', '/payment?plan=monthly'],
+    ['לבחירת המסלול השנתי', '/payment?plan=yearly'],
+  ]);
   assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
   assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
 
@@ -348,13 +366,13 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
     assertPrivate(closed.response);
     const note = plansSection(closed.document);
     assert.match(note.textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./, access);
-    assert.equal(note.querySelector('a[href="/payment"], button, form'), null, access);
-    assert.equal(closed.html.includes('href="/payment"'), false, access);
+    assert.equal(note.querySelector('a[href^="/payment"], button, form'), null, access);
+    assert.equal(closed.html.includes('href="/payment'), false, access);
   }
 
   // Rehearsal: the owner sees the offer before it is open to everyone else.
   const owner = await render(teachersPage, '/teachers', 'google:' + PAYMENT_TEST_OWNER_EMAIL, NOT_READY);
-  assert.equal(plansSection(owner.document).querySelectorAll('a[href="/payment"]').length, 2);
+  assert.equal(plansSection(owner.document).querySelectorAll('a[href^="/payment"]').length, 2);
 });
 
 test('/teachers no longer promises the tools to anyone with a Google account, in either state', async () => {
