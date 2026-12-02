@@ -222,10 +222,15 @@
   }
   function pairName(i, j) { return m('∠' + i) + ' ו־' + m('∠' + j); }
   /* what to say about a wrong pair, shared by every scene */
-  function wrongPair(r, i, j, want) {
+  function wrongPair(r, i, j, want, S) {
     var who = pairName(i, j);
     if (r === 'vert') return who + ' הן קדקודיות: הן שוות תמיד, גם בלי מקבילים. ' + want;
     if (r === 'adj') return who + ' סמוכות על אותו קו ישר, ולכן הן משלימות ל־' + m('180°') + '. ' + want;
+    if (S && S.tau !== 0) {
+      var kind = r === 'corr' ? 'מתאימות' : (r === 'altIn' || r === 'altOut') ? 'מתחלפות' : (r === 'coIn' || r === 'coOut') ? 'חד־צדדיות' : 'ללא שם מיוחד כאן';
+      return who + ' ' + kind + ' לפי מיקומן. הישרים אינם מקבילים: הערכים כעת הם ' + m(valOf(i, S.theta, S.tau) + '°') + ' ו־' + m(valOf(j, S.theta, S.tau) + '°')
+        + '. שוויון מתאימות ומתחלפות וסכום חד־צדדיות של ' + m('180°') + ' מובטחים כשהישרים מקבילים. ' + want;
+    }
     if (r === 'corr') return who + ' מתאימות: אותו מקום בשתי נקודות החיתוך, ושוות. ' + want;
     if (r === 'altIn' || r === 'altOut') return who + ' מתחלפות: בצדדים מנוגדים של החותך, ושוות. ' + want;
     if (r === 'coIn' || r === 'coOut') return who + ' חד־צדדיות: באותו צד של החותך, והן משלימות ל־' + m('180°') + '. ' + want;
@@ -272,7 +277,7 @@
   }
   /* ---------- step 3: alternate angles ---------- */
   function altScene(ctx) {
-    var TH = 58, KNOWN = 4, UNK = 6, ANS = 180 - TH, guess = 90, pairOK = false, ansOK = false, doneOnce = false;
+    var TH = 58, KNOWN = 4, UNK = 6, ANS = 180 - TH, guess = 90, ansOK = false, doneOnce = false;
     var gHtml = '<div class="stepper" dir="ltr" style="align-self:stretch;gap:8px;margin-top:8px"><div class="unit" dir="ltr" style="gap:4px;padding:6px 4px">'
       + '<b style="font-size:13px">זווית 6</b>'
       + [-10, -1].map(function (d) { return '<button type="button" data-g="' + d + '" aria-label="הקטן את הניחוש ב־' + Math.abs(d) + ' מעלות">−' + Math.abs(d) + '</button>'; }).join('')
@@ -280,7 +285,7 @@
       + [1, 10].map(function (d) { return '<button type="button" data-g="' + d + '" aria-label="הגדל את הניחוש ב־' + d + ' מעלות">+' + d + '</button>'; }).join('')
       + '</div></div>';
     function finish() {
-      if (pairOK && ansOK && !doneOnce) {
+      if (ansOK && guess === ANS && api.S.sel.length === 2 && rel(api.S.sel[0], api.S.sel[1]) === 'altIn' && !doneOnce) {
         doneOnce = true;
         ctx.sfx('correct'); ctx.burst(16); ctx.solved();
         ctx.note('מתחלפות שוות כשהישרים מקבילים: ' + m('∠6 = ∠4 = ' + ANS + '°') + '. זוג מתחלפות וגם הזווית החסרה, שניהם מוכנים.', 'good');
@@ -304,7 +309,6 @@
         if (S.sel.length < 2) { ctx.note('בחר זווית נוספת. מתחלפות נמצאות בין שני הישרים, בצדדים מנוגדים של החותך.'); return; }
         var r = rel(S.sel[0], S.sel[1]);
         if (r === 'altIn') {
-          pairOK = true;
           ctx.sfx('correct');
           ctx.note(pairName(S.sel[0], S.sel[1]) + ' מתחלפות: בין הישרים ובצדדים מנוגדים. הן שוות. ' + (ansOK ? '' : 'עכשיו מצא את זווית ' + m('6') + ' והקש "בדוק".'));
           finish();
@@ -320,7 +324,7 @@
     function setG(v) {
       v = clamp(v, 10, 170);
       if (v === guess) return;
-      guess = v; ctx.sfx('tick'); api.paint();
+      guess = v; ansOK = false; ctx.sfx('tick'); api.paint();
     }
     api.box.querySelectorAll('[data-g]').forEach(function (b) {
       b.addEventListener('click', function () { setG(guess + Number(b.getAttribute('data-g'))); });
@@ -337,9 +341,10 @@
       });
     }
     ctx.button('בדוק את זווית 6', function () {
-      if (guess === ANS) {
-        ansOK = true; ctx.sfx('correct');
-        if (pairOK) finish();
+      ansOK = guess === ANS;
+      if (ansOK) {
+        ctx.sfx('correct');
+        if (api.S.sel.length === 2 && rel(api.S.sel[0], api.S.sel[1]) === 'altIn') finish();
         else ctx.note('נכון: ' + m('∠6 = ∠4 = ' + ANS + '°') + '. עכשיו סמן את זוג המתחלפות בין שני הישרים.', 'good');
       } else if (guess === TH) {
         ctx.sfx('error');
@@ -349,7 +354,7 @@
         ctx.note('הזווית ' + m('4') + ' היא ' + m(ANS + '°') + ', ומתחלפת לה שווה לה. מה ערך ' + m('6') + '?');
       } else {
         ctx.sfx('error');
-        ctx.note('עוד לא. זווית ' + m('6') + ' מתחלפת לזווית ' + m('4') + ' ' + (guess < ANS ? ', ולכן גדולה יותר.' : ', ולכן קטנה יותר.'));
+        ctx.note('זווית ' + m('6') + ' שווה לזווית ' + m('4') + ', ולכן עליה להיות ' + m(ANS + '°') + '. הניחוש שלך ' + (guess < ANS ? 'קטן מדי.' : 'גדול מדי.'));
       }
     }, { id: 'chk', target: 'chk' });
     ctx.note('זווית ' + m('4') + ' היא ' + m(ANS + '°') + '. סמן זוג זוויות מתחלפות בין שני הישרים, והגדר את זווית ' + m('6') + ' בכפתורים.');
@@ -366,6 +371,16 @@
         doneOnce = true; ctx.sfx('correct'); ctx.burst(16); ctx.solved();
         ctx.note('כשהישרים מקבילים, חד־צדדיות משלימות ל־' + m('180°') + ' בכל זווית חותך. כשהם לא מקבילים, הסכום אחר.', 'good');
       }
+    }
+    function coFeedback(S) {
+      var x = valOf(S.sel[0], S.theta, S.tau), y = valOf(S.sel[1], S.theta, S.tau);
+      var text = pairName(S.sel[0], S.sel[1]) + ' חד־צדדיות: ' + m(x + '° + ' + y + '° = ' + (x + y) + '°') + '. ';
+      if (S.tau === 0) {
+        return text + (x === y ? 'כאן שתיהן ' + m('90°') + ', ולכן במקרה שוות. ' : 'הן אינן בהכרח שוות. ')
+          + 'כשהישרים מקבילים, הסכום נשאר ' + m('180°') + ' בכל זווית חותך.';
+      }
+      return text + (x === y ? 'כאן הן במקרה שוות, אף שהישרים אינם מקבילים. ' : '')
+        + 'הישרים אינם מקבילים, ולכן הסכום כעת אינו ' + m('180°') + '.';
     }
     var tiltBtn = null;
     var api = buildScene(ctx, {
@@ -386,29 +401,20 @@
           if (S.sel.length < 2) { ctx.note('בחר זווית נוספת. חד־צדדיות נמצאות בין הישרים, באותו צד של החותך.'); return; }
           var r = rel(S.sel[0], S.sel[1]);
           if (r === 'coIn') {
-            var x = valOf(S.sel[0], S.theta, S.tau), y = valOf(S.sel[1], S.theta, S.tau);
-            if (x === y && S.tau === 0) ctx.note('כאן שתיהן ' + m('90°') + ', ולכן במקרה שוות. שנה את זווית החותך ותראה שהן לא שוות, אלא משלימות ל־' + m('180°') + '.');
-            else ctx.note(pairName(S.sel[0], S.sel[1]) + ' חד־צדדיות: ' + m(x + '°') + ' ו־' + m(y + '°') + '. הן לא שוות, הסכום שלהן הוא מה שקבוע.');
             check(S); a.paint();
-            if (!doneOnce) ctx.note('נבדקו ' + nVis() + ' מתוך 3 זוויות חותך על ישרים מקבילים' + (tiltSeen ? '.' : ', ועדיין לא הטית את הישר התחתון.'));
+            if (!doneOnce) ctx.note(coFeedback(S) + ' נבדקו ' + nVis() + ' מתוך 3 זוויות חותך על ישרים מקבילים' + (tiltSeen ? '.' : ', ועדיין לא הטית את הישר התחתון.'));
           } else {
             ctx.sfx('error');
-            ctx.note(wrongPair(r, S.sel[0], S.sel[1], 'חד־צדדיות הן בין הישרים, שתיהן באותו צד של החותך.'));
+            ctx.note(wrongPair(r, S.sel[0], S.sel[1], 'חד־צדדיות הן בין הישרים, שתיהן באותו צד של החותך.', S));
           }
         } else if (kind === 'theta') {
           if (!isCo(S)) { ctx.note('סמן קודם זוג חד־צדדיות: שתי זוויות בין הישרים, באותו צד של החותך.'); return; }
           check(S); a.paint();
-          var p = valOf(S.sel[0], S.theta, S.tau), q = valOf(S.sel[1], S.theta, S.tau);
-          if (!doneOnce) {
-            ctx.note(S.tau === 0 ? 'שוב ' + m(p + '° + ' + q + '° = 180°') + ' (' + nVis() + ' מתוך 3). הזוג לא שווה, אבל הסכום נשאר.'
-              : 'הישרים לא מקבילים, והסכום ' + m((p + q) + '°') + ' כבר לא ' + m('180°') + '.');
-          }
+          if (!doneOnce) ctx.note(coFeedback(S) + ' (' + nVis() + ' מתוך 3).');
         } else if (kind === 'tau') {
           if (!isCo(S)) { ctx.note('סמן קודם זוג חד־צדדיות, ואז הטה את הישר התחתון כדי לראות מה קורה.'); return; }
           check(S); a.paint();
-          var u = valOf(S.sel[0], S.theta, S.tau), v = valOf(S.sel[1], S.theta, S.tau);
-          if (S.tau !== 0) ctx.note('הישר התחתון מוטה, והישרים לא מקבילים: ' + m(u + '° + ' + v + '° = ' + (u + v) + '°') + '. הקשר ל־' + m('180°') + ' נשבר.');
-          else ctx.note('חזרו ישרים מקבילים, והסכום ' + m('180°') + ' חזר.');
+          ctx.note(coFeedback(S));
         }
       }
     });
@@ -471,7 +477,7 @@
     {
       mode: 'scene',
       tA: 'זוויות מתחלפות',
-      sub: 'סמן זוג מתחלפות בין שני הישרים, ומצא את זווית ' + m('6') + ' בכפתורים.',
+      sub: 'סמן זוג מתחלפות בין שני הישרים, ומצא את זווית ' + m('6') + ' בכפתורים או בחיצים.',
       tip: 'מתחלפות נמצאות בין הישרים, בצדדים מנוגדים של החותך. אם ידעת אחת, מה ערך האחרת?',
       cue: 'סמן זוג מתחלפות וקבע את זווית 6',
       cueDone: 'מצאת זוג מתחלפות ואת הזווית החסרה. אפשר להמשיך ←',
@@ -508,7 +514,7 @@
       mode: 'scene',
       tA: 'חד־צדדיות והטיה',
       sub: 'סמן זוג חד־צדדיות, שנה את החותך בגרירה, בכפתורים או בחיצים, והטה את הישר התחתון.',
-      tip: 'חד־צדדיות נמצאות בין הישרים, באותו צד של החותך. הן לא שוות. מה כן קבוע בהן?',
+      tip: 'חד־צדדיות נמצאות בין הישרים, באותו צד של החותך. הן אינן בהכרח שוות. כשהישרים מקבילים, מה קבוע בהן?',
       cue: 'סמן חד־צדדיות, בדוק שלוש זוויות והטה את הישר',
       cueDone: 'ראית מקבילים ולא מקבילים. אפשר להמשיך ←',
       btn: 'המשך ←',
@@ -521,21 +527,21 @@
       mode: 'quiz',
       tA: 'חד־צדדיות',
       sub: 'הישרים מקבילים. שתי זוויות חד־צדדיות, האחת ' + m('115°') + '. מהי השנייה?',
-      tip: 'חד־צדדיות לא שוות. מה הסכום שלהן?',
+      tip: 'חד־צדדיות אינן בהכרח שוות. מה הסכום שלהן בין מקבילים?',
       btn: 'המשך ←',
       aspect: [VW, VH],
       alt: 'שני ישרים מקבילים וחותך. בין הישרים, בצד שמאל של החותך: בקודקוד העליון הזווית היא 115 מעלות, ובקודקוד התחתון הזווית שבאותו צד מסומנת בסימן שאלה',
       setup: figPic(115, 0, ['', '', '115°', '', '', '?', '', '']),
       win: 'נכון. חד־צדדיות משלימות ל־180°.',
-      wrongSay: 'חד־צדדיות לא שוות. חשב מה צריך להוסיף ל־' + m('115°') + ' כדי להגיע לסכום הקבוע.',
+      wrongSay: 'חד־צדדיות בין מקבילים משלימות. חשב מה צריך להוסיף ל־' + m('115°') + ' כדי להגיע לסכום הקבוע.',
       opts: [
         { t: m('65°'), c: true, f: 'נכון: ' + m('115° + ? = 180°') + ', ולכן ' + m('? = 65°') + '.' },
         { t: m('115°'), f: 'חשבת שחד־צדדיות שוות. אבל שוות הן מתאימות ומתחלפות. חד־צדדיות משלימות ל־' + m('180°') + '.' },
         { t: m('75°'), f: 'טעות חישוב: ' + m('180° − 115°') + ' הוא ' + m('65°') + ' ולא ' + m('75°') + '. חסר שוב.' },
-        { t: m('245°'), f: 'השתמשת ב־' + m('360°') + '. כאן שתי הזוויות על אותו קו ישר צדדי, והסכום הוא ' + m('180°') + '.' }
+        { t: m('245°'), f: 'השתמשת ב־' + m('360°') + '. כאן הזוויות בין שני ישרים מקבילים ובאותו צד של החותך, ולכן לפי משפט החד־צדדיות סכומן ' + m('180°') + '.' }
       ],
       hints: [
-        'חד־צדדיות אינן שוות. יש להן סכום קבוע.',
+        'חד־צדדיות אינן בהכרח שוות. בין מקבילים יש להן סכום קבוע.',
         'הסכום הקבוע הוא כמו של זוויות על קו ישר.',
         m('180° − 115°') + '.'
       ]

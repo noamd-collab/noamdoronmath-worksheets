@@ -529,7 +529,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       opts: [
         { t: 'היתר', c: true, f: 'נכון! היתר הוא הצלע הארוכה ביותר, תמיד מול הזווית הישרה.' },
         { t: 'ניצב קצר', f: 'הניצבים נוגעים בזווית הישרה. ' + m('c') + ' מולה.', show: 'angle' },
-        { t: 'גובה', f: 'גובה הוא קו פנימי. ' + m('c') + ' היא צלע של המשולש.' },
+        { t: 'גובה', f: 'כאן ' + m('c') + ' היא הצלע שמול הזווית הישרה, ולכן היא היתר. גובה הוא קטע מקודקוד המאונך לישר המכיל את הצלע שמולו, ולא בהכרח פנימי.' },
         { t: 'היקף', f: 'היקף הוא סכום כל הצלעות, לא צלע.' }],
       hints: ['חפש את הצלע שמול סימון 90°.', 'היתר הוא הצלע הארוכה ביותר — תמיד מול הזווית הישרה.'] },
     { mode: 'proof', tA: 'הוכחה בעיניים', sub: '5 צעדים קצרים. אתה קובע את הקצב.', tip: 'זה ריבוע גדול, עם צלע ' + m('a + b') + '. אני מניח בתוכו 4 עותקים של המשולש שלך.', btn: 'לנוסחה ←', cue: 'קרא, ואז לחץ "הצעד הבא"', cueDone: 'ראית את ההוכחה! אפשר להמשיך ←' },
@@ -540,7 +540,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         { t: 'a + b = c', f: 'במספרים: ' + m('3 + 4 = 7') + ', לא 5. צלעות לא מתחברות ככה.' },
         { t: 'a² − b² = c²', f: 'חיסור? ראינו שהשטח הפנוי הוא סכום: ' + m('a² + b²') + '.' }],
       hints: ['השטחים על הניצבים יחד שווים לשטח על היתר.', 'בהוכחה: השטח הפנוי היה ' + m('c²') + ', ואחרי הסידור ' + m('a² + b²') + '. אותו שטח!'] },
-    { mode: 'numeric', tA: 'מתי היתר יוצא מספר שלם?', sub: 'השטחים שווים תמיד. אבל משבצות שלמות מסתדרות רק לפעמים.', tip: 'גרור ניצבים ולחץ "שפוך". חפש זוג שממלא את הריבוע הוורוד בדיוק!', btn: 'הלאה ←', cue: 'מצא ניצבים שהיתר שלהם מספר שלם', cueDone: 'נכנס בדיוק! אפשר להמשיך ←' },
+    { mode: 'numeric', tA: 'מתי היתר יוצא מספר שלם?', sub: 'השטחים שווים תמיד. אבל משבצות שלמות מסתדרות רק לפעמים.', tip: 'שנה ניצבים בגרירה, בכפתורים או בחיצים, ולחץ "שפוך". חפש זוג שממלא את הריבוע הוורוד במשבצות שלמות!', btn: 'הלאה ←', cue: 'מצא ניצבים שהיתר שלהם מספר שלם', cueDone: 'נכנס בדיוק! אפשר להמשיך ←' },
     { mode: 'triples', tA: 'רגע — האם כל שלושה מספרים עובדים?', sub: 'בודקים שתי שלשות: ' + m('3, 4, 5') + ' ואז ' + m('2, 3, 4') + '.', tip: 'מתחילים ב־' + m('3, 4, 5') + '. אני מעביר את כל המשבצות לריבוע של 5.', btn: 'למכונת השלשות ←', cue: 'צפה, ואז לחץ על הכפתור שמתחת לציור', cueDone: 'ברור! עכשיו — מכונה שבונה שלשות שכן עובדות ←' },
     { mode: 'finish', tA: 'כל הכבוד! 🏆', sub: 'הוכחת את משפט פיתגורס.', tip: 'אל תשכח: היתר תמיד מול הזווית הישרה. ולמטה — בונוס: מכונת השלשות 🎛️', btn: 'התחל מחדש 🔄', cue: 'סיימת! אפשר להתחיל מחדש' }
   ];
@@ -1838,7 +1838,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       h += '<polygon id="ckSqC" stroke-linejoin="round"></polygon>';
       h += '<polygon id="ckSqCd" fill="none" stroke-linejoin="round"></polygon>';
       h += '<g id="ckSlots">';
-      for (let i = 0; i < 121; i++) h += '<rect id="ckSlot' + i + '" x="-.44" y="-.44" width=".88" height=".88" rx=".1" fill="none" stroke="' + ROSE + '" stroke-width=".035" stroke-dasharray=".12 .1" opacity="0"/>';
+      for (let i = 0; i < 121; i++) h += '<rect id="ckSlot' + i + '" x="-.5" y="-.5" width="1" height="1" fill="none" stroke="' + ROSE + '" stroke-width=".035" stroke-dasharray=".12 .1" opacity="0"/>';
       h += '</g>';
       h += '<polygon id="ckTri"></polygon>';
       h += '<line id="ckLegA" stroke-linecap="round"></line>';
@@ -1846,11 +1846,11 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       h += '<line id="ckHyp" stroke-linecap="round"></line>';
       h += '<polyline id="ckAng" fill="none"></polyline>';
       h += '<g id="ckTiles">';
-      for (let i = 0; i < 128; i++) h += '<rect id="ckTile' + i + '" x="-.44" y="-.44" width=".88" height=".88" rx=".1" fill="#fff" stroke-width=".05" opacity="0"/>';
+      for (let i = 0; i < 128; i++) h += '<rect id="ckTile' + i + '" x="-.5" y="-.5" width="1" height="1" fill="#fff" stroke-width=".05" opacity="0"/>';
       h += '</g>';
       // pieces of broken squares, for when the hypotenuse is not a whole number
       h += '<g id="ckSlivs">';
-      for (let i = 0; i < 25; i++) h += '<rect id="ckSliv' + i + '" x="-.5" y="-.5" width="1" height="1" rx=".08" opacity="0"/>';
+      for (let i = 0; i < 64; i++) h += '<rect id="ckSliv' + i + '" x="-.5" y="-.5" width="1" height="1" opacity="0"/>';
       h += '</g>';
       h += '<text id="ckSqLabA" text-anchor="middle" dominant-baseline="central"></text>';
       h += '<text id="ckSqLabB" text-anchor="middle" dominant-baseline="central"></text>';
@@ -1881,7 +1881,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       const a = st.a, b = st.b, c2 = a * a + b * b, c = Math.sqrt(c2);
       // whole unit squares only: the pink square holds gN × gN of them, the rest is a thin strip
       const gN = Math.max(2, Math.floor(c + 1e-9));
-      const gm = this.chkGeom(a, b), u = (v) => v.toFixed(3);
+      const gm = this.chkGeom(a, b), u = (v) => v.toFixed(6);
       root.setAttribute('transform', 'translate(' + gm.tx.toFixed(2) + ' ' + gm.ty.toFixed(2) + ') scale(' + gm.k.toFixed(4) + ')');
       const fs = Math.max(.62, 13.5 / gm.k), fsBig = Math.max(.72, 16 / gm.k);
       const sqA = $('ckSqA'), sqB = $('ckSqB'), sqC = $('ckSqC');
@@ -1918,14 +1918,14 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         + '<div dir="rtl" style="font-size:15.5px;color:' + INK + '"><bdi class="math" dir="ltr">' + (a * a) + ' + ' + (b * b) + ' = ' + c2 + (cInt ? ' = ' + c + '²' : '') + '</bdi>'
         + (cInt ? '' : ' <span style="font-size:13.5px;color:#6b6a8a">(' + fitSlots + ' שלמות של <bdi class="math" dir="ltr">' + gN + '×' + gN + '</bdi> + ' + remTiles + ' בשוליים)</span>') + '</div>';
       const ux = -a / c, uy = b / c, vx = b / c, vy = a / c;
-      const fVis = cInt ? 0 : Math.max(c - gN, .42);
-      const stepC = cInt ? 1 : (c - fVis) / gN, theta = Math.atan2(uy, ux) * 180 / Math.PI;
+      // Unit squares and the remainder keep their true dimensions, even for very thin strips.
+      const stepC = 1, theta = Math.atan2(uy, ux) * 180 / Math.PI;
       for (let i = 0; i < 121; i++) {
         const sl = $('ckSlot' + i);
         if (i < gN * gN) {
           const ci = i % gN, cj = Math.floor(i / gN);
           const cxp = a + (ci + .5) * stepC * ux + (cj + .5) * stepC * vx, cyp = (ci + .5) * stepC * uy + (cj + .5) * stepC * vy;
-          sl.setAttribute('transform', 'translate(' + u(cxp) + ' ' + u(cyp) + ') rotate(' + theta.toFixed(2) + ') scale(' + stepC.toFixed(3) + ')');
+          sl.setAttribute('transform', 'translate(' + u(cxp) + ' ' + u(cyp) + ') rotate(' + theta.toFixed(6) + ') scale(' + stepC.toFixed(6) + ')');
           sl.setAttribute('opacity', '.3');
         } else sl.setAttribute('opacity', '0');
       }
@@ -1939,7 +1939,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
           t.setAttribute('opacity', '1');
         } else t.setAttribute('opacity', '0');
       }
-      for (let i = 0; i < 25; i++) { const sv = $('ckSliv' + i); if (sv) sv.setAttribute('opacity', '0'); }
+      for (let i = 0; i < 64; i++) { const sv = $('ckSliv' + i); if (sv) sv.setAttribute('opacity', '0'); }
       $('ckHA').setAttribute('transform', 'translate(' + u(a) + ' 0)');
       $('ckHB').setAttribute('transform', 'translate(0 ' + u(b) + ')');
       [$('ckHA'), $('ckHB')].forEach((hh) => {
@@ -1949,7 +1949,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       });
       this.kbSync('k', 'ckHA', 'ckHB', a, b);
       $('checkSvg').style.touchAction = 'none';
-      this._chkN = { nA, nB, gN, c, theta, stepC, ux, uy, vx, vy, f: c - gN, fVis };
+      this._chkN = { nA, nB, gN, c, theta, stepC, ux, uy, vx, vy, f: c - gN };
     },
     chkDown(e, which) {
       if (STEPS[this.state.idx].mode !== 'numeric' || this._chkRunning) return;
@@ -2143,18 +2143,28 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
        Their total area is exactly the number of leftover squares (c² − gN²). */
     chkSlivers(a, N, left) {
       const out = []; if (left <= 0) return out;
-      const n = N.gN, f = N.c - n, sc = N.stepC, span = n * sc, fv = N.fVis || f;
-      for (let j = 0; j < n; j++) out.push({ cu: span + fv * .5, cv: (j + .5) * sc, w: f, h: 1, vw: fv, vh: sc });
-      out.push({ cu: span + fv * .5, cv: span + fv * .5, w: f, h: f, vw: fv, vh: fv });
-      for (let i = n - 1; i >= 0; i--) out.push({ cu: (i + .5) * sc, cv: span + fv * .5, w: 1, h: f, vw: sc, vh: fv });
-      let cum = 0;
-      out.forEach((sv) => {
-        const ar = sv.w * sv.h;
-        sv.t = Math.max(0, Math.min(left - 1, Math.floor(cum + ar * .5)));
-        cum += ar;
-        sv.x = a + sv.cu * N.ux + sv.cv * N.vx; sv.y = sv.cu * N.uy + sv.cv * N.vy;
-      });
-      return out.slice(0, 25);
+      const n = N.gN, f = N.c - n;
+      let tile = 0, used = 0;
+      // Cut at each unit-area boundary, so every disappearing source tile contributes area 1.
+      // A strip piece is a rectangle of height f; its length is at most 1.
+      const cut = (u0, v0, length, vertical) => {
+        let offset = 0;
+        while (offset < length - 1e-10) {
+          const take = Math.min(length - offset, (1 - used) / f);
+          const sv = vertical
+            ? { cu: u0 + f / 2, cv: v0 + offset + take / 2, w: f, h: take }
+            : { cu: u0 + offset + take / 2, cv: v0 + f / 2, w: take, h: f };
+          sv.t = tile;
+          sv.x = a + sv.cu * N.ux + sv.cv * N.vx; sv.y = sv.cu * N.uy + sv.cv * N.vy;
+          out.push(sv);
+          offset += take; used += take * f;
+          if (used >= 1 - 1e-10) { tile++; used = 0; }
+        }
+      };
+      for (let j = 0; j < n; j++) cut(n, j, 1, true);
+      cut(n, n, f, true);
+      for (let i = n - 1; i >= 0; i--) cut(i, n, 1, false);
+      return out;
     },
     chkShardDst(slv, list) {
       let x = 0, y = 0, w = 0;
@@ -2170,9 +2180,8 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       this.sfx('tick');
       list.forEach((q, j) => {
         const sv = slv[q], el = $('ckSliv' + q); if (!el) return;
-        const vw = sv.vw || sv.w, vh = sv.vh || sv.h;
-        const w = Math.max(vw * .82, vw - .06), h = Math.max(vh * .82, vh - .06);
-        el.style.fill = col; el.style.stroke = '#fff'; el.style.strokeWidth = '.04';
+        const w = sv.w, h = sv.h;
+        el.style.fill = col; el.style.stroke = INK; el.style.strokeWidth = '.025';
         this.later(() => {
           if (!ok()) return;
           el.setAttribute('opacity', '1');
@@ -2180,7 +2189,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
             const e = ez(lin);
             const x = dp.x + (sv.x - dp.x) * e, y = dp.y + (sv.y - dp.y) * e;
             const sx = .42 + (w - .42) * e, sy = .42 + (h - .42) * e;
-            el.setAttribute('transform', 'translate(' + x.toFixed(3) + ' ' + y.toFixed(3) + ') rotate(' + th.toFixed(2) + ') scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ')');
+            el.setAttribute('transform', 'translate(' + x.toFixed(6) + ' ' + y.toFixed(6) + ') rotate(' + th.toFixed(6) + ') scale(' + sx.toFixed(6) + ' ' + sy.toFixed(6) + ')');
           });
         }, j * stag);
       });
@@ -2366,7 +2375,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         await this.wait(900); await this.actorHome();
       } else {
         const f = $('tpFermat');
-        fillRich(f, '🤓 עובדה מגניבה: בחזקות גבוהות מ־2, למשל ' + m('a³ + b³ = c³') + ', זה אף פעם לא עובד במספרים שלמים — זה המשפט האחרון של פרמה!');
+        fillRich(f, '🤓 עובדה מגניבה: לכל מעריך שלם ' + m('k > 2') + ', אין שלושה מספרים שלמים חיוביים ' + m('a, b, c') + ' המקיימים ' + m('aᵏ + bᵏ = cᵏ') + ' — זה המשפט האחרון של פרמה!');
         f.hidden = false;
         this.an(f, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'ease-out', fill: 'backwards' });
         this.setState({ triplesSeen: true, tBeat: 3 });

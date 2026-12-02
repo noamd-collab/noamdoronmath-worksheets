@@ -157,8 +157,13 @@ describe('eliyahu pythagoras game page', () => {
     assert.ok(card?.explainers.some((item) => item.href === PYTHAGORAS_GAME_PATH && item.title === PYTHAGORAS_GAME_H1));
   });
 
-  it('keeps non-integer hypotenuse slivers visible and explains the gN×gN whole-square grid in step 7', () => {
-    assert.ok(gameHtml.includes('const fVis = cInt ? 0 : Math.max(c - gN, .42);'));
+  it('keeps non-integer hypotenuse slivers at their true area and explains the gN×gN whole-square grid in step 7', () => {
+    // The previous .42 minimum inflated the strips and shrank whole squares.
+    // The dedicated content-corrections test also checks all 49 leg pairs,
+    // rendered transforms, non-overlap, unit source-tile area and shard visibility.
+    assert.ok(gameHtml.includes('const stepC = 1, theta = Math.atan2(uy, ux) * 180 / Math.PI;'));
+    assert.ok(gameHtml.includes('f: c - gN'));
+    assert.equal(gameHtml.includes('Math.max(c - gN, .42)'), false);
     assert.ok(gameHtml.includes("שלמות של <bdi class=\"math\" dir=\"ltr\">' + gN + '×' + gN"));
     assert.ok(gameHtml.includes("ברשת נכנסו ' + m(N.gN + '×' + N.gN + ' = ' + slots) + ' משבצות שלמות"));
   });

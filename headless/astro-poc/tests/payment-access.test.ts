@@ -604,8 +604,9 @@ test('the page and the route take the rule from one place and never read the pla
   assert.equal(/^\s*email\s*:/m.test(payload), false, 'the browser no longer sends an e-mail');
   assert.match(page, /body: JSON\.stringify\(payload\),/);
   assert.equal(page.split("data.get('email')").length - 1, 1, 'the typed address is read in one place');
-  assert.match(page, /saveCheckoutDraft\(tabStorage\(\), \{ \.\.\.payload, email: String\(data\.get\('email'\) \|\| ''\) \}\);/);
-  assert.equal(page.split('/teachers/login?returnTo=%2Fteachers%2Fstart').length - 1, 1);
+  assert.match(page, /const customer = \{ \.\.\.payload, email: String\(data\.get\('email'\) \|\| ''\) \};/);
+  assert.match(page, /saveCheckoutDraft\(tabStorage\(\), customer\);/);
+  assert.match(page, /window\.location\.assign\(checkoutSignInPath\(payload\.plan\)\);/);
 });
 
 test('sitemap-pages leaves /payment out', () => {

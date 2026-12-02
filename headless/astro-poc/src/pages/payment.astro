@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
 import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
-import { PLANS } from '../lib/checkout';
+import { isPlanId, PLANS } from '../lib/checkout';
+import { checkoutSignInPath } from '../lib/checkoutDraft';
 import {
   describeSubscription,
   monthlyCoverageEnd,
@@ -23,7 +24,9 @@ const paymentOpen = purchase.open;
 // then the e-mail is that account's confirmed address.
 const teacherEmail = purchase.teacher.ok ? purchase.teacher.email : '';
 const signedIn = purchase.teacher.ok;
-const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fteachers%2Fstart';
+const planParam = Astro.url.searchParams.get('plan');
+const requestedPlan = isPlanId(planParam) ? planParam : null;
+const initialPlan = requestedPlan ?? 'monthly';
 // A teacher who already holds a paid period sees that period instead of the
 // form, so the same teacher is not sold a second plan. When the database
 // cannot say, the form stays closed too (existingPaidPeriodFor).
@@ -154,18 +157,18 @@ const plans = [
       novalidate
       data-checkout-form
       data-signed-in={signedIn ? '1' : '0'}
-      data-sign-in-href={SIGN_IN_HREF}
+      data-requested-plan={requestedPlan}
     >
       <fieldset class="co-plans">
         <legend>בחירת מסלול</legend>
         {
-          plans.map((plan, index) => (
+          plans.map((plan) => (
             <label class="co-plan">
               <input
                 type="radio"
                 name="plan"
                 value={plan.id}
-                checked={index === 0}
+                checked={plan.id === initialPlan}
                 required
                 data-plan-price={plan.price}
               />
@@ -201,7 +204,7 @@ const plans = [
               inputmode="numeric"
               autocomplete="tel-national"
               placeholder="5X-XXX-XXXX"
-              pattern="[0-9\-\s]{9,11}"
+              pattern={String.raw`[0-9\s\-]{9,11}`}
               maxlength="11"
               required
             />
@@ -237,11 +240,11 @@ const plans = [
           <input type="checkbox" name="terms" value="1" required data-terms-checkbox />
           <span>
             אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול,
-            <span data-plan-consent="monthly">
+            <span data-plan-consent="monthly" hidden={initialPlan !== 'monthly'}>
               ורוכש/ת גישה במסלול החודשי: {PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש
               עד לביטול.
             </span>
-            <span data-plan-consent="yearly" hidden>
+            <span data-plan-consent="yearly" hidden={initialPlan !== 'yearly'}>
               ורוכש/ת גישה ל־{PLANS.yearly.days} יום ב־{PLANS.yearly.price} ש״ח, בתשלום אחד, בלי חידוש אוטומטי.
             </span>
             <a href="/purchase-terms" target="_blank" rel="noopener">התקנון ותנאי הרכישה</a>
@@ -257,7 +260,7 @@ const plans = [
 
       <div class="co-summary" aria-live="polite">
         <span>סה״כ לתשלום</span>
-        <strong><span data-plan-total>{PLANS.monthly.price}</span> ש״ח<span data-plan-period> לחודש</span></strong>
+        <strong><span data-plan-total>{PLANS[initialPlan].price}</span> ש״ח<span data-plan-period>{initialPlan === 'monthly' ? ' לחודש' : ''}</span></strong>
       </div>
 
       {signedIn ? (
@@ -270,7 +273,7 @@ const plans = [
           הגישה לאזור המורים נפתחת לחשבון Google שאיתו מתחברים, ולכן בשלב הבא מתחברים עם Google, ואז עוברים
           לדף התשלום. הפרטים שמילאת נשמרים בלשונית הזו בלבד, עד שחוזרים מההתחברות. אם הדפדפן חוסם שמירה,
           ממלאים אותם שוב.
-          <a href={SIGN_IN_HREF}>כבר יש לך חשבון? התחברות עם Google</a>
+          <a data-checkout-login href={checkoutSignInPath(initialPlan)}>כבר יש לך חשבון? התחברות עם Google</a>
         </p>
       )}
 
@@ -300,9 +303,11 @@ const plans = [
   </main>
 
   <script>
-    import { CHECKOUT_DRAFT_FIELDS, draftEmailDiffers, saveCheckoutDraft, takeCheckoutDraft } from '../lib/checkoutDraft';
+    import type { PlanId } from '../lib/checkout';
+    import { validateCustomer } from '../lib/customerDetails';
+    import { CHECKOUT_DRAFT_FIELDS, checkoutSignInPath, draftEmailDiffers, saveCheckoutDraft, takeCheckoutDraft } from '../lib/checkoutDraft';
 
-    const form = document.querySelector('[data-checkout-form]');
+    const form = document.querySelector<HTMLFormElement>('[data-checkout-form]');
     const status = document.querySelector('[data-checkout-status]');
     const totalNodes = document.querySelectorAll('[data-plan-total]');
     const periodNodes = document.querySelectorAll('[data-plan-period]');
@@ -322,13 +327,15 @@ const plans = [
     // The server renders the price of each plan on its radio button.
     const priceOf = (plan) => form?.querySelector(`input[name="plan"][value="${plan}"]`)?.getAttribute('data-plan-price') || '';
 
-    function selectedPlan() {
-      const checked = form?.querySelector('input[name="plan"]:checked');
-      return checked?.value === 'monthly' ? 'monthly' : 'yearly';
+    function selectedPlan(): PlanId {
+      const checked = form?.querySelector<HTMLInputElement>('input[name="plan"]:checked');
+      return checked?.value === 'yearly' ? 'yearly' : 'monthly';
     }
 
     function syncSummary() {
       const plan = selectedPlan();
+      const login = form?.querySelector('[data-checkout-login]');
+      if (login instanceof HTMLAnchorElement) login.href = checkoutSignInPath(plan);
       totalNodes.forEach((node) => (node.textContent = priceOf(plan)));
       periodNodes.forEach((node) => (node.textContent = plan === 'monthly' ? ' לחודש' : ''));
       consentNodes.forEach((node) => (node.hidden = node.getAttribute('data-plan-consent') !== plan));
@@ -338,7 +345,7 @@ const plans = [
       const draft = takeCheckoutDraft(tabStorage(), { remove: signedIn });
       if (!draft || !form) return;
       const plan = form.querySelector(`input[name="plan"][value="${draft.plan}"]`);
-      if (plan instanceof HTMLInputElement) plan.checked = true;
+      if (!form.hasAttribute('data-requested-plan') && plan instanceof HTMLInputElement) plan.checked = true;
       CHECKOUT_DRAFT_FIELDS.forEach((name) => {
         const field = form.querySelector(`input[name="${name}"]`);
         // The signed-in e-mail is the Google account's address and stays as it is.
@@ -353,7 +360,11 @@ const plans = [
     }
 
     form?.querySelectorAll('input[name="plan"]').forEach((input) => {
-      input.addEventListener('change', syncSummary);
+      input.addEventListener('change', () => {
+        const consent = form.querySelector('[data-terms-checkbox]');
+        if (consent instanceof HTMLInputElement) consent.checked = false;
+        syncSummary();
+      });
     });
     restoreDraft();
     syncSummary();
@@ -376,17 +387,19 @@ const plans = [
       };
 
       if (!form.reportValidity()) return;
-      if (!payload.terms) {
-        status.textContent = 'צריך לאשר את התקנון ומדיניות הביטול כדי להמשיך.';
+      const customer = { ...payload, email: String(data.get('email') || '') };
+      const validation = validateCustomer(customer);
+      if (!validation.ok) {
+        status.textContent = validation.message;
         status.setAttribute('data-state', 'error');
         return;
       }
 
       if (!signedIn) {
         // Nothing is sent yet: the purchase starts only from a signed-in session.
-        saveCheckoutDraft(tabStorage(), { ...payload, email: String(data.get('email') || '') });
+        saveCheckoutDraft(tabStorage(), customer);
         status.textContent = 'מעבירים אותך להתחברות עם Google…';
-        window.location.assign(form.getAttribute('data-sign-in-href') || '/teachers/login');
+        window.location.assign(checkoutSignInPath(payload.plan));
         return;
       }
 
