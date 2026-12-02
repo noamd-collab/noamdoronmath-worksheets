@@ -234,9 +234,13 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     emoji: '⚖️',
     links: [
       { href: '/equations-basics-grade-7', label: 'יסודות המשוואה לכיתה ז׳' },
-      { href: '/equations-advanced-grade-7', label: 'משוואות מתקדמות לכיתה ז׳' }
+      { href: '/equations-advanced-grade-7', label: 'משוואות מתקדמות לכיתה ז׳' },
+      { href: '/two-step-equations-grade-7', label: 'משוואות דו־שלביות לכיתה ז׳' }
     ],
-    topics: [{ grade: 7, topic: 34, coverage: 'partial' }],
+    topics: [
+      { grade: 7, topic: 34, coverage: 'partial' },
+      { grade: 7, topic: 35, coverage: 'full' }
+    ],
     theme: TEAL,
     kind: 'engine',
     playPath: '/games/maznayim/play'
@@ -406,7 +410,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     ],
     topics: [
       { grade: 7, topic: 3, coverage: 'full' },
-      { grade: 7, topic: 4, coverage: 'full' },
+      { grade: 7, topic: 4, coverage: 'partial' },
       { grade: 7, topic: 5, coverage: 'partial' }
     ],
     theme: EMBER,
@@ -427,8 +431,8 @@ export const ENGINE_GAMES: EliyahuGame[] = [
       { href: '/square-root-grade-7', label: 'שורש ריבועי לכיתה ז׳' }
     ],
     topics: [
-      { grade: 7, topic: 6, coverage: 'full' },
-      { grade: 7, topic: 7, coverage: 'full' }
+      { grade: 7, topic: 6, coverage: 'partial' },
+      { grade: 7, topic: 7, coverage: 'partial' }
     ],
     theme: AMBER,
     kind: 'engine',
@@ -464,7 +468,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
       { href: '/linear-equations-grade-8', label: 'משוואות ליניאריות לכיתה ח׳' }
     ],
     topics: [
-      { grade: 7, topic: 35, coverage: 'full' },
+      { grade: 7, topic: 35, coverage: 'partial' },
       { grade: 7, topic: 39, coverage: 'full' },
       { grade: 8, topic: 2, coverage: 'partial' }
     ],
@@ -487,7 +491,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     ],
     topics: [
       { grade: 7, topic: 28, coverage: 'full' },
-      { grade: 7, topic: 27, coverage: 'full' },
+      { grade: 7, topic: 27, coverage: 'partial' },
       { grade: 7, topic: 26, coverage: 'partial' }
     ],
     theme: CYAN,
@@ -625,7 +629,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
       { href: '/statistics-grade-8', label: 'ארגון נתונים לכיתה ח׳' }
     ],
     topics: [
-      { grade: 7, topic: 24, coverage: 'partial' }, { grade: 7, topic: 25, coverage: 'partial' }, { grade: 8, topic: 17, coverage: 'partial' },
+      { grade: 7, topic: 24, coverage: 'partial' }, { grade: 7, topic: 25, coverage: 'full' }, { grade: 8, topic: 17, coverage: 'partial' },
       { grade: 8, topic: 16, coverage: 'partial' }
     ],
     theme: CYAN,
@@ -891,7 +895,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     topics: [
       { grade: 7, topic: 20, coverage: 'partial' },
       { grade: 7, topic: 47, coverage: 'full' },
-      { grade: 7, topic: 48, coverage: 'full' },
+      { grade: 7, topic: 48, coverage: 'partial' },
       { grade: 9, topic: 30, coverage: 'partial' },
       { grade: 9, topic: 31, coverage: 'partial' }
     ],
@@ -938,7 +942,7 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     ],
     topics: [
       { grade: 7, topic: 45, coverage: 'full' },
-      { grade: 7, topic: 46, coverage: 'full' },
+      { grade: 7, topic: 46, coverage: 'partial' },
       { grade: 9, topic: 28, coverage: 'partial' },
       { grade: 9, topic: 29, coverage: 'partial' }
     ],
@@ -1530,11 +1534,13 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     emoji: '∑',
     links: [
       { href: '/pythagoras-basics-grade-9', label: 'פיתגורס חלק 1 — היכרות וחישוב — לכיתה ט׳ — תרגול לכיתה ט׳' },
-      { href: '/pythagorean-theorem-grade-8', label: 'משפט פיתגורס לכיתה ח׳' }
+      { href: '/pythagorean-theorem-grade-8', label: 'משפט פיתגורס לכיתה ח׳' },
+      { href: '/pythagorean-theorem-grade-7', label: 'פיתגורס חלק 1 לכיתה ז׳' }
     ],
     topics: [
       { grade: 9, topic: 24, coverage: 'partial' },
-      { grade: 8, topic: 11, coverage: 'partial' }
+      { grade: 8, topic: 11, coverage: 'partial' },
+      { grade: 7, topic: 42, coverage: 'partial' }
     ],
     theme: FOREST,
     kind: 'engine',
@@ -1594,8 +1600,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/composite-polygons-area-grade-9', label: 'שטחים ב׳ חלק 2 — מצולעים מורכבים — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 29, coverage: 'partial' }],
+    links: [
+      { href: '/composite-polygons-area-grade-9', label: 'שטחים ב׳ חלק 2 — מצולעים מורכבים — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/area-parallelogram-trapezoid-composite-grade-7', label: 'מצולעים מורכבים לכיתה ז׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 29, coverage: 'partial' },
+      { grade: 7, topic: 46, coverage: 'partial' }
+    ],
     theme: AMBER,
     kind: 'engine',
     playPath: '/games/composite-polygons-area-grade9/play'
@@ -1609,8 +1621,14 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     grade: 'כיתה ט׳',
     gradeOrder: 9,
     emoji: '∑',
-    links: [{ href: '/triangular-prism-surface-area-grade-9', label: 'מנסרה משולשת חלק 2 — שטח פנים — לכיתה ט׳ — תרגול לכיתה ט׳' }],
-    topics: [{ grade: 9, topic: 31, coverage: 'partial' }],
+    links: [
+      { href: '/triangular-prism-surface-area-grade-9', label: 'מנסרה משולשת חלק 2 — שטח פנים — לכיתה ט׳ — תרגול לכיתה ט׳' },
+      { href: '/solids-box-cube-prism-grade-7', label: 'מנסרה משולשת — שטח פנים לכיתה ז׳' }
+    ],
+    topics: [
+      { grade: 9, topic: 31, coverage: 'partial' },
+      { grade: 7, topic: 48, coverage: 'partial' }
+    ],
     theme: ROSE,
     kind: 'engine',
     playPath: '/games/triangular-prism-surface-grade9/play'
@@ -2430,6 +2448,156 @@ export const ENGINE_GAMES: EliyahuGame[] = [
     theme: INDIGO,
     kind: 'engine',
     playPath: '/games/isometric-transformations-grade8/play'
+  },
+  {
+    slug: 'kav-hamisparim-erech-mochlat',
+    title: 'משחק ישר המספרים והערך המוחלט עם אליהו | נועם דורון',
+    h1: 'משחק ישר המספרים והערך המוחלט עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: ממקמים מספרים מכוונים על ישר המספרים, משווים ביניהם ומחשבים ערך מוחלט כמרחק מאפס. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'ממקמים מספרים מכוונים על הישר ומגלים מה מודד הערך המוחלט.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🧭',
+    links: [{ href: '/number-line-absolute-value-grade-7', label: 'ציר המספרים וערך מוחלט לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 1, coverage: 'partial' }],
+    theme: INDIGO,
+    kind: 'engine',
+    playPath: '/games/kav-hamisparim-erech-mochlat/play'
+  },
+  {
+    slug: 'dividing-signed-numbers-grade7',
+    title: 'משחק חילוק מספרים מכוונים עם אליהו | נועם דורון',
+    h1: 'משחק חילוק מספרים מכוונים עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מחלקים מספרים מכוונים, קובעים את סימן המנה לפי חוק הסימנים ובודקים כל תוצאה בכפל הפוך. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'קובעים את סימן המנה ובודקים כל תוצאה בכפל הפוך.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '➗',
+    links: [{ href: '/dividing-signed-numbers-grade-7', label: 'חילוק מספרים מכוונים לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 4, coverage: 'partial' }],
+    theme: EMBER,
+    kind: 'engine',
+    playPath: '/games/dividing-signed-numbers-grade7/play'
+  },
+  {
+    slug: 'sidur-peulot',
+    title: 'משחק סדר פעולות החשבון עם אליהו | נועם דורון',
+    h1: 'משחק סדר פעולות החשבון עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מפרקים ביטוי במספרים מכוונים לפי סדר פעולות החשבון, כולל סוגריים וחזקות, ורואים איך כל שינוי בסדר משנה את התוצאה. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'מפרקים ביטוי לפי הסדר הנכון, עם סוגריים וחזקות במכוונים.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🔢',
+    links: [{ href: '/order-of-operations-signed-numbers-grade-7', label: 'סדר פעולות במספרים מכוונים לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 5, coverage: 'partial' }],
+    theme: TEAL,
+    kind: 'engine',
+    playPath: '/games/sidur-peulot/play'
+  },
+  {
+    slug: 'powers-natural-exponent-grade7',
+    title: 'משחק החזקות עם מעריך טבעי עם אליהו | נועם דורון',
+    h1: 'משחק החזקות עם מעריך טבעי עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מפרקים חזקה לכפל חוזר, מבחינים בין בסיס למעריך ומגלים מתי חזקה של מספר שלילי יוצאת חיובית. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'בסיס, מעריך וסימן — כל חזקה מתפרקת לכפל חוזר.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '⚡',
+    links: [{ href: '/powers-grade-7', label: 'חזקות עם מעריך טבעי לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 6, coverage: 'partial' }],
+    theme: PLUM,
+    kind: 'engine',
+    playPath: '/games/powers-natural-exponent-grade7/play'
+  },
+  {
+    slug: 'shoresh-hatsela',
+    title: 'משחק שורש הצלע עם אליהו | נועם דורון',
+    h1: 'משחק שורש הצלע עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מבינים שורש ריבועי כצלע של ריבוע נתון, מעריכים שורשים בין שני שלמים ובודקים כל תשובה בהעלאה בריבוע. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'שורש ריבועי כצלע של ריבוע: מעריכים, מחשבים ובודקים.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🟩',
+    links: [{ href: '/square-root-grade-7', label: 'שורש ריבועי לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 7, coverage: 'partial' }],
+    theme: FOREST,
+    kind: 'engine',
+    playPath: '/games/shoresh-hatsela/play'
+  },
+  {
+    slug: 'arba-harivim',
+    title: 'משחק ארבעת הרביעים עם אליהו | נועם דורון',
+    h1: 'משחק ארבעת הרביעים עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מרחיבים את מערכת הצירים לארבעה רביעים, מסמנים נקודות עם קואורדינטות שליליות ומזהים לאיזה רביע שייכת כל נקודה. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'מסמנים נקודות בכל ארבעת הרביעים ומזהים סימני קואורדינטות.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🗺️',
+    links: [{ href: '/coordinate-plane-four-quadrants-grade-7', label: 'ארבעת הרביעים לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 9, coverage: 'partial' }],
+    theme: OCEAN,
+    kind: 'engine',
+    playPath: '/games/arba-harivim/play'
+  },
+  {
+    slug: 'coordinate-plane-applications-grade7',
+    title: 'משחק המרחקים על מערכת הצירים עם אליהו | נועם דורון',
+    h1: 'משחק המרחקים על מערכת הצירים עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מחשבים מרחק בין נקודות על ישר אופקי ואנכי, בונים צורות על מערכת הצירים ומחשבים היקף ושטח. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'מודדים מרחקים ומחשבים היקף ושטח של צורות על הצירים.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '📐',
+    links: [{ href: '/coordinate-plane-applications-grade-7', label: 'יישומים במערכת הצירים לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 10, coverage: 'partial' }],
+    theme: CYAN,
+    kind: 'engine',
+    playPath: '/games/coordinate-plane-applications-grade7/play'
+  },
+  {
+    slug: 'angles-review-grade7',
+    title: 'משחק חזרת הזוויות עם אליהו | נועם דורון',
+    h1: 'משחק חזרת הזוויות עם אליהו',
+    description: 'משחק חזרה לכיתה ז׳ עם אליהו: עוברים בתחנות על מדידת זוויות, סיווגן, זוויות צמודות וקודקודיות וסכום זוויות, ומתקנים טעויות נפוצות. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'תחנת חזרה: מדידה, סוגי זוויות, צמודות וקודקודיות.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🧩',
+    links: [{ href: '/angles-review-grade-7', label: 'זוויות — דף חזרה לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 13, coverage: 'partial' }],
+    theme: SLATE,
+    kind: 'engine',
+    playPath: '/games/angles-review-grade7/play'
+  },
+  {
+    slug: 'meshulashim-meyuchadim-grade7',
+    title: 'משחק המשולשים המיוחדים עם אליהו | נועם דורון',
+    h1: 'משחק המשולשים המיוחדים עם אליהו',
+    description: 'משחק לכיתה ז׳ עם אליהו: מסווגים משולשים לפי צלעות וזוויות, מזהים שווה־שוקיים וישר־זווית ומשתמשים בתכונות כדי למצוא זוויות חסרות. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'שווה־שוקיים, ישר־זווית ושווה־צלעות — מזהים לפי תכונות.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🔺',
+    links: [{ href: '/special-triangles-grade-7-new', label: 'משולשים מיוחדים לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 15, coverage: 'partial' }],
+    theme: ROSE,
+    kind: 'engine',
+    playPath: '/games/meshulashim-meyuchadim-grade7/play'
+  },
+  {
+    slug: 'equilateral-triangle-grade7',
+    title: 'משחק המשולש שווה־הצלעות עם אליהו | נועם דורון',
+    h1: 'משחק המשולש שווה־הצלעות עם אליהו',
+    description: 'משחק העמקה לכיתה ז׳ עם אליהו: חוקרים משולש שווה־צלעות, מגלים ששלוש זוויותיו בנות שישים מעלות ובודקים את צירי הסימטריה והגובה. משחקים בגרירה, בכפתורים או במקלדת.',
+    short: 'שלוש צלעות שוות, שלוש זוויות שוות וסימטריה משולשת.',
+    grade: 'כיתה ז׳',
+    gradeOrder: 7,
+    emoji: '🔻',
+    links: [{ href: '/equilateral-triangle-grade-7', label: 'משולש שווה־צלעות לכיתה ז׳' }],
+    topics: [{ grade: 7, topic: 16, coverage: 'partial' }],
+    theme: AMBER,
+    kind: 'engine',
+    playPath: '/games/equilateral-triangle-grade7/play'
   },
 ];
 
