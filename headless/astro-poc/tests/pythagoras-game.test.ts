@@ -105,8 +105,9 @@ describe('eliyahu pythagoras game page', () => {
   it('is absent from the public grade 8 and grade 9 theorem pages', () => {
     for (const slug of ['pythagorean-theorem-grade-8', 'pythagorean-theorem-grade-9'] as const) {
       const topic = loadTopicPage(slug);
-      const rel = topic.relatedTopics.find((item) => item.path === PYTHAGORAS_GAME_PATH);
-      assert.equal(rel, undefined, slug);
+      assert.ok(topic.sourceRelatedTopics?.some(item => item.path === PYTHAGORAS_GAME_PATH), slug);
+      assert.equal(topic.relatedTopics.some(item => item.path === PYTHAGORAS_GAME_PATH), false, slug);
+      assert.ok(topic.relatedTopics.length > 0, slug);
     }
   });
 

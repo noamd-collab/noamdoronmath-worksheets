@@ -1427,7 +1427,10 @@ function presentRelatedTopics(data: TopicPageContent): FamilyRelatedTopic[] {
   const children = (CHILD_LANDING_LINKS[data.slug] || []).filter(
     (rel) => !rows.some((row) => row.path === rel.path) && !extra.some((row) => row.path === rel.path)
   );
-  return [...rows, ...extra, ...children].map(isolateRelatedLabel);
+  // Keep the archived links for source parity. Games are offered in the paid teacher catalog.
+  return [...rows, ...extra, ...children]
+    .filter(({ path }) => !/^\/(?:teachers\/)?games(?:[/?#]|$)/.test(path))
+    .map(isolateRelatedLabel);
 }
 
 function isolateJsonLdFaq(jsonLd: Record<string, unknown>): Record<string, unknown> {
