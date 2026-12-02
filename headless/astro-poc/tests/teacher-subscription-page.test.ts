@@ -134,7 +134,7 @@ test('«המנוי שלי» shows a renewing monthly plan, what was bought, and 
   const facts = Object.fromEntries([...main.querySelectorAll('.subscription-facts > div')].map((row) =>
     [clean(row.querySelector('dt')!.textContent), clean(row.querySelector('dd')!.textContent)]));
   assert.deepEqual(facts, {
-    'המסלול': `מסלול חודשי — ${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`,
+    'המסלול': `מסלול חודשי — מחיר החידוש הוא ${PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת כל חודש עד שמבטלים`,
     'החשבון': TEACHER_EMAIL,
     'התשלום האחרון': formatSubscriptionDate(start),
     'התשלום האחרון מכסה עד': nextCharge,
@@ -429,7 +429,7 @@ test('a yearly plan shows its end, says once that it does not renew, and offers 
   assert.ok(note.querySelector('a[href="/cancellation"]'));
   const facts = Object.fromEntries([...main.querySelectorAll('.subscription-facts > div')].map((row) =>
     [clean(row.querySelector('dt')!.textContent), clean(row.querySelector('dd')!.textContent)]));
-  assert.equal(facts['המסלול'], `מסלול שנתי — ${PLANS.yearly.price} ש״ח בתשלום אחד, ל־${PLANS.yearly.days} יום, בלי חידוש אוטומטי`);
+  assert.equal(facts['המסלול'], `מסלול שנתי — תשלום אחד ל־${PLANS.yearly.days} יום, בלי חידוש אוטומטי`);
   assert.equal(facts['הגישה בתוקף עד'], formatSubscriptionDate(end));
 });
 

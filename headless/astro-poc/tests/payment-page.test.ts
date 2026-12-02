@@ -18,7 +18,7 @@ import { transform as compileAstro } from '@astrojs/compiler';
 import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
-import { PLANS } from '../src/lib/checkout';
+import { PLANS, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
 import { TEACHER_FAQ } from '../src/lib/teacherLandingContent';
 import { PAYMENT_TEST_OWNER_EMAIL } from '../src/lib/paymentAccess';
 import { monthlyCoverageEnd } from '../src/lib/teacherSubscription';
@@ -94,7 +94,7 @@ const teachersPage = compilePage('../src/pages/teachers.astro');
 
 const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
-const READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK }, growPurchaseReady: true };
+const READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
 const NOT_READY = { growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
@@ -174,7 +174,7 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
 
     const plans = [...form.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
     assert.equal(plans.length, 2);
-    assert.match(plans[0], new RegExp(`^חודשי — ${PLANS.monthly.price} ש״ח לחודש`));
+    assert.match(plans[0], new RegExp(`^חודשי — ${formatTeacherPrice(teacherOfferAt().prices.monthly)} ש״ח לחודש`));
     assert.match(plans[0], /הוראת קבע/);
     // Until when one charge covers, and what a cancellation leaves in place.
     const covers = plans[0].match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
@@ -182,7 +182,7 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), plans[0]);
     assert.ok(plans[0].includes('אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.'), plans[0]);
     assert.equal(plans[0].includes('לא יהיה חיוב נוסף'), false, 'the form does not promise what only the owner can make true');
-    assert.match(plans[1], new RegExp(`^שנתי — ${PLANS.yearly.price} ש״ח לשנה`));
+    assert.match(plans[1], new RegExp(`^שנתי — ${formatTeacherPrice(teacherOfferAt().prices.yearly)} ש״ח לשנה`));
     assert.match(plans[1], /תשלום אחד\. לא מתחדש אוטומטית\./);
     assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
 
@@ -200,7 +200,10 @@ test('the requested offer renders the selected plan, total and consent before sc
     const form = document.querySelector('form[data-checkout-form]')!;
     assert.equal(form.getAttribute('data-requested-plan'), query === 'unknown' ? null : query);
     assert.equal(form.querySelector('input[name="plan"][checked]')!.getAttribute('value'), plan);
-    assert.equal(form.querySelector('[data-plan-total]')!.textContent, String(PLANS[plan].price));
+    assert.equal(form.querySelector('[data-plan-total]')!.textContent, formatTeacherPrice(teacherOfferAt().prices[plan]));
+    const displayedVat = plan === 'yearly';
+    assert.equal(form.querySelector('.co-summary')!.textContent.includes('כולל מע״מ'), displayedVat);
+    assert.equal(form.querySelector('[data-plan-consent]:not([hidden])')!.textContent.includes('כולל מע״מ'), displayedVat);
     assert.deepEqual([...form.querySelectorAll('[data-plan-consent]:not([hidden])')].map(el => el.getAttribute('data-plan-consent')), [plan]);
     assert.equal(form.querySelector('input[name="terms"]')!.hasAttribute('checked'), false);
     assert.equal(form.querySelector('[data-checkout-login]')!.getAttribute('href'),
@@ -360,19 +363,21 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
   ]);
   assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
   assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.ok(offer.querySelector('.sales-plan.annual .sales-price')!.textContent.includes('כולל מע״מ'));
+  assert.equal(offer.querySelector('.sales-plan:not(.annual) .sales-price')!.textContent.includes('כולל מע״מ'), false);
 
   for (const access of ['anonymous', 'google:teacher@example.test']) {
     const closed = await render(teachersPage, '/teachers', access, NOT_READY);
     assertPrivate(closed.response);
     const note = plansSection(closed.document);
-    assert.match(note.textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./, access);
+    assert.match(note.textContent, /הרכישה במסלול הזה תיפתח בקרוב/, access);
     assert.equal(note.querySelector('a[href^="/payment"], button, form'), null, access);
     assert.equal(closed.html.includes('href="/payment'), false, access);
   }
 
   // Rehearsal: the owner sees the offer before it is open to everyone else.
   const owner = await render(teachersPage, '/teachers', 'google:' + PAYMENT_TEST_OWNER_EMAIL, NOT_READY);
-  assert.equal(plansSection(owner.document).querySelectorAll('a[href^="/payment"]').length, 2);
+  assert.equal(plansSection(owner.document).querySelectorAll('a[href^="/payment"]').length, teacherOfferAt().promotion ? 0 : 1);
 });
 
 test('/teachers no longer promises the tools to anyone with a Google account, in either state', async () => {

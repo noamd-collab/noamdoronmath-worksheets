@@ -1,0 +1,386 @@
+---
+import { formatTeacherPrice, PLANS, teacherOfferAt } from '../lib/checkout';
+import { TEACHER_LAUNCH_END_MS } from '../lib/teacherLaunchOffer';
+const offer = teacherOfferAt();
+const units = [
+  ['days', 'ימים'], ['hours', 'שעות'], ['minutes', 'דקות'], ['seconds', 'שניות'],
+];
+const deadline = new Date(TEACHER_LAUNCH_END_MS - 1);
+const lastDay = deadline.toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' });
+---
+<div class="teacher-launch" role="region" data-teacher-launch aria-labelledby="teacher-launch-title">
+  <div class="teacher-launch__confetti" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="teacher-launch__inner">
+    <div class="teacher-launch__copy">
+      <p class="teacher-launch__kicker">
+        <svg class="teacher-launch__mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="#e6a534" stroke="#22305a" stroke-width="1.3" stroke-linejoin="round" d="M12 1.8 14.7 8.2 21.4 8.8 16.4 13.4 18 20 12 16.6 6 20 7.6 13.4 2.6 8.8 9.3 8.2Z"></path>
+        </svg>
+        אזור המורים
+      </p>
+      <p id="teacher-launch-title" class="teacher-launch__title">בנו דף עבודה לכיתה שלכם לפי נושא ורמה</p>
+    </div>
+    {offer.promotion && (
+      <div class="teacher-launch__offer" data-teacher-launch-offer data-expires={TEACHER_LAUNCH_END_MS}>
+        <div class="teacher-launch__terms">
+          <p class="teacher-launch__punch">
+            <strong>הנחת השקה של <bdi>30%</bdi></strong> למצטרפים בדצמבר 2026.
+            <span class="teacher-launch__promise">הנחה כזו לא תחזור!</span>
+          </p>
+          <p class="teacher-launch__prices">
+            <span><bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש הראשון, אחריו <bdi>{formatTeacherPrice(PLANS.monthly.price)} ₪</bdi> לחודש.</span>
+            <span>מנוי שנתי בתשלום אחד של <bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> במקום <bdi>{formatTeacherPrice(PLANS.yearly.price)} ₪</bdi>. המחירים כוללים מע״מ.</span>
+          </p>
+        </div>
+        <div class="teacher-launch__clock">
+          <p id="teacher-launch-clock-label">עד לסיום הנחת ההשקה</p>
+          <div class="teacher-launch__digits" role="timer" aria-live="off" aria-labelledby="teacher-launch-clock-label" data-teacher-countdown hidden>
+            {units.map(([unit, label]) => (
+              <span class="teacher-launch__unit">
+                <bdi dir="ltr" data-unit={unit}></bdi>
+                <span>{label}</span>
+              </span>
+            ))}
+          </div>
+          <small>עד סוף <bdi>{lastDay}</bdi> (שעון ישראל)</small>
+        </div>
+      </div>
+    )}
+    <a class="teacher-launch__go" href="/teachers#pricing">למחירים בדף המורים</a>
+    <button type="button" class="teacher-launch__close" data-teacher-launch-dismiss aria-label="סגירת ההודעה על אזור המורים">
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+</div>
+<style>
+  .teacher-launch {
+    position: relative;
+    background: #fff6df;
+    color: #22305a;
+    border-block-end: 2px solid #22305a;
+    box-shadow: inset 0 4px 0 #e6a534;
+  }
+  .teacher-launch__confetti {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 12px;
+    margin: 0;
+    padding-inline: 10px;
+    pointer-events: none;
+  }
+  .teacher-launch__confetti span {
+    display: block;
+    width: 7px;
+    height: 8px;
+    background: #e5735c;
+    border-radius: 1px;
+    transform: rotate(16deg);
+    opacity: 0.9;
+  }
+  .teacher-launch__confetti span:nth-child(3n) {
+    width: 8px;
+    height: 8px;
+    background: #e6a534;
+    border-radius: 50%;
+    transform: none;
+  }
+  .teacher-launch__confetti span:nth-child(3n + 1) {
+    width: 5px;
+    height: 11px;
+    background: #2a7c7a;
+    border-radius: 1px;
+    transform: rotate(-18deg);
+  }
+  .teacher-launch[data-live] .teacher-launch__confetti span {
+    animation: teacher-confetti 2.4s ease-in-out infinite;
+  }
+  .teacher-launch[data-live] .teacher-launch__confetti span:nth-child(2n) { animation-delay: 0.35s; }
+  .teacher-launch[data-live] .teacher-launch__confetti span:nth-child(3n) {
+    animation-name: teacher-confetti-dot;
+    animation-delay: 0.7s;
+  }
+  .teacher-launch[data-live] .teacher-launch__confetti span:nth-child(3n + 1) {
+    animation-name: teacher-confetti-tilt;
+  }
+  .teacher-launch[data-live] .teacher-launch__mark {
+    animation: teacher-twinkle 2.2s ease-in-out infinite;
+  }
+  @keyframes teacher-confetti {
+    0%, 100% { transform: translateY(0) rotate(16deg); opacity: 0.85; }
+    50% { transform: translateY(-3px) rotate(16deg); opacity: 1; }
+  }
+  @keyframes teacher-confetti-dot {
+    0%, 100% { transform: translateY(0); opacity: 0.85; }
+    50% { transform: translateY(-3px); opacity: 1; }
+  }
+  @keyframes teacher-confetti-tilt {
+    0%, 100% { transform: translateY(0) rotate(-18deg); opacity: 0.85; }
+    50% { transform: translateY(-3px) rotate(-18deg); opacity: 1; }
+  }
+  @keyframes teacher-twinkle {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.88); opacity: 0.75; }
+  }
+  .teacher-launch__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 4px clamp(14px, 2vw, 28px);
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-block: 8px 12px;
+    padding-inline: 20px 64px;
+  }
+  .teacher-launch__copy {
+    grid-area: 1 / 1;
+    align-self: end;
+    min-width: 0;
+  }
+  .teacher-launch__kicker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 2px;
+    font-family: 'Secular One', 'Secular One Fallback', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+    color: #a84434;
+  }
+  .teacher-launch__mark {
+    display: block;
+    flex: none;
+    transform-origin: center;
+  }
+  .teacher-launch__title {
+    margin: 0;
+    font-family: 'Secular One', 'Secular One Fallback', sans-serif;
+    font-size: clamp(22px, 2.5vw, 32px);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .teacher-launch__offer { display: contents; }
+  .teacher-launch__terms { grid-area: 2 / 1; align-self: start; }
+  .teacher-launch__prices {
+    margin: 2px 0 0;
+    font: 500 15px/1.45 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__prices bdi { white-space: nowrap; font-weight: 750; }
+  .teacher-launch__clock {
+    grid-area: 1 / 2 / span 2;
+    justify-self: start;
+    width: max-content;
+    padding: 8px 12px;
+    border-radius: 14px 5px 14px 6px;
+    background: #22305a;
+    color: #fff6df;
+    text-align: center;
+  }
+  .teacher-launch__clock p {
+    margin: 0; color: #ffce72;
+    font: 750 14px/1.35 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__clock small {
+    display: block; margin-block-start: 4px;
+    font: 500 12px/1.35 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__digits:not([hidden]) {
+    display: grid; grid-template-columns: repeat(4, minmax(40px, 1fr));
+    direction: rtl; margin-block: 5px;
+  }
+  .teacher-launch__unit {
+    display: grid; gap: 2px; padding-inline: 5px;
+    font: 500 12px/1.2 Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .teacher-launch__unit + .teacher-launch__unit { border-inline-start: 1px solid #69749a; }
+  .teacher-launch__unit bdi {
+    color: #fff; font-size: 24px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  .teacher-launch__punch {
+    margin: 4px 0 0;
+    font-family: Heebo, 'Heebo Fallback', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .teacher-launch__punch strong {
+    font-size: 1.12em;
+    font-weight: 800;
+  }
+  .teacher-launch__promise {
+    color: #1f6462;
+  }
+  .teacher-launch__go {
+    grid-area: 1 / 3 / span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 14px;
+    background: #e6a534;
+    color: #22305a;
+    border: 2px solid #22305a;
+    border-radius: 16px 6px 18px 8px / 8px 18px 6px 16px;
+    box-shadow: 3px 3px 0 #22305a;
+    font-family: Heebo, 'Heebo Fallback', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .teacher-launch__go:hover {
+    background: #f3c56a;
+  }
+  .teacher-launch__go:focus-visible,
+  .teacher-launch__close:focus-visible {
+    outline: 3px solid #1f6462;
+    outline-offset: 2px;
+  }
+  .teacher-launch__close {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #fbfaf5;
+    color: #22305a;
+    border: 2px solid #22305a;
+    border-radius: 12px 4px 14px 6px / 6px 14px 4px 12px;
+    font-family: Heebo, 'Heebo Fallback', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  @media (max-width: 840px) {
+    .teacher-launch__inner {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding-inline: 14px;
+      gap: 8px 12px;
+    }
+    .teacher-launch__copy { grid-area: 1 / 1 / auto / -1; padding-inline-end: 48px; }
+    .teacher-launch__title { font-size: 22px; }
+    .teacher-launch__terms {
+      grid-area: 2 / 1 / auto / -1;
+      /* Leave room at the left for the floating accessibility launcher. */
+      padding-inline-end: max(42px, calc(6vw + 14px));
+    }
+    .teacher-launch__punch { font-size: 15px; }
+    .teacher-launch__clock { grid-area: 3 / 1; }
+    .teacher-launch__go { grid-area: 3 / 2; justify-self: start; }
+    .teacher-launch__inner:not(:has(.teacher-launch__offer)) .teacher-launch__go { grid-area: 2 / 1; }
+    .teacher-launch__close { inset-inline-end: 8px; }
+  }
+  @media (max-width: 500px) {
+    .teacher-launch__inner { grid-template-columns: minmax(0, 1fr); }
+    .teacher-launch__prices span { display: block; }
+    .teacher-launch__go { grid-area: 4 / 1; padding-inline: 18px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+    .teacher-launch__inner { padding-inline-end: max(106px, calc(6vw + 74px)); }
+    .teacher-launch__close { inset-inline-end: max(54px, calc(6vw + 28px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .teacher-launch[data-live] .teacher-launch__confetti span,
+    .teacher-launch[data-live] .teacher-launch__mark {
+      animation: none;
+    }
+  }
+  :global(html.nd-motion-off) .teacher-launch[data-live] .teacher-launch__confetti span,
+  :global(html.noam-a11y-motion) .teacher-launch[data-live] .teacher-launch__confetti span,
+  :global(html[data-nd-motion='off']) .teacher-launch[data-live] .teacher-launch__confetti span,
+  :global(html.nd-motion-off) .teacher-launch[data-live] .teacher-launch__mark,
+  :global(html.noam-a11y-motion) .teacher-launch[data-live] .teacher-launch__mark,
+  :global(html[data-nd-motion='off']) .teacher-launch[data-live] .teacher-launch__mark {
+    animation: none;
+  }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-teacher-launch]');
+  if (root) {
+    const offer = root.querySelector<HTMLElement>('[data-teacher-launch-offer]');
+    const countdown = offer?.querySelector<HTMLElement>('[data-teacher-countdown]');
+    const digits = countdown?.querySelectorAll<HTMLElement>('[data-unit]');
+    const end = Number(offer?.dataset.expires);
+    let timer: number;
+    function refreshOffer() {
+      window.clearTimeout(timer);
+      if (!offer?.isConnected) return;
+      const remaining = end - Date.now();
+      if (!(remaining > 0)) {
+        offer.remove();
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      const values = [
+        Math.floor(seconds / 86400),
+        Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+      ];
+      digits?.forEach((digit, index) => {
+        const value = String(values[index]).padStart(2, '0');
+        if (digit.textContent !== value) digit.textContent = value;
+      });
+      if (countdown) countdown.hidden = false;
+      if (!document.hidden) timer = window.setTimeout(refreshOffer, remaining % 1000 || 1000);
+    }
+    refreshOffer();
+    window.addEventListener('pageshow', refreshOffer);
+    document.addEventListener('visibilitychange', refreshOffer);
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let onScreen = true;
+    const motionOff = () => {
+      const html = document.documentElement;
+      return (
+        motionQuery.matches ||
+        html.classList.contains('nd-motion-off') ||
+        html.classList.contains('noam-a11y-motion') ||
+        html.getAttribute('data-nd-motion') === 'off' ||
+        document.hidden ||
+        !onScreen
+      );
+    };
+    const sync = () => {
+      if (motionOff()) root.removeAttribute('data-live');
+      else root.setAttribute('data-live', '');
+    };
+    root.querySelector<HTMLButtonElement>('[data-teacher-launch-dismiss]')?.addEventListener('click', () => {
+      root.remove();
+      window.clearTimeout(timer);
+      window.removeEventListener('pageshow', refreshOffer);
+      document.removeEventListener('visibilitychange', refreshOffer);
+    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        onScreen = entries.some((entry) => entry.isIntersecting);
+        sync();
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(root);
+    document.addEventListener('visibilitychange', sync);
+    motionQuery.addEventListener('change', sync);
+    new MutationObserver(sync).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-nd-motion'],
+    });
+    sync();
+  }
+</script>

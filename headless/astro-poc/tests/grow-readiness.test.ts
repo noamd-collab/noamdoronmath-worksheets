@@ -10,7 +10,7 @@ import business from '../src/data/business.json';
 import { loadSitePage } from '../src/lib/sitePages';
 import { PRIVATE_LESSON } from '../src/lib/privateLesson';
 import {
-  PLANS,
+  PLANS, formatTeacherPrice, teacherOfferAt,
   buildPaymentRedirect,
   normalizePhone,
   validateCheckout,
@@ -154,6 +154,9 @@ describe('Grow readiness — required legal sections', () => {
       assert.ok(used < 14);
       assert.ok(text.includes(`${used} ימים אחרי התשלום`), `${slug}: the monthly example is inside the 14 days`);
       assert.ok(text.includes(`${agorot(PLANS.monthly.price, PLANS.monthly.days - used, PLANS.monthly.days)} ש״ח`), `${slug}: monthly refund ${used} days after the first purchase`);
+      const firstMonth = teacherOfferAt(Date.parse('2026-12-15T12:00:00+02:00')).prices.monthly;
+      const promoRefund = agorot(firstMonth, PLANS.monthly.days - used, PLANS.monthly.days);
+      assert.ok(text.includes(`${promoRefund} ש״ח למי ששילם ${formatTeacherPrice(firstMonth)} ש״ח`), `${slug}: refund on the discounted first month`);
       assert.ok(text.includes('אחרי 14 יום אין החזר על חודש ששולם'), `${slug}: no refund for a paid month after the 14 days`);
       assert.ok(!text.includes('19.50'), `${slug}: the old pro-rata monthly example is gone`);
     }
@@ -214,9 +217,11 @@ describe('Grow readiness — required legal sections', () => {
     const purchase = loadSitePage('privacy').blocks.find((block) => block.type === 'p' && block.text.startsWith('נאספים שם פרטי, שם משפחה, מספר טלפון'));
     assert.ok(purchase && purchase.type === 'p');
     assert.ok(purchase.text.endsWith('כשמבטלים מנוי בכפתור שבאזור המורים, נשמר מועד הביטול, והודעה על הביטול — כתובת הדוא״ל של החשבון, המסלול ומועד סיום הגישה — נשלחת לנועם באמצעות שירות הדוא״ל Inkbox.'));
-    // Changed pages carry today's date.
-    for (const slug of ['terms', 'cancellation', 'privacy']) assert.ok(pageText(slug).includes('עודכן לאחרונה: 1 בדצמבר 2026'), slug);
-    assert.ok(html.includes('עודכן לאחרונה: 1 בדצמבר 2026'));
+    for (const slug of ['terms', 'purchase-terms', 'cancellation']) {
+      assert.ok(pageText(slug).includes('עודכן לאחרונה: 2 בדצמבר 2026'), slug);
+    }
+    assert.ok(html.includes('עודכן לאחרונה: 2 בדצמבר 2026'));
+    assert.ok(pageText('privacy').includes('עודכן לאחרונה: 1 בדצמבר 2026'));
   });
 
   it('delivery page explains that the service is digital and when access opens', () => {
@@ -322,11 +327,13 @@ describe('Grow readiness — checkout page', () => {
 
   it('the plans are what the Grow pages charge', () => {
     assert.deepEqual(PLANS.monthly, { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true });
-    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 400, label: 'שנתי', recurring: false });
-    const migration = readFileSync('../../supabase/migrations/20261130120000_teacher_entitlements_grow_plans.sql', 'utf8');
+    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 325, label: 'שנתי', recurring: false });
+    const migration = readFileSync('../../supabase/migrations/20261202010000_teacher_entitlements_yearly_325.sql', 'utf8')
+      .replace(/\s+/g, ' ');
     for (const plan of Object.values(PLANS)) {
-      assert.ok(migration.includes(`expected_days := ${plan.grantDays}; expected_amount := ${plan.price * 100};`),
-        `the grant function must expect ${plan.id}: ${plan.grantDays} days, ${plan.price * 100} agorot`);
+      const amounts = plan.id === 'yearly' ? [22750, plan.price * 100, 40000] : [2730, plan.price * 100];
+      const expected = `p_plan = '${plan.id}' then expected_days := ${plan.grantDays}; allowed_amounts := array[${amounts.join(', ')}];`;
+      assert.ok(migration.includes(expected), `the grant function must accept the supported ${plan.id} charges`);
     }
   });
 });
@@ -349,7 +356,7 @@ describe('Grow readiness — checkout validation', () => {
       assert.equal(result.value.phoneNational, '507746289');
       assert.equal(result.value.phone, '0507746289');
       assert.equal(result.value.plan, 'yearly');
-      assert.equal(PLANS.yearly.price, 400);
+      assert.equal(PLANS.yearly.price, 325);
     }
   });
 
@@ -382,7 +389,7 @@ describe('Grow readiness — checkout validation', () => {
       { GROW_PAYMENT_URL_YEARLY: 'https://pay.grow.business/example' }
     );
     assert.ok(url?.startsWith('https://pay.grow.business/example?'));
-    assert.ok(url?.includes('sum=400'));
+    assert.equal(new URL(url!).searchParams.get('sum'), formatTeacherPrice(teacherOfferAt().prices.yearly));
     assert.ok(url?.includes('phone=507746289'));
   });
 });

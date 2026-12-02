@@ -525,7 +525,9 @@ const protectedFiles: Record<string, string> = {
   // Removing those five exact lines restores bf7bb941; no key is committed,
   // and tests/env-schema-parity.test.ts keeps the preview config in step.
   // This is a reviewed configuration change, not a regen.
-  'astro.config.mjs': '50ceb92c0fdc63420f9d576d8b2997e09e36445f2ee24d5171ea778473fd87a2',
+  // December pricing adds three optional server-side Grow checkout links. Removing
+  // their declarations restores 50ceb92c; no other configuration changed.
+  'astro.config.mjs': 'a2e0048fb83b5363e079c82a1233518afd278f1b7ca7ad3df49ebbcc8978d9d7',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
