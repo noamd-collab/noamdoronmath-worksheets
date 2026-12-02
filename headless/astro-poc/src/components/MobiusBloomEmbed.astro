@@ -100,26 +100,28 @@ const { formula = 'full' } = Astro.props;
 </style>
 
 <script>
+  import { sitePrefersReducedMotion } from '../lib/motionPreference.js';
+
   const root = document.querySelector<HTMLElement>('[data-mobius-embed]');
   if (root && 'IntersectionObserver' in window) {
     root.hidden = false;
     const mount = root.querySelector<HTMLElement>('[data-mobius-mount]')!;
     const toggle = root.querySelector<HTMLButtonElement>('.mbe__toggle')!;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const siteMotionOff = () => document.documentElement.matches('.nd-motion-off, .noam-a11y-motion, [data-nd-motion="off"]');
     let world: ReturnType<typeof import('../lib/mobius/mobius.js').createMobiusScene> | undefined;
     let visible = false;
-    let siteReduced = siteMotionOff();
-    let userPaused = reduce.matches || siteReduced;
+    let userPaused = false;
     let disposed = false;
 
     const sync = () => {
       if (!world) return;
-      const shouldPlay = visible && !userPaused && !document.hidden;
+      const sitePaused = sitePrefersReducedMotion();
+      const paused = sitePaused || userPaused;
+      const shouldPlay = visible && !paused && !document.hidden;
       if (shouldPlay !== world.playing) world.setPlaying(shouldPlay);
-      toggle.dataset.paused = String(userPaused);
-      toggle.setAttribute('aria-pressed', String(userPaused));
-      toggle.setAttribute('aria-label', userPaused ? 'הפעלת האנימציה' : 'השהיית האנימציה');
+      toggle.disabled = sitePaused;
+      toggle.dataset.paused = String(paused);
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.setAttribute('aria-label', sitePaused ? 'האנימציה מושהית בהגדרות הנגישות' : paused ? 'הפעלת האנימציה' : 'השהיית האנימציה');
     };
 
     const nearViewport = new IntersectionObserver(async ([entry]) => {
@@ -144,20 +146,8 @@ const { formula = 'full' } = Astro.props;
     nearViewport.observe(mount);
     onScreen.observe(mount);
     toggle.addEventListener('click', () => { userPaused = !userPaused; sync(); });
-    const pauseForPreference = () => {
-      userPaused = true;
-      sync();
-    };
-    const onReducedMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) pauseForPreference();
-    };
-    const preferenceChanges = new MutationObserver(() => {
-      const current = siteMotionOff();
-      if (current && !siteReduced) pauseForPreference();
-      siteReduced = current;
-    });
+    const preferenceChanges = new MutationObserver(sync);
     preferenceChanges.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-nd-motion'] });
-    reduce.addEventListener('change', onReducedMotionChange);
     window.addEventListener('pageshow', sync);
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pagehide', (event) => {
@@ -168,7 +158,6 @@ const { formula = 'full' } = Astro.props;
       preferenceChanges.disconnect();
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('pageshow', sync);
-      reduce.removeEventListener('change', onReducedMotionChange);
       world?.dispose();
     });
   }
