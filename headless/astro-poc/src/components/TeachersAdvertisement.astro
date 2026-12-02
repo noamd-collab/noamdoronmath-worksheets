@@ -1,7 +1,7 @@
 ---
 const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשובות לבחירה'];
 ---
-<section id="teachers-launch-promo" class="tlp" data-teachers-ad dir="rtl" aria-labelledby="tlp-title">
+<div role="region" id="teachers-launch-promo" class="tlp" data-teachers-ad dir="rtl" aria-labelledby="tlp-title">
   <div class="tlp__confetti" aria-hidden="true">
     {[1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3].map(color => <span class={`c${color}`}></span>)}
   </div>
@@ -86,7 +86,7 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
     <a class="tlp__cta" href="/teachers">לאזור המורים ←</a>
     <button type="button" class="tlp__close" aria-label="סגירת הפרסומת לאזור המורים" hidden>×</button>
   </div>
-</section>
+</div>
 
 <style>
 .tlp {
