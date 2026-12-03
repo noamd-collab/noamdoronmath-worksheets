@@ -135,6 +135,7 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     const rendered = Date.now();
     const { response, html, document } = await render(paymentPage, '/payment', access, READY);
     assert.equal(response.status, 200);
+    assert.equal(document.title, 'תשלום על אזור המורים | נועם דורון מתמטיקה');
     assertPrivate(response);
     assert.equal(response.headers.has('x-robots-tag'), false, 'the open page keeps the indexing it had for the owner view');
     const main = document.querySelector('main#checkout-main')!;
@@ -406,9 +407,10 @@ test('/teachers no longer promises the tools to anyone with a Google account, in
 test('the public teacher page exposes its sales metadata, one H1 and matching FAQ structured data', async () => {
   const { document } = await render(teachersPage, '/teachers', 'anonymous', READY);
   assert.equal(document.title, 'נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳');
-  assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח.');
+  assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word.');
   const opening = document.querySelector('#teacher-start h1 + p');
-  assert.equal(opening?.textContent, 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.');
+  assert.equal(opening?.textContent, 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך דקות בודדות.');
+  assert.equal(document.querySelector('.sales-benefits + p')?.textContent, 'אפשר להוסיף ב-Word סעיפים משלכם, והמערכת שומרת את הדפים שיצרתם כך שאפשר להמשיך מאיפה שהפסקתם.');
   assert.equal(opening?.nextElementSibling?.textContent, 'נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.');
   assert.equal(document.querySelectorAll('main h1').length, 1);
   assert.ok(document.getElementById('teacher-start'), 'the existing skip target is in the new landing');

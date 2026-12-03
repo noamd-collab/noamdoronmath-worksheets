@@ -115,6 +115,7 @@ const gradePool = buildGradeLoopPool(grade);
     <header class="grade-hub__header">
       <div class="grade-hub__header-main">
         <h1>{hub.h1}</h1>
+        <p class="grade-hub__track-link"><a href="/teachers" data-peek="teachers">אזור המורים</a></p>
         {hub.lead && <p class="grade-hub__lead">{hub.lead}</p>}
         {
           hub.lead && hub.catalogCta && (
@@ -134,13 +135,6 @@ const gradePool = buildGradeLoopPool(grade);
               <a class="grade-hub__cta" href={hub.catalogCta.href} data-peek="ws">
                 {hub.catalogCta.label}
               </a>
-            </p>
-          )
-        }
-        {
-          hub.teachersLink && (
-            <p class="grade-hub__track-link">
-              <a href={hub.teachersLink.href} data-peek="teachers">{hub.teachersLink.label}</a>
             </p>
           )
         }

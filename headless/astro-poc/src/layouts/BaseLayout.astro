@@ -30,6 +30,7 @@ interface Props {
   companionGrade?: number | null;
   companionTeacher?: boolean;
   title?: string;
+  preserveDocumentTitle?: boolean;
   description?: string;
   socialCopy?: { title: string; description: string };
   ogImage?: string;
@@ -131,7 +132,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     <meta name="theme-color" content="#fbfaf5" />
     <meta data-noam-seo name="robots" content={robots} />
     <link data-noam-seo rel="canonical" href={canonical} />
-    <title data-noam-seo>{resolvedTitle}</title>
+    <title data-noam-seo>{Astro.props.preserveDocumentTitle ? title : resolvedTitle}</title>
     <meta data-noam-seo name="description" content={resolvedDescription} />
     {social.map((tag) =>
       tag.property ? (
