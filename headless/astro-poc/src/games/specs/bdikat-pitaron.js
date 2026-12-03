@@ -220,12 +220,13 @@
     function render() {
       ES.forEach(function (q, i) {
         var t = ctx.el('rt' + i);
+        if (!t) return;
         t.textContent = solved[i] != null ? String(solved[i]) : (last[i] != null ? String(last[i]) : '');
         t.setAttribute('fill', solved[i] != null ? GOOD : WARM);
         ctx.el('rw' + i).setAttribute('stroke', solved[i] != null ? GOOD : (selE === i ? MAIN : LINE));
         ctx.el('rw' + i).setAttribute('fill', solved[i] != null ? GOOD_SOFT : SOFT);
       });
-      [2, 3, 5].forEach(function (n) { ctx.el('t' + n).setAttribute('opacity', solved.indexOf(n) >= 0 ? '0.35' : '1'); });
+      [2, 3, 5].forEach(function (n) { var tn = ctx.el('t' + n); if (tn) tn.setAttribute('opacity', solved.indexOf(n) >= 0 ? '0.35' : '1'); });
       paintSel();
     }
     function confirm(n, e) {

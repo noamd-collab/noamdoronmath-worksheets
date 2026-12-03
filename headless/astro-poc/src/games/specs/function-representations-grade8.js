@@ -52,6 +52,7 @@
       o.on(vals, act, acted);
     }
     function bump(i, d) {
+      if (!o.rows[i]) return;
       vals[i] = Math.max(o.rows[i].min, Math.min(o.rows[i].max, vals[i] + d));
       act = i; ctx.sfx('tick'); paint(true);
     }
