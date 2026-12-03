@@ -307,7 +307,7 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(page.includes('לא מתחדש אוטומטית'), 'yearly: one payment, no renewal');
     assert.ok(page.includes('מתחדש אוטומטית כל חודש'), 'monthly: renews every month');
     assert.ok(page.includes('הוראת קבע'));
-    assert.ok(page.includes('PLANS.monthly.price') && page.includes('PLANS.yearly.price'), 'prices are read from PLANS');
+    assert.ok(page.includes('PLANS.monthly.price') && page.includes('offer.regular.yearly'), 'prices are read from PLANS and the dated offer');
     assert.ok(!/\b(18|180)\b/.test(page), 'the old one-time prices are gone');
     assert.ok(!page.includes('אין הוראת קבע') && !page.includes('ללא חיוב חוזר'));
     assert.ok(page.includes('data-plan-consent="monthly"') && page.includes('data-plan-consent="yearly"'),
@@ -329,11 +329,14 @@ describe('Grow readiness — checkout page', () => {
 
   it('the plans are what the Grow pages charge', () => {
     assert.deepEqual(PLANS.monthly, { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true });
-    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 325, label: 'שנתי', recurring: false });
-    const migration = readFileSync('../../supabase/migrations/20261202010000_teacher_entitlements_yearly_325.sql', 'utf8')
+    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 399, label: 'שנתי', recurring: false });
+    // December 2026: regular 325, launch 227.50. From 1 Jan 2027: 399 (Noam, 3 Dec 2026).
+    assert.deepEqual(teacherOfferAt(Date.parse('2026-12-31T23:59:59+02:00')), { promotion: true, regular: { monthly: 39, yearly: 325 }, prices: { monthly: 27.3, yearly: 227.5 } });
+    assert.deepEqual(teacherOfferAt(Date.parse('2027-01-01T00:00:00+02:00')), { promotion: false, regular: { monthly: 39, yearly: 399 }, prices: { monthly: 39, yearly: 399 } });
+    const migration = readFileSync('../../supabase/migrations/20261203170000_teacher_entitlements_yearly_399.sql', 'utf8')
       .replace(/\s+/g, ' ');
     for (const plan of Object.values(PLANS)) {
-      const amounts = plan.id === 'yearly' ? [22750, plan.price * 100, 40000] : [2730, plan.price * 100];
+      const amounts = plan.id === 'yearly' ? [22750, 32500, plan.price * 100, 40000] : [2730, plan.price * 100];
       const expected = `p_plan = '${plan.id}' then expected_days := ${plan.grantDays}; allowed_amounts := array[${amounts.join(', ')}];`;
       assert.ok(migration.includes(expected), `the grant function must accept the supported ${plan.id} charges`);
     }
@@ -358,7 +361,7 @@ describe('Grow readiness — checkout validation', () => {
       assert.equal(result.value.phoneNational, '507746289');
       assert.equal(result.value.phone, '0507746289');
       assert.equal(result.value.plan, 'yearly');
-      assert.equal(PLANS.yearly.price, 325);
+      assert.equal(PLANS.yearly.price, 399);
     }
   });
 

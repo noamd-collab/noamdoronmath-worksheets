@@ -606,6 +606,10 @@ describe('exact-design protected live-baseline boundaries', () => {
         const yearly = "      GROW_PAYMENT_URL_YEARLY_325: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
         const release = "      GROW_NEW_PURCHASES_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
         const lesson = "      GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        // Noam, 3 Dec 2026: after the launch the regular yearly product is the 399 one, so its link replaces the 325 one.
+        const yearly399 = yearly.replace('GROW_PAYMENT_URL_YEARLY_325', 'GROW_PAYMENT_URL_YEARLY_399');
+        assert.equal(content.split(yearly399).length, 2, 'the 399 yearly link is declared once, in place of the 325 one');
+        content = content.replace(yearly399, yearly);
         assert.equal(content.split(yearly + release + lesson).length, 2, 'the lesson link is declared once beside the existing Grow links');
         content = content.replace(yearly + release + lesson, yearly);
       }
