@@ -178,7 +178,7 @@ test('the real Astro control renders visible edition labels and every level link
   assert.equal(one.querySelectorAll('.topic-worksheet-edition-note').length, groups[0].note ? 1 : 0);
 
   // Two editions support different levels. Readers with and without authored hints share one group.
-  const mixed = groups.map((edition, ei) => ({
+  const mixed: TopicWorksheetEditionLinks[] = groups.map((edition, ei) => ({
     ...edition,
     levels: edition.levels.map((level, li) => {
       const reader = { href: '/ramzi-partial?pdf='+(ei * 3 + li + 1).toString(16).padStart(32,'0'), label: 'רמזי' };
@@ -187,6 +187,7 @@ test('the real Astro control renders visible edition labels and every level link
       return level;
     }),
   }));
+  mixed.push({...groups[0], editionId:'print-only-r1', label:'סדרה להדפסה בלבד'});
   const pickers = ['hero-picker','body-picker'];
   const rendered = await Promise.all(pickers.map(id => container.renderToString(component,{props:{id,editions:mixed}})));
   const mixedDoc = parseHTML(rendered.join('')).document;
@@ -204,6 +205,8 @@ test('the real Astro control renders visible edition labels and every level link
     assert.equal(assistant.querySelectorAll('img').length,1);
     assert.equal(assistant.querySelector('img')!.getAttribute('alt'),'');
     const readers = [...assistant.querySelectorAll('a.partial-ramzi-link')];
+    assert.deepEqual([...assistant.querySelectorAll('[data-ramzi-edition]')].map(node => node.getAttribute('data-ramzi-edition')),
+      groups.map(edition => edition.editionId), 'each supported edition has exactly one subgroup');
     const supported = mixed.flatMap(edition => edition.levels.flatMap(level => {
       const reader = level.partialHints ?? level.sectionChat;
       return reader ? [{edition, level, href:reader.href}] : [];
