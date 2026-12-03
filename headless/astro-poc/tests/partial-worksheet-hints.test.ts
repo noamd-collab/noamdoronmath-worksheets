@@ -49,7 +49,10 @@ describe('partial worksheet pin bindings',() => {
         assert.equal(group.querySelector('legend')!.textContent,'בחירת סעיף בשאלה 6');
         assert.equal(questionMarks[0]!.textContent,'?');
         const focus = t.mock.method(buttons[0]!,'focus',() => {});
+        const scroll = t.mock.fn();
+        group.scrollIntoView = scroll;
         questionMarks[0]!.click();
+        assert.deepEqual(scroll.mock.calls[0]?.arguments,[{block:'center',inline:'nearest'}]);
         assert.equal(focus.mock.callCount(),1);
         assert.deepEqual(opened,[]);
         assert.equal(group.querySelectorAll('button').length,2);

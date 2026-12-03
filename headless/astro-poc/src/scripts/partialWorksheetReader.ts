@@ -236,7 +236,10 @@ export function displayPins(sections: SelectableSection[], page: number,
     const single = parts.length === 1;
     const mark = helpPin('question-pin',single ? 'פתיחת רמזי · '+label(anchor) : name,single ? 'hints' : group.id);
     mark.dataset.question = String(q);
-    mark.onclick = single ? () => open(anchor,mark) : () => group.querySelector('button')!.focus();
+    mark.onclick = single ? () => open(anchor,mark) : () => {
+      group.querySelector('button')!.focus({preventScroll:true});
+      group.scrollIntoView({block:'center',inline:'nearest'});
+    };
     place(mark,anchor,centers[anchorIndex]);
   }
 }
