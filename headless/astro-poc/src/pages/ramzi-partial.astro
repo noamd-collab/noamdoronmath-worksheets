@@ -2,6 +2,7 @@
 import pdfEngine from 'pdfjs-dist/build/pdf.min.js?url';
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import '../styles/partialWorksheetGlossary.css';
+const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
 ---
 <!doctype html>
 <html lang="he" dir="rtl">
@@ -35,7 +36,8 @@ import '../styles/partialWorksheetGlossary.css';
           </label>
           <div class="zoom"><button id="zoom" type="button" aria-pressed="false">הגדלה</button></div>
         </div>
-        <label id="section-picker" for="choose-section" hidden>עזרה מרמזי
+        <label id="section-picker" for="choose-section" hidden>
+          <span class="ramzi-identity"><img src={ramziPortrait} alt="" width="44" height="44" />עזרה מרמזי</span>
           <select id="choose-section"><option value="" disabled selected>בחירת שאלה וסעיף</option></select>
         </label>
         <div class="workspace">
@@ -44,7 +46,10 @@ import '../styles/partialWorksheetGlossary.css';
           </div>
           <div id="pin-list" hidden aria-label="רמזים בעמוד"></div>
           <section id="hints" hidden aria-labelledby="hint-title" tabindex="-1">
-            <div class="hint-heading"><h2 id="hint-title"></h2><button id="close-hints" type="button" aria-label="סגירת הרמזים">סגירה</button></div>
+            <div class="hint-heading">
+              <div class="ramzi-identity"><img src={ramziPortrait} alt="" width="44" height="44" /><h2 id="hint-title"></h2></div>
+              <button id="close-hints" type="button" aria-label="סגירת הרמזים">סגירה</button>
+            </div>
             <div id="hint-choices" role="group" aria-label="בחירת רמז" hidden>
               {['רמז ראשון','רמז שני','רמז שלישי'].map((text,i) =>
                 <button type="button" aria-controls="hint-list" aria-pressed="false" data-hint={i+1}>{text}</button>
@@ -96,7 +101,9 @@ import '../styles/partialWorksheetGlossary.css';
   .tools { flex-wrap:wrap; justify-content:space-between; max-width:50rem; margin:.8rem 0 }
   button { border:1px solid #abc0c2; color:#173f49; border-radius:.45rem; background:white; padding:.5rem .8rem; min-height:44px; min-width:44px; font:inherit; cursor:pointer }
   #reviewed-pages,#section-picker { display:flex; align-items:center; gap:.4rem; font-size:.9rem }
-  #section-picker { margin-block:.6rem; font-weight:700 }
+  #section-picker { margin-block:.6rem; font-weight:700; flex-wrap:wrap }
+  .ramzi-identity { display:inline-flex; align-items:center; gap:.45rem; min-width:0 }
+  .ramzi-identity img { flex:none; display:block }
   select { min-height:44px; max-width:100%; padding:.4rem; border:1px solid #abc0c2; border-radius:.45rem; background:white; color:#173f49; font:inherit }
   select:focus-visible { outline:3px solid #a15317; outline-offset:2px }
   button:disabled { opacity:.45; cursor:default }
