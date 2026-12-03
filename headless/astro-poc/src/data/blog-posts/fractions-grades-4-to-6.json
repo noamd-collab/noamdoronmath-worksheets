@@ -207,5 +207,22 @@
     "liveUrl": "https://www.noamdoronmath.co.il/post/%D7%A9%D7%91%D7%A8%D7%99%D7%9D-%D7%9C%D7%9B%D7%99%D7%AA%D7%95%D7%AA-%D7%93-%D7%A2%D7%93-%D7%95",
     "capturedAt": "2026-12-03T18:41:14Z",
     "bodyChars": 4357
-  }
+  },
+  "jsonLd": [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "שברים לכיתות ד׳ עד ו׳: איך מתרגלים ומבינים",
+      "description": "איך משווים שברים ומחשבים איתם? מדריך לכיתות ד׳–ו׳ עם דוגמאות פתורות להשוואה ולארבע פעולות החשבון, שאלות מהבית ודפי עבודה לכל כיתה.",
+      "mainEntityOfPage": "https://www.noamdoronmath.co.il/post/%D7%A9%D7%91%D7%A8%D7%99%D7%9D-%D7%9C%D7%9B%D7%99%D7%AA%D7%95%D7%AA-%D7%93-%D7%A2%D7%93-%D7%95",
+      "inLanguage": "he",
+      "datePublished": "2026-12-03T18:41:14Z",
+      "dateModified": "2026-12-03T18:41:14Z",
+      "author": {
+        "@type": "Person",
+        "name": "נועם דורון",
+        "url": "https://www.noamdoronmath.co.il/aboutus"
+      }
+    }
+  ]
 }
