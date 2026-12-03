@@ -175,7 +175,7 @@
       if (done) {
         readout.textContent = 'עולה · קבוע · יורד';
         ctx.caption('קטע יורד: ' + m('6 → 2') + ' ועדיין חיובי');
-        ctx.note('נכון: עלייה פירושה y גדל, קטע אופקי משאיר את y קבוע, וירידה מ־10 ל־6 משאירה את y חיובי.', 'good');
+        ctx.note('נכון: עלייה פירושה y גדל, קטע אופקי משאיר את y קבוע, וירידה מ־6 ל־2 משאירה את y חיובי.', 'good');
         if (!ctx.get('trendSolved')) {
           ctx.set({ trendSolved: true }); ctx.sfx('correct'); ctx.burst(12); ctx.solved();
         }

@@ -81,13 +81,24 @@ test('unchanged negative slope picture has coordinates matching m=-3 and b=3', (
   assert.equal(quiz.opts!.find(option => option.c)!.t, 'm = −3');
 });
 
-test('preserve nine stages, four quizzes, four skills and math-only isolation', () => {
+test('preserve the expanded stages, quizzes, skills and math-only isolation', () => {
   assert.equal(spec.slug, 'shipua-kavi');
-  assert.equal(spec.steps.length, 9);
+  assert.equal(spec.steps.length, 14);
   const quizzes = spec.steps.flatMap((step, index) => step.mode === 'quiz' ? [index] : []);
-  assert.equal(quizzes.length, 4);
-  assert.equal(spec.skills.length, 4);
+  assert.equal(quizzes.length, 8);
+  assert.equal(spec.skills.length, 8);
   assert.deepEqual(Array.from(spec.skills, skill => skill.step), Array.from(quizzes));
   assert.ok(mathCalls.every(text => !/[\u0590-\u05ff]/.test(text)));
   assert.doesNotMatch(JSON.stringify(spec), /\d\s*\/\s*\d/);
+});
+
+// The published game names the intercept b. The Grade 8 expansion must not
+// silently switch the site to the n convention used by some textbooks.
+test('intercept notation stays on b, with n mentioned only as the textbook variant', () => {
+  const serialised = JSON.stringify(spec);
+  assert.doesNotMatch(serialised, /y = mx \+ n/);
+  assert.ok(serialised.includes('\u2066y = mx + b\u2069'));
+  const variantMentions = serialised.match(/בחלק מהספרים/g) ?? [];
+  assert.equal(variantMentions.length, 1);
+  assert.match(spec.steps.at(-1)!.tip, /שמונה המיומנויות/);
 });

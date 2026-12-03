@@ -101,6 +101,13 @@
       font-size: 14px;
       color: #5a6478;
     }
+    .co-privacy {
+      padding: 10px 12px;
+      border: 1px solid #d9dee8;
+      border-radius: 8px;
+      background: #f7f9fc;
+      color: #3d4658;
+    }
     .co-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;

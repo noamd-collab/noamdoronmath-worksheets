@@ -3,13 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { readPublicGenerationTrial } from '../lib/teacherGenerationStore';
 import TeacherComingSoon from '../components/TeacherComingSoon.astro';
 import { availableTeacherPlans } from '../lib/checkout';
-import { purchaseOpenFor, purchaseSettingsFrom } from '../lib/paymentAccess';
+import { newPurchasesOpen, purchaseOpenFor, purchaseSettingsFrom } from '../lib/paymentAccess';
 import {
   TEACHER_FAQ,
   legacyTeacherToolRedirect,
 } from '../lib/teacherLandingContent';
 
 export const prerender = false;
+
+const teacherSharingCopy = {
+  title: 'אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים',
+  description: 'בוחרים שאלות במתמטיקה לפי כיתה, נושא ורמה ומכינים דף עבודה לשיעור. כאן תמצאו גם את מחולל הדפים ב־AI בגרסת בטא ואת מסלולי המנוי למורים ולהורים.',
+};
 
 const teacherFaqJsonLd = {
   '@context': 'https://schema.org',
@@ -36,15 +41,20 @@ const trial = await readPublicGenerationTrial();
 // appear only when the purchase is open for this visitor.
 const paymentOpen = await purchaseOpenFor(Astro.request, Astro.locals);
 const availability = availableTeacherPlans(purchaseSettingsFrom(Astro.locals).linkEnv);
+// While new sales are paused, each plan links to the checkout page: it shows
+// the fields, the consent and the terms, and its button stays disabled.
+const checkoutPreview = !newPurchasesOpen(Astro.locals);
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 ---
 <BaseLayout
-  title="אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים"
-  description="בוחרים שאלות במתמטיקה לפי כיתה, נושא ורמה ומכינים דף עבודה לשיעור. כאן תמצאו גם את מחולל הדפים ב־AI בגרסת בטא ואת מסלולי המנוי למורים ולהורים."
+  title="נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳"
+  description="נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח."
+  socialCopy={teacherSharingCopy}
+  crumbs={[{ name: 'בית', path: '/' }, { name: teacherSharingCopy.title, path: '/teachers' }]}
   activeNav="teachers"
   skipHref="#teacher-start"
 >
   <script type="application/ld+json" set:html={JSON.stringify(teacherFaqJsonLd)} />
-  <TeacherComingSoon trial={trial} paymentOpen={paymentOpen} availability={availability} />
+  <TeacherComingSoon trial={trial} paymentOpen={paymentOpen} availability={availability} checkoutPreview={checkoutPreview} />
 </BaseLayout>

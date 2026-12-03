@@ -3,8 +3,8 @@
  *
  * The idea: a row of squares built from matchsticks grows by the same number
  * of matches every time (here 3), so the number of matches in shape n is
- * 3·n + 1. The slope-like number a is the constant difference and b is what
- * is left when the first term is "rewound" to shape 0. The rule works in both
+ * 3·n + 1. The number a is the constant difference (may be negative) and b is
+ * the first term minus a, i.e. the term "rewound" to shape 0. The rule works in both
  * directions: from the position to the term, and from a number back to a
  * position (which must be a whole number).
  */
@@ -20,7 +20,7 @@
   function f(x) { return x < 0 ? '\u2212' + (-x) : String(x); }
   /** The rule a·n + b as a display string (real minus, middle dot). */
   function expr(a, b) {
-    var head = a === 0 ? '' : (a === 1 ? 'n' : a + '\u00B7n');
+    var head = a === 0 ? '' : (a === 1 ? 'n' : a === -1 ? '\u2212n' : f(a) + '\u00B7n');
     if (a === 0) return f(b);
     if (b === 0) return head;
     return head + (b > 0 ? ' + ' + b : ' \u2212 ' + (-b));
@@ -70,9 +70,9 @@
   }
   function seqPicture(vals, cap) {
     return function (ctx) {
-      var s = '', i, x;
+      var s = '', i, x, gap = vals.length > 4 ? 76 : 95, x0 = vals.length > 4 ? 201 - (vals.length - 1) * gap / 2 : 60;
       for (i = 0; i < vals.length; i++) {
-        x = 60 + i * 95;
+        x = x0 + i * gap;
         s += '<rect x="' + (x - 34) + '" y="50" width="68" height="52" rx="10" fill="' + PAL.soft + '" stroke="' + PAL.line + '" stroke-width="2"/>'
           + numT(x, 85, 24, INK, vals[i]);
       }
@@ -222,7 +222,7 @@
       return okAll;
     }
     function set(key, delta) {
-      if (key === 'a') a = clamp(a + delta, 0, 6); else b = clamp(b + delta, -3, 6);
+      if (key === 'a') a = clamp(a + delta, -6, 6); else b = clamp(b + delta, -3, 6);
       touched = true;
       ctx.sfx('tick');
       var okAll = render();
@@ -525,7 +525,7 @@
       tA: 'קבוע או מכפיל',
       sub: 'איזו סדרה גדלה באותו הפרש בכל צעד, כך שאפשר לכתוב לה איבר כללי ' + m('a\u00B7n + b') + '?',
       tip: 'חשב את ההפרשים בין איברים סמוכים. אם הם לא שווים, אין נוסחה מהצורה ' + m('a\u00B7n + b') + '.',
-      btn: 'לסיכום ←',
+      btn: 'המשך ←',
       aspect: [402, 170],
       alt: 'ארבע סדרות אפשריות מוצגות בתשובות למטה',
       setup: function (ctx) {
@@ -546,6 +546,52 @@
       ]
     },
     {
+      mode: 'quiz',
+      tA: 'איבר חסר בסדרה יורדת',
+      sub: 'בסדרה ' + m('23, 19, ?, 11, 7') + ' חסר איבר באמצע. מהו?',
+      tip: 'חשב את ההפרש מהמעבר ' + m('23 \u2192 19') + ', ובדוק שהוא נכון גם בשאר המעברים.',
+      btn: 'המשך ←',
+      aspect: [402, 190],
+      alt: 'סדרה של חמישה איברים: 23, 19, חריץ ריק, 11, 7',
+      setup: seqPicture(['23', '19', '?', '11', '7'], 'n = 1 , 2 , 3 , 4 , 5'),
+      win: 'נכון. ההפרש ' + m('\u22124') + ': ' + m('19 \u2212 4 = 15') + ' וגם ' + m('15 \u2212 4 = 11') + '.',
+      wrongSay: 'מצא קודם את ההפרש מ־' + m('23') + ' ל־' + m('19') + ', ואז בדוק את שני המעברים סביב החריץ.',
+      opts: [
+        { t: m('17'), f: 'הפחתת רק ' + m('2') + ' מ־' + m('19') + '. ההפרש הוא ' + m('\u22124') + ', ו־' + m('17 \u2192 11') + ' הוא קפיצה של ' + m('6') + '.' },
+        { t: m('16'), f: 'הפחתת ' + m('3') + ' ולא ' + m('4') + '. מ־' + m('23') + ' ל־' + m('19') + ' יורדים ' + m('4') + ', ו־' + m('16 \u2192 11') + ' הוא ' + m('\u22125') + '.' },
+        { t: m('15'), c: true, f: 'נכון: ההפרש ' + m('\u22124') + ' בכל מעבר, ' + m('19 \u2212 4 = 15') + ' ו־' + m('15 \u2212 4 = 11') + '.' },
+        { t: m('14'), f: 'הפחתת ' + m('5') + ' מ־' + m('19') + '. אבל ' + m('14 \u2192 11') + ' הוא רק ' + m('\u22123') + ', ההפרש לא קבוע.' }
+      ],
+      hints: [
+        'מה קורה בין ' + m('23') + ' ל־' + m('19') + '? האיברים קטנים, ולכן ההפרש שלילי.',
+        'ההפרש ' + m('\u22124') + '. הפחת אותו מ־' + m('19') + '.',
+        'בדוק: האם האיבר שמצאת פחות ' + m('4') + ' נותן ' + m('11') + '?'
+      ]
+    },
+    {
+      mode: 'quiz',
+      tA: 'בודקים את כל המעברים',
+      sub: 'בסדרה ' + m('3, 5, 8, 12') + ' ההפרשים אינם קבועים. אם החוקיות נמשכת באותה צורה, מהו האיבר הבא?',
+      tip: 'חשב את ההפרשים בין איברים סמוכים, לא רק בין הראשונים.',
+      btn: 'לסיכום ←',
+      aspect: [402, 190],
+      alt: 'סדרה של ארבעה איברים: 3, 5, 8, 12',
+      setup: seqPicture(['3', '5', '8', '12'], '+2 , +3 , +4'),
+      win: 'נכון. ההפרשים ' + m('2, 3, 4') + ' גדלים ב־' + m('1') + ', לכן הבא ' + m('+5') + ': ' + m('12 + 5 = 17') + '.',
+      wrongSay: 'חשב את שלושת ההפרשים. האם הם שווים?',
+      opts: [
+        { t: m('15'), f: 'הוספת ' + m('3') + ', אבל ההפרש האחרון היה ' + m('4') + ' וההפרשים גדלים.' },
+        { t: m('16'), f: 'הוספת ' + m('4') + ' (חזרה על ההפרש האחרון). ההפרשים ' + m('2, 3, 4') + ' גדלים, ולכן הבא ' + m('5') + '.' },
+        { t: m('17'), c: true, f: 'נכון: ' + m('12 + 5 = 17') + '. ההפרשים ' + m('2, 3, 4, 5') + ' גדלים ב־' + m('1') + ' בכל צעד.' },
+        { t: m('24'), f: 'הכפלת ' + m('12') + ' ב־' + m('2') + '. אין כאן מכפיל: ההפרשים אינם שווים ואינם מוכפלים.' }
+      ],
+      hints: [
+        'בדוק את ' + m('5 \u2212 3') + ', ' + m('8 \u2212 5') + ' ו־' + m('12 \u2212 8') + '.',
+        'ההפרשים ' + m('2, 3, 4') + '. מה הדפוס בהם?',
+        'ההפרש הבא ' + m('5') + '. הוסף אותו ל־' + m('12') + '.'
+      ]
+    },
+    {
       mode: 'finish',
       tA: 'סיימת לצוד חוקיות',
       sub: 'ציורים, טבלה, ונוסחה אחת שמתארת את כל הסדרה.',
@@ -553,7 +599,7 @@
       cue: 'אפשר לתרגל או לשחק שוב',
       btn: 'שחק שוב ↻',
       finalLead: 'בסדרה שגדלה בהפרש קבוע כל איבר נקבע לפי המקום שלו:',
-      formula: m('a\u00B7n + b') + ' · ' + m('a') + ' הפרש, ' + m('n') + ' מקום'
+      formula: m('a\u00B7n + b') + ' · ' + m('a') + ' הפרש (אפשר שלילי), ' + m('n') + ' מקום, ' + m('b') + ' = האיבר הראשון פחות ' + m('a')
     }
   ];
   window.NoamGame.boot({
@@ -564,7 +610,9 @@
       { step: 2, name: 'שני איברים לא קובעים כלל', math: '2, 4, ?' },
       { step: 4, name: 'כפל לפני חיבור באיבר הכללי', math: '2\u00B7n + 5' },
       { step: 6, name: 'מקום ואיבר ראשון', math: '4\u00B7n + 3' },
-      { step: 7, name: 'הפרש קבוע או מכפיל', math: '5, 8, 11, 14' }
+      { step: 7, name: 'הפרש קבוע או מכפיל', math: '5, 8, 11, 14' },
+      { step: 8, name: 'איבר חסר בסדרה יורדת', math: '23, 19, ?, 11, 7' },
+      { step: 9, name: 'בדיקת כל המעברים', math: '3, 5, 8, 12' }
     ],
     bonus: {
       label: 'מכונת הסדרות 🔁',
@@ -574,7 +622,8 @@
         var q = null, ga = 1, gb = 0;
         function rnd(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
         function roll() {
-          q = { a: rnd(2, 6), b: rnd(-3, 8) };
+          q = { a: rnd(-6, 6), b: rnd(-3, 8) };
+          if (q.a === 0 || q.a === 1) q.a = -3;
           if (q.b === 0) q.b = 2;
           ga = 1; gb = 0;
         }
@@ -605,7 +654,7 @@
         box.querySelectorAll('[data-d]').forEach(function (bt) {
           bt.addEventListener('click', function () {
             var d = Number(bt.getAttribute('data-d'));
-            if (bt.getAttribute('data-k') === 'a') ga = clamp(ga + d, 0, 9); else gb = clamp(gb + d, -6, 12);
+            if (bt.getAttribute('data-k') === 'a') ga = clamp(ga + d, -9, 9); else gb = clamp(gb + d, -6, 12);
             ctx.sfx('click');
             draw();
           });
@@ -615,9 +664,9 @@
           if (ga === q.a && gb === q.b) {
             ctx.sfx('correct');
             ok.style.color = PAL.good;
-            ok.textContent = 'נכון! ההפרש הוא ' + q.a + ' וההתחלה ' + f(q.b) + '.';
+            ok.textContent = 'נכון! ההפרש הוא ' + f(q.a) + ' וההתחלה ' + f(q.b) + '.';
             forms.hidden = false;
-            forms.innerHTML = '<div dir="ltr">' + (q.a + q.b) + ' = ' + q.a + '\u00B71 + ' + (q.b < 0 ? '(' + f(q.b) + ')' : q.b) + '</div><div dir="ltr">n \u2192 ' + expr(q.a, q.b) + '</div>';
+            forms.innerHTML = '<div dir="ltr">' + f(q.a + q.b) + ' = ' + f(q.a) + '\u00B71 + ' + (q.b < 0 ? '(' + f(q.b) + ')' : q.b) + '</div><div dir="ltr">n \u2192 ' + expr(q.a, q.b) + '</div>';
           } else {
             ctx.sfx('error');
             ok.style.color = BAD;

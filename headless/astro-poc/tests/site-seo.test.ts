@@ -384,7 +384,7 @@ describe('SEO-1: worksheet viewer is noindex,follow without a canonical', () => 
       'astro:middleware': 'export const defineMiddleware = (handler) => handler;',
       'astro:env/server': [
         'OTTERLY_API_KEY', 'GROW_NEW_PURCHASES_OPEN', 'GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY',
-        'GROW_PAYMENT_URL_YEARLY_325', 'GROW_PAYMENT_URL_DEC2026_MONTHLY', 'GROW_PAYMENT_URL_DEC2026_YEARLY',
+        'GROW_PAYMENT_URL_YEARLY_399', 'GROW_PAYMENT_URL_DEC2026_MONTHLY', 'GROW_PAYMENT_URL_DEC2026_YEARLY',
         'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY',
         'NOAM_TEACHER_FILES_PRIVATE_KEY', 'CONTACT_BOT_INKBOX_KEY',
       ].map((name) => `export const ${name} = "";`).join(' '),

@@ -82,13 +82,13 @@ test('the verified public trial is offered only in its window alongside the norm
   }
 });
 
-// Noam, 2 Dec 2026: many teachers have attention difficulties, so the page stays
-// short. One headline, two big choices, and everything else behind one click.
-test('the public landing is one short screen: two choices, and the rest folded', async () => {
+// The visible word budget includes the paid-tool description and Noam's introduction.
+test('the public landing keeps both choices visible and the remaining details folded', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
+  const visibleWordLimit = 106;
 
   for (const paymentOpen of [true, false]) {
     const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen, paidGeneration: false } })).document;
@@ -96,7 +96,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
     const folded = [...main.querySelectorAll('details.sales-fold')];
     const unfolded = words(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
     const titles = folded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
-    assert.ok(unfolded + titles <= 90, `${unfolded + titles} words are visible before any click`);
+    assert.ok(unfolded + titles <= visibleWordLimit, `${unfolded + titles} words are visible before any click`);
     assert.equal(main.querySelectorAll('section').length, 2);
     assert.equal(folded.some(fold => fold.hasAttribute('open')), false, 'nothing is open before a click');
     assert.equal(main.querySelectorAll('.sales-choice').length, 2);
@@ -133,20 +133,22 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.equal(trial.querySelector('.sales-choice.soon'), null);
   assert.equal(trial.querySelector('a.sales-choice[href="/teachers/start"]')!.classList.contains('featured'), false);
 
-  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI». Now that PAID_GENERATION_OPEN is true,
-  // default rendering includes AI generation; paidGeneration: false keeps the "soon" copy.
+  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI»; on 3 Dec 2026 he closed it again: «כרגע תנעל את
+  // איזור המחולל ותרשום ״בקרוב!!!״». The default rendering is the closed one; paidGeneration: true
+  // is the page as it will be when the generator opens again.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
   const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
-  assert.match(beforeOpen, /יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית\./);
+  assert.match(beforeOpen, /יצירת דפים חדשים עם AI: בקרוב!!!/);
+  assert.equal(text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } })), beforeOpen, 'closed by default');
   assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
   assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
-  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } });
+  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
   assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI\./);
   const paid = parseHTML(included).document;
   const paidMain = paid.querySelector('main')!;
   const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
   const paidVisibleWords = words(paidMain) - paidFolded.reduce((sum, fold) => sum + words(fold), 0) + paidFolded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
-  assert.ok(paidVisibleWords <= 90, `${paidVisibleWords} words are visible before any click`);
+  assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   const open = paid.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
   assert.match(open.querySelector('.sales-go')!.textContent!, /כניסה למחולל/);
   assert.equal(open.textContent!.includes('בחינם'), false);
@@ -171,7 +173,7 @@ test('the public landing always shows prices and links only to available plans',
   assert.equal(offer.querySelectorAll('a[href^="/payment"]').length, 2);
   assert.equal(offer.querySelector('button, input, form'), null);
   assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(text, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.match(text, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
   assert.ok(text.includes('הוראת קבע שמתחדשת כל חודש, עד שמבטלים'));
   assert.match(text, /נשארים בחינם/);
   assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
@@ -188,6 +190,16 @@ async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503
   return { response, html, document: parseHTML(html).document };
 }
 
+// Noam, 3 Dec 2026: «כרגע תנעל את איזור המחולל ותרשום ״בקרוב!!!״». A paying teacher sees only that.
+for (const search of ['', '?view=history']) test('while the generator is closed, a paying teacher sees only «בקרוב!!!» at /teachers/generate'+search, async () => {
+  const { response, document } = await render('teacher', search);
+  assert.equal(response.status, 200);
+  const main = document.querySelector('main[data-generator-locked]')!;
+  assert.equal(main.querySelector('.coming-soon-big')!.textContent!.trim(), 'בקרוב!!!');
+  assert.deepEqual([...main.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers/start']);
+  assert.equal(document.querySelectorAll('form,#create-button,#generation-jobs,#generation-history,script[src="/teachers/generation-v3.js"]').length, 0);
+});
+
 test('a denied identity receives a Google sign-in prompt and no private form or scripts', async () => {
   const { response, document } = await render('403');
   assert.equal(response.status, 403);
@@ -196,7 +208,7 @@ test('a denied identity receives a Google sign-in prompt and no private form or 
   assert.equal(document.querySelectorAll('form,script,#generation-jobs').length, 0);
 });
 
-for (const identity of ['owner','teacher'] as const) test(identity+' can access the generator and personal history', async () => {
+for (const identity of ['owner'] as const) test(identity+' can access the generator and personal history', async () => {
   const { response, document } = await render(identity,'?view=history');
   assert.equal(response.status, 200);
   assert.equal(document.querySelector('#generation-form')!.getAttribute('data-draft-owner'), 'test-'+identity);

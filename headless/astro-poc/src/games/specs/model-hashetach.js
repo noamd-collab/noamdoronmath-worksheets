@@ -433,6 +433,66 @@
     intro();
   }
 
+  /* ---------- step 5: a rectangle that is an equation ---------- */
+  function areaEquationScene(ctx) {
+    var X0 = 40, U = 24, Y0 = 70, HH = 64, x = 2, doneOnce = false;
+    ctx.draw('<rect id="eL" y="' + Y0 + '" height="' + HH + '" fill="' + CA + '" fill-opacity=".2" stroke="' + CA + '" stroke-width="2.5"/>'
+      + '<rect id="eR" y="' + Y0 + '" width="' + (4 * U) + '" height="' + HH + '" fill="' + CB + '" fill-opacity=".2" stroke="' + CB + '" stroke-width="2.5"/>'
+      + mt('eA', 22, Y0 + 38, 17, INK, '2')
+      + mt('eX', 100, Y0 + 38, 18, CA, '') + mt('e4', 100, Y0 + 38, 18, CB, '4')
+      + '<g id="hE" tabindex="0" role="slider" aria-label="הידית של x. חצים מזיזים אותה" aria-valuemin="0" aria-valuemax="10" aria-valuenow="2" aria-valuetext="x שווה 2" style="cursor:grab">'
+      + '<rect x="-44" y="' + (Y0 + HH - 4) + '" width="88" height="70" fill="transparent"/>'
+      + '<line y1="' + (Y0 - 8) + '" y2="' + (Y0 + HH) + '" stroke="' + INK + '" stroke-width="3" stroke-dasharray="8 5"/>'
+      + '<circle cy="' + (Y0 + HH + 32) + '" r="14" fill="#fff" stroke="' + INK + '" stroke-width="4.5"/></g>');
+    var box = ctx.extra('<div class="stepper" dir="ltr" style="margin-top:8px"><div class="unit" dir="ltr" style="gap:6px;padding:6px 6px"><bdi class="math var" dir="ltr" style="color:' + CA + '">x</bdi>'
+      + '<button type="button" data-d="-1" aria-label="הקטן את x ב־1">−1</button><bdi class="var math" dir="ltr" data-v="x" style="min-width:34px" aria-live="polite"></bdi>'
+      + '<button type="button" data-d="1" aria-label="הגדל את x ב־1">+1</button></div></div>'
+      + '<div style="margin-top:8px"><div style="font-weight:700;font-size:14px;color:' + MUTED + '">איזו שורה מתארת את השטח?</div>'
+      + ['2x + 8 = 18', '2x + 4 = 18', 'x + 8 = 18'].map(function (t, k) { return '<button type="button" data-k="' + k + '" style="' + BTN + '">' + m(t) + '</button>'; }).join('') + '</div>');
+    ctx.register('controls', box);
+    var h = ctx.el('hE');
+    function render() {
+      var w = x * U;
+      setAttrs(ctx.el('eL'), { x: X0, width: w });
+      setAttrs(ctx.el('eR'), { x: X0 + w });
+      h.setAttribute('transform', 'translate(' + (X0 + w) + ' 0)');
+      setAttrs(h, { 'aria-valuenow': x, 'aria-valuetext': 'x שווה ' + x });
+      setAttrs(ctx.el('eX'), { x: X0 + w / 2 }); ctx.el('eX').textContent = x ? 'x = ' + x : '';
+      setAttrs(ctx.el('e4'), { x: X0 + w + 2 * U });
+      box.querySelector('[data-v="x"]').textContent = String(x);
+      ctx.caption(m('2·(' + x + ' + 4) = ' + (2 * (x + 4))));
+    }
+    function setX(v) {
+      v = clamp(v, 0, 10);
+      if (v === x) return;
+      x = v; ctx.sfx('tick'); render();
+      ctx.note(x === 5 ? 'השטח ' + m('18') + '. בחר את השורה.' : 'מצא ' + m('x') + ' שבו השטח ' + m('18') + '.');
+    }
+    box.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { setX(x + Number(b.getAttribute('data-d'))); }); });
+    h.addEventListener('keydown', function (e) {
+      if (e.key === 'Home') { e.preventDefault(); setX(0); return; }
+      if (e.key === 'End') { e.preventDefault(); setX(10); return; }
+      var d = keyDelta(e);
+      if (d) { e.preventDefault(); setX(x + d); }
+    });
+    ctx.drag(ctx.svg, { start: function (px) { setX(Math.round((px - X0) / U)); }, move: function (px) { setX(Math.round((px - X0) / U)); } });
+    box.querySelectorAll('[data-k]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = Number(b.getAttribute('data-k'));
+        if (k === 1) { ctx.sfx('error'); ctx.note('הכפלת בשתיים רק את ' + m('x') + '. גם ה־' + m('4') + ' מוכפל: ' + m('2·4 = 8') + ', ולא ' + m('4') + '.'); }
+        else if (k === 2) { ctx.sfx('error'); ctx.note('הכפל נכנס רק לאיבר השני. גם ' + m('x') + ' מוכפל ב־' + m('2') + ': השטח הכחול הוא ' + m('2x') + '.'); }
+        else if (x !== 5) { ctx.sfx('click'); ctx.note('השורה נכונה. עכשיו הזז את ' + m('x') + ' עד שהשטח ' + m('18') + '.'); }
+        else if (!doneOnce) {
+          doneOnce = true; ctx.sfx('correct'); ctx.burst(14);
+          ctx.note(m('2·x + 2·4') + ': שני המלבנים נותנים ' + m('2x') + ' ו־' + m('8') + '. ' + m('2x = 10') + ', ולכן ' + m('x = 5') + '. בדיקה במקורית: ' + m('2·(5 + 4) = 18') + '.', 'good');
+          ctx.solved();
+        }
+      });
+    });
+    render();
+    ctx.note('הזז את ' + m('x') + ' עד שהשטח ' + m('18') + '.');
+  }
+
   var steps = [
     {
       mode: 'intro',
@@ -516,6 +576,82 @@
     },
     {
       mode: 'scene',
+      tA: 'מלבן ומשוואה',
+      sub: 'גובה ' + m('2') + ', רוחב ' + m('x + 4') + '. הזז את ' + m('x') + ' בגרירה, בכפתורים או בחיצים עד שהשטח ' + m('18') + ', ובחר שורה.',
+      tip: 'שני המלבנים בגובה ' + m('2') + '.',
+      cue: 'הזז את x ובחר שורה',
+      cueDone: 'אפשר להמשיך ←',
+      btn: 'המשך ←',
+      aspect: [402, 240],
+      alt: 'מלבן בגובה 2 ורוחב x ועוד 4, עם ידית להזזת x',
+      setup: areaEquationScene
+    },
+    {
+      mode: 'quiz',
+      tA: 'פותחים סוגריים במשוואה',
+      sub: 'פתרו: ' + m('3(x \u2212 2) = 12') + '.',
+      tip: 'קודם פותחים סוגריים.',
+      btn: 'המשך ←',
+      win: 'נכון.',
+      wrongSay: 'הצב במשוואה המקורית.',
+      opts: [
+        { t: m('x = 4\u2154'), f: 'כפלת רק את x: ' + m('3x \u2212 2 = 12') + '. גם ' + m('\u22122') + ' מוכפל. הצבה נותנת ' + m('8') + '.' },
+        { t: m('x = 6'), c: true, f: m('3x \u2212 6 = 12') + ', ' + m('3x = 18') + ', ' + m('x = 6') + '. בדיקה: ' + m('3·(6 \u2212 2) = 12') + '.' },
+        { t: m('x = 2'), f: 'כתבת ' + m('3x + 6') + ', אבל ' + m('3·(\u22122) = \u22126') + '. עם ' + m('x = 2') + ' המקורית נותנת ' + m('0') + '.' },
+        { t: m('x = 4'), f: 'חילקת ב־' + m('3') + ' וקיבלת ' + m('x \u2212 2 = 4') + ', אך עצרת. מוסיפים ' + m('2') + ': ' + m('x = 6') + '.' }
+      ],
+      hints: ['כפל את ' + m('3') + ' בכל איבר שבסוגריים.']
+    },
+    {
+      mode: 'quiz',
+      tA: 'מקדם שלילי',
+      sub: 'פתרו: ' + m('\u22122(x \u2212 4) = 10') + '.',
+      tip: 'המינוס כופל גם את ' + m('\u22124') + '.',
+      btn: 'המשך ←',
+      win: 'מעולה.',
+      wrongSay: 'בדוק סימנים.',
+      opts: [
+        { t: m('x = \u22129'), f: 'כתבת ' + m('\u22122x \u2212 8') + '. אבל ' + m('(\u22122)·(\u22124) = +8') + '. הצבה: ' + m('\u22122·(\u221213) = 26') + '.' },
+        { t: m('x = 1'), f: m('\u22122x = 2') + ': מחלקים ב־' + m('\u22122') + ' ומקבלים ' + m('\u22121') + '. הצבת ' + m('1') + ' נותנת ' + m('6') + '.' },
+        { t: m('x = \u22121'), c: true, f: m('\u22122x + 8 = 10') + ', ' + m('\u22122x = 2') + ', ' + m('x = \u22121') + '. בדיקה: ' + m('\u22122·(\u22125) = 10') + '.' },
+        { t: m('x = 9'), f: 'פתחת ' + m('\u22122x \u2212 8') + ' ושכחת שמחלקים במספר שלילי. הצבה: ' + m('\u221210') + '.' }
+      ],
+      hints: ['פתח: ' + m('\u22122·x') + ' ו־' + m('\u22122·(\u22124)') + '.']
+    },
+    {
+      mode: 'quiz',
+      tA: 'סוגריים ואיבר בימין',
+      sub: 'פתרו: ' + m('2(x + 3) = x + 10') + '.',
+      tip: 'פתח את הסוגריים.',
+      btn: 'המשך ←',
+      win: 'נכון.',
+      wrongSay: 'הצב במשוואה המקורית.',
+      opts: [
+        { t: m('x = 7'), f: 'כפלת רק את x: ' + m('2x + 3') + '. הצבה: ' + m('20') + ' מול ' + m('17') + '.' },
+        { t: m('x = 4'), c: true, f: m('2x + 6 = x + 10') + ', ' + m('x = 4') + '. בדיקה: ' + m('2·7 = 14') + ' ו־' + m('4 + 10 = 14') + '.' },
+        { t: m('x = 16'), f: 'את ה־' + m('6') + ' מורידים מהאגף השני ולא מוסיפים. הצבה: ' + m('38') + ' מול ' + m('26') + '.' },
+        { t: m('x = 2'), f: 'שכחת את ה־' + m('x') + ' באגף הימני. הצבה: ' + m('10') + ' מול ' + m('12') + '.' }
+      ],
+      hints: [m('2(x + 3) = 2x + 6') + '. הורד ' + m('x') + ' משני האגפים.']
+    },
+    {
+      mode: 'quiz',
+      tA: 'חשבון הקבוצה',
+      sub: 'ארבעה חברים קנו כל אחד כרטיס במחיר ' + m('x') + ' שקלים ושתייה ב־' + m('6') + ' שקלים, ושילמו יחד ' + m('60') + '. מהו מחיר כרטיס?',
+      tip: 'כל חבר שילם ' + m('x + 6') + '.',
+      btn: 'המשך ←',
+      win: 'נכון.',
+      wrongSay: 'בדוק בהצבה.',
+      opts: [
+        { t: m('13.5'), f: 'כפלת רק את x: ' + m('4x + 6 = 60') + '. גם השתייה נקנתה ארבע פעמים: ' + m('4·6 = 24') + '.' },
+        { t: m('9'), c: true, f: m('4x + 24 = 60') + ', ' + m('4x = 36') + ', ' + m('x = 9') + '. בדיקה: ' + m('4·(9 + 6) = 60') + '.' },
+        { t: m('15'), f: m('15') + ' הוא מה ששילם כל חבר: ' + m('x + 6 = 15') + '. מחיר כרטיס הוא ' + m('15 \u2212 6 = 9') + '.' },
+        { t: m('36'), f: 'עצרת ב־' + m('4x = 36') + '. עוד צריך לחלק ב־' + m('4') + '.' }
+      ],
+      hints: [m('4(x + 6) = 4x + 24') + '. כמה צריך להיות ' + m('4x') + '?']
+    },
+    {
+      mode: 'scene',
       tA: 'שני סוגריים, ארבע משבצות',
       sub: 'המלבן ' + m('(x + 3)·(x + 2)') + ' בנוי מארבע משבצות. בחר משבצת במגע, בכפתורים או בחיצים, ומלא בכל אחת את המכפלה שלה.',
       tip: 'כל איבר מהסוגריים הראשונים כופל כל איבר מהשניים. כמה משבצות זה?',
@@ -579,7 +715,7 @@
       cue: 'אפשר לתרגל או לשחק שוב',
       btn: 'שחק שוב ↻',
       finalLead: 'כל איבר בסוגריים נכפל בגורם שבחוץ, ובשני סוגריים כל איבר כופל כל איבר:',
-      formula: m('a·(b + c) = a·b + a·c') + ' · ' + m('(a + b)·(c + d) = ac + ad + bc + bd')
+      formula: m('a·(b + c) = a·b + a·c') + ' · ' + m('2(x + 4) = 18 → 2x + 8 = 18 → x = 5') + ' · ' + m('(a + b)·(c + d) = ac + ad + bc + bd')
     }
   ];
 
@@ -590,8 +726,12 @@
     skills: [
       { step: 2, name: 'פתיחת סוגריים בחוק הפילוג', math: '3·(x + 5) = 3x + 15' },
       { step: 4, name: 'מינוס לפני סוגריים', math: '\u2212(x \u2212 5) = \u2212x + 5' },
-      { step: 6, name: 'מכפלת שני סוגריים', math: '(x + 3)·(x + 2) = x² + 5x + 6' },
-      { step: 7, name: 'הוצאת גורם משותף', math: '6x + 15 = 3·(2x + 5)' }
+      { step: 6, name: 'פתרון משוואה עם סוגריים', math: '3(x \u2212 2) = 12, x = 6' },
+      { step: 7, name: 'מקדם שלילי בסוגריים', math: '\u22122(x \u2212 4) = 10, x = \u22121' },
+      { step: 8, name: 'סוגריים באגפים ובדיקה', math: '2(x + 3) = x + 10, x = 4' },
+      { step: 9, name: 'משוואת תשלומים', math: '4(x + 6) = 60, x = 9' },
+      { step: 11, name: 'מכפלת שני סוגריים', math: '(x + 3)·(x + 2) = x² + 5x + 6' },
+      { step: 12, name: 'הוצאת גורם משותף', math: '6x + 15 = 3·(2x + 5)' }
     ],
     bonus: {
       label: 'מכונת הסוגריים 🧱',
