@@ -11,7 +11,7 @@ function fixture() {
   const {document} = parseHTML('<html><body>'+markup.slice(markup.indexOf('<section id="hints"'),markup.indexOf('</section>')+10)+'</body></html>');
   const root = document.querySelector<HTMLElement>('#section-chat')!;
   const form = root.querySelector<HTMLFormElement>('form')!;
-  const input = root.querySelector<HTMLInputElement>('input')!;
+  const input = root.querySelector<HTMLTextAreaElement>('#chat-question')!;
   const send = root.querySelector<HTMLButtonElement>('#chat-send')!;
   const feedback = document.querySelector<HTMLElement>('#feedback')!;
   const submit = (value:string) => {

@@ -12,58 +12,49 @@ interface Decoration {
   buttons: HTMLButtonElement[];
 }
 
-export function createInlineGlossary(host: HTMLElement, group: HTMLDetailsElement,
-  getDefinition: (id: string) => HTMLDetailsElement | undefined) {
+export function createInlineGlossary(host: HTMLElement,
+  makeDefinition: (id: string) => HTMLElement | null) {
   const doc = host.ownerDocument;
   const decorated = new WeakMap<HTMLElement, Decoration>();
   const buttonsToRemove = new Set<HTMLButtonElement>();
-  let active: {origin: HTMLButtonElement; definition: HTMLDetailsElement; summary: HTMLElement;
-    back: HTMLButtonElement; wasOpen: boolean} | undefined;
+  let origin: HTMLButtonElement | null = null;
 
-  function clearOrigin() {
-    if (active) { active.back.onclick = null; active.back.remove(); }
-    active = undefined;
+  function close(restoreFocus: boolean) {
+    const word = origin;
+    origin = null;
+    word?.setAttribute('aria-expanded','false');
+    host.hidden = true;
+    host.replaceChildren();
+    if (restoreFocus && word?.isConnected && !word.closest('[hidden]')) word.focus();
   }
 
-  function returnToText(close: boolean) {
-    if (!active) return;
-    const {origin, definition, wasOpen} = active;
-    clearOrigin();
-    if (close || !wasOpen) definition.removeAttribute('open');
-    if (origin.isConnected && !origin.closest('[hidden]')) origin.focus();
-  }
-
-  function open(id: string, origin: HTMLButtonElement, isHint: boolean) {
-    const definition = getDefinition(id);
-    const summary = definition?.querySelector<HTMLElement>(':scope > summary');
-    if (!definition || !summary) return;
-    clearOrigin();
-    const wasOpen = definition.hasAttribute('open');
-    group.setAttribute('open','');
-    definition.setAttribute('open','');
+  function open(id: string, word: HTMLButtonElement, isHint: boolean) {
+    if (word === origin) { close(true); return; }
+    const definition = makeDefinition(id);
+    const heading = definition?.querySelector('h3');
+    if (!definition || !heading) return;
+    close(false);
+    origin = word;
+    word.setAttribute('aria-expanded','true');
+    heading.id = host.id + '-heading';
+    definition.setAttribute('aria-labelledby', heading.id);
     const back = doc.createElement('button');
     back.type = 'button';
     back.className = 'ramzi-term-back';
     back.textContent = isHint ? 'חזרה לרמז' : 'חזרה לתשובה';
-    back.onclick = () => returnToText(false);
+    back.onclick = () => close(true);
     definition.append(back);
-    active = {origin, definition, summary, back, wasOpen};
-    summary.focus();
+    host.replaceChildren(definition);
+    host.hidden = false;
+    heading.focus();
   }
 
   function onKey(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !active?.definition.contains(event.target as Node)) return;
+    if (event.key !== 'Escape' || !origin) return;
     event.preventDefault();
-    returnToText(false);
+    close(true);
   }
-  function onClick(event: MouseEvent) {
-    if (!active || !active.summary.contains(event.target as Node)) return;
-    // Explicitly collapsing the definition also returns keyboard focus to the word.
-    event.preventDefault();
-    returnToText(true);
-  }
-  group.addEventListener('keydown',onKey);
-  group.addEventListener('click',onClick);
+  host.addEventListener('keydown',onKey);
 
   function decorate(row: HTMLElement, matches: readonly InlineGlossaryMatch[]) {
     if (!row.matches('li, p[data-ramzi-turn="assistant"]') || row.closest('[hidden]')) return;
@@ -73,17 +64,16 @@ export function createInlineGlossary(host: HTMLElement, group: HTMLDetailsElemen
     if (previous?.source === source && previous.signature === signature &&
         previous.buttons.every(button => button.parentNode === row)) return;
 
-    for (const button of buttonsToRemove) if (!button.isConnected) buttonsToRemove.delete(button);
+    const activeInRow = origin && previous?.buttons.includes(origin) ? origin : null;
     for (const button of previous?.buttons ?? []) {
       buttonsToRemove.delete(button);
       button.onclick = null;
       if (button.parentNode !== row) continue;
-      if (button === active?.origin) clearOrigin();
       button.replaceWith(doc.createTextNode(button.textContent ?? ''));
     }
     const buttons: HTMLButtonElement[] = [];
     decorated.set(row,{source,signature,buttons});
-    if (!matches.length) return;
+    if (!matches.length) { if (activeInRow) close(false); return; }
     const protectedRanges = Array.from(source.matchAll(/https?:\/\/\S+|www\.\S+|`+[^`]+`+|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g),
       match => ({start:match.index!, end:match.index!+match[0].length}));
     const seen = new Set<string>();
@@ -113,16 +103,14 @@ export function createInlineGlossary(host: HTMLElement, group: HTMLDetailsElemen
       let cursor = 0;
       for (const match of usable) {
         if (match.start < offset || match.end > offset+text.length) continue;
-        const definition = getDefinition(match.id);
-        if (!definition) continue;
         const button = doc.createElement('button');
         button.type = 'button';
         button.className = 'ramzi-inline-term';
         button.dataset.termId = match.id;
         button.textContent = match.text;
         button.setAttribute('aria-label','פירוש המושג ' + match.text);
-        if (!definition.id) definition.id = host.id + '-term-' + match.id;
-        button.setAttribute('aria-controls',definition.id);
+        button.setAttribute('aria-controls',host.id);
+        button.setAttribute('aria-expanded','false');
         button.onclick = () => open(match.id,button,row.tagName === 'LI');
         fragment.append(text.slice(cursor,match.start-offset),button);
         buttons.push(button);
@@ -136,18 +124,34 @@ export function createInlineGlossary(host: HTMLElement, group: HTMLDetailsElemen
       }
       offset += text.length;
     }
+    // A newly approved alias can change an existing row. Keep the exact opened
+    // concept only if its trigger still exists. Otherwise it needs a fresh tap.
+    if (activeInRow) {
+      const replacement = buttons.find(button => button.dataset.termId === activeInRow.dataset.termId);
+      if (replacement) {
+        origin = replacement;
+        replacement.setAttribute('aria-expanded','true');
+      } else {
+        const wasReading = host.contains(doc.activeElement);
+        close(false);
+        if (wasReading) buttons[0]?.focus();
+      }
+    }
   }
   return {
     decorate,
+    removeDetached() {
+      for (const button of buttonsToRemove) if (!button.isConnected) buttonsToRemove.delete(button);
+      if (origin && (!origin.isConnected || origin.closest('[hidden]'))) close(false);
+    },
     destroy() {
-      clearOrigin();
+      close(false);
       for (const button of buttonsToRemove) {
         button.onclick = null;
         button.replaceWith(doc.createTextNode(button.textContent ?? ''));
       }
       buttonsToRemove.clear();
-      group.removeEventListener('click',onClick);
-      group.removeEventListener('keydown',onKey);
+      host.removeEventListener('keydown',onKey);
     },
   };
 }

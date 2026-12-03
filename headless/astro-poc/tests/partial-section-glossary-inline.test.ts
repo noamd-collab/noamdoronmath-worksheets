@@ -7,26 +7,27 @@ import { createInlineGlossary, type InlineGlossaryMatch } from '../src/scripts/p
 const glossary = createRequire(import.meta.url)('../../../noam-glossary.js');
 
 function fixture(markup: string) {
-  const {document} = parseHTML('<html><body><div id="rows">'+markup+'</div><div id="section-glossary"><details></details></div></body></html>');
+  const {document} = parseHTML('<html><body><div id="rows">'+markup+'</div><div id="section-glossary" hidden></div></body></html>');
   const host = document.querySelector<HTMLElement>('#section-glossary')!;
-  const group = host.querySelector('details')!;
-  const entries = new Map<string,HTMLDetailsElement>();
-  const decorate = createInlineGlossary(host,group,id => entries.get(id));
+  let focused = '';
+  const inline = createInlineGlossary(host,id => {
+    const entry = glossary.get(id);
+    if (!entry) return null;
+    const article = document.createElement('article');
+    article.dataset.glossaryId = id;
+    const heading = document.createElement('h3');
+    heading.textContent = entry.term;
+    heading.focus = () => { focused='definition'; };
+    article.append(heading);
+    return article;
+  });
   const row = document.querySelector<HTMLElement>('#rows > :first-child')!;
   function scan() {
     const matches: InlineGlossaryMatch[] = glossary.findTerms(row.textContent,8);
-    for (const match of matches) {
-      if (entries.has(match.id)) continue;
-      const definition = document.createElement('details');
-      const summary = document.createElement('summary');
-      summary.textContent = glossary.get(match.id).term;
-      definition.append(summary);
-      group.append(definition);
-      entries.set(match.id,definition);
-    }
-    decorate.decorate(row,matches);
+    inline.decorate(row,matches);
+    inline.removeDetached();
   }
-  return {document,row,group,entries,scan,destroy:decorate.destroy};
+  return {document,row,host,scan,destroy:inline.destroy,getFocus:()=>focused};
 }
 
 test('the original lexicon offsets make exact words in AI replies actionable without altering copyable text or markup', () => {
@@ -42,19 +43,21 @@ test('the original lexicon offsets make exact words in AI replies actionable wit
   f.scan();
   assert.equal(f.row.querySelector('button'),words[0]);
   assert.equal(f.row.querySelector('button button'),null);
-  let focused = '';
-  const definition = f.entries.get('slope')!;
-  definition.querySelector('summary')!.focus = () => { focused = 'definition'; };
-  words[0]!.focus = () => { focused = 'word'; };
+  let restored = false;
+  words[0]!.focus = () => { restored=true; };
+  assert.equal(f.host.childElementCount,0);
   words[0]!.click();
-  assert.equal(words[0]!.getAttribute('aria-controls'),definition.id);
-  assert.equal(definition.hasAttribute('open'),true);
-  assert.equal(focused,'definition');
-  const back = definition.querySelector<HTMLButtonElement>('.ramzi-term-back')!;
+  assert.equal(words[0]!.getAttribute('aria-controls'),f.host.id);
+  assert.equal(words[0]!.getAttribute('aria-expanded'),'true');
+  assert.equal(f.getFocus(),'definition');
+  assert.equal(f.host.querySelector('article')!.dataset.glossaryId,'slope');
+  const back = f.host.querySelector<HTMLButtonElement>('.ramzi-term-back')!;
   assert.equal(back.textContent,'חזרה לתשובה');
   back.click();
-  assert.equal(focused,'word');
-  assert.equal(definition.hasAttribute('open'),false);
+  assert.equal(restored,true);
+  assert.equal(words[0]!.getAttribute('aria-expanded'),'false');
+  assert.equal(f.host.hidden,true);
+  assert.equal(f.host.childElementCount,0);
   f.destroy();
   assert.equal(f.row.querySelector('button'),null);
   assert.equal(f.row.textContent,source);
@@ -77,24 +80,22 @@ test('links, formulas, accessible math, nested elements, student words and hidde
   }
 });
 
-test('defining a word from a hint restores keyboard focus and respects a definition already opened by the reader', () => {
+test('Escape closes the sole definition and returns the reader to exactly the activated hint word', () => {
   const f = fixture('<li>חשבו את השיפוע.</li>');
   f.scan();
   const word = f.row.querySelector<HTMLButtonElement>('button')!;
-  const definition = f.entries.get('slope')!;
-  definition.setAttribute('open','');
-  let focused = '';
-  word.focus = () => { focused = 'word'; };
+  let restored = false;
+  word.focus = () => { restored=true; };
   word.click();
-  assert.equal(definition.querySelector('.ramzi-term-back')?.textContent,'חזרה לרמז');
+  assert.equal(f.host.querySelector('.ramzi-term-back')?.textContent,'חזרה לרמז');
   const escape = new f.document.defaultView!.Event('keydown',{bubbles:true});
   Object.defineProperty(escape,'key',{value:'Escape'});
-  definition.querySelector('summary')!.dispatchEvent(escape);
-  assert.equal(definition.hasAttribute('open'),true);
-  assert.equal(focused,'word');
+  f.host.querySelector('h3')!.dispatchEvent(escape);
+  assert.equal(f.host.hidden,true);
+  assert.equal(f.host.childElementCount,0);
+  assert.equal(restored,true);
   word.click();
-  definition.querySelector('summary')!.click();
-  assert.equal(definition.hasAttribute('open'),false);
-  assert.equal(focused,'word');
+  word.click();
+  assert.equal(f.host.hidden,true);
   f.destroy();
 });

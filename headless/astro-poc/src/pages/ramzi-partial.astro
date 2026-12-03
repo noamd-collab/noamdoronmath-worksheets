@@ -66,7 +66,8 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
               <div id="chat-exchange" role="log" aria-label="שיחה עם רמזי על הסעיף" aria-live="polite"></div>
               <form id="chat-form">
                 <label for="chat-question">מה תרצו לשאול את רמזי על הסעיף?</label>
-                <input id="chat-question" name="question" type="text" required maxlength="700" autocomplete="off" />
+                <textarea id="chat-question" name="question" rows="3" required maxlength="700"
+                  placeholder="למשל, מה זה זווית ישרה במשולש?" autocomplete="off"></textarea>
                 <button id="chat-send" type="submit">שליחה לרמזי</button>
               </form>
               <div id="chat-challenge"></div>
@@ -145,7 +146,8 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
   #feedback { display:flex; gap:.5rem }
   #chat-form { display:grid; gap:.45rem; margin-block:1rem .5rem; }
   #chat-form label { font-weight:600 }
-  #chat-question { width:100%; min-width:0; min-height:44px; padding:.45rem; font:inherit; border:1px solid #809a9d; border-radius:.4rem }
+  #chat-question { display:block; width:100%; min-width:0; min-height:5.5rem; padding:.65rem; resize:vertical; font:inherit; line-height:1.5; border:1px solid #809a9d; border-radius:.4rem }
+  #chat-question::placeholder { color:#657479; opacity:1 }
   #chat-question:focus-visible { outline:3px solid #a15317; outline-offset:2px }
   #chat-send { justify-self:start; background:#1b5b62; border-color:#1b5b62; color:white }
   #chat-exchange p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; margin-block:.55rem }

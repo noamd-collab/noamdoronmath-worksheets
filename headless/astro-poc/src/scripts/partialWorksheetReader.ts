@@ -79,7 +79,7 @@ export function appendHintText(target: HTMLElement, text: string): void {
 type ReaderSession = ReturnType<typeof createRamziReaderSession>;
 
 function showHintPanel(item: SelectableSection, ask: AskSection | null, session: ReaderSession,
-  grade: number, topic: string, onClose: () => void, focus: boolean): () => void {
+  grade: number, onClose: () => void, focus: boolean): () => void {
   const hints = item.hints;
   const chat = element('section-chat');
   const panel = element('hints');
@@ -134,9 +134,7 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
     };
   },session.chat(item.exerciseId)) : () => {};
   chat.hidden = !ask;
-  const resetGlossary = mountSectionGlossary(element('section-glossary'),{
-    grade, stem:item.source?.question.stem, part:item.source?.item.text, topic,
-  },[list,element('chat-exchange')]);
+  const resetGlossary = mountSectionGlossary(element('section-glossary'),grade,[list,element('chat-exchange')]);
   element('understood').onclick = onClose;
   element('close-hints').onclick = onClose;
   if (focus) {
@@ -279,8 +277,7 @@ export async function openPartialReader(): Promise<void> {
     if (!index) throw new Error('Unregistered worksheet');
     // Keep independently verified hints usable when the optional chat source cannot load.
     const matchingHints = hintIndex?.editionId === index.editionId && hintIndex.pdfSha256 === index.pdfSha256 ? hintIndex : null;
-    const topic = index.title;
-    element('sheet-title').textContent = topic;
+    element('sheet-title').textContent = index.title;
     const pdfUrl = 'https://static.wixstatic.com/ugd/d8e7ad_'+id+'.pdf';
     const readerWindow = window as ReaderWindow;
     const verifiedPromise = matchingHints
@@ -348,7 +345,7 @@ export async function openPartialReader(): Promise<void> {
       const grade = source?.grade ?? Number(/^G([789])-/.exec(section.exerciseId)?.[1]);
       const ask: AskSection | null = source && selected ? (message,history,signal,challengeHost) =>
         askPartialRamzi({index:source, item:{...selected.item,q:selected.question.q}, message,history,signal,challengeHost}) : null;
-      dismissPanel = showHintPanel(section,ask,session,grade,topic,() => {
+      dismissPanel = showHintPanel(section,ask,session,grade,() => {
         dismiss();
         remember();
         const fallbackControl = fallback.open ? picker : element('section-picker-toggle');
