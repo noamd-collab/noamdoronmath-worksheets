@@ -1,6 +1,7 @@
 ---
 import pdfEngine from 'pdfjs-dist/build/pdf.min.js?url';
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
+import '../styles/partialWorksheetGlossary.css';
 ---
 <!doctype html>
 <html lang="he" dir="rtl">
@@ -10,6 +11,8 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
     <meta name="robots" content="noindex,follow" />
     <title>רמזי · דף עבודה | מתמטיקה עם נועם דורון</title>
     <script is:inline src="/noam-learning-config.js"></script>
+    <script is:inline defer src="/noam-glossary-curriculum.js"></script>
+    <script is:inline defer src="/noam-glossary.js?v=20261202-compound-terms1"></script>
     <script is:inline defer src={pdfEngine}></script>
   </head>
   <body>
@@ -32,6 +35,9 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
           </label>
           <div class="zoom"><button id="zoom" type="button" aria-pressed="false">הגדלה</button></div>
         </div>
+        <label id="section-picker" for="choose-section" hidden>עזרה מרמזי
+          <select id="choose-section"><option value="" disabled selected>בחירת שאלה וסעיף</option></select>
+        </label>
         <div class="workspace">
           <div id="paper-scroll" tabindex="0" aria-label="עמוד מתוך דף העבודה">
             <div id="paper"><canvas id="page" aria-label="עמוד PDF"></canvas><div id="pins"></div></div>
@@ -39,7 +45,13 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
           <div id="pin-list" hidden aria-label="רמזים בעמוד"></div>
           <section id="hints" hidden aria-labelledby="hint-title" tabindex="-1">
             <div class="hint-heading"><h2 id="hint-title"></h2><button id="close-hints" type="button" aria-label="סגירת הרמזים">סגירה</button></div>
+            <div id="hint-choices" role="group" aria-label="בחירת רמז" hidden>
+              {['רמז ראשון','רמז שני','רמז שלישי'].map((text,i) =>
+                <button type="button" aria-controls="hint-list" aria-pressed="false" data-hint={i+1}>{text}</button>
+              )}
+            </div>
             <ol id="hint-list" aria-live="polite"></ol>
+            <div id="section-glossary" hidden></div>
             <div id="section-chat" hidden>
               <div id="chat-exchange" role="log" aria-label="שיחה עם רמזי על הסעיף" aria-live="polite"></div>
               <form id="chat-form">
@@ -83,9 +95,10 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
   #status { margin:.4rem 0 .8rem; color:#3f5a62; font-size:.95rem }
   .tools { flex-wrap:wrap; justify-content:space-between; max-width:50rem; margin:.8rem 0 }
   button { border:1px solid #abc0c2; color:#173f49; border-radius:.45rem; background:white; padding:.5rem .8rem; min-height:44px; min-width:44px; font:inherit; cursor:pointer }
-  #reviewed-pages { display:flex; align-items:center; gap:.4rem; font-size:.9rem }
-  #reviewed-page { min-height:44px; padding:.4rem; border:1px solid #abc0c2; border-radius:.45rem; background:white; color:#173f49; font:inherit }
-  #reviewed-page:focus-visible { outline:3px solid #a15317; outline-offset:2px }
+  #reviewed-pages,#section-picker { display:flex; align-items:center; gap:.4rem; font-size:.9rem }
+  #section-picker { margin-block:.6rem; font-weight:700 }
+  select { min-height:44px; max-width:100%; padding:.4rem; border:1px solid #abc0c2; border-radius:.45rem; background:white; color:#173f49; font:inherit }
+  select:focus-visible { outline:3px solid #a15317; outline-offset:2px }
   button:disabled { opacity:.45; cursor:default }
   :is(button,a,[tabindex]):focus-visible { outline:3px solid #a15317; outline-offset:2px }
   .workspace { display:grid; grid-template-columns:minmax(0,50rem) minmax(14rem,1fr); gap:1rem; align-items:start }
@@ -103,6 +116,10 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
   .hint-heading { justify-content:space-between }
   h2 { margin:0; font-size:1.13rem }
   #close-hints { padding:.25rem .5rem; font-size:.85rem }
+  #hint-choices { display:flex; flex-wrap:wrap; gap:.3rem; margin-block:.8rem .4rem }
+  #hint-choices button { flex:1 0 auto; padding:.35rem .45rem; font-size:.9rem }
+  #hint-choices [aria-pressed="true"] { background:#1b5b62; color:white; border-color:#1b5b62; font-weight:700 }
+  #hints { grid-column:2; grid-row:1 / span 2 }
   ol { line-height:1.6; padding-inline-start:1.4rem; overflow-wrap:anywhere }
   li + li { margin-top:.6rem }
   #feedback { display:flex; gap:.5rem }

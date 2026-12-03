@@ -1,0 +1,76 @@
+#section-glossary {
+  margin-block: .85rem;
+  color: #193944;
+  overflow-wrap: anywhere;
+}
+#section-glossary > details {
+  padding-inline: .7rem;
+  border: 1px solid #cad8d5;
+  border-radius: .45rem;
+}
+#section-glossary summary {
+  min-height: 44px;
+  padding-block: .65rem;
+  line-height: 1.45;
+  font-weight: 600;
+  cursor: pointer;
+}
+#section-glossary summary:focus-visible {
+  outline: 3px solid #a15317;
+  outline-offset: 2px;
+}
+.ramzi-glossary-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .4rem;
+  padding-block-end: .45rem;
+}
+.ramzi-glossary-terms > details {
+  max-width: 100%;
+  color: #185b64;
+}
+.ramzi-glossary-terms > details[open] { flex-basis: 100%; }
+.ramzi-glossary-terms summary {
+  padding-inline: .55rem;
+  background: #f2f7f6;
+  border-radius: .4rem;
+}
+.ramzi-glossary-terms details[open] summary { margin-block-end: .45rem; }
+.ramzi-glossary-components {
+  padding-inline-start: .6rem;
+  margin-block-end: .6rem;
+  border-inline-start: 2px solid #cad8d5;
+}
+.ramzi-glossary-components > strong { display: block; margin-block-end: .3rem; }
+#section-glossary p {
+  color: #193944;
+  margin-block: 0 .65rem;
+  line-height: 1.55;
+}
+.ramzi-glossary-frac {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+  font-size: .85em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.ramzi-glossary-frac > :first-child { border-bottom: 1px solid currentColor; }
+button.ramzi-inline-term {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #185b64;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: .18em;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ramzi-inline-term:focus-visible { outline: 2px solid #a15317; outline-offset: 2px; }
+.ramzi-term-back { margin-block-end: .6rem; }
