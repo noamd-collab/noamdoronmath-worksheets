@@ -407,7 +407,9 @@ test('the public teacher page exposes its sales metadata, one H1 and matching FA
   const { document } = await render(teachersPage, '/teachers', 'anonymous', READY);
   assert.equal(document.title, 'נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳');
   assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח.');
-  assert.equal(document.querySelector('#teacher-start h1 + p')?.textContent, 'נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.');
+  const opening = document.querySelector('#teacher-start h1 + p');
+  assert.equal(opening?.textContent, 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.');
+  assert.equal(opening?.nextElementSibling?.textContent, 'נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.');
   assert.equal(document.querySelectorAll('main h1').length, 1);
   assert.ok(document.getElementById('teacher-start'), 'the existing skip target is in the new landing');
   assert.ok(document.getElementById('teacher-plans'), 'old links to the plan section still resolve');
