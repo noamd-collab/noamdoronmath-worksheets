@@ -311,7 +311,9 @@ export async function openPartialReader(): Promise<void> {
     for (const item of [...sections].sort((a,b) => a.q-b.q || a.part.localeCompare(b.part,'he'))) {
       picker.add(new Option(label(item)+' · עמוד '+item.pin.page,item.exerciseId));
     }
-    element('section-picker').hidden = !sections.length;
+    const fallback = element<HTMLDetailsElement>('section-picker');
+    fallback.hidden = !sections.length;
+    element('reader-portrait').hidden = !sections.length;
     let active: string | null = null;
     let dismissPanel: (() => void) | undefined;
 
@@ -349,9 +351,10 @@ export async function openPartialReader(): Promise<void> {
       dismissPanel = showHintPanel(section,ask,session,grade,topic,() => {
         dismiss();
         remember();
-        const opener = trigger === 'picker' ? picker : pinOrigin?.isConnected ? pinOrigin :
+        const fallbackControl = fallback.open ? picker : element('section-picker-toggle');
+        const opener = trigger === 'picker' ? fallbackControl : pinOrigin?.isConnected ? pinOrigin :
           document.querySelector<HTMLButtonElement>('.hint-pin[data-exercise-id="'+section.exerciseId+'"]');
-        (opener ?? picker).focus();
+        (opener ?? fallbackControl).focus();
       },trigger !== 'restore');
     }
     const pageSelect = element<HTMLSelectElement>('reviewed-page');
@@ -396,7 +399,11 @@ export async function openPartialReader(): Promise<void> {
       } catch {
         if (generation !== sequence) return;
         scroll.setAttribute('aria-busy','false');
-        status.textContent = 'העמוד לא נטען. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
+        fallback.open = sections.length > 0;
+        status.textContent = sections.length
+          ? 'העמוד לא נטען. אפשר לבחור סעיף ברשימה כדי לקבל עזרה מרמזי, או לפתוח את ה־PDF.'
+          : 'העמוד לא נטען. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
+        if (section) selectSection(section,trigger);
       }
     }
 
@@ -404,9 +411,11 @@ export async function openPartialReader(): Promise<void> {
       if (!rendered) return;
       displayPins(sections,rendered,(item,origin) => selectSection(item,'pin',origin));
       markPins();
-      status.textContent = sections.some(item => item.pin.page === rendered)
-        ? 'לחצו על סימן השאלה ליד הסעיף כדי לפתוח את רמזי, או בחרו סעיף ברשימה.'
-        : 'בעמוד הזה אין סעיפים עם רמזי.';
+      status.textContent = !sections.some(item => item.pin.page === rendered)
+        ? 'בעמוד הזה אין סעיפים עם רמזי.'
+        : element('pin-list').hidden
+          ? 'ליד כל סעיף מופיע סימן שאלה. לחצו עליו כדי לפתוח את רמזי.'
+          : 'לעזרה מרמזי, לחצו על סימן השאלה ליד השאלה ובחרו סעיף.';
     }
     new ResizeObserver(refreshPins).observe(paper);
     picker.onchange = () => {
