@@ -23,13 +23,6 @@ interface GlossaryWindow extends Window {
   NoamGlossary?: Glossary;
 }
 
-interface SectionContext {
-  grade: number;
-  stem?: string;
-  part?: string;
-  topic?: string;
-}
-
 // This is the public, read-only approved phrase feed used by the original viewer.
 const aliasFeedUrl = 'https://script.google.com/macros/s/AKfycbxc9lNBL_awGULrhzNWK3MRT2mq6ppPfhZPQVuTCX3rPeuX-g3vVmtdEd-mWt6rQIR6/exec?feed=1';
 const feedLoads = new WeakMap<Document, Promise<number>>();
@@ -82,9 +75,10 @@ function appendGlossaryText(target: HTMLElement, text: string) {
 }
 
 function termDetails(doc: Document, entry: GlossaryEntry, glossary: Glossary) {
-  const term = doc.createElement('details');
+  const term = doc.createElement('article');
   term.dataset.glossaryId = entry.id;
-  const name = doc.createElement('summary');
+  const name = doc.createElement('h3');
+  name.tabIndex = -1;
   appendGlossaryText(name, entry.term);
   term.append(name);
   const paragraphs = entry.detail.startsWith(entry.short) ? [entry.detail] : [entry.short, entry.detail];
@@ -130,74 +124,55 @@ function termDetails(doc: Document, entry: GlossaryEntry, glossary: Glossary) {
   return term;
 }
 
-/** Explain the selected section and the text already visible to its reader. */
-export function mountSectionGlossary(host: HTMLElement, context: SectionContext, observedElements: readonly HTMLElement[] = []): () => void {
+/** Highlight words in the visible hint and Ramzi's replies. Definitions open on demand. */
+export function mountSectionGlossary(host: HTMLElement, grade: number, observedElements: readonly HTMLElement[]): () => void {
   const doc = host.ownerDocument;
   const glossary = (doc.defaultView as GlossaryWindow | null)?.NoamGlossary;
   host.hidden = true;
   host.replaceChildren();
-  if (!glossary || ![7, 8, 9].includes(context.grade)) return () => {};
+  if (!glossary || ![7, 8, 9].includes(grade)) return () => {};
 
-  const group = doc.createElement('details');
-  group.setAttribute('open', '');
-  const heading = doc.createElement('summary');
-  const choices = doc.createElement('div');
-  choices.className = 'ramzi-glossary-terms';
-  group.append(heading, choices);
-  host.append(group);
-  const renderedTerms = new Map<string, HTMLDetailsElement>();
-  const inline = createInlineGlossary(host, group, id => renderedTerms.get(id));
-  const textMatches = new Map<string, ReturnType<Glossary['findTerms']>>();
-  function matches(text: string | undefined): ReturnType<Glossary['findTerms']> {
-    if (!text?.trim()) return [];
-    const cached = textMatches.get(text);
-    if (cached) return cached;
-    const entries = glossary!.findTerms(text, context.grade);
-    textMatches.set(text, entries);
-    return entries;
-  }
-
+  const inline = createInlineGlossary(host, id => {
+    const entry = glossary.get(id);
+    return entry ? termDetails(doc, entry, glossary) : null;
+  });
+  const textMatches = new Map<string, InlineGlossaryMatch[]>();
   function refresh() {
-    const sectionTerms = [...matches(context.part), ...matches(context.stem)];
-    if (!sectionTerms.length) sectionTerms.push(...matches(context.topic));
-    const terms = new Map(sectionTerms.map(({id, entry}) => [id,entry]));
-    const rows = new Map<HTMLElement, InlineGlossaryMatch[]>();
     for (const element of observedElements) {
-      for (const row of element.querySelectorAll<HTMLElement>('li, p')) {
+      for (const row of element.querySelectorAll<HTMLElement>('li, p[data-ramzi-turn="assistant"]')) {
         if (row.closest('[hidden]')) continue;
-        const found = matches(row.textContent ?? '');
-        for (const {id, entry} of found) terms.set(id,entry);
-        if (row.matches('li, p[data-ramzi-turn="assistant"]')) rows.set(row, found);
+        const text = row.textContent ?? '';
+        let matches = textMatches.get(text);
+        if (!matches) {
+          matches = glossary!.findTerms(text, grade);
+          textMatches.set(text, matches);
+        }
+        inline.decorate(row, matches);
       }
     }
-    for (const [id, node] of renderedTerms) {
-      if (!terms.has(id)) { node.remove(); renderedTerms.delete(id); }
-    }
-    for (const [id, entry] of terms) {
-      if (renderedTerms.has(id)) continue;
-      const node = termDetails(doc, entry, glossary!);
-      choices.append(node);
-      renderedTerms.set(id, node);
-    }
-    heading.textContent = 'מושגים בסעיף (' + terms.size + ')';
-    host.hidden = !terms.size;
-    for (const [row, found] of rows) inline.decorate(row, found);
+    inline.removeDetached();
   }
+
   refresh();
   const observer = new doc.defaultView!.MutationObserver(refresh);
   for (const element of observedElements) {
     observer.observe(element, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden']});
   }
+  let active = true;
   let load = feedLoads.get(doc);
   if (!load) {
     load = loadApprovedAliases(doc.defaultView!, glossary);
     feedLoads.set(doc, load);
   }
   void load.then(added => {
-    if (added && host.contains(group)) {
+    if (added && active) {
       textMatches.clear();
       refresh();
     }
   });
-  return () => { observer.disconnect(); inline.destroy(); host.replaceChildren(); host.hidden = true; };
+  return () => {
+    active = false;
+    observer.disconnect();
+    inline.destroy();
+  };
 }

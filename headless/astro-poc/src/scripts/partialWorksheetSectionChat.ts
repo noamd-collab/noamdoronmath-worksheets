@@ -10,7 +10,7 @@ const interruptedMessage = 'השאלה הקודמת נשארה ללא תשובה
 export function openSectionChat(root: HTMLElement, ask: AskSection, feedback: HTMLElement, onReply: () => void,
   session?: SectionChatSession): () => void {
   const form = root.querySelector<HTMLFormElement>('#chat-form')!;
-  const input = root.querySelector<HTMLInputElement>('#chat-question')!;
+  const input = root.querySelector<HTMLTextAreaElement>('#chat-question')!;
   const send = root.querySelector<HTMLButtonElement>('#chat-send')!;
   const transcript = root.querySelector<HTMLElement>('#chat-exchange')!;
   const status = root.querySelector<HTMLElement>('#chat-status')!;
@@ -79,7 +79,14 @@ export function openSectionChat(root: HTMLElement, ask: AskSection, feedback: HT
     save();
   }
 
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing ||
+        !doc.defaultView?.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    event.preventDefault();
+    if (!send.disabled) form.requestSubmit(send);
+  }
   input.addEventListener('input',save);
+  input.addEventListener('keydown',onKeyDown);
   doc.defaultView?.addEventListener('pagehide',suspend);
   doc.defaultView?.addEventListener('pageshow',resume);
   form.onsubmit = async event => {
@@ -126,6 +133,7 @@ export function openSectionChat(root: HTMLElement, ask: AskSection, feedback: HT
     doc.defaultView?.removeEventListener('pagehide',suspend);
     doc.defaultView?.removeEventListener('pageshow',resume);
     input.removeEventListener('input',save);
+    input.removeEventListener('keydown',onKeyDown);
     form.onsubmit = null;
     input.value = '';
     status.textContent = '';
