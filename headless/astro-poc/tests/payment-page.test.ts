@@ -94,7 +94,7 @@ const teachersPage = compilePage('../src/pages/teachers.astro');
 
 const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
-const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
+const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly399: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
 const NOT_READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
@@ -372,7 +372,7 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
     ['לבחירת המסלול השנתי', '/payment?plan=yearly'],
   ]);
   assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.match(offer.textContent, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
   assert.ok(offer.querySelector('.sales-plan.annual .sales-price')!.textContent.includes('כולל מע״מ'));
   assert.equal(offer.querySelector('.sales-plan:not(.annual) .sales-price')!.textContent.includes('כולל מע״מ'), false);
 

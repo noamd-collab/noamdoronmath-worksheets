@@ -171,7 +171,7 @@ test('the public landing always shows prices and links only to available plans',
   assert.equal(offer.querySelectorAll('a[href^="/payment"]').length, 2);
   assert.equal(offer.querySelector('button, input, form'), null);
   assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(text, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.match(text, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
   assert.ok(text.includes('הוראת קבע שמתחדשת כל חודש, עד שמבטלים'));
   assert.match(text, /נשארים בחינם/);
   assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
