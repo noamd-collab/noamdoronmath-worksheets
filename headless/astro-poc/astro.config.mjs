@@ -65,7 +65,7 @@ export default defineConfig({
       // link. The purchase stays closed to teachers until both are saved.
       GROW_PAYMENT_URL_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      GROW_PAYMENT_URL_YEARLY_325: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_YEARLY_399: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_NEW_PURCHASES_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_DEC2026_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),

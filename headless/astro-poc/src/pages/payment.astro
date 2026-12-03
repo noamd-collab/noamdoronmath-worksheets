@@ -63,7 +63,7 @@ const plans = [
     name: 'שנתי',
     price: formatTeacherPrice(offer.prices.yearly),
     priceLabel: `${formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה, כולל מע״מ`,
-    note: `${offer.promotion ? `מחיר רגיל: ${PLANS.yearly.price} ש״ח. ` : ''}גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת 12 חודשים במסלול החודשי.`,
+    note: `${offer.promotion ? `מחיר רגיל: ${offer.regular.yearly} ש״ח. ` : ''}גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת 12 חודשים במסלול החודשי.`,
     meta: 'תשלום אחד. לא מתחדש אוטומטית. ביטול בתוך 14 יום מהרכישה: החזר מלא. אחר כך: החזר יחסי לימים שנותרו. אין דמי ביטול.',
   },
 ];
