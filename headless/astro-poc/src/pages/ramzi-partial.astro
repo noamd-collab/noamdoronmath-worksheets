@@ -114,11 +114,14 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
   #paper.enlarged { width:160% }
   #page { width:100%; height:auto; display:block }
   #pins { position:absolute; inset:0; pointer-events:none }
-  .hint-pin { position:absolute; display:grid; place-items:center; pointer-events:auto; transform:translateY(-50%); height:44px; width:44px; padding:0; border:0; background:transparent; font-weight:bold; font-size:.78rem; line-height:1 }
-  .pin-mark { display:grid; place-items:center; min-width:1.75rem; min-height:1.6rem; padding:.18rem .38rem; border-radius:2rem; background:#f8e66b; border:1.5px solid #765318; color:#43320d; box-shadow:0 1px 3px #0002 }
-  .hint-pin[aria-pressed="true"] .pin-mark { background:#714e09; color:white }
+  .hint-pin,.question-pin { position:absolute; display:grid; place-items:center; pointer-events:auto; transform:translateY(-50%); height:44px; width:44px; padding:0; border:0; background:transparent; font-weight:bold; font-size:.78rem; line-height:1 }
+  .pin-mark { flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#fff; border:2px solid #1b5b62; color:#1b5b62; font:bold 17px/1 Arial,sans-serif }
+  .hint-pin[aria-pressed="true"] .pin-mark { background:#1b5b62; color:#fff }
   #pin-list { grid-column:1; display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.65rem }
-  #pin-list .hint-pin { position:static; transform:none; width:auto; padding:.3rem .55rem; background:#fff; border:1px solid #abc0c2 }
+  .pin-question-parts { display:flex; flex-wrap:wrap; gap:.4rem; min-width:0; margin:0; padding:.25rem .5rem .5rem; border:1px solid #cad8d5; border-radius:.45rem }
+  .pin-question-parts legend { padding-inline:.25rem; font-size:.9rem }
+  .pin-question-parts:focus-within { border-color:#1b5b62 }
+  #pin-list .hint-pin { position:static; transform:none; width:auto; display:inline-flex; align-items:center; gap:.35rem; padding:.2rem .5rem; background:#fff; border:1px solid #abc0c2 }
   #hints { position:sticky; top:1rem; min-width:0; border:1px solid #cad8d5; background:#fff; border-radius:.65rem; padding:1rem; box-shadow:0 3px 16px #15353b0a }
   .hint-heading { justify-content:space-between }
   h2 { margin:0; font-size:1.13rem }
@@ -145,6 +148,5 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
     .tools button { min-height:44px }
     nav { gap:.4rem }
     #reviewed-pages { order:3; flex-basis:100%; margin-top:.3rem }
-    .pin-mark { font-size:.72rem }
   }
 </style>
