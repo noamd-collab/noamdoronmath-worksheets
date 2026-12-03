@@ -81,7 +81,7 @@ describe('blog sitemap /sitemap-blog.xml', () => {
       assert.equal(entry.lastmod, post.dateModified?.slice(0, 10));
       assert.match(entry.lastmod || '', /^\d{4}-\d{2}-\d{2}$/);
     }
-    assert.equal(BLOG_ARCHIVE_SITEMAP_LASTMOD['/blog/categories/elementary-math'], '2026-09-08');
+    assert.equal(BLOG_ARCHIVE_SITEMAP_LASTMOD['/blog/categories/elementary-math'], '2026-12-03');
     assert.equal(BLOG_ARCHIVE_SITEMAP_LASTMOD['/blog/categories/middle-school-math'], '2026-09-19');
     assert.equal(BLOG_ARCHIVE_SITEMAP_LASTMOD['/blog/categories/teachers-and-parents'], '2026-09-08');
     assert.match(BLOG_ARCHIVE_SITEMAP_LASTMOD['/blog'], /^\d{4}-\d{2}-\d{2}$/);

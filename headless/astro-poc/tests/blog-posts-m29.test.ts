@@ -8,6 +8,7 @@ import {
   BLOG_POST_SERVED_PATHS,
   LIVE_CHROME_BASELINE,
   listM29BlogPosts,
+  listFrozenBlogPosts,
   listServedBlogPosts,
   loadBlogPostByPath,
   isPilotBlogPath,
@@ -48,7 +49,7 @@ describe('M29 blog batch (remaining 18 → all 59)', () => {
   });
 
   it('all 68 frozen served posts have LIVE_CHROME_BASELINE entries', () => {
-    const frozen = listServedBlogPosts().filter((post) => post.batch !== 'old-site-sync');
+    const frozen = listFrozenBlogPosts();
     assert.equal(frozen.length, 68);
     for (const post of frozen) {
       assert.ok(LIVE_CHROME_BASELINE[post.fileSlug], post.fileSlug);

@@ -28,7 +28,7 @@ describe('M26 blog archives', () => {
   it('each archive has h1, nav, ordered cards with title+excerpt', () => {
     const expectedCounts: Record<string, number> = {
       '/blog': 68,
-      '/blog/categories/elementary-math': 7,
+      '/blog/categories/elementary-math': 8,
       '/blog/categories/middle-school-math': 32,
       '/blog/categories/teachers-and-parents': 7,
     };
