@@ -89,7 +89,6 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
   const feedback = element('feedback');
   const last = element('last-hint');
   const more = element<HTMLButtonElement>('not-understood');
-  element('hint-title').textContent = 'רמזי · '+label(item);
   panel.hidden = false;
   list.replaceChildren();
   choices.hidden = !hints;
@@ -313,6 +312,22 @@ export async function openPartialReader(): Promise<void> {
     element('reader-portrait').hidden = !sections.length;
     let active: string | null = null;
     let dismissPanel: (() => void) | undefined;
+    const returnToRamzi = element<HTMLButtonElement>('return-to-ramzi');
+    returnToRamzi.onclick = () => {
+      const panel = element('hints');
+      panel.focus({preventScroll:true});
+      panel.scrollIntoView({block:'nearest'});
+    };
+
+    function updatePanelLocation() {
+      const section = active ? byId.get(active) : undefined;
+      const onAnotherPage = !!section && section.pin.page !== page;
+      returnToRamzi.hidden = !onAnotherPage;
+      if (!section) return;
+      const name = label(section);
+      element('hint-title').textContent = 'רמזי · '+name+(onAnotherPage ? ' · עמוד '+section.pin.page : '');
+      if (onAnotherPage) returnToRamzi.textContent = 'לשיחה עם רמזי על '+name;
+    }
 
     function markPins() {
       for (const pin of document.querySelectorAll<HTMLButtonElement>('.hint-pin')) {
@@ -327,6 +342,7 @@ export async function openPartialReader(): Promise<void> {
       dismissPanel = undefined;
       active = null;
       picker.value = '';
+      updatePanelLocation();
       markPins();
     }
     function selectSection(section: SelectableSection, trigger: 'pin' | 'picker' | 'restore', pinOrigin?: HTMLButtonElement) {
@@ -339,6 +355,7 @@ export async function openPartialReader(): Promise<void> {
       dismiss();
       active = section.exerciseId;
       picker.value = active;
+      updatePanelLocation();
       markPins();
       remember();
       const selected = section.source;
@@ -363,14 +380,13 @@ export async function openPartialReader(): Promise<void> {
     const paper = element('paper');
     const zoom = element<HTMLButtonElement>('zoom');
 
-    async function navigate(to: number, section?: SelectableSection, trigger: 'picker' | 'restore' = 'restore') {
+    async function navigate(to: number) {
       if (to < 1 || to > pdf.numPages) return;
       page = to;
       const generation = ++sequence;
       rendered = 0;
-      dismiss();
-      active = section?.exerciseId ?? null;
-      picker.value = active ?? '';
+      // Browsing the PDF leaves the chosen exercise and any pending answer mounted.
+      updatePanelLocation();
       remember();
       element('pins').replaceChildren();
       element('pin-list').replaceChildren();
@@ -392,7 +408,6 @@ export async function openPartialReader(): Promise<void> {
         scroll.setAttribute('aria-busy','false');
         rendered = to;
         refreshPins();
-        if (section) selectSection(section,trigger);
       } catch {
         if (generation !== sequence) return;
         scroll.setAttribute('aria-busy','false');
@@ -400,7 +415,6 @@ export async function openPartialReader(): Promise<void> {
         status.textContent = sections.length
           ? 'העמוד לא נטען. אפשר לבחור סעיף ברשימה כדי לקבל עזרה מרמזי, או לפתוח את ה־PDF.'
           : 'העמוד לא נטען. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
-        if (section) selectSection(section,trigger);
       }
     }
 
@@ -418,8 +432,8 @@ export async function openPartialReader(): Promise<void> {
     picker.onchange = () => {
       const section = byId.get(picker.value);
       if (!section) return;
-      if (rendered === section.pin.page) selectSection(section,'picker');
-      else void navigate(section.pin.page,section,'picker');
+      if (rendered !== section.pin.page) void navigate(section.pin.page);
+      selectSection(section,'picker');
     };
     pageSelect.onchange = () => {
       const selected = Number(pageSelect.value);
@@ -441,12 +455,10 @@ export async function openPartialReader(): Promise<void> {
     async function restoreView() {
       const view = session.getView();
       const target = view && view.page <= pdf.numPages ? view.page : reviewedPages[0] ?? 1;
-      const candidate = view?.exerciseId ? byId.get(view.exerciseId) : undefined;
-      const selected = candidate?.pin.page === target ? candidate : undefined;
+      const selected = view?.exerciseId ? byId.get(view.exerciseId) : undefined;
       setZoom(view?.zoomed ?? false);
-      if (rendered !== target) {
-        await navigate(target,selected);
-      } else if (selected) {
+      const rendering = rendered !== target ? navigate(target) : undefined;
+      if (selected) {
         const currentHint = Number(element('hint-choices').querySelector('[aria-pressed="true"]')?.getAttribute('data-hint'));
         if (active !== selected.exerciseId || (selected.hints && currentHint !== session.getHint(selected.exerciseId))) {
           selectSection(selected,'restore');
@@ -455,6 +467,7 @@ export async function openPartialReader(): Promise<void> {
         dismiss();
         remember();
       }
+      await rendering;
     }
     // The chat restores its current snapshot on pageshow. Restore the reader afterwards so
     // switching cached sections cannot save a stale draft over a newer visit in the same tab.
