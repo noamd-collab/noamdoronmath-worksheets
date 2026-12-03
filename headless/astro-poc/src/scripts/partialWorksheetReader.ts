@@ -152,47 +152,92 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
   };
 }
 
-function displayPins(sections: SelectableSection[], page: number, open: (item: SelectableSection) => void): void {
+function spacedPinCenters(natural: number[], height: number): number[] {
+  const centers: number[] = [];
+  for (let i=0;i<natural.length;i++) centers.push(Math.max(natural[i],i ? centers[i-1]+44 : 22));
+  for (let i=centers.length-1;i>=0;i--) centers[i]=Math.min(centers[i],i===centers.length-1 ? height-22 : centers[i+1]-44);
+  return centers;
+}
+
+function helpPin(className: string, name: string, controls: string): HTMLButtonElement {
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = className;
+  pin.title = name;
+  pin.setAttribute('aria-label',name);
+  pin.setAttribute('aria-controls',controls);
+  const mark = document.createElement('span');
+  mark.className = 'pin-mark';
+  mark.setAttribute('aria-hidden','true');
+  mark.textContent = '?';
+  pin.append(mark);
+  return pin;
+}
+
+export function displayPins(sections: SelectableSection[], page: number,
+  open: (item: SelectableSection, origin: HTMLButtonElement) => void): void {
   const layer = element('pins');
   const list = element('pin-list');
   layer.replaceChildren();
   list.replaceChildren();
   list.hidden = true;
-  const candidates = sections.filter(item => item.pin.page === page)
-    .sort((a,b) => a.pin.y-b.pin.y);
+  const candidates = sections.filter(item => item.pin.page === page).sort((a,b) => a.pin.y-b.pin.y);
   if (!candidates.length) return;
-  const height = element('page').getBoundingClientRect().height;
-  const width = element('page').getBoundingClientRect().width;
+  const {height,width} = element('page').getBoundingClientRect();
   const natural = candidates.map(item => item.pin.y*height);
-  const spaced: number[] = [];
-  for (let i=0;i<natural.length;i++) spaced.push(Math.max(natural[i],i ? spaced[i-1]+44 : 22));
-  for (let i=spaced.length-1;i>=0;i--) spaced[i]=Math.min(spaced[i],i===spaced.length-1 ? height-22 : spaced[i+1]-44);
-  // Extremely dense pages retain a separate full-size control for every reviewed item.
+  const spaced = spacedPinCenters(natural,height);
   const crowded = candidates.some(item => item.listOnly) || spaced.some((center,i) => Math.abs(center-natural[i])>15);
   list.hidden = !crowded;
-  for (const [n,item] of candidates.entries()) {
-    const pin = document.createElement('button');
-    pin.type = 'button';
-    pin.className = 'hint-pin';
+
+  function place(pin: HTMLButtonElement, item: SelectableSection, center: number) {
+    // The mark stays in the outer margin beside the measured line of print.
+    pin.style.left = Math.min(Math.max(0,(item.pin.x+.038)*width),width-44)+'px';
+    pin.style.top = center+'px';
+    layer.append(pin);
+  }
+  function partButton(item: SelectableSection) {
+    const pin = helpPin('hint-pin','פתיחת רמזי · '+label(item),'hints');
     pin.dataset.exerciseId = item.exerciseId;
-    pin.title = 'פתיחת רמזי · '+label(item);
-    pin.setAttribute('aria-label',pin.title);
     pin.setAttribute('aria-pressed','false');
-    pin.setAttribute('aria-controls','hints');
-    if (crowded) {
-      pin.textContent = 'רמזי · '+label(item);
-      list.append(pin);
-    } else {
-      const mark = document.createElement('span');
-      mark.className = 'pin-mark';
-      mark.textContent = 'רמזי';
-      pin.append(mark);
-      // Keep the visible mark in the outer margin so the printed Hebrew part stays visible.
-      pin.style.left = Math.min(Math.max(0,(item.pin.x+.038)*width),width-44)+'px';
-      pin.style.top = spaced[n]+'px';
-      layer.append(pin);
+    pin.onclick = () => open(item,pin);
+    return pin;
+  }
+  if (!crowded) {
+    candidates.forEach((item,i) => place(partButton(item),item,spaced[i]));
+    return;
+  }
+
+  // A dense question has one mark beside its first measured part. Its part
+  // controls remain grouped in the list; an unmeasured crop is never a pin.
+  const groups = new Map<number,SelectableSection[]>();
+  for (const item of candidates) {
+    if (!groups.has(item.q)) groups.set(item.q,[]);
+    groups.get(item.q)!.push(item);
+  }
+  const anchors = candidates.filter(item => !item.listOnly && groups.get(item.q)!.find(part => !part.listOnly) === item);
+  const centers = spacedPinCenters(anchors.map(item => item.pin.y*height),height);
+  for (const [q,parts] of groups) {
+    const anchorIndex = anchors.findIndex(item => item.q === q);
+    const group = document.createElement('fieldset');
+    group.className = 'pin-question-parts';
+    group.id = 'pin-group-'+page+'-'+q;
+    const name = 'בחירת סעיף בשאלה '+q;
+    const legend = document.createElement('legend');
+    legend.textContent = name;
+    group.append(legend);
+    for (const part of parts) {
+      const button = partButton(part);
+      button.append(label(part));
+      group.append(button);
     }
-    pin.onclick = () => open(item);
+    list.append(group);
+    if (anchorIndex < 0) continue;
+    const anchor = anchors[anchorIndex];
+    const single = parts.length === 1;
+    const mark = helpPin('question-pin',single ? 'פתיחת רמזי · '+label(anchor) : name,single ? 'hints' : group.id);
+    mark.dataset.question = String(q);
+    mark.onclick = single ? () => open(anchor,mark) : () => group.querySelector('button')!.focus();
+    place(mark,anchor,centers[anchorIndex]);
   }
 }
 
@@ -282,7 +327,7 @@ export async function openPartialReader(): Promise<void> {
       picker.value = '';
       markPins();
     }
-    function selectSection(section: SelectableSection, trigger: 'pin' | 'picker' | 'restore') {
+    function selectSection(section: SelectableSection, trigger: 'pin' | 'picker' | 'restore', pinOrigin?: HTMLButtonElement) {
       if (trigger !== 'restore' && active === section.exerciseId && dismissPanel) {
         const panel = element('hints');
         panel.focus({preventScroll:true});
@@ -301,7 +346,7 @@ export async function openPartialReader(): Promise<void> {
       dismissPanel = showHintPanel(section,ask,session,grade,topic,() => {
         dismiss();
         remember();
-        const opener = trigger === 'picker' ? picker :
+        const opener = trigger === 'picker' ? picker : pinOrigin?.isConnected ? pinOrigin :
           document.querySelector<HTMLButtonElement>('.hint-pin[data-exercise-id="'+section.exerciseId+'"]');
         (opener ?? picker).focus();
       },trigger !== 'restore');
@@ -354,10 +399,10 @@ export async function openPartialReader(): Promise<void> {
 
     function refreshPins() {
       if (!rendered) return;
-      displayPins(sections,rendered,item => selectSection(item,'pin'));
+      displayPins(sections,rendered,(item,origin) => selectSection(item,'pin',origin));
       markPins();
       status.textContent = sections.some(item => item.pin.page === rendered)
-        ? 'בחרו סעיף ברשימה או לחצו על רמזי לידו.'
+        ? 'לחצו על סימן השאלה ליד הסעיף כדי לפתוח את רמזי, או בחרו סעיף ברשימה.'
         : 'בעמוד הזה אין סעיפים עם רמזי.';
     }
     new ResizeObserver(refreshPins).observe(paper);
