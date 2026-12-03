@@ -227,7 +227,11 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                     self.assertEqual(len(fake_opener.requests), 1)
                     sent_req, _ = fake_opener.requests[0]
                     self.assertEqual(sent_req.full_url, provider.OPENAI_CHAT_URL)
-                    self._assert_request_matches_saved(json.loads(sent_req.data.decode("utf-8")), saved_req, cid)
+                    self.assertEqual(sent_req.get_header("Accept"), "text/event-stream")
+                    sent_obj = json.loads(sent_req.data.decode("utf-8"))
+                    self.assertIs(sent_obj.get("stream"), True)
+                    self.assertEqual(sent_obj.get("stream_options"), {"include_usage": True})
+                    self._assert_request_matches_saved(sent_obj, saved_req, cid)
 
                     pdf_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.pdf"
                     docx_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.docx"
@@ -315,8 +319,11 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
 
                     self.assertEqual(len(opener.requests), len(req_files))
                     for (sent_req, _), req_name in zip(opener.requests, req_files):
+                        self.assertEqual(sent_req.get_header("Accept"), "text/event-stream")
                         sent_obj = json.loads(sent_req.data.decode("utf-8"))
                         saved_obj = json.loads((saved_dir / req_name).read_text(encoding="utf-8"))
+                        self.assertIs(sent_obj.get("stream"), True)
+                        self.assertEqual(sent_obj.get("stream_options"), {"include_usage": True})
                         self._assert_request_matches_saved(sent_obj, saved_obj, f"Request mismatch in {rel_dir}/{req_name}")
                         total_requests_checked += 1
 
@@ -480,6 +487,165 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                  self.assertRaises(GenerationError) as caught:
                 remote_worker.process_job(fake_remote, job, work_root)
             self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
+            self.assertEqual(caught.exception.job_failure["stage"], "render")
+            self.assertEqual(caught.exception.job_failure["httpStatus"], 200)
+            self.assertEqual(caught.exception.job_failure["attempts"], 1)
+            self.assertEqual(caught.exception.job_failure["corrections"], 0)
+            self.assertEqual(caught.exception.job_failure["firstCode"], "SOURCE_VOLUME")
+
+    @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
+    def test_remote_worker_sse_stream_replay_and_sanitised_generation_failed_diagnostics_at_zero_cost(self):
+        from contextlib import redirect_stdout
+        from urllib.error import HTTPError
+
+        cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
+        rc = load_rc()
+        rc_topics = {t["topicId"]: t for t in rc.topics}
+        case = next(c for c in rce.BENCHMARK_CASES if c["id"] == "01_g3_division_practice")
+        saved_dir = SAVED_V2816_ROOT / "01_g3_division_practice"
+        saved_env = json.loads((saved_dir / "raw-response.json").read_text(encoding="utf-8"))
+        content_str = saved_env["choices"][0]["message"]["content"]
+        paid_pdf = (saved_dir / "pipeline" / "deliverables" / "sheet.pdf").read_bytes()
+        paid_docx = (saved_dir / "pipeline" / "deliverables" / "sheet.docx").read_bytes()
+
+        def build_sse_bytes(text: str, usage: dict) -> bytes:
+            step = max(1, len(text) // 400)
+            out = [b": keep-alive\n\n"]
+            for i in range(0, len(text), step):
+                chunk = {"id": "c-sse", "model": "gpt-6.1-terra", "choices": [{"index": 0, "delta": {"content": text[i:i + step]}, "finish_reason": None}]}
+                out.append(b"data: " + json.dumps(chunk, ensure_ascii=False).encode("utf-8") + b"\n\n")
+            out.append(b'data: {"id":"c-sse","model":"gpt-6.1-terra","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":null}\n\n')
+            out.append(b"data: " + json.dumps({"id": "c-sse", "model": "gpt-6.1-terra", "choices": [], "usage": usage}).encode("utf-8") + b"\n\n")
+            out.append(b"data: [DONE]\n\n")
+            return b"".join(out)
+
+        class _StreamingOpener:
+            def __init__(self, outcomes):
+                self.outcomes = list(outcomes)
+                self.requests = []
+            def open(self, req, timeout=None):
+                self.requests.append((req, timeout))
+                item = self.outcomes.pop(0)
+                if isinstance(item, BaseException):
+                    raise item
+                bio = io.BytesIO(item)
+                resp = type("SSEResp", (), {
+                    "status": 200,
+                    "headers": {"Content-Type": "text/event-stream; charset=utf-8"},
+                    "__enter__": lambda s: s,
+                    "__exit__": lambda *a: False,
+                    "readline": bio.readline,
+                    "read": bio.read,
+                })()
+                return resp
+
+        topic = rc_topics[case["topicId"]]
+        lesson = dict(rce._build_lesson(cat, case))
+        lesson["lessonBoundary"] = {
+            "version": 1,
+            "kind": "curriculum_scope",
+            "curriculumSha256": rc.sha256,
+            "conceptIds": [f"{case['topicId']}#{i}" for i in range(len(topic["concepts"]))],
+        }
+        owner_id = "33333333-3333-4333-8333-333333333333"
+        lease_token = "44444444-4444-4444-8444-444444444444"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mid_out = Path(tmp) / "middle-7.3.4"
+            lwr.install_middle_734_archive(HERE, mid_out)
+            work_root = (Path(tmp) / "jobs").resolve()
+            work_root.mkdir()
+            env = {
+                "TEACHER_AUTHOR_PROVIDER": "openai",
+                "OPENAI_API_KEY": "sk-proj-FIXTURE-NEVER-SENT-OVER-NETWORK",
+                "OPENAI_MODEL": "gpt-6.1-terra",
+                "TEACHER_GENERATION_SERVICE_KEY": "sb-service-fixture",
+                "ELEMENTARY_SKILL_PATH": str(ELEM_105_DIR),
+                "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
+                "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
+            }
+
+            # 1) End-to-end SSE stream replay produces pixel-identical PDF + identical DOCX lines.
+            job_ok_id = "22222222-2222-4222-8222-000000000901"
+            job_ok = {
+                "id": job_ok_id, "owner_id": owner_id, "status": "running", "lease_token": lease_token,
+                "lease_until": (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat(), "lesson": lesson,
+            }
+            sse_opener = _StreamingOpener([build_sse_bytes(content_str, saved_env.get("usage") or {"prompt_tokens": 100, "completion_tokens": 200, "total_tokens": 300})])
+            fake_remote_ok = _FakeSupabaseRemote(job_ok_id, owner_id)
+            with patch.dict(os.environ, env, clear=False), \
+                 patch("provider.build_opener", return_value=sse_opener), \
+                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
+                remote_worker.process_job(fake_remote_ok, job_ok, work_root)
+            pdf_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_ok_id}/sheet.pdf"
+            docx_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_ok_id}/sheet.docx"
+            _, changed = _pdf_pages_pixel_equal(fake_remote_ok.uploads[pdf_key], paid_pdf)
+            self.assertEqual(changed, [])
+            self.assertEqual(_docx_lines(fake_remote_ok.uploads[docx_key]), _docx_lines(paid_docx))
+
+            # 2) HTTP 504 logs httpStatus=504 and providerError=server_error in generation_failed with zero body text.
+            class _ClaimOnceRemote(_FakeSupabaseRemote):
+                def __init__(self, jid, oid, claimed_job):
+                    super().__init__(jid, oid)
+                    self._claimed_job = claimed_job
+                def call(self, path, method="GET", value=None, raw=None, mime=None, prefer=None):
+                    if path == "/rest/v1/rpc/claim_teacher_generation_job":
+                        return [self._claimed_job]
+                    return super().call(path, method=method, value=value, raw=raw, mime=mime, prefer=prefer)
+
+            job_504_id = "22222222-2222-4222-8222-000000000902"
+            job_504 = {**job_ok, "id": job_504_id}
+            err_504 = HTTPError(provider.OPENAI_CHAT_URL, 504, "Gateway Timeout", {}, io.BytesIO("PRIVATE_504_GATEWAY_HTML_שלום".encode("utf-8")))
+            out_504 = io.StringIO()
+            with patch.dict(os.environ, env, clear=False), \
+                 patch.object(sys, "argv", ["remote_worker.py", "--once", "--work-dir", str(work_root)]), \
+                 patch.object(remote_worker, "check_readiness", return_value={"ready": True}), \
+                 patch.object(remote_worker, "Remote", return_value=_ClaimOnceRemote(job_504_id, owner_id, job_504)), \
+                 patch("provider.build_opener", return_value=_StreamingOpener([err_504])), \
+                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")), \
+                 redirect_stdout(out_504):
+                remote_worker.main()
+            ev_504 = json.loads(out_504.getvalue())
+            self.assertEqual(ev_504["event"], "generation_failed")
+            self.assertEqual((ev_504["code"], ev_504["httpStatus"], ev_504["providerError"], ev_504["attempts"]),
+                             ("PROVIDER_HTTP_ERROR", 504, "server_error", 1))
+            self.assertNotIn("PRIVATE_", out_504.getvalue())
+            self.assertTrue(out_504.getvalue().isascii())
+
+            # 3) Selection failure logs httpStatus=200, selectionCode and refusalCodes counts without any prose.
+            bad_sheet = json.dumps({
+                "title": "חילוק סודי PRIVATE_PROSE",
+                "rule_hebrew": "כלל סודי PRIVATE_PROSE",
+                "questions": [{"slot": 1, "is_challenge": False, "intro": "שאלה סודית PRIVATE_PROSE", "items": []}],
+                "reserves": [],
+            }, ensure_ascii=False)
+            bad_repair = json.dumps({"questions": []}, ensure_ascii=False)
+            job_gate_id = "22222222-2222-4222-8222-000000000903"
+            job_gate = {**job_ok, "id": job_gate_id}
+            out_gate = io.StringIO()
+            with patch.dict(os.environ, env, clear=False), \
+                 patch.object(sys, "argv", ["remote_worker.py", "--once", "--work-dir", str(work_root)]), \
+                 patch.object(remote_worker, "check_readiness", return_value={"ready": True}), \
+                 patch.object(remote_worker, "Remote", return_value=_ClaimOnceRemote(job_gate_id, owner_id, job_gate)), \
+                 patch("provider.build_opener", return_value=_StreamingOpener([
+                     build_sse_bytes(bad_sheet, {"prompt_tokens": 50, "completion_tokens": 40, "total_tokens": 90}),
+                     build_sse_bytes(bad_repair, {"prompt_tokens": 30, "completion_tokens": 10, "total_tokens": 40}),
+                     build_sse_bytes(bad_repair, {"prompt_tokens": 30, "completion_tokens": 10, "total_tokens": 40}),
+                 ])), \
+                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")), \
+                 redirect_stdout(out_gate):
+                remote_worker.main()
+            ev_gate = json.loads(out_gate.getvalue())
+            self.assertEqual((ev_gate["event"], ev_gate["code"], ev_gate["stage"], ev_gate["httpStatus"], ev_gate["attempts"], ev_gate["corrections"]),
+                             ("generation_failed", "QUALITY_GATE_FAILED", "source", 200, 1, 2))
+            self.assertRegex(ev_gate["selectionCode"], r"^[A-Z][A-Z0-9_]{0,59}$")
+            self.assertEqual(ev_gate["firstCode"], ev_gate["selectionCode"])
+            self.assertTrue(ev_gate["refusalCodes"])
+            for k_code, v_cnt in ev_gate["refusalCodes"].items():
+                self.assertRegex(k_code, r"^[A-Z][A-Z0-9_]{0,59}$")
+                self.assertGreater(v_cnt, 0)
+            self.assertNotIn("PRIVATE_", out_gate.getvalue())
+            self.assertTrue(out_gate.getvalue().isascii())
 
     def test_implicit_multiplication_normalisation_and_prompt_repair_guidance(self):
         import cloud_author_adapter as caa
