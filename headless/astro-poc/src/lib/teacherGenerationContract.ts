@@ -5,7 +5,7 @@ export const GENERAL_GENERATION_PROFILE = 'general-skill-source/v1';
 /** Sheets a paid subscription may create in one Israeli week (Noam, 3 Dec 2026).
  * The database is the authority (`generation_plan_limits.weekly_limit`); this
  * number is only for the sales text, and a test keeps the two equal. */
-export const PAID_GENERATION_WEEKLY_LIMIT = 5;
+export const PAID_GENERATION_WEEKLY_LIMIT = 4;
 /** Only worker-authored private drafts with successful rendering may download.
  * REVIEW is human work, never an automated PASS. A reported FAIL always denies. */
 export function isTeacherGenerationDraftReady(result: any): boolean {
