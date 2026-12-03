@@ -85,6 +85,18 @@ _NUMBER_WORD_OVER_TEN_RE = re.compile(
 _SAFE_MATH_VARS = set("abcdefghijklmnopqrstuvwxyz")
 
 
+def _insert_implicit_multiplication(expr: str) -> str:
+    """Insert explicit '*' for schoolbook juxtaposition ('2x', '2(x+3)', '(x+1)(x-1)', '(x+2)3', 'x(x+2)')."""
+    s = str(expr or "")
+    if not s:
+        return s
+    s = re.sub(r"(\d)(?=[A-Za-z])(?!(?:frac|lcm|gcd)\b)", r"\1*", s)
+    s = re.sub(r"([\d)])\s*(?=\()", r"\1*", s)
+    s = re.sub(r"\)\s*(?=[A-Za-z\d])(?!(?:frac|lcm|gcd)\b)", r")*", s)
+    s = re.sub(r"(?<![A-Za-z0-9_])([xyab])\s*(?=\()", r"\1*", s)
+    return s
+
+
 def safe_eval_math_expr(expr: str):
     """Parse and evaluate a math expression using Python `ast.parse` ONLY (NEVER eval/sympify)."""
     import sympy as sp
@@ -92,7 +104,9 @@ def safe_eval_math_expr(expr: str):
     raw = str(expr or "").strip()
     if not raw or len(raw) > 160 or "_" in raw:
         raise ValueError("Expression empty, too long, or contains forbidden underscore")
-    norm = raw.replace("^", "**").replace("−", "-").replace("×", "*").replace("·", "*").replace(":", "/")
+    norm = _insert_implicit_multiplication(
+        raw.replace("^", "**").replace("−", "-").replace("×", "*").replace("·", "*").replace(":", "/")
+    )
     try:
         tree = ast.parse(norm, mode="eval")
     except SyntaxError as exc:
@@ -504,7 +518,8 @@ def build_cloud_request_body(
         + "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2'). "
         "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
         "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); השוואה -> kind='compare' עם rhs_expression; "
-        "משוואה בחטיבה -> kind='solve_linear' (ביסודי נעלם חסר עם evaluate הפוך!); סרטוט -> kind='figure_measure' עם figure תקין.\n"
+        "משוואה בחטיבה -> kind='solve_linear' (ביסודי נעלם חסר עם evaluate הפוך!); סרטוט -> kind='figure_measure' עם figure תקין. "
+        "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל '2*x = 14', '2*(x + 3) = 16', לעולם לא '2x').\n"
         "5. טבלאות וסרטוטים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ממוצע — לא שליפת תא בודד). סרטוטים בגיאומטריה בלבד ('סרטוט', לא 'שרטוט') עם כל המידות כתובות בספרות בשאלה.\n"
         "6. ניקוד: א׳–ב׳ ניקוד מלא; ג׳–ט׳ בלי ניקוד כלל. א׳–ו׳ תשובות >= 0, נעלם '___' וחילוק ':'. rule_hebrew הוא כלל פדגוגי לתלמיד."
     )
@@ -753,6 +768,11 @@ def _explain_full_sheet_rejection_he(
             "תיקון חובה מהניסיון הקודם: הדף הקודם נדחה משום שהודפס ביטוי החישוב ב־math_display או דלפה תשובה מסעיף קודם — "
             "בבעיות מילוליות ובשאלות סרטוט השאירו math_display ריק."
         )
+    if "MATH_UNSOLVABLE" in dom:
+        return (
+            "תיקון חובה מהניסיון הקודם: הדף הקודם נדחה משום שביטויי המשימה ב־task.expression לא ניתנו לפענוח מתמטי — "
+            "כתבו ב־task.expression וב־task.rhs_expression כפל מפורש עם '*' (למשל '2*x = 14' ו־'2*(x + 3) = 16'), חילוק ב־'/' ושורש sqrt(...)."
+        )
     return (
         f"תיקון חובה מהניסיון הקודם: כל שאלות הדף הקודם נדחו בשער האימות ({dom}) — "
         "בנו מחדש דף מלא העומד בכל כללי הסכמה והחוזה ללא שגיאה זו."
@@ -819,7 +839,7 @@ def build_targeted_repair_request_body(
         + elem_int_note
         + " "
         if grade <= 6
-        else "בחטיבה חילוק נכתב ב־'/' (למשל 'x / 2 = 6', לעולם לא ':'), ושורש רק sqrt(...) (ללא ^(1/2)). אל תחזרו על תשובת סעיף קודם באותה שאלה. "
+        else "בחטיבה חילוק נכתב ב־'/' (למשל 'x / 2 = 6', לעולם לא ':'), כפל ב־task נכתב במפורש עם '*' ('2*x = 14', '2*(x + 3) = 16'), ושורש רק sqrt(...) (ללא ^(1/2)). אל תחזרו על תשובת סעיף קודם באותה שאלה. "
     )
     g75_note = (
         " בתיקון G75_INSUFFICIENT_FIGURES כל שאלה מוחלפת חייבת לכלול figure תקין או drawing_from_words=true."
@@ -1784,8 +1804,8 @@ def validate_v2_question_and_compile_to_v4(
         math_disp = str(it.get("math_display", "")).strip()
         task = it.get("task") or {}
         kind = str(task.get("kind", "evaluate")).strip()
-        expr = str(task.get("expression", "")).strip()
-        rhs_expr = str(task.get("rhs_expression") or "").strip()
+        expr = _insert_implicit_multiplication(str(task.get("expression", "")).strip())
+        rhs_expr = _insert_implicit_multiplication(str(task.get("rhs_expression") or "").strip())
         fig_op = task.get("figure_operation")
         fig_pt = task.get("figure_point")
         unit = _normalize_prefix_hyphen(str(task.get("unit", "")).strip())

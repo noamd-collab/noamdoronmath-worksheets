@@ -160,6 +160,17 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                     lwr.verify_lean_runtime(HERE, require_extracted_middle=True)
                 self.assertEqual(caught.exception.code, "SKILL_LOCK_MISMATCH")
 
+    def _assert_request_matches_saved(self, sent_obj: dict, saved_obj: dict, msg: str = "") -> None:
+        init_clause = " בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל '2*x = 14', '2*(x + 3) = 16', לעולם לא '2x')."
+        repair_clause = ", כפל ב־task נכתב במפורש עם '*' ('2*x = 14', '2*(x + 3) = 16')"
+        sent_norm = json.loads(json.dumps(sent_obj))
+        sent_norm.pop("stream", None)
+        sent_norm.pop("stream_options", None)
+        sys_txt = sent_norm["messages"][0]["content"]
+        self.assertTrue(init_clause in sys_txt or repair_clause in sys_txt or "בכל שאלה לפחות" in sys_txt, msg)
+        sent_norm["messages"][0]["content"] = sys_txt.replace(init_clause, "").replace(repair_clause, "")
+        self.assertEqual(sent_norm, saved_obj, msg)
+
     @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
     def test_remote_worker_processes_all_5_paid_sheets_pixel_identically_at_zero_cost(self):
         cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
@@ -216,7 +227,7 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                     self.assertEqual(len(fake_opener.requests), 1)
                     sent_req, _ = fake_opener.requests[0]
                     self.assertEqual(sent_req.full_url, provider.OPENAI_CHAT_URL)
-                    self.assertEqual(json.loads(sent_req.data.decode("utf-8")), saved_req)
+                    self._assert_request_matches_saved(json.loads(sent_req.data.decode("utf-8")), saved_req, cid)
 
                     pdf_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.pdf"
                     docx_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.docx"
@@ -306,7 +317,7 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                     for (sent_req, _), req_name in zip(opener.requests, req_files):
                         sent_obj = json.loads(sent_req.data.decode("utf-8"))
                         saved_obj = json.loads((saved_dir / req_name).read_text(encoding="utf-8"))
-                        self.assertEqual(sent_obj, saved_obj, f"Request mismatch in {rel_dir}/{req_name}")
+                        self._assert_request_matches_saved(sent_obj, saved_obj, f"Request mismatch in {rel_dir}/{req_name}")
                         total_requests_checked += 1
 
                     if expect_pass:
@@ -469,6 +480,169 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                  self.assertRaises(GenerationError) as caught:
                 remote_worker.process_job(fake_remote, job, work_root)
             self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
+
+    def test_implicit_multiplication_normalisation_and_prompt_repair_guidance(self):
+        import cloud_author_adapter as caa
+        import sympy as sp
+
+        x = sp.Symbol("x")
+        cases = [
+            ("2x", 2 * x),
+            ("-3x + 5", -3 * x + 5),
+            ("2(x + 3)", 2 * (x + 3)),
+            ("2 (x + 3)", 2 * (x + 3)),
+            ("(x + 2)3", (x + 2) * 3),
+            ("(x + 1)(x - 1)", (x + 1) * (x - 1)),
+            ("x(x + 4)", x * (x + 4)),
+            ("2sqrt(9)", sp.Integer(6)),
+            ("sqrt(3^2 + 4^2)", sp.Integer(5)),
+            ("(2 + 3)(4 + 1)", sp.Integer(25)),
+        ]
+        for raw_expr, expected in cases:
+            with self.subTest(expr=raw_expr):
+                self.assertEqual(sp.simplify(caa.safe_eval_math_expr(raw_expr) - expected), 0)
+
+        # Disallowed function calls remain fail-closed.
+        for bad_expr in ("f(x)", "sin(x)", "2__x"):
+            with self.subTest(bad=bad_expr), self.assertRaises(ValueError):
+                caa.safe_eval_math_expr(bad_expr)
+
+        # Elementary variable prohibition in task.expression remains strictly enforced.
+        elem_q = {
+            "slot_id": "1",
+            "is_challenge": False,
+            "hebrew_intro": "חשבו את התרגילים.",
+            "table": None,
+            "figure": None,
+            "drawing_from_words": False,
+            "items": [
+                {"hebrew_prompt": "חשבו.", "math_display": "___ × 4 = 28", "task": {"kind": "evaluate", "expression": "2x", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                {"hebrew_prompt": "חשבו.", "math_display": "28 : 4", "task": {"kind": "evaluate", "expression": "28 / 4", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                {"hebrew_prompt": "חשבו.", "math_display": "32 : 4", "task": {"kind": "evaluate", "expression": "32 / 4", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+            ],
+        }
+        ok_elem, _, errs_elem = caa.validate_v2_question_and_compile_to_v4(
+            elem_q, grade=3, eval_fn=caa.safe_eval_math_expr, schema_version="worksheet-cloud-pdf/v2.3"
+        )
+        self.assertFalse(ok_elem)
+        self.assertIn("ITEM_1_ELEMENTARY_VARIABLE_IN_TASK", errs_elem)
+
+        # Prompt & repair guidance explicitly instruct '*' in task.expression.
+        cfg = caa.validate_backend_provider("openai", "gpt-6.1-terra", "https://api.openai.com/v1", grade=7)
+        req_body = caa.build_cloud_request_body(
+            config=cfg,
+            lesson={"gradeNumber": 7, "topicId": "g7:equations", "level": "b", "questionCount": 20, "lessonGoal": "practice"},
+            extracted_rules={"referenceEdition": "7.3.4-dev", "allowedConcepts": ["משוואות"], "forbiddenConcepts": [], "figurePolicy": {"geometryFiguresAllowed": False}},
+        )
+        self.assertIn("2*x = 14", req_body["messages"][0]["content"])
+        rep_body = caa.build_targeted_repair_request_body(
+            config=cfg,
+            lesson={"gradeNumber": 7, "topicId": "g7:equations", "level": "b", "questionCount": 20, "lessonGoal": "practice"},
+            empty_slots=[1, 2],
+            refusals=[{"slot": 1, "round": 0, "codes": ["ITEM_1_MATH_UNSOLVABLE"]}],
+        )
+        self.assertIn("2*x = 14", rep_body["messages"][0]["content"])
+        full_rep_msg = caa._explain_full_sheet_rejection_he(
+            [{"slot": 1, "round": 0, "codes": ["ITEM_1_MATH_UNSOLVABLE"]}], grade=7
+        )
+        self.assertIn("2*x = 14", full_rep_msg)
+
+    @unittest.skipUnless(ELEM_105_DIR.is_dir(), "Requires staged elementary reference skill")
+    def test_saved_pr831_implicit_multiplication_reply_passes_g1_to_g5_with_zero_repairs(self):
+        cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
+        rc = load_rc()
+        rc_topics = {t["topicId"]: t for t in rc.topics}
+        topic = rc_topics["g7:equations"]
+        case = next(c for c in rce.BENCHMARK_CASES if c["topicId"] == "g7:equations")
+        lesson = dict(rce._build_lesson(cat, case))
+        lesson["lessonBoundary"] = {
+            "version": 1,
+            "kind": "curriculum_scope",
+            "curriculumSha256": rc.sha256,
+            "conceptIds": [f"g7:equations#{i}" for i in range(len(topic["concepts"]))],
+        }
+        synthetic_questions = []
+        for q_idx in range(1, 21):
+            is_chal = q_idx >= 18
+            base = q_idx + 1
+            if is_chal:
+                items = [
+                    {"hebrew_prompt": "פתרו.", "math_display": f"2(x + {base}) = {2 * (base + 3)}", "task": {"kind": "solve_linear", "expression": f"2(x + {base}) = {2 * (base + 3)}", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                    {"hebrew_prompt": "פתרו.", "math_display": f"3(x - {base}) = x + {base + 6}", "task": {"kind": "solve_linear", "expression": f"3(x - {base}) = x + {base + 6}", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                    {"hebrew_prompt": "פתרו.", "math_display": f"(x + {base})3 = {3 * (base + 4)}", "task": {"kind": "solve_linear", "expression": f"(x + {base})3 = {3 * (base + 4)}", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                ]
+            else:
+                items = [
+                    {"hebrew_prompt": "פתרו.", "math_display": f"{base}x = {base * 5}", "task": {"kind": "solve_linear", "expression": f"{base}x = {base * 5}", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                    {"hebrew_prompt": "פתרו.", "math_display": f"2x + {base} = {2 * 7 + base}", "task": {"kind": "solve_linear", "expression": f"2x + {base} = {2 * 7 + base}", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                    {"hebrew_prompt": "פתרו.", "math_display": f"4x - {base} = 2x + {12 - base}", "task": {"kind": "solve_linear", "expression": f"4x - {base} = 2x + {12 - base}", "rhs_expression": None, "figure_operation": None, "figure_point": None, "unit": ""}},
+                ]
+            synthetic_questions.append({
+                "slot_id": str(q_idx),
+                "is_challenge": is_chal,
+                "hebrew_intro": "פתרו את המשוואות.",
+                "table": None,
+                "figure": None,
+                "drawing_from_words": False,
+                "items": items,
+            })
+        payloads = [("synthetic_implicit_mul", {
+            "schema_version": "worksheet-cloud-pdf/v2.3",
+            "title": "דף תרגול: משוואות ממעלה ראשונה",
+            "rule_hebrew": "מבצעים אותה פעולה בשני אגפי המשוואה ובודקים בהצבה.",
+            "questions": synthetic_questions,
+            "reserves": [],
+        })]
+        pr831_reply3 = EXP_ROOT / "claude-worker-deploy-f39daf86" / "pr831-runs" / "reply3-1.json"
+        if pr831_reply3.is_file():
+            payloads.append(("pr831_reply3_1", json.loads(pr831_reply3.read_text(encoding="utf-8"))))
+
+        owner_id = "33333333-3333-4333-8333-333333333333"
+        lease_token = "44444444-4444-4444-8444-444444444444"
+        with tempfile.TemporaryDirectory() as tmp:
+            mid_out = Path(tmp) / "middle-7.3.4"
+            lwr.install_middle_734_archive(HERE, mid_out)
+            work_root = (Path(tmp) / "jobs").resolve()
+            work_root.mkdir()
+            env = {
+                "TEACHER_AUTHOR_PROVIDER": "openai",
+                "OPENAI_API_KEY": "sk-proj-FIXTURE-NEVER-SENT-OVER-NETWORK",
+                "OPENAI_MODEL": "gpt-6.1-terra",
+                "ELEMENTARY_SKILL_PATH": str(ELEM_105_DIR),
+                "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
+                "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
+            }
+            for idx, (label, v2_obj) in enumerate(payloads, start=950):
+                with self.subTest(case=label):
+                    envelope = {
+                        "id": f"chatcmpl-{label}",
+                        "model": "gpt-6.1-terra",
+                        "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(v2_obj, ensure_ascii=False)}}],
+                        "usage": {"prompt_tokens": 2617, "completion_tokens": 5745, "total_tokens": 8362},
+                    }
+                    # Single reply only: any repair attempt raises AssertionError in _SeqFakeOpener!
+                    opener = _SeqFakeOpener([json.dumps(envelope, ensure_ascii=False).encode("utf-8")])
+                    job_id = f"22222222-2222-4222-8222-{idx:012d}"
+                    job = {
+                        "id": job_id,
+                        "owner_id": owner_id,
+                        "status": "running",
+                        "lease_token": lease_token,
+                        "lease_until": (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat(),
+                        "lesson": lesson,
+                    }
+                    fake_remote = _FakeSupabaseRemote(job_id, owner_id)
+                    with patch.dict(os.environ, env, clear=False), \
+                         patch("provider.build_opener", return_value=opener), \
+                         patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
+                        remote_worker.process_job(fake_remote, job, work_root)
+                    self.assertEqual(len(opener.requests), 1)
+                    final_patch = fake_remote.patches[-1]
+                    self.assertEqual(final_patch["status"], "needs_review")
+                    res = final_patch["result"]
+                    self.assertIs(res["automatedChecksPassed"], True)
+                    self.assertEqual([c["status"] for c in res["checks"]], ["PASS"] * 5)
+                    self.assertEqual(len(fake_remote.uploads), 2)
 
 
 if __name__ == "__main__":
