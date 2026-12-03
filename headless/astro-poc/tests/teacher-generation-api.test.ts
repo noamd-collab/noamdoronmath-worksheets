@@ -666,7 +666,7 @@ test('weekly cap: the store reads all three weekly fields or none, and a used-up
     totalLimit: null, remainingTotal: null, dailyLimit: 3, remainingToday: 3, dailyAttemptLimit: 6, remainingAttemptsToday: 6,
     resetsAt: '2026-12-02T22:00:00Z', startsAt: null, endsAt: null,
   };
-  const week = { weeklyLimit: 10, remainingThisWeek: 4, weekResetsAt: '2026-12-05T22:00:00Z' };
+  const week = { weeklyLimit: 5, remainingThisWeek: 4, weekResetsAt: '2026-12-05T22:00:00Z' };
   let answer: Record<string, unknown> = { ...daily, ...week, extra: 'ignored' };
   let sqlMessage = 'WEEKLY_GENERATION_LIMIT';
   const store = createGenerationStore('sub-token', async (url) => {
@@ -679,9 +679,9 @@ test('weekly cap: the store reads all three weekly fields or none, and a used-up
   assert.deepEqual(await store.quota(), daily);
   // A partial, impossible or inconsistent weekly answer is refused as a whole.
   for (const bad of [
-    { weeklyLimit: 10 }, { weeklyLimit: 10, remainingThisWeek: 4 }, { remainingThisWeek: 4, weekResetsAt: week.weekResetsAt },
+    { weeklyLimit: 5 }, { weeklyLimit: 5, remainingThisWeek: 4 }, { remainingThisWeek: 4, weekResetsAt: week.weekResetsAt },
     { ...week, weeklyLimit: 2 }, { ...week, weeklyLimit: 351 }, { ...week, weeklyLimit: 10.5 }, { ...week, weeklyLimit: null },
-    { ...week, remainingThisWeek: 11 }, { ...week, remainingThisWeek: -1 }, { ...week, remainingThisWeek: '4' }, { ...week, remainingThisWeek: null },
+    { ...week, remainingThisWeek: 6 }, { ...week, remainingThisWeek: -1 }, { ...week, remainingThisWeek: '4' }, { ...week, remainingThisWeek: null },
     { ...week, remainingThisWeek: 2 }, // fewer sheets left this week than the answer says are left today
     { ...week, weekResetsAt: 'soon' }, { ...week, weekResetsAt: null },
   ]) {
@@ -715,7 +715,7 @@ test('weekly cap: the store reads all three weekly fields or none, and a used-up
   // Week used up: the status call wakes nothing, and a request is refused with the weekly code.
   quota = { ...daily, ...week, remainingToday: 0, remainingThisWeek: 0 }; f.calls.length = 0;
   const used = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
-  assert.equal(used.online, false); assert.equal(used.quota.remainingThisWeek, 0); assert.equal(used.quota.weeklyLimit, 10);
+  assert.equal(used.online, false); assert.equal(used.quota.remainingThisWeek, 0); assert.equal(used.quota.weeklyLimit, 5);
   assert.ok(idle());
   await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'WEEKLY_GENERATION_LIMIT');
   assert.ok(idle());

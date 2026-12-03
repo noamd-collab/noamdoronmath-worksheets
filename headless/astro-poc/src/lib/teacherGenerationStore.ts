@@ -54,7 +54,7 @@ export interface GenerationQuota extends PublicGenerationTrial {
   dailyAttemptLimit?: number | null;
   remainingAttemptsToday?: number | null;
   resetsAt?: string | null;
-  /** Weekly sheet cap (Noam, 2 Dec 2026: 10 a week). The three fields come
+  /** Weekly sheet cap (Noam, 3 Dec 2026: 5 a week). The three fields come
    * together, and are absent while the database still has only the daily caps. */
   weeklyLimit?: number;
   remainingThisWeek?: number;

@@ -489,7 +489,7 @@ try {
     );
   });
 
-  // The weekly cap (Noam, 2 Dec 2026: 10 sheets a week) is applied on top of the
+  // The weekly cap (Noam, 3 Dec 2026: 5 sheets a week) is applied on top of the
   // daily caps above. The answers taken here, before it, must not change.
   const weeklyKeys = ['weeklyLimit', 'remainingThisWeek', 'weekResetsAt'];
   const withoutWeek = answer => Object.fromEntries(Object.entries(answer).filter(([key]) => !weeklyKeys.includes(key)));
@@ -507,7 +507,7 @@ try {
   await test('weekly cap migration keeps every earlier answer and grant, and adds the week only to the paid answer', async () => {
     await as('postgres');
     assert.deepEqual(await query('select plan, daily_limit, daily_attempt_limit, weekly_limit from noam_teacher_access.generation_plan_limits order by plan'),
-      [{ plan: 'monthly', daily_limit: 3, daily_attempt_limit: 6, weekly_limit: 10 }, { plan: 'yearly', daily_limit: 3, daily_attempt_limit: 6, weekly_limit: 10 }]);
+      [{ plan: 'monthly', daily_limit: 3, daily_attempt_limit: 6, weekly_limit: 5 }, { plan: 'yearly', daily_limit: 3, daily_attempt_limit: 6, weekly_limit: 5 }]);
     for (const value of [0, 2, 351, null]) {
       await assert.rejects(query("update noam_teacher_access.generation_plan_limits set weekly_limit=$1 where plan='monthly'", [value]),
         e => e.code === '23514' || e.code === '23502', String(value));
@@ -522,10 +522,10 @@ try {
     // Earlier in this run the monthly teacher got 3 sheets today and the yearly teacher only failures.
     await as('authenticated', google(paidMonthly, { email: 'monthly@example.test' }));
     const monthly = await quota();
-    assert.equal(monthly.weeklyLimit, 10); assert.equal(monthly.remainingThisWeek, 7); assert.equal(monthly.remainingToday, 0);
+    assert.equal(monthly.weeklyLimit, 5); assert.equal(monthly.remainingThisWeek, 2); assert.equal(monthly.remainingToday, 0);
     await as('authenticated', google(paidYearly, { email: 'yearly@example.test' }));
     const yearly = await quota();
-    assert.equal(yearly.remainingThisWeek, 10); assert.equal(yearly.remainingToday, 3); assert.equal(yearly.remainingAttemptsToday, 0);
+    assert.equal(yearly.remainingThisWeek, 5); assert.equal(yearly.remainingToday, 3); assert.equal(yearly.remainingAttemptsToday, 0);
     // The service role reads the same answer for an account it names.
     await as('service_role');
     assert.deepEqual(await quota(paidMonthly), monthly);
@@ -537,7 +537,7 @@ try {
     await denied('select noam_teacher_access.generation_entitlement($1)', [paidMonthly]);
     await denied('select * from noam_teacher_access.generation_plan_limits');
     assert.equal('lockKey' in (await query('select noam_teacher_access.self_generation_entitlement() as e'))[0].e, false);
-    assert.equal((await query('select noam_teacher_access.self_generation_entitlement() as e'))[0].e.weeklyLimit, 10);
+    assert.equal((await query('select noam_teacher_access.self_generation_entitlement() as e'))[0].e.weeklyLimit, 5);
   });
 
   await test('a week is Sunday to Sunday in Israel, also across both clock changes and whatever the database timezone', async () => {
@@ -559,24 +559,22 @@ try {
     assert.deepEqual(await query('select * from public.noam_teacher_generation_week_bounds(null)'), []);
   });
 
-  await test('the insert trigger refuses the 11th sheet of an Israeli week, keeps the daily caps, and never counts a failure', async () => {
+  await test('the insert trigger refuses the 6th sheet of an Israeli week, keeps the daily caps, and never counts a failure', async () => {
     await resetJobs();
     await as('postgres'); await db.exec("update public.noam_teacher_generation_workers set updated_at=now()");
     await as('service_role');
     const at = (day, clock = '10:00:00') => ({ created_at: `2026-11-${String(day).padStart(2, '0')} ${clock}+02` });
     const sheet = (day, clock) => sample({ ...finished, owner_id: paidMonthly, ...at(day, clock) });
     const refused = message => e => e.code === 'PT429' && e.message === message;
-    // Sunday 1 Nov to Tuesday 3 Nov: three sheets a day, and the daily cap still stops the fourth.
-    for (const day of [1, 2, 3]) {
-      for (let i = 0; i < 3; i++) assert.equal((await sheet(day)).length, 1);
-      await assert.rejects(sheet(day), refused('DAILY_GENERATION_LIMIT'));
-    }
-    // Wednesday: the 10th sheet is accepted, the 11th is refused for the week although the day has room.
-    assert.equal((await sheet(4)).length, 1);
-    await assert.rejects(sheet(4), refused('WEEKLY_GENERATION_LIMIT'));
-    // A failure is still recorded and never takes one of the ten.
-    assert.equal((await sample({ owner_id: paidMonthly, status: 'failed', phase: 'failed', ...at(4) })).length, 1);
-    for (const [day, clock] of [[5], [6], [7, '23:59:59']]) await assert.rejects(sheet(day, clock), refused('WEEKLY_GENERATION_LIMIT'));
+    // Sunday 1 Nov: three sheets, and the daily cap still stops the fourth while the week has room.
+    for (let i = 0; i < 3; i++) assert.equal((await sheet(1)).length, 1);
+    await assert.rejects(sheet(1), refused('DAILY_GENERATION_LIMIT'));
+    // Monday: the 4th and 5th sheets are accepted, the 6th is refused for the week although the day has room.
+    for (let i = 0; i < 2; i++) assert.equal((await sheet(2)).length, 1);
+    await assert.rejects(sheet(2), refused('WEEKLY_GENERATION_LIMIT'));
+    // A failure is still recorded and never takes one of the five.
+    assert.equal((await sample({ owner_id: paidMonthly, status: 'failed', phase: 'failed', ...at(2) })).length, 1);
+    for (const [day, clock] of [[3], [5], [7, '23:59:59']]) await assert.rejects(sheet(day, clock), refused('WEEKLY_GENERATION_LIMIT'));
     // The week before and the week after are counted on their own.
     assert.equal((await sample({ ...finished, owner_id: paidMonthly, created_at: '2026-10-31 23:59:59+02' })).length, 1);
     assert.equal((await sheet(8, '00:00:00')).length, 1);
@@ -584,18 +582,20 @@ try {
     assert.equal((await sample({ ...finished, owner_id: paidYearly, ...at(4) })).length, 1);
     // A sheet still in the making blocks the next request; if it fails, its place in the week comes back.
     await resetJobs(); await as('service_role');
-    for (const day of [1, 2, 3]) for (let i = 0; i < 3; i++) await sheet(day);
-    const queued = (await sample({ owner_id: paidMonthly, ...at(4) }))[0];
+    for (let i = 0; i < 3; i++) await sheet(1);
+    await sheet(2);
+    const queued = (await sample({ owner_id: paidMonthly, ...at(3) }))[0];
     assert.equal(queued.status, 'queued');
-    await assert.rejects(sheet(5), e => e.code === 'PT423');
+    await assert.rejects(sheet(4), e => e.code === 'PT423');
     await query("update public.noam_teacher_generation_jobs set status='failed', phase='failed' where id=$1", [queued.id]);
-    assert.equal((await sheet(5)).length, 1);
-    await assert.rejects(sheet(6), refused('WEEKLY_GENERATION_LIMIT'));
+    assert.equal((await sheet(4)).length, 1);
+    await assert.rejects(sheet(5), refused('WEEKLY_GENERATION_LIMIT'));
     // Five requests for the last place in a week: exactly one gets it. This engine has one
     // connection, so they run one after another and the advisory locks are not put to the test here.
     await resetJobs(); await as('service_role');
-    for (const day of [1, 2, 3]) for (let i = 0; i < 3; i++) await sheet(day);
-    const race = await Promise.allSettled(Array.from({ length: 5 }, () => sheet(4)));
+    for (let i = 0; i < 3; i++) await sheet(1);
+    await sheet(2);
+    const race = await Promise.allSettled(Array.from({ length: 5 }, () => sheet(3)));
     assert.equal(race.filter(x => x.status === 'fulfilled').length, 1);
     assert.equal(race.filter(x => x.status === 'rejected' && x.reason.code === 'PT429' && x.reason.message === 'WEEKLY_GENERATION_LIMIT').length, 4);
     // The owner has no weekly cap, and an unpaid teacher is still refused as before.
@@ -612,41 +612,40 @@ try {
     const otherDays = [0, 1, 2, 3, 4, 5, 6].filter(day => day !== Number(calendar.today)).slice(0, 3);
     const read = async () => { await as('authenticated', google(paidMonthly, { email: 'monthly@example.test' })); const q = await quota(); await as('service_role'); return q; };
     const fresh = await read();
-    assert.deepEqual([fresh.weeklyLimit, fresh.remainingThisWeek, fresh.remainingToday, fresh.remainingAttemptsToday], [10, 10, 3, 6]);
+    assert.deepEqual([fresh.weeklyLimit, fresh.remainingThisWeek, fresh.remainingToday, fresh.remainingAttemptsToday], [5, 5, 3, 6]);
     assert.equal(Date.parse(fresh.weekResetsAt), new Date(calendar.resets_at).getTime());
     assert.equal(Date.parse(fresh.resetsAt), new Date(calendar.midnight).getTime());
-    // Nine sheets on three other days of this week (past or still to come: the count is by date).
-    for (const day of otherDays) for (let i = 0; i < 3; i++) {
-      await query('select 1'); // keep each insert its own statement
+    // Four sheets on two other days of this week (past or still to come: the count is by date).
+    for (const [day, count] of [[otherDays[0], 3], [otherDays[1], 1]]) for (let i = 0; i < count; i++) {
       const noon = (await query("select ($1::timestamptz + make_interval(days => $2::int, hours => 12)) as t", [calendar.starts_at, day]))[0].t;
       assert.equal((await sample({ ...finished, owner_id: paidMonthly, created_at: noon })).length, 1);
     }
-    const nine = await read();
-    assert.deepEqual([nine.remainingThisWeek, nine.remainingToday, nine.remainingAttemptsToday, nine.dailyLimit], [1, 1, 6, 3]);
+    const four = await read();
+    assert.deepEqual([four.remainingThisWeek, four.remainingToday, four.remainingAttemptsToday, four.dailyLimit], [1, 1, 6, 3]);
     // A failure today uses an attempt and nothing else.
     await sample({ owner_id: paidMonthly, status: 'failed', phase: 'failed' });
     const failed = await read();
     assert.deepEqual([failed.remainingThisWeek, failed.remainingToday, failed.remainingAttemptsToday], [1, 1, 5]);
-    // The tenth sheet, today. After it nothing is left, today or this week, and the next one is refused for the week.
+    // The fifth sheet, today. After it nothing is left, today or this week, and the next one is refused for the week.
     assert.equal((await sample({ ...finished, owner_id: paidMonthly })).length, 1);
     const used = await read();
-    assert.deepEqual([used.remainingThisWeek, used.remainingToday, used.weeklyLimit], [0, 0, 10]);
+    assert.deepEqual([used.remainingThisWeek, used.remainingToday, used.weeklyLimit], [0, 0, 5]);
     await assert.rejects(sample({ ...finished, owner_id: paidMonthly }), e => e.code === 'PT429' && e.message === 'WEEKLY_GENERATION_LIMIT');
     // A week that is already over the cap (the migration applied mid-week, or a limit lowered later):
     // nothing is left, the answer stays well-formed, and the next sheet is refused for the week.
-    await as('postgres'); await query("update noam_teacher_access.generation_plan_limits set weekly_limit=5");
+    await as('postgres'); await query("update noam_teacher_access.generation_plan_limits set weekly_limit=3");
     const over = await read();
-    assert.deepEqual([over.weeklyLimit, over.remainingThisWeek, over.remainingToday], [5, 0, 0]);
+    assert.deepEqual([over.weeklyLimit, over.remainingThisWeek, over.remainingToday], [3, 0, 0]);
     await assert.rejects(sample({ ...finished, owner_id: paidMonthly }), e => e.code === 'PT429' && e.message === 'WEEKLY_GENERATION_LIMIT');
-    await as('postgres'); await query("update noam_teacher_access.generation_plan_limits set weekly_limit=10");
+    await as('postgres'); await query("update noam_teacher_access.generation_plan_limits set weekly_limit=5");
     // Last week's sheets do not count in this week.
     await as('postgres');
     await query("update public.noam_teacher_generation_jobs set created_at = created_at - interval '7 days' where owner_id=$1", [paidMonthly]);
     const next = await read();
-    assert.deepEqual([next.remainingThisWeek, next.remainingToday], [10, 3]);
+    assert.deepEqual([next.remainingThisWeek, next.remainingToday], [5, 3]);
     // The other subscriber, the owner and an unpaid teacher were never touched by this.
     await as('authenticated', google(paidYearly, { email: 'yearly@example.test' }));
-    assert.deepEqual([(await quota()).remainingThisWeek, (await quota()).remainingToday], [10, 3]);
+    assert.deepEqual([(await quota()).remainingThisWeek, (await quota()).remainingToday], [5, 3]);
     await as('authenticated', google(owner)); assert.equal((await quota()).mode, 'owner'); assert.equal('weeklyLimit' in (await quota()), false);
     await as('authenticated', google(unpaidUser, { email: 'unpaid@example.test' })); assert.equal((await quota()).mode, 'trial');
   });

@@ -3,19 +3,20 @@
 -- STATUS: not applied to the hosted database. Applying it needs Noam's own
 -- approval for that step.
 --
--- Decision (Noam, 2 Dec 2026, in chat): "כן, 10 בשבוע". A subscription may
--- create at most 10 worksheets a week, so that it stays profitable. The daily
--- caps of 20261202020000 (3 sheets and 6 attempts a day) stay exactly as they
--- are. On their own they allow 21 sheets a week.
+-- Decision (Noam, in chat): on 2 Dec 2026 "כן, 10 בשבוע", then on 3 Dec 2026,
+-- after seeing that 10 a week leaves almost no profit, "5 בשבוע". A
+-- subscription may create at most 5 worksheets a week, so that it stays
+-- profitable. The daily caps of 20261202020000 (3 sheets and 6 attempts a day)
+-- stay exactly as they are. On their own they allow 21 sheets a week.
 --
 -- What changes:
---   1. `generation_plan_limits.weekly_limit`, 10 for both plans.
+--   1. `generation_plan_limits.weekly_limit`, 5 for both plans.
 --   2. A week is the Israeli calendar week: Sunday 00:00 to the next Sunday
 --      00:00 in Asia/Jerusalem (`noam_teacher_generation_week_bounds`).
 --   3. Counting follows the daily sheet cap: jobs created in the week whose
 --      status is queued, running or needs_review. A failed job never counts.
 --      Nothing deletes job rows, and a teacher's role can only read them.
---   4. The insert trigger refuses the 11th sheet of a week with
+--   4. The insert trigger refuses the 6th sheet of a week with
 --      `PT429 WEEKLY_GENERATION_LIMIT`. The daily checks follow it unchanged.
 --   5. The quota answer gains `weeklyLimit`, `remainingThisWeek` and
 --      `weekResetsAt`. `remainingToday` becomes the number of sheets that can
@@ -49,7 +50,7 @@ end $$;
 
 -- No default: a plan row added later has to state its own weekly limit.
 alter table noam_teacher_access.generation_plan_limits add column weekly_limit integer;
-update noam_teacher_access.generation_plan_limits set weekly_limit = 10;
+update noam_teacher_access.generation_plan_limits set weekly_limit = 5;
 alter table noam_teacher_access.generation_plan_limits
   alter column weekly_limit set not null,
   add constraint generation_plan_limits_weekly_limit_check

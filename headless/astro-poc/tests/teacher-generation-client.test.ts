@@ -822,13 +822,13 @@ test('paid subscriber sees only 4 measured launch topics, locked minimum questio
 test('paid subscriber sees the weekly balance, and a used-up week blocks creation with its own notice', async () => {
  const resetsAt = new Date(Date.now() + 8 * 3600_000).toISOString();
  const weekResetsAt = new Date(Date.now() + 3 * 86400_000).toISOString();
- const week = (remainingToday:number, remainingThisWeek:number, attempts=6): Quota => ({...paidQuota(remainingToday, resetsAt, 3, attempts, 6), weeklyLimit:10, remainingThisWeek, weekResetsAt});
+ const week = (remainingToday:number, remainingThisWeek:number, attempts=6): Quota => ({...paidQuota(remainingToday, resetsAt, 3, attempts, 6), weeklyLimit:5, remainingThisWeek, weekResetsAt});
  const weeklyNotice = 'נוצלו כל הדפים של השבוע במסלול המנוי שלך. המכסה מתחדשת בחצות שבין שבת ליום ראשון לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.';
  const app = harness({ quota: week(3, 4), general: true });
  await app.flush();
  assert.equal(
   app.element('generation-quota').textContent,
-  'מנוי פעיל · יתרת הדפים להיום: 3 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל). השבוע נשארו 4 מתוך 10 דפים.',
+  'מנוי פעיל · יתרת הדפים להיום: 3 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל). השבוע נשארו 4 מתוך 5 דפים.',
  );
  assert.equal(app.element('generation-creator').hidden, false);
 
@@ -837,7 +837,7 @@ test('paid subscriber sees the weekly balance, and a used-up week blocks creatio
  await app.click('refresh-generation');
  assert.equal(
   app.element('generation-quota').textContent,
-  'מנוי פעיל · יתרת הדפים להיום: 1 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל). השבוע נשארו 1 מתוך 10 דפים.',
+  'מנוי פעיל · יתרת הדפים להיום: 1 מתוך 3 (ניסיונות נותרים להיום: 6 מתוך 6 · מתחדש בחצות לפי שעון ישראל). השבוע נשארו 1 מתוך 5 דפים.',
  );
  assert.equal(app.element('generation-creator').hidden, false);
 
@@ -862,11 +862,11 @@ test('paid subscriber sees the weekly balance, and a used-up week blocks creatio
  app.setQuota(week(0, 0, 0));
  await app.click('refresh-generation');
  assert.equal(app.element('generation-quota').textContent, weeklyNotice);
- app.setQuota(week(3, 10));
+ app.setQuota(week(3, 5));
  await app.click('refresh-generation');
  assert.equal(app.element('generation-creator').hidden, false);
  assert.equal(app.element('generation-status').textContent, '');
- assert.match(app.element('generation-quota').textContent, /השבוע נשארו 10 מתוך 10 דפים\.$/);
+ assert.match(app.element('generation-quota').textContent, /השבוע נשארו 5 מתוך 5 דפים\.$/);
 
  // An answer without the week (a database that has only the daily caps) reads exactly as before.
  app.setQuota(paidQuota(2, resetsAt, 3, 5, 6));

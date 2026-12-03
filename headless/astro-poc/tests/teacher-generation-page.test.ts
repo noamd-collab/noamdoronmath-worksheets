@@ -142,7 +142,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
   const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } });
   // The weekly cap is part of the offer, so it is stated next to the price.
-  assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI, עד 10 דפים בשבוע\./);
+  assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI, עד 5 דפים בשבוע\./);
   const paid = parseHTML(included).document;
   const paidMain = paid.querySelector('main')!;
   const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
@@ -152,7 +152,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.match(open.querySelector('.sales-go')!.textContent!, /כניסה למחולל/);
   assert.equal(open.textContent!.includes('בחינם'), false);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
-  assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI, עד 10 בשבוע/);
+  assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI, עד 5 בשבוע/);
 });
 
 test('the public landing always shows prices and links only to available plans', async () => {

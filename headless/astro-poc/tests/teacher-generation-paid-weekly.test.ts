@@ -29,7 +29,7 @@ test('the weekly cap is one later migration that adds to the daily caps and sell
   // The number written to the database is the number the sales text states.
   const seeded = sql.match(/\nupdate noam_teacher_access\.generation_plan_limits set weekly_limit = (\d+);\n/);
   assert.equal(Number(seeded?.[1]), PAID_GENERATION_WEEKLY_LIMIT);
-  assert.equal(PAID_GENERATION_WEEKLY_LIMIT, 10);
+  assert.equal(PAID_GENERATION_WEEKLY_LIMIT, 5);
 
   // The daily caps are neither changed nor dropped.
   assert.equal(/daily_limit\s*=|daily_attempt_limit\s*=|\bdrop\b|\bdelete\b|\btruncate\b/i.test(sql.replace(/--.*$/gm, '')), false);
