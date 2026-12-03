@@ -25,7 +25,10 @@ import sys
 import tempfile
 from urllib.request import Request, build_opener, HTTPSHandler, HTTPRedirectHandler
 
+sys.dont_write_bytecode = True
+
 ACCOUNT = '94be626240d3c682145e18cf9d2790e7'
+USER_AGENT = 'NoamTeacherRelease/1.0 (+https://www.noamdoronmath.co.il)'
 CANONICAL = 'headless/astro-poc-baseline'
 CLOUD_DIRECTORY = Path('tools/teacher-generation/cloud/cloudflare')
 PLAN_KEYS = {'version', 'target', 'phase', 'sourceSha', 'accountId', 'workerName',
@@ -550,7 +553,8 @@ class WranglerAdapter:
         require(path in ('/operator/status', '/operator/preflight', '/operator/activate', '/operator/deactivate'), 'OPERATOR_PATH_DENIED')
         require(self.origin is not None, 'VERIFIED_ORIGIN_REQUIRED')
         data = canonical_json(body).encode() if body is not None else None
-        headers = {'Authorization': 'Bearer ' + self._token, 'Cache-Control': 'no-cache'}
+        headers = {'Authorization': 'Bearer ' + self._token, 'Cache-Control': 'no-cache',
+                   'User-Agent': USER_AGENT}
         if data is not None: headers['Content-Type'] = 'application/json'
         request = Request(self.origin + path, data=data, headers=headers,
                           method='POST' if data is not None else 'GET')

@@ -276,6 +276,28 @@ class GuardTests(unittest.TestCase):
         adapter.command=lambda *args:json.dumps({'versions':[{'version_id':VERSION,'percentage':100}]})
         self.assertEqual(adapter.active_version(plan()),VERSION)
 
+    def test_operator_requests_send_explicit_user_agent_and_disable_bytecode(self):
+        self.assertIs(guard.sys.dont_write_bytecode,True)
+        self.assertTrue(guard.USER_AGENT.startswith('NoamTeacherRelease/1.0'))
+        adapter=object.__new__(guard.WranglerAdapter)
+        adapter.origin='https://noam-teacher-generation.example.workers.dev'
+        adapter._token='a'*64
+        captured=[]
+        class FakeResp:
+            status=200
+            def __enter__(self):return self
+            def __exit__(self,*_):return False
+            def read(self,limit):return b'{"ok":true}'
+        class FakeOpener:
+            def open(self,req,timeout=None):
+                captured.append((req,timeout))
+                return FakeResp()
+        adapter._http=FakeOpener()
+        self.assertEqual(adapter.request('/operator/status'),{'ok':True})
+        req,timeout=captured[0]
+        self.assertEqual(timeout,180)
+        self.assertEqual(req.get_header('User-agent'),guard.USER_AGENT)
+
     def test_release_dispatch_does_not_touch_wix_default_body(self):
         shell=PATH.with_name('release.sh').read_text()
         self.assertLess(shell.index('teacher-cloudflare)'),shell.index('../.env'))
