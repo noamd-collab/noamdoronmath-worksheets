@@ -8,12 +8,13 @@ export const TEACHER_LANDING_DESCRIPTION =
 /**
  * Whether a paid subscription can create new sheets with AI today.
  * Noam decided on 2 Dec 2026 that the subscription includes AI generation
- * («המנוי כולל יצירה ב-AI»). The generation quota still knows only the owner
- * and a trial window, so until it accepts paying teachers the pages say
- * "soon" instead of promising it. Turn this on in the same change that opens
- * the quota, not before.
+ * («המנוי כולל יצירה ב-AI»), and it opened that day. On 3 Dec 2026 he wrote
+ * «כרגע תנעל את איזור המחולל ותרשום ״בקרוב!!!״», so it is closed again: the
+ * pages say «בקרוב!!!», the generator page shows only that to a paying
+ * teacher, and the generation API refuses a paid account. The owner keeps
+ * the generator. Turn this back on only when Noam says so.
  */
-export const PAID_GENERATION_OPEN = true;
+export const PAID_GENERATION_OPEN = false;
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */

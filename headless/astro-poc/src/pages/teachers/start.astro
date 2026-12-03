@@ -50,14 +50,14 @@ const subscription = describeSubscription(access, Date.now());
         <p id="workspace-bank-detail">בוחרים שאלות מוכנות לפי כיתה, נושא ורמה.</p>
         <span class="tile-action" id="workspace-bank-action">לבחירת שאלות <Icon name="arrow" size={18} /></span>
       </a>
-      <a class="teacher-tile history" href="/teachers/generate?view=history#generation-history" aria-labelledby="workspace-history-title workspace-history-action" aria-describedby="workspace-history-detail">
+      {canGenerate && <a class="teacher-tile history" href="/teachers/generate?view=history#generation-history" aria-labelledby="workspace-history-title workspace-history-action" aria-describedby="workspace-history-detail">
         <div class="tile-top"><Icon name="folder" size={28} /></div>
         <strong id="workspace-history-title">הדפים שלי</strong>
         <p id="workspace-history-detail">פותחים דפי עבודה שכבר יצרתם במחולל.</p>
         <span class="tile-action" id="workspace-history-action">לפתיחת הדפים <Icon name="arrow" size={18} /></span>
-      </a>
+      </a>}
       {!canGenerate && <div class="teacher-tile soon">
-        <div class="tile-top"><Icon name="spark" size={28} /><span class="tile-badge">בקרוב</span></div>
+        <div class="tile-top"><Icon name="spark" size={28} /><span class="tile-badge">בקרוב!!!</span></div>
         <strong>יצירת שיעור עם <bdi dir="ltr">AI</bdi></strong>
         <p>מחולל דפי העבודה בגרסת בטא. הגישה למנויים ומערכי שיעור מלאים עדיין בתכנון.</p>
       </div>}
