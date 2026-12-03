@@ -31,6 +31,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
     <div class="sales-wrap sales-hero-copy" id="teacher-start" tabindex="-1">
       <p class="sales-eyebrow sales-hero-eyebrow">אזור המורים · מתמטיקה לכיתות א׳–ט׳</p>
       <h1 id="teacher-coming-soon-title">מה הכיתה צריכה<br /><span class="sales-mark">לתרגל היום?</span></h1>
+      <p>נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.</p>
       <div class="sales-choices">
         {choices.map(choice => choice === 'generator' ? (
           <GeneratorCard class:list={['sales-choice', generatorOpen ? 'featured' : 'soon']}

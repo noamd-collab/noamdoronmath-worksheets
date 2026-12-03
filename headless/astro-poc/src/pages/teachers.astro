@@ -11,6 +11,11 @@ import {
 
 export const prerender = false;
 
+const teacherSharingCopy = {
+  title: 'אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים',
+  description: 'בוחרים שאלות במתמטיקה לפי כיתה, נושא ורמה ומכינים דף עבודה לשיעור. כאן תמצאו גם את מחולל הדפים ב־AI בגרסת בטא ואת מסלולי המנוי למורים ולהורים.',
+};
+
 const teacherFaqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -43,8 +48,10 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 ---
 <BaseLayout
-  title="אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים"
-  description="בוחרים שאלות במתמטיקה לפי כיתה, נושא ורמה ומכינים דף עבודה לשיעור. כאן תמצאו גם את מחולל הדפים ב־AI בגרסת בטא ואת מסלולי המנוי למורים ולהורים."
+  title="נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳"
+  description="נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח."
+  socialCopy={teacherSharingCopy}
+  crumbs={[{ name: 'בית', path: '/' }, { name: teacherSharingCopy.title, path: '/teachers' }]}
   activeNav="teachers"
   skipHref="#teacher-start"
 >
