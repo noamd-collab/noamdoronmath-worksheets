@@ -24,7 +24,7 @@ const multiple = editions.length > 1;
           const ramzi = level.partialHints ?? level.sectionChat;
           return ramzi ? <span class="level-with-ramzi">
             {pdfButton}
-            <a class="partial-ramzi-link" href={ramzi.href} target="_blank" rel="noopener noreferrer"
+            <a class="partial-ramzi-link" href={ramzi.href}
               aria-label={`${edition.label} · ${level.label} · ${ramzi.label}`}>{ramzi.label}</a>
           </span> : pdfButton;
         })}
