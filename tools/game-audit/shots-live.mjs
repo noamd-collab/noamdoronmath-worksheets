@@ -1,5 +1,5 @@
 /**
- * Local-only verification harness for Eliyahu engine games. Never committed.
+ * Engine layout and full-flow harness. Live by default; explicitly verified-local in CI.
  *
  *   node shots.mjs <slug> [--vp=phone,desktop] [--steps=all|0,2,5] [--script=flow.mjs]
  *
@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = process.env.APP_DIR ? resolve(process.env.APP_DIR)
-  : resolve(HERE, '../eliyahu-b5-games/headless/astro-poc');
+  : resolve(HERE, '../../headless/astro-poc');
 const require = createRequire(join(APP, 'package.json'));
 const puppeteer = require('puppeteer-core');
 const EDGE = process.env.BROWSER_PATH
@@ -140,77 +140,61 @@ function checksInPage() {
 }
 
 const browser = await puppeteer.launch({
-  executablePath: EDGE,
-  headless: true,
+  executablePath: EDGE, headless: true,
   args: ['--no-sandbox', '--allow-file-access-from-files', '--no-first-run', '--no-default-browser-check', '--disable-extensions']
 });
 const shotDir = join(HERE, 'shots-live', slug);
 mkdirSync(shotDir, { recursive: true });
-const summary = { slug, at: new Date().toISOString(), viewports: {} };
+const useVerifiedLocal = process.env.CI_USE_VERIFIED_PAGES === '1';
+const summary = { slug, at: new Date().toISOString(), target: useVerifiedLocal ? 'verified-local' : 'live',
+  interactionMode: 'buttons-and-keyboard-no-drag', viewports: {} };
 try {
   const localUrl = buildPage(slug);
   const LIVE = process.env.LIVE_BASE || 'https://www.noamdoronmath.co.il';
-  const useVerifiedLocal = process.env.CI_USE_VERIFIED_PAGES === '1';
   const url = useVerifiedLocal ? localUrl : `${LIVE}/games/${slug}/play`;
+  summary.url = url;
   for (const vp of vps) {
     const page = await browser.newPage();
     await page.setViewport(VIEWPORTS[vp]);
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`console.${m.type()}: ${m.text()}`); });
-    page.on('requestfailed', (r) => errors.push(`requestfailed: ${r.url().slice(-80)} ${r.failure() && r.failure().errorText}`));
-    await page.goto(url, { waitUntil: 'load' });
-    await new Promise((r) => setTimeout(r, 900));
-    let count = await page.evaluate(() => (window.__lesson ? window.__lesson.steps.length : 0));
-    if (!count && !useVerifiedLocal && errors.some((e) => e.includes('429'))) {
-      errors.length = 0;
-      await page.goto(localUrl, { waitUntil: 'load' });
-      await new Promise((r) => setTimeout(r, 900));
-      count = await page.evaluate(() => (window.__lesson ? window.__lesson.steps.length : 0));
-    }
-    if (!count) { summary.viewports[vp] = { errors: errors.concat('engine did not boot') }; continue; }
-    const steps = stepsArg === 'all' ? [...Array(count).keys()] : stepsArg.split(',').map(Number);
-    const rows = [];
-    for (const i of steps) {
-      await page.evaluate((k) => window.__lesson.goStep(k), i);
-      await new Promise((r) => setTimeout(r, 1400));
-      const c = await page.evaluate(checksInPage);
-      await page.screenshot({ path: join(shotDir, `${vp}-${String(i).padStart(2, '0')}.png`), fullPage: true });
-      rows.push({ step: i, ...c });
-    }
-    if (flowPath) {
-      const flow = (await import(pathToFileURL(resolve(flowPath)).href + `?v=${Date.now()}`)).default;
+    const v = { errors: [], steps: [] }; summary.viewports[vp] = v;
+    page.on('pageerror', e => v.errors.push(`pageerror: ${e.message}`));
+    page.on('console', m => { if (['error','warning'].includes(m.type())) v.errors.push(`console.${m.type()}: ${m.text()}`); });
+    page.on('requestfailed', r => v.errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+    page.on('response', r => { if (r.status() >= 400) v.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+    try {
+      const response = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+      if (!useVerifiedLocal && response?.status() !== 200) throw Error(`HTTP ${response?.status()}`);
+      await page.waitForFunction(() => window.__lesson?.steps?.length > 0, {timeout:30000});
+      const count = await page.evaluate(() => window.__lesson.steps.length);
+      const steps = stepsArg === 'all' ? [...Array(count).keys()] : stepsArg.split(',').map(Number);
+      for (const i of steps) {
+        // State jumps are only for the independent layout sweep, NEVER for full-flow completion.
+        await page.evaluate(k => window.__lesson.goStep(k), i);
+        await new Promise(r => setTimeout(r, 1400));
+        v.steps.push({ step: i, ...await page.evaluate(checksInPage) });
+        await page.screenshot({path:join(shotDir, `${vp}-${String(i).padStart(2,'0')}.png`), fullPage:true});
+      }
+      if (!flowPath) throw Error('Full flow is required; missing --script');
+      const flow = (await import(pathToFileURL(resolve(flowPath)).href)).default;
+      if (typeof flow !== 'function') throw Error('Invalid flow export');
+      // A clean reload prevents layout sweep state from solving any part of the flow.
+      await page.reload({waitUntil:'load', timeout:60000});
+      await page.waitForFunction(() => window.__lesson?.state?.idx === 0);
       const log = [];
-      await page.evaluate(() => window.__lesson.goStep(0));
-      await flow(page, {
-        vp,
-        wait: (ms) => new Promise((r) => setTimeout(r, ms)),
-        shot: (name) => page.screenshot({ path: join(shotDir, `${vp}-${name}.png`), fullPage: true }),
-        log: (msg) => log.push(String(msg))
-      });
-      rows.push({ flow: flowPath, log });
-    }
-    summary.viewports[vp] = { errors, steps: rows };
-    await page.close();
+      await flow(page, {vp, wait:ms=>new Promise(r=>setTimeout(r,ms)),
+        shot:name=>page.screenshot({path:join(shotDir,`${vp}-${String(name).replace(/[^a-z0-9_-]/gi,'_')}.png`),fullPage:true}),
+        log:msg=>log.push(String(msg))});
+      v.steps.push({flow:flowPath,log});
+      v.flowResult = await page.evaluate(() => ({score:window.__lesson.report().total,
+        complete:window.__lesson.state.idx === window.__lesson.steps.length-1}));
+      if (v.flowResult.score !== 320 || !v.flowResult.complete) throw Error('Full flow did not finish with 320');
+    } catch(e) {
+      v.errors.push(e.stack || e.message);
+      try { await page.screenshot({path:join(shotDir,`${vp}-failure.png`)}); } catch {}
+    } finally { await page.close(); }
   }
-} finally {
-  await browser.close();
-}
-writeFileSync(join(shotDir, 'summary.json'), JSON.stringify(summary, null, 2));
-const compact = {};
-for (const [vp, v] of Object.entries(summary.viewports)) {
-  compact[vp] = {
-    errors: v.errors,
-    problems: (v.steps || []).filter((s) => s.step !== undefined).map((s) => {
-      const p = [];
-      if (s.overflowX) p.push(`overflowX ${s.overflowX}px`);
-      if (s.smallTargets.length) p.push(`small: ${s.smallTargets.join('; ')}`);
-      if (s.svgTextOutside.length) p.push(`svg text outside: ${s.svgTextOutside.join('; ')}`);
-      if (s.mode === 'scene' && !s.controls && !s.keyboardHandles) p.push('scene has no button/keyboard control');
-      return p.length ? `step ${s.step} (${s.mode}): ${p.join(' | ')}` : null;
-    }).filter(Boolean),
-    flow: (v.steps || []).filter((s) => s.flow).map((s) => s.log)
-  };
-}
-console.log(JSON.stringify(compact, null, 2));
+} finally { await browser.close(); }
+writeFileSync(join(shotDir,'summary.json'), JSON.stringify(summary,null,2));
+console.log(JSON.stringify(summary,null,2));
 console.log(`screenshots: ${shotDir}`);
+process.exit(vps.every(vp => !summary.viewports[vp]?.errors.length && summary.viewports[vp]?.flowResult?.complete && summary.viewports[vp]?.flowResult?.score === 320) ? 0 : 1);
