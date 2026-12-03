@@ -14,6 +14,7 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import sys
 import tarfile
 import time
@@ -340,6 +341,14 @@ def _run_lean_job_body(
             for k in ("httpStatus", "attempts", "finishReason", "providerError", "timeoutPhase", "replyDefect", "httpDiagnostic"):
                 if k in call_meta:
                     measured[k] = call_meta[k]
+            if "httpStatus" in call_meta:
+                state["httpStatus"] = call_meta["httpStatus"]
+            else:
+                state.pop("httpStatus", None)
+            if "providerError" in call_meta:
+                state["providerError"] = call_meta["providerError"]
+            else:
+                state.pop("providerError", None)
             _accumulate_usage(call_meta.get("usage") or {})
             usage_out = {k: agg_usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens") if agg_usage[k] > 0}
             if agg_usage["cached_tokens"] > 0:
@@ -406,10 +415,21 @@ def _run_lean_job_body(
         )
         if not sel.get("passed"):
             fail_code = str(sel.get("failureCode") or "QUALITY_GATE_FAILED").split(":", 1)[0]
-            if not fail_code.isascii() or not fail_code.replace("_", "").isalnum():
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", fail_code):
                 fail_code = "QUALITY_GATE_FAILED"
+            refusal_counts: dict[str, int] = {}
+            for row in sel.get("refusals") or []:
+                if not isinstance(row, dict):
+                    continue
+                for raw_code in row.get("codes") or []:
+                    head = str(raw_code).split(":", 1)[0]
+                    if re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", head):
+                        refusal_counts[head] = min(999, refusal_counts.get(head, 0) + 1)
             state["gate"] = "fail"
-            state["firstCode"] = fail_code[:60]
+            state["firstCode"] = fail_code
+            state["selectionCode"] = fail_code
+            if refusal_counts:
+                state["refusalCodes"] = dict(sorted(refusal_counts.items())[:40])
             reject("QUALITY_GATE_FAILED", f"Lean skill selection did not pass ({fail_code})")
 
         clean_title, clean_rule = _catalog_title_and_rule(
@@ -469,7 +489,12 @@ def _run_lean_job_body(
             state["gate"] = "fail"
             bad_gate = next((str(g.get("name")) for g in gates if g.get("status") != "PASS"), None)
             if bad_gate:
-                state["gateCode"] = bad_gate[:40]
+                norm_gate = bad_gate.upper().replace("-", "_")[:39]
+                if re.fullmatch(r"[A-Z][A-Z0-9_]{0,39}", norm_gate):
+                    state["gateCode"] = norm_gate
+            err_head = str(lean_manifest.get("errorCode") or "").split(":", 1)[0]
+            if re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", err_head):
+                state["firstCode"] = err_head
             reject("QUALITY_GATE_FAILED", str(lean_manifest.get("errorCode") or "QUALITY_GATE_FAILED"))
 
         raw_artifacts = lean_manifest.get("artifacts") or []
