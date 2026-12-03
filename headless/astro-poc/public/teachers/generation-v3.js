@@ -163,7 +163,7 @@
   if(focus)steps[step].querySelector('h2').focus();
  }
  function showStep(index) {step=index;updateWizard(true);}
- function clearPlan() {attempted=false;receiptChecks=0;planned=null;requestKey=null;submittedJobId=null;terminal=false;dispatchPending=false;}
+ function clearPlan() {stopClock();attempted=false;receiptChecks=0;planned=null;requestKey=null;submittedJobId=null;terminal=false;dispatchPending=false;}
  function resetBoundary() {
   form.querySelectorAll('[name=learnedDivisor]').forEach(input=>{input.checked=false;});
   field('boundaryMaxDividend').value='';field('boundarySignedNumbers').value='';
@@ -190,14 +190,31 @@
   }
   return true;
  }
- function stopClock() { clearInterval(clock); clock=null; startedAt=null; }
- function tick(phase,createdAt) { if(!startedAt) startedAt=Date.parse(createdAt) || Date.now(); clearInterval(clock); const show=()=>status((dispatchPending && phase==='queued'?'הבקשה נשמרה בתור, אך העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת.':(labels[phase]||labels.queued))+'… '+Math.floor((Date.now()-startedAt)/1000)+' שניות. אפשר לצאת ולחזור לעמוד למעקב.'); show(); clock=setInterval(show,1000); }
+ const estimatedReadySeconds=300;
+ function pauseClock() { clearInterval(clock); clock=null; }
+ function stopClock() { pauseClock(); startedAt=null; }
+ function tick(phase,createdAt) {
+  const now=Date.now(), parsed=Date.parse(createdAt);
+  if(Number.isFinite(parsed)){const origin=Math.min(parsed,now);startedAt=startedAt!==null?Math.min(startedAt,origin):origin;}
+  else if(startedAt===null)startedAt=now;
+  pauseClock();
+  const show=()=>{
+   const elapsed=Math.max(0,Math.floor((Date.now()-startedAt)/1000));
+   const lead=dispatchPending && phase==='queued'
+    ? 'הבקשה נשמרה בתור, אך העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת. '
+    : (labels[phase]||labels.queued)+'… ';
+   status(`${lead}עברו ${elapsed} שניות · הערכה עד שהדף יהיה מוכן: כ־${estimatedReadySeconds} שניות. אפשר לצאת ולחזור לעמוד למעקב.`);
+  };
+  show();
+  clock=setInterval(show,1000);
+ }
  function scheduleRefresh(delay) {clearTimeout(polling);polling=setTimeout(()=>requestRefresh(),delay);}
  function denied(error) {return error.code==='TEACHER_ACCESS_DENIED' || error.code==='TEACHER_SIGN_IN_REQUIRED' || error.code==='TEACHER_PAYMENT_REQUIRED';}
  function refreshFailed(error) {
   online=false;$('create-button').disabled=true;
-  stopClock();clearTimeout(polling);polling=null;pollFailures++;
+  pauseClock();clearTimeout(polling);polling=null;pollFailures++;
   if(denied(error)) {
+   stopClock();
    clearTimeout(trialTimer);$('generation-quota').hidden=true;
    accessDenied=true;restorePending=false;forgetDraft();clearPlan();form.reset?.();$('plan-details').replaceChildren();$('generation-plan').hidden=true;form.hidden=false;step=0;renderHistory([]);updateWizard();
   }
@@ -439,7 +456,7 @@
  }
  function retryCurrentPlan() {
   if(busy || accessDenied || !planned || !canCreate(planned))return;
-  requestKey=crypto.randomUUID();submittedJobId=null;terminal=false;attempted=false;receiptChecks=0;dispatchPending=false;
+  stopClock();requestKey=crypto.randomUUID();submittedJobId=null;terminal=false;attempted=false;receiptChecks=0;dispatchPending=false;
   form.hidden=true;$('generation-plan').hidden=false;$('create-button').hidden=false;$('edit-plan').hidden=false;retryButton.hidden=true;newDraftButton.hidden=true;
   $('create-button').disabled=false;saveDraft();$('create-button').click();
  }
@@ -492,8 +509,11 @@
    const created=await read(api,{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({requestKey,lesson:planned,botToken:verification})});
    submittedJobId=created.job?.id || submittedJobId;dispatchPending=created.dispatchPending===true;
    submitting=false;attempted=false;saveDraft();
-   status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');
-   if(!followPendingLink())await requestRefresh();
+   if(followPendingLink()){status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');return;}
+   if(created.job?.id && !['needs_review','failed'].includes(created.job.status)){stopClock();tick(created.job.phase || 'queued',created.job.created_at);scheduleRefresh(4000);}
+   else status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');
+   if(refreshing)await refreshing.catch(()=>{});
+   await requestRefresh();
   } catch(e) {
    if(attempt.cancelled)return;
    verificationAttempt=null;submitting=false;busy=false;stopClock();status(e.message+(e.issues?.length?' '+e.issues.map(i=>i.message).join(' '):''));
