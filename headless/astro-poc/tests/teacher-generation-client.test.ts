@@ -844,6 +844,9 @@ test('submission immediately displays live elapsed seconds and 300-second estima
  let resolveFollowUpGet!: (reply: Reply) => void;
  app.pendingReads.push(new Promise<Reply>(resolve => { resolveFollowUpGet = resolve; }));
 
+ assert.equal(app.element('generation-live-card').hidden, true);
+ assert.equal(app.element('generation-status').classList.contains('visually-hidden'), false);
+
  // Trigger click while follow-up GET remains pending in flight.
  const clickDone = app.click('create-button');
  await app.flush();
@@ -853,6 +856,13 @@ test('submission immediately displays live elapsed seconds and 300-second estima
   app.element('generation-status').textContent,
   'ממתין ליצירה… עברו 0 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
  );
+ assert.equal(app.element('generation-live-card').hidden, false);
+ assert.equal(app.element('generation-status').classList.contains('visually-hidden'), true);
+ assert.equal(app.element('generation-live-elapsed').textContent, '0 שניות');
+ assert.equal(app.element('generation-live-estimate').textContent, 'כ־300 שניות');
+ assert.equal(app.element('generation-live-step').textContent, 'שלב 1 מתוך 4');
+ assert.equal(app.element('generation-live-bar-fill').style.width, '4%');
+ assert.equal(app.element('generation-live-pct').textContent, '4%');
  assert.equal(app.intervals.size, 1);
 
  // Live 1s interval ticks even while follow-up GET is still unresolved.
@@ -861,6 +871,7 @@ test('submission immediately displays live elapsed seconds and 300-second estima
   app.element('generation-status').textContent,
   'ממתין ליצירה… עברו 3 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
  );
+ assert.equal(app.element('generation-live-elapsed').textContent, '3 שניות');
 
  app.setJobs([{ ...queuedJob, status: 'running', phase: 'authoring' }]);
  resolveFollowUpGet({});
@@ -871,6 +882,10 @@ test('submission immediately displays live elapsed seconds and 300-second estima
   app.element('generation-status').textContent,
   'מכינים את השאלות… עברו 3 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
  );
+ assert.equal(app.element('generation-live-step').textContent, 'שלב 2 מתוך 4');
+ assert.equal(app.element('generation-live-bar-fill').style.width, '20%');
+ assert.equal(app.document.querySelector('#generation-live-stages [data-stage="queued"]').dataset.state, 'done');
+ assert.equal(app.document.querySelector('#generation-live-stages [data-stage="authoring"]').dataset.state, 'active');
 
  app.tickClock(79);
  app.setJobs([{ ...queuedJob, status: 'running', phase: 'checking' }]);
@@ -879,6 +894,11 @@ test('submission immediately displays live elapsed seconds and 300-second estima
   app.element('generation-status').textContent,
   'בודקים את התוכן והתשובות… עברו 82 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
  );
+ assert.equal(app.element('generation-live-elapsed').textContent, '82 שניות');
+ assert.equal(app.element('generation-live-step').textContent, 'שלב 3 מתוך 4');
+ assert.equal(app.element('generation-live-bar-fill').style.width, '65%');
+ assert.equal(app.document.querySelector('#generation-live-stages [data-stage="authoring"]').dataset.state, 'done');
+ assert.equal(app.document.querySelector('#generation-live-stages [data-stage="checking"]').dataset.state, 'active');
 
  app.tickClock(63);
  app.setJobs([{ ...queuedJob, status: 'running', phase: 'rendering' }]);
@@ -887,12 +907,24 @@ test('submission immediately displays live elapsed seconds and 300-second estima
   app.element('generation-status').textContent,
   'מפיקים PDF ו־Word… עברו 145 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
  );
+ assert.equal(app.element('generation-live-elapsed').textContent, '145 שניות');
+ assert.equal(app.element('generation-live-step').textContent, 'שלב 4 מתוך 4');
+ assert.equal(app.element('generation-live-bar-fill').style.width, '80%');
+ assert.equal(app.document.querySelector('#generation-live-stages [data-stage="rendering"]').dataset.state, 'active');
+
+ // Past 300s estimate: clamps progress bar at 95% and updates estimate hint without failing.
+ app.tickClock(165);
+ assert.equal(app.element('generation-live-elapsed').textContent, '310 שניות');
+ assert.equal(app.element('generation-live-bar-fill').style.width, '95%');
+ assert.equal(app.element('generation-live-estimate-hint').textContent, 'לוקח מעט יותר מהרגיל — עדיין בעבודה');
 
  const completed = { ...queuedJob, status: 'needs_review', phase: 'needs_review', result: { automatedChecksPassed: true } };
  app.setJobs([completed]);
  app.setHistory([{ ...completed, formats: ['pdf', 'docx'] }]);
  await app.poll();
  assert.equal(app.element('generation-status').textContent, 'טיוטה מוכנה לעיון שלך');
+ assert.equal(app.element('generation-live-card').hidden, true);
+ assert.equal(app.element('generation-status').classList.contains('visually-hidden'), false);
  assert.equal(app.intervals.size, 0);
 });
 

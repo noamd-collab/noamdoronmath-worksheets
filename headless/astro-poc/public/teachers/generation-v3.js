@@ -191,8 +191,52 @@
   return true;
  }
  const estimatedReadySeconds=300;
+ const liveStages=['queued','authoring','checking','rendering'];
+ function hideLiveCard() {
+  const liveCard=$('generation-live-card');
+  if(liveCard)liveCard.hidden=true;
+  $('generation-status')?.classList.remove('visually-hidden');
+ }
+ function renderLiveCard(phase,elapsed) {
+  const liveCard=$('generation-live-card');
+  if(!liveCard)return;
+  const stageKey=liveStages.includes(phase)?phase:'queued';
+  const stageIdx=liveStages.indexOf(stageKey);
+  const wasHidden=liveCard.hidden;
+  liveCard.hidden=false;
+  $('generation-status')?.classList.add('visually-hidden');
+  const stepBadge=$('generation-live-step'), phaseEl=$('generation-live-phase'), subnote=$('generation-live-subnote');
+  const elapsedEl=$('generation-live-elapsed'), estimateEl=$('generation-live-estimate'), hintEl=$('generation-live-estimate-hint');
+  const bar=$('generation-live-bar'), fill=$('generation-live-bar-fill'), pctEl=$('generation-live-pct');
+  if(stepBadge)stepBadge.textContent=`שלב ${stageIdx+1} מתוך ${liveStages.length}`;
+  if(phaseEl)phaseEl.textContent=dispatchPending && stageKey==='queued'?'הבקשה נשמרה בתור':(labels[stageKey]||labels.queued)+'…';
+  if(subnote) {
+   const showSub=dispatchPending && stageKey==='queued';
+   subnote.hidden=!showSub;
+   subnote.textContent=showSub?'העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת.':'';
+  }
+  if(elapsedEl)elapsedEl.textContent=elapsed===1?'שנייה אחת':`${elapsed} שניות`;
+  if(estimateEl)estimateEl.textContent=`כ־${estimatedReadySeconds} שניות`;
+  if(hintEl)hintEl.textContent=elapsed>estimatedReadySeconds?'לוקח מעט יותר מהרגיל — עדיין בעבודה':'בדרך כלל 2–5 דקות';
+  const floorPct=stageKey==='rendering'?80:stageKey==='checking'?65:stageKey==='authoring'?20:4;
+  const pct=Math.min(95,Math.max(floorPct,Math.round((elapsed/estimatedReadySeconds)*100)));
+  if(bar) {
+   bar.setAttribute('aria-valuenow',String(Math.min(elapsed,estimatedReadySeconds)));
+   bar.setAttribute('aria-valuetext',`${pct}% · עברו ${elapsed} שניות מתוך כ־${estimatedReadySeconds} שניות`);
+  }
+  if(fill)fill.style.width=pct+'%';
+  if(pctEl)pctEl.textContent=`${pct}%`;
+  const stageNodes=$('generation-live-stages')?.querySelectorAll('li')||[];
+  stageNodes.forEach((item,index)=>{
+   const state=index<stageIdx?'done':index===stageIdx?'active':'pending';
+   item.dataset.state=state;
+   if(state==='active')item.setAttribute('aria-current','step');
+   else item.removeAttribute('aria-current');
+  });
+  if(wasHidden)liveCard.scrollIntoView?.({behavior:'auto',block:'nearest'});
+ }
  function pauseClock() { clearInterval(clock); clock=null; }
- function stopClock() { pauseClock(); startedAt=null; }
+ function stopClock() { pauseClock(); startedAt=null; hideLiveCard(); }
  function tick(phase,createdAt) {
   const now=Date.now(), parsed=Date.parse(createdAt);
   if(Number.isFinite(parsed)){const origin=Math.min(parsed,now);startedAt=startedAt!==null?Math.min(startedAt,origin):origin;}
@@ -204,6 +248,7 @@
     ? 'הבקשה נשמרה בתור, אך העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת. '
     : (labels[phase]||labels.queued)+'… ';
    status(`${lead}עברו ${elapsed} שניות · הערכה עד שהדף יהיה מוכן: כ־${estimatedReadySeconds} שניות. אפשר לצאת ולחזור לעמוד למעקב.`);
+   renderLiveCard(phase,elapsed);
   };
   show();
   clock=setInterval(show,1000);
@@ -212,7 +257,7 @@
  function denied(error) {return error.code==='TEACHER_ACCESS_DENIED' || error.code==='TEACHER_SIGN_IN_REQUIRED' || error.code==='TEACHER_PAYMENT_REQUIRED';}
  function refreshFailed(error) {
   online=false;$('create-button').disabled=true;
-  pauseClock();clearTimeout(polling);polling=null;pollFailures++;
+  pauseClock();hideLiveCard();clearTimeout(polling);polling=null;pollFailures++;
   if(denied(error)) {
    stopClock();
    clearTimeout(trialTimer);$('generation-quota').hidden=true;
