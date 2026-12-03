@@ -94,7 +94,7 @@ const teachersPage = compilePage('../src/pages/teachers.astro');
 
 const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
-const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
+const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly399: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
 const NOT_READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
@@ -372,7 +372,7 @@ test('/teachers offers the purchase only when the rule is open for the visitor',
     ['לבחירת המסלול השנתי', '/payment?plan=yearly'],
   ]);
   assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(offer.textContent, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.match(offer.textContent, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
   assert.ok(offer.querySelector('.sales-plan.annual .sales-price')!.textContent.includes('כולל מע״מ'));
   assert.equal(offer.querySelector('.sales-plan:not(.annual) .sales-price')!.textContent.includes('כולל מע״מ'), false);
 
@@ -405,8 +405,11 @@ test('/teachers no longer promises the tools to anyone with a Google account, in
 
 test('the public teacher page exposes its sales metadata, one H1 and matching FAQ structured data', async () => {
   const { document } = await render(teachersPage, '/teachers', 'anonymous', READY);
-  assert.equal(document.title, 'אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים');
-  assert.match(document.querySelector('meta[name="description"]')!.getAttribute('content')!, /כלי|כיתה/);
+  assert.equal(document.title, 'נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳');
+  assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח.');
+  const opening = document.querySelector('#teacher-start h1 + p');
+  assert.equal(opening?.textContent, 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.');
+  assert.equal(opening?.nextElementSibling?.textContent, 'נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.');
   assert.equal(document.querySelectorAll('main h1').length, 1);
   assert.ok(document.getElementById('teacher-start'), 'the existing skip target is in the new landing');
   assert.ok(document.getElementById('teacher-plans'), 'old links to the plan section still resolve');

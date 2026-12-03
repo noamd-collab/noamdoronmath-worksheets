@@ -95,7 +95,7 @@ const ALL_SIX = {
   SUPABASE_ANON_KEY: 'test-anon-key',
 };
 const CURRENT_LINKS = {
-  GROW_PAYMENT_URL_YEARLY_325: YEARLY_LINK,
+  GROW_PAYMENT_URL_YEARLY_399: YEARLY_LINK,
   GROW_PAYMENT_URL_DEC2026_MONTHLY: MONTHLY_LINK,
   GROW_PAYMENT_URL_DEC2026_YEARLY: YEARLY_LINK,
 };
@@ -215,25 +215,26 @@ test('December charges only the intended verified products, then switches to reg
   const first = Date.parse('2026-12-01T00:00:00+02:00');
   const end = Date.parse('2027-01-01T00:00:00+02:00');
   const seasonal = { monthly: 27.3, yearly: 227.5 };
-  const regular = { monthly: 39, yearly: 325 };
+  // Regular prices: 325 a year until the launch ends, 399 from 1 Jan 2027 (Noam, 3 Dec 2026).
+  const regularAt = (at: number) => ({ monthly: 39, yearly: at < end ? 325 : 399 });
   const settings = {
-    ...ALL_SIX, GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY: '', GROW_PAYMENT_URL_YEARLY_325: 'https://pay.example.test/standard-325',
+    ...ALL_SIX, GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY: '', GROW_PAYMENT_URL_YEARLY_399: 'https://pay.example.test/standard-399',
     GROW_PAYMENT_URL_DEC2026_MONTHLY: 'https://pay.example.test/first-2730',
     GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.example.test/launch-22750',
   };
   for (const [at, promotion] of [[first - 1, false], [first, true], [end - 1, true], [end, false]] as const) {
     const offer = teacherOfferAt(at);
-    assert.deepEqual(offer, { promotion, prices: promotion ? seasonal : regular });
+    assert.deepEqual(offer, { promotion, regular: regularAt(at), prices: promotion ? seasonal : regularAt(at) });
     assert.deepEqual(purchaseSettingsFrom(undefined, settings, offer), {
       ready: true,
       linkEnv: {
         GROW_PAYMENT_URL_MONTHLY: promotion ? settings.GROW_PAYMENT_URL_DEC2026_MONTHLY : settings.GROW_PAYMENT_URL_MONTHLY,
-        GROW_PAYMENT_URL_YEARLY: promotion ? settings.GROW_PAYMENT_URL_DEC2026_YEARLY : settings.GROW_PAYMENT_URL_YEARLY_325,
+        GROW_PAYMENT_URL_YEARLY: promotion ? settings.GROW_PAYMENT_URL_DEC2026_YEARLY : settings.GROW_PAYMENT_URL_YEARLY_399,
       },
     });
   }
   const during = teacherOfferAt(first);
-  const single = { ...settings, GROW_PAYMENT_URL_DEC2026_YEARLY: '', GROW_PAYMENT_URL_MONTHLY: '', GROW_PAYMENT_URL_YEARLY_325: '' };
+  const single = { ...settings, GROW_PAYMENT_URL_DEC2026_YEARLY: '', GROW_PAYMENT_URL_MONTHLY: '', GROW_PAYMENT_URL_YEARLY_399: '' };
   assert.equal(purchaseCanBeHonoured(single, during), true);
   assert.equal(purchaseCanBeHonoured({ ...single, GROW_IPN_SECRET: '' }, during), false);
   assert.equal(purchaseSettingsFrom(undefined, single, during).linkEnv.GROW_PAYMENT_URL_YEARLY, '');
@@ -242,15 +243,15 @@ test('December charges only the intended verified products, then switches to reg
 });
 
 test('locals carry the two plan links and one answer, never a secret', () => {
-  assert.deepEqual(READY, { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true });
-  assert.deepEqual(NOT_READY, { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly325: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: false });
+  assert.deepEqual(READY, { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly399: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true });
+  assert.deepEqual(NOT_READY, { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly399: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: false });
   for (const locals of [READY, NOT_READY]) {
     const printed = JSON.stringify(locals);
     for (const secret of [ALL_SIX.GROW_IPN_SECRET, ALL_SIX.NOAM_TEACHER_GRANT_SECRET, ALL_SIX.SUPABASE_URL, ALL_SIX.SUPABASE_ANON_KEY]) {
       assert.equal(printed.includes(secret), false);
     }
   }
-  assert.deepEqual(purchaseLocalsFrom({}), { growNewPurchasesOpen: false, growPaymentUrls: { monthly: '', yearly: '', yearly325: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false });
+  assert.deepEqual(purchaseLocalsFrom({}), { growNewPurchasesOpen: false, growPaymentUrls: { monthly: '', yearly: '', yearly399: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false });
 
   // Middleware's answer wins over process.env; process.env is only the
   // fallback for a caller that has no locals at all.
@@ -310,7 +311,7 @@ test('middleware resolves the six settings once and shares only the links and th
       assert.equal(locals.growPurchaseReady, onlyLegacyAnnualMissing, `${name} missing`);
       assert.deepEqual(Object.keys(locals).sort(), ['growNewPurchasesOpen', 'growPaymentUrls', 'growPurchaseReady', 'openTeacherFile', 'sendTeacherCancelNotice']);
     }
-    assert.deepEqual(await localsFor({}), { growNewPurchasesOpen: false, growPaymentUrls: { monthly: '', yearly: '', yearly325: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false,
+    assert.deepEqual(await localsFor({}), { growNewPurchasesOpen: false, growPaymentUrls: { monthly: '', yearly: '', yearly399: '', decemberMonthly: '', decemberYearly: '' }, growPurchaseReady: false,
       openTeacherFile: null, sendTeacherCancelNotice: null });
     // With the key saved, routes get a function. The key text itself is never placed on locals.
     const key = 'v1.' + ['d', 'x', 'y'].map((part) => part.repeat(43)).join('.');
@@ -386,7 +387,7 @@ test('while a payment cannot be honoured, checkout rejects everyone except the o
     const missing = await POST(context(checkoutPost({ ...body, plan: 'monthly' }, USER_ID)));
     assert.equal(missing.status, 503);
     assert.equal((await missing.json()).code, 'PAYMENT_NOT_CONFIGURED');
-  }, { GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY_325: 'https://pay.grow.business/example', GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.grow.business/example' });
+  }, { GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY_399: 'https://pay.grow.business/example', GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.grow.business/example' });
 });
 
 test('open checkout answers an anonymous visitor 401 and builds no Grow link', async (t) => {
@@ -609,7 +610,7 @@ test('the closed payment page has no pay link and the landing uses the same purc
   // The real closed/open output and both plan links are exercised in payment-page.test.ts.
   // The displayed prices use the same server-owned plans as checkout.
   assert.match(landing, /PLANS\.monthly\.price/);
-  assert.match(landing, /PLANS\.yearly\.price/);
+  assert.match(landing, /offer\.regular\.yearly/);
   for (const literal of ['39 ש״ח', '325 ש״ח', '400 ש״ח', '18 ש״ח', '180 ש״ח', 'pay.grow', 'GROW_PAYMENT']) {
     assert.equal(landing.includes(literal), false, literal);
   }

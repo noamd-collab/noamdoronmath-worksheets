@@ -618,7 +618,7 @@ describe('notification endpoint — the body', () => {
 
 describe('notification endpoint — outcomes', () => {
   it('grants 365 days for all supported annual prices and records the amount actually paid', async () => {
-    for (const price of [227.50, 325, 400]) {
+    for (const price of [227.50, 325, 399, 400]) {
       const wrapped = paymentLinkBody(price, { sum: price.toFixed(4) });
       const flat = flatBody(price, { paymentType: 'רגיל', directDebitId: undefined });
       for (const [payload, paymentId] of [[wrapped, 'grow-1234567'], [flat, 'grow-ABCD1234']] as const) {
