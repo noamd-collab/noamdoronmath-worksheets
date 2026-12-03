@@ -1,83 +1,68 @@
-// Zero-pointer play-through for mashvim-shvarim: keys and the on-screen check.
-// The slider in every scene is found in the page, and each scene is swept until
-// it reports ready, so the flow never hard-codes a fraction.
+// Full no-pointer play-through. State reads assert actual native-control effects.
 export default async function (page, { vp, shot, wait, log }) {
-  const expect = (ok, message) => { if (!ok) throw new Error(`flow(${vp}): ${message}`); };
-  const state = () => page.evaluate(() => {
-    const s = window.__lesson && window.__lesson.state;
-    return s ? { idx: s.idx, ready: !!s.sceneReady, done: !!s.done } : null;
+  const assert = (ok, text) => { if (!ok) throw new Error(`mashvim-shvarim(${vp}): ${text}`); };
+  const snapshot = () => page.evaluate(() => {
+    const L = window.__lesson, s = L.state;
+    return { idx: s.idx, mode: L.steps[s.idx].mode, ready: s.sceneReady, done: s.done, scene: s.scene, total: L.report().total };
   });
-  const note = () => page.$eval('#sceneNote', (el) => el.textContent).catch(() => '');
-  const click = async (sel, times = 1) => {
-    for (let i = 0; i < times; i += 1) { await page.click(sel); await wait(110); }
-    await wait(450);
+  const activate = async (selector) => {
+    await page.waitForSelector(selector, { visible: true, timeout: 10000 });
+    await page.focus(selector);
+    assert(await page.$eval(selector, el => document.activeElement === el && !el.disabled), `control not focusable/enabled: ${selector}`);
+    await page.keyboard.press('Enter');
   };
-  const press = async (key, times = 1) => {
-    for (let i = 0; i < times; i += 1) { await page.keyboard.press(key); await wait(70); }
-    await wait(400);
+  const step = async (idx) => {
+    await page.waitForFunction(i => window.__lesson.state.idx === i, { timeout: 10000 }, idx);
+    const s = await snapshot();
+    assert(s.idx === idx, `expected step ${idx}, got ${s.idx}`);
+    return s;
   };
-
-  const scene = () => page.evaluate(() => {
-    const handle = document.querySelector('#sceneSvg [role="slider"]');
-    const buttons = [...document.querySelectorAll('#sceneExtra button, #card button')]
-      .filter((b) => b.id !== 'next' && b.id !== 'soundBtn' && /בדוק|אשר/.test(b.textContent));
-    const plus = [...document.querySelectorAll('#sceneExtra button, #card button')]
-      .find((b) => /\+/.test(b.textContent) && b.id !== 'next');
-    const minus = [...document.querySelectorAll('#sceneExtra button, #card button')]
-      .find((b) => /−|-/.test(b.textContent) && b.id !== 'next');
-    return {
-      handle: handle ? `#${handle.id}` : null,
-      min: handle ? Number(handle.getAttribute('aria-valuemin')) : 0,
-      max: handle ? Number(handle.getAttribute('aria-valuemax')) : 0,
-      check: buttons.length ? `#${buttons[0].id}` : null,
-      plus: plus ? `#${plus.id}` : null,
-      minus: minus ? `#${minus.id}` : null,
-    };
-  });
-
-  const sweep = async () => {
-    const { handle, min, max, check, plus, minus } = await scene();
-    if (!handle) return false;
-    // The stepper buttons keep the value in reach after a wrong check; the
-    // slider keeps focus only while it is not re-rendered.
-    if (minus) await click(minus, 12);
-    else { await page.evaluate((s) => document.querySelector(s).focus(), handle); await press('Home'); }
-    for (let v = min; v <= max; v += 1) {
-      if (check) await click(check); else await press('Enter');
-      if ((await state()).ready) return true;
-      if (v < max) { if (plus) await click(plus); else await press('ArrowRight'); }
-    }
-    return false;
+  const next = async idx => { await activate('#next'); await step(idx); };
+  const checkScene = async (idx, key, value, selector, commit) => {
+    let s = await step(idx);
+    assert(s.mode === 'scene' && !s.ready, `scene ${idx} must start unsolved`);
+    await page.waitForSelector(selector, { visible: true });
+    await page.$eval(selector, el => el.focus());
+    const current = Number(await page.$eval(selector, el => el.getAttribute('aria-valuenow')));
+    assert(Number.isFinite(current) && Math.abs(value - current) <= 12, `invalid scene ${idx} range`);
+    for (let n = 0; n < Math.abs(value - current); n++) await page.keyboard.press(value > current ? 'ArrowRight' : 'ArrowLeft');
+    s = await snapshot();
+    assert(s.scene[key] === value, `scene ${idx}: expected ${key}=${value}, got ${JSON.stringify(s.scene)}`);
+    assert(!s.ready, `scene ${idx} accepted before explicit check`);
+    if (commit === 'button') await activate(`#s${idx}Check`);
+    else await page.keyboard.press(commit);
+    await page.waitForFunction(() => window.__lesson.state.sceneReady, { timeout: 5000 });
+    s = await snapshot();
+    assert(s.ready && s.scene[key] === value, `scene ${idx} not accepted`);
+    log(`PASS scene ${idx}: ${key}=${value}; ready=${s.ready}; arrows + ${commit}`);
+    await shot(`scene-${idx}-solved`);
   };
-
-  log(`start vp=${vp}`);
-  await click('#next');
-
-  let guard = 0;
-  for (;;) {
-    guard += 1;
-    if (guard > 20) throw new Error('flow: too many steps');
-    const s = await state();
-    const mode = await page.evaluate((k) => window.__lesson.steps[k].mode, s.idx);
-    if (mode === 'finish') break;
-    if (mode === 'scene') {
-      let ok = false;
-      for (let round = 0; round < 4 && !ok; round += 1) ok = await sweep();
-      log(`scene${s.idx} ${JSON.stringify(await state())}`);
-      expect(ok, `scene ${s.idx} not solved: ${await note()}`);
-      await shot(`s${s.idx}`);
-    } else if (mode === 'quiz') {
-      const k = await page.evaluate(() => {
-        const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c);
+  assert((await snapshot()).idx === 0, 'flow must begin at intro');
+  log(`start ${vp}; no mouse/touch, no state mutation`);
+  await next(1);
+  for (let idx = 1; idx <= 7; idx++) {
+    if (idx === 1) await checkScene(1, 'numerator', 5, '#fractionHandle', 'button');
+    else if (idx === 3) await checkScene(3, 'denominator', 4, '#denominatorHandle', 'Enter');
+    else if (idx === 5) await checkScene(5, 'twelfths', 9, '#numberHandle', 'Space');
+    else {
+      const s = await step(idx);
+      assert(s.mode === 'quiz' && !s.done, `quiz ${idx} must start unanswered`);
+      const answer = await page.evaluate(() => {
+        const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex(o => o.c);
       });
-      await click(`#opt${k}`);
-      const q = await state();
-      log(`quiz${s.idx} opt${k} ${JSON.stringify(q)}`);
-      expect(q.done, `quiz ${s.idx} not solved`);
+      assert(answer >= 0, `quiz ${idx} missing correct option`);
+      await activate(`#opt${answer}`);
+      await page.waitForFunction(() => window.__lesson.state.done, { timeout: 5000 });
+      const after = await snapshot();
+      assert(after.done, `quiz ${idx} not accepted`);
+      log(`PASS quiz ${idx}: native #opt${answer}, done=${after.done}, score=${after.total}`);
     }
-    await click('#next');
+    await next(idx + 1);
   }
-  const total = await page.evaluate(() => window.__lesson.report().total);
-  log(`finished, total ${total}`);
-  expect(total === 320, `total ${total}, expected 320`);
+  const final = await snapshot();
+  assert(final.mode === 'finish' && final.idx === 8 && final.total === 320, `incomplete final: ${JSON.stringify(final)}`);
+  await page.waitForFunction(() => document.querySelector('#scoreTotal')?.textContent.trim() === '320', { timeout: 5000 });
+  await wait(1600);
+  await shot('final');
+  log(`PASS finished: idx=${final.idx}, mode=${final.mode}, total=${final.total}, expected=320`);
 }
