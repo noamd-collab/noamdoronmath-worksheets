@@ -22,8 +22,17 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
         <div class="identity"><span>בס״ד</span><a href="/worksheets">מתמטיקה עם נועם דורון</a></div>
         <div class="heading"><h1 id="sheet-title">דף עבודה עם רמזי</h1><a id="pdf-link" hidden>פתיחת PDF</a></div>
       </header>
-      <p id="status" role="status">טוען את דף העבודה…</p>
+      <div class="reader-intro">
+        <img id="reader-portrait" src={ramziPortrait} alt="" width="36" height="36" hidden />
+        <p id="status" role="status">טוען את דף העבודה…</p>
+      </div>
       <div id="reader" hidden>
+        <details id="section-picker" hidden>
+          <summary id="section-picker-toggle">לא מצאתם את סימן השאלה?</summary>
+          <label for="choose-section">בחירת שאלה וסעיף
+            <select id="choose-section"><option value="" disabled selected>בחרו סעיף</option></select>
+          </label>
+        </details>
         <div class="tools" aria-label="כלי תצוגה">
           <nav aria-label="דפדוף בדף העבודה">
             <button id="prev" type="button">הקודם</button>
@@ -36,10 +45,6 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
           </label>
           <div class="zoom"><button id="zoom" type="button" aria-pressed="false">הגדלה</button></div>
         </div>
-        <label id="section-picker" for="choose-section" hidden>
-          <span class="ramzi-identity"><img src={ramziPortrait} alt="" width="44" height="44" />עזרה מרמזי</span>
-          <select id="choose-section"><option value="" disabled selected>בחירת שאלה וסעיף</option></select>
-        </label>
         <div class="workspace">
           <div id="paper-scroll" tabindex="0" aria-label="עמוד מתוך דף העבודה">
             <div id="paper"><canvas id="page" aria-label="עמוד PDF"></canvas><div id="pins"></div></div>
@@ -97,11 +102,16 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
   h1 { margin:0; font-size:clamp(1.35rem,3vw,2rem); line-height:1.25 }
   a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; color:#0c5b69; text-underline-offset:.2em }
   #pdf-link { flex-shrink:0; white-space:nowrap }
-  #status { margin:.4rem 0 .8rem; color:#3f5a62; font-size:.95rem }
+  .reader-intro { display:flex; align-items:center; gap:.45rem; margin-top:.4rem }
+  .reader-intro img { flex:none }
+  #status { margin:0; color:#3f5a62; font-size:.95rem }
   .tools { flex-wrap:wrap; justify-content:space-between; max-width:50rem; margin:.8rem 0 }
   button { border:1px solid #abc0c2; color:#173f49; border-radius:.45rem; background:white; padding:.5rem .8rem; min-height:44px; min-width:44px; font:inherit; cursor:pointer }
-  #reviewed-pages,#section-picker { display:flex; align-items:center; gap:.4rem; font-size:.9rem }
-  #section-picker { margin-block:.6rem; font-weight:700; flex-wrap:wrap }
+  #reviewed-pages,#section-picker label { display:flex; align-items:center; gap:.4rem; font-size:.9rem }
+  #section-picker { width:fit-content; max-width:100%; }
+  #section-picker summary { width:fit-content; min-height:44px; padding-block:.7rem; color:#365d64; font-size:.9rem; cursor:pointer; text-decoration:underline; text-underline-offset:.18em }
+  #section-picker summary:focus-visible { outline:3px solid #a15317; outline-offset:2px }
+  #section-picker label { flex-wrap:wrap; padding-bottom:.5rem }
   .ramzi-identity { display:inline-flex; align-items:center; gap:.45rem; min-width:0 }
   .ramzi-identity img { flex:none; display:block }
   select { min-height:44px; max-width:100%; padding:.4rem; border:1px solid #abc0c2; border-radius:.45rem; background:white; color:#173f49; font:inherit }
