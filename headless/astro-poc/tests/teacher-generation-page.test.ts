@@ -133,14 +133,16 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.equal(trial.querySelector('.sales-choice.soon'), null);
   assert.equal(trial.querySelector('a.sales-choice[href="/teachers/start"]')!.classList.contains('featured'), false);
 
-  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI». Now that PAID_GENERATION_OPEN is true,
-  // default rendering includes AI generation; paidGeneration: false keeps the "soon" copy.
+  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI»; on 3 Dec 2026 he closed it again: «כרגע תנעל את
+  // איזור המחולל ותרשום ״בקרוב!!!״». The default rendering is the closed one; paidGeneration: true
+  // is the page as it will be when the generator opens again.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
   const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
-  assert.match(beforeOpen, /יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית\./);
+  assert.match(beforeOpen, /יצירת דפים חדשים עם AI: בקרוב!!!/);
+  assert.equal(text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } })), beforeOpen, 'closed by default');
   assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
   assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
-  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } });
+  const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
   // The weekly cap is part of the offer, so it is stated next to the price.
   assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI, עד 4 דפים בשבוע\./);
   const paid = parseHTML(included).document;
@@ -189,6 +191,16 @@ async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503
   return { response, html, document: parseHTML(html).document };
 }
 
+// Noam, 3 Dec 2026: «כרגע תנעל את איזור המחולל ותרשום ״בקרוב!!!״». A paying teacher sees only that.
+for (const search of ['', '?view=history']) test('while the generator is closed, a paying teacher sees only «בקרוב!!!» at /teachers/generate'+search, async () => {
+  const { response, document } = await render('teacher', search);
+  assert.equal(response.status, 200);
+  const main = document.querySelector('main[data-generator-locked]')!;
+  assert.equal(main.querySelector('.coming-soon-big')!.textContent!.trim(), 'בקרוב!!!');
+  assert.deepEqual([...main.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers/start']);
+  assert.equal(document.querySelectorAll('form,#create-button,#generation-jobs,#generation-history,script[src="/teachers/generation-v3.js"]').length, 0);
+});
+
 test('a denied identity receives a Google sign-in prompt and no private form or scripts', async () => {
   const { response, document } = await render('403');
   assert.equal(response.status, 403);
@@ -197,7 +209,7 @@ test('a denied identity receives a Google sign-in prompt and no private form or 
   assert.equal(document.querySelectorAll('form,script,#generation-jobs').length, 0);
 });
 
-for (const identity of ['owner','teacher'] as const) test(identity+' can access the generator and personal history', async () => {
+for (const identity of ['owner'] as const) test(identity+' can access the generator and personal history', async () => {
   const { response, document } = await render(identity,'?view=history');
   assert.equal(response.status, 200);
   assert.equal(document.querySelector('#generation-form')!.getAttribute('data-draft-owner'), 'test-'+identity);

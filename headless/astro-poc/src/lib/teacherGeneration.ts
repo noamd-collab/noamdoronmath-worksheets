@@ -4,6 +4,7 @@ import { sameOriginTeacherMutation } from './teacherSession';
 import { createGenerationStore, generationSessionToken, GenerationStoreError, uuid, workerAcceptsCurrentIntake, workerAcceptsCurriculumIntake, type GenerationQuota } from './teacherGenerationStore';
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
 import type { TeacherWorkerWake } from './teacherWorkerWake';
+import { PAID_GENERATION_OPEN } from './teacherLandingContent';
 
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: TEACHER_PRIVATE_HEADERS });
 export interface GenerationDependencies {
@@ -13,6 +14,8 @@ export interface GenerationDependencies {
   verifyBot: (token: unknown) => Promise<boolean>;
   enqueueKey?: string;
   wake?: TeacherWorkerWake;
+  /** Defaults to PAID_GENERATION_OPEN. While false a paid account cannot start a sheet. */
+  paidGenerationOpen?: boolean;
 }
 const error = (code: string, status = 400) => reply({ ok: false, code }, status);
 
@@ -98,12 +101,14 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       if (!id) {
         const quota = await store.quota();
         const quotaExhausted = quota.remainingTotal === 0 || paidQuotaExhausted(quota);
+        const paidLocked = quota.mode === 'paid' && !(deps.paidGenerationOpen ?? PAID_GENERATION_OPEN);
         // A sheet that is still in the making counts against the caps, so the last
         // sheet a cap allows uses the cap up while it waits. It still needs its
         // worker: the page promises that a status refresh tries to wake the engine.
-        const listed = quota.active && quotaExhausted ? await store.list() : null;
+        // While the generator is closed to subscribers nothing is woken for them.
+        const listed = quota.active && quotaExhausted && !paidLocked ? await store.list() : null;
         const working = listed?.some((job: { status: string }) => job.status === 'queued' || job.status === 'running') === true;
-        const health = quota.active && (!quotaExhausted || working)
+        const health = quota.active && !paidLocked && (!quotaExhausted || working)
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
         const [jobs, history] = await Promise.all([listed ?? store.list(), store.createdWorksheets()]);
@@ -143,6 +148,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       ? reply({ ok: true, job: existing, reused: true, ...await queuedDispatch(existing, deps.wake) }) : error('REQUEST_CONFLICT', 409);
     const quota = await store.quota();
     if (!quota.active) return error('TRIAL_CLOSED', 403);
+    if (quota.mode === 'paid' && !(deps.paidGenerationOpen ?? PAID_GENERATION_OPEN)) return error('GENERATION_COMING_SOON', 403);
     if (paidQuotaExhausted(quota)) {
       const jobs = await store.list();
       return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')

@@ -672,7 +672,8 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(links[0].getAttribute('href'), '/teachers/subscription');
   assert.equal(clean(links[0].textContent), `המנוי שלי: חודשי, החיוב הבא ${formatSubscriptionDate(addCalendarMonth(start))}`);
   assert.ok(header.querySelector('[data-teacher-logout]'), 'the header keeps its other controls');
-  assert.ok(monthly.document.querySelector('nav.teacher-tiles a[href="/teachers/generate"]'), 'a paid teacher sees the generator tile on /teachers/start');
+  // Noam, 3 Dec 2026: «כרגע תנעל את איזור המחולל». While PAID_GENERATION_OPEN is false a paid teacher has no way into the generator.
+  assert.equal(monthly.document.querySelector('nav.teacher-tiles a[href^="/teachers/generate"]'), null, 'a paid teacher sees no generator link while it is closed');
   assert.equal(monthly.html.includes('אפשר להכין דפים בכל נושאי הקטלוג.'), false, 'paid subscribers do not see the full-catalog sentence');
   t.mock.restoreAll();
 
@@ -699,7 +700,7 @@ test('the workspace header of /teachers/start carries a short subscription line 
 // Noam, 2 Dec 2026: little text. The signed-in page opens with one question and three big choices.
 test('/teachers/start opens with three big choices, and the generator is a link only when it opens for the visitor', async (t) => {
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
-  const paidOpen = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
+  const paidOpen = await render(compilePage('../src/pages/teachers/start.astro', false, true), '/teachers/start', sessionCookie(TEACHER));
   const openTiles = paidOpen.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(openTiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
   assert.equal(openTiles.querySelectorAll('.teacher-tile').length, 3);
@@ -711,21 +712,20 @@ test('/teachers/start opens with three big choices, and the generator is a link 
   t.mock.restoreAll();
 
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
-  const paidClosed = await render(compilePage('../src/pages/teachers/start.astro', false, false), '/teachers/start', sessionCookie(TEACHER));
+  // The page as it is built today: the generator is closed to subscribers (Noam, 3 Dec 2026).
+  const paidClosed = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
   const tiles = paidClosed.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 2);
   // When PAID_GENERATION_OPEN is false outside a trial, that choice is not a link.
   const soon = tiles.querySelector('.teacher-tile.soon')!;
   assert.equal(soon.tagName, 'DIV');
-  assert.equal(clean(soon.querySelector('.tile-badge')!.textContent), 'בקרוב');
+  assert.equal(clean(soon.querySelector('.tile-badge')!.textContent), 'בקרוב!!!');
   assert.match(clean(soon.textContent), /יצירת שיעור עם AI.*בגרסת בטא.*עדיין בתכנון/);
-  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), [
-    '#teacher-start', '/teachers/generate?view=history#generation-history', null,
-  ]);
-  assert.equal(tiles.querySelector('a[href="/teachers/generate"]'), null);
+  // «הדפים שלי» opens inside the generator, so it is hidden with it.
+  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', null]);
+  assert.equal(tiles.querySelector('a[href^="/teachers/generate"]'), null);
   assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');
-  assert.ok(tiles.querySelector('a.teacher-tile[href="/teachers/generate?view=history#generation-history"]'));
   // The picker (stubbed in this file) carries the target of that choice, and folds its explanations behind one line.
   const picker = readFileSync(new URL('../src/components/TeacherLanding.astro', import.meta.url), 'utf8');
   assert.match(picker, /<form id="teacher-start"[^>]*tabindex="-1"[^>]*aria-labelledby="picker-title"/);

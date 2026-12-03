@@ -47,6 +47,8 @@ function fixture() {
     authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, expiresAt: 2e9 }; },
     loadCurriculum: async () => { calls.push('curriculum'); return curriculum; },
     verifyBot: async () => { calls.push('bot'); return true; },
+    // The paid flows below test the generator as it works when open to subscribers.
+    paidGenerationOpen: true,
   };
   return { calls, store, deps };
 }
@@ -751,4 +753,24 @@ test('weekly cap: the store reads all three weekly fields or none, and a used-up
   quota = { ...daily, ...week }; f.store.list = async () => [];
   f.store.enqueue = async () => { throw new GenerationStoreError('WEEKLY_GENERATION_LIMIT', 429); };
   await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'WEEKLY_GENERATION_LIMIT');
+});
+
+test('while the generator is closed to subscribers, a paid account is refused before any wake and the owner is not', async () => {
+  const subscriber = '66666666-6666-4666-8666-666666666666';
+  const paid: GenerationQuota = { mode: 'paid', active: true, plan: 'monthly', paidUntil: '2027-01-02T10:00:00Z', totalLimit: null, remainingTotal: null,
+    dailyLimit: 3, remainingToday: 3, dailyAttemptLimit: 6, remainingAttemptsToday: 6, resetsAt: '2026-12-03T22:00:00Z', startsAt: null, endsAt: null } as any;
+  for (const closed of [{ paidGenerationOpen: false }, {}]) {
+    const f = fixture();
+    delete (f.deps as any).paidGenerationOpen; Object.assign(f.deps, closed);
+    f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9 }) as any;
+    f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
+    f.store.quota = async () => paid;
+    const status = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+    assert.equal(status.ok, true); assert.equal(status.online, false);
+    await code(await handleTeacherGeneration(post(), f.deps), 403, 'GENERATION_COMING_SOON');
+    for (const call of ['wake', 'health', 'bot', 'enqueue']) assert.ok(!f.calls.includes(call), call);
+  }
+  const owner = fixture();
+  owner.deps.paidGenerationOpen = false;
+  assert.equal((await handleTeacherGeneration(post(), owner.deps)).status, 202);
 });
