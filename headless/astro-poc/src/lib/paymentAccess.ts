@@ -35,7 +35,7 @@ export type PurchaseSettings = {
   GROW_NEW_PURCHASES_OPEN?: string | null;
   GROW_PAYMENT_URL_MONTHLY?: string | null;
   GROW_PAYMENT_URL_YEARLY?: string | null;
-  GROW_PAYMENT_URL_YEARLY_399?: string | null;
+  GROW_PAYMENT_URL_YEARLY_390?: string | null;
   GROW_PAYMENT_URL_DEC2026_MONTHLY?: string | null;
   GROW_PAYMENT_URL_DEC2026_YEARLY?: string | null;
   GROW_IPN_SECRET?: string | null;
@@ -52,7 +52,7 @@ type PlanLinkEnv = Record<'GROW_PAYMENT_URL_MONTHLY' | 'GROW_PAYMENT_URL_YEARLY'
 function linksForOffer(settings: PurchaseSettings, offer: ReturnType<typeof teacherOfferAt>): PlanLinkEnv {
   return {
     GROW_PAYMENT_URL_MONTHLY: text(offer.promotion ? settings.GROW_PAYMENT_URL_DEC2026_MONTHLY : settings.GROW_PAYMENT_URL_MONTHLY),
-    GROW_PAYMENT_URL_YEARLY: text(offer.promotion ? settings.GROW_PAYMENT_URL_DEC2026_YEARLY : settings.GROW_PAYMENT_URL_YEARLY_399),
+    GROW_PAYMENT_URL_YEARLY: text(offer.promotion ? settings.GROW_PAYMENT_URL_DEC2026_YEARLY : settings.GROW_PAYMENT_URL_YEARLY_390),
   };
 }
 
@@ -89,7 +89,7 @@ export function purchaseFlowOpen(input: { owner: boolean; ready: boolean }): boo
  */
 export type PurchaseLocals = {
   growNewPurchasesOpen?: boolean;
-  growPaymentUrls?: { monthly: string; yearly: string; yearly399?: string; decemberMonthly?: string; decemberYearly?: string };
+  growPaymentUrls?: { monthly: string; yearly: string; yearly390?: string; decemberMonthly?: string; decemberYearly?: string };
   growPurchaseReady?: boolean;
 };
 
@@ -99,7 +99,7 @@ export function purchaseLocalsFrom(settings: PurchaseSettings): Required<Purchas
     growPaymentUrls: {
       monthly: text(settings.GROW_PAYMENT_URL_MONTHLY),
       yearly: text(settings.GROW_PAYMENT_URL_YEARLY),
-      yearly399: text(settings.GROW_PAYMENT_URL_YEARLY_399),
+      yearly390: text(settings.GROW_PAYMENT_URL_YEARLY_390),
       decemberMonthly: text(settings.GROW_PAYMENT_URL_DEC2026_MONTHLY),
       decemberYearly: text(settings.GROW_PAYMENT_URL_DEC2026_YEARLY),
     },
@@ -128,7 +128,7 @@ export function purchaseSettingsFrom(
   const urls = locals?.growPaymentUrls;
   const settings = urls ? {
     GROW_PAYMENT_URL_MONTHLY: urls.monthly,
-    GROW_PAYMENT_URL_YEARLY_399: urls.yearly399,
+    GROW_PAYMENT_URL_YEARLY_390: urls.yearly390,
     GROW_PAYMENT_URL_DEC2026_MONTHLY: urls.decemberMonthly,
     GROW_PAYMENT_URL_DEC2026_YEARLY: urls.decemberYearly,
   } : env;

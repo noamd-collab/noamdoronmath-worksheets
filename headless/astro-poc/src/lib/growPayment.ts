@@ -160,7 +160,7 @@ export function grantDaysFor(
 
 // Keep the accepted Grow amounts independent of when the new offer is displayed.
 // A payment at the former price may arrive after the checkout changes.
-const YEARLY_CHARGES_AGOROT = new Set([22_750, 32_500, 39_900, 40_000]);
+const YEARLY_CHARGES_AGOROT = new Set([22_750, 32_500, 39_000, 39_900, 40_000]);
 const INTRODUCTORY_MONTH_AGOROT = 2_730;
 
 /** The price is the plan identity: the browser never sends an amount. */
