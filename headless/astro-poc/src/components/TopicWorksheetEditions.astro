@@ -8,6 +8,13 @@ interface Props {
 }
 const { id, editions } = Astro.props;
 const multiple = editions.length > 1;
+const ramziEditions = editions.map(edition => ({
+  edition,
+  links: edition.levels.flatMap(level => {
+    const assistant = level.partialHints ?? level.sectionChat;
+    return assistant ? [{ key: level.key, label: level.label, href: assistant.href }] : [];
+  }),
+})).filter(group => group.links.length > 0);
 ---
 <div id={id} data-topic-levels class:list={{ 'topic-worksheet-editions': multiple }}>
   {editions.map(edition => (
@@ -15,22 +22,35 @@ const multiple = editions.length > 1;
       {multiple && <strong class="topic-worksheet-edition-label">{edition.label}</strong>}
       {edition.note && <p class="topic-worksheet-edition-note">{edition.note}</p>}
       <div class="exact-topic-levels">
-        {edition.levels.map(level => {
-          const pdfButton = <a class={`exact-topic-level exact-topic-level--${level.key}`} href={level.href}
+        {edition.levels.map(level => (
+          <a class={`exact-topic-level exact-topic-level--${level.key}`} href={level.href}
             target="_blank" rel="noopener noreferrer" data-level-key={level.key}
             data-edition-id={edition.editionId}>
             {worksheetActionLabel(level.label, level.href)}
-          </a>;
-          const ramzi = level.partialHints ?? level.sectionChat;
-          return ramzi ? <span class="level-with-ramzi">
-            {pdfButton}
-            <a class="partial-ramzi-link" href={ramzi.href}
-              aria-label={`${edition.label} · ${level.label} · ${ramzi.label}`}>{ramzi.label}</a>
-          </span> : pdfButton;
-        })}
+          </a>
+        ))}
       </div>
     </div>
   ))}
+  {ramziEditions.length > 0 && (
+    <div class="ramzi-levels" data-ramzi-levels role="group" aria-labelledby={`${id}-ramzi-label`}>
+      <div class="ramzi-label" id={`${id}-ramzi-label`}>
+        <img src="/design-exact/assets/avatar/ramzi-A-idle.svg" width="28" height="28" alt="" />
+        <span>עם רמזי עוזר ה-<bdi dir="ltr">AI</bdi> שלנו</span>
+      </div>
+      {ramziEditions.map(({ edition, links }) => (
+        <div data-ramzi-edition={edition.editionId}>
+          {multiple && <div class="ramzi-edition-label">{edition.label}</div>}
+          <div class="ramzi-options">
+            {links.map(link => (
+              <a class="partial-ramzi-link" href={link.href} data-ramzi-level={link.key}
+                aria-label={`פתיחת ${link.label} עם רמזי · ${edition.label}`}>{link.label}</a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
 </div>
 
 <style>
@@ -38,6 +58,18 @@ const multiple = editions.length > 1;
   .topic-worksheet-editions { display: grid; gap: 18px; margin-top: 18px; }
   .topic-worksheet-edition-label { display: block; color: #22305a; font-size: 16px; }
   .topic-worksheet-edition-note { margin: 4px 0 0; color: #5a6588; font-size: 14px; }
+  .ramzi-levels { width: fit-content; max-width: 100%; margin-block-start: 16px; }
+  .topic-worksheet-editions > .ramzi-levels { margin-block-start: 0; }
+  .ramzi-label { display: flex; align-items: center; gap: 7px; color: #22305a; font-weight: 700; }
+  .ramzi-label img { flex: none; width: 28px; height: 28px; }
+  .ramzi-edition-label { margin-block-start: 8px; font-size: 14px; color: #5a6588; }
+  .ramzi-options { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .partial-ramzi-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; padding-inline: 6px;
+    color: #205956; font-weight: 600; text-decoration: underline; text-underline-offset: .2em;
+  }
+  .partial-ramzi-link:focus-visible { outline: 2px solid #205956; outline-offset: 2px; border-radius: 4px; }
   :global([data-topic-levels].is-highlighted .exact-topic-level) {
     box-shadow: 0 0 0 3px #e6a534, 4px 4px 0 #22305a;
   }
