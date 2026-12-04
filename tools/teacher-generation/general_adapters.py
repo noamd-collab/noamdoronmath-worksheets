@@ -671,8 +671,11 @@ def _figure(fig, elementary, index, work):
             if type(exc).__name__ != "LayoutError":
                 raise
             # A letter that falls on an axis number: the same points in a window
-            # two units wider move the ticks. A second refusal stands.
-            svg=draw(_wider(fig["xr"]), _wider(fig["yr"]))
+            # two units wider move the ticks. A second refusal stands. The wider
+            # window is what was drawn, so it is what gets recorded: the render
+            # stage draws the figure again from the record and must match it.
+            fig={**fig, "xr": _wider(fig["xr"]), "yr": _wider(fig["yr"])}
+            svg=draw(fig["xr"], fig["yr"])
     elif kind == "describe":
         from describe import build
         desc = re.sub(r"\(\s*לא\s+בסרטוט\s*\)", "(לא בשרטוט)", fig["description"])
@@ -687,7 +690,7 @@ def _figure(fig, elementary, index, work):
     path = work / "figures" / f"q{index}.svg"
     path.write_text(svg, encoding="utf-8")
     dump(path.with_suffix(".json"), {"version": 1, "constructorInput": fig, "sha256": hashlib.sha256(svg.encode("utf-8")).hexdigest()})
-    return svg, path.relative_to(work).as_posix()
+    return svg, path.relative_to(work).as_posix(), fig
 
 
 def compile_source(lesson, validated, scope, skill_path, work, *, printed_answers=None, printed_fractions=False):
@@ -856,7 +859,7 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
                 pieces.append('<table class="work-table" dir="rtl"><thead><tr>' + ''.join('<th>'+rich_text(c, grade, H)+'</th>' for c in table["head"]) + '</tr></thead><tbody>' + ''.join('<tr>'+''.join('<td>'+rich_text(c, grade, H)+'</td>' for c in row)+'</tr>' for row in table["rows"]) + '</tbody></table>')
             figpath = None
             if "figure" in question:
-                svg, figpath = _figure(question["figure"], True, n, work)
+                svg, figpath, _drawn = _figure(question["figure"], True, n, work)
                 measurement=measure_elementary_svg(question["figure"],svg)
                 if not measurement[0]:
                     raise GeneralSourceError("UNVERIFIED_FIGURE","The rendered elementary figure has no passing measured-SVG assertion", question=n)
@@ -941,13 +944,13 @@ def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None
                 q["part"] = [section["title"], str(first)+"–"+str(first+len(section["questions"])-1)]
             if "figure" in question:
                 try:
-                    q["fig"], path = _figure(question["figure"], False, n, work)
+                    q["fig"], path, drawn = _figure(question["figure"], False, n, work)
                 except Exception as exc:  # noqa: BLE001 - only the pinned constructors' refusals are named
                     if not figure_refused(exc):
                         raise
                     # A figure the pinned constructors refuse names its question, which a later stage replaces.
                     raise GeneralSourceError("SOURCE_FIGURE", "The pinned skill cannot draw this figure").at(n) from None
-                q["_generalFigure"] = question["figure"]
+                q["_generalFigure"] = drawn
             if "table" in question:
                 table = question["table"]
                 q["table"] = {"head": [rich_text(c, lesson["gradeNumber"]) for c in table["head"]], "rows": [[rich_text(c, lesson["gradeNumber"]) for c in row] for row in table["rows"]], "hcol": True}
