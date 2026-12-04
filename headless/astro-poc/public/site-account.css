@@ -1,0 +1,184 @@
+[data-site-account] {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  direction: rtl;
+  vertical-align: middle;
+  font-family: inherit;
+}
+
+[data-site-account]:empty,
+[data-site-account][hidden],
+[data-site-account] .nd-account__logout[hidden],
+.nd-account__panel[hidden],
+.nd-account__panel [hidden] {
+  display: none !important;
+}
+
+[data-site-account] .nd-account__trigger,
+[data-site-account] .nd-account__logout,
+.nd-account__panel .nd-account__action {
+  box-sizing: border-box;
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #22305a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[data-site-account] .nd-account__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border: 1px solid #a5b8bb;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+[data-site-account] .nd-account__logout {
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #fff;
+  white-space: nowrap;
+  font-weight: 650;
+}
+[data-site-account] .nd-account__logout:hover { background: #edf4f3; border-color: #a5b8bb; }
+
+.nd-account__icon {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #345c66;
+}
+.nd-account__icon::before,
+.nd-account__icon::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1.7px solid currentColor;
+}
+.nd-account__icon::before {
+  top: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.nd-account__icon::after {
+  bottom: 1px;
+  width: 16px;
+  height: 9px;
+  border-radius: 9px 9px 3px 3px;
+}
+
+[data-site-account] .nd-account__trigger:is(:hover, [aria-expanded="true"]),
+.nd-account__panel .nd-account__action:hover {
+  background: #edf4f3;
+}
+[data-site-account] .nd-account__trigger:focus-visible,
+[data-site-account] .nd-account__logout:focus-visible,
+.nd-account__panel .nd-account__action:focus-visible {
+  outline: 3px solid #28716b;
+  outline-offset: 2px;
+}
+[data-site-account] .nd-account__trigger[aria-disabled="true"],
+[data-site-account] .nd-account__logout[aria-disabled="true"],
+.nd-account__panel .nd-account__action[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.nd-account__panel {
+  position: fixed;
+  inset: auto;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(17rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #a5b8bb;
+  border-radius: 14px;
+  background: #fff;
+  color: #22305a;
+  box-shadow: 0 6px 24px rgb(26 43 74 / 16%);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: start;
+}
+.nd-account__identity {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 6px 8px 10px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid #dae3e4;
+  font-size: 14px;
+  font-weight: 650;
+}
+.nd-account__panel .nd-account__action {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: start;
+}
+.nd-account__status { display: block; padding: 8px; }
+.nd-account__status:empty { display: none; }
+
+@media screen {
+  .exact-header:has(> [data-site-account]:not(:empty)),
+  body.nl-page header.nl-header.exact-header:has(> [data-site-account]:not(:empty)) { padding-top: 50px !important; }
+  .exact-header > [data-site-account] {
+    position: absolute;
+    top: 3px;
+    left: max(12px, calc((100% - 1320px) / 2 + 24px));
+  }
+}
+
+@media (max-width: 640px) {
+  .exact-header > [data-site-account] { left: 8px; }
+  [data-site-account][data-account-state="signed-in"] .nd-account__trigger,
+  .header-actions [data-site-account] .nd-account__trigger { width: 44px; padding: 0; }
+  [data-site-account][data-account-state="signed-in"] .nd-account__label,
+  .header-actions [data-site-account] .nd-account__label { display: none; }
+}
+
+@media screen and (max-width: 430px) {
+  body.exact-viewer:not(.exact-help-active):has(.exact-viewer-header > [data-site-account]:not(:empty)) {
+    box-sizing: border-box;
+    padding-top: calc(50px + env(safe-area-inset-top, 0px));
+  }
+  .exact-viewer-header > [data-site-account] {
+    position: absolute;
+    top: calc(3px + env(safe-area-inset-top, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Keep the section controls as a fallback until the shared sign-out is available. */
+body:has([data-site-account][data-account-state="signed-in"] [data-account-action="logout"]:not([hidden])) :is([data-teacher-logout], .nl-legacy-logout) {
+  display: none !important;
+}
+
+@media print {
+  [data-site-account], .nd-account__panel { display: none !important; }
+}

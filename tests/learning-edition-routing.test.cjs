@@ -94,18 +94,19 @@ test('unknown learning ID cannot write guest or account progress',async()=>{
  await assert.rejects(engine.change('g9-t7-a-e-unknown','started'),/INVALID_PROGRESS/);assert.equal(writes,0);
 });
 
-test('viewer and learning entry points refresh catalog, boot and client as one cache generation',()=>{
- const versions=[];
- for(const rel of ['worksheet-viewer-noam.html','headless/astro-poc/public/worksheet-viewer-noam.html','learning.html','headless/astro-poc/public/learning.html']){
-  const text=fs.readFileSync(path.join(root,rel),'utf8');
-  for(const stem of ['noam-learning-catalog.js','noam-learning-boot.js']){
-   const matches=[...text.matchAll(/<script[^>]+src=["']([^"']+)["'][^>]*>/g)].map(m=>m[1]).filter(src=>src.startsWith(stem+'?v='));
-   assert.equal(matches.length,1,rel+' '+stem);versions.push(matches[0].split('?v=')[1]);
+test('viewer and learning pages use the matching client for each deployment and retain the catalog release', () => {
+ const catalogVersion = '20261114-edition-learning1';
+ for (const [directory, clientVersion] of [['', catalogVersion], ['headless/astro-poc/public', '20261204-site-account-1']]) {
+  for (const page of ['worksheet-viewer-noam.html', 'learning.html']) {
+   const filename = path.join(root, directory, page);
+   const html = fs.readFileSync(filename, 'utf8');
+   const scripts = [...html.matchAll(/<script[^>]+src=["']([^"']+)["'][^>]*>/g)].map(match => match[1]);
+   for (const [asset, version] of [['noam-learning-catalog.js', catalogVersion], ['noam-learning-boot.js', clientVersion]]) {
+    assert.deepEqual(scripts.filter(src => src.split('?')[0] === asset), [asset+'?v='+version], filename+' '+asset);
+   }
   }
+  const boot = fs.readFileSync(path.join(root, directory, 'noam-learning-boot.js'), 'utf8');
+  const clients = [...boot.matchAll(/['"](noam-learning\.js(?:\?[^'"]*)?)['"]/g)].map(match => match[1]);
+  assert.deepEqual(clients, ['noam-learning.js?v='+clientVersion], directory+' learning client');
  }
- for(const rel of ['noam-learning-boot.js','headless/astro-poc/public/noam-learning-boot.js']){
-  const text=fs.readFileSync(path.join(root,rel),'utf8'),matches=[...text.matchAll(/noam-learning\.js\?v=([A-Za-z0-9._-]+)/g)];
-  assert.equal(matches.length,1,rel);versions.push(matches[0][1]);
- }
- assert.deepEqual([...new Set(versions)],['20261114-edition-learning1']);
 });

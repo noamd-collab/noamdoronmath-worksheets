@@ -163,10 +163,51 @@ test('learning asset sync emits one JSON POST logout hook and migrates the old D
   assert.equal(ensureHeadlessLearningSessionLogout(served), served);
 });
 
+test('the released learning client handles external sign-out once and retains the fallback without the account menu', () => {
+  const source = readFileSync(new URL('../public/noam-learning.js', import.meta.url), 'utf8');
+  const subscription = source.match(/^  client\.auth\.onAuthStateChange\(function\(event,session\)\{[\s\S]*?^  \}\);$/m)?.[0];
+  assert.ok(subscription);
+  for (const mode of ['standalone', 'idle', 'switching']) {
+    let external = 0;
+    const requests: Array<{ url: string; init: RequestInit }> = [];
+    const users: unknown[] = [];
+    const user = { id: 'learning-user' };
+    let listener: (event: string, session: { user: typeof user } | null) => void = () => assert.fail('No auth listener');
+    const siteAuth = mode === 'standalone' ? undefined : {
+      isChanging: () => mode === 'switching',
+      externalSignOut: async () => { external++; },
+    };
+    vm.runInNewContext(subscription, {
+      window: { NoamSiteAuth: siteAuth },
+      client: { auth: { onAuthStateChange(callback: typeof listener) { listener = callback; } } },
+      engine: { setUser: async (next: unknown) => { users.push(next); } },
+      fetch: async (url: string, init: RequestInit) => { requests.push({ url, init }); },
+      setTimeout: (work: () => void) => work(),
+      fail: (error: Error) => assert.fail(error.message),
+    });
+    listener('SIGNED_IN', { user });
+    assert.equal(external, 0);
+    assert.equal(requests.length, 0);
+    listener('SIGNED_OUT', null);
+    assert.deepEqual(users, [user, null]);
+    assert.equal(external, mode === 'idle' ? 1 : 0);
+    assert.equal(requests.length, mode === 'standalone' ? 1 : 0);
+    if (mode === 'standalone') {
+      const { url, init } = requests[0];
+      assert.equal(url, '/api/teacherSession');
+      assert.equal(init.method, 'POST');
+      assert.equal(init.credentials, 'same-origin');
+      assert.equal(init.cache, 'no-store');
+      assert.equal(new Headers(init.headers).get('content-type'), 'application/json');
+      assert.deepEqual(JSON.parse(String(init.body)), { action: 'logout' });
+    }
+  }
+});
+
 test('learning boot sync preserves the JSON logout client cache version after upstream copies', () => {
   const upstream = "s.src = 'noam-learning.js?v=20261002-lazy-supabase';";
   const transformed = ensureHeadlessLearningBootVersion(upstream);
-  assert.equal(transformed, "s.src = 'noam-learning.js?v=20261114-edition-learning1';");
+  assert.equal(transformed, "s.src = 'noam-learning.js?v=20261204-site-account-1';");
   assert.equal(ensureHeadlessLearningBootVersion(transformed), transformed);
   const served = readFileSync(new URL('../public/noam-learning-boot.js', import.meta.url), 'utf8');
   assert.equal(ensureHeadlessLearningBootVersion(served), served);

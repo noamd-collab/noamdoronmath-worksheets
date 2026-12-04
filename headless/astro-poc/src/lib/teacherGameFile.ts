@@ -25,6 +25,13 @@ export async function teacherGameFile(
     status: 503, headers: { ...TEACHER_PRIVATE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '120' },
   });
   if (!open) return unavailable();
+  // A browser opening /play directly belongs on the site's game page.
+  // Its iframe and non-navigation readers receive the original game without account scripts.
+  if (request.headers.get('Sec-Fetch-Dest') === 'document') {
+    return new Response(null, { status: 307, headers: {
+      ...TEACHER_PRIVATE_HEADERS, Location: '/games/' + slug,
+    } });
+  }
   let origin = resolveNativeSvgPublicOrigin(request.url, request.headers.get('x-wix-forwarded-url'));
   if (!origin && development) {
     const url = new URL(request.url);

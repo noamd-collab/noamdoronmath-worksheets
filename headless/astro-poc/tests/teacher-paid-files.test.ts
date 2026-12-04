@@ -360,7 +360,6 @@ test('the build and the teacher page are wired to the sealed files', () => {
 test('the private game reader opens the original script and Pythagoras document; errors return no playable content', async () => {
   const { teacherGameFile, hasGameScript } = await import('../src/lib/teacherGameFile');
   const seal = await createTeacherFileSealer(pair.publicKey);
-  const request = new Request(SITE + '/games/achuzim/play');
   assert.equal(hasGameScript('achuzim'), true);
   assert.equal(hasGameScript('eliyahu-pythagoras'), false);
   for (const [slug, source, type] of [
@@ -375,10 +374,21 @@ test('the private game reader opens the original script and Pythagoras document;
       assert.equal(init?.redirect, 'error');
       return new Response(fixture.sealed as BodyInit);
     };
-    const authorized = await teacherGameFile(slug, request, open, false, fetchAsset);
-    assert.equal(authorized.status, 200);
-    assert.equal(authorized.headers.get('Content-Type'), type + '; charset=utf-8');
-    assert.deepEqual(Buffer.from(await authorized.arrayBuffer()), plain);
+    const url = SITE + '/games/' + slug + '/play';
+    const request = new Request(url);
+    const navigation = await teacherGameFile(slug, new Request(url + '?from=direct', {
+      headers: { 'Sec-Fetch-Dest': 'document' },
+    }), open, false, () => { throw new Error('Top-level navigation must not fetch the sealed file'); });
+    assert.equal(navigation.status, 307);
+    assert.equal(navigation.headers.get('location'), '/games/' + slug);
+    assert.equal(navigation.headers.get('cache-control'), 'private, no-store');
+    assert.equal(await navigation.text(), '');
+    for (const load of [request, new Request(url, { headers: { 'Sec-Fetch-Dest': 'iframe' } })]) {
+      const authorized = await teacherGameFile(slug, load, open, false, fetchAsset);
+      assert.equal(authorized.status, 200);
+      assert.equal(authorized.headers.get('Content-Type'), type + '; charset=utf-8');
+      assert.deepEqual(Buffer.from(await authorized.arrayBuffer()), plain);
+    }
     for (const unavailable of [
       await teacherGameFile(slug, request, null, false, fetchAsset),
       await teacherGameFile(slug, request, open, false, async () => new Response('invalid')),
