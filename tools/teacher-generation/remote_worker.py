@@ -264,7 +264,7 @@ def failure_detail(error, summary, stage=None):
     detail = {'stage': stage if stage in STAGES else 'author',
               'question': question if type(question) is int and 1 <= question <= 99 else None,
               'gate': gate if isinstance(gate, str) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,39}', gate) else None}
-    for key, top in (('attempts', AUTHOR_CALLS), ('corrections', CORRECTION_CALLS)):
+    for key, top in (('attempts', AUTHOR_CALLS), ('corrections', CORRECTION_CALLS), ('delivered', 99)):
         if type(summary.get(key)) is int and 0 <= summary[key] <= top:
             detail[key] = summary[key]
     first = summary.get('firstCode')
