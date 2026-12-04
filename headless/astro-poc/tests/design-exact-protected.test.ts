@@ -54,8 +54,32 @@ const aiEntryDelta = JSON.parse(aiEntryDeltaText) as {
   file: string; baselineSha256: string; hunks: {before: string; after: string}[];
 };
 
+function reverseAccountEdits(source: string, edits: ReadonlyArray<readonly [string, string]>): string {
+  for (const [current, previous] of edits) {
+    const parts = source.split(current);
+    assert.equal(parts.length, 2, 'one exact site account change: ' + current.slice(0, 90));
+    source = parts.join(previous);
+  }
+  return source;
+}
+
+function beforeSiteAccountShell(file: string, source: string): string {
+  const learning = file === 'public/learning.html';
+  const anchor = learning ? '<header class="nl-header exact-header">\n' : '  <nav aria-label="ראשי">';
+  const slot = '  <span data-site-account></span>\n';
+  return reverseAccountEdits(source, [
+    [learning ? anchor + slot : slot + anchor, anchor],
+    ['<link rel="stylesheet" href="/site-account.css?v=20261204-2">\n' +
+     '<script src="/site-account-auth.js?v=20261204-2" defer></script>\n</head>', '</head>'],
+    ['<script src="/site-account.js?v=20261204-2" defer></script>\n</body>', '</body>'],
+    ['<script src="noam-learning-boot.js?v=20261204-site-account-1" defer></script>',
+     '<script src="noam-learning-boot.js?v=20261114-edition-learning1" defer></script>'],
+  ]);
+}
+
 function beforeWorksheetAiEntry(file: string, content: string): string {
   if (file !== aiEntryDelta.file) return content;
+  content = beforeSiteAccountShell(file, content);
   for (const {before, after} of aiEntryDelta.hunks) {
     const parts = content.split(after);
     assert.equal(parts.length, 2, 'one exact worksheet AI-entry hunk');
@@ -228,6 +252,7 @@ function beforeAddonsNav(file: string, content: string): string {
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
+    content = beforeSiteAccountShell(file, content);
     const toolsAnchor = '      <a href="/math-tools">כלים</a>';
     const formerGamesAnchor = '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>';
     assert.equal(content.includes(formerGamesAnchor), false, 'the games menu is now private');
@@ -388,7 +413,33 @@ function beforeElementaryPrintIndex(content: string): string {
   return content;
 }
 
+function beforeSharedLearningAccount(file: string, content: string): string {
+  if (file === 'public/noam-learning-boot.js') {
+    const start = '  window.NoamEnsureSupabase = function (done) {\n';
+    return reverseAccountEdits(content, [
+      [start + '    if (window.NoamSiteAuth) {\n      window.NoamSiteAuth.loadSdk().then(done, done);\n      return;\n    }\n', start],
+      ["    s.src = 'noam-learning.js?v=20261204-site-account-1';", "    s.src = 'noam-learning.js?v=20261114-edition-learning1';"],
+    ]);
+  }
+  if (file !== 'public/noam-learning.js') return content;
+  const createClient = "window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce',storageKey:'noam-learning-auth-v1',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})";
+  const signIn = ' async function signInWithGoogle(){\n';
+  const logoutButton = "   authBox.append(button('התנתקות',async function(){";
+  const localLogout = "var r=await client.auth.signOut({scope:'local'});if(r.error){fail();return;}tell('התנתקתם. מוצגים כעת רק הסימונים המקומיים במכשיר.');}";
+  const bridge = "if(event==='SIGNED_OUT')fetch('/api/teacherSession',";
+  return reverseAccountEdits(content, [
+    ['return window.NoamGoogleClient||(window.NoamGoogleClient=' + createClient.replace('detectSessionInUrl:true', 'detectSessionInUrl:portalMode') + ');', 'return ' + createClient + ';'],
+    [signIn + "  if(signInPending||engine.snapshot().user)return;\n" +
+     "  if(window.NoamSiteAuth){try{await window.NoamSiteAuth.signIn();}catch(e){tell('לא הצלחנו לפתוח את הכניסה בגוגל. אפשר להמשיך ללא כניסה.');}return;}\n", signIn],
+    [logoutButton + "if(window.NoamSiteAuth){try{await window.NoamSiteAuth.signOut();}catch(e){fail();}return;}" + localLogout + ",'nl-legacy-logout'));",
+     logoutButton + localLogout + '));'],
+    ["   if(event==='SIGNED_OUT'&&window.NoamSiteAuth){if(!window.NoamSiteAuth.isChanging())window.NoamSiteAuth.externalSignOut().catch(function(){});}\n   else " + bridge,
+     '   ' + bridge],
+  ]);
+}
+
 function beforeActivation(file: string, content: string): string {
+  content = beforeSharedLearningAccount(file, content);
   if (file === 'public/noam-learning.js') {
     // Only the shared worksheet's progress lookup changed for grade 9 review.
     const selectPlacement = [
@@ -781,7 +832,12 @@ describe('exact-design protected live-baseline boundaries', () => {
     // G-6NF6B915E2) for the NoamDoronMath web stream. The tag renders only on
     // the production hosts (showAnalytics guard), never on preview or dev.
     // Explicit analytics addition — reviewed, not a silent regen.
-    assert.equal(sha256(head), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
+    const seoSlot = '    <slot name="seo-tags" />\n';
+    const accountAssets = seoSlot +
+      '    <link rel="stylesheet" href="/site-account.css?v=20261204-2" />\n' +
+      '    <script is:inline src="/site-account-auth.js?v=20261204-2" defer></script>\n';
+    assert.equal(head.split(accountAssets).length, 2, 'one account stylesheet and session bridge after the SEO slot');
+    assert.equal(sha256(head.replace(accountAssets, seoSlot)), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {

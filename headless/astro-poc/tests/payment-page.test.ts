@@ -398,7 +398,7 @@ test('/teachers shows Google sign-in before showing any offer or tool', async ()
       const login = document.querySelector('main[data-teacher-auth="login"]');
       assert.equal(login?.getAttribute('data-return-to'), '/teachers');
       assert.equal(login?.querySelector('button#teacher-google-sign-in')?.textContent, 'התחברות עם Google');
-      assert.ok(document.querySelector('script[src="/teachers/auth.js"]'));
+      assert.ok(document.querySelector('script[src="/teachers/auth.js?v=20261204-site-account-2"]'));
       assert.equal(document.querySelector('#pricing, .sales-choices, [data-checkout-form], script[type="application/ld+json"]'), null);
     }
   }
