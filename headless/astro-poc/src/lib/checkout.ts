@@ -54,22 +54,37 @@ export type Plan = {
   grantDays: number;
   /** Shekels, as charged by the Grow payment page of the plan. */
   price: number;
+  /**
+   * Shekels, shown crossed out in grey beside the price (Noam, 4 Dec 2026).
+   * Never charged.
+   */
+  crossedOutPrice: number;
   label: string;
   /** True when Grow charges the price again every month until cancelled. */
   recurring: boolean;
 };
 
 /**
- * Standard teacher prices from 1 Jan 2027: 39 a month and 399 a year (Noam,
- * 3 Dec 2026: «אחרי ההשקה ל39 ו399 לשנה»). Until the December 2026 launch ends
- * the regular yearly price is YEARLY_REGULAR_PRICE_DECEMBER_2026; see
- * regularPricesAt. The time-limited acquisition offer below changes the first
- * charge only. The provider callback recognizes all valid amounts.
+ * Teacher prices from 4 Dec 2026, when Noam cancelled the December launch
+ * offer: 39 a month and 390 a year, two months free (Noam, 4 Dec 2026:
+ * «המחירים הם 39 לחודש ו390 שקלים לשנה. (2 חודשים חינם!!!!)»). Each price is
+ * shown beside a grey crossed-out price, 99 a month and 1,188 a year.
+ * Before TEACHER_LAUNCH_END_MS the regular yearly price was
+ * YEARLY_REGULAR_PRICE_DECEMBER_2026; see regularPricesAt. The provider
+ * callback still recognizes the earlier amounts.
  */
 export const PLANS: Record<PlanId, Plan> = {
-  monthly: { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true },
-  yearly: { id: 'yearly', days: 365, grantDays: 365, price: 399, label: 'שנתי', recurring: false },
+  monthly: { id: 'monthly', days: 30, grantDays: 35, price: 39, crossedOutPrice: 99, label: 'חודשי', recurring: true },
+  yearly: { id: 'yearly', days: 365, grantDays: 365, price: 390, crossedOutPrice: 1188, label: 'שנתי', recurring: false },
 };
+
+/** Months the yearly plan saves against twelve monthly charges: 2. */
+export const YEARLY_FREE_MONTHS = Math.round((12 * PLANS.monthly.price - PLANS.yearly.price) / PLANS.monthly.price);
+
+/** 1188 as "1,188". */
+export function formatCrossedOutPrice(price: number): string {
+  return price.toLocaleString('en-US');
+}
 
 /**
  * The regular yearly price while the December 2026 launch runs. 30% off it is
@@ -77,7 +92,7 @@ export const PLANS: Record<PlanId, Plan> = {
  */
 export const YEARLY_REGULAR_PRICE_DECEMBER_2026 = 325;
 
-/** The regular price of each plan at a moment: 325 a year until the launch ends, then 399. */
+/** The regular price of each plan at a moment: 325 a year until the launch ended, then 390. */
 export function regularPricesAt(now = Date.now()): Record<PlanId, number> {
   return {
     monthly: PLANS.monthly.price,

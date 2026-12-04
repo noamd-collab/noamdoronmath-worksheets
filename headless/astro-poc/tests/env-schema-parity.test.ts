@@ -34,7 +34,7 @@ describe('env schema parity', () => {
     assert.ok(imported, 'middleware imports its settings from astro:env/server');
     const names = imported[1].split(',').map((name) => name.trim()).filter(Boolean);
     const checkoutLinks = [
-      'GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY', 'GROW_PAYMENT_URL_YEARLY_399',
+      'GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY', 'GROW_PAYMENT_URL_YEARLY_390',
       'GROW_PAYMENT_URL_DEC2026_MONTHLY', 'GROW_PAYMENT_URL_DEC2026_YEARLY',
     ];
     for (const key of [...checkoutLinks, 'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY']) {

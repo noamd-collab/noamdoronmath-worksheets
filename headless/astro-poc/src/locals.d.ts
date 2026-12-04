@@ -7,7 +7,7 @@ declare namespace App {
     growPaymentUrls?: {
       monthly: string;
       yearly: string;
-      yearly325?: string;
+      yearly390?: string;
       decemberMonthly?: string;
       decemberYearly?: string;
     };
