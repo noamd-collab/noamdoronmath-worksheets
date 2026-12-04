@@ -85,7 +85,8 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
   let now = Date.now(), emptyCapabilities = options.emptyCapabilities ?? false;
   class LocalDate extends Date { static now() { return now; } }
   const timers = new Map<number, { callback: () => unknown; delay: number }>();
-  const calls: { url: string; init: any }[] = [], posts: any[] = [], pendingReplies: Reply[] = [], pendingReads: Reply[] = [];
+  const intervals = new Map<number, { callback: () => unknown; delay: number }>();
+  const calls: { url: string; init: any }[] = [], posts: any[] = [], pendingReplies: Reply[] = [], pendingReads: (Reply | Promise<Reply>)[] = [];
   let history=options.history || [];
   const jobDetails=options.jobDetails || {};
   let quota=options.quota ?? ownerQuota;
@@ -110,7 +111,8 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
       return { ok: reply.ok ?? true, status:reply.status ?? 200, json: async () => reply.body || { ok: true } };
     }
     const initial=firstHealth;firstHealth=undefined;
-    const reply = initial ? await initial : pendingReads.shift() || {};
+    const nextRead = initial ? undefined : pendingReads.shift();
+    const reply = initial ? await initial : nextRead ? await nextRead : {};
     if (reply.error) throw reply.error;
     const rawCaps = options.general
       ? { ...generalCapabilities, topics: emptyCapabilities ? [] : generalCapabilities.topics }
@@ -131,7 +133,9 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
     document, window:browserWindow, URL, TextDecoder, fetch: fetchLocal, crypto: { subtle:webcrypto.subtle,randomUUID: () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, '0')}` },
     AbortSignal: { timeout: () => undefined }, Date: LocalDate, console,
     setTimeout: (callback: () => unknown, delay: number) => { timers.set(++timer, { callback, delay }); return timer; },
-    clearTimeout: (id: number) => timers.delete(id), setInterval: () => ++timer, clearInterval: () => {},
+    clearTimeout: (id: number) => timers.delete(id),
+    setInterval: (callback: () => unknown, delay: number) => { intervals.set(++timer, { callback, delay }); return timer; },
+    clearInterval: (id: number) => intervals.delete(id),
   });
   const flush = async () => {
     for (let i = 0; i < 12; i++) {
@@ -142,11 +146,17 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
   const element = (id: string) => document.getElementById(id) as any;
   const field = (name: string) => fields.get(name) as any;
   const dispatch = async (el: any, type: string) => { el.dispatchEvent(new window.Event(type, { bubbles: true, cancelable: true })); await flush(); };
-  return { document, window, form, field, element, calls, posts, navigations, pendingReplies, pendingReads, timers, flush, dispatch, focused: () => focused,
+  return { document, window, form, field, element, calls, posts, navigations, pendingReplies, pendingReads, timers, intervals, flush, dispatch, focused: () => focused,
     setHistory(value: any[]) { history=value; },
     setQuota(value: Quota) { quota=value; },
     setOnline(value: boolean) { online = value; }, setJobs(value: any[]) { jobs = value; },
     setWaking(value: boolean) { waking = value; }, advance(ms: number) { now += ms; },
+    tickClock(seconds = 1) {
+      for (let i = 0; i < seconds; i++) {
+        now += 1000;
+        for (const task of [...intervals.values()]) task.callback();
+      }
+    },
     setEmptyCapabilities(value: boolean) { emptyCapabilities = value; },
     holdToken(value: Promise<string>) { tokenPromise = value; },
     async choose(grade = '3', id = 'ג10') {
@@ -875,4 +885,104 @@ test('paid subscriber sees the weekly balance, and a used-up week blocks creatio
   app.element('generation-quota').textContent,
   'מנוי פעיל · יתרת הדפים להיום: 2 מתוך 3 (ניסיונות נותרים להיום: 5 מתוך 6 · מתחדש בחצות לפי שעון ישראל).',
  );
+});
+
+test('submission immediately displays live elapsed seconds and 300-second estimate before follow-up GET resolves', async () => {
+ const app = harness({ general: true });
+ await app.flush();
+ await app.choose('7', 'g7:equations');
+ await app.submit();
+
+ const jobId = '10000000-0000-4000-8000-000000000088';
+ // Simulate slight positive server clock skew (+15s) to prove elapsed starts at 0 and counts up every second.
+ const serverCreatedAt = new Date(Date.now() + 15_000).toISOString();
+ const queuedJob = { id: jobId, status: 'queued', phase: 'queued', created_at: serverCreatedAt, lesson: { topicId: 'g7:equations' } };
+ app.pendingReplies.push({ status: 202, body: { ok: true, job: queuedJob, dispatchPending: false } });
+
+ let resolveFollowUpGet!: (reply: Reply) => void;
+ app.pendingReads.push(new Promise<Reply>(resolve => { resolveFollowUpGet = resolve; }));
+
+ // Trigger click while follow-up GET remains pending in flight.
+ const clickDone = app.click('create-button');
+ await app.flush();
+
+ assert.equal(app.posts.length, 1);
+ assert.equal(
+  app.element('generation-status').textContent,
+  'ממתין ליצירה… עברו 0 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
+ );
+ assert.equal(app.intervals.size, 1);
+
+ // Live 1s interval ticks even while follow-up GET is still unresolved.
+ app.tickClock(3);
+ assert.equal(
+  app.element('generation-status').textContent,
+  'ממתין ליצירה… עברו 3 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
+ );
+
+ app.setJobs([{ ...queuedJob, status: 'running', phase: 'authoring' }]);
+ resolveFollowUpGet({});
+ await clickDone;
+ await app.flush();
+
+ assert.equal(
+  app.element('generation-status').textContent,
+  'מכינים את השאלות… עברו 3 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
+ );
+
+ app.tickClock(79);
+ app.setJobs([{ ...queuedJob, status: 'running', phase: 'checking' }]);
+ await app.poll();
+ assert.equal(
+  app.element('generation-status').textContent,
+  'בודקים את התוכן והתשובות… עברו 82 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
+ );
+
+ app.tickClock(63);
+ app.setJobs([{ ...queuedJob, status: 'running', phase: 'rendering' }]);
+ await app.poll();
+ assert.equal(
+  app.element('generation-status').textContent,
+  'מפיקים PDF ו־Word… עברו 145 שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות. אפשר לצאת ולחזור לעמוד למעקב.',
+ );
+
+ const completed = { ...queuedJob, status: 'needs_review', phase: 'needs_review', result: { automatedChecksPassed: true } };
+ app.setJobs([completed]);
+ app.setHistory([{ ...completed, formats: ['pdf', 'docx'] }]);
+ await app.poll();
+ assert.equal(app.element('generation-status').textContent, 'טיוטה מוכנה לעיון שלך');
+ assert.equal(app.intervals.size, 0);
+});
+
+test('in-flight pre-POST visibility refresh cannot strand status without timer or polling after POST commits', async () => {
+ const app = harness({ general: true });
+ await app.flush();
+ await app.choose('7', 'g7:equations');
+ await app.submit();
+
+ let finishCaptcha!: (token: string) => void;
+ app.holdToken(new Promise(resolve => { finishCaptcha = resolve; }));
+
+ let finishStaleGet!: (reply: Reply) => void;
+ app.pendingReads.push(new Promise<Reply>(resolve => { finishStaleGet = resolve; }));
+
+ const clickDone = app.click('create-button');
+ await app.flush();
+
+ // Start a pre-POST GET (e.g. tab focus / visibilitychange) before POST commits.
+ const staleRefresh = app.visible();
+ const jobId = '10000000-0000-4000-8000-000000000089';
+ const activeJob = { id: jobId, status: 'queued', phase: 'queued', created_at: new Date(Date.now()).toISOString(), lesson: { topicId: 'g7:equations' } };
+ app.pendingReplies.push({ status: 202, body: { ok: true, job: activeJob, dispatchPending: false } });
+
+ // Resolve captcha so POST starts while stale pre-POST GET returns empty jobs:[].
+ finishCaptcha('verified-token');
+ finishStaleGet({ body: { ok: true, online: true, waking: false, quota: ownerQuota, jobs: [], history: [], capabilities: generalCapabilities } });
+ app.setJobs([{ ...activeJob, status: 'running', phase: 'authoring' }]);
+
+ await Promise.all([staleRefresh, clickDone]);
+ assert.equal(app.posts.length, 1);
+ assert.match(app.element('generation-status').textContent, /מכינים את השאלות… עברו \d+ שניות · הערכה עד שהדף יהיה מוכן: כ־300 שניות/);
+ assert.equal(app.intervals.size, 1);
+ assert.ok([...app.timers.values()].some(t => t.delay === 4000), '4s poll remains scheduled after concurrent refresh');
 });

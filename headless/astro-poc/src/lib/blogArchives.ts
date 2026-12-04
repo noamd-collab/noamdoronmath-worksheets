@@ -55,12 +55,12 @@ export const BLOG_ARCHIVE_M26_PATHS = [
 ] as const;
 
 /**
- * Frozen lastmod dates from the live blog-categories sitemap (YYYY-MM-DD).
- * Archives have no dateModified; these are the dashboard dates, not capture time.
+ * Last content update for each archive (YYYY-MM-DD).
+ * Update the affected archives when adding an article.
  */
 export const BLOG_ARCHIVE_SITEMAP_LASTMOD: Record<(typeof BLOG_ARCHIVE_M26_PATHS)[number], string> = {
-  '/blog': '2026-11-09',
-  '/blog/categories/elementary-math': '2026-09-08',
+  '/blog': '2026-12-03',
+  '/blog/categories/elementary-math': '2026-12-03',
   '/blog/categories/middle-school-math': '2026-09-19',
   '/blog/categories/teachers-and-parents': '2026-09-08',
 };

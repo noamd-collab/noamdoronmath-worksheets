@@ -203,12 +203,16 @@
         sel = Number(b.getAttribute('data-sel'));
         pad.querySelectorAll('[data-sel]').forEach(function (o) {
           o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
-          o.style.outline = o === b ? '3px solid ' + WARM : 'none';
+          // Selection is shown with colour only; outline is left for the
+          // keyboard focus ring (button:focus-visible in engine.css).
+          o.style.background = o === b ? WARM_SOFT : '#fff';
+          o.style.borderColor = o === b ? WARM : '';
         });
         ctx.sfx('click');
       });
     });
-    pad.querySelector('[data-sel="0"]').style.outline = '3px solid ' + WARM;
+    pad.querySelector('[data-sel="0"]').style.background = WARM_SOFT;
+    pad.querySelector('[data-sel="0"]').style.borderColor = WARM;
     pad.querySelectorAll('[data-mv]').forEach(function (b) {
       b.addEventListener('click', function () {
         var d = b.getAttribute('data-mv').split(',');

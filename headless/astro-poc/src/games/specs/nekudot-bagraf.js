@@ -87,7 +87,10 @@
       end: function () { c.act(); }
     });
     ctx.register('nbBar', extra);
-    render();
+    // The scene's layer() reads the board through its own bd variable, which is
+    // assigned only after this function returns. The first paint therefore runs
+    // again from the scene right after `bd = board(...)`.
+    try { render(); } catch (e) { /* layer() may need bd before it is assigned */ }
     return { get: function () { return [cx * c.ux, cy * c.uy]; }, render: render, act: c.act, px: px, py: py };
   }
 
@@ -122,6 +125,7 @@
         }
       }
     });
+    bd.render();
     ctx.button('בדוק את המיקום', function () { bd.act(); }, { id: 'nbCheck', target: 'nbCheck' });
     ctx.note('הזיזו את הסמן אל המטרה: קודם ימינה לפי x, ואחר כך למעלה לפי y. אפשר לגרור, ללחוץ על החיצים או להשתמש במקלדת.');
   }
@@ -157,6 +161,7 @@
       cap: function (x, y) { return 'הסמן: ' + m(pr(x, y * 2)) + ' · דקה ' + m(x) + ', ' + m(y * 2) + ' ליטר'; },
       act: check
     });
+    bd.render();
     ctx.button('בדוק', check, { id: 'nbCheck2', target: 'nbCheck2' });
     ctx.note('מפלס המים במיכל: קראו את הסקאלה — כל קו אופקי הוא 2 ליטר. הזיזו את הסמן לנקודה שבה הירידה מתחילה, ולחצו "בדוק".');
   }
@@ -205,6 +210,7 @@
       cap: function (x, y) { return done ? 'עולה · קבוע · יורד' : 'נקודה ' + placed.length + ' מתוך 3 · הסמן: ' + m(pr(x, y)); },
       act: put
     });
+    bd.render();
     ctx.button('הצב נקודה', put, { id: 'nbPut', target: 'nbPut' });
     ctx.note('הסיפור: דנה יוצאת באופניים, ב־2 שעות מגיעה ל־6 ק״מ מהבית, נחה שעה, ובשלוש השעות הבאות חוזרת הביתה. הנקודה ' + m(pr(0, 0)) + ' נתונה. הציבו את שלוש הנקודות לפי הסדר.');
   }
@@ -249,6 +255,7 @@
         else ctx.note('קראו את שני הערכים על הסרגל. עדיין לא נפגשו.');
       }
     });
+    bd.render();
     ctx.button('אחרי המפגש גבוה יותר: גרף A', function () { pick('A'); }, { id: 'nbA', target: 'nbA' });
     ctx.button('אחרי המפגש גבוה יותר: גרף B', function () { pick('B'); }, { id: 'nbB' });
     ctx.note('גררו את הסרגל, או השתמשו בכפתורי ← → או בחיצי ימינה ושמאלה. מצאו היכן שני הגרפים נפגשים, ואז בחרו בכפתור.');
