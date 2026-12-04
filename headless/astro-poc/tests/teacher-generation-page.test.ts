@@ -102,16 +102,16 @@ test('the public landing keeps both choices visible and the remaining details fo
     assert.equal(main.querySelectorAll('.sales-choice').length, 2);
     assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
 
-    // Outside a trial when paidGeneration is false, the generator does not open for a visitor, so it is not a link.
     const soon = main.querySelector('.sales-choice.soon')!;
-    assert.equal(soon.tagName, 'DIV');
+    assert.equal(soon.tagName, 'A');
     assert.equal(main.querySelector('.sales-choices')!.firstElementChild?.getAttribute('data-teacher-cta'), 'choice_bank');
     assert.match(soon.textContent!, /יוצרים שיעור עם AI/);
     assert.match(soon.textContent!, /גרסת בטא/);
     assert.match(soon.textContent!, /מערך שיעור מלא עדיין בתכנון/);
-    assert.match(soon.textContent!, /בקרוב/);
+    assert.equal(soon.querySelector('.sales-go')!.textContent!.trim(), 'לאזור המורים');
     assert.equal(main.querySelector('a[href^="/teachers/generate"]'), null);
     const bank = main.querySelector('a.sales-choice.featured[href="/teachers/start"]')!;
+    assert.equal(soon.getAttribute('href'), bank.getAttribute('href'));
     assert.match(bank.textContent!, /בונים דף מותאם אישית/);
 
     const pricing = document.querySelector('#pricing')!;
