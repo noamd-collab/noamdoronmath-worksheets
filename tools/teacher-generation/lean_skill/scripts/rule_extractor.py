@@ -90,6 +90,9 @@ def _extract_skill_frontmatter_version(skill_md_path: Path) -> tuple[str, str, b
     return version, _sha256_bytes(raw), has_734_chart_rule
 
 
+COORDINATE_PLANE_TOPIC_IDS = frozenset({"g7:coordinate_system", "g7:points_on_graph"})
+
+
 def extract_relevant_rules(
     *,
     grade_number: int,
@@ -107,6 +110,7 @@ def extract_relevant_rules(
 
     domain = topic_entry["domain"]
     is_geometry = domain in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+    is_coordinate_system = topic_entry.get("topicId") in COORDINATE_PLANE_TOPIC_IDS
     is_chart_reading = domain in ("data", "אי-ודאות") and any(
         kw in topic_entry["title"] for kw in ("דיאגרמ", "תרשים", "קריאת מידע", "ייצוג")
     )
@@ -203,6 +207,25 @@ def extract_relevant_rules(
             if str(grade_number) in r.get("scope", {}).get("grades", [])
         ]
 
+        coord_only = bool(is_coordinate_system and not is_geometry)
+        fig_policy = {
+            "geometryFiguresAllowed": bool(is_geometry or is_coordinate_system),
+            "chartReadingAllowedWhenTestedSkill": bool(is_chart_reading and has_734_chart_rule),
+            "tablesAllowed": True,
+            "hintsGenerated": False,
+            "noamRuleHe": (
+                "לפי כלל נועם (7.3.4): שרטוטים מותרים אך ורק בגיאומטריה ובגיאומטריה אנליטית "
+                "(לרבות מערכת צירים מסוג coordinate_plane ומשימות סרטוט מילולי בנושאי מערכת צירים, ללא צורות אוקלידיות) "
+                "(או תרשים בשאלה כאשר קריאת תרשים היא המיומנות הנבדקת). ביתר הנושאים אין שרטוטים כלל."
+                if coord_only
+                else
+                "לפי כלל נועם (7.3.4): שרטוטים מותרים אך ורק בגיאומטריה ובגיאומטריה אנליטית "
+                "(או תרשים בשאלה כאשר קריאת תרשים היא המיומנות הנבדקת). ביתר הנושאים אין שרטוטים כלל."
+            ),
+        }
+        if coord_only:
+            fig_policy["coordinatePlaneOnly"] = True
+
         rules = {
             "schema": "noam-short-skill-rules/v1",
             "band": "middle",
@@ -234,16 +257,7 @@ def extract_relevant_rules(
                 "grade8SimilarityRule": "זווית-זווית (ז.ז) בלבד" if grade_number == 8 else None,
                 "forbiddenTerms": forbidden_terms[:12],
             },
-            "figurePolicy": {
-                "geometryFiguresAllowed": is_geometry,
-                "chartReadingAllowedWhenTestedSkill": bool(is_chart_reading and has_734_chart_rule),
-                "tablesAllowed": True,
-                "hintsGenerated": False,
-                "noamRuleHe": (
-                    "לפי כלל נועם (7.3.4): שרטוטים מותרים אך ורק בגיאומטריה ובגיאומטריה אנליטית "
-                    "(או תרשים בשאלה כאשר קריאת תרשים היא המיומנות הנבדקת). ביתר הנושאים אין שרטוטים כלל."
-                ),
-            },
+            "figurePolicy": fig_policy,
             "answerPolicy": {
                 "finalAnswersOnly": True,
                 "forbidFullSolutions": True,
