@@ -37,6 +37,7 @@ except ImportError:  # The container image does not ship it; the engine checks b
 
 GEMINI_KEY = 'AIzaFIXTURE-gemini-key-never-real-0123456789'
 QWEN_KEY = 'sk-FIXTURE-qwen-key-never-real-0123456789'
+OPENAI_KEY = 'sk-proj-FIXTURE-openai-key-never-real-0123456789'
 QWEN = {'QWEN_API_KEY': QWEN_KEY, 'QWEN_MODEL': 'qwen3.8-flash',
         'QWEN_BASE_URL': 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'}
 QWEN_URL = QWEN['QWEN_BASE_URL'] + '/chat/completions'
@@ -117,17 +118,35 @@ class SelectionTests(unittest.TestCase):
         self.assertIs(provider.author_body(QWEN_URL, body, example={'question': {}}), body)
 
     def test_unknown_provider_and_cross_provider_configuration_fail_closed(self):
-        for name in ('Gemini', ' gemini', 'openai', 'gemini,qwen'):
+        for name in ('Gemini', ' gemini', 'OpenAI', 'anthropic', 'gemini,qwen'):
             with self.subTest(name=name), environment({**QWEN, **GEMINI, 'TEACHER_AUTHOR_PROVIDER': name}):
                 with self.assertRaises(GenerationError) as caught:
                     provider.author_config()
                 self.assertEqual(caught.exception.code, 'PROVIDER_CONFIG_INVALID')
-        # A Gemini key alone never configures Qwen, and a Qwen key never configures Gemini.
-        for values in ({'GEMINI_API_KEY': GEMINI_KEY}, {**QWEN, 'TEACHER_AUTHOR_PROVIDER': 'gemini'}):
+        # A Gemini or OpenAI key alone never configures Qwen, and a Qwen key never configures Gemini or OpenAI.
+        for values in ({'GEMINI_API_KEY': GEMINI_KEY}, {'OPENAI_API_KEY': 'sk-proj-FIXTURE'},
+                       {**QWEN, 'TEACHER_AUTHOR_PROVIDER': 'gemini'}, {**QWEN, 'TEACHER_AUTHOR_PROVIDER': 'openai'}):
             with self.subTest(values=sorted(values)), environment(values):
                 with self.assertRaises(GenerationError) as caught:
                     provider.author_config()
                 self.assertEqual(caught.exception.code, 'PROVIDER_NOT_CONFIGURED')
+
+    def test_openai_has_one_endpoint_closed_model_list_and_qwen_forbids_token_plan(self):
+        self.assertEqual(provider.OPENAI_CHAT_URL, 'https://api.openai.com/v1/chat/completions')
+        self.assertEqual(provider.OPENAI_MODELS, ('gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-5-mini'))
+        self.assertNotIn('token-plan.maas.qwencloudapi.com', provider.QWEN_HOSTS)
+        with self.assertRaises(GenerationError) as tp_err:
+            provider.qwen_chat_url('https://token-plan.maas.qwencloudapi.com/compatible-mode/v1')
+        self.assertEqual(tp_err.exception.code, 'PROVIDER_CONFIG_INVALID')
+        openai_env = {'TEACHER_AUTHOR_PROVIDER': 'openai', 'OPENAI_API_KEY': 'sk-proj-FIXTURE-never-real'}
+        with environment({**QWEN, **openai_env}):
+            self.assertEqual(provider.author_provider(), 'openai')
+            self.assertEqual(provider.author_config(), ('sk-proj-FIXTURE-never-real', provider.OPENAI_CHAT_URL, 'gpt-6.1-terra'))
+            self.assertEqual(provider.author_config(model='gpt-6.1-sol')[2], 'gpt-6.1-sol')
+            for bad_args in ({'api_key': QWEN_KEY}, {'base_url': QWEN['QWEN_BASE_URL']}, {'model': 'qwen3.8-flash'}, {'model': 'gpt-4o'}):
+                with self.subTest(bad_args=bad_args), self.assertRaises(GenerationError) as caught:
+                    provider.author_config(**bad_args)
+                self.assertEqual(caught.exception.code, 'PROVIDER_CONFIG_INVALID')
 
     def test_gemini_has_one_endpoint_and_a_closed_model_list(self):
         self.assertEqual(provider.GEMINI_CHAT_URL,
@@ -514,9 +533,241 @@ class ConnectTimeoutTests(unittest.TestCase):
         do_open.assert_called_once_with(provider.BoundedConnection, 'request', context=handler.verified_context)
 
 
+class OpenAIStreamingTests(unittest.TestCase):
+    @staticmethod
+    def sse_stream(events, *, content_type='text/event-stream; charset=utf-8', status=200, crlf=False, bom=False):
+        sep = b'\r\n' if crlf else b'\n'
+        buf = bytearray(b'\xef\xbb\xbf' if bom else b'')
+        for ev in events:
+            if isinstance(ev, bytes):
+                buf.extend(ev)
+                continue
+            if isinstance(ev, str):
+                buf.extend(ev.encode('utf-8') + sep + sep)
+                continue
+            buf.extend(b'data: ' + json.dumps(ev, ensure_ascii=False).encode('utf-8') + sep + sep)
+        raw = bytes(buf)
+
+        class StreamReply:
+            def __init__(self):
+                self._bio = io.BytesIO(raw)
+                self.status = status
+                self.headers = {'Content-Type': content_type} if content_type is not None else {}
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def readline(self, limit=-1): return self._bio.readline(limit)
+            def read(self, limit=-1): return self._bio.read(limit)
+
+        return StreamReply()
+
+    def test_openai_request_body_enables_sse_streaming_with_usage_idempotently(self):
+        base_body = {
+            'model': 'gpt-6.1-terra',
+            'messages': [{'role': 'system', 'content': 's'}, {'role': 'user', 'content': '{}'}],
+            'response_format': {'type': 'json_schema', 'json_schema': {'name': 'w', 'strict': True, 'schema': {}}},
+            'max_completion_tokens': 16000,
+            'reasoning_effort': 'medium',
+        }
+        untouched = copy.deepcopy(base_body)
+        adapted = provider.author_body(provider.OPENAI_CHAT_URL, base_body)
+        self.assertEqual(base_body, untouched)
+        self.assertIs(adapted['stream'], True)
+        self.assertEqual(adapted['stream_options'], {'include_usage': True})
+        self.assertIs(provider.author_body(provider.OPENAI_CHAT_URL, adapted), adapted)
+        self.assertEqual({k: v for k, v in adapted.items() if k not in ('stream', 'stream_options')}, base_body)
+
+        repro_req = Path('/Users/noamdoron/Desktop/הוראה ובית ספר/לאתר noamdoronmath/Skills for the Website/teacher-worksheet-generator/experiments/claude-worker-deploy-f39daf86/repro-job-8b2294f0/request-body.json')
+        bodies = [base_body]
+        if repro_req.is_file():
+            bodies.append(json.loads(repro_req.read_text(encoding='utf-8')))
+        for idx, candidate in enumerate(bodies):
+            with self.subTest(idx=idx):
+                stream = self.sse_stream([
+                    {'id': 'c1', 'model': 'gpt-6.1-terra-2026', 'choices': [{'index': 0, 'delta': {'role': 'assistant', 'content': ''}, 'finish_reason': None}], 'usage': None},
+                    {'id': 'c1', 'model': 'gpt-6.1-terra-2026', 'choices': [{'index': 0, 'delta': {'content': '{"ok":true}'}, 'finish_reason': None}], 'usage': None},
+                    {'id': 'c1', 'model': 'gpt-6.1-terra-2026', 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}], 'usage': None},
+                    {'id': 'c1', 'model': 'gpt-6.1-terra-2026', 'choices': [], 'usage': {'prompt_tokens': 120, 'completion_tokens': 45, 'total_tokens': 165}},
+                    'data: [DONE]',
+                ])
+                transport, measured = Transport(stream), {}
+                with patch('provider.build_opener', return_value=transport):
+                    out = provider.request_author_json(provider.OPENAI_CHAT_URL, OPENAI_KEY, candidate, measured, 240)
+                self.assertEqual(out, {'ok': True})
+                req = transport.requests[0]
+                self.assertEqual(req.get_header('Accept'), 'text/event-stream')
+                self.assertEqual(req.get_header('Authorization'), 'Bearer ' + OPENAI_KEY)
+                wire = json.loads(req.data.decode('utf-8'))
+                self.assertIs(wire['stream'], True)
+                self.assertEqual(wire['stream_options'], {'include_usage': True})
+                self.assertEqual({k: v for k, v in wire.items() if k not in ('stream', 'stream_options')}, candidate)
+
+        for bad in (None, [], 'raw', {'model': 'gpt-6.1-terra', 'stream_options': 'invalid'}):
+            with self.subTest(bad=bad), self.assertRaises(GenerationError) as caught:
+                provider.author_body(provider.OPENAI_CHAT_URL, bad)
+            self.assertEqual(caught.exception.code, 'PROVIDER_CONFIG_INVALID')
+
+    def test_sse_multi_chunk_stream_reassembles_hebrew_content_finish_reason_and_trailing_empty_choices_usage(self):
+        expected = {
+            'title': 'משוואות ממעלה ראשונה לכיתה ז׳',
+            'rule_hebrew': 'מבודדים את הנעלם על ידי פעולה הופכית בשני האגפים.',
+            'questions': [{'slot': i, 'prompt': f'פתרו את המשוואה {i}x + 3 = {i * 4 + 3}'} for i in range(1, 181)],
+        }
+        full_json = json.dumps(expected, ensure_ascii=False)
+        # Split into 7,200+ tiny chunks (including multi-byte UTF-8 Hebrew codepoints) like live gpt-6.1-terra SSE.
+        step = max(1, len(full_json) // 7200)
+        fragments = [full_json[i:i + step] for i in range(0, len(full_json), step)]
+        self.assertGreater(len(fragments), 2000)
+        events = [
+            b': keep-alive\r\n\r\n',
+            {'id': 'c1', 'object': 'chat.completion.chunk', 'model': 'gpt-6.1-terra-2026-09',
+             'choices': [{'index': 0, 'delta': {'role': 'assistant', 'content': '', 'refusal': None}, 'finish_reason': None}], 'usage': None},
+        ]
+        for idx, frag in enumerate(fragments):
+            if idx % 1500 == 0:
+                events.append(b': gateway-heartbeat\r\n\r\n')
+            events.append({'id': 'c1', 'model': 'gpt-6.1-terra-2026-09',
+                           'choices': [{'index': 0, 'delta': {'content': frag}, 'finish_reason': None}], 'usage': None})
+        events.extend([
+            {'id': 'c1', 'model': 'gpt-6.1-terra-2026-09', 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}], 'usage': None},
+            {'id': 'c1', 'model': 'gpt-6.1-terra-2026-09', 'choices': [],
+             'usage': {'prompt_tokens': 4512, 'completion_tokens': 7314, 'total_tokens': 11826,
+                       'prompt_tokens_details': {'cached_tokens': 512},
+                       'completion_tokens_details': {'reasoning_tokens': 1024, 'secret': 'drop'}}},
+            'data: [DONE]',
+            # Anything after [DONE] must never be consumed.
+            b'data: {"malformed_after_done":\r\n\r\n',
+        ])
+        stream = self.sse_stream(events, crlf=True, bom=True)
+        transport, measured = Transport(stream), {}
+        with patch('provider.build_opener', return_value=transport):
+            parsed = provider.request_author_json(provider.OPENAI_CHAT_URL, OPENAI_KEY, {'model': 'gpt-6.1-terra'}, measured, 240)
+        self.assertEqual(parsed, expected)
+        self.assertEqual((measured['provider'], measured['httpStatus'], measured['attempts'], measured['finishReason']),
+                         ('openai', 200, 1, 'stop'))
+        self.assertEqual(measured['responseModel'], 'gpt-6.1-terra-2026-09')
+        self.assertEqual(measured['usage'], {
+            'prompt_tokens': 4512, 'completion_tokens': 7314, 'total_tokens': 11826,
+            'prompt_tokens_details': {'cached_tokens': 512},
+            'completion_tokens_details': {'reasoning_tokens': 1024},
+        })
+
+    def test_sse_truncation_length_refusal_midstream_error_and_oversized_output_fail_closed(self):
+        cases = [
+            ('length finish', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': '{"a":1}'}, 'finish_reason': 'length'}]},
+                {'model': 'gpt-6.1-terra', 'choices': [], 'usage': {'prompt_tokens': 10, 'completion_tokens': 16000, 'total_tokens': 16010}},
+                'data: [DONE]',
+            ], 'PROVIDER_INCOMPLETE', 'length', 16000),
+            ('eof before finish', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': '{"a":'}, 'finish_reason': None}]},
+            ], 'PROVIDER_INCOMPLETE', 'other', None),
+            ('done without finish', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': '{"a":1}'}, 'finish_reason': None}]},
+                'data: [DONE]',
+            ], 'PROVIDER_INCOMPLETE', 'other', None),
+            ('structured refusal', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'refusal': 'PRIVATE_REFUSAL_TEXT'}, 'finish_reason': 'stop'}]},
+                'data: [DONE]',
+            ], 'PROVIDER_INCOMPLETE', 'content_filter', None),
+            ('midstream error object', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': '{"a":'}, 'finish_reason': None}]},
+                {'error': {'message': 'PRIVATE_UPSTREAM_STREAM_ERROR', 'type': 'server_error'}},
+            ], 'PROVIDER_INCOMPLETE', 'other', None),
+            ('corrupted trailing chunk before done', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': '{"a":1}'}, 'finish_reason': 'stop'}]},
+                b'data: {"choices":[],"usage":{"prompt_tokens":10\n\n',
+            ], 'PROVIDER_INCOMPLETE', 'other', None),
+            ('immediate stream error without choices', [
+                {'error': {'message': 'PRIVATE_IMMEDIATE_ERROR'}},
+            ], 'PROVIDER_INVALID_RESPONSE', None, None),
+            ('oversized streamed content', [
+                {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': 'א' * (provider.MAX_JSON_BYTES // 2 + 10)}, 'finish_reason': None}]},
+            ], 'PROVIDER_OUTPUT_TOO_LARGE', None, None),
+        ]
+        for label, events, expected_code, expected_finish, expected_comp in cases:
+            with self.subTest(label=label):
+                transport, measured = Transport(self.sse_stream(events)), {}
+                with patch('provider.build_opener', return_value=transport), patch('provider.time.sleep') as sleep, \
+                        self.assertRaises(GenerationError) as caught:
+                    provider.request_author_json(provider.OPENAI_CHAT_URL, OPENAI_KEY, {'model': 'gpt-6.1-terra'}, measured, 240)
+                self.assertEqual(caught.exception.code, expected_code)
+                self.assertEqual((len(transport.requests), sleep.call_count, measured['attempts'], measured['httpStatus']), (1, 0, 1, 200))
+                if expected_finish is not None:
+                    self.assertEqual(measured.get('finishReason'), expected_finish)
+                if expected_comp is not None:
+                    self.assertEqual(measured['usage']['completion_tokens'], expected_comp)
+                self.assertNotIn('PRIVATE_', str(caught.exception))
+                self.assertNotIn('PRIVATE_', json.dumps(measured, ensure_ascii=False))
+
+    def test_sse_wall_clock_deadline_aborts_slow_trickle_stream_and_tightens_socket_timeout(self):
+        seen_timeouts = []
+
+        class FakeSock:
+            def settimeout(self, val):
+                seen_timeouts.append(val)
+
+        class TrickleStream:
+            status = 200
+            headers = {'Content-Type': 'text/event-stream'}
+            def __init__(self):
+                self.fp = type('FP', (), {'raw': type('Raw', (), {'_sock': FakeSock()})()})()
+                self._reads = 0
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def readline(self, limit=-1):
+                self._reads += 1
+                clock['now'] += 90.0
+                return b'data: {"id":"1","choices":[{"index":0,"delta":{"content":"x"},"finish_reason":null}]}\n\n'
+
+        clock = {'now': 1000.0}
+        transport, measured = Transport(TrickleStream()), {}
+        with patch('provider.build_opener', return_value=transport), \
+                patch('provider.time.monotonic', side_effect=lambda: clock['now']), \
+                patch('provider.time.sleep') as sleep, \
+                self.assertRaises(GenerationError) as caught:
+            provider.request_author_json(provider.OPENAI_CHAT_URL, OPENAI_KEY, {'model': 'gpt-6.1-terra'}, measured, 240)
+        self.assertEqual(caught.exception.code, 'PROVIDER_UNAVAILABLE')
+        self.assertEqual((measured.get('timeoutPhase'), measured.get('httpStatus'), measured.get('attempts')), ('reply', 200, 1))
+        self.assertEqual((len(transport.requests), sleep.call_count), (1, 0))
+        self.assertTrue(seen_timeouts and seen_timeouts[0] == 240.0 and seen_timeouts[-1] < 240.0)
+
+    def test_openai_retry_policy_keeps_504_unretried_and_retries_only_429_and_503(self):
+        self.assertEqual((provider.MAX_ATTEMPTS, provider.RETRY_STATUSES), (2, (429, 503)))
+        err_504 = HTTPError(provider.OPENAI_CHAT_URL, 504, 'Gateway Timeout', {}, io.BytesIO(b'<html>504</html>'))
+        transport, measured = Transport(err_504, self.sse_stream([])), {}
+        with patch('provider.build_opener', return_value=transport), patch('provider.time.sleep') as sleep, \
+                self.assertRaises(GenerationError) as caught:
+            provider.request_author_json(provider.OPENAI_CHAT_URL, OPENAI_KEY, {'model': 'gpt-6.1-terra'}, measured, 240)
+        self.assertEqual(caught.exception.code, 'PROVIDER_HTTP_ERROR')
+        self.assertEqual((len(transport.requests), sleep.call_count, measured['attempts'], measured['httpStatus'], measured['providerError']),
+                         (1, 0, 1, 504, 'server_error'))
+
+        for status in (429, 503):
+            with self.subTest(status=status):
+                err = HTTPError(provider.OPENAI_CHAT_URL, status, 'Busy', {}, io.BytesIO(b'{"error":{"message":"rate limit"}}'))
+                ok_stream = self.sse_stream([
+                    {'model': 'gpt-6.1-terra', 'choices': [{'index': 0, 'delta': {'content': '{"ok":1}'}, 'finish_reason': 'stop'}]},
+                    {'model': 'gpt-6.1-terra', 'choices': [], 'usage': {'prompt_tokens': 8, 'completion_tokens': 4, 'total_tokens': 12}},
+                    'data: [DONE]',
+                ])
+                transport, measured = Transport(err, ok_stream), {}
+                with patch('provider.build_opener', return_value=transport), patch('provider.time.sleep') as sleep:
+                    res = provider.request_author_json(provider.OPENAI_CHAT_URL, OPENAI_KEY, {'model': 'gpt-6.1-terra'}, measured, 240)
+                self.assertEqual(res, {'ok': 1})
+                self.assertEqual((len(transport.requests), sleep.call_count, measured['attempts'], measured['httpStatus']), (2, 1, 2, 200))
+                self.assertNotIn('providerError', measured)
+
+    def test_lean_budget_fits_initial_stream_plus_two_repairs_within_window_and_per_call_timeout(self):
+        import lean_worker_runner as lwr
+        self.assertEqual((lwr.LEAN_MODEL_WINDOW_SECONDS, lwr.LEAN_CALL_TIMEOUT_SECONDS, lwr.LEAN_MAX_CALLS), (420, 240, 3))
+        # 117.5s initial stream + two repairs starting well within 420s, each within 240s per-call timeout.
+        self.assertLess(117.5 * 3, lwr.LEAN_MODEL_WINDOW_SECONDS)
+        self.assertLess(117.5, lwr.LEAN_CALL_TIMEOUT_SECONDS)
+
+
 class RedactionTests(unittest.TestCase):
     """No key or header in an exception, a measurement, a diagnostics file or a log."""
-    SECRETS = (GEMINI_KEY, QWEN_KEY, 'Bearer ')
+    SECRETS = (GEMINI_KEY, QWEN_KEY, OPENAI_KEY, 'Bearer ')
 
     def outcomes(self, key):
         echo = {'error': {'code': 400, 'status': 'INVALID_ARGUMENT', 'message': 'API key ' + key + ' not valid',
@@ -538,9 +789,18 @@ class RedactionTests(unittest.TestCase):
             ('incomplete', [http.client.IncompleteRead(key.encode())]),
             ('leaking envelope', [Reply(leaking)]),
             ('leaking model and finish', [Reply({**leaking, 'choices': [{'finish_reason': 'length', 'message': {'content': key}}]})]),
-            ('not an envelope', [Reply(json.dumps([key]).encode())]),
-            ('duplicate key', [completion('{"' + key + '":1,"' + key + '":2}')]),
-        ]
+             ('not an envelope', [Reply(json.dumps([key]).encode())]),
+             ('duplicate key', [completion('{"' + key + '":1,"' + key + '":2}')]),
+             ('sse leaking model and error', [OpenAIStreamingTests.sse_stream([
+                 {'model': key, 'choices': [{'index': 0, 'delta': {'content': key}, 'finish_reason': None}]},
+                 {'error': {'message': 'Bearer ' + key}},
+             ])]),
+             ('sse leaking finish and usage', [OpenAIStreamingTests.sse_stream([
+                 {'model': key, 'choices': [{'index': 0, 'delta': {'content': '{"a":1}'}, 'finish_reason': key}]},
+                 {'model': key, 'choices': [], 'usage': {'prompt_tokens': 5, 'api_key': key, 'prompt_tokens_details': {key: 1}}},
+                 'data: [DONE]',
+             ])]),
+         ]
 
     def assert_clean(self, label, *texts):
         for text in texts:
@@ -550,7 +810,7 @@ class RedactionTests(unittest.TestCase):
     def test_transport_failures_never_carry_a_key_header_or_provider_text(self):
         body = {'model': 'm', 'messages': [{'role': 'system', 'content': 's'}, {'role': 'user', 'content': '{}'}],
                 'response_format': {'type': 'json_schema', 'json_schema': {'name': 'n', 'strict': True, 'schema': {}}}}
-        for target, key in ((provider.GEMINI_CHAT_URL, GEMINI_KEY), (QWEN_URL, QWEN_KEY)):
+        for target, key in ((provider.GEMINI_CHAT_URL, GEMINI_KEY), (QWEN_URL, QWEN_KEY), (provider.OPENAI_CHAT_URL, OPENAI_KEY)):
             for label, outcomes in self.outcomes(key):
                 with self.subTest(target=target, label=label):
                     measured, transport = {}, Transport(*outcomes)

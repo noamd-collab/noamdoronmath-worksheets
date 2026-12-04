@@ -139,6 +139,8 @@ describe('games corner registry', () => {
 describe('game specs', () => {
   it('ships one spec per engine game and nothing stale', () => {
     assert.deepEqual([...specSources.keys()].sort(), [...ENGINE_GAME_SLUGS].sort());
+    const sealed = JSON.parse(readFromTest('../src/data/teacher-game-files.json'));
+    assert.deepEqual(Object.keys(sealed).sort(), [...ENGINE_GAME_SLUGS, 'eliyahu-pythagoras'].sort());
   });
 
   it('stays self-contained: no network, no module imports', () => {
@@ -162,14 +164,14 @@ describe('game specs', () => {
     }
   });
 
-  it('runs the same nine-step shape with four quizzes and four skills', () => {
+  it('scores every quiz: at least four quizzes, one named skill each', () => {
     for (const [slug, source] of specSources) {
       assert.match(source, /steps\s*:/, slug);
       const skillsAt = source.indexOf('skills: [');
       assert.ok(skillsAt > 0, `${slug} declares no skills`);
       const block = source.slice(skillsAt, source.indexOf(']', skillsAt));
       const rows = block.match(/\{\s*step:\s*\d+/g) || [];
-      assert.equal(rows.length, 4, `${slug} has ${rows.length} skills`);
+      assert.ok(rows.length >= 4, `${slug} has only ${rows.length} skills`);
       for (const label of block.match(/name:\s*'([^']+)'/g) || []) {
         assert.match(label, /[\u0590-\u05FF]/, `${slug}: ${label} is not Hebrew`);
       }

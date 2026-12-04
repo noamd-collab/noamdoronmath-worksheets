@@ -21,7 +21,7 @@ import { build, transform as parseJavaScript } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import type { CatalogEdition, CatalogV1 } from '../src/lib/catalog/types';
-import { topicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
+import { topicWorksheetEditionLinks, type TopicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
 import { loadTopicPage } from '../src/lib/topicPages';
 import { reviewedEqnSgnFac } from './fixtures/eqn-sgn-fac-pdf';
@@ -36,6 +36,27 @@ import { reviewedBatch13 } from './fixtures/batch13-pdf';
 import { reviewedPcm53 } from './fixtures/pcm53-pdf';
 import { afterLandingCorrections } from './fixtures/landing-corrections-20261118';
 import { afterRamziActivationCopy } from './fixtures/ramzi-activation-copy-20261119';
+
+const standardLevelLabels = ['רמה א׳', 'רמה ב׳', 'מצוינות'];
+
+function orderedWorksheetAndTutorLinks(editions: TopicWorksheetEditionLinks[]): string[] {
+  const levels = editions.flatMap(edition => edition.levels);
+  const readers = levels.flatMap(level => {
+    const media = /_([0-9a-f]{32})\.pdf$/.exec(level.href);
+    return media ? ['/ramzi-partial?pdf=' + media[1]] : [];
+  });
+  return [...levels.map(level => level.href), ...readers];
+}
+
+function pairedRamziLink(primary: Element): Element {
+  const picker = primary.closest('[data-topic-levels]')!;
+  const edition = primary.getAttribute('data-edition-id')!;
+  const key = primary.getAttribute('data-level-key')!;
+  const selector = `[data-ramzi-levels] [data-ramzi-edition="${edition}"] a.partial-ramzi-link[data-ramzi-level="${key}"]`;
+  const matches = picker.querySelectorAll(selector);
+  assert.equal(matches.length, 1, `one reader for ${edition}/${key} in this picker`);
+  return matches[0];
+}
 
 const require = createRequire(import.meta.url);
 // The receipt-backed reviewed activation (headless/catalog/ramzi-additional-trust.v1.json)
@@ -143,6 +164,7 @@ test('the real Astro control renders visible edition labels and every level link
   assert.equal(document.querySelectorAll('[data-topic-levels]').length, 1);
   assert.deepEqual([...document.querySelectorAll('strong')].map(e => e.textContent), groups.map(e => e.label));
   assert.equal(document.querySelectorAll('a').length, 6);
+  assert.equal(document.querySelector('[data-ramzi-levels]'), null, 'no assistant group for unsupported editions');
   assert.equal(document.querySelectorAll('[hidden], details, astro-island').length, 0);
   for (const group of groups) {
     const links = [...document.querySelectorAll(`a[data-edition-id="${group.editionId}"]`)];
@@ -154,6 +176,55 @@ test('the real Astro control renders visible edition labels and every level link
   assert.equal(one.querySelectorAll('a').length, 3);
   assert.equal(one.querySelectorAll('strong').length, 0);
   assert.equal(one.querySelectorAll('.topic-worksheet-edition-note').length, groups[0].note ? 1 : 0);
+
+  // Two editions support different levels. Readers with and without authored hints share one group.
+  const mixed: TopicWorksheetEditionLinks[] = groups.map((edition, ei) => ({
+    ...edition,
+    levels: edition.levels.map((level, li) => {
+      const reader = { href: '/ramzi-partial?pdf='+(ei * 3 + li + 1).toString(16).padStart(32,'0'), label: 'רמזי' };
+      if (ei === 0 && li === 0) return {...level, partialHints:reader};
+      if (ei === 1 && li !== 0) return {...level, sectionChat:reader};
+      return level;
+    }),
+  }));
+  mixed.push({...groups[0], editionId:'print-only-r1', label:'סדרה להדפסה בלבד'});
+  const pickers = ['hero-picker','body-picker'];
+  const rendered = await Promise.all(pickers.map(id => container.renderToString(component,{props:{id,editions:mixed}})));
+  const mixedDoc = parseHTML(rendered.join('')).document;
+  const headingIds = new Set<string>();
+  for (const id of pickers) {
+    const picker = mixedDoc.getElementById(id)!;
+    assert.equal(picker.querySelectorAll('[data-ramzi-levels]').length, 1);
+    const assistant = picker.querySelector('[data-ramzi-levels]')!;
+    assert.equal(assistant.getAttribute('role'),'group');
+    const headingId = assistant.getAttribute('aria-labelledby')!;
+    headingIds.add(headingId);
+    const heading = mixedDoc.getElementById(headingId)!;
+    assert.ok(assistant.contains(heading));
+    assert.equal(heading.textContent?.trim(),'עם רמזי עוזר ה-AI שלנו');
+    assert.equal(assistant.querySelectorAll('img').length,1);
+    assert.equal(assistant.querySelector('img')!.getAttribute('alt'),'');
+    const readers = [...assistant.querySelectorAll('a.partial-ramzi-link')];
+    assert.deepEqual([...assistant.querySelectorAll('[data-ramzi-edition]')].map(node => node.getAttribute('data-ramzi-edition')),
+      groups.map(edition => edition.editionId), 'each supported edition has exactly one subgroup');
+    const supported = mixed.flatMap(edition => edition.levels.flatMap(level => {
+      const reader = level.partialHints ?? level.sectionChat;
+      return reader ? [{edition, level, href:reader.href}] : [];
+    }));
+    assert.deepEqual(readers.map(link => [
+      link.closest('[data-ramzi-edition]')?.getAttribute('data-ramzi-edition'), link.getAttribute('data-ramzi-level'),
+      link.getAttribute('href'), link.textContent?.trim(),
+    ]), supported.map(({edition,level,href}) => [edition.editionId,level.key,href,level.label]));
+    for (const [i, link] of readers.entries()) {
+      assert.ok(!link.hasAttribute('target'), 'assistant opens in this tab');
+      assert.ok(link.getAttribute('aria-label')?.includes(supported[i].edition.label));
+      assert.ok(link.getAttribute('aria-label')?.includes(supported[i].level.label));
+    }
+    const primary = [...picker.querySelectorAll('a[data-edition-id][data-level-key]')];
+    assert.deepEqual(primary.map(link => link.getAttribute('href')),mixed.flatMap(edition => edition.levels.map(level => level.href)));
+    assert.deepEqual([...picker.querySelectorAll('a')], [...primary,...readers], 'all worksheets before all assistants');
+  }
+  assert.equal(headingIds.size, pickers.length, 'each picker has its own visible accessible label');
 });
 
 test('TopicPage uses the shared control in the header, hero and body and compiles', async () => {
@@ -243,7 +314,7 @@ test('real equation, signed-number and factoring landings expose nine PDF links 
         assert.equal(target, topicId === 23 ? '#topic-levels' : `#topic-levels-hero-${topicId}`);
         const control = hero.querySelector(target)!;
         const expected = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
-        assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), expected.flatMap(e => e.levels.map(l => l.href)));
+        assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), orderedWorksheetAndTutorLinks(expected));
         assert.equal(control.querySelectorAll(`a[data-edition-id="${addition.editionId}"]`).length, topicId === 32 ? 3 : 0);
       }
     }
@@ -264,14 +335,14 @@ test('real algebra landing routes all three hero topics to distinct groups and e
     assert.equal(controls.length, 1, `one target for topic ${topicId}`);
     const groups = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
     assert.deepEqual([...controls[0].querySelectorAll('a')].map(a => a.getAttribute('href')),
-      groups.flatMap(group => group.levels.flatMap(level =>
-        level.partialHints ? [level.href, level.partialHints.href] : [level.href])));
+      orderedWorksheetAndTutorLinks(groups));
   }
   const commonFactorPdfIds = [
     '9023d70c7ee24eb185454683d723c60b', '58f6082fb2734aa2998fa899e3c02023', '5ae9b8d9161444b1b17df22793c172ab',
   ];
   const hintLinks = [...hero.querySelectorAll('#topic-levels a.partial-ramzi-link')];
   assert.deepEqual(hintLinks.map(link => link.getAttribute('href')), commonFactorPdfIds.map(id => `/ramzi-partial?pdf=${id}`));
+  assert.ok(hintLinks.every(link => !link.hasAttribute('target')), 'Back returns to the topic in the same tab');
   assert.equal(hero.querySelectorAll('a[data-edition-id="legacy"]').length, 0);
   const newPdfIds = ['b376976911234b758027329c9ea05cbf', 'b6a76fb3eccd477b9788958efefbded2', '0fe476657595498194b93cdc46e39e5f'];
   const additions = [...hero.querySelectorAll('a[data-edition-id="ms-20261115-alg-01-r1"]')];
@@ -295,7 +366,7 @@ test('real single-topic hero retains one download group and direct level-B/excel
     groups[0].levels.find(level => level.key === 'b')!.href,
     groups[0].levels.find(level => level.key === 'c')!.href]);
   assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')),
-    groups.flatMap(group => group.levels.map(level => level.href)));
+    orderedWorksheetAndTutorLinks(groups));
   assert.equal(hero.querySelector('[data-topic-levels]')?.previousElementSibling, ctas.at(-1)!.parentElement);
 });
 
@@ -305,7 +376,7 @@ test('the grade 8 non-routine problems landing pairs all three 111 PDFs with the
   const group = doc.querySelector('#topic-levels')!;
   const pdfIds = ['b54d114575ca4b8c9370e9751a475d92', 'b489df5b0d2f4667a9c65a067ae43470', 'e6a467b7126a4d29ae9f1b3369e85de7'];
   const links = [...group.querySelectorAll('a[data-edition-id="ms-20261123-g8-nrp-01-r1"]')];
-  assert.deepEqual(links.map(pdf => [pdf.getAttribute('href'), pdf.nextElementSibling?.getAttribute('href')]),
+  assert.deepEqual(links.map(pdf => [pdf.getAttribute('href'), pairedRamziLink(pdf).getAttribute('href')]),
     pdfIds.map(id => [`${catalog.config.pdfBase}${id}.pdf`, `/ramzi-partial?pdf=${id}`]));
   assert.equal(group.querySelectorAll('a.partial-ramzi-link').length, 3);
   const original = topicWorksheetEditionLinks(catalog, 8, 56, '/worksheets?grade=8&topic=56');
@@ -323,7 +394,7 @@ test('the number-line landing links all 77 printed parts across its three curren
   ] as const;
   assert.deepEqual([...group.querySelectorAll('a.partial-ramzi-link')].map(link =>
     [link.getAttribute('href'), link.textContent?.trim()]),
-    pairs.map(([pdf]) => ['/ramzi-partial?pdf='+pdf, 'רמזי']));
+    pairs.map(([pdf], i) => ['/ramzi-partial?pdf='+pdf, standardLevelLabels[i]]));
   for (const [pdf, count] of pairs) {
     const index = JSON.parse(readFileSync(new URL(`../public/noam-ai/partial-hints/${pdf}.json`, import.meta.url), 'utf8'));
     assert.equal(index.items.length, count);
@@ -337,13 +408,13 @@ test('the composite-area landing pairs package 092 with each reviewed reader and
   const secondary = doc.querySelector('#topic-levels-hero-45')!;
   const pdfIds = ['da6fdc37015b4f41993f1d44f2f8393a', 'bba06ae82c54499a8c6e53a49935ab70', '58b4e6d6fd1a4a808b6c114d0c5c409e'];
   const pdfLinks = [...primary.querySelectorAll('a[data-edition-id="ms-20261122-g7-cpl-01-r1"]')];
-  assert.deepEqual(pdfLinks.map(link => [link.getAttribute('href'), link.nextElementSibling?.getAttribute('href')]),
+  assert.deepEqual(pdfLinks.map(link => [link.getAttribute('href'), pairedRamziLink(link).getAttribute('href')]),
     pdfIds.map(id => [`${catalog.config.pdfBase}${id}.pdf`, `/ramzi-partial?pdf=${id}`]));
   assert.equal(primary.querySelectorAll('a.partial-ramzi-link').length, 3);
   assert.deepEqual([...secondary.querySelectorAll('a.partial-ramzi-link')].map(link =>
     [link.getAttribute('href'), link.textContent?.trim()]),
     ['c88fd53420e3453faa750d2bef87606b', '0e92791368cd437cb51646743d386d74', '34173090bfe14f1da13165d1f09e94cd']
-      .map(pdf => ['/ramzi-partial?pdf='+pdf, 'רמזי']));
+      .map((pdf, i) => ['/ramzi-partial?pdf='+pdf, standardLevelLabels[i]]));
   for (const [topicId, group] of [[46, primary], [45, secondary]] as const) {
     const original = topicWorksheetEditionLinks(catalog, 7, topicId, `/worksheets?grade=7&topic=${topicId}`);
     assert.deepEqual([...group.querySelectorAll('a[data-edition-id]')].map(link => link.getAttribute('href')),
@@ -357,7 +428,7 @@ test('the probability introduction landing pairs each 091 PDF with its reviewed 
   const group = document.querySelector('#topic-levels')!;
   const ids = ['1b11ff7dc82e4b05a85ea3a5dce99af5', 'b3be66e753874bdfa561d965dc62b63e', 'ae3bc69e774149e7befd969c4949b4a8'];
   const pdfLinks = [...group.querySelectorAll('a[data-edition-id="ms-20261121-pri-01-r1"]')];
-  assert.deepEqual(pdfLinks.map(pdf => [pdf.getAttribute('href'), pdf.nextElementSibling?.getAttribute('href')]),
+  assert.deepEqual(pdfLinks.map(pdf => [pdf.getAttribute('href'), pairedRamziLink(pdf).getAttribute('href')]),
     ids.map(id => [`${catalog.config.pdfBase}${id}.pdf`, `/ramzi-partial?pdf=${id}`]));
   assert.equal(group.querySelectorAll('a.partial-ramzi-link').length, 3);
   assert.equal(group.querySelectorAll('a[data-edition-id="legacy"]').length, 0);
@@ -388,7 +459,7 @@ test('both frequency landings expose six direct FRQ links while keeping their or
       const frequency090Ids = ['d1c095409f6b44c5b4b2b80493a5ec50', 'e1a2834fb3a14ca1be9d8fd85219100f', 'b2ac6fabde404b3d87570154b77c7b34'];
       const frequency090Links = [...hero.querySelectorAll('#topic-levels a[data-edition-id="ms-20261121-frq-02-r4"]')];
       assert.deepEqual(frequency090Links.map(pdf => [
-        pdf.getAttribute('href'), pdf.nextElementSibling?.getAttribute('href'),
+        pdf.getAttribute('href'), pairedRamziLink(pdf).getAttribute('href'),
       ]), frequency090Ids.map(id => [`${catalog.config.pdfBase}${id}.pdf`, `/ramzi-partial?pdf=${id}`]));
       assert.equal(hero.querySelectorAll('#topic-levels-hero-26 a[data-edition-id="ms-20261121-frq-02-r4"]').length, 0);
     }
@@ -446,8 +517,7 @@ test('actual SAO/WPC pages expose six PDFs while preserving legacy 38 and 41/40/
       assert.equal(target, i === 0 ? '#topic-levels' : `#topic-levels-hero-${topicId}`);
       const control = hero.querySelector(target)!;
       const expected = topicWorksheetEditionLinks(catalog, addition.grade, topicId, `/worksheets?grade=${addition.grade}&topic=${topicId}`);
-      const hrefs = expected.flatMap(e => e.levels.flatMap(level =>
-        level.partialHints ? [level.href, level.partialHints.href] : [level.href]));
+      const hrefs = orderedWorksheetAndTutorLinks(expected);
       assert.deepEqual([...control.querySelectorAll('a')].map(a => a.getAttribute('href')), hrefs);
       const legacy = [...control.querySelectorAll('a[data-edition-id="legacy"]')];
       assert.equal(legacy.length, 0); legacyLinks += legacy.length;
@@ -949,14 +1019,14 @@ test('real batch-13 pages expose all 30 direct PDFs as the first edition after t
   assert.equal(urls.size, 30);
 });
 
-test('the new reduced-track landing percentages-grade-9 exposes exactly the three reviewed PCM PDFs and no hint tool', async () => {
+test('the new reduced-track landing percentages-grade-9 exposes three reviewed PCM PDFs with a matching section tutor beside each download', async () => {
   const document = await renderTopic('percentages-grade-9'), hero = document.querySelector('.exact-topic-copy')!;
   const pdfs = reviewedPcm53.pdfIds.map(id => `https://static.wixstatic.com/ugd/d8e7ad_${id}.pdf`);
   const hrefs = [...hero.querySelectorAll('a[href]')].map(link => link.getAttribute('href')!);
   assert.deepEqual(hrefs.filter(href => href.includes('static.wixstatic.com')), pdfs);
   assert.ok(hrefs.every(href => !href.includes('viewer')), 'no viewer link');
-  const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-  assert.ok(!/רמזי|רמזים|נועם AI/.test(mainText), 'no hint tool on a PDF-only topic');
+  assert.deepEqual(hrefs.filter(href => href.startsWith('/ramzi-partial?')),
+    reviewedPcm53.pdfIds.map(id => '/ramzi-partial?pdf=' + id));
   const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
   assert.equal(new Set(anchors).size, anchors.length, 'unique anchors');
 });
@@ -996,8 +1066,8 @@ for (const [slug, editionId, expectedCounts] of [
     for (const [level, link] of pdfLinks.entries()) {
       const pdf = link.getAttribute('href')?.match(/d8e7ad_([0-9a-f]{32})\.pdf$/)?.[1];
       assert.ok(pdf);
-      assert.equal(link.nextElementSibling?.getAttribute('href'), `/ramzi-partial?pdf=${pdf}`);
-      assert.equal(link.nextElementSibling?.textContent?.trim(), 'רמזי');
+      assert.equal(pairedRamziLink(link).getAttribute('href'), `/ramzi-partial?pdf=${pdf}`);
+      assert.equal(pairedRamziLink(link).textContent?.trim(), standardLevelLabels[level]);
       const index = JSON.parse(readFileSync(new URL(`../public/noam-ai/partial-hints/${pdf}.json`, import.meta.url), 'utf8'));
       assert.equal(index.items.length, expectedCounts[level]);
     }

@@ -7,17 +7,53 @@
     "sha256": "5e240a5a1aa008b4a9bf365b2a4e9ec25be6c3948a1fd2a064aadb90b6b57ebb",
     "size": 27123
   },
+  "advanced-pythagoras-grade8": {
+    "sha256": "55e8a2b476904df5c3ab083c4707ec7a9ca8abe96ea5156d04e833ed128a4f67",
+    "size": 43245
+  },
   "algebraic-fractions-grade9": {
     "sha256": "8cb7d5841dd0364ef54e94b97dddebaa35edbb61ceaa4805e91128e47c26d0d4",
     "size": 26153
   },
   "analytic-geometry-grade9": {
-    "sha256": "b598803bbef24d726a4eeb9b36630ebedccd3728d5e7c3436a6cf5d9cdb4ac7a",
-    "size": 23207
+    "sha256": "8b186df9ba9cec060aac92d57cb01a99be0011f39f5d10a453a10cd83c2cd899",
+    "size": 23209
+  },
+  "angles-review-grade7": {
+    "sha256": "a5b5a84d3bf7d18b5a425cde311f65295f93357fa9705291c0ae90b742abf5bb",
+    "size": 28368
+  },
+  "annual-review-grade7": {
+    "sha256": "55edc6a1788d536d9eebf539ef01edff7b103f0c109ab8991e7e832fe0a2db45",
+    "size": 26854
+  },
+  "arba-harivim": {
+    "sha256": "b0e917e3aa7aff383c594265fc69d2bfffe21b559b28e7a962dbb6b2191811e5",
+    "size": 25801
+  },
+  "assessment-task-1-grade7": {
+    "sha256": "72d65b5516eee0f1fe11d6336b3c9bb22fe75cbb48942d594f8e546f7026c122",
+    "size": 37925
+  },
+  "assessment-task-1-grade8": {
+    "sha256": "9e898a54ca4b964955d46930815dacdd582353d2d6bf9733271e076843e79a56",
+    "size": 28623
+  },
+  "axis-intercepts-grade8": {
+    "sha256": "3bf8bcd29a21ff821832a88afebf87837bc8e03d2e53a729542e617685da2b16",
+    "size": 35643
+  },
+  "bdikat-hatzava-mishvaot": {
+    "sha256": "9bca7d1d03b5050c8cbaa93785e0bdd97ff1de0b250f215caa22397a65d532fe",
+    "size": 31358
+  },
+  "bdikat-pitaron": {
+    "sha256": "c0e390d00ce38ffb81c682706a73ebd9d2506bdef5e534d55a665ca54637a973",
+    "size": 32576
   },
   "bituyim-shkulim": {
-    "sha256": "5273de337718a6c642bacef5d003c69274a10d53d4ddca133ace2f9827473b2a",
-    "size": 27650
+    "sha256": "be26d601bb6cbcfab33fb9687ea7df1081f9d48191fc3561bb929c44f48f62c7",
+    "size": 36650
   },
   "bonim-minsara": {
     "sha256": "8cb280acad2151b989ab50f3632066fd64a565cc48f7237897841d688b3afc65",
@@ -39,9 +75,21 @@
     "sha256": "c5049b23a06a746350d4c2ca6afb02b8684bdfbb967ed4afff19ce0566c8968f",
     "size": 33733
   },
+  "choosing-measure-of-center-grade8": {
+    "sha256": "bb9cacce101f5e912cb468ab64b078c68a41a17a0762fbf89000db7cefe958e5",
+    "size": 40939
+  },
   "chukiyot-vedfusim": {
-    "sha256": "a3219eae10e6060b3a90f398e6362b0352a34ae35f6a1b32a75ce685601822ef",
-    "size": 40904
+    "sha256": "507c478530954b005ea62c6f3aff652d771a06d3aaba599b9b4c8712239fcf6b",
+    "size": 44960
+  },
+  "circle-area-circumference-grade8": {
+    "sha256": "5093ab71a14c8179adabbe188ffd757f86b3354e97a0505e81de290212c7019d",
+    "size": 36014
+  },
+  "column-pictogram-grade8": {
+    "sha256": "15d63f8c53c1c7770d8676fccef3c062172e7584a81d700974c6d12a6acb5b0d",
+    "size": 36004
   },
   "common-factor-grade9": {
     "sha256": "5059c2e5182ffc85a5a749090695c237be3bab7cd92fa852d8a60b481fa11a15",
@@ -55,25 +103,73 @@
     "sha256": "046373480cb321ce124a3889549784d6181f2e054b220f2f450953ed7504a0f9",
     "size": 27764
   },
+  "cone-grade8": {
+    "sha256": "bbe55b8a941f511baf2bd787595eeec626c175bc3d79e5d49fb2b42d1a4525a7",
+    "size": 29370
+  },
+  "congruence-theorems-grade8": {
+    "sha256": "406f9be156d63117bdec4159b43b46a196fb1b34e8fa69c812309e42f39a12b2",
+    "size": 30229
+  },
   "congruent-polygons-transformations-grade9": {
-    "sha256": "d4e13855361ec8c27545422d75841b80a3c0cc403b6aff7c2ff75f5d6ab06b8b",
-    "size": 31619
+    "sha256": "d61c3e213af4ed13306dc1116c4a09f501bb305770e079d7c2f9a1fa74a54efd",
+    "size": 41608
+  },
+  "coordinate-plane-applications-grade7": {
+    "sha256": "c7452524ca7a8f0cdeacb4c5a070af8a94fe23f30fdfbae5407b02ed2aae376e",
+    "size": 26703
   },
   "coordinate-plane-extension-grade9": {
-    "sha256": "8708e60ee9359d43c66bc2db5079892844b02f01aa1b84d26c495086e80eab26",
+    "sha256": "748abf79ac115e00d4adc8b95e3c9a4176d020a66c3a6397be117a2ae2ce5699",
     "size": 29648
+  },
+  "cylinder-volume-grade8": {
+    "sha256": "d482f6d51142ed3f16d05cba4c1701cbb3fefbc8aa5f2afd296289e3c862fb04",
+    "size": 37387
+  },
+  "data-collection-relative-frequency-grade8": {
+    "sha256": "427da5cf0bae35c7a67a0e5f68457ca2681fd9521d0c5b5351f0c1307a9ddbcc",
+    "size": 40219
   },
   "data-detective": {
     "sha256": "16ef93f70b4b3d04a6ac6119f6b7513bdef6e7bed62ed71226da0ade8de165e9",
     "size": 38598
   },
+  "data-literacy-grade8": {
+    "sha256": "7d17c5dd2cffe838e3f45f6acaa7bcb143934b8622bd8c719d5ce99278e9c756",
+    "size": 37899
+  },
+  "data-range-grade8": {
+    "sha256": "55705506f28d7dd7fc0f0813509df7c307b562bb755b262048dffffe5e9ca7b7",
+    "size": 43474
+  },
   "diagramat-haouga": {
     "sha256": "e3814362608aefc215c4587782ff3ecc0561f3067124598503408f1d09212924",
     "size": 38294
   },
+  "dividing-signed-numbers-grade7": {
+    "sha256": "2ff15b2c47c0db905598ecefb3a7e52ef2d78f688b06e32d9ae4ee27fe77b548",
+    "size": 27542
+  },
   "ee-shivyon-batsir": {
     "sha256": "5ac6dbc34f60b43855a5a8689e576b7d714b267dc984eeadb734ec560a96bc69",
     "size": 36340
+  },
+  "end-of-year-diagnostic-grade8": {
+    "sha256": "cd9337bbd770b61d4670e77ed7e05ee085548f7a60ad230a55308d3cecf935b8",
+    "size": 26467
+  },
+  "equation-of-a-line-grade8": {
+    "sha256": "a8aaf7056a76e2a96052eae39c12c16f3af8adf7901af0f7885bb1ae203cffd0",
+    "size": 34225
+  },
+  "equations-word-problems-grade7": {
+    "sha256": "ea3ccd4d982cc477ea4cb8950ce3d73a37f7dcc9427c3d35df9a6249c40b614e",
+    "size": 37594
+  },
+  "equilateral-triangle-grade7": {
+    "sha256": "8feec663db33c0cb748812a0ba71d5b9c0780a273d70ac835cc3f8f304e966ee",
+    "size": 27006
   },
   "equilateral-triangle-grade9": {
     "sha256": "d34385a9a684e1a24c8d5e56246d8ee5f4ea3fa96c035e6a9415d41194b4ef1a",
@@ -83,21 +179,81 @@
     "sha256": "3b8187a0cb8fe4017a52468aee50d2cc6d0a35f4c6cb3f83a37d0eef01725a0e",
     "size": 35653
   },
+  "exterior-angle-triangle-grade8": {
+    "sha256": "8107b0e497eeb7cb85161c4fb4de3e29c91f0c48701cb0034bba87c9435e3c32",
+    "size": 35920
+  },
+  "function-concept-grade8": {
+    "sha256": "775cec2656641d764fdd36d5b0d7cbdda56d71f3002149843822ec90b1b73e51",
+    "size": 44797
+  },
+  "function-notation-grade8": {
+    "sha256": "dfbd7b33c09dd62b7aa8531a026ac995746715d4bff5e3b01538c3d8a2eac7a4",
+    "size": 40243
+  },
+  "function-representations-grade8": {
+    "sha256": "9c77ba327e608d7cbaeac56651a3636a279f4b5cb59cfc317c41dee67b265216",
+    "size": 31612
+  },
   "galgal-haigul": {
-    "sha256": "370d1c818ea67cf1c55937ee54bb00b7d8b8cf0cffb62582682d0e41653009ce",
-    "size": 34352
+    "sha256": "2a3e3d82533272978f7ac6d30e17195cf5831221314d97eae8c62c08b360d548",
+    "size": 44998
+  },
+  "gap-bridging-review-grade8": {
+    "sha256": "d5a4e473689c37c8e6b431f1940041ad9fa56251d9b990a88391e1db3c48a85a",
+    "size": 30261
+  },
+  "geometric-proof-grade8": {
+    "sha256": "739982c971a57b311389715a2653a77fc62ac8a1cdded3caa306214b0ff94ffe",
+    "size": 28857
+  },
+  "gorem-meshutaf-uminus": {
+    "sha256": "2785ac567edc7e86a802129e3d7b7087a6d59d8aebb8cff30d879e80aede6312",
+    "size": 32680
   },
   "gozrim-umadbikim": {
-    "sha256": "a7cbef0e1ea0983f26fe57d11173e05e9d651ec540bae03f595b14274e932531",
-    "size": 35209
+    "sha256": "0e3f9360054465495d76cf6f7d56ee0331aa65a57aee924013f33c595054f500",
+    "size": 35313
+  },
+  "graphical-inequalities-grade8": {
+    "sha256": "bd1a729303d1181276e80a6c65b7d8239cc529f10a4261810dec2f8c9dccaf61",
+    "size": 44946
+  },
+  "hekef-tzurot-murkavot": {
+    "sha256": "8fef0852e37bba27984fcac8fadf388a9dac4a454e98c342b82e72870c51a6ef",
+    "size": 33243
   },
   "hypotenuse-median": {
     "sha256": "6bc58076f988f670ef3d734611555b548e329c505152efdd5f404c5f30bc3742",
     "size": 26586
   },
+  "integrated-geometry-grade8": {
+    "sha256": "8b0b2080dc1e0343434d79b9e9afa37a641b2242b5a35acf2b7fea071a976aea",
+    "size": 32393
+  },
+  "interpolation-extrapolation-grade8": {
+    "sha256": "2052fe9a6c203b039825c91f8a7e3d6dd047f2c79b1b7b9ff5160ac8a6d5b106",
+    "size": 33798
+  },
+  "investigation-generalization-grade8": {
+    "sha256": "b6e962e94464678301fe168ea9327021bffa4dd96333618cd9a5570fc6719b86",
+    "size": 30143
+  },
+  "isometric-transformations-grade8": {
+    "sha256": "c53f2c135b7150a2b30f1d42dcb3fd4741548f66dc65df8b19ad14b577634e55",
+    "size": 37460
+  },
   "isosceles-proof": {
-    "sha256": "bf65967e804d5e58081aae283a39011fa6e8af5709a55089480e53ae6ca85146",
-    "size": 25495
+    "sha256": "0130bbf78a28dd40ee245fde81a925db2ebb87a9779d8b4c4533369dc6dd0638",
+    "size": 37431
+  },
+  "isosceles-triangle-proof-steps-grade8": {
+    "sha256": "fb649d78a7bcbe10aefe8971b48907b09af7cd086b891bdcffd1fa247b57c92f",
+    "size": 22406
+  },
+  "kav-hamisparim-erech-mochlat": {
+    "sha256": "0dea6422c461807aa7c86e4b116b81629c06179a33586e51deebce2da4b03c1e",
+    "size": 28269
   },
   "kefel-bezek": {
     "sha256": "540d4245deb37078a07568846dfabba2ea633cc8b4e286d631da7a9d205de21a",
@@ -110,6 +266,14 @@
   "kod-batzadim": {
     "sha256": "09c134bac61d24449b3c0c373024ad8f7182bf7d65deb8aa9f64ba18a4307d8e",
     "size": 34479
+  },
+  "koreim-umasikim": {
+    "sha256": "9041795bed42a0509f9156c5caedb93b02a306cb79367316c373b7e0ccc0f02c",
+    "size": 37399
+  },
+  "lines-parallel-to-axes-grade8": {
+    "sha256": "da601d2d73698a0f327ec362af6506166f1c994ed52195cdd5afd25031cc5aea",
+    "size": 29414
   },
   "luach-hakefel": {
     "sha256": "01d83b5af0e9591d8ca13362aa7d962e0765c2b48caa93384254ceaf5db7d866",
@@ -128,8 +292,8 @@
     "size": 36539
   },
   "mad-hazavit": {
-    "sha256": "4cdf50b10e527bbd654920cdbe79b10575d55c2d28feb227542cf696ef02d241",
-    "size": 43089
+    "sha256": "ef7d953a0ce9e67bec2a973721fa9d4aeb7ac8819d0a8dfecc58607303042f04",
+    "size": 44922
   },
   "mapat-hatsirim": {
     "sha256": "3f76f86a51b74270f62116e8797c2fbee4c1305c8f7482c492650623bac32379",
@@ -152,16 +316,16 @@
     "size": 27442
   },
   "maznayim-2": {
-    "sha256": "8a29f1fa25595248ba35960fed7076d9e417ce752a488e06c24de28153af67a9",
-    "size": 44375
+    "sha256": "c5afc64b5a7c398cac0c5ccc99e3a4ddea418c06b342c6b8addd1995bd7788a7",
+    "size": 48190
   },
   "maznayim": {
     "sha256": "bcd87db426b3768f51f03f228966472da4534c1f44b6bf1f97554e8901c6b5f3",
     "size": 24709
   },
   "mechonat-hahatsava": {
-    "sha256": "ff56c3c114af47778a79f4de955592c6c09d84e9a82c1fe1fa27e2177554376f",
-    "size": 43445
+    "sha256": "7d06430d6c210d10275c40d1972fbb2895a72ebdf93f3eca8e081d3c4e4f39f2",
+    "size": 44976
   },
   "mechonat-hapunktsiyot": {
     "sha256": "0df5563693f6a7ca3bb372750c34a835196b865017276eb7b79b69d60b3a08b3",
@@ -170,6 +334,14 @@
   "merchav-hatotsaot": {
     "sha256": "0a26e417657c81344fb0ab058f76dad7dd57ac936071ecdb367dbf9456aa156f",
     "size": 37163
+  },
+  "meshulashim-meyuchadim-grade7": {
+    "sha256": "f0437c92eb521d98a8fad3bb45436ad1f77b050738eaaca308bdb8d42d9da153",
+    "size": 24513
+  },
+  "midyear-diagnostic-grade8": {
+    "sha256": "e8f5e1aa543021f46d3299f422e14b24cb6ad15a395d5262b6eef4e078673931",
+    "size": 21038
   },
   "migdal-hechezkot": {
     "sha256": "ba3817a2bc515ee73fd0fb36398f1152be1c0e2074ed349553f65b3cb7ea0088",
@@ -183,13 +355,21 @@
     "sha256": "d6d175317e413dc6beafcf6bbece823d69c5b34357761426915930e371667934",
     "size": 30907
   },
+  "mishvaot-sograyim": {
+    "sha256": "0460927abb01c24402f30c96b57b27956df3543d6a334a05669de3f4b810a28c",
+    "size": 37998
+  },
   "misparim-shliliim": {
-    "sha256": "eb48318c935aa2819bad96b6e706f15f4846e6e2a862ce988eef74029d310be5",
-    "size": 27058
+    "sha256": "a56a6c0d68c03d932e83efc723344c72658239af9199fbbd4f0992146c342b93",
+    "size": 36974
   },
   "model-hashetach": {
-    "sha256": "1ff66a9de20b2f3a5667113083a37a81c3666bb81addee276c90433d1350d0d7",
-    "size": 45207
+    "sha256": "269a379049ab691a2c9631e4d6a7cdfffbca862284a953b42654488e9c151967",
+    "size": 55142
+  },
+  "motion-problems-grade8": {
+    "sha256": "96483f3547c0f3bb183a9ddae6a00ed6256df9514f7455b8d62a369268375655",
+    "size": 32613
   },
   "motsim-et-hayashar": {
     "sha256": "01e16cad32571b6a95a95d8fc2917b7b6f9a766b30a38f44828c373fb99803f3",
@@ -199,6 +379,18 @@
     "sha256": "bda0b9aa8b31f5825ab23233b9fdac5cb3356c29e3f08d233a2aabcad2e53a1e",
     "size": 26629
   },
+  "nekudot-bagraf": {
+    "sha256": "fb20c1a98c8d60d74ff7e612f71c8a285b0c7214eb3608531993e1fee26cbe8f",
+    "size": 29670
+  },
+  "nisuyim-veyatzivut": {
+    "sha256": "7df323a70bf9404e88fe35a22d38f22efce73278382287faa96a197be350b5e2",
+    "size": 32926
+  },
+  "non-routine-problems-grade8": {
+    "sha256": "7a7d628dd6c1ba4e8d9f0085897dd59d1f5963fdd52355885747d4ad868e2a79",
+    "size": 42335
+  },
   "numerical-denominator-equations-grade9": {
     "sha256": "6fbc777edff2254a8000746e255cd4da81716817e66054363ad295bfb3955a1e",
     "size": 26641
@@ -207,21 +399,49 @@
     "sha256": "5386d1782dac6c722360139ffcad665c9a48ea280e3342e687e5720a69c4ebd8",
     "size": 43622
   },
+  "one-step-equations-grade7": {
+    "sha256": "ce77a902594e46e42c2a76b233566e4fbd1bac17b929ae3e9818b9bf5e6a85bf",
+    "size": 32611
+  },
+  "percent-representations-grade8": {
+    "sha256": "c804470d5058edac4115eee88b3bdedd4b2fd5572a9b6b1f18abd155aa7a5d83",
+    "size": 40866
+  },
+  "percentage-problems-grade8": {
+    "sha256": "85a9227d1782c2ee029d2c702034ff7c3a2c8a40194ecd3a8330d964aeb52b2f",
+    "size": 27412
+  },
   "power-rules": {
     "sha256": "1572a4054e0e63ffffd0790a7ed9d5206e349e03efca70dee9e741d67e7eb9a2",
     "size": 22007
   },
+  "powers-natural-exponent-grade7": {
+    "sha256": "b8f3268e8b35db8f4f3121c662980cc178e913eac5004bf6e1c35362c782632b",
+    "size": 24345
+  },
   "precalculus-functions-graphs-grade9": {
     "sha256": "89e9ecf929d76b63a9b9075a5612ddc5b3452d8ee2d9b5c5818c35325bd48af8",
     "size": 31755
+  },
+  "prior-knowledge-diagnostic-grade8": {
+    "sha256": "6811b4a80d82a3c2e95011b50022478a1c226bfc656860940992aadf969c0677",
+    "size": 34746
+  },
+  "probability-experiments-fairness-grade8": {
+    "sha256": "05e680c0b62b8b42b559efe71ee3e1d76090c725ad307026ece1333c86d49eb1",
+    "size": 38083
   },
   "probability-grade9": {
     "sha256": "eaa78e38949f8c0d91d87cd04584a327480b7336da92af4c21f4c8ddd102f890",
     "size": 29706
   },
   "pythagoras-applications-grade9": {
-    "sha256": "9f2f2a2c37fc971e4e7759d7e0d8f88a6dbd675a57f352ca2591b90e738fd86a",
-    "size": 29969
+    "sha256": "5572585e6af6378452eab881011ef50ec4996b679511ab1435cd49aa184250d3",
+    "size": 39928
+  },
+  "pythagoras-in-space-grade8": {
+    "sha256": "6f20b670a9439c54a3751306339334a02d49567a1392c488c269c22092909741",
+    "size": 28416
   },
   "pythagoras-introduction-grade9": {
     "sha256": "39159666d1530ad80d81db58f850242e4ad959d100715f50a1b6d901e8c6d27e",
@@ -231,21 +451,25 @@
     "sha256": "64eb0f664c97be98464879a8141911676ae828446238ea907ac1adb10e024799",
     "size": 31664
   },
+  "rate-of-change-grade8": {
+    "sha256": "c01034de2d172be57e2763ea6509686780b414eac2192649e11490b2d6cbe194",
+    "size": 43838
+  },
   "rational-equations-grade9": {
     "sha256": "752cd57e46dd949a160ef1571368e187522334c0492a635dafabb116326ea5cb",
     "size": 23144
   },
   "reading-graphs-grade9": {
-    "sha256": "b27666260ecba694f69856f7e658b9c1d88b45bb7fdf31fcf98ba6e562e3a6ee",
-    "size": 32414
+    "sha256": "452e5508a9581172ef7afd449b0b57239d95b574cab95814586585790326804e",
+    "size": 32413
   },
   "rectangle-properties-grade9": {
     "sha256": "56cea93d44aec504ec9b9797f848354d0a876b1ccaf686947eca55e2649f2204",
     "size": 34749
   },
   "rectangle-square-area-grade9": {
-    "sha256": "39e8c4346c49a2d294501dfc3af0a83be19279023145452c8338c6f23ea5178e",
-    "size": 27998
+    "sha256": "c5202e7e01565e0ee0697ed3b0731559670c4782021b52c29add2d7b80cac395",
+    "size": 37686
   },
   "rhombus-properties-grade9": {
     "sha256": "b7ed0dd16d2f24ec3671752b318f0ff0625e0b4ac8650e6087f7c56eb34342f5",
@@ -256,44 +480,80 @@
     "size": 28912
   },
   "sadnat-hayachasim": {
-    "sha256": "56cff777109b89aaefaded62a23a2ac62b3cc0b0bead68a56d3084724a4d519d",
-    "size": 27257
+    "sha256": "4a32607a7269ab8aabd92a46daf9dd95dd53eae1f31f782b16a875a618630acf",
+    "size": 41051
+  },
+  "safa-algebrait-grade7": {
+    "sha256": "4d66e12b3157f6be97a4f33babd3d1b88b0de3aed21ec601b07833072d702f14",
+    "size": 35799
   },
   "same-side-interior-angles-grade9": {
     "sha256": "806e3ab9ffad6d92526501be2ec3a79d9917f7f5f585e18876bf4d3dc671cd54",
     "size": 34839
   },
+  "scale-grade8": {
+    "sha256": "2ad17c8575ea6204f5fad233d6b158a582f16aab5a5dcd5d21421081234cd7ec",
+    "size": 35040
+  },
   "schum-hazaviyot": {
     "sha256": "3113dfa84b7351d842c74dc1488e205b97201c3c6802ec34b7b21839881c2e68",
     "size": 49376
+  },
+  "shchiut-yachasit": {
+    "sha256": "5551bb616293707455ea08c84ee10cccf3d3295af7b052d2928f9233a275300d",
+    "size": 37910
   },
   "shetach-vehekef": {
     "sha256": "0a8e7321c2310632046cc8e43bff5fd8984791702decb3434d7d34a38c9c60c3",
     "size": 28690
   },
   "shinui-baachuzim": {
-    "sha256": "0e422ccd07184d77b02663e9acb418cf4f59da41fb64771b6881035298702f32",
-    "size": 30575
+    "sha256": "c5707abe48aa23ed4be1792b8a0a98e5c951c425653d5d5126de02156fe19d56",
+    "size": 44990
   },
   "shipua-kavi": {
-    "sha256": "e7c30e3ff9a7d7de6a9e1a4ed0cd8bc4b77dfcb3d96db5f0c7d0aa8a4a0a26b5",
-    "size": 31131
+    "sha256": "9051888b9f9caa05d7ba0d5fd343d6d3c7291bbd387e553ca524c06e06bdb85d",
+    "size": 42168
   },
   "shivrim-shkulim": {
     "sha256": "08c081ba852724c0fd5fc9d7ebf7876085f5b26e04d9a8b46a3f24bda6693f80",
     "size": 26065
   },
+  "shloshet-hayitsugim-shel-mishvaa": {
+    "sha256": "f83fc9e89163e2daac7049555f3c08b0cef1e55982cb5f6e0787c4b45a5bbc95",
+    "size": 37973
+  },
   "shnei-yesharim": {
     "sha256": "1879562f67292002ef7859da0881c878999590fbf8449e177c5ad39f68969426",
     "size": 34775
+  },
+  "shoresh-hatsela": {
+    "sha256": "483175e1fed72f8267df47186c4d27233d786b8bda09d3d6ecacc495f146c1ff",
+    "size": 28887
   },
   "sides-angles-relations-grade9": {
     "sha256": "e8c76bdc24a06fc86e16a40a8964e08d7051409f3020b668537ac1cdfb7afcba",
     "size": 33498
   },
+  "sidur-peulot": {
+    "sha256": "9ae0c44e4680a124a7f376edc48c2231fcae4cb81f9d44a43f32f84edf70d3a4",
+    "size": 28882
+  },
+  "similar-triangles-area-ratio-grade8": {
+    "sha256": "83d17a95914eb02b937335b53680a11072314885c6bbdcc0a5c0bdf96736e23c",
+    "size": 25543
+  },
+  "simplify-then-solve-grade7": {
+    "sha256": "0b867ead3674af6309929d92d849050588d4f78795c6fba6f6952316c6c4d146",
+    "size": 32278
+  },
   "sipur-vedmut": {
     "sha256": "1d7b5ad1121b156109fbf6a251a98a03fae40fae0ad97b6e1cb2732dad3a75f5",
     "size": 29945
+  },
+  "slope-line-through-origin-grade8": {
+    "sha256": "7e73b55d97cdbe4e4db315e5a8de0adc4a4748901309aad614818c858d764700",
+    "size": 35682
   },
   "special-triangles-review-grade9": {
     "sha256": "dec2cafe3ced6ac471eb1783d4920687360e8f23deda026539afed9f037c5311",
@@ -308,12 +568,36 @@
     "size": 34705
   },
   "square-roots-grade9": {
-    "sha256": "933408769943369e9cfe443f16c8b1f88da0257d35689edb9b5b3c8ded75a6dc",
-    "size": 23341
+    "sha256": "3a66b2669c503fe96f39ec86248c812b95e74f8bcbc8daca53916ef7afb35de4",
+    "size": 23694
+  },
+  "successive-percent-changes-grade8": {
+    "sha256": "20fe215e304758f192bf7e6b974bd1740399cabc82c04a069704f9081dd7b266",
+    "size": 31301
+  },
+  "summary-review-grade8": {
+    "sha256": "1c05585ccf91736c8f391813c4fa4e05cb342b6cf3ffb5bc88f560af186f9200",
+    "size": 29546
+  },
+  "summative-assessment-grade8": {
+    "sha256": "81cfa5438bd4e63186c793f9d0315dbbf6630f91fa9b525943680ff37943bd70",
+    "size": 23691
+  },
+  "systems-algebraic-solution-grade8": {
+    "sha256": "50e7c749970d09b7cfc94784c4d1b6a9c4d0c2fbc66ee1f47c2bd48cd1069dd4",
+    "size": 36352
+  },
+  "systems-word-problems-grade8": {
+    "sha256": "5ab6b44c88b237e098fd7eac68e3e0c2a2f5192bbc69427d5bcfd4db2ad82279",
+    "size": 34348
   },
   "tavlat-hashkichut": {
     "sha256": "3bf056c7e663fbbddc443959fcd311915577a4cf38b1b1472575c0c55c25f558",
     "size": 45230
+  },
+  "tevah-vekuviya-kz": {
+    "sha256": "385ef795654376c4ec97635a73f33768dbc24146c20b34bcaa743266f58f2323",
+    "size": 26217
   },
   "trapezoid-properties-grade9": {
     "sha256": "cd1a495b169d26127a33600eef6e11de9387408ffb48c99b991f00989ca1693f",
@@ -324,12 +608,24 @@
     "size": 26852
   },
   "triangle-area-grade9": {
-    "sha256": "f734704a095fa2108017cd27ecddf1917871fd842c64f113ce538a5333491904",
-    "size": 31815
+    "sha256": "28b7708a45c32a9a7b5ce4e2d27f7a03fffc51c3121ce4263d5a49ce9422af81",
+    "size": 41807
   },
   "triangle-computational-geometry-grade9": {
     "sha256": "c1eb54f29ad35d2406e4610f914a5db9a190365c55ac7aa75611f8eb0d23045d",
     "size": 28726
+  },
+  "triangle-congruence-proofs-grade8": {
+    "sha256": "0975979e150bae387dd62d13eadf87d5c867cc26cb0c12338181d9dd6719d6da",
+    "size": 35682
+  },
+  "triangle-median-grade8": {
+    "sha256": "b83cef0046c9fb4035a168444b6b789f0d1a1bfbba33bc685178a850bb62b80e",
+    "size": 32450
+  },
+  "triangle-similarity-proof-grade8": {
+    "sha256": "055601500eb95a97f8889e63e006d1d3e90507f48a3dd76f7611a656af2e047b",
+    "size": 33901
   },
   "triangular-prism-surface-grade9": {
     "sha256": "0aaef9d2b0db1f19ee408f38d6f7b8e3d65b80480b064709e60dcb0bb5f86a96",
@@ -343,13 +639,21 @@
     "sha256": "e6cdc33b9b190569e2859433b861d2b95b3290dc091b4edd8e9ce0fc89ebd55d",
     "size": 29399
   },
+  "two-data-sources-grade8": {
+    "sha256": "f0bb14c07794631f649f8fe0f5ec6bc2da608ea319be41be0d013fc822eabccd",
+    "size": 32030
+  },
   "tzayid-hazaviyot": {
-    "sha256": "e75449ee48f7c67e941bf4ec98b1e48ffd5ba09231c8fbd2566d5ecaed7e00de",
-    "size": 32025
+    "sha256": "c26944fcd89487f0dbfbe33d6a4d086ad21d7207bdb58328f06d795a6b09b062",
+    "size": 41977
   },
   "tzir-hazman": {
     "sha256": "ca46dcf731cf39a0f55b48900aed5af9a24fed34ba2efc577f137bb56f862252",
     "size": 28928
+  },
+  "word-problems-choosing-unknowns-grade8": {
+    "sha256": "13d46778513f91b5debc7597028ab3afab56717c5a7d4bf22fbfd13bf207946d",
+    "size": 36721
   },
   "word-problems-grade9": {
     "sha256": "aab37e7fe24ece0c0b77b721e6687742482cb123a62c771566f9260cfce9cb6b",

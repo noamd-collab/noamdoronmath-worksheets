@@ -17,7 +17,7 @@ from author_quality import prepare_didactics
 from authoring_context import AuthoringContextError, build_authoring_context
 from runtime_catalog import catalog
 
-QWEN_HOSTS={'token-plan.maas.qwencloudapi.com','dashscope.aliyuncs.com','dashscope-intl.aliyuncs.com','dashscope-us.aliyuncs.com','cn-hongkong.dashscope.aliyuncs.com'}
+QWEN_HOSTS={'dashscope.aliyuncs.com','dashscope-intl.aliyuncs.com','dashscope-us.aliyuncs.com','cn-hongkong.dashscope.aliyuncs.com'}
 
 
 def qwen_chat_url(base):
@@ -36,9 +36,11 @@ def qwen_chat_url(base):
 # Provider switch. Unset or empty keeps the unchanged Qwen path. Gemini has one
 # fixed OpenAI-compatible endpoint and a closed model list.
 AUTHOR_PROVIDER_ENV='TEACHER_AUTHOR_PROVIDER'
-AUTHOR_PROVIDERS=('qwen','gemini')
+AUTHOR_PROVIDERS=('qwen','gemini','openai')
 GEMINI_CHAT_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 GEMINI_MODELS=('gemini-3.8-flash',)
+OPENAI_CHAT_URL='https://api.openai.com/v1/chat/completions'
+OPENAI_MODELS=('gpt-6.1-terra','gpt-6.1-sol','gpt-5-mini')
 GEMINI_REPLY_RULE=(
     ' Reply with exactly one JSON object and nothing else. It must conform to sourceSchema in the user '
     'message: the same field names, every required field, the exact array lengths and no other fields. '
@@ -60,7 +62,8 @@ def author_config(api_key=None, base_url=None, model=None):
     Each provider reads only its own credential, so one provider's key can
     never be sent to the other provider's host.
     """
-    if author_provider()=='gemini':
+    selected=author_provider()
+    if selected=='gemini':
         # Explicit Qwen-style arguments are refused, never forwarded to Google.
         if api_key is not None or base_url is not None:
             reject('PROVIDER_CONFIG_INVALID','Gemini uses its dedicated credential and fixed endpoint')
@@ -71,6 +74,16 @@ def author_config(api_key=None, base_url=None, model=None):
         if chosen not in GEMINI_MODELS:
             reject('PROVIDER_CONFIG_INVALID','Gemini model is outside the closed allowlist')
         return key,GEMINI_CHAT_URL,chosen
+    if selected=='openai':
+        if api_key is not None or base_url is not None:
+            reject('PROVIDER_CONFIG_INVALID','OpenAI uses its dedicated credential and fixed endpoint')
+        key=os.environ.get('OPENAI_API_KEY')
+        if not key:
+            reject('PROVIDER_NOT_CONFIGURED','Configure OPENAI_API_KEY on the private worker')
+        chosen=model or os.environ.get('OPENAI_MODEL') or OPENAI_MODELS[0]
+        if chosen not in OPENAI_MODELS:
+            reject('PROVIDER_CONFIG_INVALID','OpenAI model is outside the closed allowlist')
+        return key,OPENAI_CHAT_URL,chosen
     key=api_key or os.environ.get('QWEN_API_KEY') or os.environ.get('DASHSCOPE_API_KEY')
     base=base_url or os.environ.get('QWEN_BASE_URL')
     chosen=model or os.environ.get('QWEN_MODEL')
@@ -85,12 +98,23 @@ def author_config(api_key=None, base_url=None, model=None):
 def author_body(target, body, example=None):
     """Return the request body this provider accepts. Qwen: the same object.
 
+    OpenAI uses Server-Sent Events (stream=true with include_usage=true) so long
+    structured completions never hit an upstream non-streaming gateway timeout.
     Google rejects the strict worksheet schema ("too many states for serving"),
     so Gemini gets response_format json_object and low reasoning effort. The
     full schema travels in the user message as sourceSchema, with one short
     valid example. Local validation remains the only authority. Idempotent:
     request_author_json applies it again as a guard for every caller.
     """
+    if target==OPENAI_CHAT_URL:
+        if not isinstance(body,dict):
+            reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
+        opts=body.get('stream_options')
+        if body.get('stream') is True and isinstance(opts,dict) and opts.get('include_usage') is True:
+            return body
+        if opts is not None and not isinstance(opts,dict):
+            reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
+        return {**body,'stream':True,'stream_options':{**(opts or {}),'include_usage':True}}
     if target!=GEMINI_CHAT_URL:
         return body
     form=body.get('response_format') if isinstance(body,dict) else None
@@ -422,28 +446,253 @@ def derive_author_parameters(lesson, cap, payload):
 
 
 
+_SSE_LINE_LIMIT=MAX_JSON_BYTES+100_001
+_SSE_WIRE_LIMIT=16*1024*1024
+_SSE_MAX_EVENTS=100_000
+_SSE_PREFIXES=(b'data:',b':',b'event:',b'id:',b'retry:')
+
+
+def _check_stream_deadline(response, deadline):
+    if deadline is None:
+        return
+    remaining=deadline-time.monotonic()
+    if remaining<=0:
+        raise TimeoutError('Provider stream timed out')
+    try:
+        fp=getattr(response,'fp',None)
+        raw_fp=getattr(fp,'raw',None)
+        sock=getattr(raw_fp,'_sock',None)
+        if sock is not None and callable(getattr(sock,'settimeout',None)):
+            sock.settimeout(max(0.05,remaining))
+    except Exception:
+        pass
+
+
+def _read_openai_stream(response, deadline=None):
+    """Read an OpenAI SSE chat.completion.chunk stream into a canonical envelope.
+
+    Enforces a monotonic wall-clock deadline across the entire stream (not only
+    inter-chunk socket inactivity), bounds wire bytes, event count and assembled
+    UTF-8 content bytes, and preserves non-SSE JSON test doubles unchanged.
+    """
+    import io
+    headers=getattr(response,'headers',None)
+    ctype=(headers.get('Content-Type') or '') if hasattr(headers,'get') else ''
+    is_event_stream='text/event-stream' in ctype.lower()
+    if not callable(getattr(response,'readline',None)):
+        _check_stream_deadline(response,deadline)
+        raw=response.read(_SSE_WIRE_LIMIT+1)
+        _check_stream_deadline(response,deadline)
+        if not isinstance(raw,bytes):
+            return b''
+        if len(raw)>_SSE_WIRE_LIMIT:
+            reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+        lead=raw.lstrip()
+        if not is_event_stream and not lead.startswith(_SSE_PREFIXES):
+            return raw
+        reader=io.BytesIO(raw)
+        pending=[]
+        wire_bytes=0
+    else:
+        reader=response
+        pending=[]
+        wire_bytes=0
+        if not is_event_stream:
+            while True:
+                _check_stream_deadline(response,deadline)
+                line=reader.readline(_SSE_LINE_LIMIT)
+                if not line:
+                    return b''.join(pending)
+                if len(line)>=_SSE_LINE_LIMIT and not line.endswith(b'\n'):
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+                wire_bytes+=len(line)
+                if wire_bytes>_SSE_WIRE_LIMIT:
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+                pending.append(line)
+                stripped_lead=line.lstrip(b' \t\r\n\xef\xbb\xbf')
+                if not stripped_lead:
+                    continue
+                if stripped_lead.startswith(_SSE_PREFIXES):
+                    break
+                _check_stream_deadline(response,deadline)
+                rest=reader.read(MAX_JSON_BYTES+100_001)
+                _check_stream_deadline(response,deadline)
+                return b''.join(pending)+rest
+
+    pieces=[]
+    content_bytes=0
+    events=0
+    model=None
+    finish_reason=None
+    usage=None
+    saw_chunk=False
+    saw_choice=False
+    saw_refusal=False
+    saw_done=False
+    malformed=False
+    stream_error=False
+    event_data=[]
+    event_bytes=0
+    first_line=True
+
+    def handle_event():
+        nonlocal events,model,finish_reason,usage,saw_chunk,saw_choice,saw_refusal,saw_done,malformed,stream_error,content_bytes,event_bytes
+        if not event_data:
+            return False
+        payload=b'\n'.join(event_data)
+        event_data.clear()
+        event_bytes=0
+        if payload.strip()==b'[DONE]':
+            saw_done=True
+            return True
+        events+=1
+        if events>_SSE_MAX_EVENTS:
+            reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+        try:
+            chunk=json.loads(payload)
+        except (ValueError,RecursionError):
+            malformed=True
+            return True
+        if not isinstance(chunk,dict):
+            malformed=True
+            return True
+        saw_chunk=True
+        returned_model=chunk.get('model')
+        if isinstance(returned_model,str) and returned_model:
+            model=returned_model
+        chunk_usage=chunk.get('usage')
+        if isinstance(chunk_usage,dict):
+            usage=chunk_usage
+        if 'error' in chunk and not chunk.get('choices'):
+            stream_error=True
+            return True
+        choices=chunk.get('choices')
+        if choices is None:
+            if 'usage' not in chunk:
+                malformed=True
+                return True
+            return False
+        if not isinstance(choices,list):
+            malformed=True
+            return True
+        if not choices:
+            return False
+        choice=choices[0]
+        if not isinstance(choice,dict):
+            malformed=True
+            return True
+        saw_choice=True
+        fr=choice.get('finish_reason')
+        if fr is not None:
+            finish_reason=fr if isinstance(fr,str) else 'other'
+        delta=choice.get('delta')
+        if delta is not None:
+            if not isinstance(delta,dict):
+                malformed=True
+                return True
+            if delta.get('refusal') not in (None,''):
+                saw_refusal=True
+            piece=delta.get('content')
+            if piece is not None:
+                if not isinstance(piece,str):
+                    malformed=True
+                    return True
+                piece_bytes=len(piece.encode('utf-8'))
+                content_bytes+=piece_bytes
+                if content_bytes>MAX_JSON_BYTES:
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Invalid provider content')
+                pieces.append(piece)
+        return False
+
+    while True:
+        if pending:
+            line=pending.pop(0)
+        else:
+            _check_stream_deadline(response,deadline)
+            line=reader.readline(_SSE_LINE_LIMIT)
+            if line:
+                if len(line)>=_SSE_LINE_LIMIT and not line.endswith(b'\n'):
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+                wire_bytes+=len(line)
+                if wire_bytes>_SSE_WIRE_LIMIT:
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+        if not line:
+            if event_data:
+                handle_event()
+            break
+        if first_line:
+            first_line=False
+            if line.startswith(b'\xef\xbb\xbf'):
+                line=line[3:]
+        stripped=line.rstrip(b'\r\n')
+        if not stripped:
+            if handle_event():
+                break
+            continue
+        if stripped.startswith(b':'):
+            continue
+        field,sep,val=stripped.partition(b':')
+        if sep and val.startswith(b' '):
+            val=val[1:]
+        if field==b'data':
+            event_bytes+=len(val)
+            if event_bytes>MAX_JSON_BYTES+100_000:
+                reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+            event_data.append(val)
+
+    _check_stream_deadline(response,deadline)
+    if not saw_chunk:
+        return b''
+    if malformed or stream_error:
+        if not saw_choice:
+            bad={'usage':usage,'choices':[]}
+            if model is not None:
+                bad['model']=model
+            return json.dumps(bad,ensure_ascii=False).encode('utf-8')
+        effective_finish=None
+    elif saw_refusal and finish_reason in (None,'stop'):
+        effective_finish='content_filter'
+    else:
+        effective_finish=finish_reason
+    envelope={'usage':usage,'choices':[] if not saw_choice else [
+        {'finish_reason':effective_finish,'message':{'content':''.join(pieces)}}
+    ]}
+    if model is not None:
+        envelope['model']=model
+    return json.dumps(envelope,ensure_ascii=False).encode('utf-8')
+
+
 def fetch_author_reply(target, key, body, measured, timeout):
     """POST one authoring request and return the raw reply bytes.
 
+    OpenAI requests stream SSE chunks and reassemble into the standard chat
+    completion envelope so long completions avoid upstream 60s gateway timeouts.
     Only HTTP 429 and 503 are tried again, once, after a bounded wait: such a
     reply carries no completion. Any other outcome, and every HTTP 200, is
     final, so a delivered completion is never requested twice. Failures are
     raised after the handler ends, so no provider exception, header or body
     is chained to the engine error.
     """
+    streaming=target==OPENAI_CHAT_URL
+    if streaming:
+        body=author_body(target,body)
     data=json.dumps(body).encode()
     opener=build_opener(NoRedirects(),BoundedConnectHTTPS(verified_tls_context()))
+    req_headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'}
+    if streaming:
+        req_headers['Accept']='text/event-stream'
     for attempt in range(1,MAX_ATTEMPTS+1):
         measured['attempts']=attempt
-        req=Request(target,data=data,headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'},method='POST')
+        for stale in ('httpStatus','httpDiagnostic','providerError','timeoutPhase'):
+            measured.pop(stale,None)
+        req=Request(target,data=data,headers=dict(req_headers),method='POST')
         failure=wait=None
         try:
+            attempt_deadline=(time.monotonic()+timeout) if type(timeout) in (int,float) and timeout>0 else None
             with opener.open(req,timeout=timeout) as response:
-                raw=response.read(MAX_JSON_BYTES+100_001)
                 status=getattr(response,'status',200)
-            measured['httpStatus']=status if type(status) is int and 100<=status<=599 else 200
-            for stale in ('httpDiagnostic','providerError'):
-                measured.pop(stale,None)
+                measured['httpStatus']=status if type(status) is int and 100<=status<=599 else 200
+                raw=_read_openai_stream(response,attempt_deadline) if streaming else response.read(MAX_JSON_BYTES+100_001)
             return raw
         except HTTPError as exc:
             measured['httpStatus']=exc.code
@@ -567,7 +816,7 @@ def request_author_json(target, key, body, measured, timeout):
     """One bounded TLS authoring call, shared by pilot and skill-source contracts."""
     # Guard for every caller: Google never receives the strict worksheet schema.
     body=author_body(target,body)
-    measured['provider']='gemini' if target==GEMINI_CHAT_URL else 'qwen'
+    measured['provider']='gemini' if target==GEMINI_CHAT_URL else 'openai' if target==OPENAI_CHAT_URL else 'qwen'
     started=time.monotonic()
     try:
         return parse_author_reply(fetch_author_reply(target,key,body,measured,timeout),measured)

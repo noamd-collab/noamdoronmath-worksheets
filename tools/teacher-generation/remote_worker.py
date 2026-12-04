@@ -27,7 +27,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler
 from urllib.error import HTTPError
-from provider import author_lesson, safe_transport_measurements, safe_usage
+from provider import PROVIDER_ERRORS, author_lesson, safe_transport_measurements, safe_usage
 from gate_policy import public_review_findings, public_teacher_notes, unverified_rows
 from runner import precheck_job, render_job
 from skill_feedback import gate_report
@@ -268,8 +268,26 @@ def failure_detail(error, summary, stage=None):
         if type(summary.get(key)) is int and 0 <= summary[key] <= top:
             detail[key] = summary[key]
     first = summary.get('firstCode')
-    if isinstance(first, str) and re.fullmatch(r'[A-Z_]{1,60}', first):
+    if isinstance(first, str) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,59}', first):
         detail['firstCode'] = first
+    status = summary.get('httpStatus')
+    if type(status) is int and 100 <= status <= 599:
+        detail['httpStatus'] = status
+    provider_err = summary.get('providerError')
+    if isinstance(provider_err, str) and provider_err in PROVIDER_ERRORS:
+        detail['providerError'] = provider_err
+    sel_code = summary.get('selectionCode')
+    if isinstance(sel_code, str) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,59}', sel_code):
+        detail['selectionCode'] = sel_code
+    raw_refusals = summary.get('refusalCodes')
+    if isinstance(raw_refusals, dict):
+        clean_refusals = {
+            code: num for code, num in sorted(raw_refusals.items())[:40]
+            if isinstance(code, str) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,59}', code)
+            and type(num) is int and 0 < num <= 999
+        }
+        if clean_refusals:
+            detail['refusalCodes'] = clean_refusals
     return detail
 
 
@@ -303,6 +321,27 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
         if lost.is_set():
             raise RuntimeError('JOB_LEASE_LOST')
 
+    from provider import author_provider
+    if author_provider() == 'openai':
+        from lean_worker_runner import author_and_render_lean_job
+        try:
+            try:
+                return author_and_render_lean_job(
+                    lesson,
+                    target,
+                    app_dir=HERE,
+                    set_phase=set_phase,
+                    lost_check=lost.is_set,
+                    claimed_at=claimed_at,
+                    metadata=metadata,
+                    summary=state,
+                )
+            except Exception as exc:
+                author_failure = exc
+                raise
+        finally:
+            save_diagnostics()
+
     if not (lesson.get('version') == 3 and enable_skill_revision):
         # Legacy intake, or the ladder switched off: one author call, one render.
         options = {'timeout': 300} if lesson.get('version') == 3 else {}
@@ -311,6 +350,9 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
                 payload = author_lesson(lesson, metadata=metadata, **options)
             except Exception as exc:
                 author_failure = exc
+                for key in ('httpStatus', 'providerError'):
+                    if key in metadata:
+                        state[key] = metadata[key]
                 raise
         finally:
             save_diagnostics()
@@ -374,6 +416,9 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
             author_failure = exc
             draft = session.get('draft')
             if draft is None:
+                for key in ('httpStatus', 'providerError'):
+                    if key in metadata:
+                        state[key] = metadata[key]
                 exc.session = session
                 raise
             state['stage'] = 'source'
@@ -478,7 +523,7 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
                 if not (usable and may_call('author')):
                     raise
                 state['firstCode'] = failure.code
-                for key in ('question', 'gateCode', 'gate'):
+                for key in ('question', 'gateCode', 'gate', 'httpStatus', 'providerError'):
                     state.pop(key, None)
                 metadata.clear()
                 set_phase('authoring')
@@ -579,8 +624,9 @@ def process_job(remote, job, root, *, enable_skill_revision=ENABLE_SKILL_REVISIO
 
 def load_env(path):
     allowed={'QWEN_API_KEY','DASHSCOPE_API_KEY','QWEN_BASE_URL','QWEN_MODEL','TEACHER_GENERATION_SERVICE_KEY','ELEMENTARY_SKILL_PATH','MIDDLE_SKILL_PATH',
+             'LEAN_SKILL_PATH','LEAN_MIDDLE_SKILL_PATH',
              # The author switch and the selected provider's own credential and model (provider.author_config).
-             'TEACHER_AUTHOR_PROVIDER','GEMINI_API_KEY','GEMINI_MODEL'}
+             'TEACHER_AUTHOR_PROVIDER','GEMINI_API_KEY','GEMINI_MODEL','OPENAI_API_KEY','OPENAI_MODEL'}
     for line in Path(path).read_text().splitlines():
         if not line.strip() or line.lstrip().startswith('#') or '=' not in line:continue
         key,value=line.split('=',1);key=key.strip()

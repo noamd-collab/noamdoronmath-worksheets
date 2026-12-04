@@ -25,7 +25,10 @@ import sys
 import tempfile
 from urllib.request import Request, build_opener, HTTPSHandler, HTTPRedirectHandler
 
+sys.dont_write_bytecode = True
+
 ACCOUNT = '94be626240d3c682145e18cf9d2790e7'
+USER_AGENT = 'NoamTeacherRelease/1.0 (+https://www.noamdoronmath.co.il)'
 CANONICAL = 'headless/astro-poc-baseline'
 CLOUD_DIRECTORY = Path('tools/teacher-generation/cloud/cloudflare')
 PLAN_KEYS = {'version', 'target', 'phase', 'sourceSha', 'accountId', 'workerName',
@@ -405,6 +408,14 @@ def execute(plan, context, adapter, ledger_path, *, now=None):
 
 RUNTIME_SECRET_KEYS = {'TEACHER_CLOUD_OPERATOR_KEY', 'TEACHER_GENERATION_SERVICE_KEY',
                        'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}
+CORE_RUNTIME_SECRET_KEYS = {'TEACHER_CLOUD_OPERATOR_KEY', 'TEACHER_GENERATION_SERVICE_KEY'}
+PROVIDER_RUNTIME_SECRET_RULES = {
+    'qwen': ({'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}, {'TEACHER_AUTHOR_PROVIDER'}),
+    'gemini': ({'TEACHER_AUTHOR_PROVIDER', 'GEMINI_API_KEY'},
+               {'GEMINI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+    'openai': ({'TEACHER_AUTHOR_PROVIDER', 'OPENAI_API_KEY'},
+               {'OPENAI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+}
 
 
 def runtime_secrets(path, repo, operator_key):
@@ -420,7 +431,14 @@ def runtime_secrets(path, repo, operator_key):
             result[key] = value
         return result
     values = json.loads(path.read_text(), object_pairs_hook=unique)
-    require(isinstance(values, dict) and set(values) == RUNTIME_SECRET_KEYS, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    require(isinstance(values, dict), 'RUNTIME_SECRET_NAMES_MISMATCH')
+    provider = values.get('TEACHER_AUTHOR_PROVIDER', 'qwen')
+    require(isinstance(provider, str) and provider in PROVIDER_RUNTIME_SECRET_RULES, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    required_provider_keys, optional_provider_keys = PROVIDER_RUNTIME_SECRET_RULES[provider]
+    required_keys = CORE_RUNTIME_SECRET_KEYS | required_provider_keys
+    allowed_keys = required_keys | optional_provider_keys
+    keys = set(values)
+    require(required_keys <= keys <= allowed_keys, 'RUNTIME_SECRET_NAMES_MISMATCH')
     require(all(isinstance(v, str) and 0 < len(v) <= 8192 and not any(ord(c) < 32 for c in v)
                 for v in values.values()), 'RUNTIME_SECRET_VALUE_INVALID')
     require(re.fullmatch(r'[a-f0-9]{64}', values['TEACHER_CLOUD_OPERATOR_KEY'])
@@ -535,7 +553,8 @@ class WranglerAdapter:
         require(path in ('/operator/status', '/operator/preflight', '/operator/activate', '/operator/deactivate'), 'OPERATOR_PATH_DENIED')
         require(self.origin is not None, 'VERIFIED_ORIGIN_REQUIRED')
         data = canonical_json(body).encode() if body is not None else None
-        headers = {'Authorization': 'Bearer ' + self._token, 'Cache-Control': 'no-cache'}
+        headers = {'Authorization': 'Bearer ' + self._token, 'Cache-Control': 'no-cache',
+                   'User-Agent': USER_AGENT}
         if data is not None: headers['Content-Type'] = 'application/json'
         request = Request(self.origin + path, data=data, headers=headers,
                           method='POST' if data is not None else 'GET')

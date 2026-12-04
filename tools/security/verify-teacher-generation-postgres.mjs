@@ -381,4 +381,112 @@ try {
     await as('postgres');assert.deepEqual(await oldState(),before);
   });
 
+  await as('postgres');
+  await db.exec('alter table auth.identities add column identity_data jsonb');
+  const paidMonthly = '55555555-5555-4555-8555-555555555555';
+  const paidYearly = '66666666-6666-4666-8666-666666666666';
+  const unpaidUser = '77777777-7777-4777-8777-777777777777';
+  for (const [uid, sub, mail] of [
+    [paidMonthly, 'google-monthly', 'monthly@example.test'],
+    [paidYearly, 'google-yearly', 'yearly@example.test'],
+    [unpaidUser, 'google-unpaid', 'unpaid@example.test'],
+  ]) {
+    await query('insert into auth.users(id) values($1)', [uid]);
+    await query("insert into auth.identities(user_id,provider,provider_id,identity_data) values($1,'google',$2,$3)",
+      [uid, sub, { email: mail, email_verified: true }]);
+  }
+  const grantSecret = 'test-secret-0123456789abcdefghijklmnopqrstuvwxyz';
+  for (const file of [
+    '20261126020000_teacher_entitlements.sql',
+    '20261130120000_teacher_entitlements_grow_plans.sql',
+    '20261201120000_teacher_entitlements_cancel.sql',
+    '20261202020000_teacher_generation_paid_entitlements_daily_cap.sql',
+  ]) {
+    await db.exec(await readFile(path.join(root, 'supabase/migrations', file), 'utf8'));
+  }
+  await query('insert into noam_teacher_access.grant_secret(secret) values($1)', [grantSecret]);
+  await as('anon');
+  await query('select public.noam_teacher_access_grant($1,$2,$3,$4,$5,$6)',
+    [grantSecret, 'grow-monthly-1', 'monthly@example.test', 'monthly', 35, 3900]);
+  await query('select public.noam_teacher_access_grant($1,$2,$3,$4,$5,$6)',
+    [grantSecret, 'grow-yearly-1', 'yearly@example.test', 'yearly', 365, 40000]);
+
+  await test('paid daily cap migration serves authenticated non-owner callers without 42501 and enforces 3-sheet / 6-attempt caps', async () => {
+    await as('postgres');
+    await db.exec("update noam_teacher_trial.campaign set enabled=false");
+    await db.exec("update public.noam_teacher_generation_workers set updated_at=now()");
+
+    // Owner in role authenticated still receives owner mode.
+    await as('authenticated', google(owner));
+    const ownerQuota = await quota();
+    assert.equal(ownerQuota.mode, 'owner');
+    assert.equal(ownerQuota.active, true);
+
+    // Non-owner unpaid / trial teacher in role authenticated receives trial mode (not 42501),
+    // and still cannot call service-only generation_entitlement(uuid) or read generation_plan_limits.
+    await as('authenticated', google(unpaidUser, { email: 'unpaid@example.test' }));
+    const unpaidClosed = await quota();
+    assert.equal(unpaidClosed.mode, 'trial');
+    assert.equal(unpaidClosed.active, false);
+    assert.equal(unpaidClosed.totalLimit, 5);
+    assert.equal(unpaidClosed.remainingTotal, 5);
+    assert.deepEqual(await query('select * from public.noam_teacher_generation_workers'), []);
+    await denied('select noam_teacher_access.generation_entitlement($1)', [paidMonthly]);
+    await denied('select * from noam_teacher_access.generation_plan_limits');
+
+    // Paid monthly & yearly teachers in role authenticated receive paid mode and can read worker health.
+    await as('authenticated', google(paidMonthly, { email: 'monthly@example.test' }));
+    await query('select public.noam_teacher_access_bind()');
+    const monthlyInitial = await quota();
+    assert.equal(monthlyInitial.mode, 'paid');
+    assert.equal(monthlyInitial.active, true);
+    assert.equal(monthlyInitial.plan, 'monthly');
+    assert.equal(monthlyInitial.dailyLimit, 3);
+    assert.equal(monthlyInitial.remainingToday, 3);
+    assert.equal(monthlyInitial.dailyAttemptLimit, 6);
+    assert.equal(monthlyInitial.remainingAttemptsToday, 6);
+    assert.equal((await query('select * from public.noam_teacher_generation_workers')).length, 1);
+
+    await as('authenticated', google(paidYearly, { email: 'yearly@example.test' }));
+    const yearlyInitial = await quota();
+    assert.equal(yearlyInitial.mode, 'paid');
+    assert.equal(yearlyInitial.active, true);
+    assert.equal(yearlyInitial.plan, 'yearly');
+    assert.equal(yearlyInitial.dailyLimit, 3);
+    assert.equal(yearlyInitial.dailyAttemptLimit, 6);
+
+    // Trigger enforces 3 delivered/active sheets and 6 total attempts per day; failed attempts do not consume sheets.
+    await as('service_role');
+    for (let i = 0; i < 3; i++) {
+      await sample({ owner_id: paidMonthly, status: 'failed', phase: 'failed' });
+    }
+    await as('authenticated', google(paidMonthly, { email: 'monthly@example.test' }));
+    const afterThreeFailed = await quota();
+    assert.equal(afterThreeFailed.remainingToday, 3);
+    assert.equal(afterThreeFailed.remainingAttemptsToday, 3);
+
+    await as('service_role');
+    for (let i = 0; i < 3; i++) {
+      await sample({ ...finished, owner_id: paidMonthly });
+    }
+    await assert.rejects(
+      sample({ ...finished, owner_id: paidMonthly }),
+      e => e.code === 'PT429' && e.message === 'DAILY_GENERATION_LIMIT',
+    );
+    await as('authenticated', google(paidMonthly, { email: 'monthly@example.test' }));
+    const exhausted = await quota();
+    assert.equal(exhausted.remainingToday, 0);
+    assert.equal(exhausted.remainingAttemptsToday, 0);
+
+    // On paidYearly: 6 failed attempts hit DAILY_ATTEMPT_LIMIT even with 0 delivered sheets.
+    await as('service_role');
+    for (let i = 0; i < 6; i++) {
+      await sample({ owner_id: paidYearly, status: 'failed', phase: 'failed' });
+    }
+    await assert.rejects(
+      sample({ ...finished, owner_id: paidYearly }),
+      e => e.code === 'PT429' && e.message === 'DAILY_ATTEMPT_LIMIT',
+    );
+  });
+
 } finally { await db.close(); }

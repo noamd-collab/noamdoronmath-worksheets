@@ -451,7 +451,8 @@ test('game links, iframe documents and old bookmarks open only after a current p
     { who: TEACHER, status: () => new Response(null, { status: 503 }), http: 503, target: null },
     { who: TEACHER, status: { active: true, plan: 'monthly', expiresAt: FUTURE }, http: 200, target: null },
     { who: TEACHER, status: { active: true, plan: 'yearly', expiresAt: FUTURE }, http: 200, target: null },
-    { who: config.ownerUserId, status: {}, http: 200, target: null },
+    { who: config.ownerUserId, status: { active: false }, http: 303, target: '/payment' },
+    { who: config.ownerUserId, status: { active: true, plan: 'yearly', expiresAt: FUTURE }, http: 200, target: null },
   ]) {
     const request = who ? signedIn(who) : new Request('https://www.noamdoronmath.co.il/games/achuzim/play');
     const { options } = backend(who, status);

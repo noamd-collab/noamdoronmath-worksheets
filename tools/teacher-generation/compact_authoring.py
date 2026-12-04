@@ -7,7 +7,7 @@ import re
 from general_source import GeneralSourceError, MAX_BYTES
 from math_tasks import MAX_POWER, MathTaskError, inspect_ast, number, operation
 from numeric_literals import COEFFICIENT, NUMBER_TOKEN, arithmetic_tokens, display_literal, elementary_operations, literal_value
-from source_normalize import normalize_source
+from source_normalize import has_typed_label_context, normalize_source
 
 GEOMETRY = re.compile(r"(point|segment|triangle|angle|polygon):([A-Z]{1,8})")
 OP = {
@@ -428,10 +428,11 @@ EQUATION_CUE = re.compile(r"(?<![א-ת])(?:[בהלו]?משוואה|[בהלו]?ש
 MIDDLE_ATOM = re.compile(rf"(?P<geometric>{GEO_SYMBOLS.pattern}|{SEGMENT_EQUALITY})|"
                          rf"(?P<equation>{LINEAR_SIDE}\s*=\s*{LINEAR_SIDE})|" + PROSE_ATOM.pattern)
 HEBREW_PREFIX = re.compile(r"(?:^|\s)(?:ו[מבכלהש]?|[מבכלהש])$")
+_PROSE_NIQQUD = re.compile(r"[\u05b0-\u05bc\u05c1\u05c2\u05c7]")
 LABEL_CONTEXT = re.compile(
-    r"(?:^|\s)(?:[ובלכמשה]{0,3}(?:נקוד(?:ה|ת|ות)|קטע(?:ים)?|צלע(?:ות)?|זווית|"
-    r"משולש|מרובע|מלבן|ריבוע|מצולע|אלכסון|ישר|ציר|קודקוד|משתנה|נעלם|גובה|תיכון|"
-    r"בסיס|ניצב|יתר|אמצע|אורך|רדיוס|מיתר|קוטר)|ער[ךכ]ו? של)\s+$"
+    r"(?:^|\s)(?:[ובלכמשה]{0,3}(?:נקוד(?:ה|ת|ות)|קטע(?:ים)?|צלע(?:ות)?|שוקיים|זווי(?:ת|ות)|"
+    r"משולש(?:ים)?|מרובע(?:ים)?|מלבן|מלבנים|ריבוע(?:ים)?|מצולע(?:ים)?|אלכסון|אלכסונים|ישר(?:ים)?|ציר(?:ים)?|קודקוד(?:ים)?|משתנה|משתנים|נעלם|נעלמים|גובה|גבהים|תיכון|תיכונים|"
+    r"בסיס(?:ים)?|ניצב(?:ים)?|יתר(?:ים)?|אמצע(?:ים)?|אורך|אורכים|רדיוס(?:ים)?|מיתר(?:ים)?|קוטר|קטרים|אנכים)|ער[ךכ]ו? של)\s+$"
 )
 LABEL_DESCRIPTION = re.compile(r"\s+(?:הוא|היא)\s+(?:ה?גובה|ה?תיכון|ה?צלע|ה?קטע|ה?יתר|ה?בסיס|חוצה זווית|אמצע|משולש|מרובע)(?![א-ת])")
 COORDINATE_CONTEXT = re.compile(r"(?:נקוד(?:ה|ת|ות)|שיעורים|זוג סדור)\s*$")
@@ -440,11 +441,19 @@ NUMBER_LIST_PREFIX = re.compile(
     rf"(?:(?:רשימה|אפשרויות|מספרים)\s*:|(?:התוצאות הן|הערכים הם|המספרים הם))"
     rf"\s*(?:[-−]?{NUMBER_TOKEN.pattern}%?\s*,\s+)*$"
 )
+_VERBAL_COORD_NUM = rf"(?:מינוס\s+|[-−])?{NUMBER_TOKEN.pattern}"
+_VERBAL_COORD_PAIR = rf"{_VERBAL_COORD_NUM}\s+ו(?:[־-]\s*|\s+|(?=מינוס\s+)){_VERBAL_COORD_NUM}"
+VERBAL_COORD_LIST_BEFORE = re.compile(
+    rf"(?<![א-ת])בשיעורים\s+{_VERBAL_COORD_PAIR},\s+$"
+)
+VERBAL_COORD_LIST_AFTER = re.compile(
+    rf"\s+(?:בשיעורים\s+{_VERBAL_COORD_PAIR}|בראשית\s+הצירים)(?![א-תA-Za-z0-9])"
+)
 
 
-def standalone_atom(prose, start, end):
+def standalone_atom(prose, start, end, *, grade=0):
     """Leave dates, ratios, ranges, algebra, identifiers and markup to strict validation."""
-    before, after = prose[:start], prose[end:]
+    before, atom, after = prose[:start], prose[start:end], prose[end:]
     # An ASCII hyphen immediately after a Hebrew prefix is punctuation (מ-25),
     # unlike a unary minus. Handle it on the next unsigned candidate.
     left = before.rstrip()
@@ -459,6 +468,15 @@ def standalone_atom(prose, start, end):
     left_joined = re.search(r"[0-9]\s*[:,.]\s*$", before)
     right_joined = re.match(r"\s*[:,.]\s*[0-9]", after)
     if left_joined or right_joined:
+        if (
+            grade >= 7
+            and not right_joined
+            and len(atom) == 1
+            and "A" <= atom <= "Z"
+            and VERBAL_COORD_LIST_BEFORE.search(before)
+            and VERBAL_COORD_LIST_AFTER.match(after)
+        ):
+            return True
         if not NUMBER_LIST_PREFIX.search(before):
             return False
         if right_joined and not re.match(r",\s+[0-9]", after):
@@ -466,9 +484,8 @@ def standalone_atom(prose, start, end):
     return True
 
 
-def prose_spans(prose, grade):
+def prose_spans(prose, grade, *, previous_label=False):
     start = 0
-    previous_label = False
     scanner = MIDDLE_ATOM if grade >= 7 else PROSE_ATOM
     for match in scanner.finditer(prose):
         first, last = match.span()
@@ -479,7 +496,7 @@ def prose_spans(prose, grade):
             if atom.startswith("-") and HEBREW_PREFIX.search(prose[:first]):
                 first += 1
                 atom = atom[1:]
-            if not standalone_atom(prose, first, last):
+            if not standalone_atom(prose, first, last, grade=grade):
                 continue
             if match.lastgroup in ("geometric", "equation"):
                 if match.lastgroup == "equation" and not EQUATION_CUE.search(prose[:first]):
@@ -507,6 +524,14 @@ def prose_spans(prose, grade):
                         continue
                 elif not (
                     LABEL_CONTEXT.search(prose[:first])
+                    or has_typed_label_context(prose[:first], atom)
+                    or (
+                        atom.isupper()
+                        and 1 <= len(atom) <= 5
+                        and not _PROSE_NIQQUD.search(prose)
+                        and not prose[:first][-1:].isalpha()
+                        and not prose[last:last + 1].isalpha()
+                    )
                     or (atom.isupper() and len(atom) in (2, 3, 4) and LABEL_DESCRIPTION.match(prose[last:]))
                     or (previous_label and LABEL_SEPARATOR.fullmatch(prose[start:first]))
                     or (len(atom) == 1 and re.search(r"[א-ת]", prose))
@@ -611,9 +636,10 @@ def spans(value, grade, *, fraction_notation=False):
     value = re.sub(r"\[\[([-−]?[0-9]+(?:\.[0-9]+)?)\]\]%", r"[[\1%]]", value)
     pieces = re.split(r"(\[\[|\]\])", join_islands(value))
     i = 0
+    previous_label = False
     while i < len(pieces):
         prose = pieces[i]
-        result.extend(prose_spans(prose, grade))
+        result.extend(prose_spans(prose, grade, previous_label=previous_label))
         if i + 1 == len(pieces):
             break
         if pieces[i + 1] != "[[" or i + 3 >= len(pieces) or pieces[i + 3] != "]]":
@@ -638,6 +664,10 @@ def spans(value, grade, *, fraction_notation=False):
             result.append(
                 {"kind": "math", "expression": expression(atom, grade, printed=True)}
             )
+        previous_label = bool(geo) and (
+            bool(LABEL_CONTEXT.search(prose))
+            or (previous_label and bool(LABEL_SEPARATOR.fullmatch(prose)))
+        )
         i += 4
     # Outer whitespace is immaterial. Two adjoining mathematical tokens with
     # only whitespace between them would otherwise print as one number/name.

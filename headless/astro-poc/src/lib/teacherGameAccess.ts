@@ -18,7 +18,7 @@ export function gameEntryFor(pathname: string, routePattern = ''): string | unde
 export async function withPaidGameAccess(
   request: Request, entry: string, serve: () => Promise<Response>, check = requirePaidTeacher,
 ): Promise<Response> {
-  const access = await check(request, { bind: true });
+  const access = await check(request, { bind: true, requireSubscription: true });
   if (!access.ok) return paidTeacherPageRedirect(access, '/teachers/login?returnTo=' + encodeURIComponent(entry));
   const response = await serve();
   const headers = new Headers(response.headers);

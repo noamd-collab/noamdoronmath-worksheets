@@ -66,6 +66,7 @@ import wordProblemsWithEquationsGrade7 from '../data/blog-posts/word-problems-wi
 import workbooksVsPracticeSheets from '../data/blog-posts/workbooks-vs-practice-sheets.json';
 import worksheetsForTeachers from '../data/blog-posts/worksheets-for-teachers.json';
 import worksheetsNoRegistration from '../data/blog-posts/worksheets-no-registration.json';
+import fractionsGrades4To6 from '../data/blog-posts/fractions-grades-4-to-6.json';
 import { SYNCED_BLOG_POSTS } from '../data/blog-posts/synced-index';
 
 export type BlogInlineSegment =
@@ -824,7 +825,10 @@ export const BLOG_POST_CLASSIC_GAP_PATHS = [
 /** Posts imported from the old public Wix blog by scripts/sync-old-blog.mjs. */
 export const BLOG_POST_SYNC_PATHS: string[] = SYNCED_BLOG_POSTS.map((post) => post.path);
 
-/** Locally served blog post paths: the frozen 68, plus anything the old-site sync added. */
+/** Posts written for the current site, kept outside the generated legacy import. */
+const EDITORIAL_POSTS = [fractionsGrades4To6] as BlogPostContent[];
+
+/** All articles reachable through the local post route. */
 export const BLOG_POST_SERVED_PATHS = [
   ...BLOG_POST_M25_PILOT_PATHS,
   ...BLOG_POST_M27_PATHS,
@@ -833,6 +837,7 @@ export const BLOG_POST_SERVED_PATHS = [
   ...BLOG_POST_OPEN07_PATHS,
   ...BLOG_POST_CLASSIC_GAP_PATHS,
   ...BLOG_POST_SYNC_PATHS,
+  ...EDITORIAL_POSTS.map((post) => post.path),
 ];
 
 /** Covered in M26 (blog archives). Kept for docs/history. */
@@ -919,6 +924,7 @@ const ALL_POSTS: BlogPostContent[] = [
   worksheetsForTeachers,
   worksheetsNoRegistration,
   ...(SYNCED_BLOG_POSTS as BlogPostContent[]),
+  ...EDITORIAL_POSTS,
 ] as BlogPostContent[];
 
 export function listPilotBlogPosts(): BlogPostContent[] {
@@ -979,7 +985,7 @@ export function listSyncedBlogPosts(): BlogPostContent[] {
   return SYNCED_BLOG_POSTS as BlogPostContent[];
 }
 
-export function listServedBlogPosts(): BlogPostContent[] {
+export function listFrozenBlogPosts(): BlogPostContent[] {
   return [
     ...listPilotBlogPosts(),
     ...listM27BlogPosts(),
@@ -987,8 +993,11 @@ export function listServedBlogPosts(): BlogPostContent[] {
     ...listM29BlogPosts(),
     ...listOpen07BlogPosts(),
     ...listClassicGapBlogPosts(),
-    ...listSyncedBlogPosts(),
   ];
+}
+
+export function listServedBlogPosts(): BlogPostContent[] {
+  return [...listFrozenBlogPosts(), ...listSyncedBlogPosts(), ...EDITORIAL_POSTS];
 }
 
 function normPath(pathname: string): string {

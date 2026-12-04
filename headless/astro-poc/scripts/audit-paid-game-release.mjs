@@ -53,7 +53,7 @@ export async function auditPaidGames({ app, base, check }) {
     if (!await guestProtected(base, path, target, alias)) failed.push(path);
   });
   check('guest access: catalog, every wrapper and play document, including old links', !failed.length,
-    failed.length ? 'unexpected response at ' + failed.join(', ') : paths.length + ' protected addresses');
+    failed.length ? 'unexpected response at ' + failed.join(', ') : gamePaths.length + ' games, ' + paths.length + ' protected addresses');
 
   // The generic engine and its stylesheet remain shared public assets. Compare
   // their shipped bytes to the local build, as the public-games audit did.

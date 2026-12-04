@@ -89,6 +89,7 @@
 .teacher-sales .sales-price { color: var(--ink); }
 .teacher-sales .sales-price strong { font: 400 clamp(43px,4.5vw,60px)/1.1 'Secular One',sans-serif; }
 .teacher-sales .sales-price span { font-weight: 700; }
+.teacher-sales .sales-price .sales-was { color: #8a8f98; font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; }
 .teacher-sales .sales-plan ul { list-style: none; flex: 1; display: grid; align-content: start; gap: 12px; padding: 18px 0 0; margin-block: 4px 8px; border-block-start: 1px solid var(--sales-line); font-size: 17px; }
 .teacher-sales .sales-plan li { display: flex; align-items: baseline; gap: 10px; }
 .teacher-sales .sales-plan li svg { flex: none; align-self: flex-start; margin-top: 5px; color: var(--teal-dark); }
@@ -106,6 +107,7 @@
 .teacher-sales .sales-price-note { margin: 30px auto 4px; font-size: 15px; text-align: center; }
 .teacher-sales .sales-free { margin-top: 12px; text-align: center; }
 .teacher-sales :is(.sales-free,.sales-questions,.sales-contact) a { display: inline; color: var(--teal-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.teacher-sales .sales-plan-checkout { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .teacher-sales .sales-free svg { vertical-align: middle; }
 
 .teacher-sales .sales-questions { display: grid; padding-top: 0; }

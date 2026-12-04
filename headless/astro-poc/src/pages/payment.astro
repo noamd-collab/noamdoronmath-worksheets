@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CheckoutSecurity from '../components/CheckoutSecurity.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
 import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
-import { isPlanId, PLANS } from '../lib/checkout';
+import { availableTeacherPlans, formatCrossedOutPrice, formatTeacherPrice, isPlanId, PLANS, YEARLY_FREE_MONTHS, type PlanId } from '../lib/checkout';
 import { checkoutSignInPath } from '../lib/checkoutDraft';
 import {
   describeSubscription,
@@ -38,23 +39,32 @@ Astro.response.headers.set('Vary', 'Cookie');
 if (!paymentOpen || existing.state !== 'none') Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 // Prices come from the one place the Grow notification also reads.
-const yearlySaving = PLANS.monthly.price * 12 - PLANS.yearly.price;
+const offer = purchase.offer;
+const availability = availableTeacherPlans(purchase.linkEnv);
+// While new purchases are closed (no Grow product for either plan) the page
+// still shows the whole checkout form, so the customer and the payment
+// provider's site review see every field, the consent and the terms before
+// payment. The submit can be pressed: it checks the details and the consent
+// and then says that purchase is not open yet. Nothing is sent or kept.
+const purchaseClosed = !availability.monthly && !availability.yearly;
+const monthlyPeriod = offer.promotion ? ' לחודש הראשון' : ' לחודש';
+const yearlySaving = PLANS.monthly.price * 11 + offer.prices.monthly - offer.prices.yearly;
 const plans = [
   {
-    id: 'monthly',
+    id: 'monthly' as PlanId,
     name: 'חודשי',
-    price: PLANS.monthly.price,
-    priceLabel: `${PLANS.monthly.price} ש״ח לחודש`,
-    note: `גישה לכלי המורים. כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.`,
-    meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת, בלי דמי ביטול: הגישה נשארת עד סוף החודש ששולם, והחידוש נעצר.',
+    price: formatTeacherPrice(offer.prices.monthly),
+    priceLabel: `${formatTeacherPrice(offer.prices.monthly)} ש״ח${monthlyPeriod}`,
+    note: `${offer.promotion ? `מחודש התשלום השני המחיר הוא ${PLANS.monthly.price} ש״ח לחודש. ` : ''}גישה לכלי המורים. כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}. החיוב חוזר כל חודש בהוראת קבע, עד שמבטלים.`,
+    meta: 'מתחדש אוטומטית כל חודש. אפשר לבטל בכל עת. החיובים הבאים נעצרים בתוך שלושה ימי עסקים ממסירת הודעת הביטול. הגישה נשמרת עד סוף החודש ששולם. על חודש ששולם אין החזר, חוץ מביטול בתוך 14 יום מהרכישה הראשונה: החזר על החלק שעוד לא נוצל, בניכוי דמי ביטול של 5%.',
   },
   {
-    id: 'yearly',
+    id: 'yearly' as PlanId,
     name: 'שנתי',
-    price: PLANS.yearly.price,
-    priceLabel: `${PLANS.yearly.price} ש״ח לשנה`,
-    note: `גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${yearlySaving} ש״ח לעומת 12 חודשים במסלול החודשי.`,
-    meta: 'תשלום אחד. לא מתחדש אוטומטית.',
+    price: formatTeacherPrice(offer.prices.yearly),
+    priceLabel: `${formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה, כולל מע״מ`,
+    note: `${offer.promotion ? `מחיר רגיל: ${offer.regular.yearly} ש״ח. ` : `${YEARLY_FREE_MONTHS} חודשים חינם! `}גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת 12 חודשים במסלול החודשי.`,
+    meta: 'תשלום אחד. לא מתחדש אוטומטית. ביטול בתוך 14 יום מהרכישה: החזר בניכוי הימים שנוצלו ודמי ביטול של 5%. אחר כך: הימים שנוצלו מחושבים לפי המחיר החודשי הרגיל (39 ש״ח לחודש), והיתרה, אם נשארה, מוחזרת.',
   },
 ];
 ---
@@ -116,7 +126,7 @@ const plans = [
 </BaseLayout>
 ) : paymentOpen ? (
 <BaseLayout
-  title="תשלום על גישה לאזור המורים | נועם דורון מתמטיקה"
+  title="תשלום על אזור המורים | נועם דורון מתמטיקה"
   description="בחירת מסלול, פרטי הלקוח ותשלום מאובטח דרך Grow: מסלול חודשי בהוראת קבע מתחדשת, או מסלול שנתי בתשלום אחד."
   activeNav="teachers"
   skipHref="#checkout-main"
@@ -133,20 +143,9 @@ const plans = [
 
     <header class="co-head">
       <h1>תשלום על גישה לאזור המורים</h1>
-      {signedIn ? (
-        <p class="co-lede">
-          בוחרים מסלול, ממלאים פרטים וממשיכים לדף התשלום המאובטח. המסלול החודשי הוא הוראת קבע
-          שמתחדשת כל חודש עד שמבטלים. המסלול השנתי הוא תשלום אחד ואינו מתחדש.
-        </p>
-      ) : (
-        <p class="co-lede">
-          בוחרים מסלול, ממלאים פרטים, מתחברים עם Google וממשיכים לדף התשלום המאובטח. המסלול החודשי הוא
-          הוראת קבע שמתחדשת כל חודש עד שמבטלים. המסלול השנתי הוא תשלום אחד ואינו מתחדש.
-        </p>
-      )}
       <p class="co-lede">
-        המנוי כולל את משחקי הלמידה של אליהו, בחירת שאלות מהמאגר, הרכבת דף עם תשובות, הדפסה וייצוא ל־Word.
-        יצירת דפים חדשים בבינה מלאכותית אינה חלק מהגישה.
+        הגישה כוללת את כלי המורים: בחירת שאלות מהמאגר, הרכבת דף עם תשובות, הדפסה, ייצוא ל־Word ויצירת דפים חדשים עם AI.
+        המנוי כולל גם את המשחקים של אליהו לכל נושאי חטיבת הביניים.
       </p>
     </header>
 
@@ -158,9 +157,12 @@ const plans = [
       data-checkout-form
       data-signed-in={signedIn ? '1' : '0'}
       data-requested-plan={requestedPlan}
+      data-purchase-closed={purchaseClosed ? '1' : undefined}
     >
+      <CheckoutSecurity checkout="teachers" plan={initialPlan} />
       <fieldset class="co-plans">
         <legend>בחירת מסלול</legend>
+        {offer.promotion && <p>הנחת דצמבר של 30% למצטרפים עד סוף 31 בדצמבר 2026, לפי שעון ישראל.</p>}
         {
           plans.map((plan) => (
             <label class="co-plan">
@@ -171,11 +173,14 @@ const plans = [
                 checked={plan.id === initialPlan}
                 required
                 data-plan-price={plan.price}
+                data-plan-period-label={plan.id === 'monthly' ? monthlyPeriod : ' כולל מע״מ'}
+                data-plan-available={availability[plan.id] ? '1' : '0'}
               />
               <span class="co-plan__body">
-                <span class="co-plan__name">{plan.name} — {plan.priceLabel}</span>
+                <span class="co-plan__name">{plan.name} — {!offer.promotion && <><s class="co-plan__was">{formatCrossedOutPrice(PLANS[plan.id].crossedOutPrice)} ש״ח</s> </>}{plan.priceLabel}</span>
                 <span class="co-plan__note">{plan.note}</span>
                 <span class="co-plan__meta">{plan.meta}</span>
+                {!availability[plan.id] && <strong>הרכישה במסלול הזה תיפתח בקרוב.</strong>}
               </span>
             </label>
           ))
@@ -183,7 +188,19 @@ const plans = [
       </fieldset>
 
       <h2 class="co-sub">פרטי הלקוח</h2>
-      <p class="co-hint">כל השדות חובה. הפרטים משמשים לאספקת הגישה, לתיעוד העסקה ולמסמך המס.</p>
+      <p class="co-hint">
+        כל השדות חובה לצורך פתיחת הגישה והפקת מסמך המס.
+        {!signedIn && 'אחרי מילוי הפרטים מתחברים עם Google כדי לשייך את הגישה לחשבון המורים שלך.'}
+      </p>
+      <p class="co-hint co-privacy" data-privacy-notice>
+        <strong>מסירת הפרטים ופרטיות.</strong>
+        אין חובה חוקית למסור את הפרטים, אבל בלעדיהם אי אפשר לרכוש גישה.
+        הפרטים משמשים לפתיחת הגישה, לתיעוד העסקה, להפקת מסמך מס ולטיפול בביטול או בהחזר.
+        הם מועברים ל־Grow, ספק הסליקה, לצורך התשלום ומסמך המס, ופרטי העסקה נשמרים במאגר האתר אצל ספקי האחסון שלו (Wix ו־Supabase).
+        בעל השליטה במאגר: {business.name}, <a href={`mailto:${business.email}`}>{business.email}</a>.
+        יש לך זכות לעיין במידע עליך ולבקש לתקן אותו (סעיפים 13 ו־14 לחוק הגנת הפרטיות).
+        <a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>
+      </p>
 
       <div class="co-grid">
         <label class="co-field">
@@ -237,15 +254,15 @@ const plans = [
 
       <div class="co-consent">
         <label class="co-check">
-          <input type="checkbox" name="terms" value="1" required data-terms-checkbox />
+          <input type="checkbox" name="terms" value="1" required autocomplete="off" data-terms-checkbox />
           <span>
             אני מאשר/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול,
             <span data-plan-consent="monthly" hidden={initialPlan !== 'monthly'}>
-              ורוכש/ת גישה במסלול החודשי: {PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש
+              ורוכש/ת גישה במסלול החודשי: {offer.promotion && <>{formatTeacherPrice(offer.prices.monthly)} ש״ח לחודש הראשון, ולאחר מכן </>}{PLANS.monthly.price} ש״ח לחודש, בהוראת קבע שמתחדשת אוטומטית כל חודש
               עד לביטול.
             </span>
             <span data-plan-consent="yearly" hidden={initialPlan !== 'yearly'}>
-              ורוכש/ת גישה ל־{PLANS.yearly.days} יום ב־{PLANS.yearly.price} ש״ח, בתשלום אחד, בלי חידוש אוטומטי.
+              ורוכש/ת גישה ל־{PLANS.yearly.days} יום ב־{formatTeacherPrice(offer.prices.yearly)} ש״ח כולל מע״מ, בתשלום אחד, בלי חידוש אוטומטי.
             </span>
             <a href="/purchase-terms" target="_blank" rel="noopener">התקנון ותנאי הרכישה</a>
             ·
@@ -258,34 +275,45 @@ const plans = [
         </label>
       </div>
 
+      <p class="co-hint" data-delivery-note>
+        <strong>אספקה.</strong>
+        שירות דיגיטלי, בלי משלוח. אחרי אישור התשלום הגישה נפתחת לחשבון Google שלך בתוך דקות ספורות, ולא יאוחר מ־24 שעות.
+        <a href="/delivery" target="_blank" rel="noopener">מדיניות אספקת השירות</a>
+      </p>
+
       <div class="co-summary" aria-live="polite">
         <span>סה״כ לתשלום</span>
-        <strong><span data-plan-total>{PLANS[initialPlan].price}</span> ש״ח<span data-plan-period>{initialPlan === 'monthly' ? ' לחודש' : ''}</span></strong>
+        <strong><span data-plan-total>{formatTeacherPrice(offer.prices[initialPlan])}</span> ש״ח<span data-plan-period>{initialPlan === 'monthly' ? monthlyPeriod : ' כולל מע״מ'}</span></strong>
       </div>
 
       {signedIn ? (
-        <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+        <button class="co-submit" type="submit">מעבר לתשלום ב־Grow</button>
       ) : (
-        <button class="co-submit" type="submit">המשך לתשלום מאובטח</button>
+        <button class="co-submit" type="submit">המשך להתחברות עם Google</button>
       )}
-      {!signedIn && (
+      {purchaseClosed && (
+        <p class="co-hint" data-purchase-closed-note>
+          הרכישה המקוונת עדיין לא נפתחה, ולכן אי אפשר לשלם כרגע. לחיצה על הכפתור בודקת את הפרטים ואת אישור התקנון בלבד.
+          הפרטים שבטופס לא נשלחים ולא נשמרים, ולא מתבצע חיוב. לשאלות אפשר לפנות לנועם בטלפון
+          <a href={`tel:${business.phoneHref}`}>{business.phone}</a> או בדוא״ל
+          <a href={`mailto:${business.email}`}>{business.email}</a>.
+        </p>
+      )}
+      {!signedIn && !purchaseClosed && (
         <p class="co-hint">
-          הגישה לאזור המורים נפתחת לחשבון Google שאיתו מתחברים, ולכן בשלב הבא מתחברים עם Google, ואז עוברים
-          לדף התשלום. הפרטים שמילאת נשמרים בלשונית הזו בלבד, עד שחוזרים מההתחברות. אם הדפדפן חוסם שמירה,
-          ממלאים אותם שוב.
-          <a data-checkout-login href={checkoutSignInPath(initialPlan)}>כבר יש לך חשבון? התחברות עם Google</a>
+          הפרטים שמילאת נשמרים בלשונית הזו עד החזרה מההתחברות, אם הדפדפן מאפשר זאת.
+          לאחר החזרה מאשרים שוב את תנאי הרכישה וממשיכים ל־Grow.
+          <a data-checkout-login href={checkoutSignInPath(initialPlan)}>אפשר גם להתחבר לפני מילוי הטופס</a>
         </p>
       )}
 
-      <p class="co-pay">
-        התשלום מתבצע בדף התשלום של Grow, חברת תשלומים בעלת רישיון מרשות ניירות ערך. אמצעי התשלום הזמינים
-        לכל מסלול מוצגים שם לפני אישור העסקה. איננו רואים ואיננו שומרים את פרטי הכרטיס או החשבון.
-      </p>
+      <p class="co-pay">חברת התשלומים Grow פועלת ברישיון מרשות ניירות ערך.</p>
       <noscript>
         <p class="co-status" data-state="error">כדי להמשיך לתשלום צריך להפעיל JavaScript בדפדפן.</p>
       </noscript>
       <p class="co-status" role="status" aria-live="polite" data-checkout-status></p>
     </form>
+    {purchaseClosed && <p class="co-pay"><a href={TEACHER_SUBSCRIPTION_PATH}>כבר יש לך מנוי? כניסה למנוי שלי</a></p>}
 
     <section class="co-help" aria-label="עזרה">
       <h2>צריך עזרה?</h2>
@@ -312,6 +340,8 @@ const plans = [
     const totalNodes = document.querySelectorAll('[data-plan-total]');
     const periodNodes = document.querySelectorAll('[data-plan-period]');
     const consentNodes = document.querySelectorAll('[data-plan-consent]');
+    const singlePaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-single]');
+    const recurringPaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-recurring]');
     // A visitor fills the form before signing in. The details wait in this tab
     // only (lib/checkoutDraft.ts), are never sent before sign-in, and are removed
     // once the signed-in form has taken them back. The consent is never kept.
@@ -334,10 +364,17 @@ const plans = [
 
     function syncSummary() {
       const plan = selectedPlan();
+      if (singlePaymentMethods) singlePaymentMethods.hidden = plan !== 'yearly';
+      if (recurringPaymentMethods) recurringPaymentMethods.hidden = plan !== 'monthly';
       const login = form?.querySelector('[data-checkout-login]');
       if (login instanceof HTMLAnchorElement) login.href = checkoutSignInPath(plan);
       totalNodes.forEach((node) => (node.textContent = priceOf(plan)));
-      periodNodes.forEach((node) => (node.textContent = plan === 'monthly' ? ' לחודש' : ''));
+      const radio = form?.querySelector<HTMLInputElement>(`input[name="plan"][value="${plan}"]`);
+      periodNodes.forEach((node) => (node.textContent = radio?.dataset.planPeriodLabel || ''));
+      // The button stays pressable for every plan: a plan that cannot be bought
+      // yet is checked and then reported as closed by the submit handler.
+      const submit = form?.querySelector<HTMLButtonElement>('.co-submit');
+      if (submit) submit.disabled = false;
       consentNodes.forEach((node) => (node.hidden = node.getAttribute('data-plan-consent') !== plan));
     }
 
@@ -359,15 +396,40 @@ const plans = [
         : 'התחברת. נשאר לאשר את התקנון ולעבור לתשלום.';
     }
 
+    // The consent is given on this screen only, for the plan shown on it.
+    function resetConsent() {
+      const consent = form?.querySelector('[data-terms-checkbox]');
+      if (consent instanceof HTMLInputElement) consent.checked = false;
+    }
+
+    // The address follows the chosen plan, so Back from the sign-in returns to it.
+    function rememberPlan(plan: PlanId) {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('plan') === plan) return;
+        url.searchParams.set('plan', plan);
+        history.replaceState(history.state, '', url);
+      } catch {
+        // The address stays as it is; the form still shows the chosen plan.
+      }
+    }
+
     form?.querySelectorAll('input[name="plan"]').forEach((input) => {
       input.addEventListener('change', () => {
-        const consent = form.querySelector('[data-terms-checkbox]');
-        if (consent instanceof HTMLInputElement) consent.checked = false;
+        resetConsent();
         syncSummary();
+        rememberPlan(selectedPlan());
       });
     });
     restoreDraft();
+    resetConsent();
     syncSummary();
+    // Back from the sign-in may restore the page with the box still ticked
+    // (back-forward cache or form restore). The visitor ticks it again.
+    window.addEventListener('pageshow', () => {
+      resetConsent();
+      syncSummary();
+    });
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -378,6 +440,7 @@ const plans = [
       const data = new FormData(form);
       const payload = {
         plan: selectedPlan(),
+        quotedPrice: Number(priceOf(selectedPlan())),
         firstName: String(data.get('firstName') || '').trim(),
         lastName: String(data.get('lastName') || '').trim(),
         phone: String(data.get('phone') || '').trim(),
@@ -386,11 +449,28 @@ const plans = [
         terms: data.get('terms') === '1',
       };
 
-      if (!form.reportValidity()) return;
       const customer = { ...payload, email: String(data.get('email') || '') };
       const validation = validateCustomer(customer);
+      if (!form.reportValidity()) {
+        // The browser marks the field; the reason is also written in Hebrew.
+        if (!validation.ok) {
+          status.textContent = validation.message;
+          status.setAttribute('data-state', 'error');
+        }
+        return;
+      }
       if (!validation.ok) {
         status.textContent = validation.message;
+        status.setAttribute('data-state', 'error');
+        return;
+      }
+
+      // A plan without a Grow product is shown with its terms but cannot be
+      // bought. The details and the consent are checked first, then nothing is
+      // kept, sent or handed to the sign-in.
+      const chosen = form.querySelector<HTMLInputElement>('input[name="plan"]:checked');
+      if (chosen?.dataset.planAvailable !== '1') {
+        status.textContent = 'הפרטים תקינים ואישור התקנון נקלט, אבל הרכישה המקוונת עדיין לא נפתחה. הפרטים לא נשלחו ולא נשמרו, ולא בוצע חיוב.';
         status.setAttribute('data-state', 'error');
         return;
       }
@@ -425,7 +505,7 @@ const plans = [
         status.textContent = 'לא הצלחנו להתחבר לשרת התשלום. אפשר לנסות שוב בעוד רגע.';
         status.setAttribute('data-state', 'error');
       } finally {
-        if (button instanceof HTMLButtonElement) button.disabled = false;
+        syncSummary();
       }
     });
   </script>

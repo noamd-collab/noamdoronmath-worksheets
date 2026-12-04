@@ -9,7 +9,7 @@ import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
 import { TEACHER_PRIVATE_HEADERS } from '../src/lib/teacherAccess';
-import { PLANS } from '../src/lib/checkout';
+import { PLANS, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
 
 const require = createRequire(import.meta.url);
 
@@ -68,7 +68,7 @@ test('the verified public trial is offered only in its window alongside the norm
   const container = await AstroContainer.create();
   for (const active of [true, false]) {
     const html = await container.renderToString(await landing, {
-      props: { trial: { active, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' } },
+      props: { trial: { active, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' }, paidGeneration: false },
     });
     const document = parseHTML(html).document;
     assert.ok(document.querySelector('a[href="/teachers/start"]'));
@@ -82,27 +82,27 @@ test('the verified public trial is offered only in its window alongside the norm
   }
 });
 
-// Noam, 2 Dec 2026: many teachers have attention difficulties, so the page stays
-// short. One headline, two big choices, and everything else behind one click.
-test('the public landing is one short screen: two choices, and the rest folded', async () => {
+// The visible word budget includes the paid-tool description and Noam's introduction.
+test('the public landing keeps both choices visible and the remaining details folded', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
+  const visibleWordLimit = 106;
 
   for (const paymentOpen of [true, false]) {
-    const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen } })).document;
+    const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen, paidGeneration: false } })).document;
     const main = document.querySelector('main')!;
     const folded = [...main.querySelectorAll('details.sales-fold')];
     const unfolded = words(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
     const titles = folded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
-    assert.ok(unfolded + titles <= 90, `${unfolded + titles} words are visible before any click`);
+    assert.ok(unfolded + titles <= visibleWordLimit, `${unfolded + titles} words are visible before any click`);
     assert.equal(main.querySelectorAll('section').length, 2);
     assert.equal(folded.some(fold => fold.hasAttribute('open')), false, 'nothing is open before a click');
     assert.equal(main.querySelectorAll('.sales-choice').length, 2);
     assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
 
-    // Outside a trial the generator does not open for a visitor, so it is not a link.
+    // Outside a trial when paidGeneration is false, the generator does not open for a visitor, so it is not a link.
     const soon = main.querySelector('.sales-choice.soon')!;
     assert.equal(soon.tagName, 'DIV');
     assert.equal(main.querySelector('.sales-choices')!.firstElementChild?.getAttribute('data-teacher-cta'), 'choice_bank');
@@ -115,8 +115,8 @@ test('the public landing is one short screen: two choices, and the rest folded',
     assert.match(bank.textContent!, /דף מהמאגר/);
 
     const pricing = document.querySelector('#pricing')!;
-    assert.equal(pricing.tagName, paymentOpen ? 'DETAILS' : 'DIV', 'the plans are folded; the closed notice is one plain line');
-    if (paymentOpen) assert.match(pricing.querySelector('summary')!.textContent!, new RegExp(`${PLANS.monthly.price} ש״ח לחודש או ${PLANS.yearly.price} ש״ח לשנה`));
+    assert.equal(pricing.tagName, 'DETAILS', 'prices are available to read even when payment is closed');
+    assert.ok(pricing.querySelector('summary')!.textContent!.includes(formatTeacherPrice(teacherOfferAt().prices.yearly)));
     const faq = folded.at(-1)!;
     assert.match(faq.querySelector('summary')!.textContent!, /שאלות נפוצות/);
     assert.ok(faq.querySelectorAll('details').length >= 4, 'the questions stay on the page for readers and for search');
@@ -125,24 +125,30 @@ test('the public landing is one short screen: two choices, and the rest folded',
     for (const gone of ['כאן תופיע פסקת ההיכרות שלי', 'מספיק עם גזור-הדבק']) assert.equal(main.textContent!.includes(gone), false, gone);
   }
 
-  // Inside a trial the generator is the main choice and the bank the second one.
-  const trial = parseHTML(await container.renderToString(Landing, { props: { trial: { active: true, ...dates }, paymentOpen: true } })).document;
+  // Inside a trial (with paidGeneration false) the generator is the main choice and the bank the second one.
+  const trial = parseHTML(await container.renderToString(Landing, { props: { trial: { active: true, ...dates }, paymentOpen: true, paidGeneration: false } })).document;
   const generate = trial.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
   assert.match(generate.textContent!, /יוצרים שיעור עם AI/);
   assert.equal(trial.querySelector('.sales-choices')!.firstElementChild, generate);
   assert.equal(trial.querySelector('.sales-choice.soon'), null);
   assert.equal(trial.querySelector('a.sales-choice[href="/teachers/start"]')!.classList.contains('featured'), false);
 
-  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI». The page says so only from the
-  // moment the quota accepts a paid subscription; until then it says "soon".
+  // Noam, 2 Dec 2026: «המנוי כולל יצירה ב-AI»; on 3 Dec 2026 he closed it again: «כרגע תנעל את
+  // איזור המחולל ותרשום ״בקרוב!!!״». The default rendering is the closed one; paidGeneration: true
+  // is the page as it will be when the generator opens again.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
-  const today = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } }));
-  assert.match(today, /יצירת דפים עם AI מתוכננת להיפתח למנויים במכסה שבועית\./);
-  assert.equal(today.includes('אינה כלולה במנוי'), false);
-  assert.equal(today.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
+  const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
+  assert.match(beforeOpen, /יצירת דפים חדשים עם AI: בקרוב!!!/);
+  assert.equal(text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } })), beforeOpen, 'closed by default');
+  assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
+  assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
   const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
   assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI\./);
   const paid = parseHTML(included).document;
+  const paidMain = paid.querySelector('main')!;
+  const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
+  const paidVisibleWords = words(paidMain) - paidFolded.reduce((sum, fold) => sum + words(fold), 0) + paidFolded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
+  assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   const open = paid.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
   assert.match(open.querySelector('.sales-go')!.textContent!, /כניסה למחולל/);
   assert.equal(open.textContent!.includes('בחינם'), false);
@@ -150,7 +156,7 @@ test('the public landing is one short screen: two choices, and the rest folded',
   assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI/);
 });
 
-test('the public landing defaults to closed checkout and displays the individual prices only when open', async () => {
+test('the public landing always shows prices and links only to available plans', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
@@ -158,10 +164,8 @@ test('the public landing defaults to closed checkout and displays the individual
   const closed = await container.renderToString(Landing, { props: { trial } });
   assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
   assert.equal(section(closed).querySelector('a[href^="/payment"], button, form'), null);
-  assert.match(section(closed).textContent, /הגישה לכלי המורים היא בתשלום. הרכישה תיפתח בקרוב./);
-  for (const forbidden of ['href="/payment', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
-    assert.equal(closed.includes(forbidden), false);
-  }
+  assert.match(section(closed).textContent, /הרכישה במסלול הזה תיפתח בקרוב/);
+  assert.ok(section(closed).textContent.includes(formatTeacherPrice(teacherOfferAt().prices.yearly)));
 
   const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
   const offer = section(open);
@@ -169,7 +173,7 @@ test('the public landing defaults to closed checkout and displays the individual
   assert.equal(offer.querySelectorAll('a[href^="/payment"]').length, 2);
   assert.equal(offer.querySelector('button, input, form'), null);
   assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(text, new RegExp(`${PLANS.yearly.price}\\s*ש״ח לשנה`));
+  assert.match(text, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
   assert.ok(text.includes('הוראת קבע שמתחדשת כל חודש, עד שמבטלים'));
   assert.match(text, /נשארים בחינם/);
   assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
@@ -186,6 +190,16 @@ async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503
   return { response, html, document: parseHTML(html).document };
 }
 
+// Noam, 3 Dec 2026: «כרגע תנעל את איזור המחולל ותרשום ״בקרוב!!!״». A paying teacher sees only that.
+for (const search of ['', '?view=history']) test('while the generator is closed, a paying teacher sees only «בקרוב!!!» at /teachers/generate'+search, async () => {
+  const { response, document } = await render('teacher', search);
+  assert.equal(response.status, 200);
+  const main = document.querySelector('main[data-generator-locked]')!;
+  assert.equal(main.querySelector('.coming-soon-big')!.textContent!.trim(), 'בקרוב!!!');
+  assert.deepEqual([...main.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers/start']);
+  assert.equal(document.querySelectorAll('form,#create-button,#generation-jobs,#generation-history,script[src="/teachers/generation-v3.js"]').length, 0);
+});
+
 test('a denied identity receives a Google sign-in prompt and no private form or scripts', async () => {
   const { response, document } = await render('403');
   assert.equal(response.status, 403);
@@ -194,13 +208,17 @@ test('a denied identity receives a Google sign-in prompt and no private form or 
   assert.equal(document.querySelectorAll('form,script,#generation-jobs').length, 0);
 });
 
-for (const identity of ['owner','teacher'] as const) test(identity+' can access the generator and personal history', async () => {
+for (const identity of ['owner'] as const) test(identity+' can access the generator and personal history', async () => {
   const { response, document } = await render(identity,'?view=history');
   assert.equal(response.status, 200);
   assert.equal(document.querySelector('#generation-form')!.getAttribute('data-draft-owner'), 'test-'+identity);
   assert.equal(document.querySelectorAll('#create-button').length, 1);
   assert.equal(document.querySelectorAll('script[src="/teachers/generation-v3.js"]').length, 1);
   assert.ok(document.querySelector('#generation-history')!.hasAttribute('open'));
+  assert.equal(
+    document.querySelector('#generation-beta-notice')!.textContent.trim(),
+    'המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים',
+  );
 });
 
 test('anonymous history link retains the requested view through sign-in', async()=>{

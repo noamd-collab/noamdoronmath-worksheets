@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
 import { requirePaidTeacher, TEACHER_PURCHASE_PATH } from '../../lib/teacherEntitlement';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
+import { PAID_GENERATION_OPEN } from '../../lib/teacherLandingContent';
 export const prerender = false;
 // Paid tool: the generator and the saved drafts open only for a paid account or the owner.
 const access = await requirePaidTeacher(Astro.request, { bind: true });
@@ -15,12 +16,16 @@ if (!access.ok && access.status !== 403) return new Response(null, {status: acce
 for (const [key,value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(key,value);
 if (!access.ok) Astro.response.status = 403;
 const subscription = access.ok ? describeSubscription(access, Date.now()) : null;
+// While the generator is closed to subscribers (Noam, 3 Dec 2026) a paying
+// teacher sees only «בקרוב!!!»; the owner keeps the generator.
+const locked = access.ok && access.entitlement !== 'owner' && !PAID_GENERATION_OPEN;
 ---
 <BaseLayout companionTeacher={access.ok} title={access.ok ? 'יצירת דף לשיעור | אזור המורים' : 'התחברות ליצירת דפי עבודה | אזור המורים'} description="יצירת טיוטת דף לפי נושא ופרטי השיעור." activeNav="teachers" skipHref="#generation" noindex>
- {access.ok ? <Fragment>
+ {access.ok && !locked ? <Fragment>
  <main id="generation" class="generation" dir="rtl">
   <nav class="generation-top" data-teacher-auth="workspace"><a href="/teachers/start">חזרה לאזור המורים</a><span>יצירת דפי עבודה</span>{subscription && <a href={TEACHER_SUBSCRIPTION_PATH} data-subscription-link>{subscription.shortLine}</a>}<button type="button" data-teacher-logout>התנתקות</button><p id="teacher-auth-status" role="status" aria-live="polite"></p></nav>
   <header><p class="eyebrow">מהשיעור האחרון, לדף הבא</p><h1>מכינים דף לשיעור</h1><p>בוחרים כיתה, נושא ורמה. ממשיכים לפרטי השיעור ולאישור הטיוטה.</p></header>
+  <p id="generation-beta-notice" class="notice beta-notice" role="note">המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים</p>
   <p id="generation-quota" class="notice" role="status" aria-live="polite">בודקים את מכסת היצירה שלך…</p>
   <p id="generator-availability" class="availability" role="status">בודקים אילו נושאים זמינים ליצירה…</p>
   <div id="generation-creator">
@@ -87,7 +92,12 @@ const subscription = access.ok ? describeSubscription(access, Date.now()) : null
  <script src="/teachers/auth.js" defer></script>
  <script src="/teachers/generation-v3.js" defer></script>
  <link rel="stylesheet" href="/teachers/generation.css" />
- </Fragment> : <main id="generation" class="generator-coming-soon" dir="rtl" aria-labelledby="coming-soon-title">
+ </Fragment> : locked ? <main id="generation" class="generator-coming-soon" dir="rtl" aria-labelledby="coming-soon-title" data-generator-locked>
+  <p class="coming-soon-label">אזור המורים</p>
+  <h1 id="coming-soon-title">יוצרים שיעור עם <bdi dir="ltr">AI</bdi></h1>
+  <p class="coming-soon-big">בקרוב!!!</p>
+  <a href="/teachers/start">לכלי המורים</a>
+ </main> : <main id="generation" class="generator-coming-soon" dir="rtl" aria-labelledby="coming-soon-title">
   <p class="coming-soon-label">אזור המורים</p>
   <h1 id="coming-soon-title">יצירת דפי עבודה חדשים עם AI</h1>
   <p>כדי להיכנס למחולל ולדפים שיצרתם, יש להתחבר עם חשבון Google מאומת.</p>
@@ -98,6 +108,7 @@ const subscription = access.ok ? describeSubscription(access, Date.now()) : null
 <style>
  .generator-coming-soon { max-width: 42rem; margin: 3rem auto; padding: 1.5rem; line-height: 1.8; }
  .coming-soon-label { font-weight: 700; color: #315f75; }
+ .coming-soon-big { margin: .5rem 0 1rem; font: 400 clamp(2.2rem, 7vw, 3.4rem)/1.2 'Secular One', 'Secular One Fallback', sans-serif; color: #173f55; }
  .generator-coming-soon h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.35; }
  .generator-coming-soon a { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1rem; margin-top: .5rem; border-radius: .6rem; background: #173f55; color: #fff; font-weight: 700; }
  .generator-coming-soon a:focus-visible { outline: 3px solid #315f75; outline-offset: 4px; }

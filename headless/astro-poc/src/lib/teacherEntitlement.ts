@@ -46,6 +46,8 @@ export interface PaidTeacherOptions extends TeacherAccessOptions {
   /** Attach a paid row that still has no account to this Google account.
    * Pages bind; APIs only read. Either call returns the same status. */
   bind?: boolean;
+  /** Require an active paid period even for the site's owner. */
+  requireSubscription?: boolean;
 }
 
 /** The database functions a teacher's own session may call. */
@@ -191,7 +193,7 @@ export async function paidAccessFor(
   request: Request, access: GoogleTeacher, options: PaidTeacherOptions = {},
 ): Promise<PaidTeacherResult> {
   const config = options.config ?? TEACHER_ACCESS_CONFIG;
-  if (access.userId === config.ownerUserId) {
+  if (!options.requireSubscription && access.userId === config.ownerUserId) {
     return { ...access, entitlement: 'owner', plan: null, paidUntil: null,
       periodStart: null, cancelRequestedAt: null, cancelNotifiedAt: null, renewing: false, pendingCancelNotice: null };
   }
