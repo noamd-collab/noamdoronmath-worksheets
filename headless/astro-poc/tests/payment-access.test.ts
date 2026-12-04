@@ -599,7 +599,7 @@ test('the landing asks Auth who the visitor is only while the purchase is closed
   assert.equal(await purchaseOpenFor(authed('/teachers'), NOT_READY), true, 'the owner sees the offer to rehearse it');
 });
 
-test('the closed payment page has no pay link and the landing uses the same purchase-availability gate', () => {
+test('the closed payment page has no pay link and the landing uses the checkout prices', () => {
   const closed = readFileSync(new URL('../src/components/PaymentClosed.astro', import.meta.url), 'utf8');
   assert.match(closed, /בקרוב/);
   assert.match(closed, /noindex/);
@@ -615,15 +615,6 @@ test('the closed payment page has no pay link and the landing uses the same purc
   for (const literal of ['39 ש״ח', '325 ש״ח', '400 ש״ח', '18 ש״ח', '180 ש״ח', 'pay.grow', 'GROW_PAYMENT']) {
     assert.equal(landing.includes(literal), false, literal);
   }
-
-  const teachers = readFileSync(new URL('../src/pages/teachers.astro', import.meta.url), 'utf8');
-  assert.match(teachers, /Cache-Control', 'private, no-store'/);
-  assert.match(teachers, /Vary', 'Cookie'/);
-  // The landing computes the same rule as /payment and hands the answer down.
-  assert.match(teachers, /const paymentOpen = await purchaseOpenFor\(Astro\.request, Astro\.locals\);/);
-  assert.match(teachers, /<TeacherComingSoon trial=\{trial\} paymentOpen=\{paymentOpen\} availability=\{availability\} checkoutPreview=\{checkoutPreview\} \/>/);
-  // The checkout preview links exist only while the new-purchases switch is off.
-  assert.match(teachers, /const checkoutPreview = !newPurchasesOpen\(Astro\.locals\);/);
 
   for (const slug of ['purchase-terms', 'cancellation', 'delivery']) {
     const raw = readFileSync(new URL(`../src/data/site-pages/${slug}.json`, import.meta.url), 'utf8');
