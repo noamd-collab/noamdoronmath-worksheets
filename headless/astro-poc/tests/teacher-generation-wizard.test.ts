@@ -168,3 +168,86 @@ test('real Chromium paid subscriber wizard populates launch topics without HTMLO
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('real Chromium displays prominent live progress card on desktop and phone for an active job', { timeout: 45000 }, async t => {
+  for (const [label, viewport] of [['desktop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]] as const) {
+    const browser = await puppeteer.launch({ executablePath: resolveTestBrowser(), headless: true });
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.setViewport(viewport);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(String(error)));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.setRequestInterception(true);
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (url.origin !== 'https://wizard.test') return void request.abort();
+      if (url.pathname === '/') return void request.respond({ status: 200, contentType: 'text/html',
+        body: `<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:Arial,sans-serif;background:#fafbf8}${css}</style></head><body>${markup}<script>${script}</script></body></html>` });
+      if (url.pathname === '/teachers/generation-curriculum.json') return void request.respond({ status: 200, contentType: 'application/json', body: catalog });
+      if (url.pathname === '/api/teacherGeneration' && request.method() === 'GET') return void request.respond({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          online: true,
+          quota: { mode: 'owner', active: true, totalLimit: null, remainingTotal: null, startsAt: null, endsAt: null },
+          capabilities: { profile: 'general-skill-source/v1', curriculumSha256: GENERATION_CURRICULUM_SHA256, acceptedIntakeVersions: [2, 3], topics },
+          timingStats: {
+            sampleCount: 3,
+            activeQueueCount: 1,
+            overall: { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 },
+            byTier: { middle: { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 } },
+            byGrade: { '7': { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 } },
+            byTopic: { 'g7:equations': { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 } },
+          },
+          jobs: [{
+            id: '10000000-0000-4000-8000-000000000099',
+            status: 'running',
+            phase: 'authoring',
+            created_at: new Date(Date.now() - 52_000).toISOString(),
+            lesson: { version: 3, gradeNumber: 7, topicId: 'g7:equations', level: 'b', questionCount: 20 },
+          }],
+          history: [],
+        }),
+      });
+      return void request.respond({ status: 204, body: '' });
+    });
+    await page.goto('https://wizard.test/', { waitUntil: 'networkidle0' });
+    await page.waitForSelector('#generation-live-card:not([hidden])');
+    const cardState = await page.evaluate(() => {
+      const card = document.getElementById('generation-live-card')!;
+      const rect = card.getBoundingClientRect();
+      return {
+        hidden: card.hidden,
+        width: rect.width,
+        left: rect.left,
+        right: rect.right,
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        statusHidden: document.getElementById('generation-status')!.classList.contains('visually-hidden'),
+        elapsed: document.getElementById('generation-live-elapsed')!.textContent,
+        estimate: document.getElementById('generation-live-estimate')!.textContent,
+        estimateHint: document.getElementById('generation-live-estimate-hint')!.textContent,
+        step: document.getElementById('generation-live-step')!.textContent,
+        phase: document.getElementById('generation-live-phase')!.textContent,
+      };
+    });
+    assert.equal(cardState.hidden, false);
+    assert.ok(cardState.width > 300);
+    assert.ok(cardState.left >= 0 && cardState.right <= cardState.innerWidth, `${label} card fits horizontally`);
+    assert.equal(cardState.scrollWidth <= cardState.innerWidth, true, `${label} has no horizontal overflow`);
+    assert.equal(cardState.statusHidden, true);
+    assert.match(cardState.elapsed ?? '', /^5[2-4] שניות$/);
+    assert.match(cardState.estimate ?? '', /^עוד כ־10[0-5] שניות$/);
+    assert.equal(cardState.estimateHint, 'סה״כ משוער לדף זה: כ־155 שניות · לפי 3 דפים דומים');
+    assert.equal(cardState.step, 'שלב 2 מתוך 4');
+    assert.equal(cardState.phase, 'מכינים את השאלות…');
+    if (process.env.TEACHER_PROGRESS_CAPTURE_DIR) {
+      await mkdir(process.env.TEACHER_PROGRESS_CAPTURE_DIR, { recursive: true });
+      await page.screenshot({ path: join(process.env.TEACHER_PROGRESS_CAPTURE_DIR, `progress-${label}-${viewport.width}.png`), fullPage: false });
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
