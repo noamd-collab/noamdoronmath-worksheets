@@ -45,6 +45,8 @@ export default defineConfig({
   integrations: [react(), devOnlyRoutes, compactServerBuild()],
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  // Same as astro.config.mjs: the cross-site form check runs in src/middleware.ts.
+  security: { checkOrigin: false },
   server: { host: '127.0.0.1', port: 4337 },
   image: { domains: ['static.wixstatic.com'] },
 
