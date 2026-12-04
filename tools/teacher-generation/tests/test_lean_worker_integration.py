@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -200,6 +201,62 @@ class ShorterSheetSelectionTests(unittest.TestCase):
         self.assertEqual(remote_worker.failure_detail(None, {"stage": "source", "delivered": 16}, None)["delivered"], 16)
         for bad in (100, -1, "16", True):
             self.assertNotIn("delivered", remote_worker.failure_detail(None, {"stage": "source", "delivered": bad}, None))
+
+
+# Draw one coordinate plane at compile, then again from its record the way the render
+# stage does (general_adapters.MIDDLE_BRIDGE). Run in a fresh interpreter so the pinned
+# middle-7.3.4 figkit is the one imported.
+_PLANE_RECORD_SCRIPT = r"""
+import json, sys
+from pathlib import Path
+app, mid, work = map(Path, sys.argv[1:4])
+fig = json.loads(sys.argv[4])
+sys.path[:0] = [str(mid), str(app)]
+import general_adapters as ga
+(work / "figures").mkdir(parents=True)
+drawn_figure = ga._figure(fig, False, 8, work)
+svg = drawn_figure[0]
+drawn = drawn_figure[2] if len(drawn_figure) > 2 else fig  # until 4 December the record was the source figure
+recorded = json.loads((work / "figures" / "q8.json").read_text(encoding="utf-8"))["constructorInput"]
+outcome = {"source": [fig["xr"], fig["yr"]], "drawn": [drawn["xr"], drawn["yr"]], "recorded": recorded == drawn}
+for name, spec in (("fromRecord", drawn), ("fromSource", fig)):
+    (work / "levels.json").write_text(json.dumps([{"questions": [{"fig": svg, "_generalFigure": spec}]}], ensure_ascii=False), encoding="utf-8")
+    try:
+        exec(compile(ga.MIDDLE_BRIDGE, str(work / "content.py"), "exec"), {"__file__": str(work / "content.py"), "__name__": "content"})
+        outcome[name] = "ok"
+    except Exception as exc:
+        outcome[name] = type(exc).__name__
+print(json.dumps(outcome))
+"""
+
+
+class CoordinatePlaneRecordTests(unittest.TestCase):
+    def test_render_stage_redraws_the_wider_window_the_compile_drew(self):
+        # The live g9r:kite run of 4 December 2026 (questions 8 and 15): vertex A at
+        # (0, 4) falls on the y-axis number 4, so the pinned skill refuses the window
+        # the model asked for and the compile draws one two units wider. The record
+        # used to keep the asked window, the render stage redrew that one and the
+        # whole sheet failed with G5_PDF_DOCX_PARITY.
+        kite = {
+            "kind": "coordinate_plane", "xr": [-5, 5], "yr": [-5, 5], "placement": "wide",
+            "points": [{"name": "A", "x": 0, "y": 4}, {"name": "B", "x": 3, "y": 0},
+                       {"name": "C", "x": 0, "y": -3}, {"name": "D", "x": -3, "y": 0}],
+            "segments": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            mid = Path(tmp) / "middle-7.3.4"
+            lwr.install_middle_734_archive(HERE, mid)
+            run = subprocess.run(
+                [sys.executable, "-B", "-c", _PLANE_RECORD_SCRIPT, str(HERE), str(mid), str(Path(tmp) / "work"), json.dumps(kite)],
+                capture_output=True, text=True, timeout=120, env={**os.environ, "MIDDLE_SKILL_PATH": str(mid)},
+            )
+            self.assertEqual(run.returncode, 0, run.stderr[-1500:])
+            outcome = json.loads(run.stdout.strip().splitlines()[-1])
+        self.assertEqual(outcome["source"], [[-5, 5], [-5, 5]])  # the source itself is not changed
+        self.assertEqual(outcome["drawn"], [[-6, 6], [-6, 6]])
+        self.assertTrue(outcome["recorded"])
+        self.assertEqual(outcome["fromRecord"], "ok")
+        self.assertEqual(outcome["fromSource"], "LayoutError")
 
 
 class LeanWorkerIntegrationTests(unittest.TestCase):
