@@ -1,13 +1,12 @@
 # Live games audit in GitHub Actions.
 #
-# Audits games that are already deployed: 14 post-deploy integrity checks across all 20 live
-# games + maznayim-2, screenshots and layout checks at phone and desktop, page audit, drag
-# probes and the zero-pointer flow, and writes the summarize_live.py table directly to
-# GITHUB_STEP_SUMMARY.
+# For a paid-game release the live access check covers the entire deployed catalog.
+# Earlier public releases keep their play-page and asset checks. Screenshots, layout,
+# drag and keyboard checks run separately on a sample built from the same revision.
 # It runs on demand, after publish-baseline completes, and weekly; it is deliberately
 # NOT a pull-request check, because it measures the live site, not the branch.
 #
-# Cost gate. The integrity checks take under two minutes, compare the live site with the
+# Cost gate. The integrity checks compare the live site with the
 # pinned build and run every time. The browser part takes about forty minutes and, with
 # CI_USE_VERIFIED_PAGES=1, never loads the live site: shots-live.mjs builds each game page
 # from the checked-out release, and the other two tools open that same file. Its verdict
@@ -27,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'Comma-separated slugs; empty uses the default 21-game live suite (20 catalog games + maznayim-2)'
+        description: 'Browser sample (comma-separated slugs, default 21). Paid access is always checked for every game.'
         required: false
         default: ''
       base_url:
@@ -46,6 +45,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 concurrency:
   # One queue per branch. The publish and weekly runs all belong to main, so they still
@@ -69,36 +69,31 @@ jobs:
   audit:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # The full audit needs about 43 minutes; the gate adds under one.
-    timeout-minutes: 50
+    # Allow time for the full catalog access checks before the 43-minute browser sample.
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: headless/astro-poc-baseline
+          ref: ${{ github.workflow_sha }}
           fetch-depth: 0
 
-      - name: Align with the currently deployed RELEASE_SHA from main
+      - name: Align the site and access policy with the confirmed Wix deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git fetch origin main
-          RELEASE_SHA=$(git show origin/main:.github/workflows/publish-baseline.yml | awk '/RELEASE_SHA:/ {print $2; exit}')
-          echo "Resolved RELEASE_SHA from main: $RELEASE_SHA"
-          mkdir -p /tmp/game-audit-latest
-          cp -R tools/game-audit/* /tmp/game-audit-latest/ 2>/dev/null || true
-          # The harness comes from the commit this workflow file was read from: main for
-          # the publish and weekly runs, the chosen branch for a manual run.
-          HARNESS_REF=origin/main
-          if git cat-file -e "${GITHUB_WORKFLOW_SHA}^{commit}" 2>/dev/null; then HARNESS_REF="$GITHUB_WORKFLOW_SHA"; fi
-          if git checkout "$HARNESS_REF" -- tools/game-audit 2>/dev/null; then
-            cp -R tools/game-audit/* /tmp/game-audit-latest/
-            echo "Harness from $HARNESS_REF"
-          else
-            echo "::warning::Could not take the harness from $HARNESS_REF; using the copy on headless/astro-poc-baseline."
-          fi
-          if [ -n "$RELEASE_SHA" ] && git cat-file -e "$RELEASE_SHA^{commit}" 2>/dev/null; then
-            git checkout "$RELEASE_SHA"
-            mkdir -p tools/game-audit
-            cp -R /tmp/game-audit-latest/* tools/game-audit/
-          fi
+          set -euo pipefail
+          harness_sha=$(git rev-parse HEAD)
+          release_sha=$(node --input-type=module <<'NODE'
+          import { githubApi, readLiveDeployment } from './.github/scripts/production-release.mjs';
+          const api = githubApi({ token: process.env.GITHUB_TOKEN, repository: process.env.GITHUB_REPOSITORY });
+          const { lastLiveSha } = await readLiveDeployment(api);
+          console.log(lastLiveSha);
+          NODE
+          )
+          git merge-base --is-ancestor "$release_sha" origin/headless/astro-poc-baseline
+          git checkout --detach "$release_sha"
+          git restore --source="$harness_sha" --worktree -- tools/game-audit
+          echo "Site and access policy: $release_sha; audit harness: $harness_sha"
 
       - uses: actions/setup-node@v4
         with:
