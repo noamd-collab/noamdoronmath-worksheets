@@ -323,7 +323,8 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
     assert.match(read(file), /requirePaidTeacher\([^)]*\{ bind: true \}\)/, file + ' binds the paid row on entry');
   }
   // A new route under these folders must be classified here before it ships.
-  const known = new Set([...tools, 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
+  assert.match(read('middleware.ts'), /if \(gameEntry\) return withPaidGameAccess\(/);
+  const known = new Set([...tools, 'pages/teachers/games.astro', 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
     'pages/api/teacherSession.ts', 'pages/api/teacherGeneration.ts', 'pages/api/teacherSubscriptionCancel.ts']);
   const found = [
     ...readdirSync(new URL('../src/pages/teachers', import.meta.url)).map((name) => 'pages/teachers/' + name),
@@ -426,4 +427,44 @@ test('the access result carries the Google identity address that payments are ma
   const result = await requireGoogleTeacher(signedIn(TEACHER), { ...options, fetch: fetcher });
   assert.ok(result.ok);
   assert.equal(result.email, 'Teacher.Google@example.test');
+});
+
+test('game links, iframe documents and old bookmarks open only after a current paid entitlement', async () => {
+  const { gameEntryFor, withPaidGameAccess } = await import('../src/lib/teacherGameAccess');
+  const { ALL_GAMES } = await import('../src/lib/eliyahuGames');
+  assert.equal(gameEntryFor('/teachers'), undefined);
+  assert.equal(gameEntryFor('/math-tools'), undefined);
+  assert.equal(gameEntryFor('/teachers/games'), '/teachers/games');
+  assert.equal(gameEntryFor('/games/eliyahu-pythagoras.html'), '/games/eliyahu-pythagoras');
+  assert.equal(gameEntryFor('/g%61mes/achuzim/play'), '/games/achuzim');
+  assert.equal(gameEntryFor('/unexpected', '/games/[slug]/play'), '/teachers/games');
+  for (const game of ALL_GAMES) {
+    assert.equal(gameEntryFor(game.playPath), '/games/' + game.slug);
+    assert.equal(gameEntryFor('/games/' + game.slug), '/games/' + game.slug);
+  }
+
+  const document = 'private game body';
+  for (const { who, status, http, target } of [
+    { who: '', status: {}, http: 303, target: '/teachers/login?returnTo=%2Fgames%2Fachuzim' },
+    { who: TEACHER, status: { active: false }, http: 303, target: '/payment' },
+    { who: TEACHER, status: { active: true, plan: 'monthly', expiresAt: new Date(NOW - 1000).toISOString() }, http: 303, target: '/payment' },
+    { who: TEACHER, status: () => new Response(null, { status: 503 }), http: 503, target: null },
+    { who: TEACHER, status: { active: true, plan: 'monthly', expiresAt: FUTURE }, http: 200, target: null },
+    { who: TEACHER, status: { active: true, plan: 'yearly', expiresAt: FUTURE }, http: 200, target: null },
+    { who: config.ownerUserId, status: { active: false }, http: 303, target: '/payment' },
+    { who: config.ownerUserId, status: { active: true, plan: 'yearly', expiresAt: FUTURE }, http: 200, target: null },
+  ]) {
+    const request = who ? signedIn(who) : new Request('https://www.noamdoronmath.co.il/games/achuzim/play');
+    const { options } = backend(who, status);
+    let serves = 0;
+    const response = await withPaidGameAccess(request, '/games/achuzim', async () => {
+      serves++;
+      return new Response(document, { headers: { 'cache-control': 'public' } });
+    }, (req, opts) => requirePaidTeacher(req, { ...options, ...opts }));
+    assert.equal(response.status, http);
+    assert.equal(response.headers.get('location'), target);
+    assert.equal(serves, http === 200 ? 1 : 0);
+    assert.equal((await response.text()).includes(document), http === 200);
+    for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) assert.equal(response.headers.get(name), value);
+  }
 });

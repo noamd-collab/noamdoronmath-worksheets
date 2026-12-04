@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { teacherGameFiles, gameDescriptor } from './lib/teacher-game-files.mjs';
 import { removePlainCopies as removePlainCopiesFrom } from './lib/teacher-files-output.mjs';
 import {
   createTeacherFileSealer,
@@ -31,7 +32,7 @@ const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 export type PlainTeacherFile = { kind: SealedKind; sha256: string; bytes: Uint8Array };
 
 /** Every plain file that must be published sealed. Throws on anything unexpected. */
-export function plainTeacherFiles(root = app): PlainTeacherFile[] {
+export function plainTeacherFiles(root = app, games = teacherGameFiles(root)): PlainTeacherFile[] {
   const files: PlainTeacherFile[] = [];
   const answers = join(root, 'teacher-files/answers');
   // Dot files (Finder's .DS_Store) are not teacher files; anything else must be one.
@@ -48,6 +49,7 @@ export function plainTeacherFiles(root = app): PlainTeacherFile[] {
   assert.equal(sha256(bank), descriptor.bundleSha256, 'Word bank does not match its descriptor');
   assert.equal(descriptor.bundlePath, sealedPath(descriptor.bundleSha256), 'Word descriptor must point at the sealed file');
   files.push({ kind: 'word-bank', sha256: descriptor.bundleSha256, bytes: bank });
+  for (const { sha256, bytes } of games) files.push({ kind: 'game', sha256, bytes });
   return files;
 }
 
@@ -63,7 +65,9 @@ export async function sealTeacherFiles(root = app) {
   const out = join(root, 'public/teachers/sealed');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const files = plainTeacherFiles(root);
+  const games = teacherGameFiles(root);
+  writeFileSync(join(root, 'src/data/teacher-game-files.json'), JSON.stringify(gameDescriptor(games), null, 2) + '\n');
+  const files = plainTeacherFiles(root, games);
   for (const file of files) {
     const { sha256: id, sealed } = await seal(file.kind, file.bytes);
     assert.equal(id, file.sha256);

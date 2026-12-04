@@ -1,5 +1,5 @@
 /**
- * Public lesson: permanent path, indexable on production, linked from Eliyahu's games corner.
+ * The private lesson retains its permanent route and appears in the teachers' game catalog.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -22,9 +22,9 @@ const lesson = readFileSync(fromTest('../src/public-lesson/lesson.html'), 'utf8'
 const root = fromTest('..');
 
 describe('public lesson menu page', () => {
-  it('is indexable on the production host and keeps the lesson body', () => {
-    const html = renderPublicLesson(lesson, 'www.noamdoronmath.co.il');
-    assert.match(html, /content="index,follow"/);
+  it('keeps the lesson body and its private robots metadata', () => {
+    const html = renderPublicLesson(lesson);
+    assert.match(html, /name="robots" content="noindex,\s*nofollow"/);
     assert.ok(html.includes(`<title>${PUBLIC_LESSON_TITLE}</title>`));
     assert.ok(html.includes(`name="description" content="${PUBLIC_LESSON_DESCRIPTION}"`));
     assert.ok(html.includes(`rel="canonical" href="${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}"`));
@@ -35,22 +35,15 @@ describe('public lesson menu page', () => {
     assert.match(html, /בוא נחקור ←/);
     assert.match(html, /<script src="\/noam-site-companion\.js\?v=20261130-middle-grades" data-noam-ai-grade="8" defer><\/script>/);
     assert.equal(html.includes('__OG_'), false);
-    assert.equal(html.includes('noindex'), false);
   });
 
-  it('stays noindex on a preview host, like the other public pages', () => {
-    const html = renderPublicLesson(lesson, '127.0.0.1');
-    assert.match(html, /content="noindex,nofollow"/);
-    assert.ok(html.includes(`rel="canonical" href="${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}"`));
-  });
-
-  it('is in the sitemap with the other extras page', () => {
+  it('keeps the member lesson out of the public sitemap', () => {
     const keys = ['./math-tools.astro', './aboutus.astro'];
     const paths = listMainPagePaths(keys);
     assert.ok(paths.includes('/math-tools'));
-    assert.ok(paths.includes(PUBLIC_LESSON_PATH));
+    assert.equal(paths.includes(PUBLIC_LESSON_PATH), false);
     const xml = renderPagesSitemapXml(keys);
-    assert.ok(xml.includes(`${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}`));
+    assert.equal(xml.includes(`${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}`), false);
     assert.ok(xml.includes(`${SITE_CANONICAL_ORIGIN}/math-tools`));
   });
 
@@ -58,15 +51,15 @@ describe('public lesson menu page', () => {
     const home = readFileSync(fromTest('../src/pages/index.astro'), 'utf8');
     const header = readFileSync(fromTest('../src/components/SiteHeader.astro'), 'utf8');
     const corner = readFileSync(fromTest('../src/lib/eliyahuGames.ts'), 'utf8');
-    const gamesPage = readFileSync(fromTest('../src/pages/games/index.astro'), 'utf8');
+    const gamesPage = readFileSync(fromTest('../src/pages/teachers/games.astro'), 'utf8');
     assert.equal(existsSync(fromTest('../src/components/GamePromoCard.astro')), false);
     assert.equal(home.includes('GamePromoCard'), false);
     assert.equal(home.includes('data-home-game-promo'), false);
     assert.equal(home.includes('נסו את המשחק החדש!'), false);
     assert.equal(header.includes('PUBLIC_LESSON_PATH'), false);
     assert.equal(header.includes('/games/kefel-mekutsar-2'), false);
-    assert.ok(header.includes('GAMES_INDEX_PATH'));
-    assert.ok(header.includes('aria-label="משחקים"'));
+    assert.equal(header.includes('GAMES_INDEX_PATH'), false);
+    assert.ok(header.includes('href="/teachers"'));
     assert.equal(header.includes('aria-haspopup="true" aria-label="משחקים"'), false);
     assert.ok(corner.includes("slug: 'kefel-mekutsar-2'"));
     assert.ok(corner.includes("badge: '(beta)'"));

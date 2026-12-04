@@ -38,6 +38,7 @@ const NON_LANDING_PAGES = new Set([
   // and Google sign-in. Topic/grade/marketing animation coverage is unchanged.
   'teachers.astro',
   'teachers/start.astro',
+  'teachers/games.astro', // Members-only catalog.
   'teachers/login.astro',
   'teachers/generate.astro', // Authenticated owner form; not a topic landing.
   'teachers/subscription.astro', // Signed-in account page: where the subscription stands and how to cancel it.

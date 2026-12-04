@@ -73,7 +73,10 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
             <p class="sales-price">{!offer.promotion && <><s class="sales-was">{formatCrossedOutPrice(PLANS[plan].crossedOutPrice)} ש״ח</s> </>}<strong>{formatTeacherPrice(offer.prices[plan])}</strong> <span>ש״ח {plan === 'monthly' ? (offer.promotion ? 'לחודש הראשון' : 'לחודש') : 'לשנה, כולל מע״מ'}</span></p>
             {offer.promotion && <p>{plan === 'monthly' ? `לאחר החודש הראשון המחיר הוא ${PLANS.monthly.price} ש״ח לחודש.` : `מחיר רגיל: ${offer.regular.yearly} ש״ח לשנה.`}</p>}
             <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : offer.promotion ? `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת שנה במסלול החודשי.` : `תשלום אחד ל־365 יום. ${YEARLY_FREE_MONTHS} חודשים חינם!`}</p>
-            <ul role="list">{planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}</ul>
+            <ul role="list">
+              {planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}
+              <li><Icon name="check" size={18} /><a href="/teachers/games">המשחקים של אליהו לכל נושאי חטיבת הביניים</a></li>
+            </ul>
             {paymentOpen && availability[plan] ? <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a> : <><p class="sales-plan-status">הרכישה במסלול הזה תיפתח בקרוב.</p>{checkoutPreview && <a class="sales-plan-checkout" href={`/payment?plan=${plan}`} data-teacher-checkout-preview={plan}>לעמוד התשלום: פרטים, תקנון ותנאי רכישה</a>}</>}
           </article>)}
         </div>

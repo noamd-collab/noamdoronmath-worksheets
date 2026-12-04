@@ -10,8 +10,9 @@
  *   /teachers/start      noindex, signed-out visitors are redirected
  *   /teachers/generate   noindex, signed-out visitors are redirected
  *   /teachers/subscription  noindex, signed-out visitors are redirected
+ *   /games and /teachers/games, including their descendants, require paid access
  * The routes themselves are unchanged; only the Wix page list drops them.
- * Our own /sitemap-pages.xml already leaves all seven out (siteSitemaps.ts).
+ * Our own /sitemap-pages.xml already leaves these out (siteSitemaps.ts).
  * Re-applied from PR #449 (/404 and /dev-loops) and extended for SEO-1.
  */
 
@@ -34,7 +35,7 @@ export function filterWixPagesModuleSource(code) {
   return code.replace(
     PAGES_EXPORT,
     (_match, args) =>
-      `export const pages = handlePages(${args}).filter((page) => !${omitted}.includes(page.path));`,
+      `export const pages = handlePages(${args}).filter((page) => !${omitted}.includes(page.path) && !['/games', '/teachers/games'].some(root => page.path === root || page.path.startsWith(root + '/')));`,
   );
 }
 

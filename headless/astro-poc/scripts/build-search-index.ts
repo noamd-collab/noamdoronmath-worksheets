@@ -14,13 +14,6 @@ import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
 import { collectBlogPostHrefs, listServedBlogPosts } from '../src/lib/blogPosts';
 import { loadAllTopicPages } from '../src/lib/topicPages';
-import {
-  PYTHAGORAS_GAME_CATALOG_GRADE,
-  PYTHAGORAS_GAME_CATALOG_TOPIC_ID,
-  PYTHAGORAS_GAME_DESCRIPTION,
-  PYTHAGORAS_GAME_H1,
-  PYTHAGORAS_GAME_PATH,
-} from '../src/lib/pythagorasGame';
 import { buildIndex, type PageInput, type TermsDecision } from '../src/lib/siteSearch/buildIndex';
 import { TEACHER_LANDING_PATH, TEACHER_LANDING_TITLE, TEACHER_LANDING_DESCRIPTION } from '../src/lib/teacherLandingContent';
 
@@ -40,13 +33,6 @@ export function buildFromRepo() {
       description: p.description,
       catalogTopicIds: ctas.map((c) => c.catalogTopicId).filter((id): id is number => typeof id === 'number'),
     };
-  });
-  pages.push({
-    path: PYTHAGORAS_GAME_PATH,
-    grade: PYTHAGORAS_GAME_CATALOG_GRADE,
-    h1: PYTHAGORAS_GAME_H1,
-    description: PYTHAGORAS_GAME_DESCRIPTION,
-    catalogTopicIds: [PYTHAGORAS_GAME_CATALOG_TOPIC_ID],
   });
   pages.push({
     path: TEACHER_LANDING_PATH,

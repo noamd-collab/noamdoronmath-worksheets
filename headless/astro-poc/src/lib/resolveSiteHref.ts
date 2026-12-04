@@ -25,6 +25,7 @@ const LOCAL_SITE_PATHS = new Set([
   '/grade-9-reduced',
   '/teachers',
   '/teachers/app',
+  '/teachers/games',
   '/learning.html',
   '/worksheet-viewer-noam.html',
   '/games/eliyahu-pythagoras',

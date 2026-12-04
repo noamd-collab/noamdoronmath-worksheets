@@ -697,13 +697,13 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.equal(owner.html.includes('/teachers/subscription'), false);
 });
 
-// Noam, 2 Dec 2026: little text. The signed-in page opens with one question and three big choices.
-test('/teachers/start opens with three big choices, and the generator is a link only when it opens for the visitor', async (t) => {
+test('/teachers/start includes the game library, and the generator is a link only when it opens for the visitor', async (t) => {
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
   const paidOpen = await render(compilePage('../src/pages/teachers/start.astro', false, true), '/teachers/start', sessionCookie(TEACHER));
   const openTiles = paidOpen.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(openTiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(openTiles.querySelectorAll('.teacher-tile').length, 3);
+  assert.equal(openTiles.querySelectorAll('.teacher-tile').length, 4);
+  assert.ok(openTiles.querySelector('a.teacher-tile[href="/teachers/games"]'));
   const paidGenerate = openTiles.querySelector('a.teacher-tile.featured[href="/teachers/generate"]')!;
   assert.equal(clean(paidGenerate.querySelector('strong')!.textContent), 'יוצרים שיעור עם AI');
   assert.equal(clean(paidGenerate.querySelector('.tile-badge')!.textContent), 'גרסת בטא');
@@ -716,14 +716,14 @@ test('/teachers/start opens with three big choices, and the generator is a link 
   const paidClosed = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
   const tiles = paidClosed.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 2);
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
   // When PAID_GENERATION_OPEN is false outside a trial, that choice is not a link.
   const soon = tiles.querySelector('.teacher-tile.soon')!;
   assert.equal(soon.tagName, 'DIV');
   assert.equal(clean(soon.querySelector('.tile-badge')!.textContent), 'בקרוב!!!');
   assert.match(clean(soon.textContent), /יצירת שיעור עם AI.*בגרסת בטא.*עדיין בתכנון/);
   // «הדפים שלי» opens inside the generator, so it is hidden with it.
-  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', null]);
+  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games', null]);
   assert.equal(tiles.querySelector('a[href^="/teachers/generate"]'), null);
   assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');
   // The picker (stubbed in this file) carries the target of that choice, and folds its explanations behind one line.

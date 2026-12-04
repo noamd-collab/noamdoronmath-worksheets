@@ -228,6 +228,11 @@ function beforeAddonsNav(file: string, content: string): string {
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
+    const toolsAnchor = '      <a href="/math-tools">כלים</a>';
+    const formerGamesAnchor = '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>';
+    assert.equal(content.includes(formerGamesAnchor), false, 'the games menu is now private');
+    assert.equal(content.split(toolsAnchor).length, 2);
+    content = content.replace(toolsAnchor, formerGamesAnchor + '\n' + toolsAnchor);
     const toolsLink = [
       [
         '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <a href="/math-tools">כלים</a>',

@@ -5,7 +5,6 @@ import {
   type ActiveNavKey,
   type WorksheetsNavBand,
 } from '../lib/activeNav';
-import { GAMES_INDEX_PATH } from '../lib/eliyahuGames';
 interface Props { active?: ActiveNavKey | null; compactBrand?: boolean; }
 const active=Astro.props.active !== undefined ? Astro.props.active : resolveActiveNav(Astro.url.pathname);
 const worksheetsBand: WorksheetsNavBand | null =
@@ -28,7 +27,6 @@ const worksheetsBand: WorksheetsNavBand | null =
         <a aria-current={worksheetsBand === 'ysodi' ? 'page' : undefined} data-peek="ws-ysodi" href="/worksheets?level=ysodi" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-15">דפי עבודה ליסודי</a>
         <a aria-current={worksheetsBand === 'hatzava' ? 'page' : undefined} data-peek="ws-hatzava" href="/worksheets?level=hatzava" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-15">דפי עבודה לחטיבת הביניים</a>
         <a aria-current={active === 'blog' ? 'page' : undefined} data-peek="blog" href="/blog" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-16">בלוג</a>
-        <a class="exact-nav-games" aria-current={active === 'games' ? 'page' : undefined} aria-label="משחקים" href={GAMES_INDEX_PATH} data-exact-hover="exact-hover-17"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
         <a aria-current={active === 'tools' ? 'page' : undefined} href="/math-tools" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-17">כלים</a>
         <a class="exact-nav-external" aria-current={active === 'highschool' ? 'page' : undefined} data-peek="hs" href="/high-school-math" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-18">מתמטיקה לתיכון<span class="exact-nav-ext">↗</span></a>
         <a class="exact-nav-teachers" aria-current={active === 'teachers' ? 'page' : undefined} aria-label="למורים, Beta" data-peek="teachers" href="/teachers" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-15">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>

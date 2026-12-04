@@ -448,7 +448,7 @@ describe('SEO-1: sitemaps leave out 404, noindex and redirecting routes', () => 
     const generated = await generatedWixPagesModule();
     const filtered = filterWixPagesModuleSource(generated);
     assert.notEqual(filtered, generated, 'the current @wix/astro-pages module shape must be recognised');
-    const pages = ['/', '/404', '/search', '/teachers', '/teachers/login', '/teachers/start', '/teachers/generate', '/teachers/subscription', '/grade-7', '/worksheets']
+    const pages = ['/', '/404', '/search', '/teachers', '/teachers/login', '/teachers/start', '/teachers/generate', '/teachers/subscription', '/games', '/games/eliyahu-pythagoras', '/teachers/games', '/teachers/games/example', '/grade-7', '/worksheets']
       .map((path) => ({ path }));
     const runnable = filtered
       .replace(/^import \{ handlePages \} from .*$/m, `const handlePages = (_glob, added) => [...${JSON.stringify(pages)}, ...added];`)
