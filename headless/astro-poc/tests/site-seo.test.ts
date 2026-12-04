@@ -168,9 +168,10 @@ describe('SEO-1: short Hebrew titles (re-applied from PR #449)', () => {
     assert.ok(over60After < over60Before / 4, `titles over 60 characters: ${over60Before} -> ${over60After}`);
   });
 
-  it('BaseLayout shortens every document title, and the stale /angles-grade-7 override is gone', () => {
+  it('BaseLayout shortens document titles by default and keeps an explicitly requested full title', () => {
     const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
-    assert.match(layout, /resolvedTitle = shortHebrewTitle\(approvedCopy\?\.title \|\| title\)/);
+    assert.match(layout, /shortTitle = shortHebrewTitle\(approvedCopy\?\.title \|\| title\)/);
+    assert.match(layout, /resolvedTitle = Astro\.props\.preserveDocumentTitle \? title : shortTitle/);
     assert.equal(readFileSync('src/lib/seoTitles.ts', 'utf8').includes("'/angles-grade-7':"), false);
     assert.equal(routeExists('/angles-grade-7'), false);
   });

@@ -410,7 +410,8 @@ test('the public teacher page exposes its sales metadata, one H1 and matching FA
   assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word.');
   const opening = document.querySelector('#teacher-start h1 + p');
   assert.equal(opening?.textContent, 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך דקות בודדות.');
-  assert.equal(document.querySelector('.sales-benefits + p')?.textContent, 'אפשר להוסיף ב-Word סעיפים משלכם, והמערכת שומרת את הדפים שיצרתם כך שאפשר להמשיך מאיפה שהפסקתם.');
+  const wordAnswer = document.querySelector('.sales-questions details:first-child p')?.textContent;
+  assert.ok(wordAnswer?.endsWith('או לייצא אותו ל־Word. אפשר להוסיף ב-Word סעיפים משלכם, והמערכת שומרת את הדפים שיצרתם כך שאפשר להמשיך מאיפה שהפסקתם.'));
   assert.equal(opening?.nextElementSibling?.textContent, 'נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.');
   assert.equal(document.querySelectorAll('main h1').length, 1);
   assert.ok(document.getElementById('teacher-start'), 'the existing skip target is in the new landing');

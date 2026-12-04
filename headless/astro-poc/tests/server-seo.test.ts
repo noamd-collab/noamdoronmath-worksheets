@@ -135,7 +135,7 @@ describe('server SEO owns metadata before delivery', () => {
     const middleware = readFileSync('src/middleware.ts', 'utf8');
     const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
     assert.ok(middleware.indexOf('deduplicateSeoResponse(response)') > middleware.indexOf('await next()'));
-    assert.ok(layout.includes('<title data-noam-seo>{Astro.props.preserveDocumentTitle ? title : resolvedTitle}</title>'));
+    assert.ok(layout.includes('<title data-noam-seo>{resolvedTitle}</title>'));
     assert.doesNotMatch(layout, /stripWixSeoDupes|MutationObserver/);
   });
 });

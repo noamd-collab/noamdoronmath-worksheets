@@ -73,7 +73,8 @@ const resolvedNav: ActiveNavKey | null =
   activeNav !== undefined ? activeNav : resolveActiveNav(Astro.url.pathname);
 const useCompactBrand = compactBrand || resolvedNav === 'worksheets';
 const approvedCopy = approvedSeoProposal(seoPath);
-const resolvedTitle = shortHebrewTitle(approvedCopy?.title || title);
+const shortTitle = shortHebrewTitle(approvedCopy?.title || title);
+const resolvedTitle = Astro.props.preserveDocumentTitle ? title : shortTitle;
 const resolvedDescription = approvedCopy?.description || description;
 const robots = noindex
   ? 'noindex, nofollow'
@@ -88,7 +89,7 @@ const productionHosts = new Set(['www.noamdoronmath.co.il', 'noamdoronmath.co.il
 const showAnalytics = productionHosts.has(Astro.url.hostname);
 const showPreviewNote = isPreviewHost(Astro.url.hostname);
 const social = buildSocialMeta({
-  title: socialCopy?.title ?? resolvedTitle,
+  title: socialCopy?.title ?? shortTitle,
   description: socialCopy?.description ?? resolvedDescription,
   url: canonical,
   image: ogImage,
@@ -102,7 +103,7 @@ const crumbItems: Crumb[] =
       : [
           { name: 'בית', path: '/' },
           // Same URL as the canonical, so utm/fbclid never reach the JSON-LD.
-          { name: resolvedTitle, path: `${new URL(canonical).pathname}${new URL(canonical).search}` },
+          { name: shortTitle, path: `${new URL(canonical).pathname}${new URL(canonical).search}` },
         ];
 const breadcrumbLd = breadcrumbList(crumbItems);
 ---
@@ -132,7 +133,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     <meta name="theme-color" content="#fbfaf5" />
     <meta data-noam-seo name="robots" content={robots} />
     <link data-noam-seo rel="canonical" href={canonical} />
-    <title data-noam-seo>{Astro.props.preserveDocumentTitle ? title : resolvedTitle}</title>
+    <title data-noam-seo>{resolvedTitle}</title>
     <meta data-noam-seo name="description" content={resolvedDescription} />
     {social.map((tag) =>
       tag.property ? (
