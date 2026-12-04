@@ -186,7 +186,243 @@ def _fix_crossing_diags(svg):
     return out_svg
 """
 exec(_FIX_CROSSING_DIAGS_SRC, globals())
-MIDDLE_BRIDGE = 'import json\nimport re\nfrom pathlib import Path\n' + _FIX_CROSSING_DIAGS_SRC + '''
+_CONSTRUCTIVE_DESCRIBE_SRC = r"""
+def _split_constructive_clauses(norm_desc):
+    import re as _re
+    parts = [p.strip() for p in _re.split(r"[;\n]+", str(norm_desc or "")) if p.strip()]
+    if not parts:
+        return norm_desc, [], []
+    head = parts[0]
+    m_ring = _re.search(r"([A-Z]{3,12})\s*$", head)
+    ring = m_ring.group(1) if m_ring else ""
+    side_pairs = {frozenset((ring[i], ring[(i + 1) % len(ring)])) for i in range(len(ring))} if len(ring) >= 3 else set()
+
+    mid_rx = _re.compile(r"^([A-Z])\s+אמצע\s+([A-Z])([A-Z])$")
+    on_rx = _re.compile(r"^([A-Z])\s+על\s+([A-Z])([A-Z])$")
+    ratio_rx = _re.compile(r"^([A-Z])([A-Z])\s*:\s*([A-Z])([A-Z])\s*=\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$")
+    seg_rx = _re.compile(r"^(?:(?:ה)?קטע(?:\s+מקווקו)?|קו\s+עזר)\s+([A-Z])([A-Z])$")
+    ext_rx = _re.compile(r"^(?:המשך|הארכת)\s+(?:(?:ה)?צלע\s+|(?:ה)?קטע\s+)?([A-Z])([A-Z])\s+עד\s+(?:הנקודה\s+)?([A-Z])(?:\s*\(?(מקווקו)\)?)?$")
+    par_rx = _re.compile(r"^([A-Z])([A-Z])\s*(?:∥|\|\||מקביל(?:ה)?\s*ל[־\s-]?)\s*([A-Z])([A-Z])\s+(?:עד|על)\s+(?:(?:ה)?צלע\s+|(?:ה)?קטע\s+)?([A-Z])([A-Z])$")
+
+    mid_count = sum(1 for p in parts[1:] if mid_rx.match(p))
+    non_side_pts = {}
+    for p in parts[1:]:
+        m_on = on_rx.match(p)
+        if m_on:
+            pt, a, b = m_on.group(1), m_on.group(2), m_on.group(3)
+            if frozenset((a, b)) not in side_pairs:
+                non_side_pts[pt] = (a, b)
+
+    ratio_t = {}
+    ratio_nums = []
+    consumed_ratios = set()
+    for idx, p in enumerate(parts[1:], 1):
+        m_r = ratio_rx.match(p)
+        if not m_r:
+            continue
+        a1, b1, a2, b2 = m_r.group(1), m_r.group(2), m_r.group(3), m_r.group(4)
+        m_v, n_v = float(m_r.group(5)), float(m_r.group(6))
+        for pt, (sx, sy) in non_side_pts.items():
+            if m_v > 0 and n_v > 0 and ({a1, b1}, {a2, b2}) == ({sx, pt}, {pt, sy}):
+                ratio_t[pt] = m_v / (m_v + n_v)
+                ratio_nums.extend([m_v, n_v])
+                consumed_ratios.add(idx)
+                break
+
+    base_parts = [head]
+    ops = []
+    for idx, p in enumerate(parts[1:], 1):
+        if idx in consumed_ratios:
+            continue
+        m_s = seg_rx.match(p)
+        if m_s:
+            ops.append(("seg", m_s.group(1), m_s.group(2), ("מקווקו" in p or "קו עזר" in p)))
+            continue
+        m_e = ext_rx.match(p)
+        if m_e:
+            ops.append(("extend", m_e.group(1), m_e.group(2), m_e.group(3), 0.45, bool(m_e.group(4))))
+            continue
+        m_p = par_rx.match(p)
+        if m_p:
+            ops.append(("par_hit", m_p.group(1), m_p.group(2), m_p.group(3), m_p.group(4), m_p.group(5), m_p.group(6)))
+            continue
+        m_m = mid_rx.match(p)
+        if m_m:
+            pt, a, b = m_m.group(1), m_m.group(2), m_m.group(3)
+            if (frozenset((a, b)) not in side_pairs) or (mid_count >= 3):
+                ops.append(("mid_notick", pt, a, b))
+                continue
+        m_on = on_rx.match(p)
+        if m_on:
+            pt, a, b = m_on.group(1), m_on.group(2), m_on.group(3)
+            if frozenset((a, b)) not in side_pairs:
+                ops.append(("on_any", pt, a, b, ratio_t.get(pt, 0.55)))
+                continue
+        base_parts.append(p)
+    return "; ".join(base_parts), ops, ratio_nums
+
+
+def _run_constructive_op(S, g, d, op):
+    kind = op[0]
+    if kind == "seg":
+        _, p_nm, q_nm, dashed = op
+        for nm in (p_nm, q_nm):
+            if nm not in d:
+                raise ValueError("הנקודה %s אינה מוגדרת עדיין לפני 'קטע %s%s'" % (nm, p_nm, q_nm))
+        if dashed:
+            a, b = S._H(g, d, p_nm), S._H(g, d, q_nm)
+            g.line(a, b, dash="4,3", w=1.2)
+        else:
+            S.segment(g, d, p_nm, q_nm, w=1.2)
+    elif kind == "mid_notick":
+        _, pt, a_nm, b_nm = op
+        for nm in (a_nm, b_nm):
+            if nm not in d:
+                raise ValueError("הנקודה %s אינה מוגדרת לפני '%s אמצע %s%s'" % (nm, pt, a_nm, b_nm))
+        if pt in d:
+            raise ValueError("האות %s כבר בשימוש בשרטוט" % pt)
+        S.midpoint(g, d, a_nm, b_nm, name=pt, ticks=False)
+    elif kind == "on_any":
+        _, pt, a_nm, b_nm, t_val = op
+        for nm in (a_nm, b_nm):
+            if nm not in d:
+                raise ValueError("הנקודה %s אינה מוגדרת לפני '%s על %s%s'" % (nm, pt, a_nm, b_nm))
+        if pt in d:
+            raise ValueError("האות %s כבר בשימוש בשרטוט" % pt)
+        S.point_at(g, d, a_nm, b_nm, float(t_val), pt)
+    elif kind == "extend":
+        _, a_nm, b_nm, name, by, dashed = op
+        for nm in (a_nm, b_nm):
+            if nm not in d:
+                raise ValueError("הנקודה %s אינה מוגדרת לפני 'המשך %s%s עד %s'" % (nm, a_nm, b_nm, name))
+        if name in d:
+            raise ValueError("האות %s כבר בשימוש בשרטוט" % name)
+        S.extend(g, d, a_nm, b_nm, by=float(by), name=name, dash=("4,3" if dashed else None))
+    elif kind == "par_hit":
+        _, p_nm, e_nm, a_nm, b_nm, c_nm, k_nm = op
+        for nm in (p_nm, a_nm, b_nm, c_nm, k_nm):
+            if nm not in d:
+                raise ValueError("הנקודה %s אינה מוגדרת לפני הבנייה '%s%s מקביל ל־%s%s עד %s%s'" % (nm, p_nm, e_nm, a_nm, b_nm, c_nm, k_nm))
+        if e_nm in d:
+            raise ValueError("האות %s כבר בשימוש בשרטוט" % e_nm)
+        p = S._H(g, d, p_nm)
+        a, b = S._H(g, d, a_nm), S._H(g, d, b_nm)
+        c, k = S._H(g, d, c_nm), S._H(g, d, k_nm)
+        px, py = g.pts[p]
+        dx, dy = g.pts[b][0] - g.pts[a][0], g.pts[b][1] - g.pts[a][1]
+        cx, cy = g.pts[c]
+        vx, vy = g.pts[k][0] - cx, g.pts[k][1] - cy
+        det = dx * (-vy) - dy * (-vx)
+        if abs(det) <= 1e-9:
+            raise ValueError("הישר המקביל מתלכד או מקביל לצלע %s%s" % (c_nm, k_nm))
+        u = ((cx - px) * (-vy) - (cy - py) * (-vx)) / det
+        v = (dx * (cy - py) - dy * (cx - px)) / det
+        if u <= 1e-6 or not (0.08 <= v <= 0.92):
+            raise ValueError("המקביל מ־%s אל %s%s אינו פוגש את %s%s בתוך הקטע" % (p_nm, a_nm, b_nm, c_nm, k_nm))
+        S.point_at(g, d, c_nm, k_nm, v, e_nm)
+        S.segment(g, d, p_nm, e_nm, w=1.2)
+        pn, _ = S._free_parallel_n(g, a, b, None)
+        if pn:
+            S.parallel_marks(g, d, [(p_nm, e_nm), (a_nm, b_nm)], n=pn)
+
+
+def _build_describe_svg(norm_desc, *, seed=0, rotate=0, size=None):
+    base_text, ops, _ = _split_constructive_clauses(norm_desc)
+    if not ops:
+        from describe import build
+        return _fix_crossing_diags(build(norm_desc, seed=seed, rotate=rotate, size=size))
+    import generate as G
+    import shapekit as S
+    import time as _time
+    gen = G.Generator(base_text, seed=seed)
+    desc = gen.description
+    rng = gen._rng(seed)
+    deadline = _time.monotonic() + gen.cap
+    G._static_checks(desc)
+    tries = 8 if G._has_freedom(desc) else 1
+    extra_fam = "+" + "+".join(str(op[0]) for op in ops)
+    last = None
+    for _attempt in range(tries):
+        try:
+            sol = G._solve(desc, rng, deadline)
+            G._readable(desc, sol)
+            G._accidents(desc, sol)
+            use = G._fam_for(desc, sol, extra_fam)
+            g, d = G._draw(desc, sol, rotate, use, size)
+            for op in ops:
+                _run_constructive_op(S, g, d, op)
+            svg = S.finish(g, use)
+            G._read_back(svg, desc, sol)
+            return _fix_crossing_diags(svg)
+        except Exception as exc:
+            last = exc
+    raise last
+
+def _shape_call_norm(spec):
+    shape = str(spec.get("shape", ""))
+    params = dict(spec.get("parameters") or {})
+    if shape == "parallelogram" and params.get("a") == params.get("b"):
+        shape, params = "rhombus", {"a": params.get("a"), "angle": params.get("angle")}
+    elif shape == "triangle":
+        params["variant"] = "sss"
+    elif shape == "trapezoid":
+        if params.get("dx") == 0:
+            params.pop("dx", None)
+            params["variant"] = "right"
+        else:
+            params["variant"] = "scalene"
+    return shape, params
+
+def _shape_fam_key(shape, params):
+    import hashlib as _hashlib
+    if shape in ("square", "circle"):
+        return "general." + shape
+    ang = (
+        round(min(float(params["angle"]), 180.0 - float(params["angle"])), 3)
+        if "angle" in params and params["angle"] is not None
+        else None
+    )
+    if shape == "rectangle":
+        w, h = float(params["w"]), float(params["h"])
+        lo, hi = min(w, h), max(w, h)
+        sig = ("rect", round(hi / lo, 3))
+    elif shape == "rhombus":
+        if "d1" in params and "d2" in params and params["d1"] is not None:
+            lo, hi = min(float(params["d1"]), float(params["d2"])), max(float(params["d1"]), float(params["d2"]))
+            sig = ("rhom_d", round(hi / lo, 3))
+        else:
+            sig = ("rhom_a", ang)
+    elif shape == "parallelogram":
+        lo, hi = min(float(params["a"]), float(params["b"])), max(float(params["a"]), float(params["b"]))
+        sig = ("para", round(hi / lo, 3), ang)
+    elif shape == "triangle":
+        s = sorted([float(params["a"]), float(params["b"]), float(params["c"])])
+        sig = ("tri", round(s[1] / s[0], 3), round(s[2] / s[0], 3))
+    elif shape == "trapezoid":
+        a, b, h = float(params["a"]), float(params["b"]), float(params["h"])
+        dx = float(params.get("dx", 0.0) or 0.0)
+        lo = min(x for x in (a, b, h) if x > 0)
+        sig = ("trap", params.get("variant", "scalene"), round(a / lo, 3), round(b / lo, 3), round(h / lo, 3), round(dx / lo, 3))
+    else:
+        sig = (shape,)
+    return "general.%s-%s" % (shape, _hashlib.sha256(repr(sig).encode("utf-8")).hexdigest()[:6])
+
+def _build_shape_svg(spec):
+    import shapekit as SK
+    shape, params = _shape_call_norm(spec)
+    fam = _shape_fam_key(shape, params)
+    g, _ = SK.shape(
+        shape,
+        rotate=int(spec.get("rotate", 0) or 0),
+        names=str(spec.get("names") or ""),
+        marks=True,
+        fam=fam,
+        **params,
+    )
+    return SK.finish(g, fam)
+"""
+exec(_CONSTRUCTIVE_DESCRIBE_SRC, globals())
+MIDDLE_BRIDGE = 'import json\nimport re\nfrom pathlib import Path\n' + _FIX_CROSSING_DIAGS_SRC + _CONSTRUCTIVE_DESCRIBE_SRC + '''
 LEVELS = json.loads((Path(__file__).parent / "levels.json").read_text(encoding="utf-8"))
 def _recorded_figure(spec):
     if spec["kind"] == "coordinate_plane":
@@ -195,17 +431,10 @@ def _recorded_figure(spec):
         builder = wide if spec.get("placement") == "wide" else plane
         return builder(tuple(spec["xr"]), tuple(spec["yr"]), points=[(xy, name) for name, xy in points.items()], solid=[(points[a], points[b]) for a, b in spec["segments"]])
     if spec["kind"] == "describe":
-        from describe import build
         desc = re.sub(r"\\(\\s*לא\\s+בסרטוט\\s*\\)", "(לא בשרטוט)", spec["description"])
         size = 230.0 if spec.get("placement") == "wide" else None
-        return _fix_crossing_diags(build(desc, seed=spec.get("seed", 0), rotate=spec.get("rotate", 0), size=size))
-    import shapekit as SK
-    params = dict(spec["parameters"])
-    if spec["shape"] == "triangle": params["variant"] = "sss"
-    elif spec["shape"] == "trapezoid": params["variant"] = "scalene"
-    family = "general." + spec["shape"]
-    g, data = SK.shape(spec["shape"], rotate=spec["rotate"], names=spec["names"], marks=True, fam=family, **params)
-    return SK.finish(g, family)
+        return _build_describe_svg(desc, seed=spec.get("seed", 0), rotate=spec.get("rotate", 0), size=size)
+    return _build_shape_svg(spec)
 for level in LEVELS:
     if "words_share" in level:
         level["words_share"] = {int(k): v for k, v in level["words_share"].items()}
@@ -686,16 +915,11 @@ def _figure(fig, elementary, index, work):
             fig={**fig, "xr": _wider(fig["xr"]), "yr": _wider(fig["yr"])}
             svg=draw(fig["xr"], fig["yr"])
     elif kind == "describe":
-        from describe import build
         desc = re.sub(r"\(\s*לא\s+בסרטוט\s*\)", "(לא בשרטוט)", fig["description"])
         size = 230.0 if fig.get("placement") == "wide" else None
-        svg = _fix_crossing_diags(build(desc, seed=fig.get("seed", 0), rotate=fig.get("rotate", 0), size=size))
+        svg = _build_describe_svg(desc, seed=fig.get("seed", 0), rotate=fig.get("rotate", 0), size=size)
     else:
-        import shapekit as SK
-        shape, params = _shape_call(fig)
-        fam = "general." + shape
-        g, data = SK.shape(shape, rotate=fig["rotate"], names=fig["names"], marks=True, fam=fam, **params)
-        svg = SK.finish(g, fam)
+        svg = _build_shape_svg(fig)
     path = work / "figures" / f"q{index}.svg"
     path.write_text(svg, encoding="utf-8")
     dump(path.with_suffix(".json"), {"version": 1, "constructorInput": fig, "sha256": hashlib.sha256(svg.encode("utf-8")).hexdigest()})

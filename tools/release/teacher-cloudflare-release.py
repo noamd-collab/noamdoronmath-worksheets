@@ -20,9 +20,11 @@ import os
 from pathlib import Path
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlparse
 from urllib.request import Request, build_opener, HTTPSHandler, HTTPRedirectHandler
 
 sys.dont_write_bytecode = True
@@ -583,12 +585,45 @@ class WranglerAdapter:
         return json.loads(self.context_path.read_text())
 
 
+class GitHubRedirect(HTTPRedirectHandler):
+    """Allow GitHub artifact 302s only over HTTPS and strip Bearer auth off api.github.com."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        require(parsed.scheme == 'https', 'IMAGE_CI_READ_FAILED')
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None and parsed.hostname != 'api.github.com':
+            new_req.headers.pop('Authorization', None)
+            new_req.unredirected_hdrs.pop('Authorization', None)
+        return new_req
+
+
 def verify_ci_image(plan):
     repository = 'repos/noamd-collab/noamdoronmath-worksheets/'
     def api(path):
         result = subprocess.run(['gh', 'api', repository + path], capture_output=True)
-        require(result.returncode == 0, 'IMAGE_CI_READ_FAILED')
-        return result.stdout
+        if result.returncode == 0:
+            return result.stdout
+        token_res = subprocess.run(['gh', 'auth', 'token'], capture_output=True, text=True)
+        token = token_res.stdout.strip() if token_res.returncode == 0 else ''
+        require(token and not any(ord(c) < 33 for c in token), 'IMAGE_CI_READ_FAILED')
+        opener = build_opener(HTTPSHandler(context=ssl.create_default_context()), GitHubRedirect())
+        req = Request(
+            'https://api.github.com/' + repository + path,
+            headers={
+                'Authorization': 'Bearer ' + token,
+                'Accept': 'application/vnd.github+json',
+                'User-Agent': USER_AGENT,
+            },
+        )
+        try:
+            with opener.open(req, timeout=120) as resp:
+                require(resp.status == 200, 'IMAGE_CI_READ_FAILED')
+                return resp.read(64*1024*1024 + 1)
+        except GuardError:
+            raise
+        except Exception:
+            raise GuardError('IMAGE_CI_READ_FAILED')
     run = json.loads(api('actions/runs/' + str(plan['buildRunId'])))
     require(run.get('head_sha') == plan['sourceSha'] and run.get('conclusion') == 'success'
             and run.get('status') == 'completed'
