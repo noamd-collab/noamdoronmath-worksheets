@@ -8,9 +8,9 @@ export const GET: APIRoute = async ({ request }) => {
   return Response.json(access.ok ? { status: 'signed-in', email: access.email } : { status: 'signed-out', email: '' },
     { headers: TEACHER_PRIVATE_HEADERS });
 };
-export const POST: APIRoute = ({ request, cookies }) => createTeacherSession(request, cookies);
+export const POST: APIRoute = ({ request, cookies }) => createTeacherSession(request, cookies, import.meta.env?.DEV);
 export const DELETE: APIRoute = ({ request, cookies }) => {
-  if (!sameOriginTeacherMutation(request)) return new Response(null, { status: 403, headers: TEACHER_PRIVATE_HEADERS });
+  if (!sameOriginTeacherMutation(request, import.meta.env?.DEV)) return new Response(null, { status: 403, headers: TEACHER_PRIVATE_HEADERS });
   clearTeacherSession(cookies);
   return new Response(null, { status: 204, headers: TEACHER_PRIVATE_HEADERS });
 };

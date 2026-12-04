@@ -7,12 +7,30 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...TEACHER_PRIVATE_HEADERS, 'content-type': 'application/json; charset=utf-8' },
 });
 
-/** A cross-origin site may neither establish nor replace this browser's session. */
-export function sameOriginTeacherMutation(request: Request): boolean {
+function teacherMutationOrigin(request: Request, development: boolean): string | undefined {
   const origin = request.headers.get('origin');
   const site = request.headers.get('sec-fetch-site');
+  if (!origin || (site && site !== 'same-origin')) return;
+
+  if (development) {
+    const direct = new URL(request.url);
+    if (['localhost', '127.0.0.1', '[::1]'].includes(direct.hostname)) {
+      // The local callback must use the browser's direct loopback port.
+      const forwarded = Array.from(request.headers.keys()).some(name =>
+        name === 'forwarded' || /^x-(?:wix-)?forwarded(?:-|$)/.test(name));
+      if (forwarded || request.headers.get('host') !== direct.host ||
+          (direct.protocol !== 'http:' && direct.protocol !== 'https:') || direct.username || direct.password) return;
+      return origin === direct.origin ? direct.origin : undefined;
+    }
+  }
+
   const publicOrigin = resolveNativeSvgPublicOrigin(request.url, request.headers.get('x-wix-forwarded-url'));
-  return !!publicOrigin && origin === publicOrigin && (!site || site === 'same-origin');
+  return origin === publicOrigin ? publicOrigin : undefined;
+}
+
+/** A cross-origin site may neither establish nor replace this browser's session. */
+export function sameOriginTeacherMutation(request: Request, development = false): boolean {
+  return teacherMutationOrigin(request, development) !== undefined;
 }
 
 export function clearTeacherSession(cookies: AstroCookies): void {
@@ -30,8 +48,9 @@ function sessionSubject(token: string | null): string | undefined {
   } catch { return; }
 }
 
-export async function createTeacherSession(request: Request, cookies: AstroCookies): Promise<Response> {
-  if (!sameOriginTeacherMutation(request)) return json({ code: 'ORIGIN_NOT_ALLOWED' }, 403);
+export async function createTeacherSession(request: Request, cookies: AstroCookies, development = false): Promise<Response> {
+  const origin = teacherMutationOrigin(request, development);
+  if (!origin) return json({ code: 'ORIGIN_NOT_ALLOWED' }, 403);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return json({ code: 'INVALID_REQUEST' }, 415);
   if (Number(request.headers.get('content-length') || 0) > 16000) return json({ code: 'INVALID_REQUEST' }, 413);
   let body: Record<string, unknown>;
@@ -59,7 +78,6 @@ export async function createTeacherSession(request: Request, cookies: AstroCooki
       ...TEACHER_SESSION_COOKIE_OPTIONS, maxAge: 600,
     });
     // A dedicated SSR route avoids static learning.html shadowing the callback.
-    const origin = resolveNativeSvgPublicOrigin(request.url, request.headers.get('x-wix-forwarded-url'))!;
     return json({ redirectTo: new URL('/teachers/login', origin).href });
   }
   const token = typeof body.accessToken === 'string' ? body.accessToken : '';
