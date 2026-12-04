@@ -226,6 +226,25 @@ function beforeAddonsNav(file: string, content: string): string {
   }
   return content;
 }
+function beforeDirectToolsNav(file: string, content: string): string {
+  if (file !== 'public/learning.html') return content;
+  const pairs: Array<[string, string]> = [
+    [
+      '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <a href="/math-tools">כלים</a>',
+      '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <div class="exact-nav-tools">\n        <button type="button" class="exact-nav-tools__btn" data-tools-toggle aria-expanded="false" aria-controls="addons-menu" aria-haspopup="true">תוספים</button>\n        <div id="addons-menu" class="exact-nav-drop">\n          <a href="/math-tools">מחשבון מדעי</a>\n          <a href="/math-tools#practice-tools">כלי תרגול</a>\n        </div>\n      </div>',
+    ],
+    [
+      "    document.addEventListener('click',function(e){if(panel.hasAttribute('data-open')&&!e.target.closest('.exact-header'))setOpen(false);});\n  }\n})();",
+      "    document.addEventListener('click',function(e){if(panel.hasAttribute('data-open')&&!e.target.closest('.exact-header'))setOpen(false);});\n  }\n  var tools=document.querySelector('.exact-nav-tools');\n  var toolsBtn=tools&&tools.querySelector('[data-tools-toggle]');\n  if(tools&&toolsBtn){\n    toolsBtn.addEventListener('click',function(e){\n      e.stopPropagation();\n      var open=tools.hasAttribute('data-open');\n      if(open)tools.removeAttribute('data-open');\n      else tools.setAttribute('data-open','');\n      toolsBtn.setAttribute('aria-expanded',String(!open));\n    });\n    document.addEventListener('click',function(e){\n      if(!tools.contains(e.target)){tools.removeAttribute('data-open');toolsBtn.setAttribute('aria-expanded','false');}\n    });\n  }\n})();",
+    ],
+  ];
+  for (const [after, before] of pairs) {
+    const parts = content.split(after);
+    assert.equal(parts.length, 2, 'one exact direct tools nav hunk');
+    content = parts.join(before);
+  }
+  return content;
+}
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
     const toolsLink = [
@@ -254,6 +273,7 @@ function beforeWhatsappRemoval(file: string, content: string): string {
     }
   }
   content = beforeGrowLegalLinks(file, content);
+  content = beforeDirectToolsNav(file, content);
   content = beforeAddonsNav(file, content);
   content = beforeLearningNavRainbow(file, content);
   const delta = whatsappRemovalDeltas.find((entry: any) => entry.file === file);
