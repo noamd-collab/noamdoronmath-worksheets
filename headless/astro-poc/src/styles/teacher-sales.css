@@ -45,7 +45,6 @@
 .teacher-sales a.sales-choice:hover { background: #f5f9f7; }
 .teacher-sales a.sales-choice.featured:hover { background: #fdf8e9; }
 .teacher-sales a.sales-choice:active { transform: translateY(2px); }
-/* The choice that is not open yet comes second and is plainly not a button. */
 .teacher-sales .sales-choice.soon { border-style: dashed; border-color: #999580; background: #f6f4ec; }
 .teacher-sales .sales-choice h2 { font-size: clamp(25px, 4.4cqi, 36px); line-height: 1.15; }
 .teacher-sales .sales-choice p { font-size: clamp(17px, 2.4cqi, 20px); line-height: 1.4; text-wrap: pretty; }
@@ -59,8 +58,6 @@
 }
 .teacher-sales .sales-go svg { flex: none; }
 .teacher-sales .sales-choice.featured .sales-go { background: var(--ink); color: white; box-shadow: 4px 4px 0 var(--yellow); }
-.teacher-sales .sales-soon { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; color: #385c59; font-weight: 800; }
-.teacher-sales .sales-soon::before { content: ''; width: 8px; height: 8px; border: 2px solid currentColor; border-radius: 50%; }
 .teacher-sales .sales-benefits { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 16px; font-weight: 700; }
 .teacher-sales .sales-benefits li { display: flex; align-items: center; gap: 5px; }
 .teacher-sales .sales-benefits svg { flex: none; color: var(--teal-dark); }
