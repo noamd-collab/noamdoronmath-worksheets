@@ -46,3 +46,18 @@ test('reviewed worksheet additions preserve prior editions, hints, and landing c
   }
   assert.equal(pdfs.size, 27);
 });
+
+test('Simplify then solve has a prepared hint ladder for every selectable part in all three PDFs', () => {
+  const edition = nextRenew.packages.find(pack => pack.sheetId === 'G7-SST-01')!.edition;
+  const registry = read('headless/astro-poc/src/data/partial-worksheet-hints.v1.json');
+  const assets = 'headless/astro-poc/public/noam-ai/';
+  for (const level of edition.levels) {
+    const id = level.pdfId;
+    const source = read(assets + 'section-chat/' + id + '.json');
+    const hintIndex = read(assets + 'partial-hints/' + id + '.json');
+    const expected = source.questions.flatMap((q: {items: {id: string}[]}) => q.items.map(item => item.id)).sort();
+    assert.equal(expected.length, 18);
+    assert.deepEqual(registry[id], {editionId: edition.editionId, pdfSha256: level.pdfSha256, items: expected.length});
+    assert.deepEqual(hintIndex.items.map((item: {exerciseId: string}) => item.exerciseId).sort(), expected);
+  }
+});
