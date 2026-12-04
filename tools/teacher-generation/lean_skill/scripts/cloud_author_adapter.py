@@ -210,10 +210,38 @@ def validate_backend_provider(provider: str, model: str, base_url: str, *, grade
     return ProviderConfig(provider=prov, model=model, base_url=base_url.rstrip("/"), reasoning_effort=effort)
 
 
-def build_structured_v2_schema(question_count: int, reserve_count: int = 4, *, allow_figures: bool = True) -> dict:
+def build_structured_v2_schema(
+    question_count: int,
+    reserve_count: int = 4,
+    *,
+    allow_figures: bool = True,
+    coordinate_plane_only: bool = False,
+) -> dict:
     """OpenAI strict:true compliant V2.3 JSON Schema (supports tables + geometry figures; zero unsupported keywords)."""
     nullable_int = {"anyOf": [{"type": "integer"}, {"type": "null"}]}
     nullable_str = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+
+    all_figure_ops = [
+        "area",
+        "perimeter",
+        "x_coordinate",
+        "y_coordinate",
+        "diameter",
+        "side_count",
+        "maximum",
+        "minimum",
+    ]
+    coord_figure_ops = [
+        "x_coordinate",
+        "y_coordinate",
+        "coordinates",
+        "quadrant",
+        "distance_x_axis",
+        "distance_y_axis",
+        "maximum",
+        "minimum",
+    ]
+    allowed_fig_ops = coord_figure_ops if (allow_figures and coordinate_plane_only) else all_figure_ops
 
     task_schema = {
         "type": "object",
@@ -227,7 +255,7 @@ def build_structured_v2_schema(question_count: int, reserve_count: int = 4, *, a
                 "anyOf": [
                     {
                         "type": "string",
-                        "enum": ["area", "perimeter", "x_coordinate", "y_coordinate", "diameter", "side_count", "maximum", "minimum"],
+                        "enum": allowed_fig_ops,
                     },
                     {"type": "null"},
                 ]
@@ -309,7 +337,9 @@ def build_structured_v2_schema(question_count: int, reserve_count: int = 4, *, a
             "placement": {"type": "string", "enum": ["wide", "side"]},
         },
     }
-    if allow_figures:
+    if allow_figures and coordinate_plane_only:
+        figure_schema = {"anyOf": [coord_figure_schema, {"type": "null"}]}
+    elif allow_figures:
         describe_figure_schema = {
             "type": "object",
             "additionalProperties": False,
@@ -361,6 +391,7 @@ def _notation_contract_for_grade(
     question_count: int = 20,
     require_integer_answers: bool = False,
     is_pythagoras_20: bool = False,
+    coordinate_plane_only: bool = False,
 ) -> dict:
     band_contract = {
         "addressing": "פנייה ברבים בלבד (חשבו:, פתרו:, מצאו:, השוו:).",
@@ -396,7 +427,24 @@ def _notation_contract_for_grade(
             if grade >= 7
             else ""
         )
-        if grade >= 7:
+        if grade >= 7 and coordinate_plane_only:
+            sketch_cnt = max(1, (question_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
+            band_contract["geometryContract"] = (
+                f"מערכת צירים (חוקי G83): חובה שבכל {question_count} השאלות יהיה סרטוט coordinate_plane תקין, או משימת סרטוט מילולי (drawing_from_words=true), או טבלה — לעולם לא שאלת טקסט ריקה בלי figure, בלי table ובלי drawing_from_words! "
+                f"לפחות {min_figs} מתוך {question_count} שאלות חייבות לכלול figure מסוג kind='coordinate_plane' בלבד (ללא shape וללא describe), וגם בכל שאלות הרזרבה חובה לכלול coordinate_plane תקין. "
+                f"חובה שיהיו בדיוק {sketch_cnt} שאלות סרטוט מילולי (כ־{sketch_pct}: figure=null, drawing_from_words=true, פתיח 'סרטטו...', כל הנתונים במילים ובספרות בלי להפנות ל'סרטוט שלפניכם'), ו־1–2 שאלות עם table (figure=null, drawing_from_words=false). "
+                "כתבו תמיד 'סרטוט'/'סרטטו' (לעולם לא 'שרטוט'). "
+                "גוונו placement בין 'side' ל־'wide' (לפחות 2 'side' ולפחות 2 'wide' עם נקודות, חלונות xr/yr וקטעים מגוונים בטווח -10..10 המכילים 0 ובמרווח <= 16). "
+                "לקריאת נתון מנקודה בסרטוט השתמשו אך ורק ב־task.kind='figure_measure' עם figure_operation מתאים: "
+                "'coordinates' (זוג סדור, עם figure_point), 'quadrant' (רביע/ציר/ראשית, עם figure_point), "
+                "'x_coordinate' / 'y_coordinate' (עם figure_point), 'distance_x_axis' / 'distance_y_axis' (מרחק מציר, עם figure_point), "
+                "'maximum' / 'minimum' (ללא figure_point). "
+                "לעולם אל תשתמשו ב־kind='evaluate' עם מספר קבוע בודד (כגון '3'); בחישובים השתמשו בביטוי חיבור/חיסור/כפל/חילוק (כגון הזזה, שיקוף, אורך קטע אופקי/אנכי '4 - (-3)', היקף או שטח מלבן/משולש ישר־צירים). "
+                "כרונולוגיית ז׳ מחייבת: אין להשתמש במשפט פיתגורס, בנוסחת מרחק אלכסוני sqrt, בשיפוע או במשוואת ישר y=mx+b — כל אורכי הקטעים רק לאורך צירים או מקבילים לצירים! "
+                "מינוח תקני (חובה): 'מערכת צירים', 'שיעורי הנקודה', 'שיעור ה־x', 'שיעור ה־y', 'רביע א׳/ב׳/ג׳/ד׳', 'ראשית הצירים', 'ציר ה־x', 'ציר ה־y' — "
+                "אסור להשתמש ב'קואורדינטה', 'קואורדינטות', 'אבסציסה', 'אורדינטה', 'מישור קרטזי'."
+            )
+        elif grade >= 7:
             placement_variety_clause = (
                 "בסרטוט describe השתמשו ב־task.kind='evaluate' (לא figure_measure), וגוונו placement בין 'side' ל־'wide' (לטרפז, לדלתון ולמערכת צירים תנו 'wide'). "
                 if is_pythagoras_20
@@ -444,6 +492,74 @@ def _notation_contract_for_grade(
 
 
 _PLANAR_PYTHAGORAS_TOPIC_IDS = frozenset({"g7:pythagoras", "g8:pythagoras", "g9m:pythagoras"})
+_COORDINATE_SYSTEM_TOPIC_IDS = frozenset({"g7:coordinate_system", "g7:points_on_graph"})
+
+
+def _is_coordinate_plane_only_topic(topic_meta: dict | None, *, allow_figures: bool) -> bool:
+    """Return True when only coordinate_plane figures (no Euclidean shapes) are permitted."""
+    if not allow_figures or not isinstance(topic_meta, dict):
+        return False
+    if "coordinatePlaneOnly" in topic_meta:
+        return bool(topic_meta.get("coordinatePlaneOnly"))
+    tid = str(topic_meta.get("id") or topic_meta.get("topicId") or "").strip()
+    dom = str(topic_meta.get("domain") or "").strip()
+    return tid in _COORDINATE_SYSTEM_TOPIC_IDS and dom not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+
+
+def _is_coordinate_system_lesson(lesson: dict) -> bool:
+    """Return True for Grade 7 coordinate-system lessons that use the graded coordinate-plane slot plan."""
+    return str(lesson.get("topicId", "")).strip() in _COORDINATE_SYSTEM_TOPIC_IDS
+
+
+def _build_coordinate_system_slot_plan(lesson: dict, reserve_count: int = 4) -> dict:
+    """Build a graded, high-variety coordinate-system slot plan spanning 7 pedagogical families."""
+    topic_id = str(lesson.get("topicId", "")).strip()
+    level = str(lesson.get("level", "b")).strip()
+    q_count = int(lesson.get("questionCount") or 20)
+    sketch_cnt = max(1, (q_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
+    reg_res = max(0, reserve_count - 1)
+    quad1_only = topic_id == "g7:points_on_graph"
+    if quad1_only:
+        slots = [
+            "Q1–Q3 (פתיחה — קריאת נקודות ברביע א׳, is_challenge=false): coordinate_plane ברביע הראשון (xr=[0,8]..[0,10], yr=[0,8]..[0,10], ערבוב 'side' ו־'wide') עם קריאת שיעורי נקודות וצירים (coordinates, x_coordinate, y_coordinate).",
+            "Q4–Q6 (מיקום יחסי, מקסימום/מינימום והזזות, is_challenge=false): coordinate_plane שונה עם maximum / minimum של שיעורי y וכן הזזת נקודות ימינה/שמאלה/מעלה/מטה (evaluate עם חיבור/חיסור מפורש).",
+            "Q7–Q9 (אורכי קטעים אופקיים ואנכיים והשוואה, is_challenge=false, placement='wide'): coordinate_plane עם קטעים (segments) המקבילים לצירים — חישוב אורכים כהפרש שיעורים (evaluate), השוואת אורכים או סכומי שיעורים (compare).",
+            "Q10–Q12 (מצולעים מיושרי־צירים — מלבן, ריבוע ומשולש ישר־זווית, is_challenge=false, placement='wide'): coordinate_plane עם 3–4 קודקודים מחוברים ב־segments — אורכי צלעות, היקף ושטח ((x2 - x1)*(y2 - y1) או חצי מכפלת ניצבים).",
+            "Q13–Q14 (טבלה + מערכת צירים בהקשר יומיומי, is_challenge=false): שאלה אחת עם table המרכזת נקודות/נתונים על גרף ושאלה עם coordinate_plane בסיפור יומיומי (תנועה בצעדים ברביע א׳).",
+            f"Q15–Q17 (משימות סרטוט במילים + סרטוט רחב, is_challenge=false): שלבו כ־{sketch_cnt} שאלות סרטוט במילים (figure=null, drawing_from_words=true, פתיח 'סרטטו מערכת צירים...') בכל הדף (כולל ב־Q18 אם תרצו) ויתר המשבצות עם coordinate_plane.",
+            f"Q18–Q{q_count} (אתגר, is_challenge=true): מציאת קודקוד רביעי של מלבן, פתרון משוואה ליניארית למציאת שיעור נעלם x בהינתן אורך קטע או שטח (solve_linear), ובעיית היסק רב־שלבית ברביע א׳.",
+        ]
+        reserves_plan = (
+            f"R1: שאלת אתגר אחת (is_challenge=true) עם coordinate_plane ברביע א׳ (placement='wide'); "
+            f"R2–R{reserve_count}: {reg_res} שאלות רגילות (is_challenge=false) מגוונות עם coordinate_plane תקין ברביע א׳."
+        )
+    else:
+        slots = [
+            "Q1–Q3 (משפחה 1 — קריאת שיעורי נקודות בארבעה רביעים ועל הצירים, is_challenge=false): coordinate_plane מגוונים (ערבוב 'side' ו־'wide', חלונות שונים בטווח -10..10 המכילים 0) עם figure_measure מסוג coordinates, x_coordinate, y_coordinate (כל רביעי א׳–ד׳, ראשית הצירים וצירים).",
+            "Q4–Q6 (משפחה 2 — סיווג רביעים/צירים, מקסימום/מינימום ומרחק מצירים, is_challenge=false): coordinate_plane שונה עם figure_measure מסוג quadrant, distance_x_axis, distance_y_axis, maximum, minimum (וגם compare בין מרחקי נקודות מציר ה־x או מציר ה־y).",
+            "Q7–Q9 (משפחה 3 — הזזות ושיקופים במערכת הצירים, is_challenge=false): ב־Q7–Q8 השתמשו ב־coordinate_plane למציאת שיעורים חדשים לאחר הזזה או שיקוף (task.kind='evaluate' כגון '(-3) + 5', '0 - (-4)'); וב־Q9 אם נדרשת משימת סרטוט מילולי נוספת השתמשו ב־drawing_from_words=true (או ב־coordinate_plane שלישי).",
+            "Q10–Q12 (משפחה 4 — אורכי קטעים אופקיים ואנכיים בין נקודות, is_challenge=false, placement='wide'): coordinate_plane עם קטעים (segments) מאונכים/מקבילים לצירים (מעבר בין רביעים!) — חישוב אורכים באמצעות הפרשי שיעורים ב־evaluate והשוואה (compare). אסור אלכסונים או פיתגורס בכיתה ז׳!",
+            "Q13–Q15 (משפחה 5 — מצולעים מיושרי־צירים: מלבן, ריבוע ומשולש ישר־זווית, is_challenge=false, placement='wide'): ב־Q13–Q14 השתמשו ב־coordinate_plane עם 3–4 נקודות מחוברות ב־segments (אורכים, היקף ושטח ב־evaluate); וב־Q15 ספקו table מסכמת של נקודות/הזזות לחישוב ב־evaluate.",
+            f"Q16–Q17 (משפחה 6 — משימות סרטוט במילים ויישום, is_challenge=false): כללו בדף בסך הכול בדיוק {sketch_cnt} משימות סרטוט במילים (figure=null, drawing_from_words=true, פתיח 'סרטטו מערכת צירים...' בלי מילות הצבעה כמו 'בסרטוט שלפניכם') — וכל משבצת שאינה drawing_from_words ואינה table חייבת לכלול coordinate_plane תקין!",
+            f"Q18–Q{q_count} (משפחה 7 — אתגר וחשיבה גבוהה, is_challenge=true): מציאת קודקוד חסר של מלבן/משולש על coordinate_plane, משימת סרטוט במילים אתגרית (כחלק מסך {sketch_cnt} המשימות), ושאלה אחת עם solve_linear למציאת שיעור נעלם (בהינתן אורך קטע, שטח מלבן או סימטריה).",
+        ]
+        reserves_plan = (
+            f"R1: שאלת אתגר אחת (is_challenge=true) עם coordinate_plane (placement='wide'); "
+            f"R2–R{reserve_count}: {reg_res} שאלות רגילות (is_challenge=false) ממשפחות שונות עם coordinate_plane תקין (ערבוב 'side' ו־'wide')."
+        )
+    return {
+        "instruction": (
+            f"בנו את {q_count} השאלות לפי 7 המשפחות המדורגות שלמטה כדי להשיג גיוון אמיתי במערכת הצירים (אין לחזור פעמיים ברצף על אותה תבנית סעיפים או על אותן נקודות). "
+            f"כ־{max(2, q_count - 3)} שאלות רגילות (is_challenge=false) ו־3 שאלות אתגר בסוף (is_challenge=true). "
+            f"כלל G83 מחייב: כל אחת מ־{q_count} השאלות חייבת להכיל figure מסוג coordinate_plane, או drawing_from_words=true (בדיוק {sketch_cnt} שאלות כאלה בדף, לעיתים +-1), או table (1–2 שאלות) — אסור להשאיר שאלה בלי figure, בלי table ובלי drawing_from_words=true! "
+            "חובה: כל שאלות האורכים והשטחים עוסקות אך ורק בקטעים אופקיים או אנכיים המקבילים לצירים — אסור בהחלט פיתגורס, אלכסון עם sqrt, שיפוע או y=mx+b. "
+            "חובה לשלב לפחות 2 סרטוטים ב־placement='side' ולפחות 2 ב־placement='wide'. "
+            "במשימות coordinates / quadrant / x_coordinate / y_coordinate / distance_x_axis / distance_y_axis / maximum / minimum השתמשו רק ב־task.kind='figure_measure' (ולא evaluate עם מספר קבוע). "
+            "מונחים בעברית תקנית בלבד: 'שיעורי הנקודה', 'שיעור ה־x', 'שיעור ה־y', 'מערכת צירים', 'סרטוט'/'סרטטו' — לעולם לא 'קואורדינטה', 'אבסציסה', 'אורדינטה', 'מישור קרטזי' או 'שרטוט'."
+        ),
+        "slots": slots,
+        "reservesPlan": reserves_plan,
+    }
 
 
 def _is_planar_pythagoras_lesson(lesson: dict) -> bool:
@@ -492,10 +608,15 @@ def build_cloud_request_body(
     fig_pol = extracted_rules.get("figurePolicy", {})
     allow_figures = bool(fig_pol.get("geometryFiguresAllowed"))
     is_pythagoras_20 = _is_planar_pythagoras_lesson(lesson)
+    is_coord_lesson = _is_coordinate_system_lesson(lesson)
+    coord_only = bool(fig_pol.get("coordinatePlaneOnly")) or (
+        is_coord_lesson and allow_figures and str(extracted_rules.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+    )
     schema = build_structured_v2_schema(
         lesson["questionCount"],
         reserve_count=reserve_count,
         allow_figures=bool(allow_figures and grade >= 7),
+        coordinate_plane_only=bool(coord_only and grade >= 7),
     )
     min_items = 5 if grade <= 2 else 3
     if is_pythagoras_20:
@@ -510,6 +631,19 @@ def build_cloud_request_body(
             "2. עברית ומספרים: בשדות hebrew_intro ו־hebrew_prompt כתוב עברית טבעית נקייה. "
             "מידות ומספרים מ־11 ומעלה בספרות ('45 מדבקות', '12 ס״מ', לא 'ארבעים וחמש'), "
             "ומילות ספירה בעברית רגילה ('שני הניצבים', 'שתי הצלעות השונות', לא '2 הניצבים'). "
+            "אסור לשים בעברית ביטוי עם פעולה/יחס (24 : 6, 30%, 7^2, x+2=5), [[...]], HTML או LaTeX, ואסור פנייה ביחיד, מספור ('1.', 'א.') או תוויות ('שאלת רזרבה').\n"
+        )
+    elif is_coord_lesson:
+        line1 = (
+            f"1. כמות ומבנה: החזר בדיוק {lesson['questionCount']} שאלות ב־questions לפי המשפחות המדורגות ב־coordinateSystemSlotPlan "
+            f"(מהן 3 שאלות אתגר עם is_challenge=true בסוף ברמה גבוהה יותר), "
+            f"ועוד {reserve_count} שאלות רזרבה עצמאיות עם figure תקין מסוג coordinate_plane "
+            f"(מהן שאלת אתגר אחת עם is_challenge=true ו־{max(0, reserve_count - 1)} רגילות עם is_challenge=false). "
+            f"בכל שאלה לפחות {min_items} סעיפים. כל סעיף חייב להשתייך למערכת הצירים.\n"
+        )
+        line2 = (
+            "2. עברית ומספרים: בשדות hebrew_intro ו־hebrew_prompt כתוב עברית טבעית נקייה (בלי 'קואורדינטה', 'אבסציסה', 'אורדינטה', 'מישור קרטזי' או 'שרטוט' — כתוב 'שיעורי הנקודה', 'מערכת צירים', 'סרטוט'). "
+            "מספרים רגילים בסיפור בספרות בלבד ('12 יחידות', לא 'שתים עשרה'). "
             "אסור לשים בעברית ביטוי עם פעולה/יחס (24 : 6, 30%, 7^2, x+2=5), [[...]], HTML או LaTeX, ואסור פנייה ביחיד, מספור ('1.', 'א.') או תוויות ('שאלת רזרבה').\n"
         )
     else:
@@ -553,12 +687,15 @@ def build_cloud_request_body(
             question_count=lesson["questionCount"],
             require_integer_answers=require_int,
             is_pythagoras_20=is_pythagoras_20,
+            coordinate_plane_only=bool(coord_only and grade >= 7),
         ),
         "levelRules": extracted_rules.get("levelProfile", extracted_rules.get("levelRules", {})),
         "goalRules": extracted_rules.get("goalProfile", {}),
     }
     if is_pythagoras_20:
         topic_rules["pythagorasSlotPlan"] = _build_pythagoras_slot_plan(reserve_count=reserve_count)
+    if is_coord_lesson:
+        topic_rules["coordinateSystemSlotPlan"] = _build_coordinate_system_slot_plan(lesson, reserve_count=reserve_count)
     compact_user = {
         "gradeNumber": grade,
         "topicId": lesson["topicId"],
@@ -612,10 +749,14 @@ def _topic_meta_for_lesson(lesson: dict) -> dict:
                 is_frac = dom in ("fractions", "decimals") or any(
                     tok in combined for tok in ("שבר", "עשרונ", "אחוז", "שארית", "3.14", "פאי")
                 )
+                is_coord = topic_id in _COORDINATE_SYSTEM_TOPIC_IDS
+                is_geom = dom in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
                 info = {
+                    "topicId": topic_id,
                     "domain": dom,
                     "title": title,
-                    "allow_figures": dom in ("geometry", "analytic_geometry"),
+                    "allow_figures": bool(is_geom or is_coord),
+                    "coordinatePlaneOnly": bool(is_coord and not is_geom),
                     "is_frac_or_dec": is_frac,
                 }
         except Exception:
@@ -878,9 +1019,18 @@ def build_targeted_repair_request_body(
         if has_variety_refusal
         else ""
     )
+    is_coord_lesson = _is_coordinate_system_lesson(lesson)
     is_geo = bool(allow_figures) if allow_figures is not None else bool(meta["allow_figures"])
     if g75_note or has_variety_refusal:
         is_geo = True
+    coord_only = bool(meta.get("coordinatePlaneOnly")) or (
+        is_coord_lesson and is_geo and str(meta.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+    )
+    if coord_only and has_variety_refusal:
+        variety_note = (
+            " בתיקון גיוון מערכת צירים (G75/G76): גוונו חלונות xr/yr (בטווח -10..10), סטים חדשים של נקודות וקטעים, "
+            "וקיבעו figure מסוג coordinate_plane (תמהיל 'side' ו־'wide') בכל משבצת ב־figureRequiredSlots."
+        )
     req_fig_slots: list[str] = []
     for ref in refusals:
         if not isinstance(ref, dict):
@@ -912,20 +1062,29 @@ def build_targeted_repair_request_body(
         len(empty_slots),
         reserve_count=0,
         allow_figures=bool(is_geo and grade >= 7),
+        coordinate_plane_only=bool(coord_only and grade >= 7),
     )
-    geo_repair_note = (
-        f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט'). בדף גיאומטריה חייבים לפחות {min_figs} מתוך {q_count} סרטוטים מצוירים (drawing_from_words אינו נספר ברצפה). "
-        "בסרטוט צורה המידות אינן מצוירות על הסרטוט — חובה לכתוב את כל המידות בספרות ב־hebrew_intro או ב־hebrew_prompt, ולהעביר רק את הפרמטרים המדויקים של הצורה והיתר null. "
-        + (
-            "בסרטוט describe המשפט הראשון הוא שם הצורה והקודקודים בלבד (למשל 'משולש ישר־זווית ABC' או 'משולש שווה־שוקיים ABC' בלי 'כש...' או זווית), "
-            "ולאחר ';' נתוני צלעות/גובה (למשל 'משולש ישר־זווית ABC; AB = 12; AC = 5' או 'מעוין ABCD; אלכסונים; M מפגש האלכסונים; AC = 12; BD = 16'), "
-            "והשתמשו ב־task.kind='evaluate'. משבצות ב־figureRequiredSlots חייבות לכלול figure מצויר תקין (לא figure=null). "
-            if grade >= 7
+    if is_geo and coord_only and grade >= 7:
+        geo_repair_note = (
+            f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים' (לא 'קואורדינטה'). "
+            f"במערכת צירים חייבים לפחות {min_figs} מתוך {q_count} סרטוטי coordinate_plane (ללא shape וללא describe; ערבבו placement='side' ו־'wide'). "
+            "למדידת נקודה/רביע/מרחק מציר השתמשו ב־figure_measure ('coordinates', 'quadrant', 'x_coordinate', 'y_coordinate', 'distance_x_axis', 'distance_y_axis' עם figure_point). "
+            "באורכים ושטחים עסקו בקטעים אופקיים/אנכיים בלבד (בלי פיתגורס או sqrt). "
+        )
+    else:
+        geo_repair_note = (
+            f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט'). בדף גיאומטריה חייבים לפחות {min_figs} מתוך {q_count} סרטוטים מצוירים (drawing_from_words אינו נספר ברצפה). "
+            "בסרטוט צורה המידות אינן מצוירות על הסרטוט — חובה לכתוב את כל המידות בספרות ב־hebrew_intro או ב־hebrew_prompt, ולהעביר רק את הפרמטרים המדויקים של הצורה והיתר null. "
+            + (
+                "בסרטוט describe המשפט הראשון הוא שם הצורה והקודקודים בלבד (למשל 'משולש ישר־זווית ABC' או 'משולש שווה־שוקיים ABC' בלי 'כש...' או זווית), "
+                "ולאחר ';' נתוני צלעות/גובה (למשל 'משולש ישר־זווית ABC; AB = 12; AC = 5' או 'מעוין ABCD; אלכסונים; M מפגש האלכסונים; AC = 12; BD = 16'), "
+                "והשתמשו ב־task.kind='evaluate'. משבצות ב־figureRequiredSlots חייבות לכלול figure מצויר תקין (לא figure=null). "
+                if grade >= 7
+                else ""
+            )
+            if is_geo
             else ""
         )
-        if is_geo
-        else ""
-    )
     system_msg = (
         f"תקן אך ורק את השאלות שנדחו בדף העבודה בנושא «{resolved_title}» לפי קודי השגיאה והכלל המרכזי. "
         "מספרים בסיפור כתוב בספרות (ללא מילים מעל 10). ללא מספור ('1.', 'א.') וללא תוויות פנימיות. "
@@ -1598,6 +1757,7 @@ def _check_task_givens_printed(
             for b_i in range(a_i + 1, len(coords)):
                 printed_nums.add(_canon_num_str(abs(coords[a_i][0] - coords[b_i][0])))
                 printed_nums.add(_canon_num_str(abs(coords[a_i][1] - coords[b_i][1])))
+        printed_nums.add("0")
         printed_nums.add("2")
 
     missing = expr_nums - printed_nums
@@ -1611,7 +1771,12 @@ def _check_task_givens_printed(
     if missing:
         return f"ITEM_{idx}_UNPRINTED_GIVEN_NUMBER"
     return None
-_ENGINE_REPO_DIR = Path("/Users/noamdoron/agy-site/wt-teacher-two-tier-cloud/tools/teacher-generation")
+_LOCAL_ENGINE_DIR = Path(__file__).resolve().parents[2]
+_ENGINE_REPO_DIR = (
+    _LOCAL_ENGINE_DIR
+    if (_LOCAL_ENGINE_DIR / "general_source.py").is_file()
+    else Path("/Users/noamdoron/agy-site/wt-teacher-two-tier-cloud/tools/teacher-generation")
+)
 
 
 def _normalize_figure_rotate(rotate) -> int | None:
@@ -1818,7 +1983,12 @@ def _validate_compiled_question_with_engine(
     for it in clean_q.get("items", []):
         it.pop("_verifiedAnswer", None)
 
-    domain = "geometry" if allow_figures else str((topic_meta or {}).get("domain") or "operations")
+    coord_only = _is_coordinate_plane_only_topic(topic_meta, allow_figures=allow_figures)
+    raw_domain = str((topic_meta or {}).get("domain") or "")
+    if coord_only:
+        domain = raw_domain or "מספרי"
+    else:
+        domain = "geometry" if allow_figures else (raw_domain or "operations")
     if domain in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי") and not allow_figures:
         domain = "operations"
     tid = str((topic_meta or {}).get("id") or (topic_meta or {}).get("topicId") or "probe")
@@ -2064,6 +2234,7 @@ def validate_v2_question_and_compile_to_v4(
         return False, None, ["TOO_FEW_ITEMS"]
 
     # Validate figure & drawing_from_words domain rules + exact engine parameter contract (Noam's rule + Decision A1 + א2)
+    coordinate_plane_only = _is_coordinate_plane_only_topic(topic_meta, allow_figures=allow_figures)
     raw_fig = question.get("figure")
     raw_drawing_from_words = bool(question.get("drawing_from_words", False))
     compiled_figure = None
@@ -2074,6 +2245,8 @@ def validate_v2_question_and_compile_to_v4(
             compiled_figure, fig_errs = _normalize_and_validate_figure(raw_fig)
             if fig_errs:
                 errors.extend(fig_errs)
+            elif coordinate_plane_only and compiled_figure.get("kind") != "coordinate_plane":
+                errors.append("FORBIDDEN_NON_COORD_FIGURE")
             elif raw_drawing_from_words:
                 errors.append("DRAWING_FROM_WORDS_WITH_FIGURE")
 
@@ -2166,14 +2339,31 @@ def validate_v2_question_and_compile_to_v4(
                 if compiled_figure.get("kind") == "describe":
                     errors.append(f"ITEM_{idx}_DESCRIBE_USE_EVALUATE")
                     continue
+                if (
+                    compiled_figure.get("kind") == "coordinate_plane"
+                    and str(fig_op) in ("x_coordinate", "y_coordinate", "coordinates", "quadrant", "distance_x_axis", "distance_y_axis")
+                    and not (isinstance(fig_pt, str) and fig_pt.strip())
+                ):
+                    errors.append(f"ITEM_{idx}_COORD_POINT_REQUIRED")
+                    continue
                 from general_geometry import solve_figure_task
 
-                fig_res = solve_figure_task(compiled_figure, str(fig_op), str(fig_pt) if fig_pt else None)
-                res_val = (fig_res.get("result") or {}).get("value") or {}
-                solved_val = res_val.get("numerator", 0)
+                pt_clean = str(fig_pt).strip() if isinstance(fig_pt, str) and fig_pt.strip() else None
+                fig_res = solve_figure_task(compiled_figure, str(fig_op), pt_clean)
+                res_obj = fig_res.get("result") or {}
+                rtype = res_obj.get("type")
+                if rtype == "coordinate_pair":
+                    rx = (res_obj.get("x") or {}).get("numerator", 0)
+                    ry = (res_obj.get("y") or {}).get("numerator", 0)
+                    solved_val = f"({rx}, {ry})"
+                elif rtype == "text":
+                    solved_val = str(res_obj.get("text") or "")
+                else:
+                    res_val = res_obj.get("value") or {}
+                    solved_val = res_val.get("numerator", 0)
                 ans_obj: dict = {"kind": "figure", "operation": str(fig_op), "unit": unit}
-                if fig_pt:
-                    ans_obj["point"] = str(fig_pt)
+                if pt_clean:
+                    ans_obj["point"] = pt_clean
                 compiled_answer = ans_obj
             elif kind == "evaluate":
                 if re.fullmatch(r"[-+]?\d+(?:\.\d+)?", expr):

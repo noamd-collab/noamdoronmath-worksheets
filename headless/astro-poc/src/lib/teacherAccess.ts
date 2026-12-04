@@ -27,6 +27,8 @@ export type TeacherAccessResult =
       /** Address from Auth /user: the Google identity's own address when present,
        * otherwise the confirmed primary one. Never a client claim, query, or form field. */
       email: string;
+      /** Display only. Supabase's matching Google identity may omit a profile name. */
+      displayName?: string;
     }
   | TeacherAccessFailure;
 
@@ -133,7 +135,12 @@ export async function verifyGoogleTeacherToken(token: unknown, options: TeacherA
       const data = google.identity_data;
       const googleEmail = record(data) && typeof data.email === 'string' && /^[^\s@]+@[^\s@]+$/.test(data.email)
         ? data.email : user.email;
-      return { ok: true, userId: user.id, expiresAt: claims.exp as number, email: googleEmail };
+      const names = record(data) ? [data.full_name, data.name] : [];
+      const displayName = names.find((name): name is string => typeof name === 'string' && name.trim() !== '')?.trim();
+      return {
+        ok: true, userId: user.id, expiresAt: claims.exp as number, email: googleEmail,
+        ...(displayName ? { displayName } : {}),
+      };
     })();
     return await Promise.race([
       operation,
@@ -205,4 +212,46 @@ export function sanitizeTeacherReturnTo(value: unknown): string {
     }
     return url.pathname + url.search;
   } catch { return fallback; }
+}
+
+// Site-wide OAuth has a separate public return list. Only the page path and
+// its known navigation controls survive. Arbitrary queries never enter a cookie.
+export function sanitizeSiteAccountReturnTo(value: unknown): string {
+  if (typeof value !== 'string' || value.length > 4096 || !/^\/(?!\/)/.test(value) ||
+    /[\\#\u0000-\u0020\u007f]/.test(value)) return '/';
+  try {
+    const url = new URL(value, 'https://site-return.invalid');
+    const path = value.split('?')[0];
+    if (path !== url.pathname || /%(?![89A-Fa-f][0-9A-Fa-f])/.test(path)) return '/';
+    const decoded = decodeURIComponent(path);
+    // Top-level public pages, articles, and the specific interactive routes.
+    if (['/api', '/admin', '/_astro', '/_functions'].includes(decoded) ||
+      !/^(?:\/|\/[\p{L}\p{N}-]+(?:\.html)?\/?|\/(?:post|blog\/categories|games)\/[\p{L}\p{N}-]+\/?|\/teachers\/(?:start|app|generate|subscription|games)\/?)$/u.test(decoded)) return '/';
+    const route = path.replace(/\/$/, '') || '/';
+    const fields: Record<string, string[]> = {
+      '/payment': ['plan'],
+      '/search': ['q', 'grade'],
+      '/worksheets': ['grade', 'level', 'q', 'group', 'cross', 'track', 'topic'],
+      '/teachers/generate': ['view'],
+      '/teachers/app': ['grade', 'topic', 'level', 'edition', 'minutes', 'pick'],
+      '/learning.html': ['worksheet'],
+      '/worksheet-viewer-noam.html': ['g', 'x', 'lv', 'pdf', 't', 'topic', 'edition', 'pa', 'pb', 'pc'],
+    };
+    const kept = new URLSearchParams();
+    for (const [key, raw] of url.searchParams) {
+      const val = route === '/search' && key === 'q' ? raw.slice(0, 200) : raw;
+      if (!fields[route]?.includes(key) || kept.has(key) || (key !== 'pick' && val.length > 350) || /[\\\u0000-\u001f\u007f]/.test(val)) continue;
+      if (key === 'plan' && val !== 'monthly' && val !== 'yearly') continue;
+      if (key === 'view' && val !== 'history') continue;
+      if (key === 'grade' && !/^[1-9]$/.test(val)) continue;
+      if (route === '/worksheets') {
+        if (key === 'level' && val !== 'ysodi' && val !== 'hatzava') continue;
+        if (key === 'track' && (url.searchParams.get('grade') !== '9' || !['red', 'reg'].includes(val))) continue;
+        if (key === 'cross' && !['1', 'true', 'yes', '0', 'false'].includes(val)) continue;
+        if (key === 'topic' && !/^\d+$/.test(val)) continue;
+      }
+      kept.set(key, val);
+    }
+    return path + (kept.size ? '?' + kept : '');
+  } catch { return '/'; }
 }

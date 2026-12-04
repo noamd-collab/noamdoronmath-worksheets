@@ -9,7 +9,7 @@
     if (started) return;
     started = true;
     var s = document.createElement('script');
-    s.src = 'noam-learning.js?v=20261114-edition-learning1';
+    s.src = 'noam-learning.js?v=20261204-site-account-1';
     document.body.append(s);
   }
   function loadLearning() {
@@ -35,6 +35,10 @@
     return false;
   }
   window.NoamEnsureSupabase = function (done) {
+    if (window.NoamSiteAuth) {
+      window.NoamSiteAuth.loadSdk().then(done, done);
+      return;
+    }
     if (window.supabase) { done(); return; }
     var sdk = document.createElement('script');
     sdk.src = 'vendor/supabase-2.116.0.js';
