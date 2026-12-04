@@ -401,8 +401,6 @@ class LeanFigureVarietyTests(unittest.TestCase):
         )
 
     def test_richness_guide_examples_compile_with_describe_across_all_topics(self) -> None:
-        import describe
-
         topic_ids = (
             "g9r:kite",
             "g9m:kite_and_isosceles",
@@ -423,8 +421,8 @@ class LeanFigureVarietyTests(unittest.TestCase):
             examples = guide.get("verifiedExamples") or []
             self.assertGreaterEqual(len(examples), 4, msg=tid)
             for desc in examples:
-                svg = describe.build(desc)
-                self.assertIn("<svg", svg, msg=f"{tid}: {desc}")
+                svg = caa._render_middle_figure_svg({"kind": "describe", "description": desc, "rotate": 0, "placement": "wide"})
+                self.assertIn("<svg", svg or "", msg=f"{tid}: {desc}")
                 checked += 1
         self.assertGreaterEqual(checked, 40)
 
@@ -491,6 +489,87 @@ class LeanFigureVarietyTests(unittest.TestCase):
         self.assertEqual(c_errs, [])
         self.assertIsNotNone(c_fig)
         self.assertEqual(c_fig["placement"], "side")
+
+    def test_stage2_all_catalog_geometry_examples_curriculum_safe_and_adapter_identical(self) -> None:
+        import general_adapters as ga
+
+        cat = json.loads((HERE / "lean_skill" / "topic_catalog.json").read_text(encoding="utf-8"))
+        topics = cat["topics"]
+        if isinstance(topics, dict):
+            topics = list(topics.values())
+        checked = 0
+        for t in topics:
+            if int(t.get("gradeNumber") or 0) < 7 or t.get("domain") != "גיאומטרי":
+                continue
+            tid = t["topicId"]
+            guide = caa._build_geometry_figure_richness_guide(tid, forbidden_concepts=t.get("forbiddenConcepts"))
+            if guide is None:
+                continue
+            for desc in guide["verifiedExamples"]:
+                self.assertNotIn("מעגל", desc, msg=f"{tid}: forbidden circle")
+                if tid.startswith("g9m:"):
+                    self.assertNotIn("טרפז שווה־שוקיים", desc, msg=tid)
+                    if "ישר־זווית" in desc:
+                        self.assertNotIn("תיכון", desc, msg=tid)
+                fig, errs = caa._normalize_and_validate_figure(
+                    {"kind": "describe", "description": desc, "rotate": 0, "placement": "wide"}
+                )
+                self.assertEqual(errs, [], msg=f"{tid}: {desc} -> {errs}")
+                svg_caa = caa._render_middle_figure_svg(fig)
+                svg_ga = ga._build_describe_svg(desc, seed=0, rotate=0, size=230.0)
+                self.assertEqual(svg_caa, svg_ga, msg=f"{tid}: parity mismatch on {desc}")
+                GV.assert_one_plane_look(
+                    {"key": "a", "title": "", "figure_sheet": True, "questions": [{"n": 1, "fig": svg_caa, "items": []}]},
+                    verbose=False,
+                )
+                checked += 1
+        self.assertGreaterEqual(checked, 60)
+
+    def test_stage2_constructive_clause_types_and_refusals(self) -> None:
+        constructive_cases = [
+            "מלבן ABCD; AB = 16; BC = 12; E אמצע AB; F אמצע BC; G אמצע CD; H אמצע DA; קטע EF; קטע FG; קטע GH; קטע HE",
+            "דלתון ABCD; אלכסונים; M מפגש האלכסונים; AB = 10; BC = 17; BD = 16; E על MC; קטע BE; קטע DE",
+            "משולש ABC; AB = 14; AC = 11; BC = 12; D על AC; קטע BD; המשך BC עד E",
+            "טרפז שווה־שוקיים ABCD; AB = 18; CD = 9; AD = 9; CE מקביל ל־DA עד AB",
+        ]
+        for desc in constructive_cases:
+            fig, errs = caa._normalize_and_validate_figure(
+                {"kind": "describe", "description": desc, "rotate": 15, "placement": "wide"}
+            )
+            self.assertEqual(errs, [], msg=f"{desc} -> {errs}")
+            svg = caa._render_middle_figure_svg(fig)
+            self.assertIn("<svg", svg or "")
+
+        bad_fig, bad_errs = caa._normalize_and_validate_figure(
+            {"kind": "describe", "description": "מלבן ABCD; AB = 12; BC = 6; קטע AZ", "rotate": 0, "placement": "wide"}
+        )
+        self.assertIsNone(bad_fig)
+        self.assertTrue(any("DESCRIBE_REFUSED" in e and "אינה מוגדרת" in e for e in bad_errs), msg=str(bad_errs))
+
+    def test_shape_family_key_distinguishes_aspect_ratios_and_collapses_scale_and_rotation(self) -> None:
+        caa._ensure_middle_skill_on_path()
+        import gate_variety as GV
+        import general_adapters as ga
+
+        r_12_5 = {"kind": "shape", "shape": "rectangle", "parameters": {"w": 12, "h": 5}, "names": "ABCD", "rotate": 0}
+        r_24_10 = {"kind": "shape", "shape": "rectangle", "parameters": {"w": 24, "h": 10}, "names": "EFGH", "rotate": 15}
+        r_5_12 = {"kind": "shape", "shape": "rectangle", "parameters": {"w": 5, "h": 12}, "names": "KLMN", "rotate": 90}
+        r_24_7 = {"kind": "shape", "shape": "rectangle", "parameters": {"w": 24, "h": 7}, "names": "PQRS", "rotate": 0}
+        r_20_15 = {"kind": "shape", "shape": "rectangle", "parameters": {"w": 20, "h": 15}, "names": "TUVW", "rotate": 0}
+
+        svgs = {}
+        fams = {}
+        for name, spec in (("12x5", r_12_5), ("24x10", r_24_10), ("5x12", r_5_12), ("24x7", r_24_7), ("20x15", r_20_15)):
+            svg_caa = caa._render_middle_figure_svg(spec)
+            svg_ga = ga._build_shape_svg(spec)
+            self.assertIsNotNone(svg_caa)
+            self.assertEqual(svg_caa, svg_ga, msg=name)
+            svgs[name] = svg_caa
+            fams[name] = GV.figure_family_plus(svg_caa)
+
+        self.assertEqual(fams["12x5"], fams["24x10"])
+        self.assertEqual(fams["12x5"], fams["5x12"])
+        self.assertEqual(len({fams["12x5"], fams["24x7"], fams["20x15"]}), 3)
 
 
 if __name__ == "__main__":

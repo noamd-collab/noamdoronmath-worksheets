@@ -16,7 +16,7 @@
       "data/structured_sources/g9r_quadratic_equations.json": "381006eec27791a9ba86533a35117617a329592784a14a2ba9a1dfd16a90d358",
       "scripts/build_topic_catalog.py": "4ee75145216514dbfd56a6e3927dd89dfee1b73cdb4d79acfc6ef84ab79250ae",
       "scripts/catalog_registry.py": "7af16d21695c5a712d6b18af89244c1a760ff12eb8e6aacc0d4de7964069fbb5",
-      "scripts/cloud_author_adapter.py": "869502c13d37ceb10494753bbb522134e20a99b15a3e5c73d661b89f73d1174a",
+      "scripts/cloud_author_adapter.py": "66a42e614c1f5f2fb7e11e5d0a0894c964c1cdb5a5255f7cfff01a104387292e",
       "scripts/concurrent_queue_harness.py": "d42cc2bcfd59448f8f28cd7e946e84a64198f2f95d57b52db1335987e38fc1c6",
       "scripts/direct_renderer.py": "8e10be7c18404e400317fd1901f0de415af0692331fa492f398d9fd39a5535cb",
       "scripts/fast_gates.py": "87698abea03b4f1db3337f170b4cdb35077da804df21519135bd4018fa23424e",
@@ -28,7 +28,7 @@
       "topic_catalog.json": "f45c3a9cbe0ae96cae294e0e310e78595462b58651a3ebb492d048da8a33c14e"
     },
     "name": "teacher-worksheet-generator",
-    "sha256": "8a55b3d7c73a7f6a42d5ff2898d508fa7c3a3b18e570e36d2b62268a85e7e5ef",
+    "sha256": "9079477edb91b458eecde75f4d9797a73b300bcd8e6ee0a4c912f3ea76f7de99",
     "version": "2.8.17-cloud-pdf-docx"
   },
   "middleReferenceSkill": {

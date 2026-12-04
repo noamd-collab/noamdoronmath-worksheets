@@ -481,94 +481,133 @@ def _build_pythagoras_slot_plan(reserve_count: int = 4) -> dict:
     }
 
 
-def _build_geometry_figure_richness_guide(topic_id: str) -> dict | None:
-    """Return topic-tailored, engine-verified describe construction guidance for rich planar geometry figures."""
+def _build_geometry_figure_richness_guide(
+    topic_id: str, *, forbidden_concepts: list[str] | None = None
+) -> dict | None:
+    """Return curriculum-strict, engine-verified describe construction guidance for rich planar geometry figures."""
     tid = str(topic_id or "").strip().lower()
     if any(skip in tid for skip in ("cylinder_cone", "pythagoras_3d", "analytic", "linear_func", "graph")):
         return None
 
-    kite_examples = [
-        "דלתון ABCD; אלכסונים; M מפגש האלכסונים; AB = 10; BC = 17; BD = 16",
-        "דלתון EFGH; אלכסונים; M מפגש האלכסונים; ∠E = 76°; ∠G = 44°",
-        "דלתון KLMN; אלכסון KM; KL = 10; LM = 17; ∠K = 80°",
-        "דלתון PQRS; אלכסון QS; PQ = 10; QR = 17; ∠P = 76°",
-        "דלתון ABCD; אלכסון AC; ∠BAC = 38°; ∠BCA = 24°",
-        "דלתון EFGH; אלכסונים; M מפגש האלכסונים; EF = 10; FG = 17; ∠FGH = 54°",
-        "דלתון PQRS; אלכסונים; M מפגש האלכסונים; PQ = 13; QR = 20; QS = 24",
-    ]
+    forbid_txt = " ".join(str(x or "") for x in (forbidden_concepts or []))
+    no_iso_trap = (
+        ("טרפז שווה שוקיים" in forbid_txt)
+        or ("טרפז שווה-שוקיים" in forbid_txt)
+        or tid.startswith("g9m:")
+    )
+    no_hyp_median = ("תיכון ליתר" in forbid_txt) or tid.startswith("g9m:")
+    no_midsegment = "קטע אמצעים" in forbid_txt
+
     if "kite" in tid:
-        examples = list(kite_examples)
+        examples = [
+            "דלתון ABCD; אלכסונים; O מפגש האלכסונים; AB = 13; BC = 20; BD = 24; E אמצע OA; F אמצע OC; קטע BE; קטע ED; קטע BF; קטע FD",
+            "דלתון ABCD; אלכסונים; M מפגש האלכסונים; AB = 10; BC = 17; BD = 16; E על MC; קטע BE; קטע DE",
+            "דלתון EFGH; אלכסונים; M מפגש האלכסונים; ∠E = 76°; ∠G = 44°",
+            "דלתון KLMN; אלכסון KM; KL = 10; LM = 17; ∠K = 80°; המשך KL עד P",
+            "דלתון PQRS; אלכסון QS; PQ = 10; QR = 17; ∠P = 76°",
+            "דלתון ABCD; אלכסון AC; ∠BAC = 38°; ∠BCA = 24°",
+        ]
         if "isosceles" in tid:
             examples.extend(
                 [
                     "משולש שווה־שוקיים ABC; CH גובה אל AB; ∠A = 68°; AB = 12",
+                    "משולש שווה־שוקיים ABC; CH גובה אל AB; BD תיכון אל AC; AC = 13; AB = 10",
                     "משולש שווה־שוקיים DEF; EK חוצה זווית E; DF = 13; DE = 10",
                 ]
             )
     elif "parallelogram" in tid:
         examples = [
-            "מקבילית ABCD; אלכסון AC; AB = 12; BC = 7; ∠A = 65°",
-            "מקבילית EFGH; אלכסונים; M מפגש האלכסונים; EF = 14; FG = 9; ∠F = 120°",
-            "מקבילית KLMN; NH גובה אל KL; KL = 15; KN = 10; ∠K = 60°",
-            "מקבילית PQRS; PE חוצה זווית P; PQ = 12; PS = 8; ∠P = 70°",
-            "מקבילית ABCD; אלכסון BD; AB = 13; AD = 8; ∠A = 72°",
+            "מקבילית ABCD; אלכסונים; O מפגש האלכסונים; AB = 16; BC = 10; ∠A = 65°; E אמצע OA; F אמצע OC; קטע BE; קטע ED; קטע DF; קטע FB",
+            "מקבילית ABCD; DH גובה אל AB; DK גובה אל BC; AB = 14; BC = 10; ∠A = 60°",
+            "מקבילית PQRS; PE חוצה זווית P; PQ = 14; PS = 9; ∠P = 70°",
+            "מקבילית EFGH; EF = 15; FG = 9; ∠E = 65°; K על GH; קטע EK; קטע FK",
+            "מקבילית KLMN; אלכסון KM; KL = 14; LM = 9; ∠K = 65°; המשך KL עד P",
         ]
     elif "rectangle" in tid:
         examples = [
-            "מלבן ABCD; אלכסונים; M מפגש האלכסונים; AB = 12; BC = 5",
-            "מלבן EFGH; אלכסון EG; EF = 12; ∠FEG = 35°",
-            "מלבן KLMN; G על MN; KL = 12; KN = 5; ∠GKN = 37°",
-            "מלבן PQRS; G על RS; RG : GS = 1 : 2; PQ = 12; QR = 6",
+            "מלבן ABCD; AB = 16; BC = 12; E אמצע AB; F אמצע BC; G אמצע CD; H אמצע DA; קטע EF; קטע FG; קטע GH; קטע HE",
+            "מלבן ABCD; AB = 14; BC = 8; E על CD; קטע AE; קטע BE",
+            "מלבן ABCD; DE חוצה זווית D; CF חוצה זווית C; AB = 16; BC = 6",
+            "מלבן PQRS; G על RS; RG : GS = 1 : 2; PQ = 12; QR = 6; קטע PG; קטע QG",
+            "מלבן ABCD; אלכסון AC; BH גובה אל AC; AB = 12; BC = 9",
+            "מלבן KLMN; אלכסון KM; KL = 15; LM = 8; המשך KL עד P",
+            "מלבן EFGH; אלכסונים; M מפגש האלכסונים; EF = 12; FG = 5",
         ]
     elif "rhombus" in tid:
         examples = [
+            "מעוין ABCD; אלכסונים; O מפגש האלכסונים; AC = 16; BD = 12; E אמצע OA; F אמצע OC; קטע BE; קטע ED; קטע DF; קטע FB",
+            "מעוין KLMN; NH גובה אל KL; אלכסון KM; KL = 12; ∠K = 60°",
+            "מעוין EFGH; אלכסון FH; EF = 10; ∠E = 60°; המשך EF עד P",
             "מעוין ABCD; אלכסונים; M מפגש האלכסונים; AC = 12; BD = 16",
-            "מעוין EFGH; אלכסון FH; EF = 10; ∠E = 60°",
-            "מעוין KLMN; NH גובה אל KL; KL = 10; ∠K = 60°",
             "מעוין PQRS; אלכסון PR; PQ = 13; ∠Q = 115°",
         ]
     elif "square" in tid:
         examples = [
-            "ריבוע ABCD; אלכסונים; M מפגש האלכסונים; AB = 8",
-            "ריבוע EFGH; אלכסון EG; EF = 10",
+            "ריבוע ABCD; AB = 12; E אמצע BC; F אמצע CD; קטע AE; קטע AF; קטע EF",
+            "ריבוע PQRS; PQ = 10; E אמצע PQ; F אמצע QR; G אמצע RS; H אמצע SP; קטע EF; קטע FG; קטע GH; קטע HE",
+            "ריבוע EFGH; אלכסונים; M מפגש האלכסונים; EF = 10",
             "ריבוע KLMN; G על KN; KL = 10; ∠GLK = 37°",
-            "ריבוע PQRS; M אמצע RS; PQ = 8",
         ]
     elif "trapezoid" in tid:
+        if no_iso_trap:
+            examples = [
+                "טרפז ABCD; AB = 20; CD = 8; CE מקביל ל־DA עד AB",
+                "טרפז ישר־זווית ABCD; אלכסון AC; CH גובה אל AB; AB = 17; CD = 8; AD = 12",
+                "טרפז ישר־זווית EFGH; אלכסונים; M מפגש האלכסונים; EF = 18; GH = 8; EH = 12",
+                "טרפז KLMN; KL = 18; MN = 8; MH גובה אל KL; אלכסון KM",
+            ]
+        else:
+            examples = [
+                "טרפז שווה־שוקיים ABCD; AB = 18; CD = 9; AD = 9; CE מקביל ל־DA עד AB",
+                "טרפז שווה־שוקיים EFGH; אלכסון EG; EF = 20; GH = 10; EH = 13; HK גובה אל EF",
+                "טרפז שווה־שוקיים PQRS; אלכסונים; M מפגש האלכסונים; PQ = 20; RS = 10; PS = 13",
+                "טרפז ישר־זווית KLMN; אלכסון KM; MH גובה אל KL; KL = 17; MN = 8; KN = 12",
+            ]
+    elif "similarity" in tid:
         examples = [
-            "טרפז שווה־שוקיים ABCD; אלכסון AC; AB = 20; CD = 10; AD = 13; DH גובה אל AB",
-            "טרפז שווה־שוקיים EFGH; אלכסונים; M מפגש האלכסונים; EF = 20; GH = 10; EH = 13",
-            "טרפז ישר־זווית KLMN; אלכסון LN; KL = 17; MN = 8; KN = 12; MH גובה אל KL",
-            "טרפז שווה־שוקיים PQRS; PQ = 18; RS = 10; ∠P = 65°; SH גובה אל PQ",
-            "טרפז ישר־זווית ABCD; אלכסונים; M מפגש האלכסונים; AB = 18; CD = 8; AD = 12",
+            "משולש ABC; AB = 15; AC = 12; BC = 14; D על AB; AD : DB = 2 : 3; DE מקביל ל־BC עד AC",
+            "משולש ישר־זווית ABC; AB = 12; AC = 9; AH גובה אל BC",
+            "טרפז ישר־זווית ABCD; אלכסונים; M מפגש האלכסונים; AB = 18; CD = 9; AD = 12",
+            "מלבן ABCD; AB = 16; BC = 12; E על AD; אלכסון BD; EF מקביל ל־AB עד BD",
         ]
     else:
         examples = [
-            "משולש שווה־שוקיים ABC; AC = 13; AB = 10; CH גובה אל AB",
-            "משולש שווה־שוקיים DEF; FH גובה אל DE; ∠D = 68°; DE = 12",
-            "משולש ABC; CM תיכון אל AB; AB = 14; AC = 10; ∠A = 55°",
-            "משולש ABC; AE חוצה זווית A; AB = 14; AC = 8; ∠A = 64°",
-            "משולש ישר־זווית ABC; AB = 12; AC = 5; AD תיכון אל BC",
+            "משולש ABC; AB = 14; AC = 11; BC = 12; D על AC; קטע BD; המשך BC עד E",
+            "משולש ABC; CM תיכון אל AB; AE חוצה זווית A; AB = 15; AC = 10; ∠A = 60°",
+            "משולש שווה־שוקיים ABC; CH גובה אל AB; BD תיכון אל AC; AC = 13; AB = 10",
             "משולש ישר־זווית ABC; AB = 12; AC = 5; AH גובה אל BC",
-            "משולש ABC; G על BC; BG : GC = 2 : 3; AB = 14; AC = 10; ∠A = 60°",
-            "מקבילית ABCD; DH גובה אל AB; AB = 15; AD = 10; ∠A = 60°",
-            "טרפז שווה־שוקיים ABCD; אלכסון AC; AB = 20; CD = 10; AD = 13; DH גובה אל AB",
+            "מלבן ABCD; AB = 16; BC = 10; E על CD; קטע AE; קטע BE",
+            "מקבילית ABCD; DH גובה אל AB; DK גובה אל BC; AB = 14; BC = 10; ∠A = 60°",
         ]
+        if ("right_triangle_median" in tid) or (not no_hyp_median):
+            examples.append("משולש ישר־זווית ABC; AB = 12; AC = 5; AD תיכון אל BC")
+
+    midseg_rule = (
+        " המושג 'קטע אמצעים' אסור בנושא זה — כשמחברים אמצעי צלעות או נקודות ליצירת צורה פנימית, "
+        "נסחו את השאלה דרך אורכים נתונים, חפיפה, משפט פיתגורס או הפרש שטחים בלבד (ללא הזכרת קטע אמצעים)."
+        if no_midsegment
+        else ""
+    )
 
     return {
         "instruction": (
-            "כדי שהסרטוטים בדף יהיו עשירים, מעניינים ולא ייראו אותו דבר, שלבו בכל הדף בניות פנימיות שונות לפי הדוגמאות ב־verifiedExamples: "
-            "חלק מהשאלות עם אלכסון יחיד ('אלכסון AC' או 'אלכסון BD'), חלק עם שני אלכסונים ונקודת מפגש ('אלכסונים; M מפגש האלכסונים'), "
-            "חלק עם קשתות זווית ומעלות ('∠A = 76°', '∠BAC = 38°', '∠GAD = 37°'), וחלק עם קווי עזר נוספים "
-            "(גובה 'CH גובה אל AB', תיכון 'CM תיכון אל AB', חוצה זווית 'AE חוצה זווית A', אמצע צלע 'M אמצע RS' או נקודה ויחס על צלע 'G על AD; ...'). "
-            "במקביל הקפידו על שילוב מידות מגוונות, rotate שונה (0, 15, -15, 30, -30, 45, 90), גיוון placement בין 'side' ל־'wide', ואותיות קודקודים שונות."
+            "בחטיבת הביניים השתמשו ב־figure.kind='describe' לכל צורה מישורית (או kind='coordinate_plane' לשאלות מערכת צירים בלבד) — "
+            "לעולם אל תשתמשו ב־kind='shape' (שמצייר מצולע ריק ללא מידות, ללא אלכסונים וללא סימוני נקודות פנימיות). "
+            "כדי שהסרטוטים בדף יהיו יצירתיים, מעניינים וברמת ספרי הלימוד, שלבו ב־35%–40% לפחות מהסרטוטים בדף בניות עזר או צורה שמכילה צורה "
+            "מתוך verifiedExamples: חיבור קטעים פנימיים ליצירת דלתון/מקבילית/מעוין/ריבוע/משולש בתוך צורה ('E אמצע AB; ...; קטע EF'), "
+            "בניית מקביל המחלק צורה לשתיים ('CE מקביל ל־DA עד AB' / 'DE מקביל ל־BC עד AC'), הארכת צלע לזווית חיצונית ('המשך KL עד P'), "
+            "ושני קווים מיוחדים באותו סרטוט (שני גבהים 'DH גובה אל AB; DK גובה אל BC', שני חוצי זווית 'DE חוצה זווית D; CF חוצה זווית C', או אלכסון+גובה). "
+            "שאר הסרטוטים ישלבו אלכסון יחיד, שני אלכסונים ומפגש, וקשתות זווית מגוונות — תוך שמירה קפדנית על חומר תוכנית הלימודים (allowedConcepts/forbiddenConcepts), "
+            "גיוון מידות, rotate שונה (0, 15, -15, 30, -30, 45, 90), גיוון placement ('side'/'wide') ואותיות קודקודים שונות."
         ),
         "safetyRules": (
-            "כללי תקינות לתיאורי describe כדי שהמנוע יצייר את הקווים בלי סירוב: "
-            "1) אל תתנו נתוני יתר סותרים — בדלתון תנו או 3 אורכים (AB, BC, BD), או שתי צלעות + זווית, או 2 זוויות בלבד; לעולם לא AB, BC, BD וזווית יחד. "
-            "2) בדלתון אל תכתבו שתי זוויות סמוכות על אותו קודקוד צלע (כמו '∠ABD = ...; ∠CBD = ...') — העדיפו זוויות קודקוד ('∠A = 76°; ∠C = 44°') או חלוקת הקודקודים הנגדיים ('∠BAC = 38°; ∠BCA = 24°'). "
-            "3) הימנעו מזווית בלתי מוצהרת הקרובה ל־90° (85°–95°), ובמשולש כללי ('משולש ABC') שמרו על הפרש >= 10% בין צלעות שאינן שוות. "
-            "4) אורכי גבהים, חוצי זווית או חצאי אלכסונים כתבו בפרוזה (hebrew_intro) בלבד — לעולם אל תכתבו 'CH = ...' או 'AM = ...' בתוך description; להסתרת צלע מחושבת הוסיפו '(לא בשרטוט)'."
+            "כללי תקינות ובטיחות לקוריקולום ול־describe: "
+            "1) אין להוסיף מעגלים (מעגל חסום/חוסם) בסרטוטים אלא אם הנושא עצמו עוסק במעגל. "
+            "2) אל תתנו נתוני יתר סותרים — בדלתון תנו או 3 אורכים (AB, BC, BD), או שתי צלעות + זווית, או 2 זוויות בלבד; לעולם לא AB, BC, BD וזווית יחד. "
+            "3) בדלתון אל תכתבו שתי זוויות סמוכות על אותו קודקוד צלע (כמו '∠ABD = ...; ∠CBD = ...') — העדיפו זוויות קודקוד ('∠A = 76°; ∠C = 44°') או חלוקת הקודקודים הנגדיים ('∠BAC = 38°; ∠BCA = 24°'). "
+            "4) הימנעו מזווית בלתי מוצהרת הקרובה ל־90° (85°–95°), ובמשולש כללי ('משולש ABC') שמרו על הפרש >= 10% בין צלעות שאינן שוות. "
+            "5) אורכי גבהים, חוצי זווית או חצאי אלכסונים כתבו בפרוזה (hebrew_intro) בלבד — לעולם אל תכתבו 'CH = ...' או 'AM = ...' בתוך description; להסתרת צלע מחושבת הוסיפו '(לא בשרטוט)'."
+            + midseg_rule
         ),
         "verifiedExamples": examples,
     }
@@ -655,7 +694,10 @@ def build_cloud_request_body(
     if is_pythagoras_20:
         topic_rules["pythagorasSlotPlan"] = _build_pythagoras_slot_plan(reserve_count=reserve_count)
     elif allow_figures and grade >= 7:
-        rich_guide = _build_geometry_figure_richness_guide(str(lesson.get("topicId", "")))
+        rich_guide = _build_geometry_figure_richness_guide(
+            str(lesson.get("topicId", "")),
+            forbidden_concepts=extracted_rules.get("forbiddenConcepts"),
+        )
         if rich_guide:
             topic_rules["figureRichnessGuide"] = rich_guide
     compact_user = {
@@ -971,7 +1013,8 @@ def build_targeted_repair_request_body(
             if s_desc and s_desc not in avoid_descs:
                 avoid_descs.append(s_desc)
     variety_note = (
-        " בתיקון גיוון סרטוטים (G75/G76): אל תוסיפו רק אלכסון/גובה/נקודה לאותן מידות (G76 סופר את הצורה והמידות עצמן!). "
+        " בתיקון גיוון סרטוטים (G75/G76): השתמשו ב־figure.kind='describe' בלבד (לעולם לא kind='shape' שמצייר מצולע ריק ללא מידות וללא קווים פנימיים!), "
+        "ואל תוסיפו רק אלכסון/גובה/נקודה לאותן מידות (G76 סופר את הצורה והמידות עצמן!). "
         "בחרו מידות/פרופורציות חדשות שאינן מופיעות ב־avoidFigureDescriptions, שנו את rotate (כגון -30, -15, 15, 30, 45, 90) ואותיות קודקודים, "
         "וגם גוונו את הבנייה הפנימית (אלכסון יחיד, שני אלכסונים ומפגש M, קשתות זווית, גובה, תיכון, חוצה זווית או נקודה על צלע) לפי verifiedExamples, "
         "ושמרו על figure מצויר תקין בכל משבצת ב־figureRequiredSlots (לעולם לא figure=null)."
@@ -1052,6 +1095,13 @@ def build_targeted_repair_request_body(
             user_payload["figureRequiredSlots"] = req_fig_slots
         if avoid_descs:
             user_payload["avoidFigureDescriptions"] = avoid_descs[:20]
+        if has_variety_refusal and not _is_planar_pythagoras_lesson(lesson):
+            rich_guide = _build_geometry_figure_richness_guide(
+                str(lesson.get("topicId", "")),
+                forbidden_concepts=(extracted_rules or {}).get("forbiddenConcepts") if isinstance(extracted_rules, dict) else None,
+            )
+            if rich_guide:
+                user_payload["verifiedExamples"] = rich_guide["verifiedExamples"]
     body: dict = {
         "model": config.model,
         "messages": [
@@ -1271,13 +1321,24 @@ def _ensure_middle_skill_on_path() -> str:
     return mid_dir
 
 
+def _ensure_teacher_gen_on_path() -> str:
+    tg_dir = str(Path(__file__).resolve().parents[2])
+    if tg_dir not in sys.path:
+        sys.path.insert(0, tg_dir)
+    return tg_dir
+
+
 def _describe_drawn_data_numbers(raw_desc: str) -> tuple[set[str], set[str], str]:
     """Extract drawn numeric values, derived halves/diffs/sums, and structural constants from a describe string."""
     _ensure_middle_skill_on_path()
+    _ensure_teacher_gen_on_path()
     from describe import parse
+    from general_adapters import _split_constructive_clauses
 
-    parsed = parse(_normalize_describe_hidden(raw_desc))
-    drawn_vals: list[float] = []
+    norm_desc = _normalize_describe_hidden(raw_desc)
+    base_desc, _ops, extra_nums = _split_constructive_clauses(norm_desc)
+    parsed = parse(base_desc)
+    drawn_vals: list[float] = [float(x) for x in extra_nums]
     for datum in parsed.data:
         if not datum.drawn or datum.value is None:
             continue
@@ -1357,22 +1418,25 @@ def _describe_needs_wide_for_g78(svg: str) -> bool:
 def _resolve_describe_figure(
     raw_desc: str, *, seed: int = 0, rotate: int = 0, placement: str = "side"
 ) -> tuple[bool, str | None, str]:
-    """Validate and render a describe.py figure, promoting 'side' -> 'wide' if G78 NARROW/SIZE triggers."""
+    """Validate and render a describe.py (or constructive extension) figure, promoting 'side' -> 'wide' if G78 NARROW/SIZE triggers."""
     _ensure_middle_skill_on_path()
-    from describe import build, parse
+    _ensure_teacher_gen_on_path()
+    from describe import parse
+    from general_adapters import _build_describe_svg, _split_constructive_clauses
 
     norm_desc = _normalize_describe_hidden(raw_desc)
     size = 230.0 if placement == "wide" else None
     try:
-        parse(norm_desc)
-        svg = build(norm_desc, seed=seed, rotate=rotate, size=size)
+        base_desc, _ops, _ = _split_constructive_clauses(norm_desc)
+        parse(base_desc)
+        svg = _build_describe_svg(norm_desc, seed=seed, rotate=rotate, size=size)
     except Exception as exc:
         msg = f"{type(exc).__name__}: {exc}".split("\ndescribe מבין רק את אלה", 1)[0].strip()[:450]
         msg = _disambiguate_describe_refusal(msg, norm_desc)[:520]
         return False, f"DESCRIBE_REFUSED: {msg}", placement
     if placement == "side" and _describe_needs_wide_for_g78(svg):
         try:
-            wide_svg = build(norm_desc, seed=seed, rotate=rotate, size=230.0)
+            wide_svg = _build_describe_svg(norm_desc, seed=seed, rotate=rotate, size=230.0)
             if not _describe_needs_wide_for_g78(wide_svg):
                 return True, None, "wide"
         except Exception:
@@ -1406,23 +1470,17 @@ def _render_middle_figure_svg(fig: dict) -> str | None:
     kind = fig.get("kind")
     try:
         if kind == "describe":
-            from describe import build
+            _ensure_teacher_gen_on_path()
+            from general_adapters import _build_describe_svg
 
             desc = _normalize_describe_hidden(str(fig.get("description", "")))
             size = 230.0 if fig.get("placement") == "wide" else None
-            svg = build(
+            return _build_describe_svg(
                 desc,
                 seed=int(fig.get("seed", 0) or 0),
                 rotate=int(fig.get("rotate", 0) or 0),
                 size=size,
             )
-            try:
-                from general_adapters import _fix_crossing_diags
-
-                svg = _fix_crossing_diags(svg)
-            except ImportError:
-                pass
-            return svg
         if kind == "coordinate_plane":
             from figkit_plus import plane, wide
 
@@ -1441,30 +1499,10 @@ def _render_middle_figure_svg(fig: dict) -> str | None:
                     return None
                 return _draw(_wider_axis_span(fig["xr"]), _wider_axis_span(fig["yr"]))
         if kind == "shape":
-            import shapekit as SK
+            _ensure_teacher_gen_on_path()
+            from general_adapters import _build_shape_svg
 
-            shape = str(fig.get("shape", ""))
-            params = dict(fig.get("parameters") or {})
-            if shape == "parallelogram" and params.get("a") == params.get("b"):
-                shape, params = "rhombus", {"a": params.get("a"), "angle": params.get("angle")}
-            elif shape == "triangle":
-                params["variant"] = "sss"
-            elif shape == "trapezoid":
-                if params.get("dx") == 0:
-                    params.pop("dx", None)
-                    params["variant"] = "right"
-                else:
-                    params["variant"] = "scalene"
-            fam = "general." + shape
-            g, _ = SK.shape(
-                shape,
-                rotate=int(fig.get("rotate", 0) or 0),
-                names=str(fig.get("names") or ""),
-                marks=True,
-                fam=fam,
-                **params,
-            )
-            return SK.finish(g, fam)
+            return _build_shape_svg(fig)
     except Exception:
         return None
     return None
