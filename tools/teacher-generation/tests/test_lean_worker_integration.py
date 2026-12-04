@@ -180,6 +180,19 @@ class ShorterSheetSelectionTests(unittest.TestCase):
         self.assertEqual(lwr._dropped_codes(sel, 14), {"QUESTION_MISSING": 2})
         self.assertEqual(lwr._dropped_codes(sel, 12), {})
 
+    def test_refusals_covered_by_extra_questions_are_not_counted(self):
+        # Codex's review of #856: 15 written for 14, three refused, 12 printed. Two questions are
+        # missing, so two reasons are given, and the reasons always add up to the missing count.
+        refusals = [{"slot": n, "codes": ["TOO_FEW_ITEMS"]} for n in (13, 14, 15)]
+        sel = {"passed": True, "questions": [_q(i) for i in range(1, 13)], "missingSlots": [13, 14, 15], "refusals": refusals}
+        self.assertEqual(lwr._dropped_codes(sel, 14), {"TOO_FEW_ITEMS": 2})
+        # Questions left out for a figure rule were on the sheet before, so they count first.
+        figure_sel = {**sel, "questions": [_q(i) for i in range(1, 11)], "figureDropped": {"G75_INSUFFICIENT_FIGURES": 2}}
+        self.assertEqual(lwr._dropped_codes(figure_sel, 14), {"G75_INSUFFICIENT_FIGURES": 2, "TOO_FEW_ITEMS": 2})
+        self.assertEqual(lwr._dropped_codes(figure_sel, 20), {"G75_INSUFFICIENT_FIGURES": 2, "TOO_FEW_ITEMS": 3, "QUESTION_MISSING": 5})
+        for case, requested in ((sel, 12), (sel, 14), (figure_sel, 14), (figure_sel, 20)):
+            self.assertEqual(sum(lwr._dropped_codes(case, requested).values()), requested - len(case["questions"]))
+
     def test_text_questions_leave_before_worded_drawings_and_challenges(self):
         # Four figures allow two other questions: the plain one leaves first, then the later worded drawing.
         questions = [_q(1, figure=True), _q(2, figure=True), _q(3, figure=True), _q(4, figure=True, star=True),
@@ -231,14 +244,32 @@ def _kite_sheet() -> list[dict]:
     return questions
 
 
-def _figure_gate_manifest(error: str | None) -> dict:
+def _figure_gate_manifest(error: str | None, source_findings: tuple[str, ...] = ()) -> dict:
+    """A manifest whose G4 gate holds the render failure as fast_gates words it: the last 1,500
+    characters of the skill's traceback, whose source line repeats the assertion's head."""
     gates = [{"name": name, "status": "PASS", "errors": []} for name in ("G1_SCOPE_LEVEL_GOAL", "G2_MATH_AND_FINAL_ANSWERS", "G3_HEBREW_AND_RTL")]
-    gates.append({"name": "G4_TABLES_AND_FIGURES", "status": "FAIL" if error else "PASS",
-                  "errors": [f"הרינדור נכשל בשלב middle_direct_render: Traceback (most recent call last):\nAssertionError: {error}"] if error else []})
-    gates.append({"name": "G5_PDF_DOCX_PARITY", "status": "PASS", "errors": []})
+    errors = list(source_findings)
     if error:
-        return {"status": "failed", "automatedChecksPassed": False, "errorCode": "G75_INSUFFICIENT_FIGURES", "gates": gates}
+        g75 = error.startswith("G75")
+        source_line = ('    raise AssertionError("G75 (figure variety, level %s): "' if g75
+                       else '    raise AssertionError("G76 (variety scales, level %s): %s"')
+        errors.append(f'הרינדור נכשל בשלב middle_direct_render: ile "/tmp/middle-7.3.4/gate_variety.py", line 385, in assert_variety_scales\n'
+                      f"{source_line}\nAssertionError: {error}")
+    gates.append({"name": "G4_TABLES_AND_FIGURES", "status": "FAIL" if errors else "PASS", "errors": errors})
+    gates.append({"name": "G5_PDF_DOCX_PARITY", "status": "PASS", "errors": []})
+    if errors:
+        code = "G75_INSUFFICIENT_FIGURES" if not error or error.startswith("G75") else "G76_FIGURE_VARIETY"
+        return {"status": "failed", "automatedChecksPassed": False, "errorCode": code, "gates": gates}
     return {"status": "needs_review", "automatedChecksPassed": True, "gates": gates}
+
+
+_DOMINANCE_4_OF_10 = ("DOMINANCE: one shape carries 4 of the 10 drawn questions (1, 4, 7, 10) — the cap at this size is 2. "
+                      "Those questions may each add their own diagonal or altitude and still be the same object; "
+                      "change the SHAPE, not the decoration")
+_SCALE_10_ON_3 = ("SCALE: 10 drawn question(s) on 3 object(s) — a sheet this size owes 4 (one per 3 drawn, capped at 8). "
+                  "A flat floor of 3 objects is a floor for an 8-question sheet, not for this one")
+_REUSE_2_3_6 = ("the same drawing serves questions 2, 3, 6 (cap is 2): draw what each of those questions adds — "
+                "a diagonal, an altitude, a midpoint, a new point")
 
 
 def _fake_figure_render(questions: list[dict]) -> dict:
@@ -286,6 +317,41 @@ class FigureRuleSalvageTests(unittest.TestCase):
         also_parity["gates"][-1] = {"name": "G5_PDF_DOCX_PARITY", "status": "FAIL", "errors": ["LayoutError"]}
         self.assertEqual(lwr._figure_rule_refusals(also_parity), [])
         self.assertEqual(lwr._figure_rule_refusals({"status": "needs_review", "gates": []}), [])
+
+    def test_another_figure_rule_in_the_same_message_is_not_salvaged(self):
+        # Codex's review of #856: DOMINANCE together with SCALE on ten questions was shortened
+        # to six instead of failing. Only REUSE or DOMINANCE alone is drawn again.
+        self.assertEqual(lwr._figure_rule_refusals(_figure_gate_manifest("G76 (variety scales, level a): " + _DOMINANCE_4_OF_10)),
+                         [("G76_FIGURE_VARIETY", 2, [1, 4, 7, 10])])
+        self.assertEqual(lwr._figure_rule_refusals(_figure_gate_manifest("G75 (figure variety, level a): " + _REUSE_2_3_6)),
+                         [("G75_INSUFFICIENT_FIGURES", 2, [2, 3, 6])])
+        part = "PART: חלק א׳ (4 drawn, 1 object) — a part that walks one shape through every question is a drill. Give the part a second point set"
+        cover = "a figure sheet with drawings on 5 of 10 questions (50%, floor 60%)"
+        objects = "9 drawn questions but only 2 object(s) drawn — vary the shapes and the point sets across the parts (floor 3 objects)"
+        for message in ("G76 (variety scales, level a): " + _DOMINANCE_4_OF_10 + " | " + _SCALE_10_ON_3,
+                        "G76 (variety scales, level a): " + _DOMINANCE_4_OF_10 + " | " + part,
+                        "G75 (figure variety, level a): " + _REUSE_2_3_6 + "; " + cover,
+                        "G75 (figure variety, level a): " + _REUSE_2_3_6 + "; " + objects,
+                        "G75 (figure variety, level a): " + cover):
+            self.assertEqual(lwr._figure_rule_refusals(_figure_gate_manifest(message)), [], message)
+
+    def test_a_source_finding_beside_the_render_failure_is_not_salvaged(self):
+        manifest = _figure_gate_manifest("G75 (figure variety, level a): " + _REUSE_2_3_6, source_findings=("Q4: a table without a header row",))
+        self.assertEqual(lwr._figure_rule_refusals(manifest), [])
+
+    def test_a_combined_figure_failure_is_drawn_once(self):
+        # Codex's case: three shapes 4/3/3 on ten drawn questions fail DOMINANCE and SCALE together.
+        questions = [_q(i, figure=True) for i in range(1, 8)] + [_q(i, figure=True, star=True) for i in range(8, 11)]
+        drawn_with = []
+        def render(qs):
+            drawn_with.append(len(qs))
+            return _figure_gate_manifest("G76 (variety scales, level a): " + _DOMINANCE_4_OF_10 + " | " + _SCALE_10_ON_3)
+        sel = {"passed": True, "questions": questions}
+        kept, manifest = lwr._render_with_figure_salvage(sel, render, allow_figures=True, grade=9)
+        self.assertEqual(drawn_with, [10])
+        self.assertIs(kept, sel)
+        self.assertFalse(lwr._render_passed(manifest))
+        self.assertEqual(manifest["errorCode"], "G76_FIGURE_VARIETY")
 
     def test_the_kite_sheet_comes_out_with_ten_drawn_and_varied_questions(self):
         drawn_with = []
@@ -695,16 +761,13 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
             finally:
                 sys.path[:] = prev_path
 
-    @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
-    def test_shorter_sheet_is_delivered_with_the_shorter_sheet_teacher_note(self):
-        # Noam, 4 December 2026 ("רק 1"): a sheet no longer fails because fewer questions
-        # passed than were asked for. Until then this case failed at render with SOURCE_VOLUME.
+    def _deliver_saved_g3_division(self, raw_reply_bytes: bytes):
+        """process_job on a grade 3 division reply asking for 14 questions, with empty corrections;
+        returns the job result and the fake opener."""
         cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
         rc = load_rc()
         rc_topics = {t["topicId"]: t for t in rc.topics}
         case = next(c for c in rce.BENCHMARK_CASES if c["id"] == "01_g3_division_practice")
-        saved_dir = SAVED_V2816_ROOT / "01_g3_division_practice"
-        raw_reply_bytes = (saved_dir / "raw-response.json").read_bytes()
         topic = rc_topics[case["topicId"]]
         lesson = dict(rce._build_lesson(cat, case))
         lesson["questionCount"] = 14  # the saved reply holds 12 questions
@@ -738,7 +801,7 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
             }
             empty_repair = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"questions": []})}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}).encode("utf-8")
-            opener = _SeqFakeOpener([raw_reply_bytes, empty_repair, empty_repair])
+            opener = _SeqFakeOpener([raw_reply_bytes] + [empty_repair] * 4)
             fake_remote = _FakeSupabaseRemote(job_id, owner_id)
             with patch.dict(os.environ, env, clear=False), \
                  patch("provider.build_opener", return_value=opener), \
@@ -746,18 +809,42 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 remote_worker.process_job(fake_remote, job, work_root)
             final = [p for p in fake_remote.patches if isinstance(p, dict) and p.get("status") == "needs_review"]
             self.assertEqual(len(final), 1)
-            result = final[0]["result"]
-            self.assertEqual(sorted(a["kind"] for a in result["artifacts"]), ["docx", "pdf"])
-            self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
-            self.assertEqual(result["salvage"]["requestedQuestions"], 14)
-            self.assertEqual(result["salvage"]["printedQuestions"], 12)
-            self.assertEqual(result["salvage"]["dropped"]["count"], 2)
-            self.assertEqual(result["salvage"]["dropped"]["codes"], {"QUESTION_MISSING": 2})
-            notes = [f for f in result["reviewFindings"] if f["code"] == "SHORTER_SHEET"]
-            self.assertEqual(len(notes), 1)
-            self.assertEqual(notes[0]["count"], 2)
-            self.assertTrue(notes[0]["note"].startswith("בדף יש פחות שאלות מהמספר שהתבקש"))
-            self.assertEqual(len(opener.requests), 1)  # no paid correction call for a shorter sheet
+            return final[0]["result"], opener
+
+    @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
+    def test_shorter_sheet_is_delivered_with_the_shorter_sheet_teacher_note(self):
+        # Noam, 4 December 2026 ("רק 1"): a sheet no longer fails because fewer questions
+        # passed than were asked for. Until then this case failed at render with SOURCE_VOLUME.
+        raw_reply_bytes = (SAVED_V2816_ROOT / "01_g3_division_practice" / "raw-response.json").read_bytes()
+        result, opener = self._deliver_saved_g3_division(raw_reply_bytes)
+        self.assertEqual(sorted(a["kind"] for a in result["artifacts"]), ["docx", "pdf"])
+        self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
+        self.assertEqual(result["salvage"]["requestedQuestions"], 14)
+        self.assertEqual(result["salvage"]["printedQuestions"], 12)
+        self.assertEqual(result["salvage"]["dropped"]["count"], 2)
+        self.assertEqual(result["salvage"]["dropped"]["codes"], {"QUESTION_MISSING": 2})
+        notes = [f for f in result["reviewFindings"] if f["code"] == "SHORTER_SHEET"]
+        self.assertEqual(len(notes), 1)
+        self.assertEqual(notes[0]["count"], 2)
+        self.assertTrue(notes[0]["note"].startswith("בדף יש פחות שאלות מהמספר שהתבקש"))
+        self.assertEqual(len(opener.requests), 1)  # no paid correction call for a shorter sheet
+
+    @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
+    def test_refusals_covered_by_extra_questions_are_not_reported_as_dropped(self):
+        # Codex's review of #856: 15 questions written for 14, three of them refused, 12 printed.
+        # The result said two questions were dropped but gave three reasons.
+        raw = json.loads((SAVED_V2816_ROOT / "01_g3_division_practice" / "raw-response.json").read_text(encoding="utf-8"))
+        content = json.loads(raw["choices"][0]["message"]["content"])
+        two_items = {**content["questions"][0], "items": content["questions"][0]["items"][:2]}  # grade 3 needs three
+        content["questions"] += [{**two_items, "slot_id": f"q{n}"} for n in (13, 14, 15)]
+        content["reserves"] = []
+        raw["choices"][0]["message"]["content"] = json.dumps(content, ensure_ascii=False)
+        result, _opener = self._deliver_saved_g3_division(json.dumps(raw, ensure_ascii=False).encode("utf-8"))
+        salvage = result["salvage"]
+        self.assertEqual((salvage["requestedQuestions"], salvage["printedQuestions"]), (14, 12))
+        self.assertEqual(salvage["dropped"], {"count": 2, "codes": {"TOO_FEW_ITEMS": 2}})
+        notes = [f for f in result["reviewFindings"] if f["code"] == "SHORTER_SHEET"]
+        self.assertEqual([n["count"] for n in notes], [2])
 
     @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
     def test_remote_worker_sse_stream_replay_and_sanitised_generation_failed_diagnostics_at_zero_cost(self):

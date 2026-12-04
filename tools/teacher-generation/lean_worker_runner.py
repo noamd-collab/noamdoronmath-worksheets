@@ -212,35 +212,55 @@ def _shorter_sheet(sel: dict, *, allow_figures: bool, grade: int) -> dict | None
 
 
 def _dropped_codes(sel: dict, requested: int) -> dict[str, int]:
-    """Why each question missing from a shorter sheet is missing: the last refusal code of its
-    slot, the figure rule it was left out for, or QUESTION_MISSING when the author never wrote it."""
+    """Why each question missing from a shorter sheet is missing: the figure rule it was left
+    out for, the last refusal code of its slot, or QUESTION_MISSING when the author never wrote
+    it. The codes add up to exactly the questions missing (requested minus printed), which is
+    the count the job result reports beside them."""
+    left = max(0, requested - len(sel.get("questions") or []))
     counts: dict[str, int] = {}
+    # Questions left out for a figure rule were on the sheet before, so each is one of the gap.
+    for code, count in (sel.get("figureDropped") or {}).items():
+        take = min(int(count), left)
+        if take > 0:
+            counts[code] = counts.get(code, 0) + take
+            left -= take
+    # An author who wrote more questions than requested covers some refusals with the extra
+    # ones, so refusals beyond the gap are not counted (Codex's review of #856: 15 written for
+    # 14, three refused, 12 printed, two missing).
     refusals = [r for r in sel.get("refusals") or [] if isinstance(r, dict)]
     for slot in sel.get("missingSlots") or []:
+        if left <= 0:
+            break
         row = next((r for r in reversed(refusals) if r.get("slot") == slot and r.get("codes")), None)
         head = str(row["codes"][0]).split(":", 1)[0] if row else "QUESTION_MISSING"
         if re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", head):
             counts[head] = counts.get(head, 0) + 1
-    for code, count in (sel.get("figureDropped") or {}).items():
-        counts[code] = counts.get(code, 0) + int(count)
+            left -= 1
     # missingSlots names only the slots the author wrote; the rest of the gap was never written.
-    unwritten = requested - len(sel.get("questions") or []) - sum(counts.values())
-    if unwritten > 0:
-        counts["QUESTION_MISSING"] = counts.get("QUESTION_MISSING", 0) + unwritten
+    if left > 0:
+        counts["QUESTION_MISSING"] = counts.get("QUESTION_MISSING", 0) + left
     return {code: min(99, count) for code, count in counts.items()}
 
 
 # Two figure rules are checked only when the sheet is drawn: G75 REUSE (one drawing on at
 # most two questions, emit_html) and G76 DOMINANCE (one shape on at most max(2, ceil(drawn
 # / 5)) drawn questions, gate_variety). Both name the questions over their cap. A sheet that
-# fails on them is drawn again without those questions instead of failing whole, as long as
-# it still meets the shorter-sheet rules above (Noam, 4 December 2026: "זה עדיף פחות שאלות
-# מ-20 מאשר שאלות גיאומטריה בלי שרטוט"). The live g9r:kite run of that night drew three kites
-# for fifteen questions.
+# fails on them, and on nothing else, is drawn again without those questions instead of
+# failing whole, as long as it still meets the shorter-sheet rules above (Noam, 4 December
+# 2026: "זה עדיף פחות שאלות מ-20 מאשר שאלות גיאומטריה בלי שרטוט"). The live g9r:kite run of
+# that night drew three kites for fifteen questions.
 RENDER_SALVAGE_ROUNDS = 3
-_REUSE_RE = re.compile(r"the same drawing serves ((?:questions [0-9]+(?:, [0-9]+)*(?:; )?)+) \(cap is ([0-9]+)\)")
+# The render error is the tail of the skill's traceback. Its last line is the assertion:
+# "AssertionError: G75 (figure variety, level a): <rules joined by '; '>" or
+# "AssertionError: G76 (variety scales, level a): <rules joined by ' | '>". The source line
+# above it ("    raise AssertionError(...") is indented and does not match.
+_FIGURE_ASSERTION_RE = re.compile(r"^AssertionError: (G75 \(figure variety|G76 \(variety scales), level [^)\n]*\): (.*)$", re.M)
+_REUSE_RE = re.compile(
+    r"the same drawing serves ((?:questions [0-9]+(?:, [0-9]+)*)(?:; questions [0-9]+(?:, [0-9]+)*)*) \(cap is ([0-9]+)\): "
+    r"draw what each of those questions adds — a diagonal, an altitude, a midpoint, a new point"
+)
 _DOMINANCE_RE = re.compile(
-    r"DOMINANCE: one shape carries [0-9]+ of the [0-9]+ drawn questions \(([0-9]+(?:, [0-9]+)*)\) — the cap at this size is ([0-9]+)"
+    r"DOMINANCE: one shape carries [0-9]+ of the [0-9]+ drawn questions \(([0-9]+(?:, [0-9]+)*)\) — the cap at this size is ([0-9]+)\. "
 )
 
 
@@ -251,21 +271,32 @@ def _render_passed(manifest: dict) -> bool:
 
 
 def _figure_rule_refusals(manifest: dict) -> list[tuple[str, int, list[int]]]:
-    """[(code, cap, question numbers)] for the G75 REUSE and G76 DOMINANCE refusals of a
-    render that failed only its figure gate; empty for any other failure."""
+    """[(code, cap, question numbers)] when the render failed on G75 REUSE or G76 DOMINANCE and
+    on nothing else; empty for any other failure. Another figure rule in the same message
+    (G75 COVER or OBJECTS, G76 SCALE or PART), another G4 finding, or another failed gate fails
+    the sheet as before (Codex's review of #856: DOMINANCE together with SCALE on ten
+    questions was shortened to six instead of failing)."""
     failed = [g for g in manifest.get("gates") or [] if g.get("status") != "PASS"]
     if not failed or any(g.get("name") != "G4_TABLES_AND_FIGURES" for g in failed):
         return []
-    text = " ".join(str(e) for g in failed for e in g.get("errors") or [])
-    found: list[tuple[str, int, list[int]]] = []
-    reuse = _REUSE_RE.search(text)
-    if reuse:
-        for group in re.findall(r"questions ([0-9]+(?:, [0-9]+)*)", reuse.group(1)):
-            found.append(("G75_INSUFFICIENT_FIGURES", int(reuse.group(2)), [int(n) for n in group.split(", ")]))
-    dominance = _DOMINANCE_RE.search(text)
-    if dominance:
-        found.append(("G76_FIGURE_VARIETY", int(dominance.group(2)), [int(n) for n in dominance.group(1).split(", ")]))
-    return found
+    errors = [str(e) for g in failed for e in g.get("errors") or []]
+    if len(errors) != 1:
+        return []  # a G4 finding of the source beside the render failure, or no message at all
+    assertions = _FIGURE_ASSERTION_RE.findall(errors[0])
+    if len(assertions) != 1:
+        return []
+    gate, rules = assertions[0]
+    if gate.startswith("G75"):
+        reuse = _REUSE_RE.fullmatch(rules)  # REUSE is listed first; COVER or OBJECTS would follow it
+        if not reuse:
+            return []
+        return [("G75_INSUFFICIENT_FIGURES", int(reuse.group(2)), [int(n) for n in group.split(", ")])
+                for group in re.findall(r"questions ([0-9]+(?:, [0-9]+)*)", reuse.group(1))]
+    parts = rules.split(" | ")
+    dominance = _DOMINANCE_RE.match(parts[0])
+    if len(parts) != 1 or not dominance:
+        return []
+    return [("G76_FIGURE_VARIETY", int(dominance.group(2)), [int(n) for n in dominance.group(1).split(", ")])]
 
 
 def _without_refused_figures(sel: dict, refused: list[tuple[str, int, list[int]]], *, allow_figures: bool, grade: int) -> dict | None:
