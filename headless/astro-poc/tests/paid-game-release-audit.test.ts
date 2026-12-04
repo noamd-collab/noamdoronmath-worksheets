@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { guestProtected } from '../scripts/audit-paid-game-release.mjs';
+import { balanceBonusUsesBothSides, guestProtected } from '../scripts/audit-paid-game-release.mjs';
 
 const origin = 'https://games.example';
 const game = '/games/maznayim';
 const location = '/teachers/login?returnTo=' + encodeURIComponent(game);
 const privateHeaders = { 'cache-control': 'private, no-store', vary: 'Cookie' };
+
+test('the upgraded balance bonus displays x on both sides and recognizes its solutions', () => {
+  const spec = readFileSync(new URL('../src/games/specs/maznayim-2.js', import.meta.url), 'utf8');
+  assert.equal(balanceBonusUsesBothSides(spec), true);
+  assert.equal(balanceBonusUsesBothSides(spec.replace("coef(q.d) + sg(q.e)", "sn(q.e)")), false);
+});
 
 test('the release audit distinguishes a private login redirect from a playable or cacheable response', async () => {
   const check = (reply: Response) => guestProtected(origin, game + '/play', game, undefined, () => reply);

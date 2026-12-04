@@ -1,6 +1,8 @@
 // Run against the game catalogue belonging to the checked-out release.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
+import { parseHTML } from 'linkedom';
 
 const production = 'https://www.noamdoronmath.co.il';
 const catalog = '/teachers/games';
@@ -34,6 +36,31 @@ export async function guestProtected(base, path, target, alias, fetcher = fetch)
     location.searchParams.get('returnTo') === target;
   await response.body?.cancel();
   return valid;
+}
+
+// Exercise both equation generators from the reviewed local spec. This check
+// also runs when the live site has no subscriber session configured for QA.
+export function balanceBonusUsesBothSides(source) {
+  for (const random of [0.25, 0.75]) {
+    const { document } = parseHTML('<html><body><div id="bonus"></div></body></html>');
+    const box = document.getElementById('bonus');
+    const math = Object.create(Math);
+    math.random = () => random;
+    const game = { m: String, palette: {}, boot: spec => spec.bonus.setup(box, { sfx() {} }) };
+    runInNewContext(source, { window: { NoamGame: game }, Math: math }, { timeout: 2000 });
+    const sides = box.querySelector('[data-eq]').textContent.split('=');
+    if (sides.length !== 2 || !sides.every(side => side.includes('x'))) return false;
+    const check = box.querySelector('[data-check]');
+    check.click();
+    if (!box.querySelector('[data-ok]').textContent.includes('לא שווים')) return false;
+    // At these fixed draws the parenthesized equation has root −3; the linear one has root 7.
+    const root = random === 0.25 ? -3 : 7;
+    const adjust = box.querySelector(`[data-d="${Math.sign(root)}"]`);
+    for (let step = 0; step < Math.abs(root); step++) adjust.click();
+    check.click();
+    if (!box.querySelector('[data-ok]').textContent.includes('שני הצדדים שווים')) return false;
+  }
+  return true;
 }
 
 export async function auditPaidGames({ app, base, check }) {
@@ -86,7 +113,7 @@ export async function auditPaidGames({ app, base, check }) {
 
   const bonus = readFileSync(join(specDir, 'maznayim-2.js'), 'utf8');
   check('pinned balance game: bonus labels and both-sides equations', bonus.split('מכונת המשוואות').length === 3 &&
-    !/pick\(0,\s*1\)/.test(bonus) && /both:\s*true/.test(bonus), 'checked the pinned spec');
+    balanceBonusUsesBothSides(bonus), 'checked equations and answer feedback in both bonus modes');
 
   const cookie = process.env.GAMES_QA_SUBSCRIBER_SESSION;
   if (!cookie || base !== production) {
