@@ -1,0 +1,232 @@
+---
+/**
+ * The Fourier machine beside the cat film: the mirror of the Möbius panel on the
+ * other side. Circles read each letter of «נועם דורון מתמטיקה» and draw it back,
+ * right to left, while the two formulas under it light up in step.
+ */
+---
+<aside hidden class="fhe" data-fourier-embed aria-label="אנימציה של טור פורייה שכותב את השם נועם דורון מתמטיקה">
+  <div class="fhe__stage">
+    <canvas data-fourier-canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="fhe__formula" role="img" aria-label="טור פורייה. זד של טי שווה לסכום, מאן מינוס קיי עד קיי, של סי אן כפול אקספוננט של שתיים פאי איי אן טי. סי אן שווה לאחד חלקי אן כפול הסכום, מקיי אפס עד אן מינוס אחת, של זד קיי כפול אקספוננט של מינוס שתיים פאי איי, כפול אן קיי חלקי אן. זד שווה איקס ועוד איי וואי.">
+    <div class="fhe__eq" dir="ltr" aria-hidden="true">
+      <div class="fhe__row" data-fourier-row="s">
+        <span><i>z</i>(<i>t</i>)</span>
+        <span>=</span>
+        <span class="fhe__sum"><span class="fhe__lim"><i>K</i></span><span class="fhe__sig">Σ</span><span class="fhe__lim"><i>n</i>=−<i>K</i></span></span>
+        <span class="fhe__key"><i>c</i><sub><i>n</i></sub></span>
+        <span class="fhe__g"><span class="fhe__fn">exp</span>(2<i>πi</i>&#8201;<i>nt</i>)</span>
+      </div>
+      <div class="fhe__row" data-fourier-row="a">
+        <span><i>c</i><sub><i>n</i></sub></span>
+        <span>=</span>
+        <span class="fhe__frac"><span>1</span><span><i>N</i></span></span>
+        <span class="fhe__sum"><span class="fhe__lim"><i>N</i>−1</span><span class="fhe__sig">Σ</span><span class="fhe__lim"><i>k</i>=0</span></span>
+        <span class="fhe__key"><i>z</i><sub><i>k</i></sub></span>
+        <span class="fhe__g"><span class="fhe__fn">exp</span>(−2<i>πi</i>&#8201;<span class="fhe__frac"><span><i>nk</i></span><span><i>N</i></span></span>)</span>
+      </div>
+    </div>
+    <div class="fhe__sep" aria-hidden="true"></div>
+    <div class="fhe__live" dir="ltr" aria-hidden="true">
+      <i class="fhe__var" data-fourier-var>t</i>
+      <span class="fhe__track"><span class="fhe__fill" data-fourier-fill></span></span>
+      <span class="fhe__val" data-fourier-val>0.00</span>
+      <span class="fhe__note" data-fourier-note>K = 40</span>
+    </div>
+    <div class="fhe__caption" dir="ltr" aria-hidden="true"><i>z</i> = <i>x</i> + <i>i</i>&#8202;<i>y</i></div>
+  </div>
+
+  <button class="fhe__toggle" type="button" aria-pressed="false" aria-label="השהיית האנימציה" data-paused="false" hidden>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <path class="fhe__icon-pause" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"></path>
+      <path class="fhe__icon-play" d="M4 2.2 13 8l-9 5.8z"></path>
+    </svg>
+  </button>
+</aside>
+
+<style>
+  .fhe {
+    position: relative;
+    width: min(420px, 100%);
+    margin: 28px auto 0;
+    color: #22305a;
+  }
+  .fhe[hidden] { display: none; }
+
+  .fhe__stage { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+  .fhe__stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+  .fhe__formula {
+    margin-top: 10px;
+    padding: 14px 18px 12px;
+    background: rgba(251, 248, 238, 0.92);
+    border: 1px solid rgba(34, 48, 90, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(34, 48, 90, 0.10);
+    font-family: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .fhe__eq { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
+  .fhe__eq i { font-style: italic; }
+  .fhe__row {
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+    white-space: nowrap;
+    color: rgba(34, 48, 90, 0.5);
+    transition: color 0.4s ease;
+  }
+  .fhe__row.is-on { color: #22305a; }
+  .fhe__row sub { font-size: 0.66em; line-height: 0; }
+  .fhe__g { display: inline-flex; align-items: center; }
+  .fhe__fn { font-style: normal; margin-inline-end: 0.08em; }
+  .fhe__sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin-inline: 0.04em; }
+  .fhe__sig { font-size: 1.45em; line-height: 0.95; font-style: normal; }
+  .fhe__lim { font-size: 0.56em; line-height: 1.15; white-space: nowrap; }
+  .fhe__frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 0.78em; line-height: 1.1; }
+  .fhe__frac > span + span { border-top: 1px solid currentColor; padding-inline: 0.2em; }
+  .fhe__key {
+    border-radius: 6px;
+    padding: 0.04em 0.2em;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  .fhe__row.is-on .fhe__key { color: #8a5a10; background: rgba(230, 165, 52, 0.22); }
+
+  .fhe__sep { height: 1px; margin: 10px 0 8px; background: rgba(34, 48, 90, 0.16); }
+  .fhe__live {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fhe__var { width: 1em; text-align: center; font-style: italic; }
+  .fhe__track { position: relative; flex: 1 1 auto; height: 3px; border-radius: 3px; background: rgba(34, 48, 90, 0.12); overflow: hidden; }
+  .fhe__fill { position: absolute; inset-block: 0; left: 0; width: 0%; border-radius: 3px; background: #c9a253; }
+  .fhe__val { min-width: 3.6em; text-align: left; color: #8a5a10; font-weight: 600; }
+  .fhe__note { min-width: 4.6em; text-align: right; color: #3b4666; white-space: nowrap; }
+  .fhe__caption { margin-top: 2px; font-size: 14px; color: #3b4666; }
+  .fhe__caption i { font-style: italic; }
+
+  .fhe__toggle {
+    position: absolute; top: 8px; inset-inline-start: 8px;
+    width: 44px; height: 44px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #22305a; color: #fff6df;
+    border: 2px solid #22305a; border-radius: 12px 4px 14px 6px / 6px 14px 4px 12px;
+    box-shadow: 2px 2px 0 #e6a534;
+    cursor: pointer;
+  }
+  .fhe__toggle[hidden] { display: none; }
+  .fhe__toggle:disabled { cursor: default; opacity: 0.6; }
+  .fhe__toggle:focus-visible { outline: 3px solid #2a7c7a; outline-offset: 3px; }
+  .fhe__toggle svg { fill: currentColor; }
+  .fhe__toggle .fhe__icon-play { display: none; }
+  .fhe__toggle[data-paused="true"] .fhe__icon-play { display: inline; }
+  .fhe__toggle[data-paused="true"] .fhe__icon-pause { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fhe__row, .fhe__key { transition: none; }
+  }
+
+  @media (min-width: 1280px) {
+    .fhe { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: min(290px, 100%); margin: 0; }
+    .fhe__formula { font-size: 16px; padding: 12px 12px 10px; }
+    .fhe__live { font-size: 14px; }
+    .fhe__caption { font-size: 13px; }
+  }
+</style>
+
+<script>
+  import { sitePrefersReducedMotion } from '../lib/motionPreference.js';
+
+  const root = document.querySelector<HTMLElement>('[data-fourier-embed]');
+  if (root && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
+    root.hidden = false;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-fourier-canvas]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.fhe__toggle')!;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-fourier-row]'));
+    const variable = root.querySelector<HTMLElement>('[data-fourier-var]')!;
+    const fill = root.querySelector<HTMLElement>('[data-fourier-fill]')!;
+    const value = root.querySelector<HTMLElement>('[data-fourier-val]')!;
+    const note = root.querySelector<HTMLElement>('[data-fourier-note]')!;
+    let scene: ReturnType<typeof import('../lib/fourier/fourierHebrew.js').createFourierScene> | undefined;
+    let visible = false;
+    let userPaused = false;
+    let disposed = false;
+
+    type FourierState = { phase: string; t: number; k: number; N: number };
+    const show = (st: FourierState) => {
+      for (const row of rows) {
+        const which = row.dataset.fourierRow;
+        row.classList.toggle('is-on', st.phase === 'h' || st.phase === which);
+      }
+      if (st.phase === 'a') {
+        variable.textContent = 'k';
+        value.textContent = String(st.k);
+        note.textContent = `N = ${st.N}`;
+        fill.style.width = `${st.N > 1 ? (st.k / (st.N - 1)) * 100 : 0}%`;
+      } else {
+        variable.textContent = 't';
+        value.textContent = st.t.toFixed(2);
+        note.textContent = 'K = 40';
+        fill.style.width = `${st.t * 100}%`;
+      }
+    };
+
+    const sync = () => {
+      if (!scene) return;
+      const sitePaused = sitePrefersReducedMotion();
+      const paused = sitePaused || userPaused;
+      const shouldPlay = visible && !paused && !document.hidden;
+      if (sitePaused && !scene.started) scene.showFinished();
+      if (shouldPlay !== scene.playing) scene.setPlaying(shouldPlay);
+      toggle.disabled = sitePaused;
+      toggle.dataset.paused = String(paused);
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.setAttribute('aria-label', sitePaused ? 'האנימציה מושהית בהגדרות הנגישות' : paused ? 'הפעלת האנימציה' : 'השהיית האנימציה');
+    };
+
+    const nearViewport = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearViewport.disconnect();
+      try {
+        const { createFourierScene } = await import('../lib/fourier/fourierHebrew.js');
+        if (disposed) return;
+        scene = createFourierScene(canvas, { terms: 40, speed: 1, onState: show });
+        toggle.hidden = false;
+        sync();
+      } catch {
+        root.hidden = true;
+        onScreen.disconnect();
+      }
+    }, { rootMargin: '200px 0px' });
+
+    const onScreen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    nearViewport.observe(root);
+    onScreen.observe(root);
+    toggle.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    const preferenceChanges = new MutationObserver(sync);
+    preferenceChanges.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-nd-motion'] });
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', (event) => {
+      if (event.persisted) return;
+      disposed = true;
+      nearViewport.disconnect();
+      onScreen.disconnect();
+      preferenceChanges.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pageshow', sync);
+      scene?.dispose();
+    });
+  }
+</script>
