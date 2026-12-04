@@ -35,8 +35,9 @@ for s in a.slugs:
         errs.append("missing shots summary.json")
     if not audit_path.exists():
         errs.append("missing audit-live json")
+    drag_steps = (1, 3, 5, 8, 11) if s == "maznayim-2" else (1, 3, 5)
     drag_texts = {}
-    for st in (1, 3, 5):
+    for st in drag_steps:
         p = T / "verify-live" / f"{s}.drag{st}.txt"
         drag_texts[st] = p.read_text(encoding="utf-8") if p.exists() else ""
     for vp, v in shots["viewports"].items():
@@ -50,7 +51,8 @@ for s in a.slugs:
             svgout += len(r.get("svgTextOutside") or [])
             if r.get("mode") == "scene" and (r.get("keyboardHandles") or 0) < 1:
                 dtxt = drag_texts.get(r["step"], "")
-                has_drag = "no drag handle on this view" not in dtxt
+                has_drag = ("no drag handle on this view" not in dtxt
+                            if dtxt else r.get("hasDragAffordance", True))
                 if has_drag or (r.get("controls") or 0) < 1:
                     kb.append(f"{vp}-{r['step']}")
     aprops = 0
@@ -61,9 +63,9 @@ for s in a.slugs:
     shots_txt = T / "verify-live" / f"{s}.shots.txt"
     flow = re.findall(r"total (\d+)", shots_txt.read_text(encoding="utf-8")) if shots_txt.exists() else []
     drags = []
-    for st in (1, 3, 5):
-        p = T / "verify-live" / f"{s}.drag{st}.txt"
-        drags.append("OK" if p.exists() and "OK" in p.read_text(encoding="utf-8").splitlines()[-1] else "FAIL")
+    for st in drag_steps:
+        last_line = drag_texts[st].splitlines()[-1:] or [""]
+        drags.append("OK" if last_line[0].startswith("OK") else "FAIL")
     rows.append(dict(slug=s, steps=steps, errors=len(errs), auditProblems=aprops, overflow=overflow,
                      small=small, svgout=svgout, noKeyboard=kb, flow=sorted(set(flow)), drag=drags))
 

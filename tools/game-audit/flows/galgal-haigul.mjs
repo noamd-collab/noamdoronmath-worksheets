@@ -15,5 +15,18 @@ export default async function (page, { vp, shot, wait, log }) {
   await t.solved('scene5');
   await t.quiz('quiz6');
   await t.quiz('quiz7');
+  // Unwrap the cylinder, then check its lateral area and its closed surface.
+  await t.click('#wrapAll'); await t.click('#wrapPartL'); await t.click('#wrapCheck');
+  await t.click('#wrapPartA'); await t.click('#wrapPartB'); await t.click('#wrapCheck');
+  await t.solved('scene8');
+  // These four scenes use native answer buttons. Activate each with the keyboard.
+  await t.focus('#mcq2'); await t.press('Enter'); await t.solved('scene9');
+  await t.click('#canHPlus', 2); await t.click('#canCount2'); await t.click('#canCheck');
+  await t.click('#canOpen'); await t.click('#canCount1'); await t.click('#canCheck');
+  await t.solved('scene10');
+  for (const [step, answer] of [[11, 3], [12, 3], [13, 0]]) {
+    await t.focus('#mcq' + answer); await t.press('Enter');
+    await t.solved('scene' + step);
+  }
   await t.finish();
 }

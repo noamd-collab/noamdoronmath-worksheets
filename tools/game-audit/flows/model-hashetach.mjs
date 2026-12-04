@@ -1,5 +1,7 @@
+import { tools } from '../common.mjs';
 // No-pointer play-through for model-hashetach: buttons and keyboard only.
 export default async function (page, { vp, shot, wait, log }) {
+  const t = tools(page, wait, vp, shot, log);
   const lesson = () => page.evaluate(() => {
     const s = window.__lesson.state;
     return { ready: !!s.sceneReady, done: !!s.done };
@@ -51,15 +53,21 @@ export default async function (page, { vp, shot, wait, log }) {
   await shot('s3');
   await next('step3');
   await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); })); await next('step4');
-  // scene 3: tiles; a wrong chip first
+  // The equation rectangle has area 18 when x = 5.
+  await t.focus('#hE');
+  await t.press('ArrowRight', 3);
+  await t.click('[data-k="0"]');
+  await t.solved('step5');
+  for (const step of [6, 7, 8, 9]) await t.quiz('step' + step);
+  // Product of two binomials: a wrong chip first.
   await click('#chip0'); // 2x in x*x tile: wrong
   log(`scene3 wrong note: ${(await page.$eval('#sceneNote', (el) => el.textContent)).slice(0, 60)}`);
   await click('#chip1'); await click('#chip3'); await click('#chip0'); await click('#chip2');
-  await shot('s5');
-  await next('step5');
-  await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); })); await next('step6');
-  await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); })); await next('step7');
+  await shot('s10');
+  await next('step10');
+  await t.quiz('step11');
+  await t.quiz('step12');
   const total = await page.evaluate(() => window.__lesson.report().total);
   log(`finished, total ${total}`);
-  expect(total === 320, `total ${total} is not 320`);
+  expect(total === 640, `total ${total} is not 640 for the eight quizzes`);
 }

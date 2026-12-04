@@ -1,111 +1,106 @@
-/** No-pointer play-through of "מאזניים 2 — משוואה בשני שלבים": clicks on buttons and key presses only. */
-export default async function (page, { vp, shot, wait, log }) {
-  const read = (sel) => page.$eval(sel, (el) => (el.textContent || '').trim()).catch(() => null);
-  const attr = (sel, a) => page.$eval(sel, (el, n) => el.getAttribute(n), a).catch(() => null);
-  const state = () => page.evaluate(() => {
-    const s = window.__lesson && window.__lesson.state;
-    return s ? { idx: s.idx, ready: !!s.sceneReady, done: !!s.done } : null;
-  });
-  const click = async (sel, times = 1) => {
-    for (let i = 0; i < times; i += 1) { await page.click(sel); await wait(250); }
-    await wait(700);
-  };
-  const press = async (key, times = 1) => {
-    for (let i = 0; i < times; i += 1) { await page.keyboard.press(key); await wait(200); }
-    await wait(700);
-  };
-  const focus = (sel) => page.evaluate((s) => document.querySelector(s).focus(), sel);
+/** Play all 13 balance activities with keyboard controls and check the scored answers. */
+export default async function (page, { vp, shot, log }) {
   const expect = (ok, message) => { if (!ok) throw new Error('flow: ' + message); };
-  const noteText = () => read('#sceneNote');
+  const note = () => page.$eval('#sceneNote', (el) => el.textContent.trim());
+  const step = () => page.evaluate(() => window.__lesson.state.idx);
+  const focus = (selector) => page.$eval(selector, (el) => el.focus());
+  const activate = async (selector) => {
+    await focus(selector);
+    await page.keyboard.press('Enter');
+  };
+  const next = async () => {
+    const before = await step();
+    await activate('#next');
+    expect(await step() === before + 1, 'cannot advance from step ' + before);
+  };
+  const solved = async (name) => {
+    expect(await page.evaluate(() => window.__lesson.state.sceneReady), name + ' not solved');
+    await shot(name);
+    await next();
+  };
+  const checkNote = async (pattern) => {
+    const text = await note();
+    expect(pattern.test(text), 'unexpected feedback: ' + text);
+  };
+  const arrows = async (selector, key, times, value) => {
+    await focus(selector);
+    for (let i = 0; i < times; i++) await page.keyboard.press(key);
+    await page.waitForFunction((sel, expected) =>
+      document.querySelector(sel).getAttribute('aria-valuenow') === String(expected),
+    { timeout: 4000 }, selector, value);
+  };
+  const chooseCard = async (answer) => {
+    const id = await page.$$eval('#sceneSvg g[role="button"]', (cards, value) =>
+      cards.find((card) => card.getAttribute('aria-label').endsWith(': ' + value))?.id, answer);
+    expect(id, 'missing card: ' + answer);
+    await activate('#' + id);
+  };
+  const quiz = async (answer) => {
+    const id = await page.$$eval('#opts button', (buttons, value) =>
+      buttons.find((button) => button.textContent.trim() === value)?.id, answer);
+    expect(id, 'missing quiz option: ' + answer);
+    await activate('#' + id);
+    expect(await page.evaluate(() => window.__lesson.state.done), 'quiz rejected: ' + answer);
+    await next();
+  };
 
-  log(`${vp} start: ${await read('h1')}`);
-  await click('#next');
+  await next();
+  await activate('#divBtn');
+  await checkNote(/היחידות/);
+  await arrows('#hLu', 'ArrowLeft', 2, 2);
+  await activate('#s1uMinus');
+  await activate('#s1uMinus');
+  await activate('#divBtn');
+  await activate('#chkBtn');
+  await solved('scene1');
+  await quiz('x = 4');
 
-  // ---- scene 1: 3x + 4 = 19 -> x = 5 (try dividing early, then use SVG handle keys + stepper) ----
-  await click('#divBtn');
-  const earlyDiv1 = await noteText();
-  log(`scene1 early divide note: ${earlyDiv1}`);
-  expect(/חילוק|יחידות/.test(earlyDiv1 || ''), 'no specific note for early divide in scene 1');
+  await activate('#divBtn');
+  await checkNote(/בשני האגפים/);
+  await arrows('#hLb', 'ArrowLeft', 1, 4);
+  await arrows('#hRb', 'ArrowDown', 1, 0);
+  await arrows('#hRu', 'ArrowLeft', 2, 9);
+  await activate('#divBtn');
+  await activate('#chkBtn');
+  await solved('scene2');
+  await quiz('x = 3');
 
-  await focus('#hLu');
-  const luBefore = await attr('#hLu', 'aria-valuenow');
-  await press('ArrowLeft', 2);
-  log(`scene1 hLu ${luBefore} -> ${await attr('#hLu', 'aria-valuenow')}: ${await noteText()}`);
-  await click('#s1Minus', 2);
-  await click('#divBtn');
-  await click('#chkBtn');
-  let st = await state();
-  log(`scene1 solved: ${JSON.stringify(st)}`);
-  expect(st && st.ready, 'scene 1 not solved');
-  await shot('scene1');
-  await click('#next');
+  // The classification activity must stay on the same scene until all three verdicts are correct.
+  await activate('#next');
+  expect(await step() === 5, 'advanced past incomplete classification');
+  await focus('#c0');
+  await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => document.activeElement.id) === 'c1', 'card arrow did not move focus');
+  await chooseCard('פתרון אחד');
+  await chooseCard('אינסוף פתרונות');
+  await checkNote(/שקרית/);
+  await chooseCard('אין פתרון');
+  await chooseCard('אינסוף פתרונות');
+  await solved('scene3');
+  await quiz('אין פתרון');
+  await quiz('6');
 
-  // ---- quiz 1: 2x + 3 = 11 -> x = 4 ----
-  await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); }));
-  await click('#next');
+  await chooseCard('2x − 3 + 5 = x + 4');
+  await checkNote(/כפלת רק את x/);
+  for (const answer of ['2x − 6 + 5 = x + 4', '2x − 1 = x + 4', 'x − 1 = 4', 'x = 5', '9 = 9']) {
+    await chooseCard(answer);
+  }
+  await solved('scene4');
+  await quiz('2x − 1');
+  await quiz('x = 5');
 
-  // ---- scene 2 (step 3): 5x + 2 = 2x + 11 -> x = 3 (use SVG bag & unit handles with arrow keys) ----
-  await click('#divBtn3');
-  const earlyDiv3 = await noteText();
-  log(`scene2 early divide note: ${earlyDiv3}`);
-  expect(/בשני האגפים|2x/.test(earlyDiv3 || ''), 'no specific note for early divide in scene 2');
+  await chooseCard('−2x − 1 = x + 20');
+  await checkNote(/\+6.*−6/);
+  for (const answer of ['−2x + 11 = x + 20', '11 = 3x + 20', '−9 = 3x', 'x = −3', '17 = 17']) {
+    await chooseCard(answer);
+  }
+  await solved('scene5');
+  await quiz('x = −3');
+  await quiz('לא פתרון: שמאל 14, ימין 15');
 
-  await focus('#hLb');
-  await press('ArrowLeft', 1);
-  await focus('#hRb');
-  await press('ArrowDown', 1);
-  log(`scene2 after removing 2x via keyboard handles: ${await noteText()}`);
-
-  await focus('#hRu');
-  await press('ArrowLeft', 2);
-  log(`scene2 after removing 2 units via keyboard handle: ${await noteText()}`);
-
-  await click('#divBtn3');
-  await click('#chkBtn3');
-  st = await state();
-  log(`scene2 solved: ${JSON.stringify(st)}`);
-  expect(st && st.ready, 'scene 2 not solved');
-  await shot('scene2');
-  await click('#next');
-
-  // ---- quiz 2: 5x + 2 = 2x + 11 -> x = 3 ----
-  await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); }));
-  await click('#next');
-
-  // ---- scene 3 (step 5): special cases (3 cards: one, none, all) ----
-  await click('#vOne');
-  const beforeSimp = await noteText();
-  log(`scene3 verdict before simplify: ${beforeSimp}`);
-  expect(/קודם הורד/.test(beforeSimp || ''), 'no guard note before simplifying card 1');
-
-  await click('#cSimp');
-  await click('#vOne');
-  await click('#cNext');
-
-  await click('#cSimp');
-  await click('#vAll');
-  const wrongCard2 = await noteText();
-  log(`scene3 wrong verdict on card 2: ${wrongCard2}`);
-  expect(/שקרית/.test(wrongCard2 || ''), 'no specific wrong note on card 2');
-  await click('#vNone');
-  await click('#cNext');
-
-  await click('#cSimp');
-  await click('#vAll');
-  st = await state();
-  log(`scene3 solved: ${JSON.stringify(st)}`);
-  expect(st && st.ready, 'scene 3 not solved');
-  await shot('scene3');
-  await click('#next');
-
-  // ---- quiz 3 (4x + 7 = 4x + 2 -> אין פתרון) and quiz 4 (4x + 6 = x + 24 -> 6) ----
-  await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); }));
-  await click('#next');
-  await click('#opt' + await page.evaluate(() => { const L = window.__lesson; return L.steps[L.state.idx].opts.findIndex((o) => o.c); }));
-  await click('#next');
-
-  const total = await page.evaluate(() => (window.__lesson ? window.__lesson.report().total : null));
-  st = await state();
-  log(`finished ${JSON.stringify(st)}, total ${total}`);
-  expect(total === 320, `total is ${total}, not 320`);
+  const report = await page.evaluate(() => window.__lesson.report());
+  expect(await step() === 14, 'did not reach the finish screen');
+  expect(report.rows.length === 8 && report.rows.every((row) => row.lv === 'strong'), 'incomplete quiz report');
+  expect(report.total === 640, 'incorrect total: ' + report.total);
+  log(vp + ' completed 5 scenes and 8 quizzes, total ' + report.total);
 }

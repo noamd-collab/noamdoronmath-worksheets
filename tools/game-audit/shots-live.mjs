@@ -135,7 +135,16 @@ function checksInPage() {
     });
     out.keyboardHandles = svg.querySelectorAll('[tabindex]').length;
   }
-  out.controls = document.querySelectorAll('#sceneRow button, #sceneExtra button, #sceneExtra input, #sceneExtra select').length;
+  out.hasDragAffordance = Array.from(document.querySelectorAll('#sceneSvg, #sceneSvg *, #sceneExtra *, #sceneRow *'))
+    .some((el) => {
+      if (!visible(el)) return false;
+      const style = getComputedStyle(el);
+      return el.matches('[role="slider"], [draggable="true"]')
+        || /grab|move|resize/.test(style.cursor)
+        || (style.touchAction === 'none' && el.tagName.toLowerCase() !== 'svg');
+    });
+  out.controls = Array.from(document.querySelectorAll('#sceneRow button, #sceneExtra button, #sceneExtra input, #sceneExtra select'))
+    .filter((el) => visible(el) && !el.disabled && el.tabIndex >= 0).length;
   return out;
 }
 

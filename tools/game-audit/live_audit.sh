@@ -53,13 +53,25 @@ for s in "${SLUGS_TO_RUN[@]}"; do
   if [ "${CI_USE_VERIFIED_PAGES:-0}" = "1" ] && [ -f "$TOOLS/pages/$s.html" ]; then
     target_url="$TOOLS/pages/$s.html"
   fi
-  PUPPETEER_ROOT="$APP" node "$A11Y/page_audit.mjs" "$target_url" --vp=phone,desktop --steps="$STEPS" \
+  audit_steps="$STEPS"
+  drag_steps="$DRAG_STEPS"
+  if [ "$s" = "maznayim-2" ]; then
+    audit_steps=15
+    drag_steps="1 3 5 8 11"
+  fi
+  PUPPETEER_ROOT="$APP" node "$A11Y/page_audit.mjs" "$target_url" --vp=phone,desktop --steps="$audit_steps" \
     --step-js='window.__lesson.goStep(i)' --quiet --json="$TOOLS/audit-live/$s.json" \
     > "$OUT/$s.audit.txt" 2>&1
   st=$?; [ "$st" -eq 0 ] || rc=1
   echo "audit exit $st"
-  for st in $DRAG_STEPS; do
-    PUPPETEER_ROOT="$APP" node "$A11Y/drag_probe.mjs" "$target_url" --before="window.__lesson.goStep($st)" \
+  for st in $drag_steps; do
+    handle_args=()
+    if [ "$s" = "maznayim-2" ] && [[ "$st" = 5 || "$st" = 8 || "$st" = 11 ]]; then
+      # The three focusable SVG groups own the drag listeners. Their drawings
+      # inherit the cursor and are replaced when a correct card is dropped.
+      handle_args=(--handles="#c0,#c1,#c2")
+    fi
+    PUPPETEER_ROOT="$APP" node "$A11Y/drag_probe.mjs" "$target_url" --before="window.__lesson.goStep($st)" "${handle_args[@]}" \
       > "$OUT/$s.drag$st.txt" 2>&1
     d=$?; [ "$d" -eq 0 ] || rc=1
     echo "drag step$st exit $d : $(tail -1 "$OUT/$s.drag$st.txt")"
