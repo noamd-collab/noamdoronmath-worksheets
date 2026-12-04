@@ -32,7 +32,8 @@ function browserCookies() {
 }
 
 function localProvider(t: TestContext) {
-  const identities = new Map<string, { id: string; email: string }>();
+  type GoogleProfile = { full_name?: string; name?: string };
+  const identities = new Map<string, { id: string; email: string; profile: GoogleProfile }>();
   let reads = 0;
   let available = true;
   t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
@@ -46,14 +47,19 @@ function localProvider(t: TestContext) {
     return Response.json({
       id: user.id, email: 'primary@example.test', email_confirmed_at: '2026-01-01T12:00:00Z',
       app_metadata: { provider: 'google' },
-      identities: [{ provider: 'google', user_id: user.id, identity_data: { email: user.email } }],
+      user_metadata: { full_name: 'Editable profile name' },
+      identities: [
+        { provider: 'email', user_id: user.id, identity_data: { name: 'Other identity' } },
+        { provider: 'google', user_id: 'unrelated', identity_data: { name: 'Other user' } },
+        { provider: 'google', user_id: user.id, identity_data: { email: user.email, ...user.profile } },
+      ],
     });
   });
-  function session(identity: string, revision = 1) {
+  function session(identity: string, revision = 1, profile: GoogleProfile = {}) {
     const claims = { sub: identity, iss: TEACHER_ACCESS_CONFIG.supabaseUrl + '/auth/v1',
       aud: 'authenticated', jti: identity + '-' + revision, exp: Math.floor(Date.now() / 1000) + 300 };
     const token = 'fixture.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.fixture';
-    identities.set(token, { id: identity, email: identity + '@example.test' });
+    identities.set(token, { id: identity, email: identity + '@example.test', profile });
     return token;
   }
   function setAvailable(value: boolean) { available = value; }
@@ -62,7 +68,8 @@ function localProvider(t: TestContext) {
 
 test('site OAuth start records the page; identity GET, POST and refresh preserve it until the callback', async t => {
   const provider = localProvider(t);
-  const first = provider.session('first'), second = provider.session('second');
+  const first = provider.session('first', 1, { full_name: ' נועם דורון ', name: 'Noam' });
+  const second = provider.session('second', 1, { full_name: ' ', name: ' קורל ' });
   const { request, values } = browserCookies();
   assert.deepEqual(await request(), { status: 200, data: { status: 'signed-out', email: '' } });
   assert.equal(provider.readCount(), 0);
@@ -75,15 +82,16 @@ test('site OAuth start records the page; identity GET, POST and refresh preserve
   assert.equal(values.get(TEACHER_RETURN_COOKIE), 'site:' + destination);
   assert.deepEqual((await request()).data, { status: 'signed-out', email: '' });
   const before = provider.readCount();
-  for (const body of [{ action: 'identity', accessToken: first }, undefined]) {
-    assert.deepEqual(await request(body), { status: 200, data: { status: 'signed-in', email: 'first@example.test' } });
+  for (const body of [{ action: 'identity', accessToken: first, displayName: 'Client input' }, undefined]) {
+    assert.deepEqual(await request(body), { status: 200, data: { status: 'signed-in', email: 'first@example.test', displayName: 'נועם דורון' } });
     assert.equal(values.get(TEACHER_RETURN_COOKIE), 'site:' + destination);
   }
   assert.equal(provider.readCount(), before + 2);
   assert.deepEqual((await request({ action: 'refresh', accessToken: second })).data, { ok: true, identityChanged: true });
   assert.equal(values.get(TEACHER_SESSION_COOKIE), second);
   assert.equal(values.get(TEACHER_RETURN_COOKIE), 'site:' + destination);
-  assert.deepEqual((await request({ action: 'identity', accessToken: second })).data, { status: 'signed-in', email: 'second@example.test' });
+  assert.deepEqual((await request({ action: 'identity', accessToken: second })).data,
+    { status: 'signed-in', email: 'second@example.test', displayName: 'קורל' });
 
   const callback = await request({ accessToken: second, returnTo: '/different-page' });
   assert.deepEqual(callback, { status: 200, data: { ok: true, returnTo: destination, siteAccount: true } });
@@ -138,7 +146,8 @@ test('temporary provider outage preserves a previously verified session and its 
   }
 
   provider.setAvailable(true);
-  assert.deepEqual((await request()).data, { status: 'signed-in', email: 'returning@example.test' });
+  assert.deepEqual((await request()).data,
+    { status: 'signed-in', email: 'returning@example.test', displayName: 'returning@example.test' });
   provider.setAvailable(false);
   assert.equal((await request({ action: 'identity', accessToken: other })).status, 503);
   assert.equal(values.has(TEACHER_SESSION_COOKIE), false);

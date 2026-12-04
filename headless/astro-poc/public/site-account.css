@@ -1,7 +1,9 @@
 [data-site-account] {
   position: relative;
   display: inline-flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   align-items: center;
   gap: 4px;
   direction: rtl;
@@ -45,6 +47,22 @@
   font-weight: 650;
   white-space: nowrap;
 }
+
+[data-site-account] .nd-account__label,
+[data-site-account] .nd-account__logout {
+  flex: none;
+}
+[data-site-account][data-account-state="signed-in"] .nd-account__trigger {
+  min-inline-size: 0;
+  max-inline-size: min(22rem, calc(100vw - 8.5rem));
+  background: #edf4f3;
+}
+.nd-account__name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nd-account__name[hidden] { display: none; }
 
 [data-site-account] .nd-account__logout {
   padding: 5px 9px;
@@ -145,6 +163,8 @@
 .nd-account__status:empty { display: none; }
 
 @media screen {
+  /* Keep horizontal clipping without making the frame the sticky header's scroll container. */
+  .exact-frame:has(> .exact-header > [data-site-account]) { overflow-x: clip; }
   .exact-header:has(> [data-site-account]:not(:empty)),
   body.nl-page header.nl-header.exact-header:has(> [data-site-account]:not(:empty)) { padding-top: 50px !important; }
   .exact-header > [data-site-account] {
@@ -156,10 +176,7 @@
 
 @media (max-width: 640px) {
   .exact-header > [data-site-account] { left: 8px; }
-  [data-site-account][data-account-state="signed-in"] .nd-account__trigger,
-  .header-actions [data-site-account] .nd-account__trigger { width: 44px; padding: 0; }
-  [data-site-account][data-account-state="signed-in"] .nd-account__label,
-  .header-actions [data-site-account] .nd-account__label { display: none; }
+  [data-site-account] .nd-account__trigger { gap: 5px; padding-inline: 8px; }
 }
 
 @media screen and (max-width: 430px) {

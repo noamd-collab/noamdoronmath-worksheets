@@ -1,8 +1,13 @@
 import type { AstroCookies } from 'astro';
-import { TEACHER_SESSION_COOKIE, TEACHER_PRIVATE_HEADERS, TEACHER_SESSION_COOKIE_OPTIONS, sanitizeSiteAccountReturnTo, sanitizeTeacherReturnTo, teacherAccessFailure, teacherSessionToken, verifyGoogleTeacherToken } from './teacherAccess';
+import { TEACHER_SESSION_COOKIE, TEACHER_PRIVATE_HEADERS, TEACHER_SESSION_COOKIE_OPTIONS, sanitizeSiteAccountReturnTo, sanitizeTeacherReturnTo, teacherAccessFailure, teacherSessionToken, verifyGoogleTeacherToken, type TeacherAccessResult } from './teacherAccess';
 import { resolveNativeSvgPublicOrigin } from './nativeSvgResponse';
 
 export const TEACHER_RETURN_COOKIE = '__Host-noam_teacher_return';
+
+export function signedInAccount(access: Extract<TeacherAccessResult, { ok: true }>) {
+  return { status: 'signed-in', email: access.email, displayName: access.displayName ?? access.email };
+}
+
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...TEACHER_PRIVATE_HEADERS, 'content-type': 'application/json; charset=utf-8' },
 });
@@ -105,7 +110,7 @@ export async function createTeacherSession(request: Request, cookies: AstroCooki
   });
   // A header read must never consume the OAuth checkout/game destination.
   if (body.action === 'refresh') return json({ ok: true, ...changed });
-  if (body.action === 'identity') return json({ status: 'signed-in', email: access.email, ...changed });
+  if (body.action === 'identity') return json({ ...signedInAccount(access), ...changed });
   cookies.delete(TEACHER_RETURN_COOKIE, TEACHER_SESSION_COOKIE_OPTIONS);
   return json({ ok: true, returnTo, ...changed, ...(siteAccount ? { siteAccount: true } : {}) });
 }

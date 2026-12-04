@@ -27,6 +27,8 @@ export type TeacherAccessResult =
       /** Address from Auth /user: the Google identity's own address when present,
        * otherwise the confirmed primary one. Never a client claim, query, or form field. */
       email: string;
+      /** Display only. Supabase's matching Google identity may omit a profile name. */
+      displayName?: string;
     }
   | TeacherAccessFailure;
 
@@ -133,7 +135,12 @@ export async function verifyGoogleTeacherToken(token: unknown, options: TeacherA
       const data = google.identity_data;
       const googleEmail = record(data) && typeof data.email === 'string' && /^[^\s@]+@[^\s@]+$/.test(data.email)
         ? data.email : user.email;
-      return { ok: true, userId: user.id, expiresAt: claims.exp as number, email: googleEmail };
+      const names = record(data) ? [data.full_name, data.name] : [];
+      const displayName = names.find((name): name is string => typeof name === 'string' && name.trim() !== '')?.trim();
+      return {
+        ok: true, userId: user.id, expiresAt: claims.exp as number, email: googleEmail,
+        ...(displayName ? { displayName } : {}),
+      };
     })();
     return await Promise.race([
       operation,
