@@ -259,8 +259,10 @@
       var it = cfg.items[sel];
       box.querySelectorAll('[data-item]').forEach(function (b) {
         var i = Number(b.getAttribute('data-item'));
+        var item = cfg.items[i];
+        if (!item) return;
         b.setAttribute('aria-pressed', i === sel ? 'true' : 'false');
-        b.textContent = cfg.items[i].name + (done[i] ? ' \u2713' : '');
+        b.textContent = item.name + (done[i] ? ' \u2713' : '');
       });
       valEl.textContent = num(guess[sel]);
       valEl.setAttribute('aria-valuenow', String(guess[sel]));
