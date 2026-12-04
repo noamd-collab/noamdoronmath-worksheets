@@ -21,10 +21,37 @@ def solve_figure_task(figure, operation_name, point=None):
     expr=None
     if point is not None and kind!="coordinate_plane":raise ValueError("Point references are only supported by coordinate figures")
     if kind=="coordinate_plane":
-        if operation_name in ("x_coordinate","y_coordinate"):
+        if operation_name in ("x_coordinate","y_coordinate","coordinates","quadrant","distance_x_axis","distance_y_axis"):
             match=next((p for p in figure["points"] if p["name"]==point),None)
             if match is None:raise ValueError("Unknown coordinate point")
-            expr=number(match["x" if operation_name=="x_coordinate" else "y"])
+            if operation_name in ("x_coordinate","y_coordinate"):
+                expr=number(match["x" if operation_name=="x_coordinate" else "y"])
+            elif operation_name=="distance_x_axis":
+                expr=number(abs(match["y"]))
+            elif operation_name=="distance_y_axis":
+                expr=number(abs(match["x"]))
+            elif operation_name=="coordinates":
+                return {
+                    "question":{"kind":"figure_measure","operation":operation_name,"figure":deepcopy(figure),"point":point},
+                    "result":{"type":"coordinate_pair","x":number(match["x"]),"y":number(match["y"])},
+                    "domain":{"variables":[],"conditions":[]},
+                    "verification":{"method":"exact formula or exhaustive cell-edge enumeration bound to figure input","scope":"typed figure quantity only; rendered geometry remains subject to pinned gates"},
+                }
+            else:
+                px,py=match["x"],match["y"]
+                if px==0 and py==0:label="ראשית הצירים"
+                elif py==0:label="ציר ה־x"
+                elif px==0:label="ציר ה־y"
+                elif px>0 and py>0:label="רביע א׳"
+                elif px<0 and py>0:label="רביע ב׳"
+                elif px<0 and py<0:label="רביע ג׳"
+                else:label="רביע ד׳"
+                return {
+                    "question":{"kind":"figure_measure","operation":operation_name,"figure":deepcopy(figure),"point":point},
+                    "result":{"type":"text","text":label},
+                    "domain":{"variables":[],"conditions":[]},
+                    "verification":{"method":"exact formula or exhaustive cell-edge enumeration bound to figure input","scope":"typed figure quantity only; rendered geometry remains subject to pinned gates"},
+                }
         elif operation_name=="maximum":expr=number(max(p["y"] for p in figure["points"]))
         elif operation_name=="minimum":expr=number(min(p["y"] for p in figure["points"]))
     elif kind=="grid_shape":
@@ -80,7 +107,7 @@ def solve_figure_task(figure, operation_name, point=None):
     return result
 
 
-FIGURE_OPERATIONS=("area","perimeter","volume","face_count","edge_count","vertex_count","maximum","minimum","diameter","side_count","x_coordinate","y_coordinate")
+FIGURE_OPERATIONS=("area","perimeter","volume","face_count","edge_count","vertex_count","maximum","minimum","diameter","side_count","x_coordinate","y_coordinate","coordinates","quadrant","distance_x_axis","distance_y_axis")
 
 
 def _measure_solid_svg(figure, root):

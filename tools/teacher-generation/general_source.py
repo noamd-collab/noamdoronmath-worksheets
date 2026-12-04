@@ -124,15 +124,35 @@ DRAWING_REQUEST = re.compile(
 )
 
 
-def geometry_topic(scope):
-    """Only a geometry domain in the pinned curriculum permits drawings."""
+COORDINATE_PLANE_TOPIC_IDS = frozenset({"g7:coordinate_system", "g7:points_on_graph"})
+
+
+def pure_geometry_topic(scope):
+    """Only a pure geometry domain in the pinned curriculum permits general Euclidean drawings."""
     return scope["topic"]["domain"] in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+
+
+def coordinate_plane_topic(scope):
+    """Coordinate-system topics allow coordinate_plane figures and plotting from words."""
+    return scope["topic"].get("topicId") in COORDINATE_PLANE_TOPIC_IDS
+
+
+def coordinate_plane_only_topic(scope):
+    """Return True when only coordinate_plane figures (never Euclidean shapes) are allowed."""
+    return coordinate_plane_topic(scope) and not pure_geometry_topic(scope)
+
+
+def geometry_topic(scope):
+    """Only a geometry domain (or explicit coordinate-system topic) permits drawings."""
+    return pure_geometry_topic(scope) or coordinate_plane_topic(scope)
 
 
 def validate_figure(fig, scope):
     if type(fig) is not dict or not geometry_topic(scope):
         bad("DRAWING_POLICY", "This topic does not permit this figure")
     kind = fig["kind"]
+    if coordinate_plane_only_topic(scope) and kind != "coordinate_plane":
+        bad("DRAWING_POLICY", "Coordinate-system topics permit only coordinate_plane figures")
     middle = scope["topic"]["skillId"] == "middle"
     if kind == "coordinate_plane" and middle:
         exact(fig,("kind","xr","yr","points","segments"),("placement",))
@@ -505,18 +525,22 @@ def authoring_schema(lesson, scope):
         answers += [obj({"kind": {"const": "label"}, "text": label_schema}), obj({"kind": {"const": "open"}})]
     answer = {"oneOf": answers}
     figures = []
+    coord_only = coordinate_plane_only_topic(scope)
     if scope["topic"]["skillId"] == "middle" and geometry_topic(scope):
-        for shape, keys in SHAPES.items():
-            figures.append(obj({"kind": {"const": "shape"}, "shape": {"const": shape}, "parameters": obj({k: {"type": "integer", "minimum": 0 if k == "dx" else 1, "maximum": 179 if k == "angle" else 100} for k in sorted(keys)}), "names": {"type": "string", "pattern": "^[A-Z]{1,8}$"}, "rotate": {"type": "integer", "minimum": -180, "maximum": 180}}))
+        if not coord_only:
+            for shape, keys in SHAPES.items():
+                figures.append(obj({"kind": {"const": "shape"}, "shape": {"const": shape}, "parameters": obj({k: {"type": "integer", "minimum": 0 if k == "dx" else 1, "maximum": 179 if k == "angle" else 100} for k in sorted(keys)}), "names": {"type": "string", "pattern": "^[A-Z]{1,8}$"}, "rotate": {"type": "integer", "minimum": -180, "maximum": 180}}))
         figures.append(obj({"kind":{"const":"coordinate_plane"},"xr":arr({"type":"integer","minimum":-10,"maximum":10},2,2),"yr":arr({"type":"integer","minimum":-10,"maximum":10},2,2),"points":arr(obj({"name":{"type":"string","pattern":"^[A-Z]$"},"x":{"type":"integer","minimum":-10,"maximum":10},"y":{"type":"integer","minimum":-10,"maximum":10}}),1,8),"segments":arr(arr({"type":"string","pattern":"^[A-Z]$"},2,2),0,10),"placement":{"enum":["side","wide"]}},["kind","xr","yr","points","segments"]))
-        figures.append(obj({"kind":{"const":"describe"},"description":st,"seed":{"type":"integer","minimum":0,"maximum":1000},"rotate":{"type":"integer","minimum":-180,"maximum":180},"placement":{"enum":["side","wide"]}},["kind","description"]))
+        if not coord_only:
+            figures.append(obj({"kind":{"const":"describe"},"description":st,"seed":{"type":"integer","minimum":0,"maximum":1000},"rotate":{"type":"integer","minimum":-180,"maximum":180},"placement":{"enum":["side","wide"]}},["kind","description"]))
     elif scope["topic"]["skillId"] == "elementary" and geometry_topic(scope):
         figures += [obj({"kind": {"const": "grid_shape"}, "cells": arr(arr({"enum": [0, 1]}, 1, 10), 1, 8)}), obj({"kind": {"const": "solid"}, "shape": {"enum": ["box", "cube", "prism", "pyramid"]}, "dimensions": arr({"type": "integer", "minimum": 1, "maximum": 8}, 3, 3)})]
     props = {"intro": rt, "star": {"type": "boolean"}, "items": arr(obj({"prompt": rt, "answer": answer}), 5 if lesson["gradeNumber"]<=2 else 3, 9), "table": obj({"head": arr(rt, 2, 6), "rows": arr(arr(rt, 2, 6), 1, 12)})}
     if figures:
         props["figure"] = {"oneOf": figures}
         props["drawingFromWords"]={"type":"boolean"}
-        answers.append(obj({"kind":{"const":"figure"},"operation":{"enum":list(FIGURE_OPERATIONS)},"unit":unit_schema,"point":{"type":"string","pattern":"^[A-Z]$"}},["kind","operation","unit"]))
+        allowed_fig_ops = ["x_coordinate", "y_coordinate", "coordinates", "quadrant", "distance_x_axis", "distance_y_axis", "maximum", "minimum"] if coord_only else list(FIGURE_OPERATIONS)
+        answers.append(obj({"kind":{"const":"figure"},"operation":{"enum":allowed_fig_ops},"unit":unit_schema,"point":{"type":"string","pattern":"^[A-Z]$"}},["kind","operation","unit"]))
     question = obj(props, ["intro", "star", "items"])
     result = obj({"version": {"const": 4}, "title": {**st,"maxLength":160}, "rule": rt, "sections": arr(obj({"title": {**st,"maxLength":160}, "conceptIds": arr({"enum": [c["id"] for c in scope["selectedConcepts"]]}, 1, len(scope["selectedConcepts"])), "questions": arr(question, 1, lesson["questionCount"])}), 1, 8)})
     result["$defs"] = {"expression": expression, "task": {"oneOf": tasks}, "rich": rich_schema}
