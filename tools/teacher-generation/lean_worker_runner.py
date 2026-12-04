@@ -249,7 +249,7 @@ def _dropped_codes(sel: dict, requested: int) -> dict[str, int]:
 # failing whole, as long as it still meets the shorter-sheet rules above (Noam, 4 December
 # 2026: "זה עדיף פחות שאלות מ-20 מאשר שאלות גיאומטריה בלי שרטוט"). The live g9r:kite run of
 # that night drew three kites for fifteen questions.
-RENDER_SALVAGE_ROUNDS = 3
+RENDER_SALVAGE_ROUNDS = 5
 # The render error is the tail of the skill's traceback. Its last line is the assertion:
 # "AssertionError: G75 (figure variety, level a): <rules joined by '; '>" or
 # "AssertionError: G76 (variety scales, level a): <rules joined by ' | '>". The source line
