@@ -499,8 +499,22 @@
   if(code==='WORKER_INTERRUPTED' || code==='WORKER_FAILED')return 'עיבוד הדף בשרת נפסק לפני שהטיוטה הושלמה.'+(attemptsExhausted?'':' אפשר לשלוח בקשת יצירה חדשה.')+note;
   return 'הטיוטה לא הושלמה.'+(attemptsExhausted?'':' כדי לנסות שוב, יש לשלוח בקשת יצירה חדשה.')+note;
  }
- function renderHistory(history) {
+ // A sheet that printed fewer questions than were requested says so on its card. The counts come
+ // from the worker's salvage summary (whole numbers and fixed codes only). Wording chosen by Noam,
+ // 4 December 2026; questions left out only to keep the geometry figure rules get their own reason.
+ function shortSheetNote(salvage) {
+  const asked=salvage?.requestedQuestions, printed=salvage?.printedQuestions;
+  if(!Number.isInteger(asked) || !Number.isInteger(printed) || printed<1 || printed>=asked || asked>99)return '';
+  const dropped=salvage.dropped?.codes, codes=dropped && typeof dropped==='object' && !Array.isArray(dropped)?Object.keys(dropped):[];
+  const figuresOnly=codes.length>0 && codes.every(code=>code==='G75_INSUFFICIENT_FIGURES' || code==='G76_FIGURE_VARIETY');
+  return 'בדף '+printed+' שאלות מתוך '+asked+' שביקשת. '+(figuresOnly
+   ? 'בדפי גיאומטריה אנחנו דואגים שרוב השאלות יגיעו עם שרטוט, ושהשרטוטים לא יחזרו על עצמם. לכן השמטנו כמה שאלות.'
+   : 'השמטנו שאלות שלא עמדו בבדיקות שלנו, ולא הכנסנו במקומן שאלות שלא נבדקו.')+' צריך עוד שאלות? אפשר ליצור דף נוסף באותו נושא.';
+ }
+ function renderHistory(history,jobs=[]) {
   const root=$('generation-jobs'), worksheets=new Set();
+  // History rows carry only the public result keys; the same job in the recent jobs list has its salvage counts.
+  const salvageById=new Map((Array.isArray(jobs)?jobs:[]).filter(j=>typeof j?.id==='string').map(j=>[j.id,j.result?.salvage]));
   root.replaceChildren();
   for(const job of history) {
    if(job.status!=='needs_review' || !Array.isArray(job.formats))continue;
@@ -517,6 +531,8 @@
    article.append(node('p',new Date(job.created_at).toLocaleString('he-IL')+' · '+labels.needs_review));
    if(job.lesson?.lastLesson)article.append(node('p','נקודת העצירה: '+job.lesson.lastLesson));
    article.append(node('p',allPassed?'הבדיקות האוטומטיות עברו. יש לעיין בטיוטה לפני שימוש בכיתה.':'טיוטה לבדיקה — חלק מההסברים או ההוכחות דורשים בדיקה שלך.'));
+   const shortNote=shortSheetNote(result?.salvage || salvageById.get(job.id));
+   if(shortNote)article.append(node('p',shortNote,'short-sheet-note'));
    const actions=node('div',null,'actions');
    for(const kind of formats) {
     const link=node('a',kind==='pdf'?'הורדת PDF לעיון':'הורדת Word לעריכה','download');
@@ -553,8 +569,8 @@
   $('generator-availability').classList.toggle('notice',!online);
   restoreDraft();
   const history=Array.isArray(data.history)?data.history:[];
-  const worksheets=renderHistory(history);
   const jobs=Array.isArray(data.jobs)?data.jobs:[];
+  const worksheets=renderHistory(history,jobs);
   let current=jobs.find(j=>(submittedJobId && j.id===submittedJobId) || (requestKey && j.request_key===requestKey))
    || history.find(j=>j.id===submittedJobId);
   if(!current && uuid(submittedJobId) && !terminal && !submitting){
