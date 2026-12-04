@@ -193,7 +193,7 @@ export function teacherAccessFailure(result: TeacherAccessFailure): Response {
 export function sanitizeTeacherReturnTo(value: unknown): string {
   const fallback = '/teachers/start';
   if (typeof value !== 'string' || value.length > 4096 || /[\\#\u0000-\u0020\u007f]/.test(value)) return fallback;
-  if (value === '/teachers/games' || /^\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) return value;
+  if (value === '/teachers' || value === '/teachers/games' || /^\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) return value;
   if (value === '/payment?plan=monthly' || value === '/payment?plan=yearly') return value;
   if (!/^\/teachers\/(?:start|app|generate|subscription)(?:\?|$)/.test(value)) return fallback;
   try {
