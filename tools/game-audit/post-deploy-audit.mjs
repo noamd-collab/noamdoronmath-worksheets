@@ -132,14 +132,20 @@ if (existsSync(paidAuditPath)) {
     const label = 'מכונת המשוואות';
     const newLabel = (body.match(new RegExp(label, 'g')) ?? []).length;
     const oldPick = (body.match(/pick\(0,\s*1\)/g) ?? []).length;
-    const both = (body.match(/both:\s*!?0?\s*true/g) ?? []).length;
+    const pinnedBonus = readFileSync(join(app, 'src/games/specs/maznayim-2.js'), 'utf8');
+    // The original generator marked equations with a boolean flag. The newer
+    // generator evaluates both sides at the learner's guess and shows the substitution.
+    const usesFlag = /\bboth\s*:\s*true\b/.test(pinnedBonus);
+    const hasBothSides = usesFlag ? /\bboth\s*:\s*(?:true|!0)\b/.test(body)
+      : pinnedBonus.includes('leftValue(guess)') && pinnedBonus.includes('rightValue(guess)') &&
+        body.includes('נכון! שני הצדדים שווים') && body.includes('בהצבה הצדדים לא שווים');
     check('bonus: new label present twice', newLabel === 2, `${newLabel} occurrence(s) of "${label}"`);
     check('bonus: no one-sided branch', oldPick === 0, `pick(0, 1) x${oldPick}`);
-    check('bonus: both-sides flag present', both >= 1, `both: true x${both}`);
+    check('bonus: both-sides mode matches pinned game', hasBothSides, usesFlag ? 'both-sides flag' : 'substitution feedback');
   } else {
     check('bonus: new label present twice', false, 'maznayim-2 chunk not found');
     check('bonus: no one-sided branch', false, 'maznayim-2 chunk not found');
-    check('bonus: both-sides flag present', false, 'maznayim-2 chunk not found');
+    check('bonus: both-sides mode matches pinned game', false, 'maznayim-2 chunk not found');
   }
 }
 
