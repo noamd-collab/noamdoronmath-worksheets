@@ -129,9 +129,9 @@ export function ensureHeadlessLearningChrome(html) {
 // launcher and its assets only to the site-hosted copies during a sync.
 export function addHeadlessSiteAccount(html) {
   const slot = '<span data-site-account></span>';
-  const stylesheet = '<link rel="stylesheet" href="/site-account.css?v=20261204-1">';
-  const auth = '<script src="/site-account-auth.js?v=20261204-1" defer></script>';
-  const menu = '<script src="/site-account.js?v=20261204-1" defer></script>';
+  const stylesheet = '<link rel="stylesheet" href="/site-account.css?v=20261204-2">';
+  const auth = '<script src="/site-account-auth.js?v=20261204-2" defer></script>';
+  const menu = '<script src="/site-account.js?v=20261204-2" defer></script>';
   if (!html.includes(slot)) {
     const learningHeader = /<header class="nl-header(?: exact-header)?">/;
     const viewerBrand = /<header class="exact-viewer-header">\s*<a\b[^>]*>[\s\S]*?<\/a>/;

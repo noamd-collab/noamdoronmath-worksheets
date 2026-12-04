@@ -12,6 +12,7 @@
   var oauthEntry = { callback: location.pathname === '/teachers/login' && (entry.searchParams.has('code') || cancelled || fragment.has('access_token')), cancelled: cancelled };
   entry = fragment = null;
   var protectedPage = /^\/(?:teachers(?:\/|$)|games(?:\/|$)|payment\/?$)/.test(location.pathname);
+  var signedOutLanding = /^\/teachers\/?$/.test(location.pathname) ? '/teachers' : '/';
   var worksheetViewer = location.pathname === '/worksheet-viewer-noam.html';
   var threadRevisionKey = 'noam-worksheet-thread-revision';
   var retiredViewer = false, purgeThreadsOnHide = false;
@@ -98,7 +99,7 @@
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted) return;
     changing = false;
-    if (clearedPrivate) location.replace('/');
+    if (clearedPrivate) location.replace(signedOutLanding);
     else if (seenRevision !== revision()) {
       seenRevision = revision();
       onOtherAccount();
@@ -217,7 +218,7 @@
           forgetDraft(); notifyTabs();
           if (protectedPage || worksheetViewer) location.reload();
         }
-        return { status: body.status, email: body.email };
+        return { status: body.status, email: body.email, displayName: body.displayName || body.email };
       }
       if ((response.ok && body.status === 'signed-out') || response.status === 401) return { status: 'signed-out', email: '' };
     } catch (_) {}
@@ -270,7 +271,7 @@
       var oauth = await client.auth.signInWithOAuth({ provider: 'google',
         options: { redirectTo: result.redirectTo, queryParams: { prompt: 'select_account' } } });
       if (oauth.error) throw oauth.error;
-    } catch (error) { changing = false; if (clearedPrivate) location.replace('/'); else if (retiredViewer) location.reload(); else announce(); throw error; }
+    } catch (error) { changing = false; if (clearedPrivate) location.replace(signedOutLanding); else if (retiredViewer) location.reload(); else announce(); throw error; }
   }
   async function signOut() {
     if (changing) return;
@@ -278,8 +279,8 @@
     try {
       await clear();
       // Re-request a public page so no previous user's workspace remains visible.
-      location.replace(protectedPage ? '/' : location.origin + location.pathname + location.search);
-    } catch (error) { changing = false; if (clearedPrivate) location.replace('/'); else if (retiredViewer) location.reload(); else announce(); throw error; }
+      location.replace(protectedPage ? signedOutLanding : location.origin + location.pathname + location.search);
+    } catch (error) { changing = false; if (clearedPrivate) location.replace(signedOutLanding); else if (retiredViewer) location.reload(); else announce(); throw error; }
   }
   window.NoamSiteAuth = {
     oauthEntry: oauthEntry, getState: getState, signIn: function () { return start(false); }, switchAccount: function () { return start(true); },

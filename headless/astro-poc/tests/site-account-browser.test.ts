@@ -9,6 +9,8 @@ const toggle = '[data-account-toggle]';
 const identity = '[data-account-identity]';
 const action = (name: string) => `[data-account-action="${name}"]`;
 const game = '/games/account-fixture';
+const teacherName = 'נועה לוי Rosenberg-בן־דוד';
+const googleLoginLabel = 'התחבר לחשבון הגוגל שלך';
 const provider = readFileSync(new URL('./fixtures/site-account-provider.js', import.meta.url), 'utf8');
 const publicAsset = (name: string) => readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
 // Exercise the mount and asset tags shipped by both the Astro and standalone page.
@@ -59,7 +61,10 @@ async function fixture(t: TestContext, mobile = false) {
     if (pathname === '/api/teacherSession') {
       const unavailable = () => res.writeHead(503, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: false }));
       if (req.method === 'GET' && !identityServiceAvailable) return unavailable();
-      if (req.method === 'GET') return json({ status: account ? 'signed-in' : 'signed-out', email: account ? `${account}@example.test` : '' });
+      const identityOf = (selected: string) => ({
+        status: 'signed-in', email: selected + '@example.test', displayName: selected === 'paid' ? teacherName : '',
+      });
+      if (req.method === 'GET') return json(account ? identityOf(account) : { status: 'signed-out', email: '' });
       let data = '';
       for await (const chunk of req) data += chunk;
       const body = JSON.parse(data);
@@ -84,7 +89,7 @@ async function fixture(t: TestContext, mobile = false) {
         if (!identityServiceAvailable) return unavailable();
         res.setHeader('set-cookie', cookie('fixture-account', selected));
         const changed = account && account !== selected ? { identityChanged: true } : {};
-        return json(body.action === 'identity' ? { status: 'signed-in', email: selected + '@example.test', ...changed } : { ok: true, ...changed });
+        return json(body.action === 'identity' ? { ...identityOf(selected), ...changed } : { ok: true, ...changed });
       }
       calls.push('bridge:' + selected);
       res.setHeader('set-cookie', [cookie('fixture-account', selected), cookie('fixture-return', '')]);
@@ -148,6 +153,55 @@ async function openAccount(page: Page, expectedEmail: string) {
   assert.equal(await page.$eval(toggle, el => el.getAttribute('aria-expanded')), 'true');
 }
 
+function visibleText(page: Page, selector: string) {
+  return page.$eval(selector, el => (el as HTMLElement).innerText.trim());
+}
+
+test('the teachers header shows the verified account without opening the menu and returns to sign-in after logout', async t => {
+  const { page, origin, errors } = await fixture(t);
+  await page.goto(origin + '/teachers');
+  const signIn = action('login');
+  await page.waitForSelector(signIn + ':not(:disabled)', { visible: true });
+  assert.equal(await visibleText(page, signIn), googleLoginLabel);
+  await page.click(signIn);
+  await choose(page, 'paid');
+  assert.equal(page.url(), origin + '/teachers');
+
+  for (const width of [1280, 320]) {
+    await page.setViewport({ width, height: 800, isMobile: width === 320, hasTouch: width === 320 });
+    await page.reload();
+    await page.waitForSelector(toggle, { visible: true });
+    assert.equal(await page.$eval(toggle, el => el.getAttribute('aria-expanded')), 'false');
+    const nameplate = await visibleText(page, toggle);
+    assert.match(nameplate, /מחובר/);
+    assert.ok(nameplate.includes(teacherName), nameplate);
+    const nameWidth = await page.$eval(toggle + ' bdi', el => el.getBoundingClientRect().width);
+    assert.ok(nameWidth >= 44, 'room to read the start of the name even when it is ellipsized');
+    assert.equal(await visibleText(page, action('logout')), 'התנתק');
+    const boxes = await page.$$eval(toggle + ',' + action('logout'), controls => controls.map(el => {
+      const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+      return { left, right, top, bottom, width, height };
+    }));
+    assert.equal(boxes.length, 2);
+    for (const box of boxes) assert.ok(box.left >= 0 && box.right <= width && box.width >= 44 && box.height >= 44, JSON.stringify(box));
+    assert.ok(boxes[1].right <= boxes[0].left || boxes[0].right <= boxes[1].left, 'both controls must fit beside each other');
+    assert.ok(Math.max(boxes[0].top, boxes[1].top) < Math.min(boxes[0].bottom, boxes[1].bottom), 'both controls on the same line');
+  }
+  await openAccount(page, 'paid@example.test');
+  await page.keyboard.press('Escape');
+  // A returning visitor may have only the verified HttpOnly session.
+  await page.evaluate(() => localStorage.removeItem('noam-learning-auth-v1'));
+  await page.reload();
+  await page.waitForSelector(toggle, { visible: true });
+  assert.ok((await visibleText(page, toggle)).includes(teacherName));
+  await Promise.all([page.waitForNavigation(), page.tap(action('logout'))]);
+  assert.equal(page.url(), origin + '/teachers');
+  await page.waitForSelector(signIn + ':not(:disabled)', { visible: true });
+  assert.equal(await visibleText(page, signIn), googleLoginLabel);
+  assert.ok(!(await visibleText(page, '[data-site-account]')).includes(teacherName));
+  assert.deepEqual(errors, []);
+});
+
 test('Google sign-in persists across pages; switching and logout change server-side game access', { timeout: 60000 }, async t => {
   const { page, newPage, origin, calls, errors } = await fixture(t);
   const watcher = await newPage();
@@ -185,6 +239,8 @@ test('Google sign-in persists across pages; switching and logout change server-s
     assert.equal(page.url(), origin + game);
     assert.deepEqual(await page.evaluate(keys => keys.map(key => sessionStorage.getItem(key)), draftKeys), [null, null, null]);
     assert.equal(await page.$eval('#access', el => el.textContent), access);
+    const visibleIdentity = await visibleText(page, toggle);
+    assert.ok(visibleIdentity.includes(account === 'free' ? 'free@example.test' : teacherName), visibleIdentity);
     await openAccount(page, account + '@example.test');
     assert.ok(!(await page.$eval(identity, el => el.textContent || '')).includes(previous + '@example.test'));
     await page.keyboard.press('Escape');

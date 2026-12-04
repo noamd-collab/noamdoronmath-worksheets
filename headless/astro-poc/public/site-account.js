@@ -33,7 +33,9 @@
     var icon = node('span', 'nd-account__icon');
     icon.setAttribute('aria-hidden', 'true');
     var label = node('span', 'nd-account__label');
-    trigger.append(icon, label);
+    var accountName = node('bdi', 'nd-account__name');
+    accountName.dir = 'auto';
+    trigger.append(icon, label, accountName);
     var panel = node('div', 'nd-account__panel');
     panel.id = 'nd-site-account-options';
     panel.dir = 'rtl';
@@ -70,13 +72,18 @@
       var checking = state.status === 'loading';
       host.dataset.accountState = state.status;
       var unavailable = state.status === 'unavailable';
-      label.textContent = unavailable ? 'בדוק שוב את החשבון' : checking || signed ? 'החשבון שלי' : 'כניסה עם Google';
+      if (signed) label.textContent = 'מחובר';
+      else if (checking) label.textContent = 'בודקים את החיבור…';
+      else if (unavailable) label.textContent = 'בדוק שוב את החשבון';
+      else label.textContent = 'התחבר לחשבון הגוגל שלך';
+      accountName.textContent = signed ? state.displayName || state.email : '';
+      accountName.hidden = !signed;
       if (unavailable) trigger.setAttribute('aria-describedby', status.id);
       else trigger.removeAttribute('aria-describedby');
       identity.textContent = signed ? state.email || 'חשבון מחובר' : '';
       identity.hidden = change.hidden = logout.hidden = !signed;
       trigger.disabled = checking;
-      trigger.setAttribute('aria-label', signed && state.email ? 'החשבון שלי, ' + state.email : label.textContent);
+      trigger.setAttribute('aria-label', signed ? 'מחובר, ' + accountName.textContent + ', אפשרויות חשבון' : label.textContent);
       trigger.title = trigger.getAttribute('aria-label');
       trigger.setAttribute('aria-busy', String(checking || pending));
       trigger.setAttribute('aria-disabled', String(checking || pending));
@@ -150,8 +157,7 @@
       try { next = await window.NoamSiteAuth.getState(); } catch (_) {}
       if (turn !== revision) return;
       var valid = next && (next.status === 'signed-in' || next.status === 'signed-out');
-      state = valid ? { status: next.status, email: typeof next.email === 'string' ? next.email : '' }
-                    : { status: 'unavailable', email: '' };
+      state = valid ? next : { status: 'unavailable', email: '' };
       if (!valid) status.textContent = 'לא ניתן לבדוק כרגע אם החשבון מחובר.';
       update();
       if (refocus && (document.activeElement === document.body || contains(document.activeElement))) trigger.focus();
