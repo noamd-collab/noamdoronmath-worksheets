@@ -360,6 +360,7 @@ def _notation_contract_for_grade(
     level: str,
     question_count: int = 20,
     require_integer_answers: bool = False,
+    is_pythagoras_20: bool = False,
 ) -> dict:
     band_contract = {
         "addressing": "פנייה ברבים בלבד (חשבו:, פתרו:, מצאו:, השוו:).",
@@ -396,6 +397,16 @@ def _notation_contract_for_grade(
             else ""
         )
         if grade >= 7:
+            placement_variety_clause = (
+                "בסרטוט describe השתמשו ב־task.kind='evaluate' (לא figure_measure), וגוונו placement בין 'side' ל־'wide' (לטרפז, לדלתון ולמערכת צירים תנו 'wide'). "
+                if is_pythagoras_20
+                else (
+                    "בסרטוט describe השתמשו ב־task.kind='evaluate' (לא figure_measure), וגוונו placement בין 'side' ל־'wide' (למערכת צירים תנו 'wide', ובמצולעים שלבו בין 'wide' ל־'side'). "
+                    "גיוון סרטוטים (חובה): אל תחזרו על אותן מידות או על אותו סרטוט יותר מפעמיים בכל הדף — שלבו לפחות 7–8 סטי מידות/פרופורציות שונים "
+                    "(למשל בדלתון: שלשות פיתגוריות ומידות שונות כגון 10/17/16, 13/15/24, 5/13/8, 10/13/12, 13/20/24, 17/25/30, 26/30/48 ועוד), "
+                    "וגוונו rotate בין 0, 15, -15, 30, -30, 45, 90 ואותיות קודקודים (ABCD, EFGH, KLMN, PQRS). "
+                )
+            )
             band_contract["geometryContract"] = (
                 f"גיאומטריה: לפחות {min_figs} מתוך {question_count} שאלות חייבות לכלול figure מצויר תקין (לא סרטוט מילולי), "
                 f"וגם בכל שאלות הרזרבה בגיאומטריה חובה לכלול figure תקין. בכ־{sketch_pct} סרטוט מילולי (figure=null, drawing_from_words=true). "
@@ -413,8 +424,8 @@ def _notation_contract_for_grade(
                 "אחרי ';' כתבו נתון אחד בכל משפט (CM תיכון אל AB בלי M אמצע AB כפול; E על CD; במעוין אלכסונים מלאים AC,BD ולא חצאים AM,BM; "
                 "בדלתון שתי צלעות ואלכסון אחד בלבד כגון AB,BC,BD — לעולם לא שני אלכסונים AC,BD נתונים יחד ולא חצאים; "
                 "בטרפז שווה־שוקיים בסיסים, שוק וקו גובה ללא אורך עליו). "
-                "בסרטוט describe השתמשו ב־task.kind='evaluate' (לא figure_measure), וגוונו placement בין 'side' ל־'wide' (לטרפז, לדלתון ולמערכת צירים תנו 'wide'). "
-                "למערכת צירים: kind='coordinate_plane' עם xr, yr בטווח -10..10 המכילים את 0 וחלון <= 16. "
+                + placement_variety_clause
+                + "למערכת צירים: kind='coordinate_plane' עם xr, yr בטווח -10..10 המכילים את 0 וחלון <= 16. "
                 "בסרטוט shape חלופי המידות אינן מצוירות על הסרטוט וחובה לכותבן בספרות בפרוזה, עם הפרמטרים המדויקים בלבד והיתר null."
                 + term_note
             )
@@ -541,6 +552,7 @@ def build_cloud_request_body(
             level=level,
             question_count=lesson["questionCount"],
             require_integer_answers=require_int,
+            is_pythagoras_20=is_pythagoras_20,
         ),
         "levelRules": extracted_rules.get("levelProfile", extracted_rules.get("levelRules", {})),
         "goalRules": extracted_rules.get("goalProfile", {}),
@@ -846,8 +858,28 @@ def build_targeted_repair_request_body(
         if any("G75_INSUFFICIENT_FIGURES" in str(r) for r in refusals)
         else ""
     )
+    _variety_prefixes = ("G75_FIGURE_REUSE", "G76_DOMINANCE", "G76_SCALE", "G76_PART", "G75_FAMILIES")
+    has_variety_refusal = any(
+        isinstance(r, dict) and any(any(str(c).startswith(p) for p in _variety_prefixes) for c in (r.get("codes") or []))
+        for r in refusals
+    )
+    avoid_descs: list[str] = []
+    for ref in refusals:
+        if not isinstance(ref, dict):
+            continue
+        for desc_item in ref.get("avoidFigureDescriptions") or []:
+            s_desc = str(desc_item or "").strip()
+            if s_desc and s_desc not in avoid_descs:
+                avoid_descs.append(s_desc)
+    variety_note = (
+        " בתיקון גיוון סרטוטים (G75/G76): אל תוסיפו רק אלכסון/גובה/נקודה לאותן מידות (G76 סופר את הצורה והמידות עצמן!). "
+        "בחרו מידות/פרופורציות חדשות שאינן מופיעות ב־avoidFigureDescriptions, שנו את rotate (כגון -30, -15, 15, 30, 45, 90) ואותיות קודקודים, "
+        "ושמרו על figure מצויר תקין בכל משבצת ב־figureRequiredSlots (לעולם לא figure=null)."
+        if has_variety_refusal
+        else ""
+    )
     is_geo = bool(allow_figures) if allow_figures is not None else bool(meta["allow_figures"])
-    if g75_note:
+    if g75_note or has_variety_refusal:
         is_geo = True
     req_fig_slots: list[str] = []
     for ref in refusals:
@@ -902,6 +934,7 @@ def build_targeted_repair_request_body(
         + "בטבלאות כל סעיף דורש חישוב (לא שליפת תא בודד). "
         + f"בשאלת compare הצג שני אגפים (left ___ right). בכל שאלה לפחות {min_items} סעיפים."
         + g75_note
+        + variety_note
         + " החזר JSON תקני בלבד."
     )
     user_payload = {
@@ -917,6 +950,8 @@ def build_targeted_repair_request_body(
         user_payload["figureFloor"] = f"{min_figs} מתוך {q_count}"
         if req_fig_slots:
             user_payload["figureRequiredSlots"] = req_fig_slots
+        if avoid_descs:
+            user_payload["avoidFigureDescriptions"] = avoid_descs[:20]
     body: dict = {
         "model": config.model,
         "messages": [
@@ -1214,6 +1249,282 @@ def _build_and_inspect_describe_figure(
         msg = _disambiguate_describe_refusal(msg, norm_desc)[:520]
         return False, f"DESCRIBE_REFUSED: {msg}"
     return True, None
+
+
+def _wider_axis_span(span: list[int] | tuple[int, int], limit: int = 10) -> list[int]:
+    """Expand an axis window by one unit per side (clamped to [-limit, limit]), matching general_adapters._wider."""
+    low, high = int(span[0]) - 1, int(span[1]) + 1
+    if high > limit:
+        low, high = low - (high - limit), limit
+    if low < -limit:
+        low, high = -limit, min(limit, high + (-limit - low))
+    return [low, high]
+
+
+def _render_middle_figure_svg(fig: dict) -> str | None:
+    """Render a compiled middle-school figure dict to SVG matching general_adapters._figure."""
+    if not isinstance(fig, dict):
+        return None
+    _ensure_middle_skill_on_path()
+    kind = fig.get("kind")
+    try:
+        if kind == "describe":
+            from describe import build
+
+            desc = _normalize_describe_hidden(str(fig.get("description", "")))
+            size = 230.0 if fig.get("placement") == "wide" else None
+            svg = build(
+                desc,
+                seed=int(fig.get("seed", 0) or 0),
+                rotate=int(fig.get("rotate", 0) or 0),
+                size=size,
+            )
+            try:
+                from general_adapters import _fix_crossing_diags
+
+                svg = _fix_crossing_diags(svg)
+            except ImportError:
+                pass
+            return svg
+        if kind == "coordinate_plane":
+            from figkit_plus import plane, wide
+
+            points = {p["name"]: (p["x"], p["y"]) for p in (fig.get("points") or [])}
+            builder = wide if fig.get("placement") == "wide" else plane
+            segs = [(points[a], points[b]) for a, b in (fig.get("segments") or []) if a in points and b in points]
+            pts_arg = [(xy, name) for name, xy in points.items()]
+
+            def _draw(xr_v, yr_v):
+                return builder(tuple(xr_v), tuple(yr_v), points=pts_arg, solid=segs)
+
+            try:
+                return _draw(fig["xr"], fig["yr"])
+            except Exception as exc:
+                if type(exc).__name__ != "LayoutError":
+                    return None
+                return _draw(_wider_axis_span(fig["xr"]), _wider_axis_span(fig["yr"]))
+        if kind == "shape":
+            import shapekit as SK
+
+            shape = str(fig.get("shape", ""))
+            params = dict(fig.get("parameters") or {})
+            if shape == "parallelogram" and params.get("a") == params.get("b"):
+                shape, params = "rhombus", {"a": params.get("a"), "angle": params.get("angle")}
+            elif shape == "triangle":
+                params["variant"] = "sss"
+            elif shape == "trapezoid":
+                if params.get("dx") == 0:
+                    params.pop("dx", None)
+                    params["variant"] = "right"
+                else:
+                    params["variant"] = "scalene"
+            fam = "general." + shape
+            g, _ = SK.shape(
+                shape,
+                rotate=int(fig.get("rotate", 0) or 0),
+                names=str(fig.get("names") or ""),
+                marks=True,
+                fam=fam,
+                **params,
+            )
+            return SK.finish(g, fam)
+    except Exception:
+        return None
+    return None
+
+
+def _describe_figure_brief(fig: dict) -> str:
+    """Return a concise human-readable summary of a figure for avoidFigureDescriptions."""
+    if not isinstance(fig, dict):
+        return ""
+    kind = fig.get("kind")
+    if kind == "describe":
+        return _normalize_describe_hidden(str(fig.get("description", ""))).strip()
+    if kind == "coordinate_plane":
+        pts = ", ".join(f"{p.get('name')}({p.get('x')},{p.get('y')})" for p in (fig.get("points") or []))
+        return f"coordinate_plane [{pts}]"
+    if kind == "shape":
+        params = ", ".join(f"{k}={v}" for k, v in sorted((fig.get("parameters") or {}).items()) if v is not None)
+        return f"shape {fig.get('shape')} ({params})"
+    return str(kind or "")
+
+
+def _inspect_figure_variety_for_selection(
+    accepted: list[dict | None],
+    *,
+    grade: int,
+    allow_figures: bool,
+    topic_meta: dict | None = None,
+    svg_cache: dict[str, str | None] | None = None,
+) -> dict:
+    """Evaluate render-exact G75 + G76 figure variety rules on the current accepted slots."""
+    empty_result = {
+        "passed": True,
+        "replaceIndices": [],
+        "coverIndices": [],
+        "varietyIndices": [],
+        "reasonCodes": [],
+        "overusedDescriptions": [],
+        "g75": None,
+        "g76": None,
+        "slotMeta": {},
+    }
+    if grade < 7:
+        return empty_result
+    has_any_fig = any(isinstance(q, dict) and isinstance(q.get("figure"), dict) for q in accepted)
+    if not allow_figures and not has_any_fig:
+        return empty_result
+
+    _ensure_middle_skill_on_path()
+    try:
+        import emit_html as E
+        import gate_variety as GV
+    except ImportError:
+        return empty_result
+
+    cache = svg_cache if svg_cache is not None else {}
+    level_qs: list[dict] = []
+    slot_meta: dict[int, dict] = {}
+    fam_groups: dict = {}
+
+    for idx, q in enumerate(accepted):
+        if not isinstance(q, dict):
+            continue
+        fig = q.get("figure")
+        svg: str | None = None
+        if isinstance(fig, dict):
+            fig_key = json.dumps(fig, sort_keys=True, ensure_ascii=False)
+            if fig_key not in cache:
+                cache[fig_key] = _render_middle_figure_svg(fig)
+            svg = cache[fig_key]
+        q_row = {
+            "n": idx + 1,
+            "fig": svg,
+            "items": [],
+        }
+        level_qs.append(q_row)
+        if svg:
+            svg_norm = E._fig_key(svg)
+            fam = GV.figure_family_plus(svg)
+            slot_meta[idx] = {
+                "svgKey": svg_norm,
+                "family": fam,
+                "brief": _describe_figure_brief(fig),
+            }
+            fam_groups.setdefault(fam, []).append(idx)
+
+    L = {
+        "key": "a",
+        "title": str((topic_meta or {}).get("title") or ""),
+        "figure_sheet": bool(allow_figures),
+        "questions": level_qs,
+    }
+    g75 = E.figure_report(L)
+    g76 = GV.variety_report(L)
+
+    cover_indices: set[int] = set()
+    variety_indices: set[int] = set()
+    reason_codes: list[str] = []
+    overused_descs: list[str] = []
+
+    def _add_overused_desc(slot_idx: int) -> None:
+        brief = (slot_meta.get(slot_idx) or {}).get("brief", "")
+        if brief and brief not in overused_descs:
+            overused_descs.append(brief)
+
+    # 1. G75 REUSE (always on, even when figure_sheet=False)
+    for cnt, qns in g75.get("reuse") or []:
+        if cnt > E.FIG_REUSE_MAX:
+            reason_codes.append(f"G75_FIGURE_REUSE:{cnt}_cap_{E.FIG_REUSE_MAX}")
+            for qn in qns[E.FIG_REUSE_MAX:]:
+                s_idx = int(qn) - 1
+                variety_indices.add(s_idx)
+                _add_overused_desc(s_idx)
+
+    # 2. G76 DOMINANCE (always on, even when figure_sheet=False)
+    allowed_dom = int(g76.get("allowed") or GV.VAR_DOMINANCE_FLOOR)
+    drawn_cnt = int(g76.get("drawn") or 0)
+    for fam, idxs in fam_groups.items():
+        if len(idxs) > allowed_dom:
+            reason_codes.append(f"G76_DOMINANCE:{len(idxs)}_of_{drawn_cnt}_cap_{allowed_dom}")
+            for s_idx in idxs[allowed_dom:]:
+                variety_indices.add(s_idx)
+                _add_overused_desc(s_idx)
+
+    # 3. G75 COVER (when allow_figures=True)
+    if allow_figures and g75.get("n"):
+        n_total = int(g75["n"])
+        with_fig = int(g75["with_fig"])
+        need_figs = math.ceil(E.FIG_COVER_MIN * n_total)
+        if with_fig < need_figs:
+            deficit = need_figs - with_fig
+            non_fig = sorted(
+                [i for i, q in enumerate(accepted) if isinstance(q, dict) and "figure" not in q],
+                key=lambda idx: (
+                    bool(accepted[idx] and accepted[idx].get("drawingFromWords")),
+                    bool(accepted[idx] and accepted[idx].get("star")),
+                    idx,
+                ),
+            )
+            for s_idx in non_fig[:deficit]:
+                cover_indices.add(s_idx)
+            reason_codes.append(f"G75_INSUFFICIENT_FIGURES:{with_fig}_of_{n_total}:need_{need_figs}")
+
+    # 4. G76 SCALE & G75 FAMILIES (when allow_figures=True)
+    if allow_figures and drawn_cnt > 0:
+        target_objects = max(
+            int(g76.get("need") or 0),
+            E.FIG_FAMILIES_MIN if drawn_cnt >= E.FIG_FAMILIES_FROM else 0,
+        )
+        cur_objects = int(g76.get("objects") or 0)
+        if cur_objects < target_objects:
+            shortfall = target_objects - cur_objects
+            if drawn_cnt >= E.FIG_FAMILIES_FROM and int(g75.get("families") or 0) < E.FIG_FAMILIES_MIN:
+                reason_codes.append(f"G75_FAMILIES:{g75.get('families')}_of_{E.FIG_FAMILIES_MIN}")
+            reason_codes.append(f"G76_SCALE:{cur_objects}_of_{target_objects}_for_{drawn_cnt}_drawn")
+            redundant_marked = sum(
+                len([idx for idx in idxs if idx in variety_indices])
+                for idxs in fam_groups.values()
+                if any(idx not in variety_indices for idx in idxs)
+            )
+            while redundant_marked < shortfall:
+                candidates = [
+                    [idx for idx in idxs if idx not in variety_indices]
+                    for idxs in fam_groups.values()
+                ]
+                candidates = [rem for rem in candidates if len(rem) >= 2]
+                if not candidates:
+                    break
+                candidates.sort(key=lambda rem: (-len(rem), -rem[-1]))
+                pick_idx = candidates[0][-1]
+                variety_indices.add(pick_idx)
+                _add_overused_desc(pick_idx)
+                redundant_marked += 1
+
+    # 5. G76 PART (when allow_figures=True)
+    if allow_figures:
+        for part_name, qns in GV._parts(L):
+            drawn_in_part = [int(qn) - 1 for qn in qns if (int(qn) - 1) in slot_meta]
+            objs_in_part = {slot_meta[idx]["family"] for idx in drawn_in_part}
+            if len(drawn_in_part) >= GV.VAR_PART_MIN_DRAWN and len(objs_in_part) < GV.VAR_PART_MIN_OBJECTS:
+                if not any(idx in variety_indices for idx in drawn_in_part):
+                    pick_idx = drawn_in_part[-1]
+                    variety_indices.add(pick_idx)
+                    _add_overused_desc(pick_idx)
+                reason_codes.append(f"G76_PART:{len(drawn_in_part)}_drawn_{len(objs_in_part)}_object")
+
+    replace_indices = sorted(cover_indices | variety_indices)
+    return {
+        "passed": len(replace_indices) == 0,
+        "replaceIndices": replace_indices,
+        "coverIndices": sorted(cover_indices),
+        "varietyIndices": sorted(variety_indices),
+        "reasonCodes": reason_codes,
+        "overusedDescriptions": overused_descs,
+        "g75": g75,
+        "g76": g76,
+        "slotMeta": slot_meta,
+    }
 
 
 def _check_task_givens_printed(
@@ -2212,6 +2523,7 @@ def select_with_reserves_and_repairs(
 
     accepted: list[dict | None] = [None] * len(questions)
     refusals: list[dict] = []
+    svg_cache: dict[str, str | None] = {}
 
     for i, q in enumerate(questions):
         ok, comp, errs = validate_v2_question_and_compile_to_v4(
@@ -2311,47 +2623,117 @@ def select_with_reserves_and_repairs(
                     }
                 )
 
+    # Zero-cost reserve swap for G75/G76 figure variety before spending any repair call.
+    if grade >= 7 and valid_reserves:
+        pre_variety = _inspect_figure_variety_for_selection(
+            accepted,
+            grade=grade,
+            allow_figures=allow_figures,
+            topic_meta=topic_meta,
+            svg_cache=svg_cache,
+        )
+        if pre_variety["varietyIndices"]:
+            slot_meta_now = pre_variety["slotMeta"]
+            svg_counts: dict[str, int] = {}
+            fam_counts: dict = {}
+            for meta_row in slot_meta_now.values():
+                sk = meta_row["svgKey"]
+                fm = meta_row["family"]
+                svg_counts[sk] = svg_counts.get(sk, 0) + 1
+                fam_counts[fm] = fam_counts.get(fm, 0) + 1
+            allowed_dom = int((pre_variety["g76"] or {}).get("allowed") or 2)
+            for slot_i in pre_variety["varietyIndices"]:
+                cur_q = accepted[slot_i]
+                if not isinstance(cur_q, dict):
+                    continue
+                want_star = bool(cur_q.get("star"))
+                best_r_idx: int | None = None
+                best_score: tuple[int, int] | None = None
+                best_meta: tuple[str, object] | None = None
+                for r_idx, rq in enumerate(valid_reserves):
+                    if bool(rq.get("star")) != want_star or "figure" not in rq:
+                        continue
+                    r_fig = rq["figure"]
+                    r_fig_key = json.dumps(r_fig, sort_keys=True, ensure_ascii=False)
+                    if r_fig_key not in svg_cache:
+                        svg_cache[r_fig_key] = _render_middle_figure_svg(r_fig)
+                    r_svg = svg_cache[r_fig_key]
+                    if not r_svg:
+                        continue
+                    _ensure_middle_skill_on_path()
+                    import emit_html as E
+                    import gate_variety as GV
+
+                    r_sk = E._fig_key(r_svg)
+                    r_fm = GV.figure_family_plus(r_svg)
+                    if svg_counts.get(r_sk, 0) >= E.FIG_REUSE_MAX:
+                        continue
+                    if fam_counts.get(r_fm, 0) >= allowed_dom:
+                        continue
+                    score = (0 if fam_counts.get(r_fm, 0) == 0 else 1, svg_counts.get(r_sk, 0))
+                    if best_score is None or score < best_score:
+                        best_score = score
+                        best_r_idx = r_idx
+                        best_meta = (r_sk, r_fm)
+                if best_r_idx is not None and best_meta is not None:
+                    old_meta = slot_meta_now.get(slot_i)
+                    if old_meta:
+                        svg_counts[old_meta["svgKey"]] = max(0, svg_counts.get(old_meta["svgKey"], 0) - 1)
+                        fam_counts[old_meta["family"]] = max(0, fam_counts.get(old_meta["family"], 0) - 1)
+                    chosen_r = valid_reserves.pop(best_r_idx)
+                    accepted[slot_i] = chosen_r
+                    replaced_from_reserves += 1
+                    new_sk, new_fm = best_meta
+                    svg_counts[new_sk] = svg_counts.get(new_sk, 0) + 1
+                    fam_counts[new_fm] = fam_counts.get(new_fm, 0) + 1
+
     max_repairs = max(0, min(MAX_MODEL_CALLS, int(max_calls)) - 1)
     repair_rounds_used = 0
     while repair_rounds_used < max_repairs and callable(repair_slot_fn):
         empty_indices = [i for i, slot in enumerate(accepted) if slot is None]
-        g75_replace_indices: set[int] = set()
-        if not empty_indices and allow_figures and grade >= 7:
-            valid_now = [(i, q) for i, q in enumerate(accepted) if q is not None]
-            if len(valid_now) >= floor:
-                need_figs = math.ceil(0.60 * len(valid_now))
-                fig_cnt_now = sum(1 for _, q in valid_now if "figure" in q)
-                if fig_cnt_now < need_figs:
-                    deficit = need_figs - fig_cnt_now
-                    non_fig = sorted(
-                        [i for i, q in valid_now if "figure" not in q],
-                        key=lambda idx: (
-                            bool(accepted[idx] and accepted[idx].get("drawingFromWords")),
-                            bool(accepted[idx] and accepted[idx].get("star")),
-                            idx,
-                        ),
-                    )
-                    if non_fig:
-                        empty_indices = non_fig[:deficit]
-                        g75_replace_indices = set(empty_indices)
-                        refusals.append(
-                            {
-                                "slot": 0,
-                                "codes": [f"G75_INSUFFICIENT_FIGURES:{fig_cnt_now}_of_{len(valid_now)}:need_{need_figs}"],
-                                "replaceSlots": [i + 1 for i in empty_indices],
-                                "figureRequiredSlots": [f"Q{i + 1}" for i in empty_indices],
-                            }
-                        )
-        if not empty_indices:
+        is_full_sheet_retry = len(empty_indices) >= len(questions) and len(questions) > 0
+        non_empty_count = sum(1 for q in accepted if q is not None)
+        g75_cover_set: set[int] = set()
+        variety_replace_set: set[int] = set()
+        if not is_full_sheet_retry and grade >= 7 and non_empty_count >= floor:
+            variety_check = _inspect_figure_variety_for_selection(
+                accepted,
+                grade=grade,
+                allow_figures=allow_figures,
+                topic_meta=topic_meta,
+                svg_cache=svg_cache,
+            )
+            empty_set = set(empty_indices)
+            g75_cover_set = set(variety_check["coverIndices"]) if not empty_indices else set()
+            variety_replace_set = set(variety_check["varietyIndices"]) - empty_set
+            if g75_cover_set or variety_replace_set:
+                req_fig_list = [f"Q{idx + 1}" for idx in sorted(g75_cover_set | variety_replace_set)]
+                ref_codes = list(variety_check["reasonCodes"])
+                if not g75_cover_set:
+                    ref_codes = [c for c in ref_codes if not str(c).startswith("G75_INSUFFICIENT_FIGURES")]
+                if not ref_codes and g75_cover_set:
+                    ref_codes = ["G75_INSUFFICIENT_FIGURES"]
+                ref_entry: dict = {
+                    "slot": 0,
+                    "codes": ref_codes,
+                    "replaceSlots": [idx + 1 for idx in sorted(g75_cover_set | variety_replace_set)],
+                    "figureRequiredSlots": req_fig_list,
+                }
+                if variety_check["overusedDescriptions"]:
+                    ref_entry["avoidFigureDescriptions"] = variety_check["overusedDescriptions"]
+                refusals.append(ref_entry)
+
+        batch_indices = sorted(set(empty_indices) | g75_cover_set | variety_replace_set)
+        if not batch_indices:
             break
-        if allow_figures and grade >= 7 and not g75_replace_indices:
+        if allow_figures and grade >= 7 and not g75_cover_set and not variety_replace_set:
             non_empty = [q for idx, q in enumerate(accepted) if q is not None and idx not in empty_indices]
-            total_target = max(floor, len(non_empty) + len(empty_indices))
+            total_target = max(floor, len(non_empty) + len(batch_indices))
             need_figs = math.ceil(0.60 * total_target)
             have_drawn = sum(1 for q in non_empty if "figure" in q)
             need_more = max(0, need_figs - have_drawn)
             if need_more > 0:
-                req_slots = [f"Q{idx + 1}" for idx in empty_indices[:need_more]]
+                req_slots = [f"Q{idx + 1}" for idx in batch_indices[:need_more]]
                 if not any(isinstance(r, dict) and r.get("figureRequiredSlots") == req_slots for r in refusals):
                     refusals.append(
                         {
@@ -2361,20 +2743,22 @@ def select_with_reserves_and_repairs(
                         }
                     )
         repair_rounds_used += 1
-        is_full_sheet_retry = len(empty_indices) >= len(questions) and len(questions) > 0
-        patches = repair_slot_fn(empty_slots=[i + 1 for i in empty_indices], refusals=refusals)
-        for i in empty_indices:
+        patches = repair_slot_fn(empty_slots=[i + 1 for i in batch_indices], refusals=refusals)
+        for i in batch_indices:
             cand = patches.get(f"Q{i + 1}")
             if not isinstance(cand, dict):
                 continue
             ok, comp, errs = validate_v2_question_and_compile_to_v4(
                 cand, grade=grade, eval_fn=eval_fn, schema_version=schema_version, allow_figures=allow_figures, topic_meta=topic_meta
             )
+            is_fig_replace = i in g75_cover_set or i in variety_replace_set
             if ok and comp is not None:
-                if i in g75_replace_indices and "figure" not in comp:
+                if is_fig_replace and "figure" not in comp:
                     refusals.append({"slot": i + 1, "round": repair_rounds_used, "codes": ["G75_REPAIR_STILL_MISSING_FIGURE"]})
                     continue
-                if i not in g75_replace_indices and not is_full_sheet_retry and i < len(questions) and bool(questions[i].get("is_challenge", False)):
+                if is_fig_replace and isinstance(accepted[i], dict):
+                    comp["star"] = bool(accepted[i].get("star", False))
+                elif not is_fig_replace and not is_full_sheet_retry and i < len(questions) and bool(questions[i].get("is_challenge", False)):
                     comp["star"] = True
                 accepted[i] = comp
             else:
@@ -2389,7 +2773,7 @@ def select_with_reserves_and_repairs(
                     if require_int and _question_non_integer_answers(comp, eval_fn):
                         continue
                     retry_reserves.append(comp)
-            for i in empty_indices:
+            for i in batch_indices:
                 if accepted[i] is not None:
                     continue
                 cand_q = patches.get(f"Q{i + 1}")
@@ -2505,6 +2889,17 @@ def select_with_reserves_and_repairs(
     placement_auto_varied: list[int] = []
     if passed and allow_figures and grade >= 7:
         placement_auto_varied = ensure_figure_placement_variety(final_questions)
+    final_variety = (
+        _inspect_figure_variety_for_selection(
+            final_questions,
+            grade=grade,
+            allow_figures=allow_figures,
+            topic_meta=topic_meta,
+            svg_cache=svg_cache,
+        )
+        if grade >= 7
+        else None
+    )
     return {
         "passed": passed,
         "requested": requested_count,
@@ -2520,6 +2915,15 @@ def select_with_reserves_and_repairs(
         "nonIntegerWarnings": integer_warnings,
         "placementAutoVariedSlots": placement_auto_varied,
         "safetyNetBankFallbacks": safety_net_fallbacks,
+        "figureVariety": (
+            {
+                "passed": final_variety["passed"],
+                "reasonCodes": final_variety["reasonCodes"],
+                "replaceSlots": [i + 1 for i in final_variety["replaceIndices"]],
+            }
+            if final_variety is not None
+            else None
+        ),
         "questions": final_questions,
     }
 
