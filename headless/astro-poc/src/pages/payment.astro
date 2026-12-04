@@ -177,7 +177,7 @@ const plans = [
                 data-plan-available={availability[plan.id] ? '1' : '0'}
               />
               <span class="co-plan__body">
-                <span class="co-plan__name">{plan.name} — {!offer.promotion && <><s class="co-plan__was">{formatCrossedOutPrice(PLANS[plan.id].crossedOutPrice)} ש״ח</s> </>}{plan.priceLabel}</span>
+                <span class="co-plan__name">{plan.name} — {!offer.promotion && <><s class="co-plan__was">{formatCrossedOutPrice(PLANS[plan.id].crossedOutPrice)} ש״ח</s>{' '}</>}{plan.priceLabel}</span>
                 <span class="co-plan__note">{plan.note}</span>
                 <span class="co-plan__meta">{plan.meta}</span>
                 {!availability[plan.id] && <strong>הרכישה במסלול הזה תיפתח בקרוב.</strong>}
