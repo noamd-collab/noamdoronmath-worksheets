@@ -167,9 +167,18 @@ class ShorterSheetSelectionTests(unittest.TestCase):
         self.assertEqual([q["intro"] for q in short["questions"]],
                          [f"Q{i}" for i in range(1, 9)] + ["Q9", "Q10"] + ["Q14", "Q15", "Q16"])
         self.assertEqual((short["delivered"], short["g75Trimmed"]), (13, 3))
-        self.assertEqual(lwr._dropped_codes(sel, 3),
+        self.assertEqual(lwr._dropped_codes(short, 20),
                          {"DESCRIBE_REFUSED": 2, "PROSE_CONTAINS_RAW_MARKUP_OR_BRACKETS": 1, "QUESTION_MISSING": 1, "G75_INSUFFICIENT_FIGURES": 3})
+        # Two more asked for than the author wrote: those two were never written.
+        self.assertEqual(lwr._dropped_codes(short, 22)["QUESTION_MISSING"], 3)
         self.assertIs(sel["questions"], questions)  # the selection itself is not changed
+
+    def test_questions_never_written_are_reported_missing(self):
+        # Codex, 4 December 2026: 12 of 14 written and all passed, so selection passed with
+        # no missing slot, and the report showed two dropped questions without a reason.
+        sel = {"passed": True, "questions": [_q(i) for i in range(1, 13)], "missingSlots": [], "refusals": []}
+        self.assertEqual(lwr._dropped_codes(sel, 14), {"QUESTION_MISSING": 2})
+        self.assertEqual(lwr._dropped_codes(sel, 12), {})
 
     def test_text_questions_leave_before_worded_drawings_and_challenges(self):
         # Four figures allow two other questions: the plain one leaves first, then the later worded drawing.
@@ -201,6 +210,124 @@ class ShorterSheetSelectionTests(unittest.TestCase):
         self.assertEqual(remote_worker.failure_detail(None, {"stage": "source", "delivered": 16}, None)["delivered"], 16)
         for bad in (100, -1, "16", True):
             self.assertNotIn("delivered", remote_worker.failure_detail(None, {"stage": "source", "delivered": bad}, None))
+
+
+# The live g9r:kite run of 4 December 2026, as the render stage saw it after selection:
+# 20 questions, 19 drawn, challenges 17-20. Three kites carry fifteen questions, and the
+# kite 10/17/16 is also drawn on its own for question 1.
+_KITE_DRAWINGS = {**{n: "kite-13-15-24" for n in (2, 3, 6, 9, 12, 19)},
+                  **{n: "kite-10-17-16" for n in (4, 7, 10, 13, 18)},
+                  **{n: "kite-5-13-8" for n in (5, 11, 14, 20)}}
+_KITE_SHAPES = {1: "kite-10-17-16", **_KITE_DRAWINGS}
+
+
+def _kite_sheet() -> list[dict]:
+    questions = []
+    for n in range(1, 21):
+        q = _q(n, figure=n != 16, star=n >= 17)
+        if n != 16:
+            q["figure"] = {"kind": "describe", "drawing": _KITE_DRAWINGS.get(n, f"own-{n}"), "shape": _KITE_SHAPES.get(n, f"shape-{n}")}
+        questions.append(q)
+    return questions
+
+
+def _figure_gate_manifest(error: str | None) -> dict:
+    gates = [{"name": name, "status": "PASS", "errors": []} for name in ("G1_SCOPE_LEVEL_GOAL", "G2_MATH_AND_FINAL_ANSWERS", "G3_HEBREW_AND_RTL")]
+    gates.append({"name": "G4_TABLES_AND_FIGURES", "status": "FAIL" if error else "PASS",
+                  "errors": [f"הרינדור נכשל בשלב middle_direct_render: Traceback (most recent call last):\nAssertionError: {error}"] if error else []})
+    gates.append({"name": "G5_PDF_DOCX_PARITY", "status": "PASS", "errors": []})
+    if error:
+        return {"status": "failed", "automatedChecksPassed": False, "errorCode": "G75_INSUFFICIENT_FIGURES", "gates": gates}
+    return {"status": "needs_review", "automatedChecksPassed": True, "gates": gates}
+
+
+def _fake_figure_render(questions: list[dict]) -> dict:
+    """The two render-stage rules, with the messages of the pinned middle-7.3.4 skill."""
+    drawn = {n: q["figure"] for n, q in enumerate(questions, 1) if "figure" in q}
+    groups: dict[str, list[int]] = {}
+    for n, fig in drawn.items():
+        groups.setdefault(fig["drawing"], []).append(n)
+    over = sorted((g for g in groups.values() if len(g) > 2), key=len, reverse=True)
+    if over:
+        return _figure_gate_manifest("G75 (figure variety, level a): the same drawing serves %s (cap is 2): draw what each of "
+                                     "those questions adds — a diagonal, an altitude, a midpoint, a new point"
+                                     % "; ".join("questions " + ", ".join(map(str, g)) for g in over))
+    shapes: dict[str, list[int]] = {}
+    for n, fig in drawn.items():
+        shapes.setdefault(fig["shape"], []).append(n)
+    busiest = max(shapes.values(), key=len)
+    allowed = max(2, -(-len(drawn) // 5))
+    if len(busiest) > allowed:
+        return _figure_gate_manifest("G76 (variety scales, level a): DOMINANCE: one shape carries %d of the %d drawn questions (%s) — "
+                                     "the cap at this size is %d. Those questions may each add their own diagonal or altitude and "
+                                     "still be the same object; change the SHAPE, not the decoration"
+                                     % (len(busiest), len(drawn), ", ".join(map(str, busiest)), allowed))
+    return _figure_gate_manifest(None)
+
+
+class FigureRuleSalvageTests(unittest.TestCase):
+    """lean_worker_runner: a sheet that fails only on G75 REUSE or G76 DOMINANCE is drawn again without the questions over the cap."""
+
+    def test_reuse_and_dominance_refusals_are_read_from_the_figure_gate(self):
+        first = _fake_figure_render(_kite_sheet())
+        self.assertEqual(lwr._figure_rule_refusals(first), [
+            ("G75_INSUFFICIENT_FIGURES", 2, [2, 3, 6, 9, 12, 19]),
+            ("G75_INSUFFICIENT_FIGURES", 2, [4, 7, 10, 13, 18]),
+            ("G75_INSUFFICIENT_FIGURES", 2, [5, 11, 14, 20]),
+        ])
+        dominance = _figure_gate_manifest("G76 (variety scales, level a): DOMINANCE: one shape carries 3 of the 10 drawn questions "
+                                          "(1, 3, 9) — the cap at this size is 2. Those questions may each add their own diagonal")
+        self.assertEqual(lwr._figure_rule_refusals(dominance), [("G76_FIGURE_VARIETY", 2, [1, 3, 9])])
+
+    def test_other_failures_are_not_salvaged(self):
+        scale_only = _figure_gate_manifest("G76 (variety scales, level a): SCALE: 17 drawn question(s) on 4 object(s)")
+        self.assertEqual(lwr._figure_rule_refusals(scale_only), [])
+        also_parity = _fake_figure_render(_kite_sheet())
+        also_parity["gates"][-1] = {"name": "G5_PDF_DOCX_PARITY", "status": "FAIL", "errors": ["LayoutError"]}
+        self.assertEqual(lwr._figure_rule_refusals(also_parity), [])
+        self.assertEqual(lwr._figure_rule_refusals({"status": "needs_review", "gates": []}), [])
+
+    def test_the_kite_sheet_comes_out_with_ten_drawn_and_varied_questions(self):
+        drawn_with = []
+        varied = []
+        def render(questions):
+            drawn_with.append([q["intro"] for q in questions])
+            return _fake_figure_render(questions)
+        sel, manifest = lwr._render_with_figure_salvage({"passed": True, "questions": _kite_sheet()}, render, allow_figures=True,
+                                                        grade=9, vary_placement=lambda qs: varied.append(len(qs)))
+        self.assertTrue(lwr._render_passed(manifest))
+        self.assertEqual([len(q) for q in drawn_with], [20, 11, 10])
+        # Two of each kite stay, challenges first; then the kite 10/17/16 is over its cap of two.
+        self.assertEqual(drawn_with[1], ["Q1", "Q2", "Q4", "Q5", "Q8", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20"])
+        self.assertEqual([q["intro"] for q in sel["questions"]], ["Q1", "Q2", "Q5", "Q8", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20"])
+        self.assertEqual(varied, [11, 10])
+        self.assertEqual(lwr._dropped_codes(sel, 20), {"G75_INSUFFICIENT_FIGURES": 9, "G76_FIGURE_VARIETY": 1})
+
+    def test_a_sheet_that_would_be_too_short_still_fails(self):
+        # One drawing on eight questions: only two may stay, and a sheet is never under six questions.
+        questions = [_q(n, figure=True, star=n == 8) for n in range(1, 9)]
+        for q in questions:
+            q["figure"] = {"kind": "describe", "drawing": "same", "shape": "same"}
+        renders = []
+        def render(qs):
+            renders.append(len(qs))
+            return _fake_figure_render(qs)
+        sel, manifest = lwr._render_with_figure_salvage({"passed": True, "questions": questions}, render, allow_figures=True, grade=9)
+        self.assertFalse(lwr._render_passed(manifest))
+        self.assertEqual(renders, [8])
+        self.assertEqual(len(sel["questions"]), 8)
+
+    def test_a_passing_sheet_is_drawn_once(self):
+        questions = [_q(n, figure=True, star=n > 8) for n in range(1, 11)]
+        for n, q in enumerate(questions, 1):
+            q["figure"] = {"kind": "describe", "drawing": f"d{n}", "shape": f"s{n}"}
+        renders = []
+        sel, manifest = lwr._render_with_figure_salvage({"passed": True, "questions": questions},
+                                                        lambda qs: renders.append(len(qs)) or _fake_figure_render(qs),
+                                                        allow_figures=True, grade=9)
+        self.assertTrue(lwr._render_passed(manifest))
+        self.assertEqual(renders, [10])
+        self.assertNotIn("figureDropped", sel)
 
 
 # Draw one coordinate plane at compile, then again from its record the way the render
@@ -625,6 +752,7 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
             self.assertEqual(result["salvage"]["requestedQuestions"], 14)
             self.assertEqual(result["salvage"]["printedQuestions"], 12)
             self.assertEqual(result["salvage"]["dropped"]["count"], 2)
+            self.assertEqual(result["salvage"]["dropped"]["codes"], {"QUESTION_MISSING": 2})
             notes = [f for f in result["reviewFindings"] if f["code"] == "SHORTER_SHEET"]
             self.assertEqual(len(notes), 1)
             self.assertEqual(notes[0]["count"], 2)
