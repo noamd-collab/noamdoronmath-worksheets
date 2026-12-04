@@ -3161,6 +3161,45 @@ async function resolveChosen() {
   return questionsForKeys(keys);
 }
 
+// Noam, 4 Dec 2026: with many items the Word file takes a while, and one fixed line
+// did not show whether it was still working. While the file is prepared, every
+// [data-word-status] shows the current step, the time so far, a moving bar and, for
+// figures, how many are ready. Only the title and the step are read out; the time
+// and the bar are hidden from screen readers so they are not announced every second.
+function wordFigureCount(questions) {
+  // Same key as appendContent in teacher-word-export.js: one image per figure per question.
+  return questions.reduce((sum, question) => sum + new Set([question, ...(question.items || [])]
+    .filter((part) => part.figure).map((part) => part.figure.binding?.figureId || part.figure.url)).size, 0);
+}
+function wordElapsedLabel(seconds) {
+  if (seconds < 2) return '';
+  if (seconds < 60) return seconds + ' שניות';
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' דקות';
+}
+function paintWordProgress(el, { title, step, percent, seconds }) {
+  if (!el.classList.contains('word-working')) {
+    const parts = ['title', 'step', 'time', 'bar', 'hint'].map((name) => {
+      const part = document.createElement('span'); part.className = 'word-progress-' + name; return part;
+    });
+    parts[2].setAttribute('aria-hidden', 'true');
+    parts[3].setAttribute('aria-hidden', 'true');
+    parts[3].append(document.createElement('span'));
+    el.replaceChildren(...parts);
+    el.classList.add('word-working');
+  }
+  const set = (name, text) => {
+    const part = el.querySelector('.word-progress-' + name);
+    if (part.textContent !== text) part.textContent = text;
+  };
+  set('title', title);
+  set('step', step);
+  set('time', wordElapsedLabel(seconds));
+  set('hint', seconds >= 8 ? 'כשבוחרים הרבה סעיפים ההכנה לוקחת יותר זמן. הקובץ עדיין נבנה, אין צורך ללחוץ שוב.' : '');
+  el.querySelector('.word-progress-bar > span').style.width = Math.round(Math.max(4, Math.min(100, percent))) + '%';
+  el.hidden = false;
+  el.setAttribute('role', 'status');
+}
+
 let wordPending = false;
 async function downloadTeacherWord() {
   if (wordPending) return;
@@ -3171,11 +3210,25 @@ async function downloadTeacherWord() {
   wordPending = true;
   const buttons = [...document.querySelectorAll('[data-word-download]')];
   const messages = [...document.querySelectorAll('[data-word-status]')];
-  const message = (text, error = false) => messages.forEach((el) => {
-    el.textContent = text; el.hidden = !text; el.setAttribute('role', error ? 'alert' : 'status');
-  });
+  const title = options.includeAnswers ? 'מכינים קובץ Word עם השאלות שנבחרו והתשובות לכל הסעיפים…' : 'מכינים קובץ Word לתלמיד עם השאלות שנבחרו, ללא תשובות…';
+  const started = Date.now();
+  let progress = { step: 'אוספים את השאלות שנבחרו…', percent: 6 };
+  const paint = () => {
+    if (!progress) return;
+    const seconds = Math.floor((Date.now() - started) / 1000);
+    messages.forEach((el) => paintWordProgress(el, { title, ...progress, seconds }));
+  };
+  const step = (text, percent) => { progress = { step: text, percent }; paint(); };
+  const message = (text, error = false) => {
+    progress = null;
+    messages.forEach((el) => {
+      el.classList.remove('word-working');
+      el.textContent = text; el.hidden = !text; el.setAttribute('role', error ? 'alert' : 'status');
+    });
+  };
   buttons.forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
-  message(options.includeAnswers ? 'מכינים קובץ Word עם השאלות שנבחרו והתשובות לכל הסעיפים…' : 'מכינים קובץ Word לתלמיד עם השאלות שנבחרו, ללא תשובות…');
+  paint();
+  const ticker = window.setInterval(paint, 1000);
   const generation = printGeneration;
   try {
     const carried = pageBlocks().flatMap((block) => orderPrintQuestions(block.questions));
@@ -3189,6 +3242,7 @@ async function downloadTeacherWord() {
     });
     if (!selection.length) { message('בחרו לפחות שאלה אחת להורדה ל־Word.', true); return; }
     if (selection.length > 100) { message('אפשר להוריד עד 100 שאלות בקובץ Word אחד.', true); return; }
+    step(`אוספים את השאלות שנבחרו (${selection.length})…`, 12);
     const response = await fetch('/api/teacherWordQuestions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ selection }), signal: AbortSignal.timeout(45000),
@@ -3208,7 +3262,18 @@ async function downloadTeacherWord() {
       const meta = byPdf.get(String(question.id).split(':')[0]);
       return meta?.editionLabel ? { ...question, editionLabel: meta.editionLabel } : question;
     });
-    const bytes = await createTeacherDocx({ questions, title: worksheetTitle(all), note: $('teacher-note').value.trim(), ...options }, loadWordFigure);
+    const figureTotal = wordFigureCount(questions);
+    let figuresReady = 0;
+    const building = () => step('בונים את קובץ ה־Word…', 92);
+    const figureStep = () => step(`מכינים את השרטוטים: ${Math.min(figuresReady, figureTotal)} מתוך ${figureTotal}`, 30 + 60 * figuresReady / figureTotal);
+    const loadFigure = async (figure) => {
+      const image = await loadWordFigure(figure);
+      figuresReady += 1;
+      if (figuresReady >= figureTotal) building(); else figureStep();
+      return image;
+    };
+    if (figureTotal) figureStep(); else building();
+    const bytes = await createTeacherDocx({ questions, title: worksheetTitle(all), note: $('teacher-note').value.trim(), ...options }, loadFigure);
     if (generation !== printGeneration) { message('הבחירה השתנתה בזמן ההכנה. לחצו שוב כדי להוריד את הבחירה המעודכנת.', true); return; }
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
     const link = document.createElement('a'); link.href = url; link.download = 'דף-עבודה-נועם-דורון.docx'; document.body.appendChild(link); link.click(); link.remove();
@@ -3217,6 +3282,7 @@ async function downloadTeacherWord() {
   } catch {
     message('לא הצלחנו להכין את קובץ Word. הבחירה נשמרה. נסו שוב בעוד רגע.', true);
   } finally {
+    window.clearInterval(ticker);
     wordPending = false;
     buttons.forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); });
   }
