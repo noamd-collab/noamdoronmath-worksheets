@@ -38,6 +38,8 @@ function fixture() {
     quota: async (): Promise<GenerationQuota> => ({ mode:'owner', totalLimit:null, remainingTotal:null, active:true, startsAt:null, endsAt:null }),
     list: async (): Promise<any[]> => { calls.push('list'); return []; },
     createdWorksheets: async (): Promise<any[]> => { calls.push('history'); return []; },
+    timingSamples: async (): Promise<any[]> => [],
+    salvageCounts: async (_ids: string[]): Promise<any[]> => [],
     get: async (_id: string): Promise<any> => { calls.push('get'); return job; },
     findRequest: async (_key: string): Promise<any> => { calls.push('find'); return null; },
     enqueue: async (row: Record<string, unknown>) => { calls.push('enqueue'); assert.equal(row.owner_id, owner); return job; },
@@ -186,7 +188,7 @@ test('history rows carry the question counts of a shorter sheet, also for a shee
   f.store.list = async () => [listed, ...failed];
   f.store.createdWorksheets = async () => history;
   let reads: string[][] = [];
-  (f.store as any).salvageCounts = async (ids: string[]) => { reads.push(ids); return [
+  f.store.salvageCounts = async (ids: string[]) => { reads.push(ids); return [
     { id: outside, salvage: { ...counts(10, { G75_INSUFFICIENT_FIGURES: 10 }), dropped: { count: 10, codes: { G75_INSUFFICIENT_FIGURES: 10 } } } },
     { id: full, salvage: null },
     { id: '55555555-5555-4555-8555-555555555555', salvage: counts(1, {}) },
@@ -202,7 +204,7 @@ test('history rows carry the question counts of a shorter sheet, also for a shee
   assert.deepEqual(body.jobs, [listed, ...failed]);
   // A failed extra read leaves the history as it was, apart from the counts already in the jobs list.
   reads = [];
-  (f.store as any).salvageCounts = async (ids: string[]) => { reads.push(ids); throw new GenerationStoreError('GENERATION_UNAVAILABLE'); };
+  f.store.salvageCounts = async (ids: string[]) => { reads.push(ids); throw new GenerationStoreError('GENERATION_UNAVAILABLE'); };
   const degraded = await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps);
   assert.equal(degraded.status, 200);
   assert.deepEqual((await degraded.json()).history, [
