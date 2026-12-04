@@ -17,6 +17,9 @@ export default defineConfig({
   integrations: [react(), wix({ robots: false }), wixPages(), compactServerBuild()],
   output: 'server',
   adapter: wixHosting(),
+  // Astro's cross-site form check runs in src/middleware.ts instead (same rule,
+  // src/lib/originCheck.ts), so that Grow's payment notification can be exempt.
+  security: { checkOrigin: false },
 
   server: {
     host: '127.0.0.1',

@@ -41,6 +41,7 @@ import { OTTERLY_API_KEY_NAME, scheduleOtterlyPageLog } from './lib/otterlyAiLog
 import { purchaseLocalsFrom } from './lib/paymentAccess';
 import { createTeacherFileOpener, TEACHER_FILES_KEY_NAME, type TeacherFileOpener } from './lib/teacherSealedFiles';
 import { createTeacherCancelNoticeSender } from './lib/teacherCancelNotice';
+import { crossSiteFormRefusal } from './lib/originCheck';
 
 // One opener per worker instance, remade only if the secret value changes, so
 // the private key is imported once and not on every request.
@@ -51,6 +52,16 @@ function teacherFileOpener(secret: string): TeacherFileOpener | null {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // Astro's own cross-site form check is off in astro.config.mjs and runs here
+  // instead, first, so that Grow's payment notification can be exempt from it.
+  // See src/lib/originCheck.ts.
+  const crossSite = crossSiteFormRefusal({
+    request: context.request,
+    url: context.url,
+    isPrerendered: context.isPrerendered,
+  });
+  if (crossSite) return crossSite;
+
   // The worker has no process.env, and a route that imports astro:env/server
   // cannot be imported by the unit tests in plain Node. So the purchase settings
   // are resolved once here, where astro:env already lives. Pages and the
