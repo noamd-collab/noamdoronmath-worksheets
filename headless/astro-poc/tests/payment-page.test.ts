@@ -18,7 +18,7 @@ import { transform as compileAstro } from '@astrojs/compiler';
 import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
-import { PLANS, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
+import { PLANS, formatCrossedOutPrice, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
 import { TEACHER_FAQ } from '../src/lib/teacherLandingContent';
 import { PAYMENT_TEST_OWNER_EMAIL } from '../src/lib/paymentAccess';
 import { monthlyCoverageEnd } from '../src/lib/teacherSubscription';
@@ -94,7 +94,7 @@ const teachersPage = compilePage('../src/pages/teachers.astro');
 
 const MONTHLY_LINK = 'https://pay.example.test/monthly';
 const YEARLY_LINK = 'https://pay.example.test/yearly';
-const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly399: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
+const READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: YEARLY_LINK, yearly390: YEARLY_LINK, decemberMonthly: MONTHLY_LINK, decemberYearly: YEARLY_LINK }, growPurchaseReady: true };
 const NOT_READY = { growNewPurchasesOpen: true, growPaymentUrls: { monthly: MONTHLY_LINK, yearly: '' }, growPurchaseReady: false };
 const SIGN_IN_HREF = '/teachers/login?returnTo=%2Fpayment%3Fplan%3Dmonthly';
 
@@ -174,7 +174,14 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
 
     const plans = [...form.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
     assert.equal(plans.length, 2);
-    assert.match(plans[0], new RegExp(`^חודשי — ${formatTeacherPrice(teacherOfferAt().prices.monthly)} ש״ח לחודש`));
+    // Outside a promotion each price follows a grey crossed-out price that is never charged (Noam, 4 Dec 2026).
+    const promotion = teacherOfferAt().promotion;
+    const was = (plan: 'monthly' | 'yearly') => (promotion ? '' : `${formatCrossedOutPrice(PLANS[plan].crossedOutPrice)} ש״ח `);
+    assert.deepEqual(
+      [...form.querySelectorAll('.co-plans .co-plan s.co-plan__was')].map((s) => s.textContent.trim()),
+      promotion ? [] : ['99 ש״ח', '1,188 ש״ח'],
+    );
+    assert.match(plans[0], new RegExp(`^חודשי — ${was('monthly')}${formatTeacherPrice(teacherOfferAt().prices.monthly)} ש״ח לחודש`));
     assert.match(plans[0], /הוראת קבע/);
     // Until when one charge covers, and what a cancellation leaves in place.
     const covers = plans[0].match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
@@ -182,7 +189,7 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), plans[0]);
     assert.ok(plans[0].includes('אפשר לבטל בכל עת. החיובים הבאים נעצרים בתוך שלושה ימי עסקים ממסירת הודעת הביטול. הגישה נשמרת עד סוף החודש ששולם.'), plans[0]);
     assert.equal(plans[0].includes('לא יהיה חיוב נוסף'), false, 'the form does not promise what only the owner can make true');
-    assert.match(plans[1], new RegExp(`^שנתי — ${formatTeacherPrice(teacherOfferAt().prices.yearly)} ש״ח לשנה`));
+    assert.match(plans[1], new RegExp(`^שנתי — ${was('yearly')}${formatTeacherPrice(teacherOfferAt().prices.yearly)} ש״ח לשנה`));
     assert.match(plans[1], /תשלום אחד\. לא מתחדש אוטומטית\./);
     assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
 
