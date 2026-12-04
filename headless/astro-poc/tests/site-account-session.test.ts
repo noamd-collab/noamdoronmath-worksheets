@@ -154,6 +154,10 @@ test('site return destinations keep only permitted local paths and their relevan
   const catalog = new URLSearchParams({
     grade: '9', q: 'משוואות', group: 'algebra', cross: '1', track: 'red', level: 'hatzava', topic: '12',
   }).toString();
+  const selection = new URLSearchParams({
+    grade: '8', topic: '19', minutes: '35',
+    pick: Array.from({ length: 12 }, (_, i) => 'ex:0123456789abcdef0123456789abcdef:' + (i + 1)).join(','),
+  }).toString();
   const cases = [
     ['/search?' + search + '&utm_source=example', '/search?' + search],
     ['/search/?grade=0&q=angles', '/search/?q=angles'],
@@ -162,6 +166,9 @@ test('site return destinations keep only permitted local paths and their relevan
     ['/worksheets?grade=7&track=red&cross=1', '/worksheets?grade=7&cross=1'],
     ['/teachers/generate?view=history&utm_source=example', '/teachers/generate?view=history'],
     ['/teachers/generate?view=other', '/teachers/generate'],
+    ['/teachers', '/teachers'],
+    // Teacher wizard bookmarks can carry more than one page of selected exercises.
+    ['/teachers/app?' + selection + '&utm_source=example', '/teachers/app?' + selection],
     ['/learning.html?worksheet=angles&campaign=example', '/learning.html?worksheet=angles'],
     ['/payment?plan=monthly', '/payment?plan=monthly'],
     ['/payment?plan=unexpected', '/payment'],

@@ -72,7 +72,7 @@
       // The server returns only an allowlisted same-origin teacher path.
       var destination = new URL(result.returnTo, location.origin);
       var checkout = /^\/payment\?plan=(monthly|yearly)$/.test(result.returnTo);
-      var teacherPath = /^\/teachers\/(start|app|generate|subscription)$/.test(destination.pathname);
+      var teacherPath = result.returnTo === '/teachers' || /^\/teachers\/(start|app|generate|subscription)$/.test(destination.pathname);
       var game = result.returnTo === '/teachers/games' || /^\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result.returnTo);
       var sitePage = result.siteAccount === true && typeof result.returnTo === 'string' && /^\/(?!\/)/.test(result.returnTo) && !/[\\\u0000-\u0020\u007f]/.test(result.returnTo) && destination.pathname.indexOf('//') !== 0;
       if (destination.origin !== location.origin || destination.hash || (!teacherPath && !checkout && !game && !sitePage)) throw new Error('INVALID_RETURN');

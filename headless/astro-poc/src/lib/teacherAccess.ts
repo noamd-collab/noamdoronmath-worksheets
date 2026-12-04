@@ -193,7 +193,7 @@ export function teacherAccessFailure(result: TeacherAccessFailure): Response {
 export function sanitizeTeacherReturnTo(value: unknown): string {
   const fallback = '/teachers/start';
   if (typeof value !== 'string' || value.length > 4096 || /[\\#\u0000-\u0020\u007f]/.test(value)) return fallback;
-  if (value === '/teachers/games' || /^\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) return value;
+  if (value === '/teachers' || value === '/teachers/games' || /^\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) return value;
   if (value === '/payment?plan=monthly' || value === '/payment?plan=yearly') return value;
   if (!/^\/teachers\/(?:start|app|generate|subscription)(?:\?|$)/.test(value)) return fallback;
   try {
@@ -226,14 +226,14 @@ export function sanitizeSiteAccountReturnTo(value: unknown): string {
       '/search': ['q', 'grade'],
       '/worksheets': ['grade', 'level', 'q', 'group', 'cross', 'track', 'topic'],
       '/teachers/generate': ['view'],
-      '/teachers/app': ['grade', 'topic', 'level', 'edition'],
+      '/teachers/app': ['grade', 'topic', 'level', 'edition', 'minutes', 'pick'],
       '/learning.html': ['worksheet'],
       '/worksheet-viewer-noam.html': ['g', 'x', 'lv', 'pdf', 't', 'topic', 'edition', 'pa', 'pb', 'pc'],
     };
     const kept = new URLSearchParams();
     for (const [key, raw] of url.searchParams) {
       const val = route === '/search' && key === 'q' ? raw.slice(0, 200) : raw;
-      if (!fields[route]?.includes(key) || kept.has(key) || val.length > 350 || /[\\\u0000-\u001f\u007f]/.test(val)) continue;
+      if (!fields[route]?.includes(key) || kept.has(key) || (key !== 'pick' && val.length > 350) || /[\\\u0000-\u001f\u007f]/.test(val)) continue;
       if (key === 'plan' && val !== 'monthly' && val !== 'yearly') continue;
       if (key === 'view' && val !== 'history') continue;
       if (key === 'grade' && !/^[1-9]$/.test(val)) continue;

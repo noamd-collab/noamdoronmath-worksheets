@@ -14,13 +14,11 @@ import '../styles/teacher-sales.css';
 interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; }
 const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false } = Astro.props;
 const deadline = trial.endsAt ? new Intl.DateTimeFormat('he-IL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jerusalem' }).format(new Date(trial.endsAt)) : '';
-// The generator choice is a link only while it really opens for a teacher:
-// with a paid subscription once the quota accepts one, or inside a trial window.
 const freeTrial = trial.active && !paidGeneration;
 const generatorOpen = paidGeneration || trial.active;
+const workspaceHref = '/teachers/start';
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
 const choices = generatorOpen ? ['generator', 'bank'] : ['bank', 'generator'];
-const GeneratorCard = generatorOpen ? 'a' : 'div';
 const benefits = ['לפי תוכנית הלימודים', 'תשובות לבחירה', 'ייצוא ל־Word בדפים נתמכים'];
 const planFeatures = [...(paidGeneration ? ['יצירת דפים חדשים עם AI'] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
 const offer = teacherOfferAt();
@@ -35,8 +33,8 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
       <p>נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.</p>
       <div class="sales-choices">
         {choices.map(choice => choice === 'generator' ? (
-          <GeneratorCard class:list={['sales-choice', generatorOpen ? 'featured' : 'soon']}
-            href={generatorOpen ? '/teachers/generate' : undefined} data-teacher-cta={generatorOpen ? 'choice_generate' : undefined}>
+          <a class:list={['sales-choice', generatorOpen ? 'featured' : 'soon']}
+            href={generatorOpen ? '/teachers/generate' : workspaceHref} data-teacher-cta={generatorOpen ? 'choice_generate' : 'choice_ai_workspace'}>
             <div class="sales-choice-top">
               <span class="sales-iconbox gold"><Icon name="spark" size={26} /></span>
               <span class="sales-beta">גרסת בטא</span>
@@ -44,12 +42,10 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
             <h2>יוצרים שיעור עם <bdi lang="en">AI</bdi></h2>
             <p>המחולל מכין טיוטת דף לפי מה שלימדתם. מערך שיעור מלא עדיין בתכנון.</p>
             {freeTrial && <p class="sales-trial-limit">עד 5 דפים בסך הכול לכל חשבון Google, עד <time datetime={trial.endsAt}>{deadline}</time>.</p>}
-            {generatorOpen
-              ? <span class="sales-go">{freeTrial ? 'ליצירת דף עבודה בחינם' : 'כניסה למחולל'} <Icon name="arrow" /></span>
-              : <span class="sales-soon">בקרוב!!!</span>}
-          </GeneratorCard>
+            <span class="sales-go">{freeTrial ? 'ליצירת דף עבודה בחינם' : generatorOpen ? 'כניסה למחולל' : 'לאזור המורים'} <Icon name="arrow" /></span>
+          </a>
         ) : (
-          <a class:list={['sales-choice', { featured: !generatorOpen }]} href="/teachers/start" data-teacher-cta="choice_bank">
+          <a class:list={['sales-choice', { featured: !generatorOpen }]} href={workspaceHref} data-teacher-cta="choice_bank">
             <div class="sales-choice-top"><span class="sales-iconbox"><Icon name="book" size={26} /></span></div>
             <h2>בונים דף מותאם אישית</h2>
             <p>בוחרים שאלות לפי כיתה, נושא ורמה ומרכיבים דף להדפסה.</p>
