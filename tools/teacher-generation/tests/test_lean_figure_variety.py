@@ -400,6 +400,98 @@ class LeanFigureVarietyTests(unittest.TestCase):
             ["דלתון ABCD; אלכסונים; M מפגש האלכסונים; AB = 13; BC = 15; BD = 24"],
         )
 
+    def test_richness_guide_examples_compile_with_describe_across_all_topics(self) -> None:
+        import describe
+
+        topic_ids = (
+            "g9r:kite",
+            "g9m:kite_and_isosceles",
+            "g9r:parallelogram",
+            "g9m:parallels_and_parallelogram",
+            "g9r:rectangle",
+            "g9r:rhombus",
+            "g9r:square",
+            "g9m:trapezoid",
+            "g8:triangle_parts",
+            "g7:areas",
+            "g9r:right_triangle_median",
+        )
+        checked = 0
+        for tid in topic_ids:
+            guide = caa._build_geometry_figure_richness_guide(tid)
+            self.assertIsNotNone(guide, msg=tid)
+            examples = guide.get("verifiedExamples") or []
+            self.assertGreaterEqual(len(examples), 4, msg=tid)
+            for desc in examples:
+                svg = describe.build(desc)
+                self.assertIn("<svg", svg, msg=f"{tid}: {desc}")
+                checked += 1
+        self.assertGreaterEqual(checked, 40)
+
+    def test_richness_guide_attached_only_to_non_pyth20_middle_planar_geometry(self) -> None:
+        cfg = caa.validate_backend_provider("openai", "gpt-6.1-terra", "https://api.openai.com/v1", grade=9)
+        base = {
+            "version": 3,
+            "gradeNumber": 9,
+            "level": "a",
+            "lessonGoal": "practice",
+            "lastLesson": "",
+            "alreadyLearned": [],
+            "minutes": 45,
+            "questionCount": 20,
+            "explicitShortSheet": False,
+        }
+        geo_rules = {"allowedConcepts": [], "forbiddenConcepts": [], "figurePolicy": {"geometryFiguresAllowed": True}}
+        no_fig_rules = {"allowedConcepts": [], "forbiddenConcepts": [], "figurePolicy": {"geometryFiguresAllowed": False}}
+
+        for tid in ("g9r:kite", "g9r:parallelogram", "g9m:trapezoid", "g8:triangle_parts"):
+            body = caa.build_cloud_request_body(config=cfg, lesson={**base, "topicId": tid}, extracted_rules=geo_rules)
+            user_obj = json.loads(body["messages"][1]["content"])
+            self.assertIn("figureRichnessGuide", user_obj["topicRules"], msg=tid)
+
+        for skipped_tid in ("g8:pythagoras", "g8:cylinder_cone", "g8:pythagoras_3d"):
+            g = 8
+            body = caa.build_cloud_request_body(
+                config=cfg,
+                lesson={**base, "gradeNumber": g, "topicId": skipped_tid},
+                extracted_rules=geo_rules,
+            )
+            user_obj = json.loads(body["messages"][1]["content"])
+            self.assertNotIn("figureRichnessGuide", user_obj["topicRules"], msg=skipped_tid)
+
+        alg_body = caa.build_cloud_request_body(
+            config=cfg,
+            lesson={**base, "topicId": "g9r:quad_func_and_eq"},
+            extracted_rules=no_fig_rules,
+        )
+        self.assertNotIn("figureRichnessGuide", json.loads(alg_body["messages"][1]["content"])["topicRules"])
+
+    def test_g78_narrow_side_describe_auto_promotes_to_wide(self) -> None:
+        crowded = {
+            "kind": "describe",
+            "description": "מקבילית ABCD; אלכסונים; M מפגש האלכסונים; BD = 20; ∠A = 84°",
+            "rotate": 45,
+            "placement": "side",
+        }
+        fig, errs = caa._normalize_and_validate_figure(crowded)
+        self.assertEqual(errs, [])
+        self.assertIsNotNone(fig)
+        self.assertEqual(fig["placement"], "wide")
+        svg = caa._render_middle_figure_svg(fig)
+        self.assertIsNotNone(svg)
+        GV.assert_one_plane_look({"key": "a", "title": "מקבילית", "figure_sheet": True, "questions": [{"n": 1, "fig": svg, "items": []}]}, verbose=False)
+
+        compact = {
+            "kind": "describe",
+            "description": "משולש ישר־זווית ABC; AB = 12; AC = 5",
+            "rotate": 0,
+            "placement": "side",
+        }
+        c_fig, c_errs = caa._normalize_and_validate_figure(compact)
+        self.assertEqual(c_errs, [])
+        self.assertIsNotNone(c_fig)
+        self.assertEqual(c_fig["placement"], "side")
+
 
 if __name__ == "__main__":
     unittest.main()
