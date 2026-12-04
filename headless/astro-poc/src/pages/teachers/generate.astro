@@ -39,15 +39,16 @@ const locked = access.ok && access.entitlement !== 'owner' && !PAID_GENERATION_O
     <div class="live-metric live-metric-elapsed">
      <span class="live-metric-label">זמן שעבר</span>
      <strong id="generation-live-elapsed" class="live-metric-value">0 שניות</strong>
+     <span id="generation-live-elapsed-sub" class="live-metric-sub" hidden></span>
     </div>
     <div class="live-metric live-metric-estimate">
      <span class="live-metric-label">הערכה עד שהדף יהיה מוכן</span>
-     <strong id="generation-live-estimate" class="live-metric-value">כ־300 שניות</strong>
-     <span id="generation-live-estimate-hint" class="live-metric-hint">בדרך כלל 2–5 דקות</span>
+     <strong id="generation-live-estimate" class="live-metric-value">מחשב הערכה…</strong>
+     <span id="generation-live-estimate-hint" class="live-metric-hint">ההערכה מתעדכנת בזמן אמת לפי סוג הדף והשלב</span>
     </div>
    </div>
    <div class="live-bar-row">
-    <div id="generation-live-bar" class="live-bar-track" role="progressbar" aria-label="התקדמות משוערת של יצירת הדף" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0">
+    <div id="generation-live-bar" class="live-bar-track" role="progressbar" aria-label="התקדמות משוערת של יצירת הדף" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
      <div id="generation-live-bar-fill" class="live-bar-fill"></div>
     </div>
     <span id="generation-live-pct" class="live-bar-pct">4%</span>

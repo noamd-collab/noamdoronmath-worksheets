@@ -27,6 +27,7 @@
 .live-metric-label { font-size: .9rem; font-weight: 700; color: #496e70; }
 .live-metric-estimate .live-metric-label { color: #6b4b12; }
 .live-metric-value { font-size: clamp(1.45rem, 3.4vw, 1.95rem); line-height: 1.15; font-weight: 800; color: #252b4b; font-variant-numeric: tabular-nums; }
+.live-metric-sub { font-size: .86rem; color: #496e70; font-weight: 600; }
 .live-metric-hint { font-size: .86rem; color: #536063; font-weight: 600; }
 .live-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .live-bar-track { flex: 1; height: 14px; background: #e8e5da; border: 1.5px solid #252b4b; border-radius: 999px; overflow: hidden; }

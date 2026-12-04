@@ -193,12 +193,20 @@ test('real Chromium displays prominent live progress card on desktop and phone f
           online: true,
           quota: { mode: 'owner', active: true, totalLimit: null, remainingTotal: null, startsAt: null, endsAt: null },
           capabilities: { profile: 'general-skill-source/v1', curriculumSha256: GENERATION_CURRICULUM_SHA256, acceptedIntakeVersions: [2, 3], topics },
+          timingStats: {
+            sampleCount: 3,
+            activeQueueCount: 1,
+            overall: { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 },
+            byTier: { middle: { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 } },
+            byGrade: { '7': { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 } },
+            byTopic: { 'g7:equations': { medianSeconds: 154, p75Seconds: 155, sampleCount: 3 } },
+          },
           jobs: [{
             id: '10000000-0000-4000-8000-000000000099',
             status: 'running',
             phase: 'authoring',
             created_at: new Date(Date.now() - 52_000).toISOString(),
-            lesson: { topicId: 'g7:equations' },
+            lesson: { version: 3, gradeNumber: 7, topicId: 'g7:equations', level: 'b', questionCount: 20 },
           }],
           history: [],
         }),
@@ -220,6 +228,7 @@ test('real Chromium displays prominent live progress card on desktop and phone f
         statusHidden: document.getElementById('generation-status')!.classList.contains('visually-hidden'),
         elapsed: document.getElementById('generation-live-elapsed')!.textContent,
         estimate: document.getElementById('generation-live-estimate')!.textContent,
+        estimateHint: document.getElementById('generation-live-estimate-hint')!.textContent,
         step: document.getElementById('generation-live-step')!.textContent,
         phase: document.getElementById('generation-live-phase')!.textContent,
       };
@@ -230,7 +239,8 @@ test('real Chromium displays prominent live progress card on desktop and phone f
     assert.equal(cardState.scrollWidth <= cardState.innerWidth, true, `${label} has no horizontal overflow`);
     assert.equal(cardState.statusHidden, true);
     assert.match(cardState.elapsed ?? '', /^5[2-4] שניות$/);
-    assert.equal(cardState.estimate, 'כ־300 שניות');
+    assert.match(cardState.estimate ?? '', /^עוד כ־10[0-5] שניות$/);
+    assert.equal(cardState.estimateHint, 'סה״כ משוער לדף זה: כ־155 שניות · לפי 3 דפים דומים');
     assert.equal(cardState.step, 'שלב 2 מתוך 4');
     assert.equal(cardState.phase, 'מכינים את השאלות…');
     if (process.env.TEACHER_PROGRESS_CAPTURE_DIR) {
