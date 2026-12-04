@@ -9,7 +9,7 @@ name: publish-baseline
 # not republish the site. Manual retries use the same approved pin on main.
 
 env:
-  RELEASE_SHA: 4509ea38b39d9aa17420f54b1d8c1a2716a04553
+  RELEASE_SHA: 3077680f11abfc9c461fa26e650d1546cb8b6abd
 
 on:
   workflow_dispatch:
