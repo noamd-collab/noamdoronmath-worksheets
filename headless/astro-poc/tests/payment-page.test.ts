@@ -26,8 +26,11 @@ import business from '../src/data/business.json';
 
 const require = createRequire(import.meta.url);
 // resolvePath is async here: the compiler awaits it for the page's own <script>.
+// compact: true is what the production build does (Astro's compressHTML is on by
+// default). It drops whitespace the uncompacted compile keeps: on 4 Dec 2026 the
+// live /payment printed "99 ש״ח39 ש״ח" while this test, compiled without it, passed.
 const compileOptions = { internalURL: 'astro/compiler-runtime', resultScopedSlot: true,
-  renderScript: true, resolvePath: async (specifier: string) => specifier };
+  renderScript: true, compact: true, resolvePath: async (specifier: string) => specifier };
 
 async function compilePage(relative: string) {
   const file = fileURLToPath(new URL(relative, import.meta.url));
