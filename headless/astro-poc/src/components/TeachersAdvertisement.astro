@@ -1,5 +1,5 @@
 ---
-import { formatCrossedOutPrice, formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_FREE_MONTHS } from '../lib/checkout';
+import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_FREE_MONTHS } from '../lib/checkout';
 import { TEACHER_LAUNCH_END_MS } from '../lib/teacherLaunchOffer';
 const offer = teacherOfferAt();
 const units = [
@@ -42,8 +42,8 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
       </div>
     {!offer.promotion && (
       <p class="teacher-launch__prices teacher-launch__prices--regular" data-teacher-prices>
-        <span><s class="teacher-launch__was">{formatCrossedOutPrice(PLANS.monthly.crossedOutPrice)} ₪</s> <bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש</span>
-        <span><s class="teacher-launch__was">{formatCrossedOutPrice(PLANS.yearly.crossedOutPrice)} ₪</s> <bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה · <strong>{YEARLY_FREE_MONTHS} חודשים חינם!</strong></span>
+        <span><bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש</span>
+        <span><bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה · <strong>{YEARLY_FREE_MONTHS} חודשים חינם!</strong></span>
       </p>
     )}
     {offer.promotion && (
