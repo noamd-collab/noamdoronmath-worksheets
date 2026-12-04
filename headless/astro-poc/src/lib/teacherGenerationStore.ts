@@ -183,6 +183,14 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
       return { mode, totalLimit, remainingTotal, startsAt, endsAt, active };
     },
     async list() { return request('/rest/v1/noam_teacher_generation_jobs?select=' + columns + '&order=created_at.desc&limit=20'); },
+    async timingSamples() {
+      if (!enqueueKey) return [];
+      return request(
+        '/rest/v1/noam_teacher_generation_jobs?select=created_at,updated_at,status,lesson&or=(status.eq.needs_review,status.eq.queued,status.eq.running)&order=created_at.desc&limit=60',
+        {},
+        true,
+      );
+    },
     async createdWorksheets() {
       return request('/rest/v1/rpc/noam_teacher_created_worksheets', {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',

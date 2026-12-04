@@ -3,6 +3,7 @@ import { requirePaidTeacher } from './teacherEntitlement';
 import { sameOriginTeacherMutation } from './teacherSession';
 import { createGenerationStore, generationSessionToken, GenerationStoreError, uuid, workerAcceptsCurrentIntake, workerAcceptsCurriculumIntake, type GenerationQuota } from './teacherGenerationStore';
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
+import { summarizeGenerationTimings } from './teacherGenerationEstimate';
 import type { TeacherWorkerWake } from './teacherWorkerWake';
 import { PAID_GENERATION_OPEN } from './teacherLandingContent';
 
@@ -111,8 +112,12 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
         const health = quota.active && !paidLocked && (!quotaExhausted || working)
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
-        const [jobs, history] = await Promise.all([listed ?? store.list(), store.createdWorksheets()]);
-        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history });
+        const timingPromise = typeof (store as any).timingSamples === 'function'
+          ? Promise.resolve((store as any).timingSamples()).catch(() => [])
+          : Promise.resolve([]);
+        const [jobs, history, timingRows] = await Promise.all([listed ?? store.list(), store.createdWorksheets(), timingPromise]);
+        const timingStats = summarizeGenerationTimings(Array.isArray(timingRows) ? timingRows : []);
+        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history, timingStats });
       }
       const job = await store.get(id);
       if (!job) return error('JOB_NOT_FOUND', 404);

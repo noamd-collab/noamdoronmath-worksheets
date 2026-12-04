@@ -11,6 +11,7 @@
  let capabilities = [], online = false, planned = null, requestKey = null, polling = null, clock = null, startedAt = null, busy = false, submitting = false;
  let submittedJobId = null, terminal = false, pollFailures = 0, refreshing = null, initialized = false, dispatchPending = false;
  let wakingUntil = null, wakingChecks = 0, verificationAttempt=null, pendingLink=null, navigationTimer=null;
+ let timingStats = null, activeLesson = null, phaseName = null, phaseEnteredAt = null;
  const field = name => form.elements.namedItem(name);
  const steps=Array.from(form.querySelectorAll('[data-generation-step]')), stepNames=['כיתה','נושא','רמה','השיעור'];
  let step=0, restorePending=true, attempted=false, receiptChecks=0;
@@ -193,20 +194,205 @@
   }
   return true;
  }
- const estimatedReadySeconds=300;
+ const liveStages=['queued','authoring','checking','rendering'];
+ const geometryTopicRe=/triangle|trapezoid|kite|rhombus|rectangle|square|parallelogram|pythagoras|congruence|similarity|angles|circle|solid|prism|pyramid|cylinder|cone|sphere|polygon|quadrilateral|area|perimeter|circumference|symmetry|coordinate|analytic/i;
+ function formatMinutesHe(seconds) {
+  if(seconds<60)return '';
+  const mins=Math.floor(seconds/60), rem=seconds%60;
+  const mText=mins===1?'דקה אחת':`${mins} דקות`;
+  if(!rem)return mText;
+  const sText=rem===1?'שנייה אחת':`${rem} שניות`;
+  return `${mText} ו־${sText}`;
+ }
+ function enrichLesson(lesson) {
+  if(!lesson)return null;
+  const t=lesson.topicId?catalog.find(item=>item.topicId===lesson.topicId):null;
+  return {...lesson,gradeNumber:lesson.gradeNumber ?? t?.gradeNumber,domain:lesson.domain || t?.domain};
+ }
+ function isGeometryLesson(lesson) {
+  const domain=typeof lesson?.domain==='string'?lesson.domain:'';
+  const topicId=typeof lesson?.topicId==='string'?lesson.topicId:'';
+  return domain.includes('גיאומטריה') || /geometry/i.test(domain) || geometryTopicRe.test(topicId);
+ }
+ function estimateBaseSeconds(lesson,stats) {
+  if(lesson?.version===2)return {seconds:25,source:'model',sampleCount:0};
+  const grade=Number(lesson?.gradeNumber), validGrade=Number.isInteger(grade) && grade>=1 && grade<=9;
+  const gradeBase=!validGrade?140:grade<=2?55:grade<=4?75:grade<=6?95:grade<=8?155:185;
+  const geoBoost=isGeometryLesson(lesson)?45:0;
+  const levelMult=lesson?.level==='e'?1.3:lesson?.level==='a'?1.12:1.0;
+  const floor=!validGrade?20:grade<=2?8:grade<=4?12:grade<=6?14:20;
+  const rawCount=Number(lesson?.questionCount), qCount=Number.isFinite(rawCount) && rawCount>0?rawCount:floor;
+  const qAdj=Math.max(-20,Math.min(60,(qCount-floor)*4));
+  const prior=Math.max(25,Math.round((gradeBase+geoBoost+qAdj)*levelMult));
+  const topicId=typeof lesson?.topicId==='string'?lesson.topicId.trim():'';
+  const topicBucket=topicId?stats?.byTopic?.[topicId]:null;
+  const gradeBucket=validGrade?stats?.byGrade?.[String(grade)]:null;
+  const tierBucket=validGrade?stats?.byTier?.[grade<=6?'elementary':'middle']:null;
+  const overallBucket=stats?.overall || null;
+  let blended=prior, source='model', sampleCount=0;
+  if(topicBucket && topicBucket.sampleCount>=2) {
+   const w=topicBucket.sampleCount/(topicBucket.sampleCount+2);
+   blended=w*topicBucket.medianSeconds+(1-w)*prior;
+   source='topic';sampleCount=topicBucket.sampleCount;
+  } else if(gradeBucket && gradeBucket.sampleCount>=2) {
+   const w=gradeBucket.sampleCount/(gradeBucket.sampleCount+3);
+   const factor=Math.max(0.85,Math.min(1.6,prior/Math.max(25,gradeBase)));
+   blended=w*(gradeBucket.medianSeconds*factor)+(1-w)*prior;
+   source='grade';sampleCount=gradeBucket.sampleCount;
+  } else if(tierBucket && tierBucket.sampleCount>=2) {
+   const w=tierBucket.sampleCount/(tierBucket.sampleCount+4);
+   blended=w*tierBucket.medianSeconds+(1-w)*prior;
+   source='tier';sampleCount=tierBucket.sampleCount;
+  } else if(overallBucket && overallBucket.sampleCount>=3) {
+   const w=overallBucket.sampleCount/(overallBucket.sampleCount+5);
+   blended=w*overallBucket.medianSeconds+(1-w)*prior;
+   source='overall';sampleCount=overallBucket.sampleCount;
+  }
+  return {seconds:Math.max(20,Math.round(blended/5)*5),source,sampleCount};
+ }
+ function computeLiveEstimate(phase,elapsedSeconds,phaseElapsedSeconds,lesson,stats) {
+  const elapsed=Math.max(0,Math.floor(elapsedSeconds || 0));
+  const pElapsed=Math.max(0,Math.floor(phaseElapsedSeconds || 0));
+  const base=estimateBaseSeconds(lesson,stats);
+  const activeQueue=stats?.activeQueueCount || 0, overallMed=stats?.overall?.medianSeconds || 120;
+  const queueExtra=phase==='queued' && activeQueue>1?Math.min(300,(activeQueue-1)*Math.round(overallMed*0.5)):0;
+  const rawTotal=base.seconds+queueExtra;
+  const postAuthoring=Math.max(25,Math.min(60,Math.round(base.seconds*0.25)));
+  const renderBudget=Math.max(12,Math.min(25,Math.round(base.seconds*0.12)));
+  let estimatedTotalSeconds=rawTotal, remainingSeconds=rawTotal, extended=false, bounds=[4,14];
+  if(phase==='rendering') {
+   bounds=[86,96];
+   if(pElapsed<=renderBudget-5) {
+    remainingSeconds=Math.max(5,renderBudget-pElapsed);
+    estimatedTotalSeconds=elapsed+remainingSeconds;
+    extended=estimatedTotalSeconds>rawTotal;
+   } else {
+    estimatedTotalSeconds=Math.ceil((elapsed+10)/15)*15;
+    remainingSeconds=Math.max(5,estimatedTotalSeconds-elapsed);
+    extended=true;
+   }
+  } else if(phase==='checking') {
+   bounds=[72,85];
+   if(pElapsed<=postAuthoring-renderBudget-5) {
+    remainingSeconds=Math.max(renderBudget+5,postAuthoring-pElapsed);
+    estimatedTotalSeconds=elapsed+remainingSeconds;
+    extended=estimatedTotalSeconds>rawTotal;
+   } else {
+    estimatedTotalSeconds=Math.ceil((elapsed+renderBudget+10)/20)*20;
+    remainingSeconds=Math.max(renderBudget+5,estimatedTotalSeconds-elapsed);
+    extended=true;
+   }
+  } else if(phase==='authoring') {
+   bounds=[16,70];
+   if(elapsed<=rawTotal-postAuthoring-15) {
+    estimatedTotalSeconds=rawTotal;
+    remainingSeconds=rawTotal-elapsed;
+    extended=false;
+   } else {
+    extended=true;
+    estimatedTotalSeconds=Math.ceil((elapsed+postAuthoring+15)/30)*30;
+    remainingSeconds=Math.max(postAuthoring,estimatedTotalSeconds-elapsed);
+   }
+  } else {
+   bounds=[4,14];
+   const queueWait=10+queueExtra;
+   if(elapsed<=queueWait) {
+    estimatedTotalSeconds=rawTotal;
+    remainingSeconds=Math.max(base.seconds,rawTotal-elapsed);
+    extended=false;
+   } else {
+    estimatedTotalSeconds=Math.ceil((elapsed+base.seconds)/15)*15;
+    remainingSeconds=Math.max(base.seconds,estimatedTotalSeconds-elapsed);
+    extended=elapsed>queueWait+20;
+   }
+  }
+  let progressPercent;
+  if(phase==='authoring' && extended) {
+   const overSeconds=Math.max(0,elapsed-Math.max(0,rawTotal-postAuthoring));
+   progressPercent=Math.min(70,Math.max(58,Math.round(58+12*(1-Math.exp(-overSeconds/180)))));
+  } else {
+   const rawRatio=Math.round((elapsed/Math.max(1,estimatedTotalSeconds))*100);
+   progressPercent=Math.min(bounds[1],Math.max(bounds[0],rawRatio));
+  }
+  return {estimatedTotalSeconds,remainingSeconds,progressPercent,extended,source:base.source,sampleCount:base.sampleCount};
+ }
+ function hideLiveCard() {
+  const liveCard=$('generation-live-card');
+  if(liveCard)liveCard.hidden=true;
+  $('generation-status')?.classList.remove('visually-hidden');
+ }
+ function renderLiveCard(phase,elapsed,est) {
+  const liveCard=$('generation-live-card');
+  if(!liveCard)return;
+  const stageKey=liveStages.includes(phase)?phase:'queued';
+  const stageIdx=liveStages.indexOf(stageKey);
+  const wasHidden=liveCard.hidden;
+  liveCard.hidden=false;
+  $('generation-status')?.classList.add('visually-hidden');
+  const stepBadge=$('generation-live-step'), phaseEl=$('generation-live-phase'), subnote=$('generation-live-subnote');
+  const elapsedEl=$('generation-live-elapsed'), elapsedSubEl=$('generation-live-elapsed-sub');
+  const estimateEl=$('generation-live-estimate'), hintEl=$('generation-live-estimate-hint');
+  const bar=$('generation-live-bar'), fill=$('generation-live-bar-fill'), pctEl=$('generation-live-pct');
+  if(stepBadge)stepBadge.textContent=`שלב ${stageIdx+1} מתוך ${liveStages.length}`;
+  if(phaseEl)phaseEl.textContent=dispatchPending && stageKey==='queued'?'הבקשה נשמרה בתור':(labels[stageKey]||labels.queued)+'…';
+  if(subnote) {
+   const showSub=dispatchPending && stageKey==='queued';
+   subnote.hidden=!showSub;
+   subnote.textContent=showSub?'העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת.':'';
+  }
+  if(elapsedEl)elapsedEl.textContent=elapsed===1?'שנייה אחת':`${elapsed} שניות`;
+  if(elapsedSubEl) {
+   const minLabel=formatMinutesHe(elapsed);
+   elapsedSubEl.hidden=!minLabel;
+   elapsedSubEl.textContent=minLabel;
+  }
+  if(estimateEl)estimateEl.textContent=`עוד כ־${est.remainingSeconds} שניות`;
+  if(hintEl)hintEl.textContent=est.extended
+   ? `הדף מורכב יותר — ההערכה עודכנה ל־כ־${est.estimatedTotalSeconds} שניות והיצירה ממשיכה`
+   : est.sampleCount>=2
+    ? `סה״כ משוער לדף זה: כ־${est.estimatedTotalSeconds} שניות · לפי ${est.sampleCount} דפים דומים`
+    : `סה״כ משוער לדף זה: כ־${est.estimatedTotalSeconds} שניות · לפי כיתה, נושא ורמה`;
+  const pct=est.progressPercent;
+  if(bar) {
+   bar.setAttribute('aria-valuenow',String(pct));
+   bar.setAttribute('aria-valuemax','100');
+   bar.setAttribute('aria-valuetext',`${pct}% · עברו ${elapsed} שניות · נותרו כ־${est.remainingSeconds} שניות`);
+  }
+  if(fill)fill.style.width=pct+'%';
+  if(pctEl)pctEl.textContent=`${pct}%`;
+  const stageNodes=$('generation-live-stages')?.querySelectorAll('li')||[];
+  stageNodes.forEach((item,index)=>{
+   const state=index<stageIdx?'done':index===stageIdx?'active':'pending';
+   item.dataset.state=state;
+   if(state==='active')item.setAttribute('aria-current','step');
+   else item.removeAttribute('aria-current');
+  });
+  if(wasHidden)liveCard.scrollIntoView?.({behavior:'auto',block:'nearest'});
+ }
  function pauseClock() { clearInterval(clock); clock=null; }
- function stopClock() { pauseClock(); startedAt=null; }
- function tick(phase,createdAt) {
+ function stopClock() { pauseClock(); startedAt=null; activeLesson=null; phaseName=null; phaseEnteredAt=null; hideLiveCard(); }
+ function tick(phase,createdAt,job) {
+  const stageKey=liveStages.includes(phase)?phase:'queued';
   const now=Date.now(), parsed=Date.parse(createdAt);
   if(Number.isFinite(parsed)){const origin=Math.min(parsed,now);startedAt=startedAt!==null?Math.min(startedAt,origin):origin;}
   else if(startedAt===null)startedAt=now;
+  activeLesson=enrichLesson(job?.lesson || planned || activeLesson);
+  if(stageKey!==phaseName || phaseEnteredAt===null) {
+   phaseName=stageKey;
+   const parsedPhase=Date.parse(job?.updated_at);
+   phaseEnteredAt=Number.isFinite(parsedPhase)?Math.min(parsedPhase,now):now;
+  }
   pauseClock();
   const show=()=>{
-   const elapsed=Math.max(0,Math.floor((Date.now()-startedAt)/1000));
-   const lead=dispatchPending && phase==='queued'
+   const currentNow=Date.now();
+   const elapsed=Math.max(0,Math.floor((currentNow-startedAt)/1000));
+   const phaseElapsed=Math.max(0,Math.floor((currentNow-phaseEnteredAt)/1000));
+   const est=computeLiveEstimate(stageKey,elapsed,phaseElapsed,activeLesson,timingStats);
+   const lead=dispatchPending && stageKey==='queued'
     ? 'הבקשה נשמרה בתור, אך העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת. '
-    : (labels[phase]||labels.queued)+'… ';
-   status(`${lead}עברו ${elapsed} שניות · הערכה עד שהדף יהיה מוכן: כ־${estimatedReadySeconds} שניות. אפשר לצאת ולחזור לעמוד למעקב.`);
+    : (labels[stageKey]||labels.queued)+'… ';
+   status(`${lead}עברו ${elapsed} שניות · נותרו כ־${est.remainingSeconds} שניות (סה״כ משוער: כ־${est.estimatedTotalSeconds} שניות). אפשר לצאת ולחזור לעמוד למעקב.`);
+   renderLiveCard(stageKey,elapsed,est);
   };
   show();
   clock=setInterval(show,1000);
@@ -215,7 +401,7 @@
  function denied(error) {return error.code==='TEACHER_ACCESS_DENIED' || error.code==='TEACHER_SIGN_IN_REQUIRED' || error.code==='TEACHER_PAYMENT_REQUIRED';}
  function refreshFailed(error) {
   online=false;$('create-button').disabled=true;
-  pauseClock();clearTimeout(polling);polling=null;pollFailures++;
+  pauseClock();hideLiveCard();clearTimeout(polling);polling=null;pollFailures++;
   if(denied(error)) {
    stopClock();
    clearTimeout(trialTimer);$('generation-quota').hidden=true;
@@ -348,6 +534,7 @@
  async function applyHealth(data) {
   if(pollFailures)status('');
   accessDenied=false;online=data.online===true;
+  if(data.timingStats)timingStats=data.timingStats;
   $('generation-quota').hidden=false;updateQuota(data.quota);
   if(online){wakingUntil=null;wakingChecks=0;}
   if(!online && data.waking===true && wakingUntil===null)wakingUntil=Date.now()+90000;
@@ -396,7 +583,7 @@
   const awaitingCurrent=submittedJobId && !current && !terminal;
   const running=current && ['queued','running'].includes(current.status)?current:active;
   if((running || awaitingCurrent) && !terminal) {
-   busy=true;tick(running?.phase || 'queued',running?.created_at);
+   busy=true;tick(running?.phase || 'queued',running?.created_at,running);
    $('create-button').disabled=true;$('edit-plan').disabled=true;scheduleRefresh(4000);
   } else if(!submitting) {
    busy=false;stopClock();$('create-button').disabled=!canCreate(planned) || terminal;$('edit-plan').disabled=false;
@@ -513,7 +700,7 @@
    submittedJobId=created.job?.id || submittedJobId;dispatchPending=created.dispatchPending===true;
    submitting=false;attempted=false;saveDraft();
    if(followPendingLink()){status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');return;}
-   if(created.job?.id && !['needs_review','failed'].includes(created.job.status)){stopClock();tick(created.job.phase || 'queued',created.job.created_at);scheduleRefresh(4000);}
+   if(created.job?.id && !['needs_review','failed'].includes(created.job.status)){stopClock();tick(created.job.phase || 'queued',created.job.created_at,created.job);scheduleRefresh(4000);}
    else status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');
    if(refreshing)await refreshing.catch(()=>{});
    await requestRefresh();

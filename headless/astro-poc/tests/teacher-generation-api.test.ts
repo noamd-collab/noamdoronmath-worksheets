@@ -774,3 +774,43 @@ test('while the generator is closed to subscribers, a paid account is refused be
   owner.deps.paidGenerationOpen = false;
   assert.equal((await handleTeacherGeneration(post(), owner.deps)).status, 202);
 });
+
+test('GET /api/teacherGeneration summarizes timingStats without leaking lesson free text and degrades safely if timingSamples fails', async () => {
+  const f = fixture();
+  (f.store as any).timingSamples = async () => [
+    {
+      status: 'needs_review',
+      created_at: '2026-12-03T10:00:00Z',
+      updated_at: '2026-12-03T10:02:34Z',
+      lesson: { version: 3, gradeNumber: 7, topicId: 'g7:equations', level: 'b', questionCount: 20, lastLesson: 'טקסט פרטי שאסור שיחזור', alreadyLearned: ['סוד'] },
+    },
+    {
+      status: 'needs_review',
+      created_at: '2026-12-03T11:00:00Z',
+      updated_at: '2026-12-03T11:02:28Z',
+      lesson: { version: 3, gradeNumber: 7, topicId: 'g7:equations', level: 'b', questionCount: 20, lastLesson: 'טקסט פרטי נוסף' },
+    },
+    {
+      status: 'running',
+      created_at: '2026-12-03T12:00:00Z',
+      updated_at: '2026-12-03T12:00:40Z',
+      lesson: { version: 3, gradeNumber: 9, topicId: 'g9r:parallels_trapezoid' },
+    },
+  ];
+  const response = await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps);
+  assert.equal(response.status, 200);
+  const raw = await response.text();
+  assert.equal(raw.includes('טקסט פרטי'), false);
+  assert.equal(raw.includes('סוד'), false);
+  const body = JSON.parse(raw);
+  assert.equal(body.timingStats.sampleCount, 2);
+  assert.equal(body.timingStats.activeQueueCount, 1);
+  assert.equal(body.timingStats.byTopic['g7:equations'].medianSeconds, 151);
+
+  (f.store as any).timingSamples = async () => { throw new Error('timing query unavailable'); };
+  const fallbackRes = await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps);
+  assert.equal(fallbackRes.status, 200);
+  const fallbackBody = await fallbackRes.json();
+  assert.equal(fallbackBody.timingStats.sampleCount, 0);
+  assert.equal(fallbackBody.timingStats.overall, null);
+});

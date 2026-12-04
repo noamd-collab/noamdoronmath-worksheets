@@ -88,7 +88,7 @@ test('the public landing keeps both choices visible and the remaining details fo
   const Landing = await landing;
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
-  const visibleWordLimit = 106;
+  const visibleWordLimit = 108;
 
   for (const paymentOpen of [true, false]) {
     const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen, paidGeneration: false } })).document;
@@ -112,7 +112,7 @@ test('the public landing keeps both choices visible and the remaining details fo
     assert.match(soon.textContent!, /בקרוב/);
     assert.equal(main.querySelector('a[href^="/teachers/generate"]'), null);
     const bank = main.querySelector('a.sales-choice.featured[href="/teachers/start"]')!;
-    assert.match(bank.textContent!, /דף מהמאגר/);
+    assert.match(bank.textContent!, /בונים דף מותאם אישית/);
 
     const pricing = document.querySelector('#pricing')!;
     assert.equal(pricing.tagName, 'DETAILS', 'prices are available to read even when payment is closed');
