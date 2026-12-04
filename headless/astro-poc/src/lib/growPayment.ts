@@ -40,11 +40,10 @@
  * invented here
  *   - The request content type. JSON and form-encoded bodies are both decoded
  *     into the same object; every other content type is refused with 400.
- *     Beware: Astro's own cross-site check (security.checkOrigin, on by default
- *     and not changed in astro.config.mjs) answers 403 to a form-encoded,
- *     multipart or text/plain POST without a same-origin Origin header, before
- *     the route runs. So today only a JSON notification can arrive; if a real
- *     sample turns out to be form-encoded, that setting has to change first.
+ *     Both can arrive: the notification path is exempt from the cross-site form
+ *     check (src/lib/originCheck.ts), which Astro's security.checkOrigin used to
+ *     apply here and which answered 403 to a form-encoded POST without an
+ *     Origin header before the route ran.
  *   - The first charge of a standing-order payment link. The wrapper carries no
  *     documented recurring marker, so a wrapper charge is never flagged
  *     recurring and its standing-order id is unknown.

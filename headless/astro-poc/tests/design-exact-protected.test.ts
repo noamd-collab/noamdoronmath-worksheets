@@ -668,6 +668,16 @@ describe('exact-design protected live-baseline boundaries', () => {
         content = content.replace(yearly390, yearly);
         assert.equal(content.split(yearly + release + lesson).length, 2, 'the lesson link is declared once beside the existing Grow links');
         content = content.replace(yearly + release + lesson, yearly);
+        // Noam, 4 Dec 2026: Grow's payment notification can arrive form-encoded, so
+        // Astro's cross-site form check runs in src/middleware.ts instead, with one
+        // exemption (src/lib/originCheck.ts, tests/origin-check.test.ts). Strip only
+        // that exact setting and its two comment lines.
+        const originCheck =
+          "  // Astro's cross-site form check runs in src/middleware.ts instead (same rule,\n" +
+          "  // src/lib/originCheck.ts), so that Grow's payment notification can be exempt.\n" +
+          '  security: { checkOrigin: false },\n';
+        assert.equal(content.split(originCheck).length, 2, 'the cross-site form check is switched off once, with its comment');
+        content = content.replace(originCheck, '');
       }
       if (file === 'src/data/catalog.v1.json') {
         // Noam's elementary renewal adds exactly these four grade-one editions.

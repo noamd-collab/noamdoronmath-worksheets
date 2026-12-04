@@ -27,9 +27,10 @@ const json = (body: unknown, status = 200) =>
  * (src/lib/growPayment.ts), which is what the tests exercise; this route only
  * wires the environment in. Nothing about the payer is written to logs.
  *
- * Astro's cross-site check (security.checkOrigin, on by default) answers 403
- * to a form-encoded POST without a same-origin Origin header before this
- * function runs, so as configured only a JSON notification reaches it.
+ * This path is exempt from the cross-site form check (src/lib/originCheck.ts,
+ * run by src/middleware.ts), so a form-encoded notification without an Origin
+ * header reaches this function as well as a JSON one. The key check below is
+ * what authenticates the caller.
  */
 export const POST: APIRoute = async ({ request, url }) => {
   // On Wix hosting the worker has no populated process.env; secrets arrive
