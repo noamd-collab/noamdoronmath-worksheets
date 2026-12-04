@@ -138,7 +138,16 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
 @media (prefers-reduced-motion:reduce){
   html:not(.nd-motion-enabled) *,html:not(.nd-motion-enabled) *::before,html:not(.nd-motion-enabled) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+@media (max-width:600px){
+  .head:has([data-site-account]:not(:empty)),
+  .head > div:has([data-site-account]:not(:empty)){
+    flex-wrap:wrap;
+    max-width:100%;
+  }
+}
 </style>
+<link rel="stylesheet" href="/site-account.css?v=20261204-2">
+<script src="/site-account-auth.js?v=20261204-2" defer></script>
 </head>
 <body>
 <div id="app" data-lesson="kefel-mekutsar" dir="rtl" lang="he">
@@ -146,6 +155,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
     <div class="head">
       <div id="stepLabel" class="step-chip">שלב 1 מתוך 7</div>
       <div style="display:flex;align-items:center;gap:8px">
+        <span data-site-account></span>
         <span data-noam-ai-launch-slot></span>
         <div id="scoreChip" class="score-chip" data-score-chip dir="ltr" aria-label="ניקוד"><span style="color:#f0b429;font-size:15px">★</span><span id="scoreTotal">0</span></div>
         <button id="soundBtn" type="button" aria-label="השתק צלילים">🔊</button>
@@ -1347,5 +1357,6 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
   syncMotion();
 })();
 </script>
+<script src="/site-account.js?v=20261204-2" defer></script>
 </body>
 </html>
