@@ -511,10 +511,8 @@
    ? 'בדפי גיאומטריה אנחנו דואגים שרוב השאלות יגיעו עם שרטוט, ושהשרטוטים לא יחזרו על עצמם. לכן השמטנו כמה שאלות.'
    : 'השמטנו שאלות שלא עמדו בבדיקות שלנו, ולא הכנסנו במקומן שאלות שלא נבדקו.')+' צריך עוד שאלות? אפשר ליצור דף נוסף באותו נושא.';
  }
- function renderHistory(history,jobs=[]) {
+ function renderHistory(history) {
   const root=$('generation-jobs'), worksheets=new Set();
-  // History rows carry only the public result keys; the same job in the recent jobs list has its salvage counts.
-  const salvageById=new Map((Array.isArray(jobs)?jobs:[]).filter(j=>typeof j?.id==='string').map(j=>[j.id,j.result?.salvage]));
   root.replaceChildren();
   for(const job of history) {
    if(job.status!=='needs_review' || !Array.isArray(job.formats))continue;
@@ -531,7 +529,8 @@
    article.append(node('p',new Date(job.created_at).toLocaleString('he-IL')+' · '+labels.needs_review));
    if(job.lesson?.lastLesson)article.append(node('p','נקודת העצירה: '+job.lesson.lastLesson));
    article.append(node('p',allPassed?'הבדיקות האוטומטיות עברו. יש לעיין בטיוטה לפני שימוש בכיתה.':'טיוטה לבדיקה — חלק מההסברים או ההוכחות דורשים בדיקה שלך.'));
-   const shortNote=shortSheetNote(result?.salvage || salvageById.get(job.id));
+   // The server adds the counts to each history row (handleTeacherGeneration, withShortSheetCounts).
+   const shortNote=shortSheetNote(result?.salvage);
    if(shortNote)article.append(node('p',shortNote,'short-sheet-note'));
    const actions=node('div',null,'actions');
    for(const kind of formats) {
@@ -569,8 +568,8 @@
   $('generator-availability').classList.toggle('notice',!online);
   restoreDraft();
   const history=Array.isArray(data.history)?data.history:[];
+  const worksheets=renderHistory(history);
   const jobs=Array.isArray(data.jobs)?data.jobs:[];
-  const worksheets=renderHistory(history,jobs);
   let current=jobs.find(j=>(submittedJobId && j.id===submittedJobId) || (requestKey && j.request_key===requestKey))
    || history.find(j=>j.id===submittedJobId);
   if(!current && uuid(submittedJobId) && !terminal && !submitting){

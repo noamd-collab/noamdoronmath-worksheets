@@ -20,6 +20,36 @@ export interface GenerationDependencies {
 }
 const error = (code: string, status = 400) => reply({ ok: false, code }, status);
 
+// A history card says when its sheet printed fewer questions than were requested. The history function returns
+// only five public result keys, so each row gets the worker's question counts and drop codes here: from the same
+// job in the recent jobs list, or, for a sheet that list no longer holds (it keeps the last 20 attempts of any
+// status), from one extra read of those jobs. If that read fails, history is returned without the counts.
+function shortSheetCounts(salvage: any) {
+  if (!salvage || typeof salvage !== 'object' || Array.isArray(salvage)) return undefined;
+  const codes = salvage.dropped?.codes;
+  return { requestedQuestions: salvage.requestedQuestions, printedQuestions: salvage.printedQuestions,
+    dropped: { codes: codes && typeof codes === 'object' && !Array.isArray(codes) ? codes : {} } };
+}
+async function withShortSheetCounts(store: unknown, jobs: unknown, history: unknown) {
+  if (!Array.isArray(history)) return history;
+  const salvageById = new Map<string, unknown>();
+  for (const job of Array.isArray(jobs) ? jobs : []) if (uuid(job?.id)) salvageById.set(job.id, job.result?.salvage);
+  const missing = history.map((row: any) => row?.id).filter((id: unknown): id is string => uuid(id) && !salvageById.has(id));
+  const read = (store as any)?.salvageCounts;
+  if (missing.length && typeof read === 'function') {
+    try {
+      const rows = await read.call(store, missing);
+      for (const row of Array.isArray(rows) ? rows : []) if (missing.includes(row?.id)) salvageById.set(row.id, row.salvage);
+    } catch { /* The note is optional; the history itself must still load. */ }
+  }
+  return history.map((row: any) => {
+    const salvage = shortSheetCounts(salvageById.get(row?.id));
+    const result = row?.result;
+    if (!salvage || !result || typeof result !== 'object' || Array.isArray(result) || result.salvage) return row;
+    return { ...row, result: { ...result, salvage } };
+  });
+}
+
 export interface PaidLaunchTopicSpec {
   readonly gradeNumber: number;
   readonly levels: readonly ('b')[];
@@ -106,7 +136,8 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
           : Promise.resolve([]);
         const [jobs, history, timingRows] = await Promise.all([store.list(), store.createdWorksheets(), timingPromise]);
         const timingStats = summarizeGenerationTimings(Array.isArray(timingRows) ? timingRows : []);
-        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history, timingStats });
+        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs,
+          history: await withShortSheetCounts(store, jobs, history), timingStats });
       }
       const job = await store.get(id);
       if (!job) return error('JOB_NOT_FOUND', 404);

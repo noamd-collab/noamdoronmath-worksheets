@@ -728,15 +728,14 @@ test('a shorter sheet says on its card how many questions it has and why, in the
  const geometry='בדף 10 שאלות מתוך 20 שביקשת. בדפי גיאומטריה אנחנו דואגים שרוב השאלות יגיעו עם שרטוט, ושהשרטוטים לא יחזרו על עצמם. לכן השמטנו כמה שאלות. צריך עוד שאלות? אפשר ליצור דף נוסף באותו נושא.';
  const base={created_at:'2026-12-04T12:00:00Z',lesson:{topicId:'ג10'},status:'needs_review'};
  const salvage=(printed:number,codes:Record<string,number>)=>({requestedQuestions:20,printedQuestions:printed,dropped:{count:20-printed,codes}});
- const jobs=[
+ // The server adds the counts to each history row (withShortSheetCounts in src/lib/teacherGeneration.ts).
+ const history=[
   {...base,id:'checks',result:{automatedChecksPassed:true,salvage:salvage(14,{TOO_FEW_ITEMS:4,QUESTION_MISSING:2})}},
   {...base,id:'figures',result:{automatedChecksPassed:true,salvage:salvage(10,{G75_INSUFFICIENT_FIGURES:7,G76_FIGURE_VARIETY:3})}},
   {...base,id:'mixed',result:{automatedChecksPassed:true,salvage:salvage(12,{G75_INSUFFICIENT_FIGURES:6,TOO_FEW_ITEMS:2})}},
   {...base,id:'full',result:{automatedChecksPassed:true,salvage:salvage(20,{})}},
- ];
- // The history function returns only the public result keys, so the counts come from the same job in the jobs list.
- const history=jobs.map(job=>({...job,formats:['pdf','docx'],result:{automatedChecksPassed:true}}));
- const app=harness({jobs,history});await app.flush();
+ ].map(row=>({...row,formats:['pdf','docx']}));
+ const app=harness({history});await app.flush();
  const cards=Array.from(app.document.querySelectorAll('#generation-jobs article'),(card:any)=>card.textContent as string);
  assert.equal(cards.length,4);
  assert.ok(cards[0].includes(general));
@@ -744,7 +743,7 @@ test('a shorter sheet says on its card how many questions it has and why, in the
  assert.ok(cards[2].includes(general.replace('14','12')));
  assert.doesNotMatch(cards[3],/שביקשת/);
  assert.equal(app.document.querySelectorAll('#generation-jobs a.download').length,8);
- // Counts on the history row itself are read too; anything but two whole counts with fewer printed shows no note.
+ // The page reads the counts only from the history row; anything but two whole counts with fewer printed shows no note.
  app.setHistory([{...base,id:'own',formats:['pdf'],result:{automatedChecksPassed:true,salvage:salvage(9,{TOO_FEW_ITEMS:11})}}]);await app.visible();
  assert.match(app.element('generation-jobs').textContent,/בדף 9 שאלות מתוך 20 שביקשת\. השמטנו/);
  for(const bad of [{requestedQuestions:'20',printedQuestions:14},{requestedQuestions:20,printedQuestions:'14'},{requestedQuestions:20,printedQuestions:0},

@@ -173,6 +173,64 @@ test('worksheet history stays available independently of the twenty latest job s
   assert.deepEqual(body.history, history);
 });
 
+test('history rows carry the question counts of a shorter sheet, also for a sheet outside the twenty latest jobs', async () => {
+  const f = fixture();
+  const outside = '33333333-3333-4333-8333-333333333333', full = '44444444-4444-4444-8444-444444444444';
+  const counts = (printed: number, codes: Record<string, number>) => ({ requestedQuestions: 20, printedQuestions: printed, dropped: { codes } });
+  const listed = { id: jobId, status: 'needs_review', result: { automatedChecksPassed: true,
+    salvage: { attempts: 2, corrections: 1, requestedQuestions: 20, printedQuestions: 14, replaced: { count: 0, codes: {} },
+      dropped: { count: 6, codes: { TOO_FEW_ITEMS: 6 } }, gate: 'salvage' } } };
+  const failed = Array.from({ length: 19 }, (_, index) => ({ id: 'failed-' + index, status: 'failed' }));
+  const row = (id: string) => ({ id, status: 'needs_review', formats: ['pdf'], result: { automatedChecksPassed: true } });
+  const history = [row(jobId), row(outside), row(full)];
+  f.store.list = async () => [listed, ...failed];
+  f.store.createdWorksheets = async () => history;
+  let reads: string[][] = [];
+  (f.store as any).salvageCounts = async (ids: string[]) => { reads.push(ids); return [
+    { id: outside, salvage: { ...counts(10, { G75_INSUFFICIENT_FIGURES: 10 }), dropped: { count: 10, codes: { G75_INSUFFICIENT_FIGURES: 10 } } } },
+    { id: full, salvage: null },
+    { id: '55555555-5555-4555-8555-555555555555', salvage: counts(1, {}) },
+  ]; };
+  const body = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+  // Only the sheets the jobs list no longer holds are read again, in one request.
+  assert.deepEqual(reads, [[outside, full]]);
+  assert.deepEqual(body.history, [
+    { ...row(jobId), result: { automatedChecksPassed: true, salvage: counts(14, { TOO_FEW_ITEMS: 6 }) } },
+    { ...row(outside), result: { automatedChecksPassed: true, salvage: counts(10, { G75_INSUFFICIENT_FIGURES: 10 }) } },
+    row(full),
+  ]);
+  assert.deepEqual(body.jobs, [listed, ...failed]);
+  // A failed extra read leaves the history as it was, apart from the counts already in the jobs list.
+  reads = [];
+  (f.store as any).salvageCounts = async (ids: string[]) => { reads.push(ids); throw new GenerationStoreError('GENERATION_UNAVAILABLE'); };
+  const degraded = await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps);
+  assert.equal(degraded.status, 200);
+  assert.deepEqual((await degraded.json()).history, [
+    { ...row(jobId), result: { automatedChecksPassed: true, salvage: counts(14, { TOO_FEW_ITEMS: 6 }) } }, row(outside), row(full)]);
+  // When the jobs list holds every history row, nothing is read again.
+  reads = [];
+  f.store.createdWorksheets = async () => [row(jobId)];
+  await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps);
+  assert.deepEqual(reads, []);
+});
+
+test('the salvage read uses the user token, a fixed path and only valid job IDs', async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const store = createGenerationStore('unit-user-token', async (url, init) => {
+    calls.push({ url: String(url), init: init! }); return Response.json([]);
+  }, 'unit-service-key');
+  const other = '33333333-3333-4333-8333-333333333333';
+  assert.deepEqual(await store.salvageCounts(['not-a-job', '../' + jobId, '']), []);
+  assert.equal(calls.length, 0);
+  await store.salvageCounts([jobId, 'not-a-job', jobId, other]);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, TEACHER_ACCESS_CONFIG.supabaseUrl + '/rest/v1/noam_teacher_generation_jobs?id=in.(' + jobId + ',' + other
+    + ')&select=id,salvage:result->salvage&limit=20');
+  assert.equal(new Headers(calls[0].init.headers).get('authorization'), 'Bearer unit-user-token');
+  assert.equal(calls[0].init.method, undefined);
+  assert.equal(calls[0].init.redirect, 'error'); assert.equal(calls[0].init.credentials, 'omit');
+});
+
 test('malformed configured cloud fails closed despite a live local heartbeat, while history stays readable', async () => {
   const f = fixture(); let networkCalls = 0;
   f.deps.wake = createTeacherWorkerWake({ url: 'http://localhost', secret: '1'.repeat(64) }, async () => { networkCalls++; throw Error('must not fetch'); });
