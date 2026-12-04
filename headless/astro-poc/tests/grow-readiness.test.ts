@@ -67,7 +67,7 @@ describe('Grow readiness — required legal sections', () => {
       'אחריות',
       'מספר עוסק',
       '14 יום',
-      '7 ימי עסקים',
+      '14 ימים ממועד קבלת הודעת הביטול',
       'לא מתחדש אוטומטית',
       // The monthly plan is a renewing standing order and must be stated as one.
       'הוראת קבע',
@@ -112,7 +112,7 @@ describe('Grow readiness — required legal sections', () => {
     }
     for (const slug of ['purchase-terms', 'cancellation']) {
       const text = pageText(slug);
-      for (const needle of ['שעות לפני מועד השיעור', 'מי שעדיין לא קבע מועד רשאי לבטל', 'החזר מלא', '7 ימי עסקים', 'חוק הגנת הצרכן']) {
+      for (const needle of ['שעות לפני מועד השיעור', 'בתוך 14 יום ממועד ההזמנה אפשר לבטל שיעור', 'לפחות שני ימים שאינם ימי מנוחה לפני מועד השיעור', 'אחרי 14 יום ממועד ההזמנה אין החזר', 'החזר מלא בלי דמי ביטול', '14 ימים ממועד קבלת הודעת הביטול', 'חוק הגנת הצרכן']) {
         assert.ok(text.includes(needle), `${slug} missing: ${needle}`);
       }
     }
@@ -141,24 +141,31 @@ describe('Grow readiness — required legal sections', () => {
   });
 
   it('refund examples follow the published formula and the current prices', () => {
-    const agorot = (price: number, left: number, days: number) => (Math.round((price * left * 100) / days) / 100).toFixed(2);
+    const agorot = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+    const fee = (price: number) => Math.min(price * 0.05, 100);
+    // After 14 days the used days of the yearly plan cost the regular monthly price.
+    const monthlyYear = PLANS.monthly.price * 12;
     for (const slug of ['purchase-terms', 'cancellation']) {
       const text = pageText(slug);
-      for (const used of [30, 100, 180, 270, 330]) {
-        const refund = agorot(PLANS.yearly.price, PLANS.yearly.days - used, PLANS.yearly.days);
+      for (const used of [30, 100, 180, 270, 300]) {
+        const refund = agorot(Math.max(0, PLANS.yearly.price - (used * monthlyYear) / PLANS.yearly.days));
         assert.ok(text.includes(`אחרי ${used} יום — ${refund} ש״ח`), `${slug}: yearly refund after ${used} days should be ${refund}`);
       }
+      const zeroFrom = Math.ceil((PLANS.yearly.price * PLANS.yearly.days) / monthlyYear);
+      assert.ok(text.includes(`מ־${zeroFrom} יום ואילך`), `${slug}: no yearly refund from day ${zeroFrom}`);
+      // Inside the 14 days: the paid price, less the used part and the statutory fee.
+      const inside = agorot(PLANS.yearly.price - (PLANS.yearly.price * 10) / PLANS.yearly.days - fee(PLANS.yearly.price));
+      assert.ok(text.includes(`${inside} ש״ח`), `${slug}: yearly refund 10 days in should be ${inside}`);
       // Monthly plan: a paid month is not refunded. The one refund is the
-      // statutory cancellation inside the first 14 days, for the unused part.
+      // statutory cancellation inside the first 14 days, for the unused part, less the fee.
       const used = 10;
       assert.ok(used < 14);
       assert.ok(text.includes(`${used} ימים אחרי התשלום`), `${slug}: the monthly example is inside the 14 days`);
-      assert.ok(text.includes(`${agorot(PLANS.monthly.price, PLANS.monthly.days - used, PLANS.monthly.days)} ש״ח`), `${slug}: monthly refund ${used} days after the first purchase`);
-      const firstMonth = teacherOfferAt(Date.parse('2026-12-15T12:00:00+02:00')).prices.monthly;
-      const promoRefund = agorot(firstMonth, PLANS.monthly.days - used, PLANS.monthly.days);
-      assert.ok(text.includes(`${promoRefund} ש״ח למי ששילם ${formatTeacherPrice(firstMonth)} ש״ח`), `${slug}: refund on the discounted first month`);
+      const monthly = agorot((PLANS.monthly.price * (PLANS.monthly.days - used)) / PLANS.monthly.days - fee(PLANS.monthly.price));
+      assert.ok(text.includes(`${monthly} ש״ח`), `${slug}: monthly refund ${used} days after the first purchase should be ${monthly}`);
       assert.ok(text.includes('אחרי 14 יום אין החזר על חודש ששולם'), `${slug}: no refund for a paid month after the 14 days`);
       assert.ok(!text.includes('19.50'), `${slug}: the old pro-rata monthly example is gone`);
+      assert.ok(!text.includes('366.21'), `${slug}: the old yearly pro-rata example is gone`);
     }
   });
 
@@ -166,30 +173,33 @@ describe('Grow readiness — required legal sections', () => {
     const html = readFileSync('src/data/site-pages/authoritative/terms-legal.html', 'utf8');
     for (const [slug, text] of [['terms', pageText('terms')], ['purchase-terms', pageText('purchase-terms')], ['terms-legal.html', html]]) {
       for (const needle of [
-        'על חודש ששולם אין החזר כספי, פרט למה שהחוק מחייב',
-        'מי שמבטל בתוך 14 יום מהרכישה הראשונה או ממועד קבלת מסמך פרטי העסקה, לפי המאוחר, מקבל החזר על החלק היחסי של החודש שעוד לא נוצל',
-        'הביטול עוצר את החידוש, והגישה נשארת עד סוף החודש ששולם',
-        // The yearly plan keeps its rule.
-        'במסלול השנתי: בתוך 14 יום ממועד העסקה או ממועד קבלת מסמך פרטי העסקה, לפי המאוחר — החזר מלא',
-        'המחיר ששולם × הימים שנותרו ÷ 365',
-        'אין דמי ביטול על גישה לאזור המורים',
+        'בתוך 14 יום ממועד העסקה או ממועד קבלת מסמך פרטי העסקה, לפי המאוחר',
+        'בניכוי החלק היחסי של תקופת השימוש ובניכוי דמי ביטול של 5% מהמחיר ששולם או 100 ש״ח, לפי הנמוך',
+        'במסלול החודשי, אחרי 14 יום: הביטול עוצר את החידוש, הגישה נשארת עד סוף החודש ששולם, ועל חודש ששולם אין החזר',
+        // The yearly plan: after 14 days the used days cost the regular monthly price.
+        'ההחזר = הסכום ששולם − (ימי השימוש × 468 ÷ 365), ולא פחות מאפס',
       ]) assert.ok(text.includes(needle), `${slug} missing: ${needle}`);
-      assert.ok(!text.includes('ההחזר היחסי מחושב על החודש האחרון ששולם'), `${slug}: the old monthly pro-rata sentence is gone`);
+      for (const gone of ['ההחזר היחסי מחושב על החודש האחרון ששולם', 'אין דמי ביטול על גישה לאזור המורים', 'המחיר ששולם × הימים שנותרו ÷ 365', '7 ימי עסקים']) {
+        assert.ok(!text.includes(gone), `${slug} still says: ${gone}`);
+      }
     }
     const cancellation = pageText('cancellation');
     for (const needle of [
-      'על חודש ששולם אין החזר, חוץ מביטול בתוך 14 יום מהרכישה הראשונה',
       'אחרי 14 יום אין החזר על חודש ששולם',
       'חודש ששולם במסלול החודשי: אחרי 14 הימים הראשונים מהרכישה אין החזר על חודש ששולם',
       '14 הימים נספרים מהרכישה הראשונה; חיוב חודשי מתחדש אינו רכישה חדשה',
-      'היא אינה גורעת מזכויותיך על פי דין',
+      'המדיניות הזו אינה גורעת מזכויות שהחוק מקנה',
       'הוראות החוק חלות גם אם נקבע בתנאים אחרת',
+      'והרכישה כללה שיחה איתנו',
     ]) assert.ok(cancellation.includes(needle), `cancellation missing: ${needle}`);
+    for (const gone of ['איננו גובים דמי ביטול כלל', 'איננו מחשבים מחדש', 'בתוך יום עסקים אחד', '7 ימי עסקים']) {
+      assert.ok(!cancellation.includes(gone), `cancellation still says: ${gone}`);
+    }
   });
 
   it('cancellation page explains how to cancel, the 14-day rule and the pro-rata formula', () => {
     const text = pageText('cancellation');
-    for (const needle of ['איך מבטלים', '14 יום', 'החזר יחסי', 'דמי ביטול', '7 ימי עסקים', 'הוראת קבע', 'שלושה ימי עסקים', 'לא יבוצע חיוב נוסף']) {
+    for (const needle of ['איך מבטלים', '14 יום', 'החלק היחסי', 'דמי ביטול', '14 ימים ממועד קבלת הודעת הביטול', 'הוראת קבע', 'שלושה ימי עסקים', 'לא יבוצע חיוב נוסף']) {
       assert.ok(text.includes(needle), `cancellation missing: ${needle}`);
     }
   });
@@ -218,9 +228,9 @@ describe('Grow readiness — required legal sections', () => {
     assert.ok(purchase && purchase.type === 'p');
     assert.ok(purchase.text.endsWith('כשמבטלים מנוי בכפתור שבאזור המורים, נשמר מועד הביטול, והודעה על הביטול — כתובת הדוא״ל של החשבון, המסלול ומועד סיום הגישה — נשלחת לנועם באמצעות שירות הדוא״ל Inkbox.'));
     for (const slug of ['terms', 'purchase-terms', 'cancellation']) {
-      assert.ok(pageText(slug).includes('עודכן לאחרונה: 2 בדצמבר 2026'), slug);
+      assert.ok(pageText(slug).includes('עודכן לאחרונה: 4 בדצמבר 2026'), slug);
     }
-    assert.ok(html.includes('עודכן לאחרונה: 2 בדצמבר 2026'));
+    assert.ok(html.includes('עודכן לאחרונה: 4 בדצמבר 2026'));
     assert.ok(pageText('privacy').includes('עודכן לאחרונה: 2 בדצמבר 2026'));
   });
 
@@ -321,7 +331,7 @@ describe('Grow readiness — checkout page', () => {
     assert.ok(!page.includes('name="reminder"'), 'no reminder is promised: nothing on the site sends one');
     // The monthly plan says until when one charge covers and what a cancellation leaves in place.
     assert.ok(page.includes('כל חיוב מכסה חודש אחד: חיוב היום מכסה עד ${monthlyCoverageEnd(now)}.'));
-    assert.ok(page.includes('אפשר לבטל בכל עת בלי דמי ביטול. החיובים הבאים נעצרים בתוך שלושה ימי עסקים ממסירת הודעת הביטול. הגישה נשמרת עד סוף החודש ששולם.'));
+    assert.ok(page.includes('אפשר לבטל בכל עת. החיובים הבאים נעצרים בתוך שלושה ימי עסקים ממסירת הודעת הביטול. הגישה נשמרת עד סוף החודש ששולם.'));
     // Only the owner stopping the standing order ends the charges, so the purchase page does not promise that.
     assert.ok(!page.includes('לא יהיה חיוב נוסף'));
     assert.ok(page.includes('Grow'));
