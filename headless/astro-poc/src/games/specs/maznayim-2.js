@@ -334,8 +334,8 @@
           + '<text x="201" y="58" text-anchor="middle" direction="ltr" font-family="Secular One, sans-serif" font-size="26" fill="' + MAIN + '">' + (S[st].e || cur) + '</text>';
         o.forEach(function (c, i) {
           h += '<g id="c' + i + '" tabindex="0" role="button" aria-label="אפשרות ' + (i + 1) + ' מתוך 3: ' + c[0] + '" style="cursor:grab">'
-            + '<rect id="r' + i + '" x="16" y="' + (74 + i * 58) + '" width="370" height="50" rx="12" fill="#fff" stroke-width="2"/>'
-            + '<text x="201" y="' + (106 + i * 58) + '" text-anchor="middle" direction="' + (c[0].charCodeAt(0) > 1487 ? 'rtl' : 'ltr') + '" font-family="Secular One, sans-serif" font-size="22" fill="' + INK + '" style="pointer-events:none">' + c[0] + '</text></g>';
+            + '<rect id="r' + i + '" x="16" y="' + (74 + i * 94) + '" width="370" height="86" rx="12" fill="#fff" stroke-width="2"/>'
+            + '<text x="201" y="' + (124 + i * 94) + '" text-anchor="middle" direction="' + (c[0].charCodeAt(0) > 1487 ? 'rtl' : 'ltr') + '" font-family="Secular One, sans-serif" font-size="22" fill="' + INK + '" style="pointer-events:none">' + c[0] + '</text></g>';
         });
         ctx.draw(h);
         o.forEach(function (c, i) {
@@ -524,7 +524,7 @@
       cue: 'סווגו את שלושת הכרטיסים נכון',
       cueDone: 'סיווגת את שלושת הכרטיסים נכון. אפשר להמשיך ←',
       btn: 'המשך ←',
-      aspect: [402, 246],
+      aspect: [402, 356],
       alt: 'שלושה כרטיסי בחירה: פתרון אחד, אין פתרון, אינסוף פתרונות. המשוואה בכרטיס: שתיים איקס ועוד חמש מול שלוש איקס ועוד אחת, או מול שתיים איקס ועוד תשע, או מול שתיים איקס ועוד חמש',
       nudge: { target: 'bKN', text: 'עברו בין הכרטיסים עם הכפתור, או גררו כרטיס.' },
       setup: BRK_K
@@ -575,7 +575,7 @@
       cue: 'פתרו את ' + m('2(x − 3) + 5 = x + 4') + ' ובדקו במקור',
       cueDone: 'הפתרון נבדק ונכון. אפשר להמשיך ←',
       btn: 'המשך ←',
-      aspect: [402, 246],
+      aspect: [402, 356],
       alt: 'שלושה כרטיסי בחירה מתחת למשוואה השקולה הנוכחית. בכל שלב בוחרים את הכרטיס הנכון',
       nudge: { target: 'bAN', text: 'עברו בין הכרטיסים עם הכפתור, או גררו כרטיס.' },
       setup: BRK_A
@@ -618,7 +618,7 @@
       cue: 'פתרו את ' + m('−2(x − 3) + 5 = x + 20') + ' ובדקו במקור',
       cueDone: 'הפתרון נבדק ונכון. אפשר להמשיך ←',
       btn: 'המשך ←',
-      aspect: [402, 246],
+      aspect: [402, 356],
       alt: 'שלושה כרטיסי בחירה מתחת למשוואה השקולה הנוכחית. בכל שלב בוחרים את הכרטיס הנכון',
       nudge: { target: 'bCN', text: 'עברו בין הכרטיסים עם הכפתור, או גררו כרטיס.' },
       setup: BRK_C
