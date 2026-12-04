@@ -12,7 +12,8 @@ import { parseHTML } from 'linkedom';
 const componentFile = new URL('../src/components/TeachersAdvertisement.astro', import.meta.url);
 const source = readFileSync(componentFile, 'utf8');
 const start = Date.parse('2026-12-01T00:00:00+02:00');
-const end = Date.parse('2027-01-01T00:00:00+02:00');
+// Noam cancelled the December offer on 4 Dec 2026, so it ends at the start of that day.
+const end = Date.parse('2026-12-04T00:00:00+02:00');
 let render: () => Promise<string>;
 let client: string;
 
@@ -59,7 +60,7 @@ describe('teacher launch banner', () => {
   it('renders one teacher link all year and the exact offer throughout December 2026 in Israel', async (t) => {
     let now = start;
     t.mock.method(Date, 'now', () => now);
-    for (const [instant, active] of [[start - 1, false], [start, true], [Date.parse('2026-12-11T00:00:00+02:00'), true], [end - 1, true], [end, false]] as const) {
+    for (const [instant, active] of [[start - 1, false], [start, true], [Date.parse('2026-12-02T12:00:00+02:00'), true], [end - 1, true], [end, false]] as const) {
       now = instant;
       const { document } = parseHTML(await render());
       const banner = document.querySelector('[data-teacher-launch]');
@@ -81,7 +82,7 @@ describe('teacher launch banner', () => {
         assert.match(copy, /27\.30\s*₪ לחודש הראשון, אחריו 39\s*₪ לחודש/);
         assert.match(copy, /מנוי שנתי בתשלום אחד של 227\.50\s*₪ במקום 325\s*₪/);
         assert.match(copy, /כולל(?:ים)?\s+מע[״"]מ/);
-        assert.match(copy, /עד סוף\s+31\.12\.2026\s*\(שעון ישראל\)/);
+        assert.match(copy, /עד סוף\s+3\.12\.2026\s*\(שעון ישראל\)/);
         const clock = offer.querySelector('[data-teacher-countdown]');
         assert.ok(clock);
         const clockLabel = document.getElementById(clock.getAttribute('aria-labelledby')!);
@@ -93,12 +94,21 @@ describe('teacher launch banner', () => {
       } else {
         assert.equal(banner.querySelector('[data-teacher-countdown]'), null);
         assert.doesNotMatch(banner.textContent, /30%|27\.30|הנחת השקה|הנחה כזו לא תחזור/);
+        if (instant >= end) {
+          // After the offer: 99 and 1,188 crossed out in grey, then 39 and 390 (Noam, 4 Dec 2026).
+          const prices = banner.querySelector('[data-teacher-prices]');
+          assert.ok(prices);
+          assert.deepEqual([...prices.querySelectorAll('s')].map(s => s.textContent.replace(/\s+/g, ' ').trim()), ['99 ₪', '1,188 ₪']);
+          const text = prices.textContent.replace(/\s+/g, ' ');
+          assert.match(text, /99 ₪ 39 ₪ לחודש/);
+          assert.match(text, /1,188 ₪ 390 ₪ לשנה · 2 חודשים חינם!/);
+        }
       }
     }
   });
 
   it('ticks across midnight and recomputes elapsed wall time when the page is restored', async (t) => {
-    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-30T23:59:59+02:00') });
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-02T23:59:59+02:00') });
     const { document } = parseHTML(await render());
     const window = mountBrowser(document);
     const clock = document.querySelector('[data-teacher-countdown]');
@@ -111,7 +121,7 @@ describe('teacher launch banner', () => {
     assert.deepEqual(digits(), ['01', '00', '00', '00']);
     t.mock.timers.tick(1000);
     assert.deepEqual(digits(), ['00', '23', '59', '59']);
-    t.mock.timers.setTime(Date.parse('2026-12-31T22:57:56+02:00'));
+    t.mock.timers.setTime(Date.parse('2026-12-03T22:57:56+02:00'));
     window.dispatchEvent(new Event('pageshow'));
     assert.deepEqual(digits(), ['00', '01', '02', '04']);
     assert.equal(clock.getAttribute('aria-live'), 'off');

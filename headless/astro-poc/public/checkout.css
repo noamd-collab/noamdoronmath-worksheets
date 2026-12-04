@@ -77,6 +77,12 @@
       font-weight: 700;
       font-size: 18px;
     }
+    .co-plan__was {
+      color: #8a8f98;
+      font-weight: 600;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
     .co-plan__note {
       font-size: 15px;
       color: #3c4658;
