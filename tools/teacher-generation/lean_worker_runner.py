@@ -12,9 +12,11 @@ from copy import deepcopy
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import sys
 import tarfile
 import time
@@ -170,6 +172,170 @@ def _normalize_lesson_for_lean_skill(lesson: dict, entry: dict) -> dict:
         "conceptIds": concept_ids,
     }
     return adapted
+
+
+# A sheet whose selection kept fewer questions than the grade minimum is delivered
+# shorter instead of failing (Noam, 4 December 2026, answering "a sheet no longer
+# fails at this stage": "רק 1"). remote_worker adds the existing SHORTER_SHEET
+# teacher note to the result. The existing gates stay: a shorter sheet still prints
+# two to four challenges (general_source) and, where figures are required, at least
+# 60% figure questions (G75); text questions are left out to keep that share.
+SHORT_SHEET_MINIMUM = 6  # lesson_select.MINIMUM_SHEET: never under six questions
+G75_FIGURE_SHARE = 0.60
+
+
+def _shorter_sheet(sel: dict, *, allow_figures: bool, grade: int) -> dict | None:
+    """What a selection that did not pass may still deliver, or None when the sheet fails as before."""
+    questions = [q for q in sel.get("questions") or [] if isinstance(q, dict)]
+    figure_rule = allow_figures and grade >= 7
+    trimmed = 0
+    if figure_rule:
+        figures = sum(1 for q in questions if "figure" in q)
+        keep_others = math.floor(figures * (1 - G75_FIGURE_SHARE) / G75_FIGURE_SHARE + 1e-9)
+        others = [i for i, q in enumerate(questions) if "figure" not in q]
+        if len(others) > keep_others:
+            # Leave out plain text questions before worded drawings and challenges, later ones first.
+            order = sorted(others, key=lambda i: (bool(questions[i].get("star")), bool(questions[i].get("drawingFromWords")), -i))
+            drop = set(order[: len(others) - keep_others])
+            trimmed = len(drop)
+            questions = [q for i, q in enumerate(questions) if i not in drop]
+    stars = sum(1 for q in questions if q.get("star"))
+    if len(questions) < SHORT_SHEET_MINIMUM or not 2 <= stars <= 4:
+        return None
+    if figure_rule and sum(1 for q in questions if "figure" in q) / len(questions) < G75_FIGURE_SHARE - 1e-9:
+        return None
+    figure_dropped = dict(sel.get("figureDropped") or {})
+    if trimmed:
+        figure_dropped["G75_INSUFFICIENT_FIGURES"] = figure_dropped.get("G75_INSUFFICIENT_FIGURES", 0) + trimmed
+    return {**sel, "passed": True, "failureCode": None, "questions": questions, "delivered": len(questions),
+            "g75Trimmed": trimmed, "figureDropped": figure_dropped}
+
+
+def _dropped_codes(sel: dict, requested: int) -> dict[str, int]:
+    """Why each question missing from a shorter sheet is missing: the figure rule it was left
+    out for, the last refusal code of its slot, or QUESTION_MISSING when the author never wrote
+    it. The codes add up to exactly the questions missing (requested minus printed), which is
+    the count the job result reports beside them."""
+    left = max(0, requested - len(sel.get("questions") or []))
+    counts: dict[str, int] = {}
+    # Questions left out for a figure rule were on the sheet before, so each is one of the gap.
+    for code, count in (sel.get("figureDropped") or {}).items():
+        take = min(int(count), left)
+        if take > 0:
+            counts[code] = counts.get(code, 0) + take
+            left -= take
+    # An author who wrote more questions than requested covers some refusals with the extra
+    # ones, so refusals beyond the gap are not counted (Codex's review of #856: 15 written for
+    # 14, three refused, 12 printed, two missing).
+    refusals = [r for r in sel.get("refusals") or [] if isinstance(r, dict)]
+    for slot in sel.get("missingSlots") or []:
+        if left <= 0:
+            break
+        row = next((r for r in reversed(refusals) if r.get("slot") == slot and r.get("codes")), None)
+        head = str(row["codes"][0]).split(":", 1)[0] if row else "QUESTION_MISSING"
+        if re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", head):
+            counts[head] = counts.get(head, 0) + 1
+            left -= 1
+    # missingSlots names only the slots the author wrote; the rest of the gap was never written.
+    if left > 0:
+        counts["QUESTION_MISSING"] = counts.get("QUESTION_MISSING", 0) + left
+    return {code: min(99, count) for code, count in counts.items()}
+
+
+# Two figure rules are checked only when the sheet is drawn: G75 REUSE (one drawing on at
+# most two questions, emit_html) and G76 DOMINANCE (one shape on at most max(2, ceil(drawn
+# / 5)) drawn questions, gate_variety). Both name the questions over their cap. A sheet that
+# fails on them, and on nothing else, is drawn again without those questions instead of
+# failing whole, as long as it still meets the shorter-sheet rules above (Noam, 4 December
+# 2026: "זה עדיף פחות שאלות מ-20 מאשר שאלות גיאומטריה בלי שרטוט"). The live g9r:kite run of
+# that night drew three kites for fifteen questions.
+RENDER_SALVAGE_ROUNDS = 3
+# The render error is the tail of the skill's traceback. Its last line is the assertion:
+# "AssertionError: G75 (figure variety, level a): <rules joined by '; '>" or
+# "AssertionError: G76 (variety scales, level a): <rules joined by ' | '>". The source line
+# above it ("    raise AssertionError(...") is indented and does not match.
+_FIGURE_ASSERTION_RE = re.compile(r"^AssertionError: (G75 \(figure variety|G76 \(variety scales), level [^)\n]*\): (.*)$", re.M)
+_REUSE_RE = re.compile(
+    r"the same drawing serves ((?:questions [0-9]+(?:, [0-9]+)*)(?:; questions [0-9]+(?:, [0-9]+)*)*) \(cap is ([0-9]+)\): "
+    r"draw what each of those questions adds — a diagonal, an altitude, a midpoint, a new point"
+)
+_DOMINANCE_RE = re.compile(
+    r"DOMINANCE: one shape carries [0-9]+ of the [0-9]+ drawn questions \(([0-9]+(?:, [0-9]+)*)\) — the cap at this size is ([0-9]+)\. "
+)
+
+
+def _render_passed(manifest: dict) -> bool:
+    gates = manifest.get("gates") or []
+    return (manifest.get("status") == "needs_review" and manifest.get("automatedChecksPassed") is True
+            and bool(gates) and all(g.get("status") == "PASS" for g in gates))
+
+
+def _figure_rule_refusals(manifest: dict) -> list[tuple[str, int, list[int]]]:
+    """[(code, cap, question numbers)] when the render failed on G75 REUSE or G76 DOMINANCE and
+    on nothing else; empty for any other failure. Another figure rule in the same message
+    (G75 COVER or OBJECTS, G76 SCALE or PART), another G4 finding, or another failed gate fails
+    the sheet as before (Codex's review of #856: DOMINANCE together with SCALE on ten
+    questions was shortened to six instead of failing)."""
+    failed = [g for g in manifest.get("gates") or [] if g.get("status") != "PASS"]
+    if not failed or any(g.get("name") != "G4_TABLES_AND_FIGURES" for g in failed):
+        return []
+    errors = [str(e) for g in failed for e in g.get("errors") or []]
+    if len(errors) != 1:
+        return []  # a G4 finding of the source beside the render failure, or no message at all
+    assertions = _FIGURE_ASSERTION_RE.findall(errors[0])
+    if len(assertions) != 1:
+        return []
+    gate, rules = assertions[0]
+    if gate.startswith("G75"):
+        reuse = _REUSE_RE.fullmatch(rules)  # REUSE is listed first; COVER or OBJECTS would follow it
+        if not reuse:
+            return []
+        return [("G75_INSUFFICIENT_FIGURES", int(reuse.group(2)), [int(n) for n in group.split(", ")])
+                for group in re.findall(r"questions ([0-9]+(?:, [0-9]+)*)", reuse.group(1))]
+    parts = rules.split(" | ")
+    dominance = _DOMINANCE_RE.match(parts[0])
+    if len(parts) != 1 or not dominance:
+        return []
+    return [("G76_FIGURE_VARIETY", int(dominance.group(2)), [int(n) for n in dominance.group(1).split(", ")])]
+
+
+def _without_refused_figures(sel: dict, refused: list[tuple[str, int, list[int]]], *, allow_figures: bool, grade: int) -> dict | None:
+    """The sheet without the questions over a figure cap (question numbers count from 1 in
+    sheet order), or None when nothing can be left out or the rest is no sheet."""
+    questions = [q for q in sel.get("questions") or [] if isinstance(q, dict)]
+    drop: dict[int, str] = {}
+    for code, cap, numbers in refused:
+        members = [n for n in dict.fromkeys(numbers) if 1 <= n <= len(questions) and n not in drop]
+        # Challenges stay where they can (a sheet prints two to four), and later questions leave first.
+        order = sorted(members, key=lambda n: (bool(questions[n - 1].get("star")), -n))
+        for n in order[: max(0, len(members) - cap)]:
+            drop[n] = code
+    if not drop:
+        return None
+    figure_dropped = dict(sel.get("figureDropped") or {})
+    for code in drop.values():
+        figure_dropped[code] = figure_dropped.get(code, 0) + 1
+    rest = [q for n, q in enumerate(questions, 1) if n not in drop]
+    return _shorter_sheet({**sel, "questions": rest, "figureDropped": figure_dropped}, allow_figures=allow_figures, grade=grade)
+
+
+def _render_with_figure_salvage(sel: dict, render, *, allow_figures: bool, grade: int, vary_placement=None) -> tuple[dict, dict]:
+    """Draw the sheet with render(questions); while it fails only on G75 REUSE or G76
+    DOMINANCE, draw it again without the questions over the cap. Returns the sheet drawn
+    last and its manifest; the caller decides whether that manifest passed."""
+    manifest = render(sel["questions"])
+    for _round in range(RENDER_SALVAGE_ROUNDS):
+        if _render_passed(manifest):
+            break
+        refused = _figure_rule_refusals(manifest)
+        fewer = _without_refused_figures(sel, refused, allow_figures=allow_figures, grade=grade) if refused else None
+        if fewer is None:
+            break
+        if vary_placement is not None and allow_figures and grade >= 7:
+            vary_placement(fewer["questions"])  # G77 still wants both placements among what is left
+        sel = fewer
+        manifest = render(sel["questions"])
+    return sel, manifest
 
 
 def author_and_render_lean_job(
@@ -414,6 +580,14 @@ def _run_lean_job_body(
             topic_meta=entry,
         )
         if not sel.get("passed"):
+            shorter = _shorter_sheet(sel, allow_figures=allow_figures, grade=grade)
+            if shorter is not None:
+                if allow_figures and grade >= 7:
+                    caa.ensure_figure_placement_variety(shorter["questions"])
+                sel = shorter
+        if not sel.get("passed"):
+            # For the container log: how many questions passed before the sheet failed.
+            state["delivered"] = len(sel.get("questions") or [])
             fail_code = str(sel.get("failureCode") or "QUALITY_GATE_FAILED").split(":", 1)[0]
             if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", fail_code):
                 fail_code = "QUALITY_GATE_FAILED"
@@ -440,24 +614,7 @@ def _run_lean_job_body(
             caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("title") or ""), grade)),
             caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("rule_hebrew") or ""), grade)),
         )
-        compiled_for_pipeline = {
-            "version": 4,
-            "title": clean_title,
-            "rule": clean_rule,
-            "sections": [
-                {
-                    "title": clean_title,
-                    "conceptIds": lean_lesson["lessonBoundary"]["conceptIds"],
-                    "questions": [
-                        {
-                            **{k: v for k, v in q.items() if k != "items"},
-                            "items": [{ik: iv for ik, iv in it.items() if ik != "_verifiedAnswer"} for it in q["items"]],
-                        }
-                        for q in sel["questions"]
-                    ],
-                }
-            ],
-        }
+        requested_count = int(lean_lesson["questionCount"])
         set_phase("rendering")
         state["stage"] = "render"
         pipeline_dir = target / "pipeline"
@@ -469,23 +626,55 @@ def _run_lean_job_body(
             "TEACHER_GENERATION_SERVICE_KEY",
             "SUPABASE_SERVICE_ROLE_KEY",
         )
-        saved_secrets = {k: os.environ.pop(k) for k in secret_keys if k in os.environ}
-        try:
-            lean_manifest = tg.generate_teacher_worksheet(
-                lean_lesson,
-                pipeline_dir,
-                output_mode="pdf_and_docx",
-                author_fn=(lambda **_kw: compiled_for_pipeline),
-                generator_repo_dir=app_dir,
-                elementary_skill_dir=elem_dir,
-                middle_skill_dir=mid_dir,
-            )
-        finally:
-            os.environ.update(saved_secrets)
+
+        def _render(questions: list[dict]) -> dict:
+            compiled_for_pipeline = {
+                "version": 4,
+                "title": clean_title,
+                "rule": clean_rule,
+                "sections": [
+                    {
+                        "title": clean_title,
+                        "conceptIds": lean_lesson["lessonBoundary"]["conceptIds"],
+                        "questions": [
+                            {
+                                **{k: v for k, v in q.items() if k != "items"},
+                                "items": [{ik: iv for ik, iv in it.items() if ik != "_verifiedAnswer"} for it in q["items"]],
+                            }
+                            for q in questions
+                        ],
+                    }
+                ],
+            }
+            # A shorter sheet is checked as the sheet it is: general_source counts every
+            # printed question against questionCount (SOURCE_VOLUME), and the catalog
+            # accepts a count under the topic minimum only for an explicit short sheet.
+            pipeline_lesson = lean_lesson
+            if len(questions) < requested_count:
+                pipeline_lesson = {**lean_lesson, "questionCount": len(questions), "explicitShortSheet": True}
+            if pipeline_dir.exists():
+                shutil.rmtree(pipeline_dir)  # an earlier drawing of this sheet that failed its figure gate
+            saved_secrets = {k: os.environ.pop(k) for k in secret_keys if k in os.environ}
+            try:
+                return tg.generate_teacher_worksheet(
+                    pipeline_lesson,
+                    pipeline_dir,
+                    output_mode="pdf_and_docx",
+                    author_fn=(lambda **_kw: compiled_for_pipeline),
+                    generator_repo_dir=app_dir,
+                    elementary_skill_dir=elem_dir,
+                    middle_skill_dir=mid_dir,
+                )
+            finally:
+                os.environ.update(saved_secrets)
+
+        sel, lean_manifest = _render_with_figure_salvage(
+            sel, _render, allow_figures=allow_figures, grade=grade, vary_placement=caa.ensure_figure_placement_variety
+        )
+        if len(sel["questions"]) < requested_count:
+            state["droppedCodes"] = _dropped_codes(sel, requested_count)
         gates = lean_manifest.get("gates") or []
-        if lean_manifest.get("status") != "needs_review" or lean_manifest.get("automatedChecksPassed") is not True or not gates or not all(
-            g.get("status") == "PASS" for g in gates
-        ):
+        if not _render_passed(lean_manifest):
             state["gate"] = "fail"
             bad_gate = next((str(g.get("name")) for g in gates if g.get("status") != "PASS"), None)
             if bad_gate:
