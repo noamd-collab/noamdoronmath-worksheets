@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import json
 import re
 
-from general_source import GeneralSourceError, authoring_schema, geometry_topic, rich, text, validate_question
+from general_source import GeneralSourceError, authoring_schema, coordinate_plane_only_topic, geometry_topic, rich, text, validate_question
 from math_tasks import MathTaskError
 from skill_feedback import FEEDBACK as GATE_FEEDBACK
 from answer_kinds import DECISION_GUIDE, ELEMENTARY_KINDS_GUIDE
@@ -63,9 +63,10 @@ def question_plan(lesson, scope, *, challenges=3):
         drawn = [i for i in range(count) if i not in blank]
         grids = (count + 3) // 4
         coordinates = {drawn[int((i + 0.5) * len(drawn) / grids)] for i in range(grids)}
+        coord_only = coordinate_plane_only_topic(scope)
         for i, row in enumerate(rows):
             row["representation"] = ("drawingFromWords" if i in blank else
-                                     "coordinate_plane" if i in coordinates else "geometryFigure")
+                                     "coordinate_plane" if (i in coordinates or coord_only) else "geometryFigure")
     return rows
 
 
