@@ -40,9 +40,14 @@ ELEM_105_DIR = Path(
 MULTICALL_CASES = (
     ("claude-v2817-replay-live-v2813/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),
     ("claude-v2817-replay-live-v289/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),
-    ("claude-v2817-replay-stability/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", False),
+    ("claude-v2817-replay-stability/live_work/gpt-6.1-terra/05_g8_pythagoras_geo", True),
     ("claude-v2817-replay-terra-v26run/live_work/gpt-6.1-terra/03_g5_tables_average", True),
 )
+# Saved runs that failed before 4 December 2026 and now deliver a shorter sheet:
+# 16 questions passed (50% figures), so three text questions make way for G75's 60%.
+SHORTER_MULTICALL = {
+    "claude-v2817-replay-stability/live_work/gpt-6.1-terra/05_g8_pythagoras_geo": (13, 20),
+}
 
 
 class _FakeHTTPResponse:
@@ -136,6 +141,65 @@ def _docx_lines(blob: bytes) -> list[str]:
         for row in table.rows:
             lines.append(" | ".join(cell.text.strip() for cell in row.cells))
     return lines
+
+
+def _q(n: int, *, figure: bool = False, star: bool = False, worded: bool = False) -> dict:
+    q = {"intro": f"Q{n}", "star": star, "items": []}
+    if figure:
+        q["figure"] = {"kind": "triangle"}
+    if worded:
+        q["drawingFromWords"] = True
+    return q
+
+
+class ShorterSheetSelectionTests(unittest.TestCase):
+    """lean_worker_runner._shorter_sheet: what a selection under the grade minimum may still deliver."""
+
+    def test_geometry_sheet_keeps_every_figure_and_enough_text_for_sixty_percent(self):
+        questions = [_q(i, figure=True) for i in range(1, 9)] + [_q(i) for i in range(9, 14)] + [_q(i, star=True) for i in range(14, 17)]
+        sel = {"passed": False, "failureCode": "G75_INSUFFICIENT_FIGURES", "questions": questions, "missingSlots": [1, 6, 7, 9],
+               "refusals": [{"slot": 1, "codes": ["DESCRIBE_REFUSED"]}, {"slot": 6, "round": 2, "codes": ["PROSE_CONTAINS_RAW_MARKUP_OR_BRACKETS:x"]},
+                            {"slot": 7, "codes": ["DESCRIBE_REFUSED"]}]}
+        short = lwr._shorter_sheet(sel, allow_figures=True, grade=9)
+        self.assertTrue(short["passed"])
+        self.assertIsNone(short["failureCode"])
+        self.assertEqual([q["intro"] for q in short["questions"]],
+                         [f"Q{i}" for i in range(1, 9)] + ["Q9", "Q10"] + ["Q14", "Q15", "Q16"])
+        self.assertEqual((short["delivered"], short["g75Trimmed"]), (13, 3))
+        self.assertEqual(lwr._dropped_codes(sel, 3),
+                         {"DESCRIBE_REFUSED": 2, "PROSE_CONTAINS_RAW_MARKUP_OR_BRACKETS": 1, "QUESTION_MISSING": 1, "G75_INSUFFICIENT_FIGURES": 3})
+        self.assertIs(sel["questions"], questions)  # the selection itself is not changed
+
+    def test_text_questions_leave_before_worded_drawings_and_challenges(self):
+        # Four figures allow two other questions: the plain one leaves first, then the later worded drawing.
+        questions = [_q(1, figure=True), _q(2, figure=True), _q(3, figure=True), _q(4, figure=True, star=True),
+                     _q(5, worded=True), _q(6, star=True), _q(7, worded=True), _q(8)]
+        short = lwr._shorter_sheet({"questions": questions}, allow_figures=True, grade=8)
+        self.assertEqual([q["intro"] for q in short["questions"]], ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"])
+        self.assertEqual(short["g75Trimmed"], 2)
+
+    def test_no_figure_rule_below_grade_seven_or_without_figures(self):
+        questions = [_q(i) for i in range(1, 9)] + [_q(9, star=True), _q(10, star=True)]
+        for allow_figures, grade in ((True, 5), (False, 9)):
+            short = lwr._shorter_sheet({"questions": questions}, allow_figures=allow_figures, grade=grade)
+            self.assertEqual((short["delivered"], short["g75Trimmed"]), (10, 0))
+
+    def test_sheet_still_fails_under_six_questions_or_outside_two_to_four_challenges(self):
+        five =[_q(1), _q(2), _q(3), _q(4, star=True), _q(5, star=True)]
+        self.assertIsNone(lwr._shorter_sheet({"questions": five}, allow_figures=False, grade=9))
+        one_star = [_q(i) for i in range(1, 10)] + [_q(10, star=True)]
+        self.assertIsNone(lwr._shorter_sheet({"questions": one_star}, allow_figures=False, grade=9))
+        five_stars = [_q(i) for i in range(1, 6)] + [_q(i, star=True) for i in range(6, 11)]
+        self.assertIsNone(lwr._shorter_sheet({"questions": five_stars}, allow_figures=False, grade=9))
+        # Three figures allow two text questions: five questions are too few.
+        few_figures = [_q(1, figure=True), _q(2, figure=True), _q(3, figure=True, star=True)] + [_q(i) for i in range(4, 12)] + [_q(12, star=True)]
+        self.assertIsNone(lwr._shorter_sheet({"questions": few_figures}, allow_figures=True, grade=9))
+        self.assertIsNone(lwr._shorter_sheet({"questions": []}, allow_figures=False, grade=9))
+
+    def test_failure_line_reports_how_many_questions_passed(self):
+        self.assertEqual(remote_worker.failure_detail(None, {"stage": "source", "delivered": 16}, None)["delivered"], 16)
+        for bad in (100, -1, "16", True):
+            self.assertNotIn("delivered", remote_worker.failure_detail(None, {"stage": "source", "delivered": bad}, None))
 
 
 class LeanWorkerIntegrationTests(unittest.TestCase):
@@ -327,7 +391,16 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                         self._assert_request_matches_saved(sent_obj, saved_obj, f"Request mismatch in {rel_dir}/{req_name}")
                         total_requests_checked += 1
 
-                    if expect_pass:
+                    if rel_dir in SHORTER_MULTICALL:
+                        printed, requested = SHORTER_MULTICALL[rel_dir]
+                        final = [p for p in fake_remote.patches if isinstance(p, dict) and p.get("status") == "needs_review"]
+                        self.assertEqual(len(final), 1)
+                        result = final[0]["result"]
+                        self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
+                        self.assertEqual((result["salvage"]["printedQuestions"], result["salvage"]["requestedQuestions"]), (printed, requested))
+                        self.assertEqual(result["salvage"]["dropped"]["codes"].get("G75_INSUFFICIENT_FIGURES"), 3)
+                        self.assertEqual([f["count"] for f in result["reviewFindings"] if f["code"] == "SHORTER_SHEET"], [requested - printed])
+                    elif expect_pass:
                         pdf_key = f"/storage/v1/object/{remote_worker.BUCKET}/{owner_id}/{job_id}/sheet.pdf"
                         paid_pdf = (saved_dir / "pipeline" / "deliverables" / "sheet.pdf").read_bytes()
                         _, changed = _pdf_pages_pixel_equal(fake_remote.uploads[pdf_key], paid_pdf)
@@ -439,7 +512,9 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                 sys.path[:] = prev_path
 
     @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
-    def test_shorter_sheet_remains_rejected_by_source_volume_matching_verified_2817(self):
+    def test_shorter_sheet_is_delivered_with_the_shorter_sheet_teacher_note(self):
+        # Noam, 4 December 2026 ("רק 1"): a sheet no longer fails because fewer questions
+        # passed than were asked for. Until then this case failed at render with SOURCE_VOLUME.
         cat = load_topic_catalog(HERE / "lean_skill" / "topic_catalog.json")
         rc = load_rc()
         rc_topics = {t["topicId"]: t for t in rc.topics}
@@ -448,7 +523,7 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
         raw_reply_bytes = (saved_dir / "raw-response.json").read_bytes()
         topic = rc_topics[case["topicId"]]
         lesson = dict(rce._build_lesson(cat, case))
-        lesson["questionCount"] = 14  # Unfilled slots above 12 remain rejected by SOURCE_VOLUME unless Noam decides otherwise
+        lesson["questionCount"] = 14  # the saved reply holds 12 questions
         lesson["lessonBoundary"] = {
             "version": 1,
             "kind": "curriculum_scope",
@@ -483,15 +558,21 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
             fake_remote = _FakeSupabaseRemote(job_id, owner_id)
             with patch.dict(os.environ, env, clear=False), \
                  patch("provider.build_opener", return_value=opener), \
-                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")), \
-                 self.assertRaises(GenerationError) as caught:
+                 patch.object(socket.socket, "connect", side_effect=AssertionError("Network blocked in 0 NIS test")):
                 remote_worker.process_job(fake_remote, job, work_root)
-            self.assertEqual(caught.exception.code, "QUALITY_GATE_FAILED")
-            self.assertEqual(caught.exception.job_failure["stage"], "render")
-            self.assertEqual(caught.exception.job_failure["httpStatus"], 200)
-            self.assertEqual(caught.exception.job_failure["attempts"], 1)
-            self.assertEqual(caught.exception.job_failure["corrections"], 0)
-            self.assertEqual(caught.exception.job_failure["firstCode"], "SOURCE_VOLUME")
+            final = [p for p in fake_remote.patches if isinstance(p, dict) and p.get("status") == "needs_review"]
+            self.assertEqual(len(final), 1)
+            result = final[0]["result"]
+            self.assertEqual(sorted(a["kind"] for a in result["artifacts"]), ["docx", "pdf"])
+            self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
+            self.assertEqual(result["salvage"]["requestedQuestions"], 14)
+            self.assertEqual(result["salvage"]["printedQuestions"], 12)
+            self.assertEqual(result["salvage"]["dropped"]["count"], 2)
+            notes = [f for f in result["reviewFindings"] if f["code"] == "SHORTER_SHEET"]
+            self.assertEqual(len(notes), 1)
+            self.assertEqual(notes[0]["count"], 2)
+            self.assertTrue(notes[0]["note"].startswith("בדף יש פחות שאלות מהמספר שהתבקש"))
+            self.assertEqual(len(opener.requests), 1)  # no paid correction call for a shorter sheet
 
     @unittest.skipUnless(SAVED_V2816_ROOT.is_dir() and ELEM_105_DIR.is_dir(), "Requires local saved v2816 reply and elementary skill")
     def test_remote_worker_sse_stream_replay_and_sanitised_generation_failed_diagnostics_at_zero_cost(self):

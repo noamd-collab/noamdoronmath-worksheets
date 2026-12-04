@@ -12,6 +12,7 @@ from copy import deepcopy
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -170,6 +171,53 @@ def _normalize_lesson_for_lean_skill(lesson: dict, entry: dict) -> dict:
         "conceptIds": concept_ids,
     }
     return adapted
+
+
+# A sheet whose selection kept fewer questions than the grade minimum is delivered
+# shorter instead of failing (Noam, 4 December 2026, answering "a sheet no longer
+# fails at this stage": "רק 1"). remote_worker adds the existing SHORTER_SHEET
+# teacher note to the result. The existing gates stay: a shorter sheet still prints
+# two to four challenges (general_source) and, where figures are required, at least
+# 60% figure questions (G75); text questions are left out to keep that share.
+SHORT_SHEET_MINIMUM = 6  # lesson_select.MINIMUM_SHEET: never under six questions
+G75_FIGURE_SHARE = 0.60
+
+
+def _shorter_sheet(sel: dict, *, allow_figures: bool, grade: int) -> dict | None:
+    """What a selection that did not pass may still deliver, or None when the sheet fails as before."""
+    questions = [q for q in sel.get("questions") or [] if isinstance(q, dict)]
+    figure_rule = allow_figures and grade >= 7
+    trimmed = 0
+    if figure_rule:
+        figures = sum(1 for q in questions if "figure" in q)
+        keep_others = math.floor(figures * (1 - G75_FIGURE_SHARE) / G75_FIGURE_SHARE + 1e-9)
+        others = [i for i, q in enumerate(questions) if "figure" not in q]
+        if len(others) > keep_others:
+            # Leave out plain text questions before worded drawings and challenges, later ones first.
+            order = sorted(others, key=lambda i: (bool(questions[i].get("star")), bool(questions[i].get("drawingFromWords")), -i))
+            drop = set(order[: len(others) - keep_others])
+            trimmed = len(drop)
+            questions = [q for i, q in enumerate(questions) if i not in drop]
+    stars = sum(1 for q in questions if q.get("star"))
+    if len(questions) < SHORT_SHEET_MINIMUM or not 2 <= stars <= 4:
+        return None
+    if figure_rule and sum(1 for q in questions if "figure" in q) / len(questions) < G75_FIGURE_SHARE - 1e-9:
+        return None
+    return {**sel, "passed": True, "failureCode": None, "questions": questions, "delivered": len(questions), "g75Trimmed": trimmed}
+
+
+def _dropped_codes(sel: dict, trimmed: int) -> dict[str, int]:
+    """Why each question missing from a shorter sheet is missing: the last refusal code of its slot."""
+    counts: dict[str, int] = {}
+    refusals = [r for r in sel.get("refusals") or [] if isinstance(r, dict)]
+    for slot in sel.get("missingSlots") or []:
+        row = next((r for r in reversed(refusals) if r.get("slot") == slot and r.get("codes")), None)
+        head = str(row["codes"][0]).split(":", 1)[0] if row else "QUESTION_MISSING"
+        if re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", head):
+            counts[head] = min(99, counts.get(head, 0) + 1)
+    if trimmed:
+        counts["G75_INSUFFICIENT_FIGURES"] = min(99, counts.get("G75_INSUFFICIENT_FIGURES", 0) + trimmed)
+    return counts
 
 
 def author_and_render_lean_job(
@@ -414,6 +462,15 @@ def _run_lean_job_body(
             topic_meta=entry,
         )
         if not sel.get("passed"):
+            shorter = _shorter_sheet(sel, allow_figures=allow_figures, grade=grade)
+            if shorter is not None:
+                if allow_figures and grade >= 7:
+                    caa.ensure_figure_placement_variety(shorter["questions"])
+                state["droppedCodes"] = _dropped_codes(sel, int(shorter["g75Trimmed"]))
+                sel = shorter
+        if not sel.get("passed"):
+            # For the container log: how many questions passed before the sheet failed.
+            state["delivered"] = len(sel.get("questions") or [])
             fail_code = str(sel.get("failureCode") or "QUALITY_GATE_FAILED").split(":", 1)[0]
             if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,59}", fail_code):
                 fail_code = "QUALITY_GATE_FAILED"
@@ -458,6 +515,13 @@ def _run_lean_job_body(
                 }
             ],
         }
+        # A shorter sheet is checked as the sheet it is: general_source counts every
+        # printed question against questionCount (SOURCE_VOLUME), and the catalog
+        # accepts a count under the topic minimum only for an explicit short sheet.
+        requested_count = int(lean_lesson["questionCount"])
+        pipeline_lesson = lean_lesson
+        if len(sel["questions"]) < requested_count:
+            pipeline_lesson = {**lean_lesson, "questionCount": len(sel["questions"]), "explicitShortSheet": True}
         set_phase("rendering")
         state["stage"] = "render"
         pipeline_dir = target / "pipeline"
@@ -472,7 +536,7 @@ def _run_lean_job_body(
         saved_secrets = {k: os.environ.pop(k) for k in secret_keys if k in os.environ}
         try:
             lean_manifest = tg.generate_teacher_worksheet(
-                lean_lesson,
+                pipeline_lesson,
                 pipeline_dir,
                 output_mode="pdf_and_docx",
                 author_fn=(lambda **_kw: compiled_for_pipeline),
