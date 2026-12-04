@@ -545,6 +545,15 @@ def _answer_text(solved, unit, grade, H=None, *, original_variable=None, notatio
                 return wrap(variable+(" ≥ " if row["lowerClosed"] else " > ")+render(lo))
             return wrap(render(lo)+(" ≤ " if row["lowerClosed"] else " < ")+variable+(" ≤ " if row["upperClosed"] else " < ")+render(hi))
         answer = " או ".join(interval(row) for row in result["intervals"]) or "אין פתרון בתחום ההצבה"
+    elif result["type"] == "coordinate_pair":
+        answer = wrap("(" + render(result["x"]) + ", " + render(result["y"]) + ")")
+    elif result["type"] == "text":
+        txt = str(result["text"])
+        if txt in ("ציר ה־x", "ציר ה־y"):
+            prefix, axis = txt[:-1], txt[-1]
+            answer = (html.escape(prefix) if H else prefix) + wrap(axis)
+        else:
+            answer = html.escape(txt) if H else txt
     else:
         if result["classification"] == "finite":
             answer = ", ".join(value_wrap(result["variable"] + " = " + render(value)) for value in result["values"])

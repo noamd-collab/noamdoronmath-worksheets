@@ -102,7 +102,6 @@ class SourceTests(unittest.TestCase):
             ("ב25", 2, {"kind": "clock", "hour": 3, "minute": 30}),
             ("ב12", 2, {"kind": "bar_chart", "labels": ["א", "ב"], "values": [1, 2]}),
             ("g9m:graph_reading", 9, {"kind": "coordinate_plane"}),
-            ("g7:coordinate_system", 7, {"kind": "coordinate_plane"}),
             ("ד11", 4, {"kind": "grid_shape", "cells": [[1]]}),
         ]
         for topic, grade, figure in cases:
@@ -121,6 +120,44 @@ class SourceTests(unittest.TestCase):
                         validate_source(lesson, payload, scope)
                     self.assertEqual(raised.exception.code, "DRAWING_POLICY")
                     del question[key]
+
+    def test_coordinate_system_topics_allow_only_coordinate_plane_and_drawing_from_words(self):
+        coord_fig = {
+            "kind": "coordinate_plane",
+            "xr": [-4, 4],
+            "yr": [-4, 4],
+            "points": [{"name": "A", "x": -2, "y": 3}, {"name": "B", "x": 1, "y": 0}],
+            "segments": [],
+            "placement": "side",
+        }
+        euclidean_figs = [
+            {"kind": "shape", "shape": "rectangle", "parameters": {"w": 4, "h": 3}, "names": "ABCD", "rotate": 0},
+            {"kind": "describe", "description": "מלבן ABCD; AB = 4; BC = 3", "rotate": 0, "placement": "side"},
+        ]
+        for topic in ("g7:coordinate_system", "g7:points_on_graph"):
+            with self.subTest(topic=topic):
+                lesson, payload, scope = self.source(topic, 7)
+                lesson["level"] = "b"
+                schema = authoring_schema(lesson, scope)
+                props = schema["properties"]["sections"]["items"]["properties"]["questions"]["items"]["properties"]
+                self.assertIn("figure", props)
+                self.assertIn("drawingFromWords", props)
+                fig_kinds = {opt["properties"]["kind"]["const"] for opt in props["figure"]["oneOf"]}
+                self.assertEqual(fig_kinds, {"coordinate_plane"})
+
+                payload["sections"][0]["questions"][0]["figure"] = copy.deepcopy(coord_fig)
+                payload["sections"][0]["questions"][1]["drawingFromWords"] = True
+                checked = validate_source(lesson, payload, scope)
+                self.assertEqual(checked["source"]["sections"][0]["questions"][0]["figure"]["kind"], "coordinate_plane")
+                self.assertTrue(checked["source"]["sections"][0]["questions"][1]["drawingFromWords"])
+
+                for bad_fig in euclidean_figs:
+                    bad_payload = copy.deepcopy(payload)
+                    del bad_payload["sections"][0]["questions"][1]["drawingFromWords"]
+                    bad_payload["sections"][0]["questions"][0]["figure"] = bad_fig
+                    with self.assertRaises(GeneralSourceError) as raised:
+                        validate_source(lesson, bad_payload, scope)
+                    self.assertEqual(raised.exception.code, "DRAWING_POLICY")
 
     def test_impossible_middle_triangle_rejected(self):
         lesson,payload,scope=self.source("g8:congruence",8)

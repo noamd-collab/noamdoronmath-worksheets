@@ -423,6 +423,7 @@ def check_pre_render_gates(
     g4_errors = []
     fig_policy = rules["figurePolicy"]
     allow_figures = bool(fig_policy.get("geometryFiguresAllowed") or fig_policy.get("chartReadingAllowedWhenTestedSkill"))
+    coord_only = bool(fig_policy.get("coordinatePlaneOnly"))
     for q_i, q in enumerate(questions, 1):
         intro_plain = NIQQUD_RE.sub("", _spans_plain(q.get("intro", [])))
         if ("figure" in q or q.get("drawingFromWords")) and not allow_figures:
@@ -434,6 +435,10 @@ def check_pre_render_gates(
             g4_errors.append(msg)
             _add_loc(q_i, "G4_DRAWING_IN_NON_GEOMETRY", msg)
         fig = q.get("figure")
+        if isinstance(fig, dict) and coord_only and fig.get("kind") != "coordinate_plane":
+            msg = f"בשאלה {q_i} בנושא מערכת צירים מותר סרטוט מערכת צירים (coordinate_plane) בלבד ולא סרטוט מסוג אחר."
+            g4_errors.append(msg)
+            _add_loc(q_i, "G4_FORBIDDEN_FIGURE_DOMAIN", msg)
         if isinstance(fig, dict) and fig.get("kind") == "describe":
             desc = fig.get("description")
             if not isinstance(desc, str) or not (2 <= len(desc.strip()) <= 600):
