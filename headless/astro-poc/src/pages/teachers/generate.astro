@@ -28,6 +28,39 @@ const locked = access.ok && access.entitlement !== 'owner' && !PAID_GENERATION_O
   <p id="generation-beta-notice" class="notice beta-notice" role="note">המחולל נמצא כעת בשלבי פיתוח והרצה — מומלץ לעבור על הדף לפני הדפסה, ועדיין אין לצפות לתוצאות מושלמות בכל הנושאים</p>
   <p id="generation-quota" class="notice" role="status" aria-live="polite">בודקים את מכסת היצירה שלך…</p>
   <p id="generator-availability" class="availability" role="status">בודקים אילו נושאים זמינים ליצירה…</p>
+  <section id="generation-live-card" class="generation-live-card" hidden aria-labelledby="generation-live-phase">
+   <div class="live-card-top">
+    <span class="live-pill"><span class="live-dot" aria-hidden="true"></span><span id="generation-live-badge">בתהליך יצירה</span></span>
+    <span id="generation-live-step" class="live-step-badge">שלב 1 מתוך 4</span>
+   </div>
+   <h2 id="generation-live-phase" class="live-phase-title">ממתין ליצירה…</h2>
+   <p id="generation-live-subnote" class="live-subnote" hidden></p>
+   <div class="live-metrics">
+    <div class="live-metric live-metric-elapsed">
+     <span class="live-metric-label">זמן שעבר</span>
+     <strong id="generation-live-elapsed" class="live-metric-value">0 שניות</strong>
+     <span id="generation-live-elapsed-sub" class="live-metric-sub" hidden></span>
+    </div>
+    <div class="live-metric live-metric-estimate">
+     <span class="live-metric-label">הערכה עד שהדף יהיה מוכן</span>
+     <strong id="generation-live-estimate" class="live-metric-value">מחשב הערכה…</strong>
+     <span id="generation-live-estimate-hint" class="live-metric-hint">ההערכה מתעדכנת בזמן אמת לפי סוג הדף והשלב</span>
+    </div>
+   </div>
+   <div class="live-bar-row">
+    <div id="generation-live-bar" class="live-bar-track" role="progressbar" aria-label="התקדמות משוערת של יצירת הדף" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
+     <div id="generation-live-bar-fill" class="live-bar-fill"></div>
+    </div>
+    <span id="generation-live-pct" class="live-bar-pct">4%</span>
+   </div>
+   <ol id="generation-live-stages" class="live-stages" aria-label="שלבי יצירת הדף">
+    <li data-stage="queued">בתור</li>
+    <li data-stage="authoring">הכנת שאלות</li>
+    <li data-stage="checking">בדיקות</li>
+    <li data-stage="rendering">PDF ו־Word</li>
+   </ol>
+   <p class="live-reassure">אפשר לצאת מהעמוד ולחזור למעקב — הדף המוכן יופיע ב״הדפים שלי״.</p>
+  </section>
   <div id="generation-creator">
   <form id="generation-form" data-draft-owner={access.userId} novalidate>
    <p id="wizard-progress" class="wizard-progress" role="status" aria-live="polite" aria-atomic="true">שלב 1 מתוך 5 · כיתה</p>
