@@ -69,8 +69,8 @@ jobs:
   audit:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # Allow time for the full catalog access checks before the 43-minute browser sample.
-    timeout-minutes: 65
+    # Allow for 43 minutes of browser checks, paced guest/member reads and the local build.
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with:

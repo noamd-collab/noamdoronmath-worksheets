@@ -6,9 +6,13 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { paceAuditFetch } from './paced-audit-fetch.mjs';
 
 const repo = process.argv[2] ? resolve(process.argv[2]) : process.cwd();
 const base = (process.argv[3] ?? process.env.BASE ?? 'https://www.noamdoronmath.co.il').replace(/\/$/, '');
+
+// Both this CLI and the release's dynamically imported checks read the same origin.
+globalThis.fetch = paceAuditFetch(base, globalThis.fetch);
 
 const app = join(repo, 'headless/astro-poc');
 const localJsonPath = join(app, 'src/data/search-index.v1.json');

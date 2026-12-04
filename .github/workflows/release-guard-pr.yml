@@ -26,9 +26,9 @@ jobs:
           node-version: '22'
       - name: Test publication intent, Git history and durable deployment state
         run: node --test .github/scripts/production-release.test.mjs .github/scripts/reconcile-production.test.mjs .github/scripts/reconcile-pr461.test.mjs
-      - name: Test the fingerprint that lets the live games audit skip its browser part
+      - name: Test live game audit pacing and browser fingerprint
         # A wrong "unchanged" there silently skips a post-publish audit.
-        run: node --test tools/game-audit/audit-fingerprint.test.mjs
+        run: node --test tools/game-audit/*.test.mjs
       - uses: actions/setup-python@v5
         # Needs the hosted tool cache. These tests use only the standard
         # library, so a self-hosted machine runs them on its own python3.
