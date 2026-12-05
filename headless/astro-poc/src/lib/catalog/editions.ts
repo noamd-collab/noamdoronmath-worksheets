@@ -1,3 +1,4 @@
+import type { BaseHintContext } from '../partialBaseHints';
 import type { CatalogEdition, CatalogTopic } from './types';
 import { hasSectionChat, partialHintCount } from './partialHints';
 
@@ -57,21 +58,22 @@ export function studentWorksheetHintLabel(topic: CatalogTopic, grade: number): s
   const editions = studentFacingEditions(topic, grade);
   if (grade >= 7 && grade <= 9 && editions.some(e => e.levels.some(level => hasSectionChat(e, level)))) {
     const everySheetHasRamzi = editions.every(e => (e.routing.usesViewer && e.routing.aiHintShown) ||
-      (e.levels.length > 0 && e.levels.every(level => hasSectionChat(e, level) || partialHintCount(e, level) > 0)));
+      (e.levels.length > 0 && e.levels.every(level => hasSectionChat(e, level) || partialHintCount(e, level, {grade,topic}) > 0)));
     return everySheetHasRamzi ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
   }
-  return hintLabelForEditions(editions[0], editions);
+  return hintLabelForEditions(editions[0], editions, {grade,topic});
 }
 
 function hintLabelForEditions(
   selected: CatalogEdition | undefined,
   editions: CatalogEdition[],
+  context?: BaseHintContext,
 ): string | null {
   if (!selected) return null;
-  if (editions.some(edition => edition.levels.some(level => partialHintCount(edition, level) > 0))) {
+  if (editions.some(edition => edition.levels.some(level => partialHintCount(edition, level, context) > 0))) {
     const everySheetHasHints = editions.every(edition => edition.levels.length > 0 && (
       (edition.routing.usesViewer && edition.routing.aiHintShown) ||
-      edition.levels.every(level => partialHintCount(edition, level) > 0)
+      edition.levels.every(level => partialHintCount(edition, level, context) > 0)
     ));
     return everySheetHasHints ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
   }
