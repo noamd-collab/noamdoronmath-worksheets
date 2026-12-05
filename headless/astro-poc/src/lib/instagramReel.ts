@@ -21,11 +21,66 @@
 export const INSTAGRAM_FEATURED_REEL_URL = 'https://www.instagram.com/reel/DgOvjmyF-U9/';
 
 /**
- * Verified permalinks from @noamdoronmath, oldest-stable first.
- * Instagram's public profile answers with a login wall from this environment,
- * so newer reels are not listed until a real permalink is confirmed.
+ * Public reels of @noamdoronmath, in the order recorded by the upload bot
+ * (hub comment 7279451711). Each embed URL returned HTTP 200 on 5 Dec 2026.
+ * Duplicates are already absent. Deleted codes stay out of this list.
  */
-export const INSTAGRAM_REEL_URLS: readonly string[] = [INSTAGRAM_FEATURED_REEL_URL];
+export const INSTAGRAM_REEL_URLS: readonly string[] = [
+  'https://www.instagram.com/reel/DgV2p05NbZo/',
+  'https://www.instagram.com/reel/DgV2eS9Fqvf/',
+  'https://www.instagram.com/reel/DgVY_Hjh4AK/',
+  'https://www.instagram.com/reel/DgOvjmyF-U9/',
+  'https://www.instagram.com/reel/DgNqt4HBKSQ/',
+  'https://www.instagram.com/reel/DgLGG36htLt/',
+  'https://www.instagram.com/reel/DgIgFWmt8Ef/',
+  'https://www.instagram.com/reel/DgGJa8GS6rK/',
+  'https://www.instagram.com/reel/DgDZqY_zOnH/',
+  'https://www.instagram.com/reel/Df9IpJ-pW2J/',
+  'https://www.instagram.com/reel/Df7oTGdSDQW/',
+  'https://www.instagram.com/reel/Df5DdNBBrqs/',
+  'https://www.instagram.com/reel/Df2fqHSB8w3/',
+  'https://www.instagram.com/reel/Df1chmeKAnt/',
+  'https://www.instagram.com/reel/Dfz5-eYjl9f/',
+  'https://www.instagram.com/reel/DfxU-OfmV-r/',
+  'https://www.instagram.com/reel/DfnB1idAumT/',
+  'https://www.instagram.com/reel/Dfkd7gRJYXk/',
+  'https://www.instagram.com/reel/DffwrM4E9UR/',
+  'https://www.instagram.com/reel/DfVAkchEmPY/',
+  'https://www.instagram.com/reel/DfSb3b-jfnn/',
+  'https://www.instagram.com/reel/DfKt9UEgekx/',
+  'https://www.instagram.com/reel/DfFjbljAmoF/',
+  'https://www.instagram.com/reel/DervrJqk2R7/',
+  'https://www.instagram.com/reel/DepIWOqAo7Y/',
+  'https://www.instagram.com/reel/DehZsosiq6Y/',
+  'https://www.instagram.com/reel/Dee0mrdAMqP/',
+  'https://www.instagram.com/reel/Dec-tF8ldQo/',
+  'https://www.instagram.com/reel/DeXGh1jDORd/',
+  'https://www.instagram.com/reel/DeV64rsCJz5/',
+  'https://www.instagram.com/reel/DeTnCflESbL/',
+  'https://www.instagram.com/reel/DePtgI_AtVQ/',
+  'https://www.instagram.com/reel/DePdEsJDfvs/',
+  'https://www.instagram.com/reel/DeM0egAiqAJ/',
+  'https://www.instagram.com/reel/DeE8Mm9E1Gq/',
+  'https://www.instagram.com/reel/Dd_DjKjCrku/',
+  'https://www.instagram.com/reel/Dd4dpY2DOEE/',
+  'https://www.instagram.com/reel/Dd1ZheBsnc_/',
+  'https://www.instagram.com/reel/Dd1ZKIJs-kV/',
+  'https://www.instagram.com/reel/DdzCpGNlCm5/',
+  'https://www.instagram.com/reel/DdrerNIEd8t/',
+  'https://www.instagram.com/reel/Ddq4O5uDbpn/',
+  'https://www.instagram.com/reel/Ddq3frTkkNp/',
+  'https://www.instagram.com/reel/DdhaPBSgTAw/',
+  'https://www.instagram.com/reel/DdgBgo7Ery4/',
+  'https://www.instagram.com/reel/Ddeky-pjV28/',
+  'https://www.instagram.com/reel/DdFAIblMqd4/',
+  'https://www.instagram.com/reel/Dc8kVyaMMx_/',
+  'https://www.instagram.com/reel/Dc7DhprsYqg/',
+  'https://www.instagram.com/reel/Dc68RPzMUJX/',
+  'https://www.instagram.com/reel/Dc3g0UhMyXV/',
+  'https://www.instagram.com/reel/DcyOed2MmZK/',
+  'https://www.instagram.com/reel/DcwQZNNJQao/',
+  'https://www.instagram.com/reel/Dcox2VMOTyl/',
+];
 
 /** One reel stays up for this many Jerusalem calendar days. */
 export const REEL_ROTATION_DAYS = 2;
