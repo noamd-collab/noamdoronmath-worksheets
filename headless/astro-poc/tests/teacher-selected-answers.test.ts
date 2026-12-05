@@ -211,6 +211,19 @@ test('runtime verifies supplementary bytes and page count, and cache identity in
   await assert.rejects(makeLoader(bytes, 1).loadPdf(src), /ANSWER_DOCUMENT_PAGES/);
 });
 
+test('the original G7-T15 excellence selection prints question 3 from the reviewed in-document answer', () => {
+  const id = 'f2d78978ee4b4674868c14eca5f8e535';
+  const sheet = JSON.parse(readFileSync(new URL(`../public/teachers/sheets/${id}.json`, import.meta.url), 'utf8'));
+  const [answer] = api.selectedAnswerCrops({ source: sheet, questions: [{ q: 3, part: 'ג' }] });
+  assert.equal(answer.page, 17);
+  assert.equal(answer.source, undefined, 'this answer is in the public worksheet itself');
+  assert.equal(sheet.pdfUrl, `/worksheet-pdfs/corrections/${id}.pdf`);
+  const file = readFileSync(new URL('../public' + sheet.pdfUrl, import.meta.url));
+  assert.equal(createHash('sha256').update(file).digest('hex'), sheet.answerMap.sourceSha256);
+  const height = 842;
+  assert.ok(answer.box.y * height <= 290 && (answer.box.y + answer.box.h) * height >= 316);
+});
+
 test('every active source has validated answer geometry or an explicit original-content gap; selections never add other answers', async () => {
   const report = applyTeacherAnswerMaps({ check: true });
   const catalog = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
