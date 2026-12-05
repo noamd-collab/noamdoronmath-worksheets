@@ -10,7 +10,7 @@ import business from '../src/data/business.json';
 import { loadSitePage } from '../src/lib/sitePages';
 import { PRIVATE_LESSON } from '../src/lib/privateLesson';
 import {
-  PLANS, formatTeacherPrice, teacherOfferAt,
+  PLANS, YEARLY_SAVING_LABEL, formatTeacherPrice, teacherOfferAt,
   buildPaymentRedirect,
   normalizePhone,
   validateCheckout,
@@ -349,8 +349,9 @@ describe('Grow readiness — checkout page', () => {
   });
 
   it('the plans are what the Grow pages charge', () => {
-    assert.deepEqual(PLANS.monthly, { id: 'monthly', days: 30, grantDays: 35, price: 39, crossedOutPrice: 99, label: 'חודשי', recurring: true });
-    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 390, crossedOutPrice: 1188, label: 'שנתי', recurring: false });
+    assert.deepEqual(PLANS.monthly, { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true });
+    assert.deepEqual(PLANS.yearly, { id: 'yearly', days: 365, grantDays: 365, price: 390, label: 'שנתי', recurring: false });
+    assert.equal(YEARLY_SAVING_LABEL, 'חיסכון של כ-16%');
     // The December launch offer ran until Noam cancelled it on 4 Dec 2026; from then 39 a month and 390 a year.
     assert.deepEqual(teacherOfferAt(Date.parse('2026-12-03T23:59:59+02:00')), { promotion: true, regular: { monthly: 39, yearly: 325 }, prices: { monthly: 27.3, yearly: 227.5 } });
     assert.deepEqual(teacherOfferAt(Date.parse('2026-12-04T00:00:00+02:00')), { promotion: false, regular: { monthly: 39, yearly: 390 }, prices: { monthly: 39, yearly: 390 } });
