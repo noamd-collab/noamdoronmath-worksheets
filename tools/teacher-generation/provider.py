@@ -1108,9 +1108,9 @@ def _resolve_zcode_coding_plan_token(oauth_token, opener, timeout=20):
     org_id,proj_id,key_id=loc
     tok_url=f"{ZAI_API_ORIGIN}/api/biz/v1/organization/{quote(org_id,safe='')}/projects/{quote(proj_id,safe='')}/api_keys/{quote(key_id,safe='')}/access_tokens"
     tok_data=_zcode_auth_json(
-        opener,tok_url,{'Authorization':'Bearer '+biz_token,'Content-Type':'application/json'},{'clientType':'zcode','clientVersion':'0.18.0'},timeout
+        opener,tok_url,{'Authorization':'Bearer '+biz_token,'Content-Type':'application/json'},{'clientType':'zcode','clientVersion':'4.0.0'},timeout
     )
-    if not isinstance(tok_data,dict) or not tok_data.get('enable'):
+    if not isinstance(tok_data,dict) or not (tok_data.get('enabled') or tok_data.get('enable')):
         reject('PROVIDER_HTTP_ERROR','ZCode Coding Plan access token disabled or invalid')
     access_token=(tok_data.get('accessToken') or tok_data.get('access_token') or '').strip()
     if not access_token:

@@ -111,7 +111,7 @@ class ZaiAndParabolaGraphTests(unittest.TestCase):
                     return _StreamResponse(
                         json.dumps({
                             "code": 200,
-                            "data": {"enable": True, "accessToken": tok_val, "expiresIn": 600, "expiresAt": 4_100_000_000},
+                            "data": {"enabled": True, "accessToken": tok_val, "expiresIn": 600, "expiresAt": 4_100_000_000},
                         }).encode()
                     )
                 if req.full_url == provider.ZAI_ANTHROPIC_MESSAGES_URL:
