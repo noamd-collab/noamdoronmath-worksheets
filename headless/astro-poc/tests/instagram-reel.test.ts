@@ -29,7 +29,9 @@ const REMOVED_REELS = ['DgOJVFihduS', 'DgKT5HMOfTy'];
 describe('featured Instagram reel permalink', () => {
   it('embeds the cat reel and rejects the removed reels', () => {
     assert.equal(INSTAGRAM_FEATURED_REEL_URL, 'https://www.instagram.com/reel/DgOvjmyF-U9/');
-    assert.equal(featuredReelUrl(), 'https://www.instagram.com/reel/DgOvjmyF-U9/');
+    assert.ok(INSTAGRAM_REEL_URLS.includes(INSTAGRAM_FEATURED_REEL_URL));
+    const shown = featuredReelUrl();
+    assert.ok(shown && INSTAGRAM_REEL_URLS.includes(shown));
     assert.equal(INSTAGRAM_PROFILE_URL, 'https://www.instagram.com/noamdoronmath/');
     assert.equal(CAT_FILM_TITLE, 'איך מחשב מזהה חתול? רק עם מתמטיקה של חטיבה');
     assert.equal(CAT_FILM_AI_NOTE, 'הסרטון נוצר באמצעות AI');
@@ -202,10 +204,23 @@ describe('two-day Instagram reel rotation', () => {
     assert.equal(featuredReelUrl(noonUtc(2026, 3, 1), []), null);
   });
 
-  it('keeps only verified @noamdoronmath permalinks in the live list', () => {
-    assert.deepEqual(INSTAGRAM_REEL_URLS, [INSTAGRAM_FEATURED_REEL_URL]);
-    assert.equal(featuredReelUrl(noonUtc(2020, 1, 1)), INSTAGRAM_FEATURED_REEL_URL);
-    assert.equal(featuredReelUrl(noonUtc(2030, 6, 1)), INSTAGRAM_FEATURED_REEL_URL);
+  it('keeps the 54 public @noamdoronmath reels, with no repeats', () => {
+    assert.equal(INSTAGRAM_REEL_URLS.length, 54);
+    assert.equal(new Set(INSTAGRAM_REEL_URLS).size, 54);
+    assert.ok(INSTAGRAM_REEL_URLS.includes(INSTAGRAM_FEATURED_REEL_URL));
+    assert.equal(INSTAGRAM_REEL_URLS[0], 'https://www.instagram.com/reel/DgV2p05NbZo/');
+    assert.equal(INSTAGRAM_REEL_URLS[53], 'https://www.instagram.com/reel/Dcox2VMOTyl/');
+    for (const url of INSTAGRAM_REEL_URLS) {
+      assert.equal(instagramPermalink(url), url);
+    }
+    const shown = featuredReelUrl();
+    assert.ok(shown && INSTAGRAM_REEL_URLS.includes(shown));
+    let previous = '';
+    for (let step = 0; step < 4; step += 1) {
+      const url = featuredReelUrl(noonUtc(2026, 12, 5 + step * REEL_ROTATION_DAYS));
+      assert.notEqual(url, previous);
+      previous = url ?? '';
+    }
     for (const code of REMOVED_REELS) {
       assert.equal(INSTAGRAM_REEL_URLS.some((url) => url.includes(code)), false, code);
     }
