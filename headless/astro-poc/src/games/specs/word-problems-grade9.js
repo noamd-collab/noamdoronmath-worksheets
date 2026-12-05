@@ -167,7 +167,7 @@
     function setSelected(index) {
       selected = (index + choices.length) % choices.length;
       buttons.forEach(function (button, i) {
-        button.style.outline = i === selected ? '3px solid ' + PAL.warm : 'none';
+        button.style.outline = i === selected ? '3px solid ' + PAL.warm : '';
         button.style.outlineOffset = i === selected ? '2px' : '0';
         button.setAttribute('aria-pressed', String(i === selected));
       });
