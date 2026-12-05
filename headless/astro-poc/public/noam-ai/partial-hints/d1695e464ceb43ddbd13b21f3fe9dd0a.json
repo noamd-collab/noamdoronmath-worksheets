@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "editionId": "ms-20261122-g8-smp-01-r1",
+  "nativePrefix": "G8-T135",
+  "level": "c",
+  "levelCode": "E",
+  "title": "הוכחת דמיון משולשים לפי זווית־זווית",
+  "pdfId": "d1695e464ceb43ddbd13b21f3fe9dd0a",
+  "pdfSha256": "b3d39447bc1e772889f91f0f3be5b6b144e0b0051981242ec7017747edbdc54f",
+  "canonicalSourceSha256": "457fc533f198dd3ce681906cb095f21abf3e4ac3dc0d77df3997a83591602d63",
+  "items": [
+    {
+      "exerciseId": "G8-T135-E-Q01א",
+      "canonicalQuestionSha256": "8d6a1ed3d9c634d1dbd7478ab29c40431de5f4e753e880d373b3f280667920ff",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.01.item.01",
+      "sourceExerciseSha256": "48ab2d1ae90f1f4cba258ec38063bd777b8c3320c4ae9aca9653742fa7413566",
+      "q": 1,
+      "part": "א",
+      "pin": {
+        "page": 1,
+        "x": 0.8452388984101806,
+        "y": 0.7085641361212894
+      },
+      "hintSha256": [
+        "d5c4894ee658a01d0c957799b653306bdbf51464fb4e18bbc770eea1a04717ff",
+        "b84f88ff733b672b076e2a5f4691a769f04a18f942831723b7f84560d799fd40",
+        "361da126941c9631c6d7e78d7329d42470637aae547eee82117f64217b8a7d9e"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q01ב",
+      "canonicalQuestionSha256": "8d6a1ed3d9c634d1dbd7478ab29c40431de5f4e753e880d373b3f280667920ff",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.01.item.02",
+      "sourceExerciseSha256": "a8f4f1801440c7836ff625fa34c5470293a147626f50fe360d7426dac841d2aa",
+      "q": 1,
+      "part": "ב",
+      "pin": {
+        "page": 2,
+        "x": 0.8465953791630161,
+        "y": 0.06621724313775698
+      },
+      "hintSha256": [
+        "c866a1bc4b2cda27f3e0692189dd8592fc6e83ab7a9d03505add967c415c198a",
+        "93ea8e34ddffdfdf65049a528ec2989581d9afa72bfb7a297f4d220706e6b93a",
+        "0317afea88a227ba1b3dc2de3ceef2d755b83954564d8f075d308c5f05c30356"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q03א",
+      "canonicalQuestionSha256": "5fd785346717aa3a350d6e607bb6d3538f5ee95923095d56c39eff106992d1c5",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.03.item.01",
+      "sourceExerciseSha256": "efe4725821f7b4e3bddad3b94e638b47e63a221c9bb88ec2876b1f9738556f40",
+      "q": 3,
+      "part": "א",
+      "pin": {
+        "page": 3,
+        "x": 0.8452388984101806,
+        "y": 0.4133553054832551
+      },
+      "hintSha256": [
+        "91544f318d6a709b148ce1c70cf72192bc02a0ba7df9d2d4eb7cf0eeeeaa1868",
+        "a420c5c510b8bc78780613eb82a280da80a7f69e67eedc069416bf03540cef27",
+        "5b935e069d14a928f979c6de864fda6708a16cd7514f35702c81d95569b78951"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q04ג",
+      "canonicalQuestionSha256": "6df328696ee015aa2f53768bb024469f2b3411b28fc48a4f4ff77370f7da71f4",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.04.item.03",
+      "sourceExerciseSha256": "31634fe2da0e6792afb69239d6fe052a8919cc1473bbf71bd33bb070732228dc",
+      "q": 4,
+      "part": "ג",
+      "pin": {
+        "page": 5,
+        "x": 0.8478882128002732,
+        "y": 0.06621724313775698
+      },
+      "hintSha256": [
+        "7841666330dc1a3a8b453cd718250183d6d764c1e9b211ee6faca47fe9e54c4d",
+        "69fb0ae728835885b3b819a57b5f9083fca0c111500a8fb3fbf44af00b6fe596",
+        "baeddddc825bf909c281abbfe15ae5516e7135db2d4ba564288f20c550269c22"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q05א",
+      "canonicalQuestionSha256": "c9498eec8c43375b2a1e71bbb7d81e3bf255d2295b2112a5e28a1174205501f2",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.05.item.01",
+      "sourceExerciseSha256": "868ebc14c210b15c201080367a7fce5814a6b8e5407b3efaae66047fdc82acc4",
+      "q": 5,
+      "part": "א",
+      "pin": {
+        "page": 5,
+        "x": 0.8452388984101806,
+        "y": 0.44567308480024176
+      },
+      "hintSha256": [
+        "9aa2bf09b421cb0d7f75777e2c788ba2d25469c4bab9e657809211def3706f74",
+        "4643d4a6b9323ac4cff4181f64fce82edafa92be0f3c848a100a873a145c0de9",
+        "05a081254f3efd60adea4e3abe8c7816bd2371fe39547fb096543e5e6142dcbc"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q05ב",
+      "canonicalQuestionSha256": "c9498eec8c43375b2a1e71bbb7d81e3bf255d2295b2112a5e28a1174205501f2",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.05.item.02",
+      "sourceExerciseSha256": "9e1643d306d1b735b91f62aafe8b3710cdae2e7dc2933938522f65ba9e9ca35a",
+      "q": 5,
+      "part": "ב",
+      "pin": {
+        "page": 5,
+        "x": 0.8465953791630161,
+        "y": 0.5721009108478603
+      },
+      "hintSha256": [
+        "7fb261b7280dfebd8f5d9d69bc27bb778d6a25a37cc19169dfeac6e878320e9b",
+        "16f6a2c9bcca66afdab3fa82e620f88d65b06bc489a7b65be1afcfeb79c1c70e",
+        "ee066135306f1160505596a3d16fe716ca117e74dd239991efd7b382576dd683"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q06א",
+      "canonicalQuestionSha256": "690ca1e30ea3105cb7ccfb2fb503f79a53128ddb3e051855a9be4de103a6ea85",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.06.item.01",
+      "sourceExerciseSha256": "7c26571a346211b41250fe61694a2e93ad5f8304c12e981dddc2317ec008055f",
+      "q": 6,
+      "part": "א",
+      "pin": {
+        "page": 6,
+        "x": 0.8452388984101806,
+        "y": 0.2502294645993967
+      },
+      "hintSha256": [
+        "4930f0758a8ec5cdc26bad5c874c5d6e663c6956f9281e8aea390296d8ad9e55",
+        "55eacda52f0a175b2440837c41a70e14443f5be54861a5dcced32df1387f3ced",
+        "0dc0811ce0642206c4501e38126f60680e61e7900b0dafa37435bc9e2ae864b9"
+      ]
+    },
+    {
+      "exerciseId": "G8-T135-E-Q07ד",
+      "canonicalQuestionSha256": "b5a58e8eb051381ad8eb7c695fc3d5174d9a295c1c62d02e719b7698f17eed11",
+      "canonicalItemId": "ms-g8-smp-01-c-r1.question.07.item.04",
+      "sourceExerciseSha256": "eef276bda79432cc046cc0bbba2546a37474a7ad5b4f9aab21d9121f5d7715a5",
+      "q": 7,
+      "part": "ד",
+      "pin": {
+        "page": 7,
+        "x": 0.8473291281293592,
+        "y": 0.7740988849693357
+      },
+      "hintSha256": [
+        "75acd4b1f9ad7c6852fa4c7c147abe7c5ff31c232b6b028442deaf5be3f5b8ae",
+        "d30d48828ceccdd53b54da99d8c7d2d68ce4ab017b601e86fac00731953ae98c",
+        "f44f4269defc3a3346aeb8bc2ce729c77fb1548c805804c7944cf4821b354e2b"
+      ]
+    }
+  ]
+}

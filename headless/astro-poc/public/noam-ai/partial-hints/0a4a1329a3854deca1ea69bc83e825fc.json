@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "editionId": "ms-20261117-qfm-01-r1",
+  "nativePrefix": "G9-T100",
+  "level": "c",
+  "levelCode": "E",
+  "title": "ט׳ מצומצמת · נוסחת השורשים",
+  "pdfId": "0a4a1329a3854deca1ea69bc83e825fc",
+  "pdfSha256": "c6a50f61463487b0ba00fc5d4bf8f1fe67a7a8b83fac7017c82af7300d9b8660",
+  "canonicalSourceSha256": "190777870ad7b5eb2740d3f12e12a99444f13fbf51328c77d4b8f6d668d386b6",
+  "items": [
+    {
+      "exerciseId": "G9-T100-E-Q01ג",
+      "canonicalQuestionSha256": "b073a5843430e843565a5380d4b95b91ac2af0c586caf191f531bc7dbb8f64af",
+      "canonicalItemId": "ms-g9-qfm-01-c-r1.question.01.item.03",
+      "sourceExerciseSha256": "728fbdd258e59e5159f2310468fa4b5d5083c365affe4c9fd94dfa85f0c0708f",
+      "q": 1,
+      "part": "ג",
+      "pin": {
+        "page": 2,
+        "x": 0.8478882128002732,
+        "y": 0.06860242529065455
+      },
+      "hintSha256": [
+        "426c29bfd78e8f6965e03b391473e948b981cd5b66ff2b19a23ce7b0bdc3779e",
+        "f22b4c509ad80b4c69b7b50a744e25aba1834af435570a4f8b82380d3a92777c",
+        "8e762c37b2c8ea76d9359677a18e4947af5b774077a3c853f9f4b079c9be7787"
+      ]
+    },
+    {
+      "exerciseId": "G9-T100-E-Q02ב",
+      "canonicalQuestionSha256": "eadabc1e868f6afcfa940ad34957679fe8eb3fed4406e810f7457a594508776e",
+      "canonicalItemId": "ms-g9-qfm-01-c-r1.question.02.item.02",
+      "sourceExerciseSha256": "c223d59a72b14933c06d437d9c06df1f71741f3bac47b97a604847b59b328767",
+      "q": 2,
+      "part": "ב",
+      "pin": {
+        "page": 2,
+        "x": 0.8465953791630161,
+        "y": 0.48187504250183527
+      },
+      "hintSha256": [
+        "cd4c99b5e8c24b3e48410096b5dc43a07899b50b116110176b26a2a509dd2fb9",
+        "f10e66f2cc2daca0d34cc08b5cdf0799b3547cd2798ed4f20e435d4b72f75a54",
+        "3d3e78f08ed09490be3b22480e745ad1bbee3a038ad43ec2fe0d5594af891e7f"
+      ]
+    },
+    {
+      "exerciseId": "G9-T100-E-Q03ג",
+      "canonicalQuestionSha256": "310f96d7f3bb5d798c7749b99b18bf53e7ae30146d92ff3205301167f7a783df",
+      "canonicalItemId": "ms-g9-qfm-01-c-r1.question.03.item.03",
+      "sourceExerciseSha256": "d53fa297646769ffe42c43637dc6a89e8a4bca5ca5a57b02587e68ee9745aac5",
+      "q": 3,
+      "part": "ג",
+      "pin": {
+        "page": 3,
+        "x": 0.8478882128002732,
+        "y": 0.20702189948296018
+      },
+      "hintSha256": [
+        "abb9ce718fb5100742f6af7e9b02830e1c6f542847b086beb53728643c78ea80",
+        "d2b0a4a1c55ba5c7c1a0fe9090edaaf6d7b59b6bdf90ad4d4706b095a1672a1a",
+        "598fbeb1b9f1bf20aafbeeaff6bdd6701ab35c01260348ebca73dc61406f237d"
+      ]
+    },
+    {
+      "exerciseId": "G9-T100-E-Q06א",
+      "canonicalQuestionSha256": "367b5eb5c0e5bed267a76db496c0de67d78de40817aa5d5f68ac081c149a78a5",
+      "canonicalItemId": "ms-g9-qfm-01-c-r1.question.06.item.01",
+      "sourceExerciseSha256": "e1a3707417234de16c06b634eb6b503db56c8d174696c59b68385d74d23da46f",
+      "q": 6,
+      "part": "א",
+      "pin": {
+        "page": 5,
+        "x": 0.8452388984101806,
+        "y": 0.49049126104268365
+      },
+      "hintSha256": [
+        "735012ab842cf7a0f4ae2e950fa17bc390a5073001437935c2144bef759151a7",
+        "c8ef29ef7f83f12a1063d15e01a38c2d85bc93e58b1574b3d5418b4be57a27cf",
+        "6aa35897ca23ce333514fa9980cab8797c2b1fd7f9760815d34e943a2794e4ef"
+      ]
+    },
+    {
+      "exerciseId": "G9-T100-E-Q08א",
+      "canonicalQuestionSha256": "31ce88297d1c3063fb0e1915891031e40d0f032745c338f92a58d47f8f4a78cc",
+      "canonicalItemId": "ms-g9-qfm-01-c-r1.question.08.item.01",
+      "sourceExerciseSha256": "fdcc78ec84f642fcc2319d298ee0750cc48430c06040c0587244e83403e49b2e",
+      "q": 8,
+      "part": "א",
+      "pin": {
+        "page": 6,
+        "x": 0.8452388984101806,
+        "y": 0.8458300207880192
+      },
+      "hintSha256": [
+        "d60912c85473d1a4b8760806ae5e70be70172e4b4b256b6e3069805143ac2b92",
+        "79c543171f7049fad744feb5944efcb3a59c801e3bac9e714debb9bd95125324",
+        "0a80b8fbf9897453451a9abf7cd54733f0a2854fd3a9be0b332107177f995c2b"
+      ]
+    }
+  ]
+}
