@@ -1,3 +1,11 @@
+## 2026-12-05 — G7-T15 special triangles, excellence, exercise 3ג
+
+The corrected answer keeps the decision “no”. With a uniform rate, subtracting the shared side once would suffice because the perimeter sum counts it twice. The fence costs 3 shekels per metre along the 40 m outer boundary and 5 along the 10 m shared side, for a total of 170 shekels.
+
+An independent reviewer checked question 3 and the printed answer on page 17. Comparing all 18 rendered pages to the original showed only two changed answer lines. Both lines fit the teacher's existing question 3 answer crop. The printable worksheet and the editable teacher Word answer now agree. The corrected PDF has SHA-256 `37ae19bfd3ca944a817c256db90ec72255084b77ebf247c33d1768477a620110`.
+
+The grade 9 topic 21 review uses this G7-T15 file. The normal grade 7 topic 15 landing retains its November edition.
+
 ## 2026-11-25 — old junior-high sheets removed from the public site
 
 Noam approved deleting old junior-high worksheets and keeping sheets created from generator/skill version 7 and up. Public lists for grades 7–9 (including the reduced grade-9 track) no longer show the pre-generator "דפים קודמים" set when a later edition exists. Editions without a recorded skill version stay. Four grade-9 topics that have no later edition keep their only sheets. Grades 1–6, the teacher area, games, and Noam AI / Ramzi stay as they were. Removed viewer and `/_files/ugd/` URLs 301 to the topic landing.

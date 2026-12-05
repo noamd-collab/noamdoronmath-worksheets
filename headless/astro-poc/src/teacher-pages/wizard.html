@@ -73,7 +73,12 @@ nav[data-nav-panel] .exact-nav-rainbow>span:nth-child(4n+1){color:#c92f55}
 nav[data-nav-panel] .exact-nav-rainbow>span:nth-child(4n+2){color:#b85513}
 nav[data-nav-panel] .exact-nav-rainbow>span:nth-child(4n+3){color:#3f7f2a}
 nav[data-nav-panel] .exact-nav-rainbow>span:nth-child(4n+4){color:#2a60a7}
-.nav-teachers{display:inline-flex;align-items:center}
+nav[data-nav-panel] a.nav-teachers{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #12325c;border-radius:999px;background:linear-gradient(135deg,#1e4f96 0%,#1a6984 55%,#16624e 100%);box-shadow:2px 2px 0 #12325c;color:#fff;font-weight:800;line-height:1.2;white-space:nowrap;text-align:center}
+.nav-teachers .exact-nav-teachers__mark{font-size:1.15em;line-height:1}
+nav[data-nav-panel] a.nav-teachers:hover{color:#fff;background:linear-gradient(135deg,#173f78 0%,#14566e 55%,#125443 100%)}
+@media (hover:hover){nav[data-nav-panel] a.nav-teachers:hover{transform:translateY(-2px);box-shadow:2px 4px 0 #12325c}}
+nav[data-nav-panel] a.nav-teachers:focus-visible{outline:3px solid #22305a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){nav[data-nav-panel] a.nav-teachers:hover{transform:none}}
 .nav-new{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:#e8f4f3;color:#1f6462;border:1px solid #8fbfbd;font-size:11px;font-weight:700;line-height:1.65}
 nav[data-nav-panel] a:hover{background:rgba(42,124,122,.1)}
 .nav-learn-mobile{display:none}
@@ -410,6 +415,7 @@ body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
   .topline{flex-wrap:nowrap;gap:10px;height:88px;box-sizing:border-box;padding:0 12px}
   nav[data-nav-panel]{flex:1 0 max-content;flex-wrap:nowrap;gap:0;font-size:14px}
   nav[data-nav-panel] a{padding:6px 7px;white-space:nowrap}
+  nav[data-nav-panel] a.nav-teachers{padding:6px 12px}
   .learn-btn{flex:none;padding:8px 12px;font-size:14px}
 }
 @container teacher-header (min-width:1024px) and (max-width:1279px){
@@ -417,6 +423,7 @@ body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
   .topline > [data-noam-ai-launch-slot]{margin-inline-end:6px}
   nav[data-nav-panel]{font-size:13px}
   nav[data-nav-panel] a{padding:6px 2px}
+  nav[data-nav-panel] a.nav-teachers{padding:4px 8px;gap:4px}
   .learn-btn{padding:8px 6px;font-size:13px}
   .nav-new{margin-inline-start:4px;padding:0 4px}
 }
@@ -451,7 +458,7 @@ body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
   }
   nav[data-nav-panel][data-open]{display:flex}
   nav[data-nav-panel] a{text-align:start;padding:10px 12px;min-height:44px}
-  nav[data-nav-panel] a.nav-teachers{display:flex}
+  nav[data-nav-panel] a.nav-teachers{display:flex;justify-content:center;border-radius:999px;text-align:center}
   .nav-learn-mobile{display:block;font-weight:700}
 }
 @media(min-width:900px){
@@ -597,13 +604,13 @@ body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
 <nav id="demo-nav" aria-label="ניווט ראשי" data-nav-panel>
 <a href="https://www.noamdoronmath.co.il/">בית</a>
 <a href="https://www.noamdoronmath.co.il/aboutus">אודותינו</a>
+<a class="nav-teachers" aria-current="page" aria-label="למורים, Beta" href="/teachers"><span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים<span class="nav-new" aria-hidden="true">Beta</span></a>
 <a href="https://www.noamdoronmath.co.il/worksheets?level=ysodi">דפי עבודה ליסודי</a>
 <a href="https://www.noamdoronmath.co.il/worksheets?level=hatzava">דפי עבודה לחטיבת הביניים</a>
 <a href="https://www.noamdoronmath.co.il/blog">בלוג</a>
 <a class="exact-nav-games" href="/teachers/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>
 <a href="https://www.noamdoronmath.co.il/math-tools">כלים</a>
 <a href="https://www.noamdoronmath.co.il/high-school-math">מתמטיקה לתיכון ↗</a>
-<a class="nav-teachers" aria-current="page" aria-label="למורים, Beta" href="/teachers">למורים<span class="nav-new" aria-hidden="true">Beta</span></a>
 <a class="nav-learn-mobile" href="https://www.noamdoronmath.co.il/learning.html">הלמידה שלי</a>
 </nav>
 <a class="learn-btn" href="https://www.noamdoronmath.co.il/learning.html">הלמידה שלי</a>

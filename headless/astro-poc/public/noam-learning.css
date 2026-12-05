@@ -180,8 +180,27 @@ body.nl-page .exact-nav-drop a.exact-nav-game--green{color:#3f7f2a;}
 }
 body.nl-page .exact-nav-tools:focus-within .exact-nav-drop,
 body.nl-page .exact-nav-tools[data-open] .exact-nav-drop{opacity:1;visibility:visible;pointer-events:auto;}
-body.nl-page .exact-nav-external,
-body.nl-page .exact-nav-teachers{display:inline-flex;align-items:center;gap:4px;}
+body.nl-page .exact-nav-external{display:inline-flex;align-items:center;gap:4px;}
+body.nl-page .nl-primary-nav>a.exact-nav-teachers{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:2px solid #12325c;border-radius:999px;
+  background:linear-gradient(135deg,#1e4f96 0%,#1a6984 55%,#16624e 100%);
+  box-shadow:2px 2px 0 #12325c;color:#fff;font-weight:800;line-height:1.2;
+  white-space:nowrap;text-align:center;
+}
+body.nl-page .exact-nav-teachers .exact-nav-teachers__mark{font-size:1.15em;line-height:1;}
+body.nl-page .nl-primary-nav>a.exact-nav-teachers:hover{
+  color:#fff;background:linear-gradient(135deg,#173f78 0%,#14566e 55%,#125443 100%);
+}
+@media (hover:hover){
+  body.nl-page .nl-primary-nav>a.exact-nav-teachers:hover{
+    transform:translateY(-2px);box-shadow:2px 4px 0 #12325c;
+  }
+}
+body.nl-page .nl-primary-nav>a.exact-nav-teachers:focus-visible{outline:3px solid #22305a;outline-offset:3px;}
+@media (prefers-reduced-motion:reduce){
+  body.nl-page .nl-primary-nav>a.exact-nav-teachers:hover{transform:none;}
+}
 body.nl-page .exact-nav-ext{line-height:1;}
 body.nl-page .exact-nav-new{
   display:inline-block;
@@ -234,6 +253,7 @@ body.nl-page .exact-nav-search-mobile{display:none!important;}
   body.nl-page .nl-primary-nav > .exact-nav-tools {flex:0 0 auto;}
   body.nl-page .nl-primary-nav > a,
   body.nl-page .exact-nav-tools__btn {padding:6px 7px!important;white-space:nowrap;}
+  body.nl-page .nl-primary-nav > a.exact-nav-teachers {padding:6px 12px!important;}
   body.nl-page .exact-header__learn {flex:none;padding:8px 12px!important;font-size:14px!important;white-space:nowrap;}
 }
 @container learning-header (min-width: 1024px) and (max-width: 1279px) {
@@ -242,6 +262,7 @@ body.nl-page .exact-nav-search-mobile{display:none!important;}
   body.nl-page .nl-primary-nav {font-size:13px!important;gap:2px!important;}
   body.nl-page .nl-primary-nav > a,
   body.nl-page .exact-nav-tools__btn {padding:6px 2px!important;}
+  body.nl-page .nl-primary-nav > a.exact-nav-teachers {padding:4px 8px!important;gap:4px;}
   body.nl-page .exact-header__learn {padding:8px 6px!important;font-size:13px!important;}
   body.nl-page .exact-nav-new {padding:0 4px;}
 }
@@ -296,6 +317,7 @@ body.nl-page .exact-nav-search-mobile{display:none!important;}
   }
   body.nl-page .nl-primary-nav[data-open]{display:flex;}
   body.nl-page .nl-primary-nav a{min-height:44px;padding:10px 12px;border-radius:10px;text-align:start;}
+  body.nl-page .nl-primary-nav a.exact-nav-teachers{justify-content:center;border-radius:999px;text-align:center;}
   body.nl-page .exact-nav-learn-mobile,
   body.nl-page .exact-nav-search-mobile{display:block!important;}
   body.nl-page .exact-nav-tools__btn{
