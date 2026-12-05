@@ -499,6 +499,18 @@
   if(code==='WORKER_INTERRUPTED' || code==='WORKER_FAILED')return 'עיבוד הדף בשרת נפסק לפני שהטיוטה הושלמה.'+(attemptsExhausted?'':' אפשר לשלוח בקשת יצירה חדשה.')+note;
   return 'הטיוטה לא הושלמה.'+(attemptsExhausted?'':' כדי לנסות שוב, יש לשלוח בקשת יצירה חדשה.')+note;
  }
+ // A sheet that printed fewer questions than were requested says so on its card. The counts come
+ // from the worker's salvage summary (whole numbers and fixed codes only). Wording chosen by Noam,
+ // 4 December 2026; questions left out only to keep the geometry figure rules get their own reason.
+ function shortSheetNote(salvage) {
+  const asked=salvage?.requestedQuestions, printed=salvage?.printedQuestions;
+  if(!Number.isInteger(asked) || !Number.isInteger(printed) || printed<1 || printed>=asked || asked>99)return '';
+  const dropped=salvage.dropped?.codes, codes=dropped && typeof dropped==='object' && !Array.isArray(dropped)?Object.keys(dropped):[];
+  const figuresOnly=codes.length>0 && codes.every(code=>code==='G75_INSUFFICIENT_FIGURES' || code==='G76_FIGURE_VARIETY');
+  return 'בדף '+printed+' שאלות מתוך '+asked+' שביקשת. '+(figuresOnly
+   ? 'בדפי גיאומטריה אנחנו דואגים שרוב השאלות יגיעו עם שרטוט, ושהשרטוטים לא יחזרו על עצמם. לכן השמטנו כמה שאלות.'
+   : 'השמטנו שאלות שלא עמדו בבדיקות שלנו, ולא הכנסנו במקומן שאלות שלא נבדקו.')+' צריך עוד שאלות? אפשר ליצור דף נוסף באותו נושא.';
+ }
  function renderHistory(history) {
   const root=$('generation-jobs'), worksheets=new Set();
   root.replaceChildren();
@@ -517,6 +529,9 @@
    article.append(node('p',new Date(job.created_at).toLocaleString('he-IL')+' · '+labels.needs_review));
    if(job.lesson?.lastLesson)article.append(node('p','נקודת העצירה: '+job.lesson.lastLesson));
    article.append(node('p',allPassed?'הבדיקות האוטומטיות עברו. יש לעיין בטיוטה לפני שימוש בכיתה.':'טיוטה לבדיקה — חלק מההסברים או ההוכחות דורשים בדיקה שלך.'));
+   // The server adds the counts to each history row (handleTeacherGeneration, withShortSheetCounts).
+   const shortNote=shortSheetNote(result?.salvage);
+   if(shortNote)article.append(node('p',shortNote,'short-sheet-note'));
    const actions=node('div',null,'actions');
    for(const kind of formats) {
     const link=node('a',kind==='pdf'?'הורדת PDF לעיון':'הורדת Word לעריכה','download');

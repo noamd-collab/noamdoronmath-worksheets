@@ -723,6 +723,37 @@ test('only storage-confirmed formats appear in history, independently of recent 
  assert.equal(app.element('history-empty').hidden,false);assert.equal(app.element('generation-jobs').children.length,0);
 });
 
+test('a shorter sheet says on its card how many questions it has and why, in the wording Noam chose',async()=>{
+ const general='בדף 14 שאלות מתוך 20 שביקשת. השמטנו שאלות שלא עמדו בבדיקות שלנו, ולא הכנסנו במקומן שאלות שלא נבדקו. צריך עוד שאלות? אפשר ליצור דף נוסף באותו נושא.';
+ const geometry='בדף 10 שאלות מתוך 20 שביקשת. בדפי גיאומטריה אנחנו דואגים שרוב השאלות יגיעו עם שרטוט, ושהשרטוטים לא יחזרו על עצמם. לכן השמטנו כמה שאלות. צריך עוד שאלות? אפשר ליצור דף נוסף באותו נושא.';
+ const base={created_at:'2026-12-04T12:00:00Z',lesson:{topicId:'ג10'},status:'needs_review'};
+ const salvage=(printed:number,codes:Record<string,number>)=>({requestedQuestions:20,printedQuestions:printed,dropped:{count:20-printed,codes}});
+ // The server adds the counts to each history row (withShortSheetCounts in src/lib/teacherGeneration.ts).
+ const history=[
+  {...base,id:'checks',result:{automatedChecksPassed:true,salvage:salvage(14,{TOO_FEW_ITEMS:4,QUESTION_MISSING:2})}},
+  {...base,id:'figures',result:{automatedChecksPassed:true,salvage:salvage(10,{G75_INSUFFICIENT_FIGURES:7,G76_FIGURE_VARIETY:3})}},
+  {...base,id:'mixed',result:{automatedChecksPassed:true,salvage:salvage(12,{G75_INSUFFICIENT_FIGURES:6,TOO_FEW_ITEMS:2})}},
+  {...base,id:'full',result:{automatedChecksPassed:true,salvage:salvage(20,{})}},
+ ].map(row=>({...row,formats:['pdf','docx']}));
+ const app=harness({history});await app.flush();
+ const cards=Array.from(app.document.querySelectorAll('#generation-jobs article'),(card:any)=>card.textContent as string);
+ assert.equal(cards.length,4);
+ assert.ok(cards[0].includes(general));
+ assert.ok(cards[1].includes(geometry));
+ assert.ok(cards[2].includes(general.replace('14','12')));
+ assert.doesNotMatch(cards[3],/שביקשת/);
+ assert.equal(app.document.querySelectorAll('#generation-jobs a.download').length,8);
+ // The page reads the counts only from the history row; anything but two whole counts with fewer printed shows no note.
+ app.setHistory([{...base,id:'own',formats:['pdf'],result:{automatedChecksPassed:true,salvage:salvage(9,{TOO_FEW_ITEMS:11})}}]);await app.visible();
+ assert.match(app.element('generation-jobs').textContent,/בדף 9 שאלות מתוך 20 שביקשת\. השמטנו/);
+ for(const bad of [{requestedQuestions:'20',printedQuestions:14},{requestedQuestions:20,printedQuestions:'14'},{requestedQuestions:20,printedQuestions:0},
+  {requestedQuestions:20,printedQuestions:21},{requestedQuestions:20.5,printedQuestions:14},{requestedQuestions:120,printedQuestions:14},null]){
+  app.setHistory([{...base,id:'bad',formats:['pdf'],result:{automatedChecksPassed:true,salvage:bad}}]);await app.visible();
+  assert.equal(app.document.querySelectorAll('#generation-jobs article').length,1);
+  assert.doesNotMatch(app.element('generation-jobs').textContent,/שביקשת/);
+ }
+});
+
 test('a saved job outside recent activity recovers by its owner-scoped ID; 404 and revoked access stop polling',async()=>{
  const id='10000000-0000-4000-8000-000000000003';
  const key='20000000-0000-4000-8000-000000000003';

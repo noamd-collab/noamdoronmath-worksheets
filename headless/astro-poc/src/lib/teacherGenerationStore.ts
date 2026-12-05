@@ -180,6 +180,13 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
         method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
       });
     },
+    // The worker's salvage summary for the caller's own jobs, read under the same user token and row policies
+    // as list(). Used only for history rows that the recent jobs list no longer holds (at most 20 of them).
+    async salvageCounts(ids: string[]) {
+      const wanted = [...new Set(ids.filter(uuid))].slice(0, 20);
+      if (!wanted.length) return [];
+      return request('/rest/v1/noam_teacher_generation_jobs?id=in.(' + wanted.join(',') + ')&select=id,salvage:result->salvage&limit=20');
+    },
     async get(id: string) {
       if (!uuid(id)) return null;
       const rows = await request('/rest/v1/noam_teacher_generation_jobs?id=eq.' + id + '&select=' + columns + '&limit=1');
