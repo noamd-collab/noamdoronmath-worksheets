@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { readPublicGenerationTrial } from '../lib/teacherGenerationStore';
 import TeacherComingSoon from '../components/TeacherComingSoon.astro';
 import TeacherSignIn from '../components/TeacherSignIn.astro';
+import WebinarBanner from '../components/WebinarBanner.astro';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../lib/teacherEntitlement';
 import { availableTeacherPlans } from '../lib/checkout';
 import { newPurchasesOpen, purchaseOpenFor, purchaseSettingsFrom } from '../lib/paymentAccess';
@@ -54,6 +55,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   activeNav="teachers"
   skipHref={access.ok ? '#teacher-start' : '#teacher-sign-in'}
 >
+  <WebinarBanner surface="teachers" />
   {access.ok ? <>
     <script type="application/ld+json" set:html={JSON.stringify(teacherFaqJsonLd)} />
     <TeacherComingSoon
