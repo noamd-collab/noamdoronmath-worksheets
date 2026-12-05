@@ -58,7 +58,12 @@ function scopeCapabilitiesForQuota(capabilities: any, quota: GenerationQuota): a
 }
 
 function paidQuotaExhausted(quota: GenerationQuota): boolean {
-  return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0);
+  return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0 || quota.remainingThisWeek === 0);
+}
+/** The week is named first: when several caps are reached it is the longest wait. */
+function paidLimitCode(quota: GenerationQuota): string {
+  return quota.remainingThisWeek === 0 ? 'WEEKLY_GENERATION_LIMIT'
+    : quota.remainingToday === 0 ? 'DAILY_GENERATION_LIMIT' : 'DAILY_ATTEMPT_LIMIT';
 }
 async function boundedBody(request: Request): Promise<string | null> {
   if(!request.body)return '';
@@ -98,13 +103,19 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
         const quota = await store.quota();
         const quotaExhausted = quota.remainingTotal === 0 || paidQuotaExhausted(quota);
         const paidLocked = quota.mode === 'paid' && !(deps.paidGenerationOpen ?? PAID_GENERATION_OPEN);
-        const health = quota.active && !quotaExhausted && !paidLocked
+        // A sheet that is still in the making counts against the caps, so the last
+        // sheet a cap allows uses the cap up while it waits. It still needs its
+        // worker: the page promises that a status refresh tries to wake the engine.
+        // While the generator is closed to subscribers nothing is woken for them.
+        const listed = quota.active && quotaExhausted && !paidLocked ? await store.list() : null;
+        const working = listed?.some((job: { status: string }) => job.status === 'queued' || job.status === 'running') === true;
+        const health = quota.active && !paidLocked && (!quotaExhausted || working)
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
         const timingPromise = typeof (store as any).timingSamples === 'function'
           ? Promise.resolve((store as any).timingSamples()).catch(() => [])
           : Promise.resolve([]);
-        const [jobs, history, timingRows] = await Promise.all([store.list(), store.createdWorksheets(), timingPromise]);
+        const [jobs, history, timingRows] = await Promise.all([listed ?? store.list(), store.createdWorksheets(), timingPromise]);
         const timingStats = summarizeGenerationTimings(Array.isArray(timingRows) ? timingRows : []);
         return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history, timingStats });
       }
@@ -147,7 +158,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       const jobs = await store.list();
       return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')
         ? error('GENERATION_ACTIVE', 423)
-        : error(quota.remainingToday === 0 ? 'DAILY_GENERATION_LIMIT' : 'DAILY_ATTEMPT_LIMIT', 429);
+        : error(paidLimitCode(quota), 429);
     }
     if (quota.remainingTotal === 0) {
       const jobs = await store.list();

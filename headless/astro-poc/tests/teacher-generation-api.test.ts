@@ -661,6 +661,100 @@ test('paid monthly subscriber gets 3 sheets / 6 attempts per day, only the 4 mea
   await code(await handleTeacherGeneration(post(input({ lesson: mkV3(7, 'g7:equations', 'b', 20) })), f.deps), 423, 'GENERATION_ACTIVE');
 });
 
+test('weekly cap: the store reads all three weekly fields or none, and a used-up week is refused before any work starts', async () => {
+  const subscriber = '55555555-5555-4555-8555-555555555555';
+  const daily = {
+    mode: 'paid' as const, active: true, plan: 'monthly' as const, paidUntil: '2027-01-02T10:00:00Z',
+    totalLimit: null, remainingTotal: null, dailyLimit: 3, remainingToday: 3, dailyAttemptLimit: 6, remainingAttemptsToday: 6,
+    resetsAt: '2026-12-02T22:00:00Z', startsAt: null, endsAt: null,
+  };
+  const week = { weeklyLimit: 4, remainingThisWeek: 4, weekResetsAt: '2026-12-05T22:00:00Z' };
+  let answer: Record<string, unknown> = { ...daily, ...week, extra: 'ignored' };
+  let sqlMessage = 'WEEKLY_GENERATION_LIMIT';
+  const store = createGenerationStore('sub-token', async (url) => {
+    if (String(url).endsWith('/rpc/noam_teacher_generation_quota_status')) return Response.json(answer);
+    return Response.json({ code: 'PT429', message: sqlMessage }, { status: 429 });
+  }, 'fixture-server-key');
+  assert.deepEqual(await store.quota(), { ...daily, ...week });
+  // A database that still has only the daily caps keeps working and reports no week.
+  answer = { ...daily };
+  assert.deepEqual(await store.quota(), daily);
+  // A partial, impossible or inconsistent weekly answer is refused as a whole.
+  for (const bad of [
+    { weeklyLimit: 4 }, { weeklyLimit: 4, remainingThisWeek: 4 }, { remainingThisWeek: 4, weekResetsAt: week.weekResetsAt },
+    { ...week, weeklyLimit: 2 }, { ...week, weeklyLimit: 351 }, { ...week, weeklyLimit: 10.5 }, { ...week, weeklyLimit: null },
+    { ...week, remainingThisWeek: 5 }, { ...week, remainingThisWeek: -1 }, { ...week, remainingThisWeek: '4' }, { ...week, remainingThisWeek: null },
+    { ...week, remainingThisWeek: 2 }, // fewer sheets left this week than the answer says are left today
+    { ...week, weekResetsAt: 'soon' }, { ...week, weekResetsAt: null },
+  ]) {
+    answer = { ...daily, ...bad };
+    await assert.rejects(store.quota(), e => e instanceof GenerationStoreError && e.code === 'GENERATION_UNAVAILABLE', JSON.stringify(bad));
+  }
+  await assert.rejects(store.enqueue({}), e => e instanceof GenerationStoreError && e.code === 'WEEKLY_GENERATION_LIMIT' && e.status === 429);
+  sqlMessage = 'SOME_OTHER_LIMIT';
+  await assert.rejects(store.enqueue({}), e => e instanceof GenerationStoreError && e.code === 'GENERATION_UNAVAILABLE');
+
+  const paidLesson = {
+    ...lesson, version: 3, gradeNumber: 7, topicId: 'g7:equations', level: 'b', questionCount: 20, lessonGoal: 'practice', alreadyLearned: [],
+    lessonBoundary: { version: 1, kind: 'curriculum_scope', curriculumSha256: GENERATION_CURRICULUM_SHA256, conceptIds: ['g7:equations#0'] },
+  };
+  const f = fixture();
+  f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9 }) as any;
+  f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
+  f.store.health = async () => { f.calls.push('health'); return { online: true, capabilities: {
+    profile: 'general-skill-source/v1', curriculumSha256: GENERATION_CURRICULUM_SHA256, acceptedIntakeVersions: [2, 3], trialActorIsolation: 1,
+    topics: [{ topicId: 'g7:equations', gradeNumber: 7, enabled: true, e2eVerified: false, readiness: 'private_draft', levels: ['b'], questionCounts: [20] }],
+  } } as any; };
+  f.store.enqueue = async (row) => { assert.equal(row.owner_id, subscriber); f.calls.push('enqueue'); return job; };
+  let quota: Record<string, unknown> = { ...daily, ...week };
+  f.store.quota = async () => quota as any;
+  const idle = () => !f.calls.includes('wake') && !f.calls.includes('health') && !f.calls.includes('bot') && !f.calls.includes('enqueue');
+
+  // Sheets left this week: the request goes through as before.
+  assert.equal((await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps)).status, 202);
+  assert.ok(f.calls.includes('enqueue'));
+
+  // Week used up: the status call wakes nothing, and a request is refused with the weekly code.
+  quota = { ...daily, ...week, remainingToday: 0, remainingThisWeek: 0 }; f.calls.length = 0;
+  const used = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+  assert.equal(used.online, false); assert.equal(used.quota.remainingThisWeek, 0); assert.equal(used.quota.weeklyLimit, 4);
+  assert.ok(idle());
+  await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'WEEKLY_GENERATION_LIMIT');
+  assert.ok(idle());
+  // The week outranks the attempts cap, because it is the longer wait.
+  quota = { ...daily, ...week, remainingToday: 0, remainingThisWeek: 0, remainingAttemptsToday: 0 };
+  await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'WEEKLY_GENERATION_LIMIT');
+  // Only today is used up: the daily code, as before.
+  quota = { ...daily, ...week, remainingToday: 0, remainingThisWeek: 4 };
+  await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'DAILY_GENERATION_LIMIT');
+  quota = { ...daily, ...week, remainingToday: 1, remainingThisWeek: 4, remainingAttemptsToday: 0 };
+  await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'DAILY_ATTEMPT_LIMIT');
+  // A sheet still in the making is reported as such, not as a used-up week.
+  quota = { ...daily, ...week, remainingToday: 0, remainingThisWeek: 0 };
+  f.store.list = async () => [{ id: jobId, status: 'running' }];
+  await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 423, 'GENERATION_ACTIVE');
+  // The last sheet of the week (or of the day) is still in the making: a status call keeps waking its worker.
+  for (const state of [{ remainingToday: 0, remainingThisWeek: 0 }, { remainingToday: 0, remainingThisWeek: 4 }, { remainingToday: 1, remainingThisWeek: 1, remainingAttemptsToday: 0 }]) {
+    for (const status of ['queued', 'running']) {
+      quota = { ...daily, ...week, ...state }; f.calls.length = 0;
+      f.store.list = async () => { f.calls.push('list'); return [{ id: jobId, status }]; };
+      const making = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
+      assert.equal(making.online, true, JSON.stringify(state) + status);
+      assert.ok(f.calls.includes('wake') && f.calls.includes('health'));
+      assert.equal(f.calls.filter(call => call === 'list').length, 1, 'the job list is read once');
+      assert.deepEqual(making.jobs, [{ id: jobId, status }]);
+    }
+    // Once it is done or has failed, a used-up cap wakes nothing again.
+    f.calls.length = 0; f.store.list = async () => { f.calls.push('list'); return [{ id: jobId, status: 'needs_review' }, { id: jobId, status: 'failed' }]; };
+    assert.equal((await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json()).online, false);
+    assert.ok(idle()); assert.equal(f.calls.filter(call => call === 'list').length, 1);
+  }
+  // A race the status check missed: the database's own refusal reaches the teacher as the weekly code.
+  quota = { ...daily, ...week }; f.store.list = async () => [];
+  f.store.enqueue = async () => { throw new GenerationStoreError('WEEKLY_GENERATION_LIMIT', 429); };
+  await code(await handleTeacherGeneration(post(input({ lesson: paidLesson })), f.deps), 429, 'WEEKLY_GENERATION_LIMIT');
+});
+
 test('while the generator is closed to subscribers, a paid account is refused before any wake and the owner is not', async () => {
   const subscriber = '66666666-6666-4666-8666-666666666666';
   const paid: GenerationQuota = { mode: 'paid', active: true, plan: 'monthly', paidUntil: '2027-01-02T10:00:00Z', totalLimit: null, remainingTotal: null,
