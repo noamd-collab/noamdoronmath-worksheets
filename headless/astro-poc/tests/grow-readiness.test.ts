@@ -99,15 +99,23 @@ describe('Grow readiness — required legal sections', () => {
     }
   });
 
-  it('the private lesson has its own terms: price, pay first, cancellation and refund', () => {
+  it('the private lesson has its own terms: pay first, cancellation and refund, and no published price', () => {
     const purchase = loadSitePage('purchase-terms');
     const lesson = purchase.blocks.find((block) => block.type === 'h2' && block.id === 'private-lesson');
     assert.ok(lesson, 'the checkout consent links to /purchase-terms#private-lesson');
     const cancel = loadSitePage('cancellation').blocks.find((block) => block.type === 'h2' && block.id === 'private-lesson');
     assert.ok(cancel, 'the checkout consent links to /cancellation#private-lesson');
-    const price = `${PRIVATE_LESSON.priceIls} ש״ח כולל מע״מ`;
+    const price = `${PRIVATE_LESSON.priceIls} ש״ח`;
+    const legalHtml = readFileSync('src/data/site-pages/authoritative/terms-legal.html', 'utf8');
+    for (const [slug, text] of [
+      ['terms', pageText('terms')],
+      ['purchase-terms', pageText('purchase-terms')],
+      ['cancellation', pageText('cancellation')],
+      ['terms-legal.html', legalHtml],
+    ] as const) {
+      assert.equal(text.includes(price), false, `${slug}: the lesson price stays on the payment page`);
+    }
     for (const slug of ['terms', 'purchase-terms']) {
-      assert.ok(pageText(slug).includes(price), `${slug}: lesson price`);
       assert.ok(pageText(slug).includes('משלמים מראש'), `${slug}: pay first`);
     }
     for (const slug of ['purchase-terms', 'cancellation']) {

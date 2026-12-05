@@ -6,13 +6,12 @@ import {
   PRIVATE_LESSON_PAYMENT_NOTE,
   PRIVATE_LESSON_VALUE_BADGE,
   privateLessonAriaLabel,
-  privateLessonOfferText,
 } from '../lib/privateLesson';
 
 /**
- * One private-lesson offer. Topic landings and catalog topic cards share it
- * so the checkout path, price and duration stay in privateLesson.ts. The card
- * links to the checkout page on this site, never straight to the payment page.
+ * One private-lesson offer. Topic landings and catalog topic cards share it.
+ * The amount is not shown here; the checkout page states it. The card links
+ * to the checkout page on this site, never straight to the payment page.
  */
 export function PrivateLessonCta() {
   const headingId = useId();
@@ -22,7 +21,6 @@ export function PrivateLessonCta() {
         {PRIVATE_LESSON_HEADLINE}
       </p>
       <p className="private-lesson__price">
-        <span className="private-lesson__offer">{privateLessonOfferText()}</span>
         <span className="private-lesson__badge">{PRIVATE_LESSON_VALUE_BADGE}</span>
       </p>
       <a

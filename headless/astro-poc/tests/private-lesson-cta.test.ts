@@ -30,7 +30,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RETIRED_PAYMENT_URL =
   'https://pay.grow.link/MTA5MzAw~bffc76f350cb0213e9c97b53a04e493b-NDM3NzM1OQ';
 const CHECKOUT_PATH = '/private-lesson';
-const ARIA_LABEL = 'לתשלום וקביעת שיעור עם נועם, שעה שלמה, 200 שקלים כולל מע״מ.';
+const ARIA_LABEL = 'לתשלום וקביעת שיעור עם נועם, שעה שלמה.';
 
 /** Literal text for use inside a RegExp. */
 function escapeRegExp(text: string): string {
@@ -56,7 +56,7 @@ function renderedLink(html: string): Record<string, string> {
 }
 
 describe('private lesson offer', () => {
-  it('shares one checkout path, price and duration across every card', () => {
+  it('keeps one checkout path and duration, and the price text for the checkout page only', () => {
     assert.equal(PRIVATE_LESSON.checkoutPath, CHECKOUT_PATH);
     assert.equal(PRIVATE_LESSON.priceIls, 200);
     assert.equal(PRIVATE_LESSON.durationLabel, 'שעה שלמה');
@@ -82,13 +82,15 @@ describe('private lesson offer', () => {
     assert.equal(privateLessonAriaLabel(), ARIA_LABEL);
     // מע״מ is written with gershayim (U+05F4), never an ASCII quote.
     assert.ok(privateLessonOfferText().includes('מע״מ'));
-    assert.ok(privateLessonAriaLabel().includes('מע״מ'));
+    assert.equal(privateLessonAriaLabel().includes('200'), false);
+    assert.equal(privateLessonAriaLabel().includes('מע״מ'), false);
   });
 
   it('renders the offer once, with a same-tab link to the checkout page on this site', () => {
     const html = renderToStaticMarkup(createElement(PrivateLessonCta));
     assert.equal(html.split(PRIVATE_LESSON_HEADLINE).length - 1, 1);
-    assert.ok(html.includes(privateLessonOfferText()));
+    assert.equal(html.includes(privateLessonOfferText()), false, 'the card does not state the price');
+    assert.equal(html.includes('200'), false);
     assert.ok(html.includes(PRIVATE_LESSON_VALUE_BADGE));
     assert.ok(html.includes('private-lesson__badge'));
     assert.ok(html.includes(PRIVATE_LESSON_PAYMENT_NOTE));
@@ -104,10 +106,10 @@ describe('private lesson offer', () => {
     assert.equal(link.target, undefined, 'the checkout page opens in the same tab');
     assert.equal(link['aria-label'], ARIA_LABEL);
 
-    // The card never links straight to the payment page, or displays a retired price.
+    // The card never links straight to the payment page, or displays a price.
     assert.equal(html.includes('http'), false);
     assert.equal(html.includes('pay.grow.link'), false);
-    assert.doesNotMatch(html, /(?:180|250) (?:₪|שקלים)/);
+    assert.doesNotMatch(html, /(?:180|200|250)(?:\s)*(?:₪|שקלים)/);
     assert.ok(!/calendly/i.test(html));
   });
 
