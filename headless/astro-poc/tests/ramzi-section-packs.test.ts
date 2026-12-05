@@ -84,3 +84,36 @@ test('a corrupt or untrusted shard fails closed, an unknown file stays missing a
     await assert.rejects(verifyBuiltSectionPacks(root), /changed after generation/);
   } finally { await rm(root,{recursive:true,force:true}); }
 });
+
+test('small neighboring prefixes share a pack and oversized pairs retain independent digests', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ramzi-paired-packs-'));
+  try {
+    const publicData = join(root, 'public/noam-ai');
+    const chat = join(publicData, 'section-chat');
+    const figures = join(publicData, 'section-figures');
+    await mkdir(chat, {recursive:true});
+    await mkdir(figures, {recursive:true});
+    const image = Buffer.from([255,216,255,217]);
+    await writeFile(join(figures, digest(image) + '.jpg'), image);
+    const file = (prefix: string) => join(chat, prefix + '0'.repeat(30) + '.json');
+    for (const prefix of ['10','11']) await writeFile(file(prefix), JSON.stringify({prefix}));
+    // The two bodies fit in 512 KiB together, but their index and header do not.
+    for (const prefix of ['12','13']) await writeFile(file(prefix), JSON.stringify('x'.repeat(256 * 1024 - 16)));
+    const generate = async () => {
+      await generateSectionPacks(root);
+      return JSON.parse(await readFile(join(root, 'src/generated/section-asset-packs.json'), 'utf8'));
+    };
+    const before = await generate();
+    assert.deepEqual(before['10'], before['11']);
+    assert.notEqual(before['12'].sha256, before['13'].sha256);
+    await writeFile(file('11'), JSON.stringify({updated:true}));
+    const after = await generate();
+    assert.deepEqual(after['10'], after['11']);
+    assert.notEqual(after['10'].sha256, before['10'].sha256);
+    assert.deepEqual(after['12'], before['12']);
+    assert.deepEqual(after['13'], before['13']);
+    const packed = await readdir(join(publicData, 'section-packs'));
+    assert.ok(!packed.includes(before['10'].sha256 + '.bin'));
+    assert.ok(packed.includes(after['10'].sha256 + '.bin'));
+  } finally { await rm(root,{recursive:true,force:true}); }
+});

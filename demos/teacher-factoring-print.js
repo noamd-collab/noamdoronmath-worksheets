@@ -108,6 +108,7 @@ let state = {
 };
 let history = [];
 let rendering = false;
+let printRequested = false;
 let printMode = 'marked';
 let printOpener = null;
 let loadToken = 0;
@@ -1495,6 +1496,8 @@ function levelAllows(source) {
 let printGeneration = 0;
 
 function clearPreparedPrint(keepReview = false) {
+  // A print-only change can keep an already prepared Word document.
+  checkWordSelection();
   printGeneration += 1;
   if ($('wizard-print')) $('wizard-print').disabled = true;
   renderTeacherPageCount($('wizard-page-count'));
@@ -1656,9 +1659,10 @@ function bakeMarks(canvas, stage) {
   });
 }
 
-async function paintSheets(root, bake) {
+async function paintSheets(root, bake, options = {}) {
   const stages = root.querySelectorAll('.source-stage');
   for (const stage of stages) {
+    if (options.waitForWord) await options.waitForWord();
     const source = sheets.get(stage.dataset.pdf) || SOURCE;
     const pdf = await loadPdf(source);
     const pageNumber = Number(stage.dataset.page);
@@ -1673,6 +1677,10 @@ async function paintSheets(root, bake) {
   }
 }
 
+function printSourceViewport(page) {
+  return page.getViewport({ scale: 1100 / page.getViewport({ scale: 1 }).width });
+}
+
 async function pageBitmap(pageNumber, source) {
   const active = source || SOURCE;
   const key = pdfCacheKey(active) + ':' + pageNumber;
@@ -1685,8 +1693,7 @@ async function pageBitmap(pageNumber, source) {
   const loading = (async () => {
     const pdf = await loadPdf(active);
     const page = await pdf.getPage(pageNumber);
-    const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: 1100 / base.width });
+    const viewport = printSourceViewport(page);
     const canvas = document.createElement('canvas');
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
@@ -2638,17 +2645,35 @@ async function measureSlices(slices, options) {
   const OUT_W = 1000;
   const fullWidth = Boolean(options && options.fullWidth);
   const measured = [];
+  const dimensions = new Map();
   for (const slice of slices) {
     if (slice.kind === 'level' || slice.kind === 'section' || slice.kind === 'points' || slice.kind === 'answer-heading' || slice.kind === 'question-heading') {
       const dh = slice.kind === 'answer-heading' || slice.kind === 'question-heading' ? 66 : slice.kind === 'section' ? (slice.test ? SECTION_TEST_H : SECTION_REVIEW_H) : (slice.kind === 'points' ? 30 : 36);
       measured.push({ slice, bitmap: null, sw: OUT_W, sh: dh, dh });
       continue;
     }
-    const bitmap = await pageBitmap(slice.page, slice.source || sheets.get(slice.pdfId) || SOURCE);
-    const sw = Math.max(1, slice.box.w * bitmap.width);
-    const sh = Math.max(1, slice.box.h * bitmap.height);
+    const source = slice.source || sheets.get(slice.pdfId) || SOURCE;
+    let bitmap = null;
+    let size;
+    if (options?.deferBitmaps) {
+      // Pagination needs dimensions, not every full-resolution PDF page resident in memory.
+      const key = pdfCacheKey(source) + ':' + slice.page;
+      size = dimensions.get(key);
+      if (!size) {
+        if (options.waitForWord) await options.waitForWord();
+        const pdf = await loadPdf(source);
+        const viewport = printSourceViewport(await pdf.getPage(slice.page));
+        size = { width: Math.floor(viewport.width), height: Math.floor(viewport.height) };
+        dimensions.set(key, size);
+      }
+    } else {
+      bitmap = await pageBitmap(slice.page, source);
+      size = bitmap;
+    }
+    const sw = Math.max(1, slice.box.w * size.width);
+    const sh = Math.max(1, slice.box.h * size.height);
     const dw = slice.geometryContract === 'measured-v1' || slice.kind === 'answer' || (!fullWidth && slice.box.w < 0.5) ? slice.box.w * OUT_W : OUT_W;
-    measured.push({ slice, bitmap, sw, sh, dh: Math.max(1, Math.round(dw * sh / sw)), fullWidth });
+    measured.push({ slice, source, bitmap, sw, sh, dh: Math.max(1, Math.round(dw * sh / sw)), fullWidth });
   }
   return measured;
 }
@@ -2795,34 +2820,79 @@ function paintMeasuredPage(ctx, items, top, scale) {
   });
 }
 
-async function paintPacked(root, exerciseMeasured, answerMeasured, title) {
+function installPrintImageStyles() {
+  if (document.getElementById('teacher-print-images')) return;
+  const style = document.createElement('style');
+  style.id = 'teacher-print-images';
+  style.textContent = `
+    .crop-sheet img[data-print-page]{display:block;width:100%;height:auto;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @media print {
+      .print-area .crop-sheet img[data-print-page]{width:180mm;height:auto;max-height:262mm}
+      .print-area .crop-sheet.has-teacher-note img[data-print-page]{width:auto;max-width:180mm;max-height:calc(246mm - var(--note-h, 0mm));flex:0 0 auto}
+    }`;
+  document.head.appendChild(style);
+}
+
+async function storePrintImage(image, canvas) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('PRINT_IMAGE_ENCODING');
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  image.width = canvas.width;
+  image.height = canvas.height;
+  image.src = data;
+  await image.decode();
+}
+
+async function paintPacked(root, exerciseMeasured, answerMeasured, title, options = {}) {
   const OUT_W = 1000;
   const exercisePages = exerciseMeasured.length ? packShort(exerciseMeasured) : [];
   const answerPages = answerMeasured.length ? packShort(answerMeasured, { answers: true }) : [];
   const packs = exercisePages.concat(answerPages);
   const answerStart = exercisePages.length;
+  // Long worksheets share the same lossless page images across both previews and print.
+  const useImages = options.deferBitmaps && packs.length > 8;
+  const surface = useImages ? '<img data-print-page alt="">' : '<canvas></canvas>';
   root.innerHTML = packs.map((items, index) => (
-    `<figure class="crop-sheet" data-sheet-page="${index + 1}" data-answers="${index >= answerStart ? '1' : '0'}" data-answer-questions="${escapeHTML(JSON.stringify([...new Set(items.map((item) => item.slice.answerKey).filter(Boolean))]))}"><canvas></canvas><figcaption>${index >= answerStart ? 'תשובות' : 'דף תרגול'} ${index + 1} מתוך ${packs.length}</figcaption></figure>`
+    `<figure class="crop-sheet" data-sheet-page="${index + 1}" data-answers="${index >= answerStart ? '1' : '0'}" data-answer-questions="${escapeHTML(JSON.stringify([...new Set(items.map((item) => item.slice.answerKey).filter(Boolean))]))}">${surface}<figcaption>${index >= answerStart ? 'תשובות' : 'דף תרגול'} ${index + 1} מתוך ${packs.length}</figcaption></figure>`
   )).join('');
-  const canvases = root.querySelectorAll('canvas');
+  const surfaces = root.querySelectorAll(useImages ? 'img' : 'canvas');
+  const scratch = useImages ? document.createElement('canvas') : null;
+  if (useImages) installPrintImageStyles();
   if (document.fonts && document.fonts.load) {
     try { await document.fonts.load('28px Heebo'); } catch (error) {}
   }
-  packs.forEach((items, index) => {
-    const answers = index >= answerStart;
-    const room = sheetContentLimit(answers ? 1 : index, !answers);
-    const scale = fittedScale(items, room);
-    const body = fittedHeight(items, scale);
-    const chrome = answers ? SHEET_BASAD_H : (index === 0 ? SHEET_BASAD_H + SHEET_TITLE_H : SHEET_BASAD_H);
-    const canvas = canvases[index];
-    canvas.width = OUT_W;
-    canvas.height = Math.max(chrome + body, 1);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, OUT_W, canvas.height);
-    const usedChrome = paintPageChrome(ctx, OUT_W, answers ? 1 : index, packs.length, answers ? 'תשובות' : title);
-    paintMeasuredPage(ctx, items, usedChrome, scale);
-  });
+  try {
+    for (const [index, items] of packs.entries()) {
+      if (options.waitForWord) await options.waitForWord();
+      const pageItems = [];
+      for (const item of items) {
+        pageItems.push(item.source && !item.bitmap
+          ? { ...item, bitmap: await pageBitmap(item.slice.page, item.source) } : item);
+      }
+      const answers = index >= answerStart;
+      const room = sheetContentLimit(answers ? 1 : index, !answers);
+      const scale = fittedScale(items, room);
+      const body = fittedHeight(items, scale);
+      const chrome = answers ? SHEET_BASAD_H : (index === 0 ? SHEET_BASAD_H + SHEET_TITLE_H : SHEET_BASAD_H);
+      const canvas = scratch || surfaces[index];
+      canvas.width = OUT_W;
+      canvas.height = Math.max(chrome + body, 1);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, OUT_W, canvas.height);
+      const usedChrome = paintPageChrome(ctx, OUT_W, answers ? 1 : index, packs.length, answers ? 'תשובות' : title);
+      paintMeasuredPage(ctx, pageItems, usedChrome, scale);
+      if (useImages) await storePrintImage(surfaces[index], canvas);
+      else if (options.deferBitmaps && index + 1 < packs.length) await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  } finally {
+    if (scratch) scratch.width = scratch.height = 0;
+  }
 }
 
 async function paintShort(root, slices) {
@@ -2994,7 +3064,7 @@ async function answerMeasured(groups, options = {}) {
         gap: 8, block: 'answer:' + answerKey, answerKey, kind: 'answer' });
     });
   }
-  return measureSlices(slices);
+  return measureSlices(slices, options);
 }
 
 async function paintAllShort(root, chosen, blocks, options = {}) {
@@ -3072,9 +3142,9 @@ async function paintAllShort(root, chosen, blocks, options = {}) {
     });
   });
   });
-  const exerciseMeasured = await measureSlices(slices);
+  const exerciseMeasured = await measureSlices(slices, printOptions);
   const answers = await answerMeasured(groups, printOptions);
-  await paintPacked(root, exerciseMeasured, answers, worksheetTitle(ordered));
+  await paintPacked(root, exerciseMeasured, answers, worksheetTitle(ordered), printOptions);
 }
 
 function markedHTML(chosen) {
@@ -3121,8 +3191,8 @@ async function updateShortPrint(plan, printArea, chosen, note, cfg, blocks, opti
   const foot = `<p class="print-source">מקור: ${escapeHTML(chosen.map((question) => question.source && question.source.title).filter((title, index, all) => title && all.indexOf(title) === index).join(' · '))}</p><p class="plan-notes">${escapeHTML(STYLES[state.style].plan)}</p>${note ? `<div class="plan-notes"><strong>הוראות לתלמיד</strong><br>${escapeHTML(note)}</div>` : ''}`;
   plan.innerHTML = head + '<div class="crop-preview"></div>' + foot;
   printArea.innerHTML = '';
-  await paintAllShort(plan.querySelector('.crop-preview'), chosen, blocks, options);
-  await paintAllShort(printArea, chosen, blocks, options);
+  await paintAllShort(printArea, chosen, blocks, { ...options, deferBitmaps: true });
+  copyCanvases(printArea, plan.querySelector('.crop-preview'), true);
   await attachTeacherNote(printArea, note);
 }
 
@@ -3200,37 +3270,113 @@ function paintWordProgress(el, { title, step, percent, seconds }) {
   el.setAttribute('role', 'status');
 }
 
-let wordPending = false;
-async function downloadTeacherWord() {
-  if (wordPending) return;
-  const options = {
+let wordPending = null;
+let wordResult = null;
+const WORD_TIMEOUT_MS = 90000;
+const WORD_FILENAME = 'דף-עבודה-נועם-דורון.docx';
+
+function wordOutputOptions() {
+  return {
     showLevel: $('print-show-level')?.checked ?? true,
     includeAnswers: $('print-include-answers')?.checked ?? true,
   };
-  wordPending = true;
-  const buttons = [...document.querySelectorAll('[data-word-download]')];
-  const messages = [...document.querySelectorAll('[data-word-status]')];
+}
+
+function wordSelectionKey() {
+  return JSON.stringify([state.grade, state.topic, state.level, state.edition, state.blocks, state.selected,
+    $('teacher-note').value.trim(), wordOutputOptions()]);
+}
+
+function paintWordResult(result) {
+  document.querySelectorAll('[data-word-status]').forEach((el) => {
+    el.classList.remove('word-working');
+    el.textContent = result?.text || '';
+    el.hidden = !result;
+    el.setAttribute('role', result?.error ? 'alert' : 'status');
+    if (result?.url) {
+      const link = document.createElement('a');
+      link.href = result.url;
+      link.download = WORD_FILENAME;
+      link.textContent = 'שמירת קובץ ה־Word';
+      el.append(' ', link, '. ', result.details);
+    } else if (result?.retry) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'text-btn';
+      retry.dataset.wordRetry = '';
+      retry.textContent = 'נסו שוב';
+      retry.addEventListener('click', downloadTeacherWord);
+      el.append(' ', retry);
+    }
+  });
+}
+
+function clearWordResult() {
+  if (wordResult?.url) URL.revokeObjectURL(wordResult.url);
+  wordResult = null;
+  paintWordResult(null);
+}
+
+function checkWordSelection() {
+  const active = wordPending || wordResult;
+  if (!active || active.key === wordSelectionKey()) return;
+  if (wordPending) wordPending.controller.abort();
+  clearWordResult();
+}
+
+async function waitForWordExport() {
+  while (wordPending) await wordPending.done;
+}
+
+function clickWordSaveLink() {
+  const links = [...document.querySelectorAll('[data-word-status] a[download]')];
+  const visible = links.find((link) => link.getClientRects().length);
+  (visible || links[0])?.click();
+}
+
+async function downloadTeacherWord() {
+  if (wordPending) return wordPending.done;
+  const key = wordSelectionKey();
+  if (wordResult?.key === key && wordResult.url) {
+    clickWordSaveLink();
+    return;
+  }
+  clearWordResult();
+  const job = { key, controller: new AbortController() };
+  wordPending = job;
+  job.done = prepareWordDownload(job);
+  await job.done;
+}
+
+async function prepareWordDownload(job) {
+  const { signal } = job.controller;
+  const options = wordOutputOptions();
+  const note = $('teacher-note').value.trim();
   const title = options.includeAnswers ? 'מכינים קובץ Word עם השאלות שנבחרו והתשובות לכל הסעיפים…' : 'מכינים קובץ Word לתלמיד עם השאלות שנבחרו, ללא תשובות…';
   const started = Date.now();
   let progress = { step: 'אוספים את השאלות שנבחרו…', percent: 6 };
   const paint = () => {
-    if (!progress) return;
+    if (signal.aborted) return;
     const seconds = Math.floor((Date.now() - started) / 1000);
-    messages.forEach((el) => paintWordProgress(el, { title, ...progress, seconds }));
+    document.querySelectorAll('[data-word-status]').forEach((el) => paintWordProgress(el, { title, ...progress, seconds }));
   };
   const step = (text, percent) => { progress = { step: text, percent }; paint(); };
-  const message = (text, error = false) => {
-    progress = null;
-    messages.forEach((el) => {
-      el.classList.remove('word-working');
-      el.textContent = text; el.hidden = !text; el.setAttribute('role', error ? 'alert' : 'status');
-    });
-  };
-  buttons.forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+  const setBusy = (busy) => document.querySelectorAll('[data-word-download]').forEach((button) => {
+    button.disabled = busy;
+    if (busy) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
+  });
+  setBusy(true);
   paint();
   const ticker = window.setInterval(paint, 1000);
-  const generation = printGeneration;
-  try {
+  const timeoutError = new Error('WORD_TIMEOUT');
+  const deadline = window.setTimeout(() => job.controller.abort(timeoutError), WORD_TIMEOUT_MS);
+  let onAbort;
+  const stopped = new Promise((_, reject) => {
+    onAbort = () => reject(signal.reason);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+  const build = async () => {
     const carried = pageBlocks().flatMap((block) => orderPrintQuestions(block.questions));
     const all = carried.concat(orderPrintQuestions(await resolveChosen()));
     const seen = new Set();
@@ -3240,24 +3386,25 @@ async function downloadTeacherWord() {
       seen.add(key);
       return [{ pdfId: source.pdfId, q: question.q, sourceSha256: source.sourceSha256 }];
     });
-    if (!selection.length) { message('בחרו לפחות שאלה אחת להורדה ל־Word.', true); return; }
-    if (selection.length > 100) { message('אפשר להוריד עד 100 שאלות בקובץ Word אחד.', true); return; }
+    if (!selection.length) return { text: 'בחרו לפחות שאלה אחת להורדה ל־Word.', error: true };
+    if (selection.length > 100) return { text: 'אפשר להוריד עד 100 שאלות בקובץ Word אחד. פצלו את הבחירה לשני קבצים.', error: true };
     step(`אוספים את השאלות שנבחרו (${selection.length})…`, 12);
     const response = await fetch('/api/teacherWordQuestions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ selection }), signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({ selection }), signal,
     });
     const result = await response.json();
     if (!response.ok) {
       if (result.error === 'WORD_CONTEXT_REQUIRED') {
-        message('חלק מהשאלות מפנות לשאלות נוספות. כדי שהדף יהיה שלם, הוסיפו לבחירה: ' + result.required.map(q => `שאלה ${q.q} — ${q.topic}, ${q.levelLabel}`).join('; ') + '.', true); return;
+        return { text: 'חלק מהשאלות מפנות לשאלות נוספות. כדי שהדף יהיה שלם, הוסיפו לבחירה: ' + result.required.map(q => `שאלה ${q.q} — ${q.topic}, ${q.levelLabel}`).join('; ') + '.', error: true };
       }
       if (result.error === 'WORD_CONTENT_UNAVAILABLE') {
-        message('חלק מהשאלות שבחרתם עדיין אינן זמינות לעריכה ב־Word. אפשר להדפיס את הבחירה; קובץ חלקי לא נוצר.', true); return;
+        return { text: 'חלק מהשאלות שבחרתם עדיין אינן זמינות לעריכה ב־Word. אפשר להדפיס את הבחירה; קובץ חלקי לא נוצר.', error: true };
       }
       throw new Error('WORD_REQUEST');
     }
-    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261130-teacher-scope-url');
+    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261205-long-export');
+    if (signal.aborted) throw signal.reason;
     const questions = result.questions.map((question) => {
       const meta = byPdf.get(String(question.id).split(':')[0]);
       return meta?.editionLabel ? { ...question, editionLabel: meta.editionLabel } : question;
@@ -3266,25 +3413,47 @@ async function downloadTeacherWord() {
     let figuresReady = 0;
     const building = () => step('בונים את קובץ ה־Word…', 92);
     const figureStep = () => step(`מכינים את השרטוטים: ${Math.min(figuresReady, figureTotal)} מתוך ${figureTotal}`, 30 + 60 * figuresReady / figureTotal);
-    const loadFigure = async (figure) => {
-      const image = await loadWordFigure(figure);
+    const loadFigure = async (figure, figureSignal) => {
+      const image = await loadWordFigure(figure, figureSignal);
       figuresReady += 1;
       if (figuresReady >= figureTotal) building(); else figureStep();
       return image;
     };
     if (figureTotal) figureStep(); else building();
-    const bytes = await createTeacherDocx({ questions, title: worksheetTitle(all), note: $('teacher-note').value.trim(), ...options }, loadFigure);
-    if (generation !== printGeneration) { message('הבחירה השתנתה בזמן ההכנה. לחצו שוב כדי להוריד את הבחירה המעודכנת.', true); return; }
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'דף-עבודה-נועם-דורון.docx'; document.body.appendChild(link); link.click(); link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    message(options.includeAnswers ? 'קובץ Word מוכן. הטקסט והנוסחאות ניתנים לעריכה; התשובות נמצאות בסוף. שינוי שאלה בקובץ אינו מעדכן אוטומטית את התשובה.' : 'קובץ Word לתלמיד מוכן, ללא תשובות. הטקסט והנוסחאות ניתנים לעריכה.');
-  } catch {
-    message('לא הצלחנו להכין את קובץ Word. הבחירה נשמרה. נסו שוב בעוד רגע.', true);
+    const bytes = await createTeacherDocx({ questions, title: worksheetTitle(all), note, ...options, signal }, loadFigure);
+    return { blob: new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) };
+  };
+  try {
+    const output = await Promise.race([build(), stopped]);
+    if (signal.aborted || job.key !== wordSelectionKey()) return;
+    if (output.blob) {
+      wordResult = { key: job.key, url: URL.createObjectURL(output.blob),
+        text: 'קובץ ה־Word מוכן. אם ההורדה לא התחילה, אפשר לשמור אותו כאן.',
+        details: options.includeAnswers
+          ? 'הטקסט והנוסחאות ניתנים לעריכה. התשובות בסוף הקובץ. עריכת שאלה ב־Word אינה מעדכנת את התשובה.'
+          : 'הקובץ לתלמיד כולל את השאלות בלבד. הטקסט והנוסחאות ניתנים לעריכה.' };
+    } else {
+      wordResult = { key: job.key, ...output };
+    }
+    paintWordResult(wordResult);
+    if (wordResult.url) {
+      // Keep the real link usable even if an automatic click is blocked.
+      try { clickWordSaveLink(); } catch { /* The teacher can still save the file. */ }
+    }
+  } catch (error) {
+    const timedOut = signal.reason === timeoutError;
+    if (job.key !== wordSelectionKey() || (signal.aborted && !timedOut)) return;
+    console.warn('teacher-word-export', timedOut ? 'WORD_TIMEOUT' : 'WORD_BUILD_FAILED');
+    wordResult = { key: job.key, retry: true, error: true, text: timedOut
+      ? 'הכנת קובץ ה־Word ארכה יותר מ־90 שניות. הבחירה נשמרה. אפשר לנסות שוב או לפצל את הדף לשני קבצים.'
+      : 'לא הצלחנו להכין את קובץ ה־Word. הבחירה נשמרה. אפשר לנסות שוב או לפצל את הדף לשני קבצים.' };
+    paintWordResult(wordResult);
   } finally {
     window.clearInterval(ticker);
-    wordPending = false;
-    buttons.forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); });
+    window.clearTimeout(deadline);
+    signal.removeEventListener('abort', onAbort);
+    setBusy(false);
+    wordPending = null;
   }
 }
 
@@ -3307,12 +3476,18 @@ function paintTeacherReview(chosen, blocks, note, scenario, style) {
   panel.hidden = false;
 }
 
-async function updatePrint() {
+async function updatePrint(waitForWord) {
   const generation = ++printGeneration;
   const options = {
     showLevel: $('print-show-level')?.checked ?? true,
     includeAnswers: $('print-include-answers')?.checked ?? true,
   };
+  if (waitForWord) {
+    options.waitForWord = async () => {
+      await waitForWord();
+      if (generation !== printGeneration) throw new Error('PRINT_SELECTION_CHANGED');
+    };
+  }
   if ($('wizard-print')) $('wizard-print').disabled = true;
   renderTeacherPageCount($('wizard-page-count'));
   let mode = printMode;
@@ -3328,6 +3503,8 @@ async function updatePrint() {
     $('dialog-plan').replaceChildren(...plan.childNodes);
     $('print-area').replaceChildren(...printArea.childNodes);
     if (ready) {
+      $('print-area').dataset.printGeneration = String(generation);
+      $('print-area').dataset.printMode = mode;
       if ($('wizard-print')) $('wizard-print').disabled = false;
       renderTeacherPageCount($('wizard-page-count'), $('print-area'));
       for (const id of ['prepare-hint', 'dialog-plan', 'wizard-preview']) {
@@ -3347,6 +3524,10 @@ async function updatePrint() {
       printArea.innerHTML = PRINT_UNPREPARED;
       commit(false);
       return false;
+    }
+    if (waitForWord) {
+      await waitForWord();
+      if (generation !== printGeneration) return false;
     }
     const carried = pageBlocks();
     const savedQuestions = carried.flatMap((block) => block.questions);
@@ -3376,7 +3557,8 @@ async function updatePrint() {
       await updateShortPrint(plan, printArea, chosen, note, cfg, blocks, options);
       return commit();
     }
-    const answers = await answerMeasured(groupsOf(chosen), options);
+    const answerOptions = { ...options, deferBitmaps: true };
+    const answers = await answerMeasured(groupsOf(chosen), answerOptions);
     const head = `<p class="plan-notice">דף המקור המלא. מה שנבחר מסומן על העמוד${options.includeAnswers ? ', והתשובות הסופיות מצורפות בסוף' : ', ללא עמודי תשובות'}.</p>${metaHTML(chosen, cfg)}`;
     const sheetsHtml = markedHTML(chosen);
     const titles = chosen.map((question) => question.source && question.source.pdfUrl).filter((url, index, all) => url && all.indexOf(url) === index);
@@ -3384,10 +3566,11 @@ async function updatePrint() {
     const answerRoot = '<div class="marked-answers"></div>';
     plan.innerHTML = head + sheetsHtml + answerRoot + foot;
     printArea.innerHTML = sheetsHtml + answerRoot;
-    await paintSheets(plan, false);
-    await paintSheets(printArea, true);
-    await paintPacked(plan.querySelector('.marked-answers'), [], answers, worksheetTitle(chosen));
-    await paintPacked(printArea.querySelector('.marked-answers'), [], answers, worksheetTitle(chosen));
+    await paintSheets(plan, false, options);
+    await paintSheets(printArea, true, options);
+    const printedAnswers = printArea.querySelector('.marked-answers');
+    await paintPacked(printedAnswers, [], answers, worksheetTitle(chosen), answerOptions);
+    copyCanvases(printedAnswers, plan.querySelector('.marked-answers'), true);
     await attachTeacherNote(printArea, note);
     return commit();
   } catch (error) {
@@ -3410,7 +3593,7 @@ function reportPrintError(message) {
   target.focus();
 }
 
-async function prepare(mode) {
+async function prepare(mode, waitForWord) {
   if (rendering) return;
   const opener = mode === 'short' ? $('prepare-short') : $('prepare');
   if (!state.selected.length && !state.blocks.length) {
@@ -3426,10 +3609,10 @@ async function prepare(mode) {
   $('prepare').disabled = true;
   if ($('prepare-short')) $('prepare-short').disabled = true;
   try {
-    if (!(await updatePrint())) return;
+    if (!(await updatePrint(waitForWord))) return;
     mode = printMode;
     const ready = mode === 'short'
-      ? $('dialog-plan').querySelector('.crop-sheet canvas')
+      ? $('dialog-plan').querySelector('.crop-sheet canvas, .crop-sheet img[data-print-page]')
       : $('dialog-plan').querySelector('.source-stage canvas');
     if (!ready) {
       announce(mode === 'short' ? 'לא נוצר דף מצומצם. לא הוצגה רשימת קישורים במקום.' : 'לא נוצר סימון. לא הוצגה רשימת קישורים במקום.');
@@ -3603,16 +3786,24 @@ function applyWizard() {
   }
 }
 
-function copyCanvases(from, to) {
+function copyCanvases(from, to, withCaptions = false) {
   to.replaceChildren();
-  from.querySelectorAll('canvas').forEach((canvas) => {
-    const figure = document.createElement('figure');
+  from.querySelectorAll('canvas, img[data-print-page]').forEach((surface) => {
+    const original = surface.closest('.crop-sheet');
+    const figure = original ? original.cloneNode(false) : document.createElement('figure');
     figure.className = 'crop-sheet';
-    const copy = document.createElement('canvas');
-    copy.width = canvas.width;
-    copy.height = canvas.height;
-    copy.getContext('2d').drawImage(canvas, 0, 0);
-    figure.appendChild(copy);
+    if (surface.tagName.toLowerCase() === 'img') {
+      figure.appendChild(surface.cloneNode(false));
+    } else {
+      const copy = document.createElement('canvas');
+      const scale = Math.min(1, 720 / (surface.width || 1));
+      copy.width = Math.round(surface.width * scale);
+      copy.height = Math.round(surface.height * scale);
+      copy.getContext('2d').drawImage(surface, 0, 0, copy.width, copy.height);
+      figure.appendChild(copy);
+    }
+    const caption = withCaptions && original?.querySelector('figcaption');
+    if (caption) figure.appendChild(caption.cloneNode(true));
     to.appendChild(figure);
   });
 }
@@ -3626,16 +3817,40 @@ async function showWizardResult() {
     applyWizard();
     return;
   }
-  preview.textContent = 'מכינים את הדף…';
+  preview.textContent = wordPending ? 'תצוגת ההדפסה תיפתח בתום הכנת קובץ ה־Word.' : 'מכינים את הדף…';
   printMode = 'short';
   try {
-    if (!(await updatePrint())) return;
+    if (!(await updatePrint(waitForWordExport))) return;
     copyCanvases($('print-area'), preview);
     // Keep the current step heading in view; rendering must not move the reader.
   } catch (error) {
     preview.textContent = error && error.code === 'MISSING_ANSWERS'
       ? error.message
       : 'דף המקור לא נטען, ולכן אין הדפסה. אפשר לנסות שוב.';
+  }
+}
+
+async function printTeacherPage() {
+  if (printRequested) return;
+  printRequested = true;
+  try {
+    if (wordPending) {
+      // The native print dialog can pause JavaScript, including the Word deadline.
+      const generation = printGeneration;
+      announce('חלון ההדפסה ייפתח בסיום הכנת קובץ ה־Word.');
+      await waitForWordExport();
+      if (generation !== printGeneration) return;
+    }
+    const area = $('print-area');
+    const ready = area.dataset.printGeneration === String(printGeneration) && area.dataset.printMode === printMode
+      && area.querySelector('canvas, img[data-print-page]');
+    if (!ready && !(await updatePrint(waitForWordExport))) return;
+    window.print();
+  } catch (error) {
+    clearPreparedPrint(state.wizard === 'result');
+    reportPrintError(error.code === 'MISSING_ANSWERS' ? error.message : 'לא הצלחנו לפתוח את ההדפסה. אפשר לנסות שוב.');
+  } finally {
+    printRequested = false;
   }
 }
 
@@ -3667,6 +3882,7 @@ function bind() {
   document.querySelectorAll('[name=style]').forEach((el) => el.addEventListener('change', () => {
     if (!el.checked) return;
     state.style = el.value;
+    clearPreparedPrint();
     render();
   }));
   document.querySelectorAll('[name=level]').forEach((el) => el.addEventListener('change', () => {
@@ -3690,8 +3906,8 @@ function bind() {
       snapshot();
       state.selected = next;
       state.aiPickReasons = {};
-      clearPreparedPrint();
     }
+    clearPreparedPrint();
     render();
   }));
   if ($('edition')) $('edition').addEventListener('change', () => {
@@ -3785,8 +4001,8 @@ function bind() {
     clearPreparedPrint();
     if (state.wizard === 'result') await showWizardResult();
   }));
-  $('prepare').addEventListener('click', () => prepare('marked'));
-  $('prepare-short').addEventListener('click', () => prepare('short'));
+  $('prepare').addEventListener('click', () => prepare('marked', waitForWordExport));
+  $('prepare-short').addEventListener('click', () => prepare('short', waitForWordExport));
   document.querySelectorAll('[data-word-download]').forEach((button) => button.addEventListener('click', () => { void downloadTeacherWord(); }));
   document.querySelectorAll('[data-review-edit]').forEach((button) => button.addEventListener('click', () => {
     const step = button.dataset.reviewEdit;
@@ -3823,28 +4039,14 @@ function bind() {
     state.wizard = WIZARD_ORDER[Math.max(0, index - 1)];
     applyWizard();
   });
-  if ($('wizard-print')) $('wizard-print').addEventListener('click', async () => {
-    try { if (!(await updatePrint())) return; } catch (error) {
-      clearPreparedPrint(true);
-      reportPrintError(error.code === 'MISSING_ANSWERS' ? error.message : 'דף המקור לא נטען. אפשר לנסות שוב.');
-      return;
-    }
-    window.print();
-  });
+  if ($('wizard-print')) $('wizard-print').addEventListener('click', () => printTeacherPage());
   $('print-dialog').addEventListener('close', () => {
     const opener = printOpener;
     if (!opener) return;
     window.setTimeout(() => opener.focus(), 0);
   });
   ['close-dialog', 'back-edit'].forEach((id) => $(id).addEventListener('click', () => $('print-dialog').close()));
-  $('print').addEventListener('click', async () => {
-    try { if (!(await updatePrint())) return; } catch (error) {
-      clearPreparedPrint();
-      reportPrintError(error.code === 'MISSING_ANSWERS' ? error.message : 'דף המקור לא נטען. אפשר לנסות שוב.');
-      return;
-    }
-    window.print();
-  });
+  $('print').addEventListener('click', () => printTeacherPage());
   document.addEventListener('noam-teacher-option', (event) => {
     if (!teacherAiAllowed()) return;
     const goal = event.detail && event.detail.goal;

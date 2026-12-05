@@ -8,6 +8,7 @@ const kinds = [
 ];
 const generatedIndex = 'src/generated/section-asset-packs.json';
 const packDirectory = 'noam-ai/section-packs';
+const pairBudget = 512 * 1024;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function sectionAssetRoute(path) {
@@ -19,6 +20,19 @@ export function sectionAssetRoute(path) {
 
 // Each shard is a 4-byte big-endian index length, a UTF-8 JSON map of
 // filename -> [relative payload offset, byte length], and original file bytes.
+function packItems(items) {
+  const index = {};
+  let offset = 0;
+  for (const { name, bytes } of items) {
+    index[name] = [offset, bytes.length];
+    offset += bytes.length;
+  }
+  const table = Buffer.from(JSON.stringify(index));
+  const header = Buffer.alloc(4);
+  header.writeUInt32BE(table.length);
+  return Buffer.concat([header, table, ...items.map(item => item.bytes)]);
+}
+
 async function makePacks(directory) {
   const buckets = new Map();
   const paths = [];
@@ -41,22 +55,29 @@ async function makePacks(directory) {
   }
   const packs = new Map();
   const descriptor = {};
-  for (const key of [...buckets.keys()].sort()) {
+  const keys = [...buckets.keys()].sort();
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
     const items = buckets.get(key);
-    const index = {};
-    let offset = 0;
-    for (const { name, bytes } of items) {
-      index[name] = [offset, bytes.length];
-      offset += bytes.length;
+    let packed = packItems(items);
+    let pairedKey;
+    // The existing endpoint looks up a digest by prefix. Two small neighboring
+    // prefixes can share one static file without changing any public URL.
+    const prefix = Number.parseInt(key, 16);
+    const neighbor = keys[i + 1];
+    if (prefix % 2 === 0 && neighbor && Number.parseInt(neighbor, 16) === prefix + 1) {
+      const combined = packItems([...items, ...buckets.get(neighbor)]);
+      if (combined.length <= pairBudget) {
+        packed = combined;
+        pairedKey = neighbor;
+        i++;
+      }
     }
-    const table = Buffer.from(JSON.stringify(index));
-    const header = Buffer.alloc(4);
-    header.writeUInt32BE(table.length);
-    const packed = Buffer.concat([header, table, ...items.map(item => item.bytes)]);
     if (packed.length > 2 * 1024 * 1024) throw new Error('Section asset shard exceeds 2 MiB: ' + key);
     const sha256 = digest(packed);
     packs.set(sha256 + '.bin', packed);
     descriptor[key] = { sha256, bytes: packed.length };
+    if (pairedKey) descriptor[pairedKey] = descriptor[key];
   }
   return { packs, descriptor, paths };
 }

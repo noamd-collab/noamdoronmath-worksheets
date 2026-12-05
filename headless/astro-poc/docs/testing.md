@@ -33,5 +33,7 @@ occupy one shard, and every other unit file stays on shard 4.
 `node scripts/run-tests.mjs --check-shards` fails unless those shards are a
 partition of the full unit list. The required check is an aggregator named
 `canonical-unit-tests`; it fails when any shard fails or is cancelled.
+The shards and the aggregator run only when the PR has the `full-ci` label (or on
+manual dispatch); otherwise they are skipped and only `canonical-site-build` runs.
 The original loop map is committed under `tests/fixtures/grade-loops` with a checksum
 and the previously reviewed L14 amendment; the parity check no longer skips.

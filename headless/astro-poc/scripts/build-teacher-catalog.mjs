@@ -24,6 +24,7 @@ const manifestDir = join(repoRoot, 'noam-ai/manifests');
 const richPath = join(repoRoot, 'demos/factoring-grade-9-a-source.json');
 const outDir = join(scriptDir, '../public/teachers');
 const sheetDir = join(outDir, 'sheets');
+const correctedPdfs = JSON.parse(readFileSync(join(scriptDir, '../src/data/worksheet-pdf-corrections.json'), 'utf8'));
 const PDF_BASE = 'https://static.wixstatic.com/ugd/d8e7ad_';
 const measureScript = join(scriptDir, 'measure-label-gaps.py');
 // Worksheet PDFs downloaded while measuring crops. Override with TEACHER_PDF_CACHE.
@@ -251,7 +252,9 @@ function stemBox(exercises, exercise, lineHeight, gaps) {
 }
 
 export function pdfUrl(pdfId) {
-  return PDF_BASE + pdfId + '.pdf';
+  return Object.hasOwn(correctedPdfs, pdfId)
+    ? `/worksheet-pdfs/corrections/${pdfId}.pdf`
+    : PDF_BASE + pdfId + '.pdf';
 }
 
 /** Exact elementary crops include every original subpart and drawing. */
@@ -355,6 +358,7 @@ export function sheetFromManifest(meta, manifest, gaps, options) {
     levelLabel: meta.levelLabel,
     pdfId: meta.pdfId,
     pdfUrl: meta.pdfUrl,
+    ...(meta.expectedSha256 ? { expectedSha256: meta.expectedSha256, sourceSha256: manifest.sourceSha256 } : {}),
     title: meta.title,
     pageCount: manifest.pageCount,
     mode: 'exercise',
@@ -383,6 +387,7 @@ export function buildTeacherCatalog(catalog, registry) {
       sheets: [...(isPdfOnlyTopic(topic) ? [] : topic.levels).map((level) => ({
         pdfId: level.pdfId,
         pdfUrl: pdfUrl(level.pdfId),
+        ...(Object.hasOwn(correctedPdfs, level.pdfId) ? { expectedSha256: correctedPdfs[level.pdfId] } : {}),
         level: level.key,
         levelLabel: level.label,
         title: `${topic.title} · ${level.label}`,
@@ -441,6 +446,13 @@ function cachedPdf(pdfId) {
 }
 
 export async function ensureWorksheetPdf(pdfId) {
+  if (Object.hasOwn(correctedPdfs, pdfId)) {
+    const path = join(outDir, '..', pdfUrl(pdfId));
+    if (createHash('sha256').update(readFileSync(path)).digest('hex') !== correctedPdfs[pdfId]) {
+      throw new Error('TEACHER_CORRECTED_PDF_DIGEST:' + pdfId);
+    }
+    return path;
+  }
   const cached = cachedPdf(pdfId);
   if (cached) return cached;
   mkdirSync(pdfCacheDir, { recursive: true });

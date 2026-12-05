@@ -16,7 +16,7 @@ const out = resolve(process.argv[2] || join(app, 'reports/measured-v1'));
 mkdirSync(out, { recursive: true });
 const printer = readFileSync(resolve(app, '../../demos/teacher-factoring-print.js'), 'utf8');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const names = ['escapeHTML', 'pdfCacheKey', 'loadPdf', 'pageBitmap', 'measuredFragmentSlices',
+const names = ['escapeHTML', 'pdfCacheKey', 'loadPdf', 'printSourceViewport', 'pageBitmap', 'measuredFragmentSlices',
   'measuredSourceLabels', 'measuredSourceDescription', 'measuredQuestionHeading', 'measuredShortSlices',
   'selectedAnswerCrops', 'measuredAnswerCrops', 'answerMeasured', 'levelPrintName', 'measureSlices', 'contentHeight',
   'gapSize', 'fittedHeight', 'fittedScale', 'sheetContentLimit', 'packShort', 'paintPageChrome', 'paintSectionHeading',
