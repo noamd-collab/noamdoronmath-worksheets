@@ -1,3 +1,4 @@
+import { matchesHintSource } from '../lib/partialBaseHints';
 import { fetchVerifiedRows, parsePartialHintIndex, sha256Hex, validPdfId, type PartialHintIndex, type PartialPin, type VerifiedHints } from '../lib/partialWorksheetHints';
 import { fetchSectionIndex, type SectionIndex, type SectionItem, type SectionQuestion } from '../lib/partialRamziSource';
 import { createRamziReaderSession, type HintOrdinal } from '../lib/partialRamziSession';
@@ -275,7 +276,7 @@ export async function openPartialReader(): Promise<void> {
     const index = source ?? hintIndex;
     if (!index) throw new Error('Unregistered worksheet');
     // Keep independently verified hints usable when the optional chat source cannot load.
-    const matchingHints = hintIndex?.editionId === index.editionId && hintIndex.pdfSha256 === index.pdfSha256 ? hintIndex : null;
+    const matchingHints = hintIndex && matchesHintSource(hintIndex,index) ? hintIndex : null;
     element('sheet-title').textContent = index.title;
     const pdfUrl = 'https://static.wixstatic.com/ugd/d8e7ad_'+id+'.pdf';
     const readerWindow = window as ReaderWindow;
