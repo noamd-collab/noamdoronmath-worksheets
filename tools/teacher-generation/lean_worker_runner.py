@@ -8,6 +8,7 @@ and never modifies any skill file on disk.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import hashlib
 import io
@@ -426,6 +427,7 @@ def _run_lean_job_body(
 ) -> tuple[dict, Path]:
     import catalog_registry
     import cloud_author_adapter as caa
+    import coordinate_system_fast as csf
     import rule_extractor
     from run_cloud_experiment import _catalog_title_and_rule
     import teacher_generator as tg
@@ -487,6 +489,35 @@ def _run_lean_job_body(
         if isinstance(ctd, dict) and type(ctd.get("reasoning_tokens")) is int:
             agg_usage["reasoning_tokens"] += ctd["reasoning_tokens"]
 
+    def _record_call_meta(call_meta: dict, *, is_repair: bool) -> None:
+        measured["provider"] = "openai"
+        measured["providerCalled"] = True
+        measured["requestedModel"] = chosen_model
+        if "responseModel" in call_meta:
+            measured["responseModel"] = call_meta["responseModel"]
+        if "responseReceived" in call_meta:
+            measured["responseReceived"] = call_meta["responseReceived"]
+        for k in ("httpStatus", "attempts", "finishReason", "providerError", "timeoutPhase", "replyDefect", "httpDiagnostic"):
+            if k in call_meta:
+                measured[k] = call_meta[k]
+        if "httpStatus" in call_meta:
+            state["httpStatus"] = call_meta["httpStatus"]
+        else:
+            state.pop("httpStatus", None)
+        if "providerError" in call_meta:
+            state["providerError"] = call_meta["providerError"]
+        else:
+            state.pop("providerError", None)
+        _accumulate_usage(call_meta.get("usage") or {})
+        usage_out = {k: agg_usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens") if agg_usage[k] > 0}
+        if agg_usage["cached_tokens"] > 0:
+            usage_out["prompt_tokens_details"] = {"cached_tokens": agg_usage["cached_tokens"]}
+        if agg_usage["reasoning_tokens"] > 0:
+            usage_out["completion_tokens_details"] = {"reasoning_tokens": agg_usage["reasoning_tokens"]}
+        measured["usage"] = usage_out
+        if is_repair:
+            measured["correctionRequested"] = True
+
     def _call_openai(req_body: dict, is_repair: bool) -> dict:
         if lost_check():
             raise RuntimeError("JOB_LEASE_LOST")
@@ -497,44 +528,71 @@ def _run_lean_job_body(
         try:
             reply = request_author_json(endpoint, key, req_body, call_meta, LEAN_CALL_TIMEOUT_SECONDS)
         finally:
-            measured["provider"] = "openai"
-            measured["providerCalled"] = True
-            measured["requestedModel"] = chosen_model
-            if "responseModel" in call_meta:
-                measured["responseModel"] = call_meta["responseModel"]
-            if "responseReceived" in call_meta:
-                measured["responseReceived"] = call_meta["responseReceived"]
-            for k in ("httpStatus", "attempts", "finishReason", "providerError", "timeoutPhase", "replyDefect", "httpDiagnostic"):
-                if k in call_meta:
-                    measured[k] = call_meta[k]
-            if "httpStatus" in call_meta:
-                state["httpStatus"] = call_meta["httpStatus"]
-            else:
-                state.pop("httpStatus", None)
-            if "providerError" in call_meta:
-                state["providerError"] = call_meta["providerError"]
-            else:
-                state.pop("providerError", None)
-            _accumulate_usage(call_meta.get("usage") or {})
-            usage_out = {k: agg_usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens") if agg_usage[k] > 0}
-            if agg_usage["cached_tokens"] > 0:
-                usage_out["prompt_tokens_details"] = {"cached_tokens": agg_usage["cached_tokens"]}
-            if agg_usage["reasoning_tokens"] > 0:
-                usage_out["completion_tokens_details"] = {"reasoning_tokens": agg_usage["reasoning_tokens"]}
-            measured["usage"] = usage_out
-            if is_repair:
-                measured["correctionRequested"] = True
+            _record_call_meta(call_meta, is_repair=is_repair)
         if not isinstance(reply, dict):
             reject("INVALID_MODEL_OUTPUT", "Model reply must be a JSON object")
         return reply
 
+    def _call_openai_parallel(shard_bodies: list[dict]) -> list[dict]:
+        if lost_check():
+            raise RuntimeError("JOB_LEASE_LOST")
+        if time.monotonic() - claimed >= LEAN_MODEL_WINDOW_SECONDS:
+            reject("PROVIDER_UNAVAILABLE", "Model call window expired before completion")
+        set_phase("authoring")
+        shard_metas: list[dict] = [{} for _ in shard_bodies]
+
+        def _run_shard(idx_and_body: tuple[int, dict]) -> dict:
+            s_idx, s_body = idx_and_body
+            if lost_check():
+                raise RuntimeError("JOB_LEASE_LOST")
+            return request_author_json(endpoint, key, s_body, shard_metas[s_idx], LEAN_CALL_TIMEOUT_SECONDS)
+
+        try:
+            with ThreadPoolExecutor(max_workers=min(4, len(shard_bodies))) as pool:
+                replies = list(pool.map(_run_shard, enumerate(shard_bodies)))
+        finally:
+            for sm in shard_metas:
+                if sm:
+                    _record_call_meta(sm, is_repair=False)
+        for rep in replies:
+            if not isinstance(rep, dict):
+                reject("INVALID_MODEL_OUTPUT", "Model reply must be a JSON object")
+        return replies
+
+    use_fast_coord = (
+        csf.eligible_for_fast_coordinate_author(lean_lesson)
+        and os.environ.get("TEACHER_DISABLE_FAST_COORDINATE") != "1"
+    )
+    use_parallel_ai = (
+        not use_fast_coord
+        and os.environ.get("TEACHER_PARALLEL_AUTHOR") == "1"
+        and int(lean_lesson.get("questionCount") or 0) >= 12
+    )
+
     try:
-        state["attempts"] = 1
-        raw_v2 = _call_openai(body, is_repair=False)
+        if use_fast_coord:
+            state["attempts"] = 0
+            measured["providerCalled"] = False
+            measured["responseReceived"] = False
+            raw_v2 = csf.author_fast_coordinate_v2(lean_lesson)
+        elif use_parallel_ai:
+            state["attempts"] = 1
+            shard_bodies = caa.build_parallel_shard_request_bodies(
+                config=cfg, lesson=lean_lesson, extracted_rules=rules
+            )
+            if len(shard_bodies) > 1:
+                shard_replies = _call_openai_parallel(shard_bodies)
+                raw_v2 = caa.merge_parallel_shard_drafts(shard_replies, lesson=lean_lesson)
+            else:
+                raw_v2 = _call_openai(shard_bodies[0], is_repair=False)
+        else:
+            state["attempts"] = 1
+            raw_v2 = _call_openai(body, is_repair=False)
         state["stage"] = "source"
         allow_figures = bool((rules.get("figurePolicy") or {}).get("geometryFiguresAllowed"))
         last_attempt_draft = deepcopy(raw_v2)
         repaired_slots_count = 0
+        effective_max_calls = 1 if use_fast_coord else (2 if use_parallel_ai else LEAN_MAX_CALLS)
 
         def _repair_slot_cb(*, empty_slots: list[int], refusals: list[dict]) -> dict:
             nonlocal last_attempt_draft, repaired_slots_count
@@ -574,8 +632,8 @@ def _run_lean_job_body(
             grade=grade,
             requested_count=int(lean_lesson["questionCount"]),
             eval_fn=caa.safe_eval_math_expr,
-            repair_slot_fn=_repair_slot_cb,
-            max_calls=LEAN_MAX_CALLS,
+            repair_slot_fn=None if use_fast_coord else _repair_slot_cb,
+            max_calls=effective_max_calls,
             allow_figures=allow_figures,
             topic_meta=entry,
         )
