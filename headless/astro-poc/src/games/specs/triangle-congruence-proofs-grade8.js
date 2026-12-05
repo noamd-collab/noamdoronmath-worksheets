@@ -61,6 +61,7 @@
       + tick(200, 40, 70, 230, 1) + tick(200, 40, 330, 230, 1) + tick(70, 230, 200, 230, 2) + tick(200, 230, 330, 230, 2)
       + svgText(200, 30, 'A', 17) + svgText(52, 248, 'B', 17) + svgText(348, 248, 'C', 17) + svgText(200, 252, 'D', 17, MAIN));
     var row = 0, box = ctx.extra('');
+    box.hidden = false;
     function render() {
       var h = '<table style="width:100%;border-collapse:collapse;margin-bottom:8px"><tr><th>שורה</th><th>נימוק</th></tr>';
       ROWS1.forEach(function (r, i) {
@@ -117,6 +118,7 @@
       + svgText(24, 218, 'A', 17) + svgText(246, 220, 'B', 17) + svgText(378, 52, 'C', 17) + svgText(156, 48, 'D', 17)
       + svgText(140, 195, '∠BAC', 13, '#b45309') + svgText(290, 80, '∠DCA', 13, '#b45309'));
     var filled = [-1, -1, -1], active = 0, skip = false, drag = null, box = ctx.extra('');
+    box.hidden = false;
     var html = '<div role="group" aria-label="סדר ההתאמה" data-rows style="display:grid;gap:6px">';
     ['A', 'B', 'C'].forEach(function (v, i) {
       html += '<button type="button" data-row="' + i + '" style="' + BTN + 'display:flex;justify-content:space-between;gap:8px;width:100%">'
@@ -204,6 +206,7 @@
       + '<path d="M201 212 L219 212 L219 230" fill="none" stroke="' + WARM + '" stroke-width="3"/>'
       + svgText(201, 30, 'A', 17) + svgText(52, 248, 'B', 17) + svgText(350, 248, 'C', 17) + svgText(201, 252, 'D', 17, MAIN));
     var ord = [4, 0, 3, 2, 1], box = ctx.extra(''), solved = false, drag = null;
+    box.hidden = false;
     function render(focusAt) {
       var h = '<div role="group" aria-label="שורות ההוכחה" data-list style="display:grid;gap:6px">';
       ord.forEach(function (id, pos) {
@@ -275,6 +278,7 @@
       + svgText(105, 176, '50°', 14, '#b45309') + svgText(150, 176, '60°', 14, '#b45309') + svgText(105, 210, '7', 14, MAIN)
       + svgText(205, 130, '≅', 28, WARM));
     var vals = [0, 0, 0], done = false, box = ctx.extra('');
+    box.hidden = false;
     var h = '<div role="group" aria-label="ערכי המסקנה" style="display:grid;gap:8px">';
     FIELDS.forEach(function (f, i) {
       h += '<div dir="ltr" style="display:flex;gap:6px;align-items:center;justify-content:center">'
