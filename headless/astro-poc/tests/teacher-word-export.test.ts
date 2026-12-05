@@ -3,21 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { DOMParser } from 'linkedom';
+import { unzipStored } from './helpers/teacherWordZip';
 import { createTeacherDocx, mathXml, richXml, tableXml, zipFiles } from '../public/teachers/teacher-word-export.js';
 import { selectWordQuestions } from '../src/lib/teacherWordSelection';
 
 const encoded = JSON.parse(readFileSync(new URL('../src/data/teacher-word-content.json', import.meta.url), 'utf8'));
 const bank = JSON.parse(gunzipSync(Buffer.from(encoded.gzipBase64, 'base64')).toString());
-function unzipStored(bytes: Uint8Array) {
-  const b = Buffer.from(bytes), files: Record<string, string> = {}; let at = 0;
-  while (b.readUInt32LE(at) === 0x04034b50) {
-    assert.equal(b.readUInt16LE(at + 8), 0);
-    const size = b.readUInt32LE(at + 18), n = b.readUInt16LE(at + 26), extra = b.readUInt16LE(at + 28);
-    const name = b.subarray(at + 30, at + 30 + n).toString(); const start = at + 30 + n + extra;
-    files[name] = b.subarray(start, start + size).toString(); at = start + size;
-  }
-  assert.equal(b.readUInt32LE(at), 0x02014b50); return files;
-}
 const fixture = (id = 'a'.repeat(32) + ':2') => ({ id, q: 2, topic: 'שברים', levelLabel: 'רמה א׳', text: 'חשבו $x^2 + \\f{1}{2}$.', items: [
   { label: 'א', text: 'נתון $x=3$.', answer: '$\\f{19}{2}$' },
   { label: 'ב', text: 'נתון $x=4$.', answer: '$\\f{33}{2}$' },
