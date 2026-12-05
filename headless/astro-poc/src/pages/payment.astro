@@ -342,7 +342,6 @@ const plans = [
     const totalNodes = document.querySelectorAll('[data-plan-total]');
     const periodNodes = document.querySelectorAll('[data-plan-period]');
     const consentNodes = document.querySelectorAll('[data-plan-consent]');
-    const singlePaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-single]');
     const recurringPaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-recurring]');
     // A visitor fills the form before signing in. The details wait in this tab
     // only (lib/checkoutDraft.ts), are never sent before sign-in, and are removed
@@ -366,7 +365,6 @@ const plans = [
 
     function syncSummary() {
       const plan = selectedPlan();
-      if (singlePaymentMethods) singlePaymentMethods.hidden = plan !== 'yearly';
       if (recurringPaymentMethods) recurringPaymentMethods.hidden = plan !== 'monthly';
       const login = form?.querySelector('[data-checkout-login]');
       if (login instanceof HTMLAnchorElement) login.href = checkoutSignInPath(plan);
