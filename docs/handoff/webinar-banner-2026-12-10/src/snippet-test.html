@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webinar banner snippet test</title>
+<style>
+@font-face{font-family:"Secular One";src:url("assets/SecularOne-Regular.ttf") format("truetype");font-weight:400;font-display:block}
+@font-face{font-family:Heebo;src:url("assets/Heebo-VariableFont_wght.ttf") format("truetype");font-weight:100 900;font-display:block}
+body{margin:24px;background:#e6e4e0;font-family:Heebo,Arial,sans-serif}
+</style>
+</head>
+<body>
+<!--
+  Noam Doron Math — webinar homepage banner (chosen variant A).
+  Desktop: 1200×160 horizontal strip.
+  Mobile (max-width: 699.98px): stacked 390-wide layout (headline, date+Meet icon, full-width CTA).
+
+  Official Google Meet 2026 product icon, used unmodified:
+    https://www.gstatic.com/images/branding/productlogos/meet_2026/v2/web/192px.svg
+    (copy also at assets/meet_2026_official.svg)
+
+  Animation: 1.8s soft pulse (scale 1.00–1.08) + expanding glow ring.
+  Frequency: 0.56 Hz — under the 3 flashes/sec accessibility limit.
+  Live CSS: animation-iteration-count: 3 (pulse stops after 3 loops).
+  Respects prefers-reduced-motion.
+
+  Dismiss: close X at the physical top-left (RTL end). aria-label="סגירת הבאנר".
+  44px tap target, ~24px muted-navy glyph. Click collapses the banner and stores
+  webinar-2026-12-10-dismissed in localStorage for 7 days.
+  Auto-hides after data-hide-after="2026-12-10T20:15:00+02:00".
+
+  Placement: inline in the page flow — not a popup, overlay, or sticky bar.
+  Recommended: homepage under the hero, top of the teachers area, top of the login page.
+  On mobile, show only on the homepage and the login page.
+
+  CTA href is a placeholder — replace #webinar-register with the registration URL before launch.
+  Requires Secular One + Heebo (site fonts) and dir=rtl on a parent or on this section.
+-->
+<style>
+  html.nd-webinar-hide .nd-webinar-banner{display:none!important}
+  .nd-webinar-banner{
+    --navy:#17233f; --teal:#1a8a80; --gold:#f0b429; --coral:#e8684a; --paper:#faf8f5;
+    position:relative;
+    box-sizing:border-box;
+    width:100%;
+    max-width:1200px;
+    min-height:160px;
+    max-height:480px;
+    margin-inline:auto;
+    overflow:hidden;
+    direction:rtl;
+    background:var(--paper);
+    color:var(--navy);
+    border:1.5px solid rgba(23,35,63,.16);
+    font-family:Heebo, "Heebo Fallback", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:opacity .32s ease, max-height .4s ease, margin .4s ease, padding .4s ease, border-width .4s ease, min-height .4s ease;
+  }
+  .nd-webinar-banner.is-dismissed{
+    opacity:0;
+    max-height:0 !important;
+    min-height:0 !important;
+    margin-block:0;
+    padding-block:0;
+    border-width:0;
+    pointer-events:none;
+  }
+  .nd-webinar-banner *,
+  .nd-webinar-banner *::before,
+  .nd-webinar-banner *::after{box-sizing:border-box}
+  .nd-webinar-banner bdi{unicode-bidi:isolate;direction:ltr;font-style:normal}
+  .nd-webinar-banner .edge{
+    position:absolute;top:0;bottom:0;width:12px;z-index:3;
+    display:flex;flex-direction:row;
+  }
+  .nd-webinar-banner .edge i{display:block;height:100%}
+  .nd-webinar-banner .edge .n{width:7px;background:var(--navy)}
+  .nd-webinar-banner .edge .g{width:5px;background:var(--gold)}
+  .nd-webinar-banner .edge-right{right:0}
+  .nd-webinar-banner .edge-left{left:0}
+  .nd-webinar-banner .bsd{
+    position:absolute;top:8px;right:24px;z-index:5;
+    font-weight:800;font-size:14px;line-height:1;
+    color:var(--navy);pointer-events:none;white-space:nowrap;
+  }
+  .nd-webinar-banner .dismiss{
+    position:absolute;
+    z-index:8;
+    top:0;
+    left:12px; /* physical left = RTL end, after the accent bar; בס״ד is top-right */
+    width:44px;height:44px;
+    display:flex;align-items:center;justify-content:center;
+    margin:0;padding:0;border:0;
+    background:transparent;
+    color:rgba(23,35,63,.55);
+    cursor:pointer;
+    border-radius:8px;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  .nd-webinar-banner .dismiss svg{display:block;width:24px;height:24px}
+  .nd-webinar-banner .dismiss:hover,
+  .nd-webinar-banner .dismiss:focus-visible{
+    color:var(--navy);
+    background:rgba(23,35,63,.08);
+    outline:none;
+  }
+  .nd-webinar-banner .inner{
+    position:relative;z-index:2;
+    display:grid;
+    grid-template-columns:1fr auto auto;
+    grid-template-rows:auto auto;
+    grid-template-areas:
+      "head date icon"
+      "head cta  icon";
+    align-items:center;
+    column-gap:14px;
+    row-gap:8px;
+    min-height:160px;
+    padding:18px 36px;
+  }
+  .nd-webinar-banner .cell-h{grid-area:head;min-width:0}
+  .nd-webinar-banner .cell-d{grid-area:date}
+  .nd-webinar-banner .cell-i{grid-area:icon;align-self:center}
+  .nd-webinar-banner .cell-c{grid-area:cta}
+  .nd-webinar-banner h1{
+    display:flex;flex-direction:row;flex-wrap:nowrap;
+    align-items:baseline;justify-content:flex-start;gap:.28em;
+    margin:0;
+    font-family:"Secular One","Secular One Fallback",serif;
+    font-weight:400;font-size:22px;line-height:1.2;
+    color:var(--navy);white-space:nowrap;
+  }
+  .nd-webinar-banner h1 .l2{display:contents}
+  .nd-webinar-banner .date{
+    background:#fff;
+    border:1.5px solid rgba(23,35,63,.16);
+    border-radius:12px;
+    padding:7px 14px 8px;
+    box-shadow:0 1px 0 rgba(23,35,63,.04);
+    text-align:center;
+  }
+  .nd-webinar-banner .date-row{
+    display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:7px;
+    font-weight:700;font-size:13.5px;line-height:1.2;
+  }
+  .nd-webinar-banner .date .dot{opacity:.7}
+  .nd-webinar-banner .date .meet{font-weight:800;color:var(--teal);letter-spacing:.01em}
+  .nd-webinar-banner .cta{
+    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;
+    background:var(--navy);color:#fff;
+    font-family:inherit;font-weight:800;font-size:15px;line-height:1;
+    padding:10px 16px 11px;border:0;border-radius:12px;
+    text-decoration:none;white-space:nowrap;cursor:pointer;
+    box-shadow:2px 2px 0 var(--gold);
+  }
+  .nd-webinar-banner .cta .arrow{direction:ltr;unicode-bidi:isolate}
+  .nd-webinar-banner .meet-sign{
+    position:relative;flex:none;
+    width:88px;height:88px;
+    display:grid;place-items:center;
+  }
+  .nd-webinar-banner .meet-sign .logo{
+    width:88px;height:88px;display:block;position:relative;z-index:2;
+    transform-origin:center center;
+    animation:meet-pulse 1.8s ease-in-out 3 both;
+  }
+  .nd-webinar-banner .meet-sign .pulse-ring{
+    position:absolute;z-index:1;width:88px;height:88px;border-radius:50%;
+    pointer-events:none;transform-origin:center center;
+    box-shadow:0 0 0 2px rgba(240,180,41,.55), 0 0 16px 2px rgba(240,180,41,.28);
+    animation:meet-ring 1.8s ease-out 3 both;
+  }
+  @keyframes meet-pulse{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.08)}
+  }
+  @keyframes meet-ring{
+    0%{transform:scale(1);opacity:0}
+    18%{transform:scale(1.08);opacity:.5}
+    70%{transform:scale(1.42);opacity:0}
+    100%{transform:scale(1.42);opacity:0}
+  }
+  @media (max-width: 699.98px){
+    .nd-webinar-banner{min-height:0}
+    .nd-webinar-banner .bsd{top:8px;right:20px;font-size:13px}
+    .nd-webinar-banner .inner{
+      grid-template-columns:1fr auto;
+      grid-template-rows:auto auto auto;
+      grid-template-areas:
+        "head head"
+        "date icon"
+        "cta  cta";
+      align-items:center;
+      column-gap:10px;
+      row-gap:10px;
+      min-height:0;
+      padding:32px 16px 14px;
+    }
+    .nd-webinar-banner h1{
+      flex-direction:column;align-items:flex-start;gap:0;
+      font-size:20px;line-height:1.25;white-space:normal;
+    }
+    .nd-webinar-banner h1 .lead{white-space:nowrap}
+    .nd-webinar-banner h1 .l2{
+      display:flex;flex-direction:row;align-items:baseline;
+      justify-content:flex-start;gap:.28em;white-space:nowrap;
+    }
+    .nd-webinar-banner .date{padding:8px 10px 9px}
+    .nd-webinar-banner .date-row{flex-wrap:wrap;gap:4px 7px;font-size:13px}
+    .nd-webinar-banner .meet-sign,
+    .nd-webinar-banner .meet-sign .logo,
+    .nd-webinar-banner .meet-sign .pulse-ring{width:68px;height:68px}
+    .nd-webinar-banner .cta{
+      width:100%;min-height:48px;font-size:16px;padding:14px 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .nd-webinar-banner .meet-sign .logo,
+    .nd-webinar-banner .meet-sign .pulse-ring{animation:none}
+  }
+</style>
+<script>
+(function(){
+  var KEY='webinar-2026-12-10-dismissed';
+  var TTL=7*24*60*60*1000;
+  var hideAfter=Date.parse('2026-12-10T20:15:00+02:00');
+  try{
+    if(Number.isFinite(hideAfter)&&Date.now()>=hideAfter){
+      document.documentElement.classList.add('nd-webinar-hide');
+      return;
+    }
+    var ts=parseInt(localStorage.getItem(KEY),10);
+    if(Number.isFinite(ts)&&(Date.now()-ts)<=TTL){
+      document.documentElement.classList.add('nd-webinar-hide');
+    }else if(Number.isFinite(ts)){
+      localStorage.removeItem(KEY);
+    }
+  }catch(e){}
+})();
+</script>
+
+<section class="nd-webinar-banner" dir="rtl" lang="he" aria-label="וובינר חינמי למורים למתמטיקה" data-hide-after="2026-12-10T20:15:00+02:00">
+  <div class="edge edge-right" aria-hidden="true"><i class="g"></i><i class="n"></i></div>
+  <div class="edge edge-left" aria-hidden="true"><i class="n"></i><i class="g"></i></div>
+  <button type="button" class="dismiss" aria-label="סגירת הבאנר">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M7.05 6.34a1 1 0 0 0-1.41 1.41L10.59 12l-4.95 4.95a1 1 0 1 0 1.41 1.41L12 13.41l4.95 4.95a1 1 0 0 0 1.41-1.41L13.41 12l4.95-4.95a1 1 0 0 0-1.41-1.41L12 10.59 7.05 6.34z"/>
+    </svg>
+  </button>
+  <div class="bsd">בס&#x05F4;ד</div>
+  <div class="inner">
+    <div class="cell-h">
+      <h1 dir="rtl">
+        <span class="lead">וובינר חינמי בלייב:</span>
+        <span class="l2" dir="rtl"><bdi dir="ltr">AI</bdi><span class="rest">למורים למתמטיקה — ישר מהשטח</span></span>
+      </h1>
+    </div>
+    <div class="date cell-d" dir="rtl">
+      <div class="date-row">
+        <span class="when">יום חמישי <bdi dir="ltr">10.12</bdi></span>
+        <span class="dot">·</span>
+        <bdi dir="ltr">20:15</bdi>
+        <span class="dot">·</span>
+        <bdi dir="ltr" class="meet">Google Meet</bdi>
+      </div>
+    </div>
+    <div class="meet-sign cell-i" role="img" aria-label="Google Meet">
+      <span class="pulse-ring" aria-hidden="true"></span>
+      <img class="logo" src="assets/meet_2026_official.svg" width="88" height="88" alt="Google Meet">
+    </div>
+    <!-- TODO: replace href with the registration URL before launch. -->
+    <a class="cta cell-c" href="#webinar-register">
+      <span>לשמירת מקום בחינם</span>
+      <span class="arrow" dir="ltr" aria-hidden="true">←</span>
+    </a>
+  </div>
+</section>
+<script>
+(function(){
+  var root=document.querySelector('.nd-webinar-banner');
+  if(!root) return;
+  var KEY='webinar-2026-12-10-dismissed';
+  var TTL=7*24*60*60*1000;
+  var hideAfterAttr=root.getAttribute('data-hide-after')||'2026-12-10T20:15:00+02:00';
+  var hideAt=Date.parse(hideAfterAttr);
+
+  function shouldHide(){
+    if(Number.isFinite(hideAt)&&Date.now()>=hideAt) return true;
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(!raw) return false;
+      var ts=parseInt(raw,10);
+      if(!Number.isFinite(ts)||(Date.now()-ts)>TTL){
+        localStorage.removeItem(KEY);
+        return false;
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function hide(animate){
+    document.documentElement.classList.add('nd-webinar-hide');
+    if(!animate){
+      root.setAttribute('hidden','');
+      root.setAttribute('aria-hidden','true');
+      return;
+    }
+    document.documentElement.classList.remove('nd-webinar-hide');
+    root.classList.add('is-dismissed');
+    var done=function(){
+      root.setAttribute('hidden','');
+      root.setAttribute('aria-hidden','true');
+      document.documentElement.classList.add('nd-webinar-hide');
+    };
+    root.addEventListener('transitionend', done, {once:true});
+    setTimeout(done, 500);
+  }
+
+  if(shouldHide()){ hide(false); return; }
+
+  var btn=root.querySelector('.dismiss');
+  if(btn){
+    btn.addEventListener('click', function(){
+      try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
+      hide(true);
+    });
+  }
+})();
+</script>
+</body>
+</html>

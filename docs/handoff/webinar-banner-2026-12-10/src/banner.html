@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>באנר וובינר — נועם דורון מתמטיקה</title>
+<style>
+@font-face{font-family:"SecularLocal";src:url("assets/SecularOne-Regular.ttf") format("truetype");font-display:block}
+@font-face{font-family:"HeeboLocal";src:url("assets/Heebo-VariableFont_wght.ttf") format("truetype");font-weight:100 900;font-display:block}
+
+:root{
+  --navy:#17233f;
+  --teal:#1a8a80;
+  --gold:#f0b429;
+  --coral:#e8684a;
+  --paper:#faf8f5;
+  --white:#ffffff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{margin:0;padding:0}
+body{
+  font-family:"HeeboLocal",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  color:var(--navy);
+  background:#fff;
+}
+bdi{unicode-bidi:isolate;direction:ltr;font-style:normal}
+
+/* ===== Single banner ===== */
+body.shot{width:1200px;height:320px;overflow:hidden;background:transparent}
+body.shot.slim-200{height:200px}
+body.shot.slim-160{height:160px}
+.banner{
+  position:relative;
+  width:1200px;height:320px;
+  overflow:hidden;
+  display:block;
+}
+.banner.slim-200{height:200px}
+.banner.slim-160{height:160px}
+
+/* בס״ד — top-right, U+05F4, never overlaps copy */
+.bsd{
+  position:absolute;
+  top:16px;right:22px;
+  z-index:5;
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:800;
+  font-size:18px;
+  line-height:1;
+  letter-spacing:0;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+.inner{
+  position:relative;
+  z-index:2;
+  height:100%;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:40px;
+  padding:44px 52px 36px 44px;
+}
+.copy{flex:1 1 auto;min-width:0;text-align:right}
+.actions{
+  flex:0 0 300px;
+  width:300px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:14px;
+}
+
+.tag{
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:800;
+  font-size:15px;
+  line-height:1;
+  padding:7px 14px 8px;
+  border-radius:999px;
+  margin-bottom:12px;
+  white-space:nowrap;
+}
+h1{
+  font-family:"SecularLocal",serif;
+  font-weight:400;
+  font-size:32px;
+  line-height:1.18;
+  letter-spacing:0;
+  margin:0 0 10px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start; /* RTL: pack lines to the right */
+  direction:rtl;
+}
+h1 .l1{display:block}
+h1 .l2{
+  display:flex;
+  flex-direction:row;
+  align-items:baseline;
+  justify-content:flex-start; /* RTL: AI (first) sits on the right */
+  gap:0.28em;
+  direction:rtl;
+  white-space:nowrap;
+}
+h1 .l2 .rest{white-space:nowrap}
+h1.oneline{
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:baseline;
+  justify-content:flex-start;
+  gap:0.28em;
+  margin:0;
+  white-space:nowrap;
+}
+h1.oneline .lead,
+h1.oneline .rest{white-space:nowrap}
+.sub{
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:500;
+  font-size:17px;
+  line-height:1.4;
+  margin:0;
+  max-width:760px;
+}
+
+.date{
+  border-radius:14px;
+  padding:12px 16px 13px;
+  text-align:center;
+  font-family:"HeeboLocal",sans-serif;
+}
+.date-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-weight:700;
+  font-size:15px;
+  line-height:1.35;
+}
+.date .dot{opacity:.7;font-weight:700}
+.date .ph{font-weight:800}
+.meet{
+  display:block;
+  margin-top:6px;
+  font-weight:700;
+  font-size:14px;
+  line-height:1.2;
+  letter-spacing:.01em;
+}
+
+.cta{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:800;
+  font-size:18px;
+  line-height:1;
+  padding:16px 22px 17px;
+  border-radius:14px;
+  white-space:nowrap;
+  text-align:center;
+}
+.cta .arrow{
+  font-weight:800;
+  font-size:1.05em;
+  line-height:1;
+  direction:ltr;
+  unicode-bidi:isolate;
+  transform:translateY(-1px);
+}
+
+/* ===== NAVY ===== */
+.banner.navy{background:var(--navy);color:var(--white)}
+.banner.navy::before{
+  /* gold rule separating the banner from the hero above */
+  content:"";
+  position:absolute;inset:0 0 auto 0;height:5px;
+  background:var(--gold);
+  z-index:3;
+}
+.banner.navy .grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(240,180,41,.09) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(240,180,41,.09) 1px,transparent 1px);
+  background-size:40px 40px;
+  background-position:center center;
+  -webkit-mask-image:radial-gradient(ellipse 85% 90% at 58% 50%,#000 20%,transparent 78%);
+          mask-image:radial-gradient(ellipse 85% 90% at 58% 50%,#000 20%,transparent 78%);
+  pointer-events:none;
+}
+.banner.navy .glow{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 55% 80% at 78% 50%,rgba(240,180,41,.10),transparent 60%),
+    radial-gradient(ellipse 40% 70% at 14% 60%,rgba(26,138,128,.10),transparent 62%);
+  pointer-events:none;
+}
+.banner.navy .bsd{top:18px;right:22px;color:var(--gold)}
+.banner.navy .tag{
+  color:var(--navy);
+  background:var(--gold);
+}
+.banner.navy h1{color:var(--white)}
+.banner.navy .sub{color:rgba(250,248,245,.86)}
+.banner.navy .date{
+  background:rgba(250,248,245,.07);
+  border:1.5px solid rgba(240,180,41,.48);
+  color:var(--white);
+}
+.banner.navy .meet{color:var(--gold)}
+.banner.navy .cta{
+  background:var(--gold);
+  color:var(--navy);
+  box-shadow:0 3px 0 rgba(0,0,0,.22);
+}
+
+/* ===== LIGHT ===== */
+.banner.light{
+  background:var(--paper);
+  color:var(--navy);
+  border:1.5px solid rgba(23,35,63,.16);
+}
+.banner.light .edge{
+  position:absolute;top:0;bottom:0;width:14px;z-index:3;
+  display:flex;flex-direction:row;
+}
+.banner.light .edge i{display:block;height:100%}
+.banner.light .edge .n{width:8px;background:var(--navy)}
+.banner.light .edge .g{width:6px;background:var(--gold)}
+.banner.light .edge-right{right:0} /* physical right = start in RTL */
+.banner.light .edge-left{left:0}
+.banner.light .bsd{top:16px;right:30px;color:var(--navy)}
+.banner.light .inner{padding:44px 58px 36px 50px}
+.banner.light .tag{
+  color:var(--teal);
+  background:rgba(26,138,128,.10);
+  border:1.5px solid rgba(26,138,128,.38);
+}
+.banner.light h1{color:var(--navy)}
+.banner.light .sub{color:rgba(23,35,63,.78)}
+.banner.light .date{
+  background:var(--white);
+  border:1.5px solid rgba(23,35,63,.16);
+  color:var(--navy);
+  box-shadow:0 1px 0 rgba(23,35,63,.04);
+}
+.banner.light .meet{color:var(--teal)}
+.banner.light .cta{
+  background:var(--navy);
+  color:var(--white);
+  box-shadow:3px 3px 0 var(--gold);
+}
+
+/* ===== SLIM LIGHT (1200×200 / 1200×160) ===== */
+.banner.light.slim .sub{display:none}
+.banner.light.slim .edge{width:12px}
+.banner.light.slim .edge .n{width:7px}
+.banner.light.slim .edge .g{width:5px}
+.banner.light.slim .bsd{top:8px;right:26px;font-size:15px}
+.banner.light.slim .actions{
+  flex:0 0 352px;
+  width:352px;
+  gap:8px;
+}
+.banner.light.slim .date{
+  padding:8px 14px 9px;
+  border-radius:12px;
+}
+.banner.light.slim .date-row{
+  flex-wrap:nowrap;
+  gap:7px;
+  font-size:14px;
+  line-height:1.2;
+  font-weight:700;
+}
+.banner.light.slim .meet{
+  display:inline;
+  margin:0;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.01em;
+  color:var(--teal);
+}
+.banner.light.slim .cta{
+  font-size:16px;
+  padding:11px 18px 12px;
+  border-radius:12px;
+  gap:8px;
+  box-shadow:2px 2px 0 var(--gold);
+}
+
+/* 200: short tag + one-line headline, top padding clears בס״ד */
+.banner.light.slim-200 .inner{padding:30px 52px 16px 44px;gap:22px}
+.banner.light.slim-200 .tag{
+  font-size:12px;
+  padding:4px 10px 5px;
+  margin-bottom:7px;
+}
+.banner.light.slim-200 h1.oneline{font-size:24px;line-height:1.15}
+
+/* 160: headline only — tag would collide with בס״ד or crowd the strip */
+.banner.light.slim-160 .inner{padding:26px 50px 14px 42px;gap:20px}
+.banner.light.slim-160 .tag{display:none}
+.banner.light.slim-160 h1.oneline{font-size:22px;line-height:1.15}
+.banner.light.slim-160 .bsd{top:7px;right:24px;font-size:14px}
+.banner.light.slim-160 .actions{flex:0 0 340px;width:340px;gap:7px}
+.banner.light.slim-160 .date{padding:6px 12px 7px}
+.banner.light.slim-160 .date-row,
+.banner.light.slim-160 .meet{font-size:13px}
+.banner.light.slim-160 .cta{font-size:15px;padding:9px 16px 10px}
+
+
+/* ===== 160 FINAL (no tag, vertically centered, more air for the headline) ===== */
+body.shot.slim-160-final,
+body.shot.meet-a,
+body.shot.meet-b{width:1200px;height:160px;overflow:hidden;background:transparent}
+.banner.slim-160-final,
+.banner.meet-a,
+.banner.meet-b{height:160px}
+
+.banner.light.slim-final .tag{display:none}
+.banner.light.slim-final .sub{display:none}
+.banner.light.slim-final .edge{width:12px}
+.banner.light.slim-final .edge .n{width:7px}
+.banner.light.slim-final .edge .g{width:5px}
+.banner.light.slim-final .bsd{top:8px;right:24px;font-size:14px;color:var(--navy)}
+.banner.light.slim-final .inner{
+  padding:18px 36px 18px 36px;
+  gap:20px;
+  align-items:center;
+}
+.banner.light.slim-final h1.oneline{
+  font-size:22px;
+  line-height:1.2;
+  margin:0;
+}
+.banner.light.slim-final .cluster{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:14px;
+  flex:0 0 auto;
+}
+.banner.light.slim-final .actions{
+  flex:0 0 auto;
+  width:auto;
+  min-width:280px;
+  gap:8px;
+}
+.banner.light.slim-final .date{
+  padding:7px 14px 8px;
+  border-radius:12px;
+}
+.banner.light.slim-final .date-row{
+  flex-wrap:nowrap;
+  gap:7px;
+  font-size:13.5px;
+  line-height:1.2;
+  font-weight:700;
+}
+.banner.light.slim-final .date .meet{
+  display:inline;
+  margin:0;
+  font-size:13.5px;
+  font-weight:800;
+  letter-spacing:.01em;
+  color:var(--teal);
+}
+.banner.light.slim-final .cta{
+  font-size:15px;
+  padding:10px 16px 11px;
+  border-radius:12px;
+  gap:8px;
+  box-shadow:2px 2px 0 var(--gold);
+}
+
+/* Meet sign */
+.meet-sign{
+  position:relative;
+  flex:none;
+  width:88px;height:88px;
+  display:grid;
+  place-items:center;
+}
+.meet-sign .logo{
+  width:88px;height:88px;
+  display:block;
+  position:relative;
+  z-index:2;
+  transform-origin:center center;
+  animation:meet-pulse 1.8s ease-in-out 3 both;
+}
+.meet-sign .pulse-ring{
+  position:absolute;
+  z-index:1;
+  width:88px;height:88px;
+  border-radius:50%;
+  pointer-events:none;
+  transform-origin:center center;
+  animation:meet-ring 1.8s ease-out 3 both;
+}
+.banner.meet-a .pulse-ring{
+  box-shadow:0 0 0 2px rgba(240,180,41,.55), 0 0 16px 2px rgba(240,180,41,.28);
+}
+.banner.meet-b .pulse-ring{
+  box-shadow:0 0 0 2px rgba(26,138,128,.5), 0 0 16px 2px rgba(26,138,128,.28);
+}
+.meet-sign .live-pulse{
+  position:absolute;
+  z-index:3;
+  /* positioned in JS/CSS over the coral dot of the generic icon; used as an extra glow */
+  width:18px;height:18px;
+  border-radius:50%;
+  background:rgba(232,104,74,.0);
+  box-shadow:0 0 0 0 rgba(232,104,74,.55);
+  animation:live-dot 1.8s ease-in-out 3 both;
+  /* generic svg: dot at (51,14) in 64 viewBox */
+  top:7px;left:58px;
+  pointer-events:none;
+}
+@keyframes meet-pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.08)}
+}
+@keyframes meet-ring{
+  0%{transform:scale(1);opacity:0}
+  18%{transform:scale(1.08);opacity:.5}
+  70%{transform:scale(1.42);opacity:0}
+  100%{transform:scale(1.42);opacity:0}
+}
+@keyframes live-dot{
+  0%,100%{box-shadow:0 0 0 0 rgba(232,104,74,.55);transform:scale(1)}
+  50%{box-shadow:0 0 0 6px rgba(232,104,74,0);transform:scale(1.12)}
+}
+
+
+/* Exported loop previews may iterate infinitely (preview only). */
+body.loop-preview .meet-sign .logo,
+body.loop-preview .meet-sign .pulse-ring,
+body.loop-preview .meet-sign .live-pulse{
+  animation-iteration-count:infinite;
+}
+
+/* Close X — physical top-left (RTL end). 44px hit, 24px glyph, muted navy. */
+.banner.meet-a .dismiss{
+  position:absolute;
+  z-index:8;
+  top:0;
+  left:12px; /* after the navy/gold end bar */
+  width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  margin:0;padding:0;border:0;
+  background:transparent;
+  color:rgba(23,35,63,.55);
+  cursor:pointer;
+  border-radius:8px;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.banner.meet-a .dismiss svg{display:block;width:24px;height:24px}
+.banner.meet-a .dismiss:hover,
+.banner.meet-a .dismiss:focus-visible{
+  color:var(--navy);
+  background:rgba(23,35,63,.08);
+  outline:none;
+}
+.banner.meet-a.mobile .dismiss{left:12px;top:0}
+
+/* ===== PREVIEW DISMISS (X on desktop + mobile) ===== */
+body.preview-dismiss{
+  width:1360px;height:720px;
+  background:#e6e4e0;
+  overflow:hidden;
+}
+.sheet-dismiss{
+  width:1360px;height:720px;
+  padding:36px 80px 32px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  box-sizing:border-box;
+}
+.sheet-dismiss .slot{margin:0 0 28px}
+.sheet-dismiss .slot:last-child{margin:0}
+.sheet-dismiss .label{margin:0 0 10px;font-size:18px}
+.sheet-dismiss .row{
+  display:flex;
+  flex-direction:row;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:28px;
+}
+.sheet-dismiss .frame-desk{
+  width:1200px;height:160px;
+  box-shadow:0 10px 24px rgba(23,35,63,.12);
+}
+.sheet-dismiss .frame-mob{
+  width:390px;height:240px;
+  box-shadow:0 10px 24px rgba(23,35,63,.12);
+}
+
+/* Prefer reduced motion: static, no pulse */
+@media (prefers-reduced-motion: reduce){
+  .meet-sign .logo,
+  .meet-sign .pulse-ring,
+  .meet-sign .live-pulse{animation:none}
+}
+
+
+/* ===== MOBILE stacked variant A (390 CSS px, ~240 tall) ===== */
+body.shot.meet-a-mobile{width:390px;height:240px;overflow:hidden;background:transparent}
+.banner.meet-a.mobile{width:390px;height:240px}
+.banner.light.mobile .inner{
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  padding:32px 16px 14px;
+  gap:10px;
+}
+.banner.light.mobile .copy{flex:none;width:100%;text-align:right}
+.banner.light.mobile .cluster,
+.banner.light.mobile .actions{display:contents}
+.banner.light.mobile h1.oneline,
+.banner.light.mobile h1.twoline{
+  flex-direction:column;
+  align-items:flex-start;
+  flex-wrap:nowrap;
+  font-size:20px;
+  line-height:1.25;
+  margin:0;
+  white-space:normal;
+  gap:0;
+}
+.banner.light.mobile h1 .lead{white-space:nowrap}
+.banner.light.mobile h1 .l2{
+  display:flex;
+  flex-direction:row;
+  align-items:baseline;
+  justify-content:flex-start;
+  gap:.28em;
+  white-space:nowrap;
+}
+.banner.light.mobile .meta-row,
+.banner.light.mobile .date{
+  /* date sits in a row with the icon via .meta-row; when using display:contents fallback, wrap them */
+}
+.banner.light.mobile .meta-row{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  width:100%;
+  min-height:68px;
+}
+.banner.light.mobile .date{
+  flex:1 1 auto;
+  min-width:0;
+  padding:8px 10px 9px;
+  border-radius:12px;
+}
+.banner.light.mobile .date-row{
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px 7px;
+  font-size:13px;
+  line-height:1.3;
+}
+.banner.light.mobile .date .meet{font-size:13px}
+.banner.light.mobile .meet-sign,
+.banner.light.mobile .meet-sign .logo,
+.banner.light.mobile .meet-sign .pulse-ring{width:68px;height:68px}
+.banner.light.mobile .cta{
+  width:100%;
+  min-height:48px;
+  font-size:16px;
+  padding:14px 16px;
+  border-radius:12px;
+  box-sizing:border-box;
+  box-shadow:2px 2px 0 var(--gold);
+}
+.banner.light.mobile .bsd{top:8px;right:20px;font-size:13px}
+
+/* Phone preview */
+body.preview-mobile{
+  width:520px;height:640px;
+  background:#e6e4e0;
+  overflow:hidden;
+}
+.sheet-phone{
+  width:520px;height:640px;
+  padding:36px 40px 28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+}
+.sheet-phone .label{
+  width:100%;
+  margin:0 0 16px;
+  font-size:16px;
+  text-align:right;
+}
+.phone{
+  width:414px;
+  background:var(--navy);
+  border-radius:36px;
+  padding:14px 12px 18px;
+  box-shadow:0 18px 40px rgba(23,35,63,.22);
+  box-sizing:border-box;
+}
+.phone-notch{
+  width:120px;height:6px;
+  border-radius:4px;
+  background:rgba(250,248,245,.28);
+  margin:0 auto 10px;
+}
+.phone-screen{
+  width:390px;
+  height:240px;
+  border-radius:8px;
+  overflow:hidden;
+  background:var(--paper);
+}
+.phone-home{
+  width:88px;height:5px;
+  border-radius:3px;
+  background:rgba(250,248,245,.28);
+  margin:12px auto 0;
+}
+
+/* ===== PREVIEW FINAL / MEET OPTIONS ===== */
+body.preview-final{
+  width:1360px;height:460px;
+  background:#e6e4e0;
+  overflow:hidden;
+}
+.sheet-final{
+  width:1360px;height:460px;
+  padding:40px 80px 36px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.sheet-final .label{margin:0 0 10px;font-size:18px}
+.sheet-final .frame{height:160px;width:1200px;box-shadow:0 10px 24px rgba(23,35,63,.12)}
+
+body.preview-meet{
+  width:1360px;height:740px;
+  background:#e6e4e0;
+  overflow:hidden;
+}
+.sheet-meet{
+  width:1360px;height:740px;
+  padding:36px 80px 32px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.sheet-meet .slot{margin:0 0 28px}
+.sheet-meet .slot:last-child{margin:0}
+.sheet-meet .label{margin:0 0 10px;font-size:18px}
+.sheet-meet .frame{height:160px;width:1200px;box-shadow:0 10px 24px rgba(23,35,63,.12)}
+
+/* ===== PREVIEW SHEET ===== */
+body.preview{
+  width:1360px;height:840px;
+  background:#e6e4e0;
+  overflow:hidden;
+}
+.sheet{
+  width:1360px;height:840px;
+  padding:48px 80px 48px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:0;
+}
+.slot{margin:0 0 40px}
+.slot:last-child{margin:0}
+.label{
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:800;
+  font-size:20px;
+  line-height:1;
+  color:var(--navy);
+  margin:0 0 12px;
+  text-align:right;
+}
+.frame{
+  width:1200px;
+  height:320px;
+  box-shadow:0 12px 30px rgba(23,35,63,.14);
+  border-radius:0;
+}
+
+/* slim preview: both banners under a mock hero edge */
+body.preview-slim{
+  width:1360px;height:860px;
+  background:#e6e4e0;
+  overflow:hidden;
+}
+.sheet-slim{
+  width:1360px;height:860px;
+  padding:40px 80px 36px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.sheet-slim .slot{margin:0 0 32px}
+.sheet-slim .slot:last-child{margin:0}
+.sheet-slim .label{margin:0 0 10px;font-size:18px}
+.hero-stub{
+  width:1200px;
+  height:110px;
+  position:relative;
+  overflow:hidden;
+  background:var(--paper);
+  border:1.5px solid rgba(23,35,63,.10);
+  border-bottom:none;
+  background-image:
+    linear-gradient(rgba(23,35,63,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(23,35,63,.045) 1px,transparent 1px);
+  background-size:40px 40px;
+  background-position:center bottom;
+}
+.hero-stub .hero-fade{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(250,248,245,.2),rgba(250,248,245,.08) 40%,rgba(250,248,245,0));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  padding:0 24px 16px;
+  text-align:center;
+}
+.hero-kicker{
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:700;
+  font-size:13px;
+  color:var(--teal);
+  margin-bottom:4px;
+}
+.hero-title{
+  font-family:"SecularLocal",serif;
+  font-size:28px;
+  line-height:1;
+  color:var(--navy);
+}
+.hero-note{
+  font-family:"HeeboLocal",sans-serif;
+  font-weight:500;
+  font-size:12px;
+  color:rgba(23,35,63,.45);
+  margin-top:4px;
+}
+.sheet-slim .frame{
+  height:auto;
+  box-shadow:0 10px 24px rgba(23,35,63,.12);
+}
+.sheet-slim .frame.f200{height:200px}
+.sheet-slim .frame.f160{height:160px}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  const P = new URLSearchParams(location.search);
+  const mode = P.get('mode') || 'navy';
+
+  const tagFull = 'חדש למורים למתמטיקה · ללא עלות';
+  const tagShort = 'חדש · ללא עלות';
+  const bsd = 'בס\u05F4ד'; // Hebrew gershayim U+05F4 — never two apostrophes
+
+  function dateBlock(filled){
+    if (!filled) {
+      return `
+        <div class="date">
+          <div class="date-row">
+            <span class="ph">[יום ותאריך]</span>
+            <span class="dot">·</span>
+            <span>שעה <span class="ph">[שעה]</span></span>
+          </div>
+          <span class="meet"><bdi dir="ltr">Google Meet</bdi></span>
+        </div>`;
+    }
+    // יום חמישי 10.12 · 20:15 · Google Meet — isolate Latin/numeric tokens
+    return `
+      <div class="date" dir="rtl">
+        <div class="date-row">
+          <span class="when">יום חמישי <bdi dir="ltr">10.12</bdi></span>
+          <span class="dot">·</span>
+          <bdi dir="ltr">20:15</bdi>
+          <span class="dot">·</span>
+          <bdi dir="ltr" class="meet">Google Meet</bdi>
+        </div>
+      </div>`;
+  }
+
+  function headlineStacked(){
+    return `<h1 dir="rtl"><span class="l1">וובינר חינמי בלייב:</span><span class="l2" dir="rtl"><bdi dir="ltr">AI</bdi><span class="rest">למורים למתמטיקה — ישר מהשטח</span></span></h1>
+          <p class="sub" dir="rtl">איך לחסוך שעות הכנה בכל שבוע עם כלי <bdi dir="ltr">AI</bdi> פשוטים (בלי פאניקה)</p>`;
+  }
+
+  function headlineOneLine(){
+    // One RTL flex line: lead, then AI, then the rest — AI stays after the colon, not at the far left.
+    return `<h1 class="oneline" dir="rtl"><span class="lead">וובינר חינמי בלייב:</span><bdi dir="ltr">AI</bdi><span class="rest">למורים למתמטיקה — ישר מהשטח</span></h1>`;
+  }
+
+  function headlineTwoLine(){
+    // Controlled 2-line wrap for 390px: lead on line 1, AI + rest on line 2 (RTL flex).
+    return `<h1 class="twoline" dir="rtl"><span class="lead">וובינר חינמי בלייב:</span><span class="l2" dir="rtl"><bdi dir="ltr">AI</bdi><span class="rest">למורים למתמטיקה — ישר מהשטח</span></span></h1>`;
+  }
+
+  function dismissBtn(){
+    return `<button type="button" class="dismiss" aria-label="סגירת הבאנר">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M7.05 6.34a1 1 0 0 0-1.41 1.41L10.59 12l-4.95 4.95a1 1 0 1 0 1.41 1.41L12 13.41l4.95 4.95a1 1 0 0 0 1.41-1.41L13.41 12l4.95-4.95a1 1 0 0 0-1.41-1.41L12 10.59 7.05 6.34z"/>
+      </svg>
+    </button>`;
+  }
+
+  function meetSign(kind){
+    if (kind === 'a') {
+      return `
+        <div class="meet-sign" role="img" aria-label="Google Meet">
+          <span class="pulse-ring" aria-hidden="true"></span>
+          <img class="logo" src="assets/meet_2026_official.svg" width="88" height="88" alt="Google Meet">
+        </div>`;
+    }
+    if (kind === 'b') {
+      return `
+        <div class="meet-sign" role="img" aria-label="וובינר בשידור חי">
+          <span class="pulse-ring" aria-hidden="true"></span>
+          <span class="live-pulse" aria-hidden="true"></span>
+          <img class="logo" src="assets/camera-generic.svg" width="88" height="88" alt="">
+        </div>`;
+    }
+    return '';
+  }
+
+  function banner(variant, opts){
+    opts = opts || {};
+    const slim = opts.slim || ''; // '', '200', '160', '160-final'
+    const filledDate = !!opts.filledDate;
+    const shortTag = !!opts.shortTag;
+    const noTag = !!opts.noTag;
+    const meet = opts.meet || ''; // '', 'a', 'b'
+    const classes = ['banner', variant];
+    if (slim) classes.push('slim', 'slim-' + slim);
+    if (slim === '160-final' || meet) classes.push('slim-final');
+    if (meet) classes.push('meet-' + meet);
+    const edges = variant === 'light' ? `
+      <div class="edge edge-right" aria-hidden="true"><i class="g"></i><i class="n"></i></div>
+      <div class="edge edge-left" aria-hidden="true"><i class="n"></i><i class="g"></i></div>` : `
+      <div class="grid" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div>`;
+    const tag = shortTag ? tagShort : tagFull;
+    const mobile = !!opts.mobile;
+    if (mobile) classes.push('mobile');
+    const isSlim = !!slim || !!meet;
+    const headline = mobile ? headlineTwoLine() : (isSlim ? headlineOneLine() : headlineStacked());
+    const tagHtml = noTag ? '' : `<div class="tag">${tag}</div>`;
+    const cta = `
+          <div class="cta" role="link" aria-disabled="true" data-href-placeholder="1">
+            <span class="label-text">לשמירת מקום בחינם</span>
+            <span class="arrow" dir="ltr" aria-hidden="true">←</span>
+          </div>`;
+    const actions = `
+          <div class="actions">
+          ${dateBlock(filledDate)}
+          ${cta}
+        </div>`;
+    const left = meet ? `<div class="cluster">${actions}${meetSign(meet)}</div>` : actions;
+    if (mobile) {
+      return `
+    <article class="${classes.join(' ')}" dir="rtl" lang="he" data-hide-after="2026-12-10T20:15:00+02:00">
+      ${edges}
+      ${meet === 'a' ? dismissBtn() : ''}
+      <div class="bsd">${bsd}</div>
+      <div class="inner">
+        <div class="copy">${headline}</div>
+        <div class="meta-row">
+          ${dateBlock(filledDate)}
+          ${meetSign(meet || 'a')}
+        </div>
+        ${cta}
+      </div>
+    </article>`;
+    }
+    return `
+    <article class="${classes.join(' ')}" dir="rtl" lang="he" data-hide-after="2026-12-10T20:15:00+02:00">
+      ${edges}
+      ${meet === 'a' ? dismissBtn() : ''}
+      <div class="bsd">${bsd}</div>
+      <div class="inner">
+        <div class="copy">
+          ${tagHtml}
+          ${headline}
+        </div>
+        ${left}
+      </div>
+    </article>`;
+  }
+
+  function heroStub(){
+    return `
+      <div class="hero-stub" aria-hidden="true">
+        <div class="hero-fade">
+          <div class="hero-kicker">נועם דורון מתמטיקה</div>
+          <div class="hero-title">מבינים, לא משננים</div>
+          <div class="hero-note">קצה ההירו — הדגמה</div>
+        </div>
+      </div>`;
+  }
+
+  if (mode === 'preview') {
+    document.body.className = 'preview';
+    document.body.innerHTML = `
+      <div class="sheet">
+        <div class="slot">
+          <p class="label">אפשרות א\u05F3 — כחול עמוק</p>
+          <div class="frame">${banner('navy')}</div>
+        </div>
+        <div class="slot">
+          <p class="label">אפשרות ב\u05F3 — בהיר נקי</p>
+          <div class="frame">${banner('light')}</div>
+        </div>
+      </div>`;
+  } else if (mode === 'preview-slim') {
+    document.body.className = 'preview-slim';
+    document.body.innerHTML = `
+      <div class="sheet-slim">
+        <div class="slot">
+          <p class="label"><bdi dir="ltr">1200×200</bdi> — תגית קצרה + כותרת בשורה אחת</p>
+          ${heroStub()}
+          <div class="frame f200">${banner('light', { slim:'200', filledDate:true, shortTag:true })}</div>
+        </div>
+        <div class="slot">
+          <p class="label"><bdi dir="ltr">1200×160</bdi> — כותרת בלבד, בלי תגית</p>
+          ${heroStub()}
+          <div class="frame f160">${banner('light', { slim:'160', filledDate:true, shortTag:true })}</div>
+        </div>
+      </div>`;
+  } else if (mode === 'slim-200') {
+    document.body.className = 'shot slim-200';
+    document.body.innerHTML = banner('light', { slim:'200', filledDate:true, shortTag:true });
+  } else if (mode === 'slim-160') {
+    document.body.className = 'shot slim-160';
+    document.body.innerHTML = banner('light', { slim:'160', filledDate:true, shortTag:true });
+  } else if (mode === 'slim-160-final') {
+    document.body.className = 'shot slim-160-final';
+    document.body.innerHTML = banner('light', { slim:'160-final', filledDate:true, noTag:true });
+  } else if (mode === 'meet-a' || mode === 'meet-b') {
+    document.body.className = 'shot ' + mode;
+    document.body.innerHTML = banner('light', { slim:'160-final', filledDate:true, noTag:true, meet: mode === 'meet-a' ? 'a' : 'b' });
+  } else if (mode === 'meet-a-mobile') {
+    document.body.className = 'shot meet-a-mobile';
+    document.body.innerHTML = banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a', mobile:true });
+  } else if (mode === 'preview-mobile') {
+    document.body.className = 'preview-mobile';
+    document.body.innerHTML = `
+      <div class="sheet-phone">
+        <p class="label">מובייל — <bdi dir="ltr">390px</bdi></p>
+        <div class="phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-screen">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a', mobile:true })}</div>
+          <div class="phone-home" aria-hidden="true"></div>
+        </div>
+      </div>`;
+  } else if (mode === 'preview-dismiss') {
+    document.body.className = 'preview-dismiss';
+    document.body.innerHTML = `
+      <div class="sheet-dismiss">
+        <div class="slot">
+          <p class="label">שולחן עבודה — כפתור סגירה בצד שמאל (אחרי בס״ד מימין)</p>
+          <div class="frame-desk">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a' })}</div>
+        </div>
+        <div class="slot">
+          <p class="label">מובייל — אותו כפתור, יעד לחיצה 44px</p>
+          <div class="frame-mob">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a', mobile:true })}</div>
+        </div>
+      </div>`;
+  } else if (mode === 'preview-final') {
+    document.body.className = 'preview-final';
+    document.body.innerHTML = `
+      <div class="sheet-final">
+        <p class="label"><bdi dir="ltr">1200×160</bdi> — באנר סופי, בלי תגית</p>
+        ${heroStub()}
+        <div class="frame f160">${banner('light', { slim:'160-final', filledDate:true, noTag:true })}</div>
+      </div>`;
+  } else if (mode === 'preview-meet') {
+    document.body.className = 'preview-meet';
+    document.body.innerHTML = `
+      <div class="sheet-meet">
+        <div class="slot">
+          <p class="label">אפשרות א׳ — לוגו <bdi dir="ltr">Google Meet</bdi> הרשמי</p>
+          ${heroStub()}
+          <div class="frame f160">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a' })}</div>
+        </div>
+        <div class="slot">
+          <p class="label">אפשרות ב׳ — מצלמה כללית בצבעי המותג</p>
+          ${heroStub()}
+          <div class="frame f160">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'b' })}</div>
+        </div>
+      </div>`;
+  } else {
+    document.body.className = 'shot ' + mode;
+    document.body.innerHTML = banner(mode === 'light' ? 'light' : 'navy');
+  }
+
+  if (P.get('loop') === '1') document.body.classList.add('loop-preview');
+  window.__DUR = 1.8;
+  window.setAnim = function(t){
+    const ms = ((t % window.__DUR) + window.__DUR) % window.__DUR * 1000;
+    document.getAnimations().forEach(a => { a.pause(); a.currentTime = ms; });
+  };
+
+  document.fonts.load('400 32px SecularLocal')
+    .then(() => document.fonts.load('800 18px HeeboLocal'))
+    .then(() => document.fonts.ready)
+    .then(() => Promise.all([...document.images].map(im => im.complete ? 1 : new Promise(r => { im.onload = r; im.onerror = r; }))))
+    .then(() => {
+      const t0 = parseFloat(P.get('t'));
+      if (Number.isFinite(t0)) window.setAnim(t0);
+      else if (P.get('pause') === '1') window.setAnim(0);
+      window.__ready = true;
+    });
+})();
+</script>
+</body>
+</html>
