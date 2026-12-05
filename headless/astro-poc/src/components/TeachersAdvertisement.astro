@@ -1,5 +1,5 @@
 ---
-import { formatCrossedOutPrice, formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_FREE_MONTHS } from '../lib/checkout';
+import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_SHEKELS } from '../lib/checkout';
 import { TEACHER_LAUNCH_END_MS } from '../lib/teacherLaunchOffer';
 const offer = teacherOfferAt();
 const units = [
@@ -42,8 +42,8 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
       </div>
     {!offer.promotion && (
       <p class="teacher-launch__prices teacher-launch__prices--regular" data-teacher-prices>
-        <span><s class="teacher-launch__was">{formatCrossedOutPrice(PLANS.monthly.crossedOutPrice)} ₪</s> <bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש</span>
-        <span><s class="teacher-launch__was">{formatCrossedOutPrice(PLANS.yearly.crossedOutPrice)} ₪</s> <bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה · <strong>{YEARLY_FREE_MONTHS} חודשים חינם!</strong></span>
+        <span><bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש</span>
+        <span><bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה · חיסכון של {formatTeacherPrice(YEARLY_SAVING_SHEKELS)} ₪</span>
       </p>
     )}
     {offer.promotion && (
@@ -237,7 +237,6 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
 .teacher-launch__offer { display: flex; gap: 10px 20px; flex-wrap: wrap; align-items: center; margin-block-start: 6px; }
 .teacher-launch__terms { flex: 1 1 250px; }
 .teacher-launch__prices span { display: block; }
-.teacher-launch__was { color: #8a8f98; font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; margin-inline-end: 4px; }
 .teacher-launch__prices--regular { margin-block-start: 6px; }
   .teacher-launch__prices {
     margin: 2px 0 0;
