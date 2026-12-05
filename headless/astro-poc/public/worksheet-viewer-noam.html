@@ -3582,6 +3582,7 @@ if (!okPdf){
 /* PDF */
 
 function noamWorksheetPdfUrl(v){
+  if (["f2d78978ee4b4674868c14eca5f8e535"].includes(v)) return "/worksheet-pdfs/corrections/" + v + ".pdf";
   return BASE + v + ".pdf";
 }
 

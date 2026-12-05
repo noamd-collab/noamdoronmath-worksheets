@@ -9,9 +9,8 @@
  * Security: never trust substring matches (lookalike hosts / userinfo).
  * Parse with URL; allow only exact protocol+hostname+path conventions;
  * unrecognized input → fixed canonical CDN base (never echo raw).
- *
- * Never copy PDF bytes into the repo. No per-file ID exceptions.
  */
+import { correctedWorksheetPdfPath } from './worksheetPdfCorrections';
 
 /** Site media library prefix embedded in every ugd filename for this brand. */
 export const WIX_UGD_MEDIA_PREFIX = 'd8e7ad_';
@@ -187,8 +186,18 @@ export function canonicalizeUgdPdfHref(href: string): string | null {
   return out.href;
 }
 
+/** A historical on-site download can now point at a corrected, locally served PDF. */
+export function correctedSiteUgdTarget(pathname: string, search = ''): string | null {
+  const match = SITE_PDF_PATH_RE.exec(pathname);
+  const corrected = match && correctedWorksheetPdfPath(match[1].toLowerCase());
+  if (!corrected) return null;
+  const url = new URL(corrected, WIX_UGD_LEGACY_SITE_BASE);
+  url.search = search;
+  return url.pathname + url.search;
+}
+
 /**
- * Map a request pathname (+ optional search) like `/_files/ugd/d8e7ad_<id>.pdf` → CDN URL.
+ * Map a legacy PDF download to a replacement when available, otherwise to Wix Media.
  * Returns null if the path is not a compatible UGD PDF path.
  * Preserves query string when provided (e.g. download flags).
  */
@@ -215,7 +224,7 @@ export function redirectTargetForSiteUgdPath(
   if (search) {
     out.search = search.startsWith('?') ? search : `?${search}`;
   }
-  return out.href;
+  return correctedSiteUgdTarget(path, out.search) ?? out.href;
 }
 
 /**
