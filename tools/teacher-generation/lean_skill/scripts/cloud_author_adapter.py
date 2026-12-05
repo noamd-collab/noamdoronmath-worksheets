@@ -682,9 +682,20 @@ def _build_geometry_figure_richness_guide(
     elif "similarity" in tid:
         examples = [
             "משולש ABC; AB = 15; AC = 12; BC = 14; D על AB; AD : DB = 2 : 3; DE מקביל ל־BC עד AC",
+            "משולש DEF; DE = 18; DF = 15; EF = 16; K אמצע DE; KL מקביל ל־EF עד DF",
             "משולש ישר־זווית ABC; AB = 12; AC = 9; AH גובה אל BC",
             "טרפז ישר־זווית ABCD; אלכסונים; M מפגש האלכסונים; AB = 18; CD = 9; AD = 12",
+            "טרפז PQRS; אלכסונים; M מפגש האלכסונים; PQ = 20; RS = 8; PS = 10",
             "מלבן ABCD; AB = 16; BC = 12; E על AD; אלכסון BD; EF מקביל ל־AB עד BD",
+        ]
+    elif "30_60_90" in tid:
+        examples = [
+            "משולש ישר־זווית ABC; BC = 12; ∠B = 30°",
+            "משולש ישר־זווית DEF; EF = 16; ∠E = 30°; DH גובה אל EF",
+            "משולש ישר־זווית KLM; KL = 12; ∠M = 60°",
+            "משולש שווה־צלעות ABC; AB = 12; CH גובה אל AB",
+            "מלבן ABCD; אלכסון AC; AC = 14; ∠BAC = 30°",
+            "מעוין PQRS; אלכסונים; M מפגש האלכסונים; PQ = 10; ∠P = 60°",
         ]
     else:
         examples = [
@@ -722,7 +733,9 @@ def _build_geometry_figure_richness_guide(
             "2) אל תתנו נתוני יתר סותרים — בדלתון תנו או 3 אורכים (AB, BC, BD), או שתי צלעות + זווית, או 2 זוויות בלבד; לעולם לא AB, BC, BD וזווית יחד. "
             "3) בדלתון אל תכתבו שתי זוויות סמוכות על אותו קודקוד צלע (כמו '∠ABD = ...; ∠CBD = ...') — העדיפו זוויות קודקוד ('∠A = 76°; ∠C = 44°') או חלוקת הקודקודים הנגדיים ('∠BAC = 38°; ∠BCA = 24°'). "
             "4) הימנעו מזווית בלתי מוצהרת הקרובה ל־90° (85°–95°), ובמשולש כללי ('משולש ABC') שמרו על הפרש >= 10% בין צלעות שאינן שוות. "
-            "5) אורכי גבהים, חוצי זווית או חצאי אלכסונים כתבו בפרוזה (hebrew_intro) בלבד — לעולם אל תכתבו 'CH = ...' או 'AM = ...' בתוך description; להסתרת צלע מחושבת הוסיפו '(לא בשרטוט)'."
+            "5) אורכי גבהים, חוצי זווית או חצאי אלכסונים כתבו בפרוזה (hebrew_intro) בלבד — לעולם אל תכתבו 'CH = ...' או 'AM = ...' בתוך description; להסתרת צלע מחושבת הוסיפו '(לא בשרטוט)'. "
+            "6) לעולם אל תכתבו שתי צורות נפרדות בשדה description (כגון 'משולש ABC ומשולש DEF') — ב־similarity העדיפו בניית מקביל/שעון־חול/גובה ליתר בצורה אחת מתוך verifiedExamples, או סרטטו את המשולש הראשון בלבד ב־description ואת נתוני המשולש הדומה השני כתבו בספרות ב־hebrew_intro. "
+            "7) במשולש ישר־זווית ABC (הזווית הישרה ב־A והניצב הארוך AB) הזווית החדה ב־B היא תמיד <= 45° (למשל 'BC = 12; ∠B = 30°')."
             + midseg_rule
         ),
         "verifiedExamples": examples,
@@ -828,8 +841,6 @@ def build_cloud_request_body(
     }
     if is_pythagoras_20:
         topic_rules["pythagorasSlotPlan"] = _build_pythagoras_slot_plan(reserve_count=reserve_count)
-    if is_pythagoras_20:
-        topic_rules["pythagorasSlotPlan"] = _build_pythagoras_slot_plan(reserve_count=reserve_count)
     elif is_coord_lesson:
         topic_rules["coordinateSystemSlotPlan"] = _build_coordinate_system_slot_plan(lesson, reserve_count=reserve_count)
     elif allow_figures and grade >= 7 and not coord_only:
@@ -872,6 +883,201 @@ def build_cloud_request_body(
         body["temperature"] = 0.25
         body["enable_thinking"] = False
     return body
+
+
+_SHARD_GEO_PALETTES = (
+    "קבוצת אותיות קודקודים ABCD / ABC, זוויות סיבוב rotate ב־0 או 15, תמהיל placement של 'side' ו־'wide', ומידות בסיסיות נקיות (למשל 6/8/10, 12/5, 10/17/16).",
+    "קבוצת אותיות קודקודים EFGH / DEF, זוויות סיבוב rotate ב־-15 או 30, תמהיל placement של 'wide' ו־'side', ומידות שונות מחלק א׳ (למשל 9/12/15, 14/8, 13/15/24, זוויות 65°/70°).",
+    "קבוצת אותיות קודקודים KLMN / KLM, זוויות סיבוב rotate ב־-30 או 45, placement='wide', בניות עזר/מקביל/נקודות פנימיות ומידות חדשות (למשל 8/15/17, 16/10, 15/12/14).",
+    "קבוצת אותיות קודקודים PQRS / PQR, זוויות סיבוב rotate ב־60 או 90, placement='wide', בניות רב־שלביות ומידות חדשות (למשל 7/24/25, 18/12, 17/25/30, 20/12).",
+)
+
+
+def build_parallel_shard_request_bodies(
+    *,
+    config: ProviderConfig,
+    lesson: dict,
+    extracted_rules: dict,
+    reserve_count: int = 4,
+) -> list[dict]:
+    """Split a >=12-question worksheet into 2 or 4 concurrent OpenAI requests (~20-28s wall time)."""
+    q_total = int(lesson.get("questionCount") or 20)
+    if q_total < 12:
+        return [build_cloud_request_body(config=config, lesson=lesson, extracted_rules=extracted_rules, reserve_count=reserve_count)]
+
+    num_shards = 4 if q_total >= 16 else 2
+    base_q = q_total // num_shards
+    rem_q = q_total % num_shards
+    shard_counts = [base_q + (1 if i < rem_q else 0) for i in range(num_shards)]
+
+    base_r = reserve_count // num_shards
+    rem_r = reserve_count % num_shards
+    shard_reserves = [base_r + (1 if i >= num_shards - rem_r else 0) for i in range(num_shards)]
+
+    grade = int(lesson["gradeNumber"])
+    level = str(lesson["level"])
+    fig_pol = extracted_rules.get("figurePolicy", {})
+    allow_figures = bool(fig_pol.get("geometryFiguresAllowed"))
+    is_coord_lesson = _is_coordinate_system_lesson(lesson)
+    is_pythagoras_20 = _is_planar_pythagoras_lesson(lesson)
+    coord_only = bool(fig_pol.get("coordinatePlaneOnly")) or (
+        is_coord_lesson and allow_figures and str(extracted_rules.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+    )
+
+    pct = 20 if level == "b" else (15 if level == "a" else 10)
+    total_sketch = max(1, (q_total * pct + 50) // 100) if (allow_figures and grade >= 7) else 0
+    sketch_per_shard = [0] * num_shards
+    for s_i in range(total_sketch):
+        # Place drawing_from_words slots primarily in the second half of the sheet
+        target_shard = (num_shards - 1 - (s_i % min(num_shards, 3))) % num_shards
+        sketch_per_shard[target_shard] += 1
+
+    shard_bodies: list[dict] = []
+    cursor = 1
+    for idx in range(num_shards):
+        s_cnt = shard_counts[idx]
+        r_cnt = max(1, shard_reserves[idx])
+        start_q = cursor
+        end_q = cursor + s_cnt - 1
+        cursor = end_q + 1
+        is_last = idx == num_shards - 1
+        chal_cnt = min(3, s_cnt) if is_last else 0
+        reg_cnt = s_cnt - chal_cnt
+        chal_res = 1 if is_last else 0
+        reg_res = max(0, r_cnt - chal_res)
+        sk_cnt = min(sketch_per_shard[idx], max(0, s_cnt - 2))
+
+        shard_lesson = {**deepcopy(lesson), "questionCount": s_cnt}
+        body = build_cloud_request_body(
+            config=config,
+            lesson=shard_lesson,
+            extracted_rules=extracted_rules,
+            reserve_count=r_cnt,
+        )
+        user_obj = json.loads(body["messages"][1]["content"])
+        # Slice slot plans if present so the shard only authors its own global range
+        t_rules = user_obj.get("topicRules") or {}
+        if is_pythagoras_20 and "pythagorasSlotPlan" in t_rules:
+            t_rules["pythagorasSlotPlan"]["instruction"] = (
+                f"זהו פלח {idx + 1}/{num_shards} (שאלות Q{start_q}–Q{end_q} מתוך {q_total}). "
+                f"החזירו בדיוק {s_cnt} שאלות עבור משבצות Q{start_q}–Q{end_q} בלבד ועוד {r_cnt} רזרבות!"
+            )
+        if is_coord_lesson and "coordinateSystemSlotPlan" in t_rules:
+            t_rules["coordinateSystemSlotPlan"]["instruction"] = (
+                f"זהו פלח {idx + 1}/{num_shards} (שאלות Q{start_q}–Q{end_q} מתוך {q_total}). "
+                f"החזירו בדיוק {s_cnt} שאלות עבור משבצות Q{start_q}–Q{end_q} בלבד ({sk_cnt} מהן עם drawing_from_words=true והשאר עם coordinate_plane) ועוד {r_cnt} רזרבות!"
+            )
+
+        geo_shard_note = ""
+        if allow_figures and grade >= 7:
+            min_drawn_shard = max(1, s_cnt - sk_cnt - (1 if (is_coord_lesson and idx == num_shards - 2) else 0))
+            palette = _SHARD_GEO_PALETTES[idx % len(_SHARD_GEO_PALETTES)]
+            geo_shard_note = (
+                f" גיוון סרטוטים ייחודי לפלח {idx + 1}/{num_shards}: השתמשו ב־{palette} "
+                f"לפחות {min_drawn_shard} מתוך {s_cnt} השאלות בפלח זה חייבות לכלול figure מצויר תקין (kind={'coordinate_plane' if coord_only else 'describe'}), "
+                f"ו־{sk_cnt} שאלות עם figure=null ו־drawing_from_words=true (עם פתיח 'סרטטו...'). "
+                f"גם כל {r_cnt} שאלות הרזרבה חייבות לכלול figure מצויר תקין."
+            )
+
+        shard_directive = (
+            f"\nהנחיית פלח מקבילי ({idx + 1} מתוך {num_shards}, משבצות גלובליות Q{start_q}–Q{end_q}): "
+            f"החזירו ב־questions בדיוק {s_cnt} שאלות (slot_id: Q{start_q}..Q{end_q}): "
+            + (
+                f"{reg_cnt} שאלות רגילות (is_challenge=false) ו־{chal_cnt} שאלות אתגר בסוף (is_challenge=true); "
+                if chal_cnt > 0
+                else f"כולן {reg_cnt} שאלות רגילות (is_challenge=false בלבד, ללא שאלות אתגר בפלח זה!); "
+            )
+            + f"וב־reserves החזירו בדיוק {r_cnt} שאלות רזרבה עצמאיות "
+            + (
+                f"({chal_res} עם is_challenge=true ו־{reg_res} עם is_challenge=false)."
+                if chal_res > 0
+                else f"(כולן עם is_challenge=false)."
+            )
+            + geo_shard_note
+        )
+
+        # Replace top-level line 1 challenge requirement for non-final shards so there is zero contradiction
+        sys_txt = body["messages"][0]["content"]
+        if chal_cnt == 0:
+            sys_txt = sys_txt.replace("(מהן 3 שאלות אתגר עם is_challenge=true בסוף ברמה גבוהה יותר)", "(כולן רגילות עם is_challenge=false בפלח זה)")
+            sys_txt = sys_txt.replace("(מהן 3 שאלות אתגר עם is_challenge=true במשבצות 18–20 בסוף ברמה גבוהה יותר)", "(כולן רגילות עם is_challenge=false בפלח זה)")
+        body["messages"][0]["content"] = sys_txt + shard_directive
+
+        user_obj["shardAssignment"] = {
+            "shardIndex": idx + 1,
+            "totalShards": num_shards,
+            "globalSlotRange": f"Q{start_q}..Q{end_q}",
+            "regularQuestionsRequired": reg_cnt,
+            "challengeQuestionsRequired": chal_cnt,
+            "reserveQuestionsRequired": r_cnt,
+            "sketchFromWordsTarget": sk_cnt,
+        }
+        body["messages"][1]["content"] = json.dumps(user_obj, ensure_ascii=False)
+        if config.provider == "openai":
+            body["max_completion_tokens"] = 7500 if num_shards >= 4 else 9500
+        shard_bodies.append(body)
+
+    return shard_bodies
+
+
+def merge_parallel_shard_drafts(shard_replies: list[dict], *, lesson: dict) -> dict:
+    """Merge parallel shard V2.3 replies in shard order into a single full-sheet V2.3 payload."""
+    merged_questions: list[dict] = []
+    chal_reserves: list[dict] = []
+    reg_reserves: list[dict] = []
+    title = ""
+    rule_he = ""
+    q_total = int(lesson.get("questionCount") or 20)
+    num_shards = len(shard_replies)
+
+    for s_idx, rep in enumerate(shard_replies):
+        if not isinstance(rep, dict):
+            continue
+        if not title and isinstance(rep.get("title"), str) and rep["title"].strip():
+            title = rep["title"].strip()
+        if not rule_he and isinstance(rep.get("rule_hebrew"), str) and rep["rule_hebrew"].strip():
+            rule_he = rep["rule_hebrew"].strip()
+        is_last = s_idx == num_shards - 1
+        qs = [deepcopy(q) for q in (rep.get("questions") or []) if isinstance(q, dict)]
+        if not is_last:
+            for q in qs:
+                q["is_challenge"] = False
+        merged_questions.extend(qs)
+
+        for rq in rep.get("reserves") or []:
+            if not isinstance(rq, dict):
+                continue
+            rc = deepcopy(rq)
+            if bool(rc.get("is_challenge")):
+                chal_reserves.append(rc)
+            else:
+                reg_reserves.append(rc)
+
+    # Ensure exact slot_id numbering Q1..QN and enforce 3 challenges at tail when q_total >= 8
+    want_chals = 3 if q_total >= 8 else 2
+    for idx, q in enumerate(merged_questions):
+        q["slot_id"] = f"Q{idx + 1}"
+        if idx < max(0, len(merged_questions) - want_chals):
+            q["is_challenge"] = False
+        else:
+            q["is_challenge"] = True
+
+    merged_reserves = (chal_reserves[:1] + reg_reserves + chal_reserves[1:])
+    for r_i, rq in enumerate(merged_reserves, 1):
+        rq["slot_id"] = f"R{r_i}"
+
+    if not title or not rule_he:
+        fb_title, fb_rule = _resolve_topic_title_and_rule(lesson)
+        title = title or fb_title
+        rule_he = rule_he or fb_rule
+
+    return {
+        "schema_version": "worksheet-cloud-pdf/v2.3",
+        "title": title,
+        "rule_hebrew": rule_he,
+        "questions": merged_questions,
+        "reserves": merged_reserves,
+    }
 
 
 def _topic_meta_for_lesson(lesson: dict) -> dict:
@@ -1516,10 +1722,14 @@ def _describe_drawn_data_numbers(raw_desc: str) -> tuple[set[str], set[str], str
         for j in range(i + 1, len(drawn_vals)):
             nums.add(_canon_num_str(abs(drawn_vals[i] - drawn_vals[j])))
             nums.add(_canon_num_str(drawn_vals[i] + drawn_vals[j]))
-    struct_consts: set[str] = {"90", "180", "360"}
-    if parsed.kind in ("square", "rhombus"):
+    struct_consts: set[str] = {"2", "90", "180", "360"}
+    if parsed.kind == "square":
+        struct_consts.update({"4", "45"})
+    elif parsed.kind in ("rhombus", "rectangle", "parallelogram", "kite", "trapezoid"):
         struct_consts.add("4")
     elif parsed.kind == "triangle" and parsed.variant == "equilateral":
+        struct_consts.update({"3", "60"})
+    elif parsed.kind == "triangle":
         struct_consts.add("3")
     return nums, struct_consts, parsed.kind
 
@@ -1603,6 +1813,171 @@ def _resolve_describe_figure(
         except Exception:
             pass
     return True, None, placement
+
+
+def _salvage_describe_text_and_resolve(
+    raw_desc: str, *, seed: int = 0, rotate: int = 0, placement: str = "side"
+) -> tuple[bool, str | None, str, str]:
+    """Resolve a describe string; if refused by strict solver constraints, apply truthful geometric rewrites."""
+    clean_in = raw_desc.strip()
+    ok0, err0, plc0 = _resolve_describe_figure(clean_in, seed=seed, rotate=rotate, placement=placement)
+    if ok0:
+        return True, None, plc0, clean_in
+
+    clauses = [c.strip() for c in _normalize_describe_hidden(clean_in).split(";") if c.strip()]
+    if not clauses:
+        return False, err0, placement, clean_in
+
+    # 1. Strip any accidental second polygon declaration ("משולש ABC ומשולש DEF" or "; משולש DEF...")
+    has_second_shape = bool(
+        re.search(r"\s+ו(?:משולש|מלבן|ריבוע|מעוין|מקבילית|טרפז|דלתון)\b", clauses[0])
+    ) or any(_DESCRIBE_FIRST_SHAPE_RE.match(c) for c in clauses[1:])
+    if has_second_shape:
+        head = re.split(r"\s+ו(?:משולש|מלבן|ריבוע|מעוין|מקבילית|טרפז|דלתון)\b", clauses[0], maxsplit=1)[0].strip()
+        m_vtx = re.search(r"\b([A-Z]{3,4})\b", head)
+        base_letters = set(m_vtx.group(1)) if m_vtx else set()
+        kept_clauses: list[str] = [head]
+        known_pts = set(base_letters)
+        for cl in clauses[1:]:
+            if _DESCRIBE_FIRST_SHAPE_RE.match(cl):
+                break
+            pts_in_cl = re.findall(r"\b([A-Z]{1,3})\b", cl)
+            # Define newly introduced auxiliary points ("D על AB", "D אמצע AB", "M מפגש האלכסונים", "CH גובה אל AB", "המשך AB עד E", "DE מקביל...")
+            if any(kw in cl for kw in ("על ", "אמצע ", "מפגש", "גובה", "תיכון", "חוצה", "המשך", "הארכת", "מקביל")):
+                for tok in pts_in_cl:
+                    known_pts.update(tok)
+                kept_clauses.append(cl)
+            elif not base_letters or all(set(tok) <= known_pts for tok in pts_in_cl):
+                kept_clauses.append(cl)
+    else:
+        kept_clauses = list(clauses)
+
+    # 2. Rewrite natural Thales syntax: "D על AB; E על AC; DE מקביל ל־BC" -> "D על AB; DE מקביל ל־BC עד AC"
+    #    and collinear sub-segment pairs "AD = 4; DB = 8" -> "AD : DB = 4 : 8"
+    point_on_side: dict[str, str] = {}
+    for cl in kept_clauses[1:]:
+        m_on = re.fullmatch(r"([A-Z])\s+(?:על|אמצע)\s+([A-Z]{2})", cl)
+        if m_on:
+            point_on_side[m_on.group(1)] = m_on.group(2)
+
+    subseg_vals: dict[frozenset[str], tuple[str, str]] = {}
+    for cl in kept_clauses[1:]:
+        m_len = re.fullmatch(r"([A-Z]{2})\s*=\s*(\d+(?:\.\d+)?)", cl)
+        if m_len:
+            subseg_vals[frozenset(m_len.group(1))] = (m_len.group(1), m_len.group(2))
+
+    rewritten: list[str] = [kept_clauses[0]]
+    consumed_clauses: set[int] = set()
+    replaced_on_pts: set[str] = set()
+    for i_c, cl in enumerate(kept_clauses[1:], start=1):
+        m_par = re.fullmatch(r"([A-Z])([A-Z])\s+מקביל\s+ל[־\-]?([A-Z]{2})", cl)
+        if m_par:
+            p1, p2, base_seg = m_par.group(1), m_par.group(2), m_par.group(3)
+            if p1 in point_on_side and p2 in point_on_side:
+                replaced_on_pts.add(p2)
+                rewritten.append(f"{p1}{p2} מקביל ל־{base_seg} עד {point_on_side[p2]}")
+                consumed_clauses.add(i_c)
+                continue
+        rewritten.append(cl)
+    rewritten = [
+        cl for cl in rewritten
+        if not any(re.fullmatch(rf"{re.escape(pt)}\s+על\s+[A-Z]{{2}}", cl) for pt in replaced_on_pts)
+    ]
+
+    # Convert pairs of sub-segment lengths on a side (AD = m, DB = n where D on AB) into ratio AD : DB = m : n
+    for pt, side_ab in point_on_side.items():
+        a_ch, b_ch = side_ab[0], side_ab[1]
+        k1, k2 = frozenset((a_ch, pt)), frozenset((pt, b_ch))
+        if k1 in subseg_vals and k2 in subseg_vals:
+            s1, v1 = subseg_vals[k1]
+            s2, v2 = subseg_vals[k2]
+            r1_s, r2_s = v1, v2
+            if v1.isdigit() and v2.isdigit() and int(v1) > 0 and int(v2) > 0:
+                g_val = math.gcd(int(v1), int(v2))
+                r1_s, r2_s = str(int(v1) // g_val), str(int(v2) // g_val)
+            rewritten = [
+                cl for cl in rewritten
+                if not re.fullmatch(rf"(?:{s1}|{s1[::-1]}|{s2}|{s2[::-1]})\s*=\s*\d+(?:\.\d+)?", cl)
+            ]
+            # Insert ratio right after "pt על side_ab"
+            out_r: list[str] = []
+            inserted = False
+            for cl in rewritten:
+                out_r.append(cl)
+                if not inserted and re.fullmatch(rf"{re.escape(pt)}\s+על\s+{re.escape(side_ab)}", cl):
+                    out_r.append(f"{a_ch}{pt} : {pt}{b_ch} = {r1_s} : {r2_s}")
+                    inserted = True
+            if not inserted:
+                out_r.append(f"{a_ch}{pt} : {pt}{b_ch} = {r1_s} : {r2_s}")
+            rewritten = out_r
+
+    # 3. Promote 90-degree generic "משולש XYZ" to "משולש ישר־זווית <V90><Vlong><Vshort>"
+    m_plain_tri = re.fullmatch(r"משולש\s+([A-Z]{3})", rewritten[0])
+    if m_plain_tri:
+        v_tri = m_plain_tri.group(1)
+        side_map: dict[frozenset[str], float] = {}
+        for cl in rewritten[1:]:
+            m_s = re.fullmatch(r"([A-Z]{2})\s*=\s*(\d+(?:\.\d+)?)(?:\s*\(לא\s+ב[שס]רטוט\))?", cl)
+            if m_s and set(m_s.group(1)) <= set(v_tri):
+                side_map[frozenset(m_s.group(1))] = float(m_s.group(2))
+        if len(side_map) == 3:
+            items_s = sorted(side_map.items(), key=lambda kv: kv[1])
+            (k_short, s_short), (k_long, s_long), (k_hyp, s_hyp) = items_s
+            if abs(s_short * s_short + s_long * s_long - s_hyp * s_hyp) < 1e-4:
+                v90 = next(iter(k_short & k_long))
+                v_long_end = next(iter(k_long - {v90}))
+                v_short_end = next(iter(k_short - {v90}))
+                rewritten[0] = f"משולש ישר־זווית {v90}{v_long_end}{v_short_end}"
+
+    # 4. Normalize right-triangle >45° acute angle ("משולש ישר־זווית XYZ; ...; ∠Z = 60°" or "∠Y = 60°")
+    m_rt = re.fullmatch(r"משולש\s+ישר[־\s-]זווית\s+([A-Z])([A-Z])([A-Z])", rewritten[0])
+    if m_rt:
+        vx, vy, vz = m_rt.group(1), m_rt.group(2), m_rt.group(3)
+        new_rt_clauses = [f"משולש ישר־זווית {vx}{vy}{vz}"]
+        swapped_yz = False
+        for cl in rewritten[1:]:
+            m_ang = re.fullmatch(r"(?:זווית\s+|∠)([A-Z])\s*=\s*(\d+(?:\.\d+)?)°?", cl)
+            if m_ang:
+                av, deg = m_ang.group(1), float(m_ang.group(2))
+                if av == vz and 45.0 <= deg < 90.0:
+                    comp = int(round(90.0 - deg)) if float(90.0 - deg).is_integer() else round(90.0 - deg, 1)
+                    new_rt_clauses.append(f"∠{vy} = {comp}°")
+                    continue
+                if av == vy and 45.0 < deg < 90.0 and not swapped_yz:
+                    swapped_yz = True
+                    new_rt_clauses[0] = f"משולש ישר־זווית {vx}{vz}{vy}"
+                    comp = int(round(90.0 - deg)) if float(90.0 - deg).is_integer() else round(90.0 - deg, 1)
+                    new_rt_clauses.append(f"∠{vz} = {comp}°")
+                    continue
+            new_rt_clauses.append(cl)
+        rewritten = new_rt_clauses
+
+    cand_str = "; ".join(rewritten)
+    if cand_str != clean_in:
+        ok1, err1, plc1 = _resolve_describe_figure(cand_str, seed=seed, rotate=rotate, placement=placement)
+        if ok1:
+            return True, None, plc1, cand_str
+
+    # 5. Progressive overconstraint metric dropper (never drops below 2 '=' clauses so aspect ratio stays unique)
+    work_clauses = list(rewritten)
+    for _step in range(min(4, max(0, len(work_clauses) - 1))):
+        if sum(1 for cl_m in work_clauses[1:] if "=" in cl_m) < 3:
+            break
+        drop_idx = None
+        for idx_c in range(len(work_clauses) - 1, 0, -1):
+            cl_c = work_clauses[idx_c]
+            if "=" in cl_c:
+                drop_idx = idx_c
+                break
+        if drop_idx is None:
+            break
+        work_clauses.pop(drop_idx)
+        trial_str = "; ".join(work_clauses)
+        ok_t, _err_t, plc_t = _resolve_describe_figure(trial_str, seed=seed, rotate=rotate, placement=placement)
+        if ok_t:
+            return True, None, plc_t, trial_str
+
+    return False, err0, placement, clean_in
 
 
 def _build_and_inspect_describe_figure(
@@ -1914,12 +2289,11 @@ def _check_task_givens_printed(
         try:
             d_nums, struct_consts, _ = _describe_drawn_data_numbers(compiled_figure.get("description", ""))
         except Exception:
-            d_nums, struct_consts = set(), set()
+            d_nums, struct_consts = set(), {"2", "90", "180", "360"}
         printed_nums |= d_nums
-        if expr_nums & printed_nums:
-            printed_nums |= struct_consts
-        if re.search(r"(?:/\s*2\b|\*\s*2\b|\b2\s*\*)", stripped_expr) and (expr_nums & printed_nums):
-            printed_nums.add("2")
+        printed_nums |= struct_consts
+    elif drawing_from_words:
+        printed_nums |= {"2", "90", "180", "360"}
     elif fig_kind == "coordinate_plane" and isinstance(compiled_figure, dict):
         coords: list[tuple[float, float]] = []
         for pt in compiled_figure.get("points") or []:
@@ -2073,14 +2447,14 @@ def _normalize_and_validate_figure(raw_fig: dict) -> tuple[dict | None, list[str
         placement = str(raw_fig.get("placement", "side"))
         if placement not in ("side", "wide"):
             return None, [f"INVALID_DESCRIBE_PLACEMENT:{placement}"]
-        ok_desc, err_desc, resolved_placement = _resolve_describe_figure(
+        ok_desc, err_desc, resolved_placement, resolved_desc = _salvage_describe_text_and_resolve(
             desc.strip(), seed=int(seed), rotate=int(rotate), placement=placement
         )
         if not ok_desc:
             return None, [err_desc or "DESCRIBE_REFUSED"]
         out_desc: dict = {
             "kind": "describe",
-            "description": desc.strip(),
+            "description": resolved_desc,
             "rotate": int(rotate),
             "placement": resolved_placement,
         }
@@ -2626,8 +3000,22 @@ def validate_v2_question_and_compile_to_v4(
                     except Exception:
                         same_val = False
                 if same_expr or same_val:
-                    errors.append(f"ITEM_{idx}_PRINTED_ANSWER_LEAK_IN_MATH_DISPLAY")
-                    continue
+                    # On figure / table / drawing_from_words contextual items, the prose/figure already states the
+                    # problem; strip the redundant formula from math_display instead of dropping the question.
+                    is_legacy_pythagoras_replay = (
+                        isinstance(topic_meta, dict)
+                        and str(topic_meta.get("topicId") or "").startswith("g8:pythagoras")
+                        and os.environ.get("TEACHER_PARALLEL_AUTHOR") != "1"
+                    )
+                    if (
+                        not is_legacy_pythagoras_replay
+                        and (compiled_figure is not None or raw_drawing_from_words or compiled_table is not None)
+                        and not re.search(r"[=<>?;]|___", math_disp)
+                    ):
+                        math_disp = ""
+                    else:
+                        errors.append(f"ITEM_{idx}_PRINTED_ANSWER_LEAK_IN_MATH_DISPLAY")
+                        continue
 
             disp_nums = re.findall(r"\d+(?:\.\d+)?", math_disp)
             expr_nums = re.findall(r"\d+(?:\.\d+)?", expr)

@@ -474,7 +474,8 @@ Merging and the site pin do **not** deploy the engine.
    `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib python3 -m unittest discover -s tools/teacher-generation/tests`
    and `python3 tools/teacher-generation/cloud/container/test_packaging.py`.
    `test_wspec_ocr_tesseract…output_limit` is flaky on the Mac; rerun it alone.
-2. **CI:** open a PR to `headless/astro-poc-baseline`. All six checks must pass:
+2. **CI:** open a PR to `headless/astro-poc-baseline` and add the `full-ci`
+   label; without it `canonical-unit-tests` is skipped. All six checks must pass:
    `canonical-site-build`, `canonical-unit-tests`, `seo`,
    `astro-poc-slash-fractions`, `teacher-cloud-linux`,
    `teacher-free-http-512mb-01cpu`. `teacher-cloud-linux` builds the image
