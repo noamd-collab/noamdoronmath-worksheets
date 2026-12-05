@@ -265,6 +265,17 @@ function beforeTeachersNavMark(file: string, content: string): string {
     assert.equal(content.split(after).length, 2, 'one exact teachers nav mark');
     content = content.replace(after, before);
   }
+  // Noam, 5 Dec 2026: למורים sits immediately after אודותינו. Put that link
+  // back after מתמטיקה לתיכון before the historical learning.html hashes.
+  const placed = '      <a href="/aboutus">אודותינו</a>\n      <a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>\n';
+  const former = '      <a href="/high-school-math">מתמטיקה לתיכון ↗</a>\n';
+  assert.equal(content.split(placed).length, 2, 'one exact teachers nav placement');
+  content = content.replace(placed, '      <a href="/aboutus">אודותינו</a>\n');
+  assert.equal(content.split(former).length, 2, 'one exact high-school nav anchor');
+  content = content.replace(
+    former,
+    former + '      <a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>\n',
+  );
   return content;
 }
 function beforeWhatsappRemoval(file: string, content: string): string {

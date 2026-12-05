@@ -104,6 +104,16 @@ describe('teachers nav pill', () => {
     }
   });
 
+  it('places למורים immediately after אודותינו on desktop and in the mobile menu', () => {
+    assert.match(header, /אודותינו<\/a>\s*<a class="exact-nav-teachers"[\s\S]*?<\/a>\s*<a[^>]*>דפי עבודה ליסודי/);
+    assert.match(learning, /אודותינו<\/a>\s*<a class="exact-nav-teachers"[\s\S]*?<\/a>\s*<a href="\/worksheets\?level=ysodi">/);
+    assert.match(wizard, /אודותינו<\/a>\s*<a class="nav-teachers"[\s\S]*?<\/a>\s*<a href="https:\/\/www\.noamdoronmath\.co\.il\/worksheets\?level=ysodi">/);
+    assert.match(wizard, /class="exact-nav-games" href="\/teachers\/games"/);
+    assert.equal(header.match(/class="exact-nav-teachers"/g)?.length, 1);
+    assert.equal(learning.match(/class="exact-nav-teachers"/g)?.length, 1);
+    assert.equal(wizard.match(/class="nav-teachers"/g)?.length, 1);
+  });
+
   it('keeps the games rainbow and gives the teachers pill AA contrast', () => {
     for (const css of [siteCss, learningCss, wizard]) {
       assert.match(css, /#c92f55/);
