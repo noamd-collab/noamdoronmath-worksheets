@@ -19,7 +19,7 @@
 
   /* Option A (shipped): person stays on the inline start, official G on the inline end.
      Option B is the other branch: this flag is true and the G replaces the person. */
-  var googleMarkReplacesPerson = false;
+  var googleMarkReplacesPerson = true;
   /* Google Identity sign-in branding bundle, Android + Web, Light, icon (April 2026).
      Button plate removed. viewBox is the official 20×20 G mask. Paths, gradient and colors are unchanged.
      https://developers.google.com/identity/branding-guidelines */
