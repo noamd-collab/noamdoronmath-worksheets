@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "editionId": "ms-20261117-pow-02-r1",
+  "nativePrefix": "G9-T83",
+  "level": "c",
+  "levelCode": "E",
+  "title": "העשרה · כתיבה מדעית של מספרים גדולים",
+  "pdfId": "44e647c10a0b44aca8af3fea3d6d1e7a",
+  "pdfSha256": "b225afe4f8e49354d6558d01ab1a9921a7bc4e134f8870592db85b9243daf871",
+  "canonicalSourceSha256": "56e7ed6b300ccae05585bd32dbd07135df1264059cbd40cd99c268a8f85f1bff",
+  "items": [
+    {
+      "exerciseId": "G9-T83-E-Q01א",
+      "canonicalQuestionSha256": "de6372be5b36027db8a676c9f28bcbf06b0f792f3ecf6e6adf4b464cd28527d4",
+      "canonicalItemId": "ms-g9-pow-02-c-r1.question.01.item.01",
+      "sourceExerciseSha256": "1f5aa5f6ba4abaab345d9ec41c9a032f9cf71a6129a348eb52458c8c3d194ca8",
+      "q": 1,
+      "part": "א",
+      "pin": {
+        "page": 1,
+        "x": 0.8452388984101806,
+        "y": 0.4176171611572447
+      },
+      "hintSha256": [
+        "64e71d51e592bc8d4fcd4974a5d5ed023676be7823cbe81cf74fedd7a44acbc4",
+        "09c4f8fc65ac42677487eac8759800cc9f60fbeb72bc97911a035432c49f6a51",
+        "5fd82135c75462a9ac4892e396e909b181b3f4b99b464ca03a9ab351e0a9a0c1"
+      ]
+    },
+    {
+      "exerciseId": "G9-T83-E-Q01ד",
+      "canonicalQuestionSha256": "de6372be5b36027db8a676c9f28bcbf06b0f792f3ecf6e6adf4b464cd28527d4",
+      "canonicalItemId": "ms-g9-pow-02-c-r1.question.01.item.04",
+      "sourceExerciseSha256": "da10c142615b8a158e02f9bdfe298fe16cecfa12cf5a3db613488bdbfecff772",
+      "q": 1,
+      "part": "ד",
+      "pin": {
+        "page": 1,
+        "x": 0.8473291281293592,
+        "y": 0.654239649597833
+      },
+      "hintSha256": [
+        "d231e5812ac71d73ccb1adda756c8f6f1d73e66a2b43606cd787b2f275ee93e7",
+        "ed77d9107c33d0cb9a0814e6c3dad383e0026a130c328243e1af74a2f8960299",
+        "e15259b7f4b4c74f9499e73e9d189ef99545ce179c137528540aa93036128bfa"
+      ]
+    },
+    {
+      "exerciseId": "G9-T83-E-Q02א",
+      "canonicalQuestionSha256": "5f887836adaa048eb833ba503f1ad52903fc2574f00613d46cf617288eb3841e",
+      "canonicalItemId": "ms-g9-pow-02-c-r1.question.02.item.01",
+      "sourceExerciseSha256": "e2febd5ba64b986f285cd3acf20c5165491a370a7c18197269b5f4767839d69e",
+      "q": 2,
+      "part": "א",
+      "pin": {
+        "page": 2,
+        "x": 0.8452388984101806,
+        "y": 0.09091406277526508
+      },
+      "hintSha256": [
+        "20ec16613d2b2473aac8738c630118c873995401d77c4e4964bf023a3aa6e0b1",
+        "64e8519fe39c03434a304cf4173890f1464dbd195593a413b2e859ae13cde75f",
+        "1e5c520aab51fcd6b2337291f438f18fa1009ec604b899ce98f7a1351feae6a0"
+      ]
+    },
+    {
+      "exerciseId": "G9-T83-E-Q04ד",
+      "canonicalQuestionSha256": "65452d09a1322901470102b159487ee5843ac3df1d10da1a434beed8046c81fd",
+      "canonicalItemId": "ms-g9-pow-02-c-r1.question.04.item.04",
+      "sourceExerciseSha256": "c1cc984e82603c3e5129814dc94b587498290f63d64859a14ff4265897e1676f",
+      "q": 4,
+      "part": "ד",
+      "pin": {
+        "page": 3,
+        "x": 0.8473291281293592,
+        "y": 0.35848349681828906
+      },
+      "hintSha256": [
+        "31f9ad4041dfadaa05ee34ca6d5b318d8c1af145a1ae13ff8a50f014f44016e7",
+        "092b2e46bd9fed25f46054e47302cb0c6499d4cd4a15cec82e8844bf7e2f2922",
+        "adda46b2cb81d3587b0065475c9919da0fe3abd312d6356028a3a17b65f4501e"
+      ]
+    }
+  ]
+}
