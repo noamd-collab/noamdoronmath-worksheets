@@ -25,7 +25,13 @@ versions; it never reports a successful suite without a test summary. Raw result
 and the separate suite summaries are saved under ignored `reports/test-suites/`.
 
 The full runner isolates `drawing-hint-topic.test.ts` in its own process. Every
-child has a 2 GiB Node heap cap, one test worker, and a 30-minute timeout. Incomplete
+child has a 2 GiB Node heap cap, one test worker, and a 45-minute timeout. Incomplete
 TAP summaries, failed or cancelled tests, and missing required suites fail the run.
+`npm run test:unit` still runs that complete suite in one process. CI passes
+`--shard 1/4` through `--shard 4/4`: the three landing-motion browser audits each
+occupy one shard, and every other unit file stays on shard 4.
+`node scripts/run-tests.mjs --check-shards` fails unless those shards are a
+partition of the full unit list. The required check is an aggregator named
+`canonical-unit-tests`; it fails when any shard fails or is cancelled.
 The original loop map is committed under `tests/fixtures/grade-loops` with a checksum
 and the previously reviewed L14 amendment; the parity check no longer skips.
