@@ -46,9 +46,9 @@ describe('learning brand sync transform', () => {
 
 describe('site account assets during viewer sync', () => {
   const slot = '  <span data-site-account></span>\n';
-  const stylesheet = '<link rel="stylesheet" href="/site-account.css?v=20261204-2">\n';
+  const stylesheet = '<link rel="stylesheet" href="/site-account.css?v=20261205-g1">\n';
   const auth = '<script src="/site-account-auth.js?v=20261204-2" defer></script>\n';
-  const menu = '<script src="/site-account.js?v=20261204-2" defer></script>\n';
+  const menu = '<script src="/site-account.js?v=20261205-g1" defer></script>\n';
 
   for (const name of ['learning.html', 'worksheet-viewer-noam.html']) {
     it(`recreates the site-hosted account header in ${name} and keeps the standalone copy independent`, () => {
