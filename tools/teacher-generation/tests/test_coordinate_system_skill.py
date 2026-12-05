@@ -799,6 +799,231 @@ class CoordinateSystemSkillTests(unittest.TestCase):
             placements = {(q["figure"].get("placement") or "side") for q in sel["questions"] if "figure" in q}
             self.assertEqual(placements, {"side", "wide"})
 
+    def test_fast_combinatorial_coordinate_author_passes_all_levels_and_worker_zero_calls(self) -> None:
+        from datetime import datetime, timedelta, timezone
+        import socket
+        from unittest.mock import patch
+        import coordinate_system_fast as csf
+        import lean_worker_runner as lwr
+        import remote_worker
+
+        bespoke_lesson = {
+            "version": 3,
+            "gradeNumber": 7,
+            "topicId": "g7:coordinate_system",
+            "level": "b",
+            "lessonGoal": "practice",
+            "lastLesson": "הכינו רק שאלות עם סיפור של רחפנים בשכונה.",
+            "alreadyLearned": [],
+            "minutes": 45,
+            "questionCount": 20,
+            "explicitShortSheet": False,
+        }
+        self.assertFalse(csf.eligible_for_fast_coordinate_author(bespoke_lesson))
+
+        for tid, lvl, note in (
+            ("g7:coordinate_system", "b", "למדנו מערכת צירים וארבעת הרביעים."),
+            ("g7:coordinate_system", "a", "למדנו רק רביע ראשון ובלי משוואות."),
+            ("g7:points_on_graph", "e", "סיימנו את הנושא."),
+        ):
+            lesson = {
+                "version": 3,
+                "gradeNumber": 7,
+                "topicId": tid,
+                "level": lvl,
+                "lessonGoal": "practice",
+                "lastLesson": note,
+                "alreadyLearned": [],
+                "minutes": 45,
+                "questionCount": 20,
+                "explicitShortSheet": False,
+                "lessonBoundary": {
+                    "version": 1,
+                    "kind": "curriculum_scope",
+                    "curriculumSha256": PIN,
+                    "conceptIds": [f"{tid}#0"],
+                },
+            }
+            self.assertTrue(csf.eligible_for_fast_coordinate_author(lesson))
+            raw_v2 = csf.author_fast_coordinate_v2(lesson, seed=11)
+            sel = caa.select_with_reserves_and_repairs(
+                raw_v2,
+                grade=7,
+                requested_count=20,
+                eval_fn=caa.safe_eval_math_expr,
+                allow_figures=True,
+                topic_meta=self.catalog["byId"][tid],
+            )
+            self.assertTrue(sel["passed"])
+            self.assertEqual(sel["delivered"], 20)
+            self.assertEqual(sel["replacedFromReserves"], 0)
+
+        # End-to-end remote_worker.process_job with network blocked -> 0 OpenAI calls, full PDF+DOCX
+        if not ELEM_DIR.is_dir():
+            return
+        with tempfile.TemporaryDirectory() as tmp:
+            mid_out = Path(tmp) / "middle-7.3.4"
+            lwr.install_middle_734_archive(HERE, mid_out)
+            work_root = (Path(tmp) / "jobs").resolve()
+            work_root.mkdir()
+            job_id = "22222222-2222-4222-8222-000000000099"
+            owner_id = "33333333-3333-4333-8333-333333333333"
+            job = {
+                "id": job_id,
+                "owner_id": owner_id,
+                "status": "running",
+                "lease_token": "44444444-4444-4444-8444-444444444444",
+                "lease_until": (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat(),
+                "lesson": {
+                    "version": 3,
+                    "gradeNumber": 7,
+                    "topicId": "g7:coordinate_system",
+                    "level": "b",
+                    "lessonGoal": "practice",
+                    "lastLesson": "למדנו מערכת צירים, ארבעת הרביעים, וסימון וקריאה של נקודות בכל הרביעים.",
+                    "alreadyLearned": [],
+                    "minutes": 30,
+                    "questionCount": 20,
+                    "explicitShortSheet": False,
+                    "lessonBoundary": {
+                        "version": 1,
+                        "kind": "curriculum_scope",
+                        "curriculumSha256": PIN,
+                        "conceptIds": ["g7:coordinate_system#0", "g7:coordinate_system#1", "g7:coordinate_system#2"],
+                    },
+                },
+            }
+            uploads: dict[str, bytes] = {}
+            patches: list[dict] = []
+
+            class _StubRemote:
+                def call(self, path, method="GET", value=None, raw=None, mime=None, prefer=None):
+                    if path.startswith("/storage/v1/bucket/"):
+                        return {
+                            "id": remote_worker.BUCKET,
+                            "public": False,
+                            "file_size_limit": remote_worker.ARTIFACT_LIMIT,
+                            "allowed_mime_types": sorted(remote_worker.ARTIFACT_MIMES),
+                        }
+                    if path.startswith("/rest/v1/noam_teacher_generation_jobs?select=id,owner_id,lesson"):
+                        return []
+                    if method == "PATCH":
+                        patches.append(value)
+                        return [{"id": job_id, "owner_id": owner_id}]
+                    if method == "POST" and path.startswith("/storage/v1/object/"):
+                        uploads[path] = raw
+                        return {"Key": path}
+                    if method == "POST" and path.startswith("/rest/v1/noam_teacher_generation_workers"):
+                        return [{"id": "primary"}]
+                    raise AssertionError(f"Unexpected call: {method} {path}")
+
+            env = {
+                "TEACHER_AUTHOR_PROVIDER": "openai",
+                "OPENAI_API_KEY": "sk-proj-NEVER-CALLED",
+                "OPENAI_MODEL": "gpt-6.1-terra",
+                "ELEMENTARY_SKILL_PATH": str(ELEM_DIR),
+                "LEAN_MIDDLE_SKILL_PATH": str(mid_out),
+                "LEAN_SKILL_PATH": str(HERE / "lean_skill"),
+            }
+            with patch.dict(os.environ, env, clear=False), patch.object(
+                socket.socket, "connect", side_effect=AssertionError("Zero network calls allowed")
+            ):
+                remote_worker.process_job(_StubRemote(), job, work_root)
+            self.assertEqual(len(uploads), 2)
+            self.assertEqual(patches[-1]["status"], "needs_review")
+            self.assertEqual(patches[-1]["result"]["salvage"]["attempts"], 0)
+            self.assertEqual(patches[-1]["result"]["salvage"]["printedQuestions"], 20)
+
+    def test_parallel_4way_sharding_builds_merges_and_salvages_geometry(self) -> None:
+        import coordinate_system_fast as csf
+
+        cfg = caa.validate_backend_provider("openai", "gpt-6.1-terra", "https://api.openai.com/v1", grade=9)
+        sim_entry = self.catalog["byId"]["g9m:similarity"]
+        sim_rules = rule_extractor.extract_relevant_rules(
+            grade_number=9,
+            topic_entry=sim_entry,
+            level="b",
+            lesson_goal="practice",
+            elementary_skill_dir=ELEM_DIR,
+            middle_skill_dir=MIDDLE_DIR,
+        )
+        sim_lesson = {
+            "version": 3,
+            "gradeNumber": 9,
+            "topicId": "g9m:similarity",
+            "level": "b",
+            "lessonGoal": "practice",
+            "lastLesson": "משפט דמיון ז.ז וצלעות פרופורציונליות.",
+            "alreadyLearned": [],
+            "minutes": 30,
+            "questionCount": 20,
+            "explicitShortSheet": False,
+        }
+        shards = caa.build_parallel_shard_request_bodies(config=cfg, lesson=sim_lesson, extracted_rules=sim_rules)
+        self.assertEqual(len(shards), 4)
+        ranges = [json.loads(b["messages"][1]["content"])["shardAssignment"]["globalSlotRange"] for b in shards]
+        self.assertEqual(ranges, ["Q1..Q5", "Q6..Q10", "Q11..Q15", "Q16..Q20"])
+
+        # Slice a full 20q+4r sheet into 4 shard replies and verify merge_parallel_shard_drafts
+        full_coord = csf.author_fast_coordinate_v2(
+            {"topicId": "g7:coordinate_system", "gradeNumber": 7, "level": "b", "questionCount": 20},
+            seed=7,
+        )
+        shard_replies = [
+            {
+                "schema_version": "worksheet-cloud-pdf/v2.3",
+                "title": full_coord["title"],
+                "rule_hebrew": full_coord["rule_hebrew"],
+                "questions": full_coord["questions"][i * 5 : (i + 1) * 5],
+                "reserves": [full_coord["reserves"][i]],
+            }
+            for i in range(4)
+        ]
+        merged = caa.merge_parallel_shard_drafts(shard_replies, lesson={"topicId": "g7:coordinate_system", "questionCount": 20})
+        self.assertEqual(len(merged["questions"]), 20)
+        self.assertEqual(len(merged["reserves"]), 4)
+        self.assertEqual(sum(1 for q in merged["questions"] if q["is_challenge"]), 3)
+
+        # Verify deterministic describe figure salvager + math_display leak cleaner on live failure modes
+        salvage_probes = [
+            "משולש ABC; D על AB; E על AC; DE מקביל ל־BC; AD = 4; DB = 8; AB = 12; AC = 15",
+            "משולש ABC ומשולש DEF; AB = 10; AC = 8; BC = 9",
+            "משולש ABC; AB = 6; BC = 8; AC = 10",
+            "משולש ישר־זווית ABC; BC = 14; זווית B = 60°",
+            "משולש ישר־זווית ABC; BC = 14; זווית C = 60°",
+            "טרפז ABCD; AB = 18; CD = 10; AD = 8; ∠A = 65°; אלכסון AC",
+        ]
+        for raw_desc in salvage_probes:
+            fig_norm, fig_errs = caa._normalize_and_validate_figure(
+                {"kind": "describe", "description": raw_desc, "rotate": 0, "placement": "wide"}
+            )
+            self.assertEqual(fig_errs, [], msg=raw_desc)
+            self.assertIsNotNone(fig_norm, msg=raw_desc)
+
+        rect_q_with_leaked_math_display = {
+            "slot_id": "Q1",
+            "is_challenge": False,
+            "hebrew_intro": "במלבן ABCD שבסרטוט אורכי הצלעות הם 12 ס״מ ו־5 ס״מ.",
+            "table": None,
+            "figure": {"kind": "describe", "description": "מלבן ABCD; AB = 12; BC = 5; אלכסון AC", "rotate": 0, "placement": "wide"},
+            "drawing_from_words": False,
+            "items": [
+                _eval_item("חשבו את שטח המלבן ABCD.", "12 * 5", "12 * 5", "סמ״ר"),
+                _eval_item("חשבו את היקף המלבן ABCD.", "2 * (12 + 5)", "2 * (12 + 5)", "ס״מ"),
+                _eval_item("חשבו את אורך האלכסון AC.", "sqrt(12^2 + 5^2)", "sqrt(12^2 + 5^2)", "ס״מ"),
+            ],
+        }
+        ok_rect, comp_rect, rect_errs = caa.validate_v2_question_and_compile_to_v4(
+            rect_q_with_leaked_math_display,
+            grade=9,
+            eval_fn=caa.safe_eval_math_expr,
+            allow_figures=True,
+            topic_meta=self.catalog["byId"]["g9r:rectangle"],
+        )
+        self.assertTrue(ok_rect, msg=str(rect_errs))
+        for it in comp_rect["items"]:
+            self.assertNotIn("[[", it["prompt"])
+
 
 if __name__ == "__main__":
     unittest.main()

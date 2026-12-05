@@ -1,13 +1,15 @@
 name: Canonical site PR
 
-# Required-check candidates for the live source branch. Keep these job names
-# stable, and add both to branch protection after this workflow is merged.
-# No path filters: every PR must report both required checks, including docs.
+# Required checks from this workflow: canonical-site-build and
+# canonical-unit-tests. Those job names are branch-protection contexts.
+# Keep them stable. The shard jobs are not required checks; the aggregator
+# named canonical-unit-tests needs every shard and fails unless all succeeded.
+# No path filters: every PR must report the required checks, including docs.
 # This workflow has no deployment permissions or production credentials.
 #
-# Runner switch: both jobs run on GitHub-hosted Ubuntu unless the repository
+# Runner switch: jobs run on GitHub-hosted Ubuntu unless the repository
 # is private and a repository variable names another runner. CI_LIGHT_RUNS_ON
-# moves the build job and CI_HEAVY_RUNS_ON moves the unit suite. Each holds
+# moves the build job and CI_HEAVY_RUNS_ON moves the unit shards. Each holds
 # JSON: a label list such as ["self-hosted","ci-heavy"], or a quoted name such
 # as "ubuntu-latest". A bare word is not JSON and fails the job. Deleting the
 # variable sends new runs back to GitHub-hosted with no commit; runs already
@@ -61,11 +63,16 @@ jobs:
         # adapter-specific postbuild requires its worker and stays in release.
         run: npx astro build --config astro.config.preview.mjs
 
-  unit-tests:
-    name: canonical-unit-tests
+  unit-shards:
+    name: canonical-unit-tests-shard ${{ matrix.shard }} of 4
     runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_HEAVY_RUNS_ON || '"ubuntu-latest"') }}
-    # scripts/run-tests.mjs caps the deterministic suite at 45 minutes.
-    timeout-minutes: 55
+    # One shard is a single ~9 minute browser audit, or the residual files.
+    # The in-process cap in scripts/run-tests.mjs stays 45 minutes.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,6 +87,8 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: headless/astro-poc/scripts/requirements-ci.txt
       - name: Install PDF test dependencies
         # These prevent the teacher print regressions from silently skipping.
         # On a self-hosted machine the packages go into a throwaway virtual
@@ -96,11 +105,13 @@ jobs:
             echo "$RUNNER_TEMP/pdf-venv/bin" >> "$GITHUB_PATH"
             export PATH="$RUNNER_TEMP/pdf-venv/bin:$PATH"
           fi
-          python3 -m pip install 'PyMuPDF==1.28.2' 'numpy==2.4.1'
+          python3 -m pip install -r scripts/requirements-ci.txt
           python3 -c 'import pymupdf, numpy'
       - name: Ensure Chromium is available for local browser fixtures
-        # Ubuntu only. Elsewhere the tests find an installed browser, or the
-        # one named by CHROME_PATH in the runner's own environment.
+        # Ubuntu images already include Google Chrome, so this is a no-op there.
+        # Elsewhere the tests find an installed browser, or the one named by
+        # CHROME_PATH in the runner's own environment. puppeteer-core does not
+        # download a browser.
         if: runner.os == 'Linux'
         run: |
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/google-chrome-stable ]; then
@@ -110,15 +121,39 @@ jobs:
           fi
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Run the complete unit suite and isolated drawing harness
-        # Existing runner propagates both suites' failures. External live-SSR
-        # checks stay separate; this job never changes the production site.
-        run: npm run test:unit
+      - name: Run this unit shard and the isolated drawing harness when it is included
+        # The runner checks that the four shards partition the canonical unit
+        # list, then runs only this shard. External live-SSR stays separate.
+        run: npm run test:unit -- --shard ${{ matrix.shard }}/4
       - name: Preserve test summaries and failure diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: canonical-unit-test-results
+          name: canonical-unit-test-results-shard-${{ matrix.shard }}
           path: headless/astro-poc/reports/test-suites/
           retention-days: 7
           if-no-files-found: ignore
+
+  unit-tests:
+    name: canonical-unit-tests
+    needs: unit-shards
+    if: always()
+    runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_HEAVY_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm the shard union equals the full unit list
+        run: |
+          node --test scripts/unit-shard-coverage.test.mjs
+          node scripts/run-tests.mjs --check-shards
+      - name: Fail unless every shard succeeded
+        run: |
+          result="${{ needs.unit-shards.result }}"
+          echo "canonical-unit-tests shard result: ${result}"
+          if [ "${result}" != "success" ]; then
+            echo "::error::canonical-unit-tests requires every shard to succeed (got ${result})."
+            exit 1
+          fi
