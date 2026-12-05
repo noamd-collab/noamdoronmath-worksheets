@@ -429,7 +429,20 @@ def _recorded_figure(spec):
         from figkit_plus import plane, wide
         points = {p["name"]: (p["x"], p["y"]) for p in spec["points"]}
         builder = wide if spec.get("placement") == "wide" else plane
-        return builder(tuple(spec["xr"]), tuple(spec["yr"]), points=[(xy, name) for name, xy in points.items()], solid=[(points[a], points[b]) for a, b in spec["segments"]])
+        curves = [
+            (lambda x, a=float(c["a"]), b=float(c["b"]), cc=float(c["c"]): a * x * x + b * x + cc, (c.get("label") or None))
+            for c in spec.get("curves") or ()
+        ]
+        dashed = [((d[0][0], d[0][1]), (d[1][0], d[1][1])) for d in spec.get("dashed_segments") or ()]
+        kwargs = {
+            "points": [(xy, name) for name, xy in points.items()],
+            "solid": [(points[a], points[b]) for a, b in spec["segments"]],
+        }
+        if curves:
+            kwargs["curves"] = curves
+        if dashed:
+            kwargs["dashed"] = dashed
+        return builder(tuple(spec["xr"]), tuple(spec["yr"]), **kwargs)
     if spec["kind"] == "describe":
         desc = re.sub(r"\\(\\s*לא\\s+בסרטוט\\s*\\)", "(לא בשרטוט)", spec["description"])
         size = 230.0 if spec.get("placement") == "wide" else None
@@ -898,22 +911,44 @@ def _figure(fig, elementary, index, work):
     elif kind=="coordinate_plane":
         from figkit_plus import plane, wide
         points={p["name"]:(p["x"],p["y"]) for p in fig["points"]}
-        # Coordinate object identity is measured from actual point sets by
+        curves=[
+            (lambda x, a=float(c["a"]), b=float(c["b"]), cc=float(c["c"]): a * x * x + b * x + cc, (c.get("label") or None))
+            for c in fig.get("curves") or ()
+        ]
+        dashed=[((d[0][0],d[0][1]),(d[1][0],d[1][1])) for d in fig.get("dashed_segments") or ()]
+        limit=12 if curves else 10
+        pts_arg=[(xy,name) for name,xy in points.items()]
+        solid_arg=[(points[a],points[b]) for a,b in fig["segments"]]
+        # Coordinate object identity is measured from actual point sets / curves by
         # figkit.figure_family. A Euclidean fam tag would incorrectly collapse
         # distinct coordinate graphs into one declared shape (G76 contract).
-        builder=wide if fig.get("placement")=="wide" else plane
-        draw=lambda xr, yr: builder(tuple(xr),tuple(yr),points=[(xy,name) for name,xy in points.items()],solid=[(points[a],points[b]) for a,b in fig["segments"]])
-        try:
-            svg=draw(fig["xr"], fig["yr"])
-        except Exception as exc:  # noqa: BLE001 - only the skill's layout refusal is retried
-            if type(exc).__name__ != "LayoutError":
-                raise
-            # A letter that falls on an axis number: the same points in a window
-            # two units wider move the ticks. A second refusal stands. The wider
-            # window is what was drawn, so it is what gets recorded: the render
-            # stage draws the figure again from the record and must match it.
-            fig={**fig, "xr": _wider(fig["xr"]), "yr": _wider(fig["yr"])}
-            svg=draw(fig["xr"], fig["yr"])
+        def _draw_cp(xr_v, yr_v, place):
+            fn=wide if place=="wide" else plane
+            kw={"points":pts_arg,"solid":solid_arg}
+            if curves:
+                kw["curves"]=curves
+            if dashed:
+                kw["dashed"]=dashed
+            return fn(tuple(xr_v),tuple(yr_v),**kw)
+        place0="wide" if fig.get("placement")=="wide" else "side"
+        candidates=[(fig["xr"],fig["yr"],place0),(_wider(fig["xr"],limit),_wider(fig["yr"],limit),place0)]
+        if place0!="wide":
+            candidates.append((fig["xr"],fig["yr"],"wide"))
+            candidates.append((_wider(fig["xr"],limit),_wider(fig["yr"],limit),"wide"))
+        svg=None
+        last_exc=None
+        for xr_v,yr_v,pl_v in candidates:
+            try:
+                svg=_draw_cp(xr_v,yr_v,pl_v)
+                if [xr_v,yr_v]!=[fig["xr"],fig["yr"]] or (fig.get("placement") and pl_v!=fig.get("placement")) or (not fig.get("placement") and pl_v=="wide"):
+                    fig={**fig,"xr":xr_v,"yr":yr_v,"placement":pl_v}
+                break
+            except Exception as exc:  # noqa: BLE001 - only the skill's layout refusal is retried
+                if type(exc).__name__!="LayoutError":
+                    raise
+                last_exc=exc
+        if svg is None:
+            raise last_exc
     elif kind == "describe":
         desc = re.sub(r"\(\s*לא\s+בסרטוט\s*\)", "(לא בשרטוט)", fig["description"])
         size = 230.0 if fig.get("placement") == "wide" else None
