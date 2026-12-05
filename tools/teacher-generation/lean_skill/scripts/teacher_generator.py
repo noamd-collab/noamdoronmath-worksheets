@@ -225,8 +225,15 @@ def generate_teacher_worksheet(
         (work_dir / "extracted-rules.json").write_text(
             json.dumps(rules, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
+        effective_author_fn = author_fn
+        if effective_author_fn is None:
+            import os as _os_tg
+            from coordinate_system_fast import author_fast_coordinate_v2, eligible_for_fast_coordinate_author
+
+            if eligible_for_fast_coordinate_author(lesson) and _os_tg.environ.get("TEACHER_DISABLE_FAST_COORDINATE") != "1":
+                effective_author_fn = lambda **_kw: author_fast_coordinate_v2(lesson)
         raw_draft, scope, provenance = resolve_worksheet_source(
-            catalog, lesson, rules=rules, author_fn=author_fn
+            catalog, lesson, rules=rules, author_fn=effective_author_fn
         )
         initial_gen_ms = round((time.monotonic() - t_gen0) * 1000, 2)
     except CatalogResolutionError as exc:
