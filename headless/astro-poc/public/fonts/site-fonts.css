@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: 'Heebo Fallback';
-  src: local('Arial'), local('Arimo');
+  src: local('Arial'), local('Arimo'), local('Liberation Sans');
   size-adjust: 91.18%;
   ascent-override: 114.92%;
   descent-override: 46.16%;
@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'Assistant Fallback';
-  src: local('Arial'), local('Arimo');
+  src: local('Arial'), local('Arimo'), local('Liberation Sans');
   size-adjust: 78.76%;
   ascent-override: 129.64%;
   descent-override: 36.44%;
@@ -22,8 +22,9 @@
 
 @font-face {
   font-family: 'Secular One Fallback';
-  src: local('Arial'), local('Arimo');
-  size-adjust: 99.56%;
+  src: local('Arial'), local('Arimo'), local('Liberation Sans');
+  /* 98% keeps long one-line titles from wrapping before the webfont arrives. */
+  size-adjust: 98%;
   ascent-override: 102.65%;
   descent-override: 43.49%;
   line-gap-override: 0%;
@@ -31,7 +32,7 @@
 
 @font-face {
   font-family: 'Amatic SC Fallback';
-  src: local('Arial'), local('Arimo');
+  src: local('Arial'), local('Arimo'), local('Liberation Sans');
   size-adjust: 60.01%;
   ascent-override: 169.3%;
   descent-override: 40.82%;
