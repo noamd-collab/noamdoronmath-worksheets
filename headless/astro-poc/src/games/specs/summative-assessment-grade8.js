@@ -24,8 +24,13 @@
       + '" text-anchor="' + (anchor || 'middle') + '" direction="ltr" font-family="' + FONT + '">' + N(str) + '</text>';
   }
   function HT(x, y, str, size, fill, anchor) {
+    var he = /[\u0590-\u05FF]/.test(String(str));
+    var a = anchor || 'middle';
+    // Hebrew is RTL: text-anchor="end" pins the *left* edge, so a right-aligned
+    // label would run out of the card. Anchor the start (right edge) instead.
+    if (he && a === 'end') a = 'start';
     return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + fill
-      + '" text-anchor="' + (anchor || 'middle') + '" font-family="Heebo, sans-serif" font-weight="700">' + str + '</text>';
+      + '" text-anchor="' + a + '" direction="' + (he ? 'rtl' : 'ltr') + '" font-family="Heebo, sans-serif" font-weight="700">' + str + '</text>';
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   var DOMAINS = ['אלגברה', 'ישרים', 'הסתברות', 'גאומטריה'];
