@@ -54,11 +54,6 @@ export type Plan = {
   grantDays: number;
   /** Shekels, as charged by the Grow payment page of the plan. */
   price: number;
-  /**
-   * Shekels, shown crossed out in grey beside the price (Noam, 4 Dec 2026).
-   * Never charged.
-   */
-  crossedOutPrice: number;
   label: string;
   /** True when Grow charges the price again every month until cancelled. */
   recurring: boolean;
@@ -66,25 +61,22 @@ export type Plan = {
 
 /**
  * Teacher prices from 4 Dec 2026, when Noam cancelled the December launch
- * offer: 39 a month and 390 a year, two months free (Noam, 4 Dec 2026:
- * «המחירים הם 39 לחודש ו390 שקלים לשנה. (2 חודשים חינם!!!!)»). Each price is
- * shown beside a grey crossed-out price, 99 a month and 1,188 a year.
+ * offer: 39 a month and 390 a year (Noam, 4 Dec 2026:
+ * «המחירים הם 39 לחודש ו390 שקלים לשנה»). The page shows those prices only.
  * Before TEACHER_LAUNCH_END_MS the regular yearly price was
  * YEARLY_REGULAR_PRICE_DECEMBER_2026; see regularPricesAt. The provider
  * callback still recognizes the earlier amounts.
  */
 export const PLANS: Record<PlanId, Plan> = {
-  monthly: { id: 'monthly', days: 30, grantDays: 35, price: 39, crossedOutPrice: 99, label: 'חודשי', recurring: true },
-  yearly: { id: 'yearly', days: 365, grantDays: 365, price: 390, crossedOutPrice: 1188, label: 'שנתי', recurring: false },
+  monthly: { id: 'monthly', days: 30, grantDays: 35, price: 39, label: 'חודשי', recurring: true },
+  yearly: { id: 'yearly', days: 365, grantDays: 365, price: 390, label: 'שנתי', recurring: false },
 };
 
-/** Months the yearly plan saves against twelve monthly charges: 2. */
-export const YEARLY_FREE_MONTHS = Math.round((12 * PLANS.monthly.price - PLANS.yearly.price) / PLANS.monthly.price);
+/** Shekels the yearly plan saves against twelve monthly charges: 12×39−390 = 78. */
+export const YEARLY_SAVING_SHEKELS = 12 * PLANS.monthly.price - PLANS.yearly.price;
 
-/** 1188 as "1,188". */
-export function formatCrossedOutPrice(price: number): string {
-  return price.toLocaleString('en-US');
-}
+/** One savings line: 78/468 is 16.67%, shown as about 16% (Noam, 5 Dec 2026). */
+export const YEARLY_SAVING_LABEL = `חיסכון של כ-${Math.floor((YEARLY_SAVING_SHEKELS / (12 * PLANS.monthly.price)) * 100)}%`;
 
 /**
  * The regular yearly price while the December 2026 launch runs. 30% off it is
