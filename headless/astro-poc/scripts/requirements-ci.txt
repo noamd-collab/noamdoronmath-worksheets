@@ -1,0 +1,5 @@
+# Exact pins for the canonical unit suite (teacher print / PDF fixtures).
+# Installed by .github/workflows/canonical-site-pr.yml.
+# scripts/requirements.txt is a looser set for catalog measurement and is not this job.
+PyMuPDF==1.28.2
+numpy==2.4.1
