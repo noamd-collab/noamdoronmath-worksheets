@@ -69,9 +69,9 @@ function beforeSiteAccountShell(file: string, source: string): string {
   const slot = '  <span data-site-account></span>\n';
   return reverseAccountEdits(source, [
     [learning ? anchor + slot : slot + anchor, anchor],
-    ['<link rel="stylesheet" href="/site-account.css?v=20261204-2">\n' +
+    ['<link rel="stylesheet" href="/site-account.css?v=20261205-g1">\n' +
      '<script src="/site-account-auth.js?v=20261204-2" defer></script>\n</head>', '</head>'],
-    ['<script src="/site-account.js?v=20261204-2" defer></script>\n</body>', '</body>'],
+    ['<script src="/site-account.js?v=20261205-g1" defer></script>\n</body>', '</body>'],
     ['<script src="noam-learning-boot.js?v=20261204-site-account-1" defer></script>',
      '<script src="noam-learning-boot.js?v=20261114-edition-learning1" defer></script>'],
   ]);
@@ -844,7 +844,7 @@ describe('exact-design protected live-baseline boundaries', () => {
     // Explicit analytics addition — reviewed, not a silent regen.
     const seoSlot = '    <slot name="seo-tags" />\n';
     const accountAssets = seoSlot +
-      '    <link rel="stylesheet" href="/site-account.css?v=20261204-2" />\n' +
+      '    <link rel="stylesheet" href="/site-account.css?v=20261205-g1" />\n' +
       '    <script is:inline src="/site-account-auth.js?v=20261204-2" defer></script>\n';
     assert.equal(head.split(accountAssets).length, 2, 'one account stylesheet and session bridge after the SEO slot');
     assert.equal(sha256(head.replace(accountAssets, seoSlot)), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
