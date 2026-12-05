@@ -71,7 +71,7 @@ export function topicWorksheetEditionLinks(
         catalog, grade, topic, levelKey: level.key, editionId: edition.editionId, backPath,
       }) };
       const ramzi = { href: '/ramzi-partial?pdf=' + level.pdfId, label: 'רמזי' };
-      if (partialHintCount(edition, level)) return { ...link, partialHints: ramzi };
+      if (partialHintCount(edition, level, {grade,topic})) return { ...link, partialHints: ramzi };
       if (grade >= 7 && grade <= 9 && hasSectionChat(edition, level)) return { ...link, sectionChat: ramzi };
       return link;
     }),
