@@ -14,10 +14,10 @@ WALL_SECONDS = 1200
 DRAIN_SECONDS = 30
 
 
-def run(command, *, wall_seconds=WALL_SECONDS, drain_seconds=DRAIN_SECONDS):
+def run(command, *, wall_seconds=WALL_SECONDS, drain_seconds=DRAIN_SECONDS, env=None):
     if wall_seconds <= 0 or drain_seconds < 0:
         raise ValueError('Invalid process deadline')
-    process = subprocess.Popen(command, start_new_session=True)
+    process = subprocess.Popen(command, start_new_session=True, env=env)
     deadline = time.monotonic() + wall_seconds
     terminating = False
     interrupted = False
@@ -69,5 +69,7 @@ if __name__ == '__main__':
     if len(sys.argv) != 1:
         raise SystemExit('No wrapper arguments are accepted')
     app = Path(__file__).resolve().parents[2]
+    child_env = {**os.environ, 'TEACHER_PARALLEL_AUTHOR': os.environ.get('TEACHER_PARALLEL_AUTHOR', '1')}
     raise SystemExit(run([sys.executable, '-B', str(app / 'remote_worker.py'),
-                          '--once', '--work-dir', '/work/jobs']))
+                          '--once', '--idle-seconds', '48', '--poll-seconds', '2', '--work-dir', '/work/jobs'],
+                         env=child_env))
