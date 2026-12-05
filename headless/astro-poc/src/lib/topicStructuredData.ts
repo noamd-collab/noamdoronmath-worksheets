@@ -10,6 +10,7 @@ import curriculumAlignment from '../data/curriculum-alignment.v1.json';
 import type { CatalogV1 } from './catalog/types';
 import { synthesizeBodyFlow, updatedLineIsoDate, type TopicPageContent } from './topicPages';
 import { topicPageCtaTopicIds, topicPageCtaWalk, type TopicPageCtaWalk } from './topicPageCtas';
+import { correctedWorksheetPdfPath } from './worksheetPdfCorrections';
 import { studentFacingEditions } from './catalog/editions';
 import { elementaryPrintEdition, findCatalogTopic } from './topicWorksheetEditions';
 import {
@@ -89,7 +90,9 @@ export function topicPagePdfParts(
     for (const edition of studentFacingEditions(topic, grade)) {
       const editionName = edition.editionId === 'legacy' ? '' : edition.label.replace(PDF_SUFFIX, '');
       for (const level of edition.levels) {
-        const contentUrl = `${catalog.config.pdfBase}${level.pdfId}.pdf`;
+        const contentUrl = absolutePageUrl(
+          correctedWorksheetPdfPath(level.pdfId) ?? `${catalog.config.pdfBase}${level.pdfId}.pdf`,
+        );
         if (parts.some((part) => part.contentUrl === contentUrl)) continue;
         parts.push({
           name: [topic.title, editionName, level.label].filter(Boolean).join(' · '),
