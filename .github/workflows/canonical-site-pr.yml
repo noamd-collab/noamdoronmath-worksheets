@@ -16,8 +16,16 @@ name: Canonical site PR
 # registered runner's labels. To take a machine out of reach, remove the
 # runner in the repository settings. Never register a self-hosted runner
 # while this repository is public.
+#
+# Full suite on demand: canonical-site-build runs on every PR change.
+# canonical-unit-tests (about 30 minutes) runs only when the PR carries the
+# `full-ci` label, or on a manual workflow_dispatch. Without the label the job
+# is reported as skipped. Adding the label starts the suite at once; every
+# later push to a labelled PR runs it again. Adding or removing any other
+# label starts nothing and never cancels a running suite.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     branches:
       - headless/astro-poc-baseline
   workflow_dispatch:
@@ -26,7 +34,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: canonical-site-pr-${{ github.event.pull_request.number || github.ref }}
+  # A label event other than full-ci gets its own group, so it cannot cancel
+  # a suite already running for this PR.
+  group: canonical-site-pr-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci' && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 env:
@@ -40,6 +50,9 @@ defaults:
 jobs:
   build:
     name: canonical-site-build
+    # Skip runs started by adding an unrelated label; the commit already has
+    # a build result.
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
     runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_LIGHT_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 30
     steps:
@@ -63,6 +76,11 @@ jobs:
 
   unit-tests:
     name: canonical-unit-tests
+    # Only with the full-ci label (see the header), or on manual dispatch.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'full-ci') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
     runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_HEAVY_RUNS_ON || '"ubuntu-latest"') }}
     # scripts/run-tests.mjs caps the deterministic suite at 45 minutes.
     timeout-minutes: 55
