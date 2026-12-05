@@ -18,7 +18,7 @@ import { transform as compileAstro } from '@astrojs/compiler';
 import { build } from 'esbuild';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parseHTML } from 'linkedom';
-import { PLANS, YEARLY_SAVING_SHEKELS, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
+import { PLANS, YEARLY_SAVING_LABEL, formatTeacherPrice, teacherOfferAt } from '../src/lib/checkout';
 import { TEACHER_FAQ } from '../src/lib/teacherLandingContent';
 import { PAYMENT_TEST_OWNER_EMAIL } from '../src/lib/paymentAccess';
 import { monthlyCoverageEnd } from '../src/lib/teacherSubscription';
@@ -196,9 +196,9 @@ test('/payment, open, shows a visitor the whole checkout form before sign-in, an
     assert.equal(plans[0].includes('לא יהיה חיוב נוסף'), false, 'the form does not promise what only the owner can make true');
     assert.match(plans[1], new RegExp(`^שנתי — ${formatTeacherPrice(teacherOfferAt().prices.yearly)} ש״ח לשנה`));
     if (!promotion) {
-      const saving = `חיסכון של ${formatTeacherPrice(YEARLY_SAVING_SHEKELS)} ₪`;
       assert.equal((plans[1].match(/חיסכון של/g) || []).length, 1);
-      assert.ok(plans[1].includes(saving), plans[1]);
+      assert.ok(plans[1].includes(YEARLY_SAVING_LABEL), plans[1]);
+      assert.equal(plans[1].includes('78 ₪'), false);
       assert.equal(plans[1].includes('חודשים חינם'), false);
       assert.equal(plans.join(' ').includes('99'), false);
       assert.equal(plans.join(' ').includes('1,188'), false);
@@ -444,7 +444,8 @@ test('/teachers offers the purchase only when the rule is open for a member', as
   assert.equal(offer.querySelector('s, del'), null);
   if (!teacherOfferAt().promotion) {
     assert.equal((offer.textContent.match(/חיסכון של/g) || []).length, 1);
-    assert.match(offer.textContent, /חיסכון של 78 ₪/);
+    assert.ok(offer.textContent.includes(YEARLY_SAVING_LABEL));
+    assert.equal(offer.textContent.includes('78 ₪'), false);
     assert.equal(offer.textContent.includes('חודשים חינם'), false);
     assert.equal(offer.textContent.includes('1,188'), false);
   }

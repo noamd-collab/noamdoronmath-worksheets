@@ -1,5 +1,5 @@
 ---
-import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_SHEKELS } from '../lib/checkout';
+import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL } from '../lib/checkout';
 import { TEACHER_LAUNCH_END_MS } from '../lib/teacherLaunchOffer';
 const offer = teacherOfferAt();
 const units = [
@@ -43,7 +43,7 @@ const examples = ['דף חזרה למבחן', 'תרגול לכיתה', 'תשוב
     {!offer.promotion && (
       <p class="teacher-launch__prices teacher-launch__prices--regular" data-teacher-prices>
         <span><bdi>{formatTeacherPrice(offer.prices.monthly)} ₪</bdi> לחודש</span>
-        <span><bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה · חיסכון של {formatTeacherPrice(YEARLY_SAVING_SHEKELS)} ₪</span>
+        <span><bdi>{formatTeacherPrice(offer.prices.yearly)} ₪</bdi> לשנה · {YEARLY_SAVING_LABEL}</span>
       </p>
     )}
     {offer.promotion && (

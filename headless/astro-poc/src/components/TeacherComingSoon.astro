@@ -3,7 +3,7 @@ import { getSecret } from 'astro:env/server';
 import { PAID_GENERATION_OPEN, TEACHER_FAQ } from '../lib/teacherLandingContent';
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
-import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_SHEKELS, type PlanId } from '../lib/checkout';
+import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import Icon from './TeacherSalesIcon.astro';
 import TeacherSalesVideo from './TeacherSalesVideo.astro';
 import '../styles/teacher-sales.css';
@@ -68,7 +68,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
             <h3>{plan === 'monthly' ? 'מסלול חודשי' : 'מסלול שנתי'}</h3>
             <p class="sales-price"><strong>{formatTeacherPrice(offer.prices[plan])}</strong> <span>ש״ח {plan === 'monthly' ? (offer.promotion ? 'לחודש הראשון' : 'לחודש') : 'לשנה, כולל מע״מ'}</span></p>
             {offer.promotion && <p>{plan === 'monthly' ? `לאחר החודש הראשון המחיר הוא ${PLANS.monthly.price} ש״ח לחודש.` : `מחיר רגיל: ${offer.regular.yearly} ש״ח לשנה.`}</p>}
-            <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : offer.promotion ? `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת שנה במסלול החודשי.` : `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(YEARLY_SAVING_SHEKELS)} ₪`}</p>
+            <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : offer.promotion ? `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת שנה במסלול החודשי.` : `תשלום אחד ל־365 יום. ${YEARLY_SAVING_LABEL}`}</p>
             <ul role="list">
               {planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}
               <li><Icon name="check" size={18} /><a href="/teachers/games">המשחקים של אליהו לכל נושאי חטיבת הביניים</a></li>

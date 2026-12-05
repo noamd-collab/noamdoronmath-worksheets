@@ -101,7 +101,8 @@ describe('teacher launch banner', () => {
           assert.equal(prices.querySelector('s, del'), null);
           const text = prices.textContent.replace(/\s+/g, ' ');
           assert.match(text, /39 ₪ לחודש/);
-          assert.match(text, /390 ₪ לשנה · חיסכון של 78 ₪/);
+          assert.match(text, /390 ₪ לשנה · חיסכון של כ-17%/);
+          assert.equal(text.includes('78 ₪'), false);
           assert.equal((text.match(/חיסכון של/g) || []).length, 1);
           assert.equal(text.includes('99'), false);
           assert.equal(text.includes('1,188'), false);
