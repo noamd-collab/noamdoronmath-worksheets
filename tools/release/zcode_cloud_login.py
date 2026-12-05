@@ -24,7 +24,8 @@ class _NoRedirects(HTTPRedirectHandler):
 
 
 def _opener():
-    ctx = ssl.create_default_context(cafile=certifi.where())
+    cafile = os.environ.get("SSL_CERT_FILE") or certifi.where()
+    ctx = ssl.create_default_context(cafile=cafile)
     return build_opener(_NoRedirects(), HTTPSHandler(context=ctx))
 
 
