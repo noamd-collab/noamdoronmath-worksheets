@@ -64,6 +64,42 @@
       ]
     },
     {
+      "exerciseId": "G7-T73-B-Q02א",
+      "canonicalQuestionSha256": "153f6c03f2e22afe8d975a296091d40bcfe217ab7dd12c3e1d07472fafc26c0b",
+      "canonicalItemId": "ms-g7-prs-01-b-r1.question.02.item.01",
+      "sourceExerciseSha256": "5295336ae4beccb428d6a8784a95700c6ef6ab39fd34178c9a3e0f273638de23",
+      "q": 2,
+      "part": "א",
+      "pin": {
+        "page": 2,
+        "x": 0.8452388984101806,
+        "y": 0.33878653327264785
+      },
+      "hintSha256": [
+        "9a298939326b18fb2bd5e015e88da9e4c30d6d1de6c20963365ed6d18bd49024",
+        "5e9e7aa48c1b689f9adcdfb63f58511f5982832d78b39f362cd14a5e3090d0b4",
+        "92eff5fe279c71ff6a1e3efd88671200c54a81eff29e3c2e351d73738d99a41d"
+      ]
+    },
+    {
+      "exerciseId": "G7-T73-B-Q02ב",
+      "canonicalQuestionSha256": "153f6c03f2e22afe8d975a296091d40bcfe217ab7dd12c3e1d07472fafc26c0b",
+      "canonicalItemId": "ms-g7-prs-01-b-r1.question.02.item.02",
+      "sourceExerciseSha256": "2ebea1f73ab0a0a5ddc191d1452b725303f1395f993007b528645c743db704f7",
+      "q": 2,
+      "part": "ב",
+      "pin": {
+        "page": 2,
+        "x": 0.8465953791630161,
+        "y": 0.430891218355979
+      },
+      "hintSha256": [
+        "9b9c7fd039804dde6214c772de755fea94298ad063f456f639b294904736aa83",
+        "fcdcf4f5ac7a48eaa4e358e8afe1168db5be0c476fe358a057fca0c98353fd7e",
+        "080a8153b163b43d9cb3657062bba61ff74dba9af08853d403e344768187ed78"
+      ]
+    },
+    {
       "exerciseId": "G7-T73-B-Q02ג",
       "canonicalQuestionSha256": "153f6c03f2e22afe8d975a296091d40bcfe217ab7dd12c3e1d07472fafc26c0b",
       "canonicalItemId": "ms-g7-prs-01-b-r1.question.02.item.03",
@@ -205,6 +241,24 @@
         "472297e6d46845286f5d7ee93d9acbf264481cd6e29df83b16b7f77499f1d272",
         "0b7b2fbabfd82b89a8ec5cecb1ae0e4006de59eca205baca36aea32e1e520f9b",
         "002d613126c5371634ddc8a352e236ee26e584d5677340c2c31ace567dc1c958"
+      ]
+    },
+    {
+      "exerciseId": "G7-T73-B-Q06א",
+      "canonicalQuestionSha256": "b48c713ac3e619144c5170df871ab99564ba263392de232e51e829eca2a2acd2",
+      "canonicalItemId": "ms-g7-prs-01-b-r1.question.06.item.01",
+      "sourceExerciseSha256": "255f028faba43f01dc05271b41777d9dc9bc34ab1eb713b297ab37faeb214550",
+      "q": 6,
+      "part": "א",
+      "pin": {
+        "page": 6,
+        "x": 0.8452388984101806,
+        "y": 0.42591192445265247
+      },
+      "hintSha256": [
+        "90c9792101946ef142fecbe18811b9cf6b780a31f36e6d86736c340428693b4b",
+        "7cb7c2f31adefbcf18cb677316688a53cec997d2ef52c48db419e9b1ef7d4d86",
+        "fd8a0a544a50e64ceddc5add34b31d2d8283cdd3c605b8609d826b83231d4fa8"
       ]
     },
     {
