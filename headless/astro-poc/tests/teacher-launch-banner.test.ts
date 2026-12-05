@@ -95,13 +95,18 @@ describe('teacher launch banner', () => {
         assert.equal(banner.querySelector('[data-teacher-countdown]'), null);
         assert.doesNotMatch(banner.textContent, /30%|27\.30|הנחת השקה|הנחה כזו לא תחזור/);
         if (instant >= end) {
-          // After the offer: 99 and 1,188 crossed out in grey, then 39 and 390 (Noam, 4 Dec 2026).
+          // After the offer: 39 a month and 390 a year, with the 78 shekel saving once.
           const prices = banner.querySelector('[data-teacher-prices]');
           assert.ok(prices);
-          assert.deepEqual([...prices.querySelectorAll('s')].map(s => s.textContent.replace(/\s+/g, ' ').trim()), ['99 ₪', '1,188 ₪']);
+          assert.equal(prices.querySelector('s, del'), null);
           const text = prices.textContent.replace(/\s+/g, ' ');
-          assert.match(text, /99 ₪ 39 ₪ לחודש/);
-          assert.match(text, /1,188 ₪ 390 ₪ לשנה · 2 חודשים חינם!/);
+          assert.match(text, /39 ₪ לחודש/);
+          assert.match(text, /390 ₪ לשנה · חיסכון של כ-16%/);
+          assert.equal(text.includes('78 ₪'), false);
+          assert.equal((text.match(/חיסכון של/g) || []).length, 1);
+          assert.equal(text.includes('99'), false);
+          assert.equal(text.includes('1,188'), false);
+          assert.equal(text.includes('חודשים חינם'), false);
         }
       }
     }
