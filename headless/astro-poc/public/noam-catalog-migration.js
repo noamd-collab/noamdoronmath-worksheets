@@ -8,6 +8,19 @@
     var next = api.resolve(root.location.href, root.NoamCatalogMigrations);
     if (next) root.location.replace(next);
   }
+  // Old junior-high sheets came off the site (25 Nov 2026). Wix serves this
+  // viewer before the worker, so the server 301 cannot answer it. Ask where
+  // a retired sheet now lives and go to that topic page.
+  var retired = root.location ? api.retiredSheetId(root.location.href) : null;
+  if (retired && typeof root.fetch === 'function') {
+    root.fetch('/api/retired-sheet?pdf=' + retired, { credentials: 'omit' })
+      .then(function (response) { return response && response.ok ? response.json() : null; })
+      .then(function (data) {
+        var to = api.retiredSheetTarget(data);
+        if (to) root.location.replace(to);
+      })
+      .catch(function () {});
+  }
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
   function resolve(href, migrations) {
@@ -37,5 +50,22 @@
     url.hash = '';
     return url.href;
   }
-  return { resolve: resolve };
+  // The PDF id of a junior-high viewer link, or null. Elementary links
+  // (g=1..6) never point at a retired sheet, so they skip the request.
+  function retiredSheetId(href) {
+    var url;
+    try { url = new URL(href); } catch (_) { return null; }
+    if (url.pathname !== '/worksheet-viewer-noam.html') return null;
+    var id = (url.searchParams.get('pdf') || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(id)) return null;
+    var grade = Number(url.searchParams.get('g'));
+    if (grade >= 1 && grade <= 6) return null;
+    return id;
+  }
+  // Only a same-site page path, such as /coordinate-plane-scale-grade-7 or /grade-7.
+  function retiredSheetTarget(data) {
+    var to = data && data.target;
+    return typeof to === 'string' && /^\/[a-z0-9-]+$/i.test(to) ? to : null;
+  }
+  return { resolve: resolve, retiredSheetId: retiredSheetId, retiredSheetTarget: retiredSheetTarget };
 });
