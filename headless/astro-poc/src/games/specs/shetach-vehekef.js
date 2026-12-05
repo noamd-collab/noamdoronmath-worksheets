@@ -300,7 +300,7 @@
       bar.style.background = p === 20 ? GOOD : WARM;
       box.querySelector('[data-val="' + i + '"]').textContent = String(p);
       btns.forEach(function (b, k) {
-        b.style.outline = k === i ? '3px solid ' + MAIN : 'none';
+        b.style.outline = k === i ? '3px solid ' + MAIN : '';
       });
       ctx.caption(m('2 × (' + o.r + ' + ' + o.c + ') = ' + p));
       if (i === 3) {
