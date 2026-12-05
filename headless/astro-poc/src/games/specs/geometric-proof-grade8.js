@@ -57,6 +57,7 @@
     triangle(ctx);
     var loc = [-1, -1, -1, -1], pend = [0, 0, 0, 0];
     var box = ctx.extra('');
+    box.hidden = false;
     function place(i, b) {
       var c = CARDS[i];
       if (loc[i] >= 0) return;
@@ -140,6 +141,7 @@
     triangle(ctx);
     var row = 0;
     var box = ctx.extra('');
+    box.hidden = false;
     function render() {
       var h = '<table style="width:100%;border-collapse:collapse;margin-bottom:8px"><tr><th>טענה</th><th>נימוק</th></tr>';
       ROWS.forEach(function (r, i) {
@@ -198,6 +200,7 @@
     ctx.draw('<polygon points="60,150 200,30 340,150" fill="' + SOFT + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>'
       + svgText(201, 118, 'לא לפי קנה מידה', 15, MAIN));
     var p = 0, box = ctx.extra('');
+    box.hidden = false;
     function render() {
       if (p >= PROOFS.length) { box.innerHTML = '<b>שלושת הצעדים הפגומים נמצאו.</b>'; return; }
       var pr = PROOFS[p];
