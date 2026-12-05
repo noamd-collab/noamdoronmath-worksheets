@@ -494,24 +494,25 @@ body.preview-dismiss{
   flex-direction:column;
   justify-content:center;
   box-sizing:border-box;
+  direction:ltr; /* line up the X on the physical left of both frames */
 }
 .sheet-dismiss .slot{margin:0 0 28px}
 .sheet-dismiss .slot:last-child{margin:0}
-.sheet-dismiss .label{margin:0 0 10px;font-size:18px}
-.sheet-dismiss .row{
-  display:flex;
-  flex-direction:row;
-  align-items:flex-start;
-  justify-content:flex-start;
-  gap:28px;
+.sheet-dismiss .label{
+  margin:0 0 10px;
+  font-size:18px;
+  direction:rtl;
+  text-align:right;
 }
 .sheet-dismiss .frame-desk{
   width:1200px;height:160px;
   box-shadow:0 10px 24px rgba(23,35,63,.12);
+  direction:rtl;
 }
 .sheet-dismiss .frame-mob{
   width:390px;height:240px;
   box-shadow:0 10px 24px rgba(23,35,63,.12);
+  direction:rtl;
 }
 
 /* Prefer reduced motion: static, no pulse */
@@ -993,7 +994,7 @@ body.preview-slim{
           <div class="frame-desk">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a' })}</div>
         </div>
         <div class="slot">
-          <p class="label">מובייל — אותו כפתור, יעד לחיצה 44px</p>
+          <p class="label">מובייל — אותו כפתור, יעד לחיצה <bdi dir="ltr">44px</bdi></p>
           <div class="frame-mob">${banner('light', { slim:'160-final', filledDate:true, noTag:true, meet:'a', mobile:true })}</div>
         </div>
       </div>`;
