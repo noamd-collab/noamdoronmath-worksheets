@@ -1185,8 +1185,10 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
 
 def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None):
     cursor = {} if cursor is None else cursor  # compile_source reads the question being compiled
-    from general_source import geometry_topic
-    is_geo_topic = bool(geometry_topic(scope)) if scope.get("topic", {}).get("domain") else None
+    from general_source import ANALYTIC_GRAPH_TOPIC_IDS, geometry_topic
+    has_any_fig = any("figure" in q or q.get("drawingFromWords") for s in source["sections"] for q in s["questions"])
+    analytic_algebra_only = scope["topic"].get("topicId") in ANALYTIC_GRAPH_TOPIC_IDS and not has_any_fig
+    is_geo_topic = bool(geometry_topic(scope) and not analytic_algebra_only) if scope.get("topic", {}).get("domain") else None
     solved = {row["itemId"]: row["computed"] for row in evidence["computations"]}
     qs, answers, canon, n = [], [], [], 0
     words_share={}
@@ -1291,8 +1293,12 @@ def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None
             qs.append(q); answers.append([n, answer_items, question["star"]])
             canon.append({"id":f"q{n}", "n":n, "intro":intro, "section":section["title"], "conceptIds":section["conceptIds"], "items":source_items, "table":question.get("table"), "figure":question.get("figure")})
     cursor["question"] = None
-    from general_source import geometry_topic
-    figure_topic = True if geometry_topic(scope) else [False, "הנושא אינו גיאומטריה; הוראת נועם אוסרת שרטוטים בנושא זה"]
+    if geometry_topic(scope) and not analytic_algebra_only:
+        figure_topic = True
+    elif analytic_algebra_only:
+        figure_topic = [False, "דף משוואות אלגברי ללא סרטוטי גרפים"]
+    else:
+        figure_topic = [False, "הנושא אינו גיאומטריה; הוראת נועם אוסרת שרטוטים בנושא זה"]
     level = {"level": LEVELS[lesson["level"]], "key": {"a":"a", "b":"b", "e":"c"}[lesson["level"]], "grade": str(lesson["gradeNumber"]), "keep_questions": True, "figure_topic": figure_topic, "title": source["title"], "rule": rich_text(source["rule"], lesson["gradeNumber"]), "questions": qs, "answers": answers, "curriculum": {"topic":scope["topic"]["sourceTopicId"], "track":scope["topic"]["sourceTrack"]}}
     if words_share:
         # JSON object keys are strings; trusted bridge restores integer ids
