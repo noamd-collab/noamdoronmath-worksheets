@@ -3,21 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { DOMParser } from 'linkedom';
-import { createTeacherDocx, mathXml, richXml, tableXml } from '../../../demos/teacher-word-export.js';
+import { unzipStored } from './helpers/teacherWordZip';
+import { createTeacherDocx, mathXml, richXml, tableXml, zipFiles } from '../public/teachers/teacher-word-export.js';
 import { selectWordQuestions } from '../src/lib/teacherWordSelection';
 
 const encoded = JSON.parse(readFileSync(new URL('../src/data/teacher-word-content.json', import.meta.url), 'utf8'));
 const bank = JSON.parse(gunzipSync(Buffer.from(encoded.gzipBase64, 'base64')).toString());
-function unzipStored(bytes: Uint8Array) {
-  const b = Buffer.from(bytes), files: Record<string, string> = {}; let at = 0;
-  while (b.readUInt32LE(at) === 0x04034b50) {
-    assert.equal(b.readUInt16LE(at + 8), 0);
-    const size = b.readUInt32LE(at + 18), n = b.readUInt16LE(at + 26), extra = b.readUInt16LE(at + 28);
-    const name = b.subarray(at + 30, at + 30 + n).toString(); const start = at + 30 + n + extra;
-    files[name] = b.subarray(start, start + size).toString(); at = start + size;
-  }
-  assert.equal(b.readUInt32LE(at), 0x02014b50); return files;
-}
 const fixture = (id = 'a'.repeat(32) + ':2') => ({ id, q: 2, topic: 'שברים', levelLabel: 'רמה א׳', text: 'חשבו $x^2 + \\f{1}{2}$.', items: [
   { label: 'א', text: 'נתון $x=3$.', answer: '$\\f{19}{2}$' },
   { label: 'ב', text: 'נתון $x=4$.', answer: '$\\f{33}{2}$' },
@@ -148,4 +139,60 @@ test('a referenced exercise must be explicitly selected and its reference follow
   const files = unzipStored(await createTeacherDocx({questions:selected.questions},()=>{throw Error('no figures');}));
   assert.ok(files['word/document.xml'].includes('בשאלה 1'));
   assert.ok(!files['word/document.xml'].includes('בשאלה 10'));
+});
+
+test('stored ZIP local and central records agree with the CRC-32 check value', () => {
+  const zip = Buffer.from(zipFiles({ 'word/check.txt': '123456789' }));
+  const central = zip.readUInt32LE(zip.length - 6);
+  assert.equal(zip.readUInt32LE(14), 0xcbf43926);
+  assert.equal(zip.readUInt32LE(central), 0x02014b50);
+  assert.equal(zip.readUInt32LE(central + 16), 0xcbf43926);
+  assert.equal(unzipStored(zip)['word/check.txt'], '123456789');
+});
+
+test('a 100-question mixed-topic document loads forty figures four at a time and preserves selection order', async () => {
+  const questions = Array.from({ length: 100 }, (_, i) => ({
+    ...fixture(i.toString(16).padStart(32, '0') + ':1'),
+    topic: 'נושא ' + (i % 5),
+    figure: i < 40 ? { url: '/figure-' + i, alt: 'שרטוט ' + i } : undefined,
+  }));
+  let active = 0, peak = 0;
+  const completed: number[] = [];
+  const files = unzipStored(await createTeacherDocx({ questions }, async (figure: { url: string }) => {
+    const n = Number(figure.url.slice('/figure-'.length));
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setTimeout(resolve, n === 0 ? 20 : 0));
+    active--;
+    completed.push(n);
+    return { bytes: new Uint8Array([n]), width: 100, height: 100 };
+  }));
+  assert.equal(peak, 4);
+  assert.equal(completed.length, 40);
+  assert.notEqual(completed[0], 0);
+  assert.equal(Object.keys(files).filter(name => name.startsWith('word/media/')).length, 40);
+  const pictures = Array.from(files['word/document.xml'].matchAll(/<wp:docPr id="(\d+)" name="Figure \d+" descr="שרטוט (\d+)"/g));
+  assert.deepEqual(pictures.map(picture => [Number(picture[1]), Number(picture[2])]),
+    Array.from({ length: 40 }, (_, i) => [i + 1, i]));
+  for (let i = 0; i < 40; i++) assert.equal(files['word/media/figure' + (i + 1) + '.png'].charCodeAt(0), i);
+  assert.ok(files['word/document.xml'].includes('שאלה 100'));
+  assert.ok(files['word/document.xml'].includes('תשובות סופיות'));
+});
+
+test('cancelling the document stops a pending figure load without producing a partial file', async () => {
+  const abort = new AbortController();
+  const question = { ...fixture(), figure: { url: '/fixture' } };
+  let reportStart!: () => void;
+  const started = new Promise<void>(resolve => { reportStart = resolve; });
+  let figureSignal: AbortSignal | undefined;
+  const build = createTeacherDocx({ questions: [question], signal: abort.signal }, async (_figure: unknown, signal?: AbortSignal) => {
+    assert.ok(signal);
+    figureSignal = signal;
+    reportStart();
+    await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }));
+    throw new Error('cancelled figure');
+  });
+  await started;
+  abort.abort(new Error('WORD_TIMEOUT'));
+  await assert.rejects(build, /WORD_TIMEOUT/);
+  assert.equal(figureSignal?.aborted, true);
 });

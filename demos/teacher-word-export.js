@@ -112,13 +112,25 @@ function imageXml(index, image, label, keepAfter = true) {
   return `<w:p><w:pPr>${keepAfter ? '<w:keepNext/>' : ''}<w:keepLines/><w:bidi/><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${index}" name="Figure ${index}" descr="${esc(label)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${index}" name="figure.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="image${index}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 
-// Deterministic ZIP (stored entries). Small selected worksheets need no library.
-export function zipFiles(files) {
+// Keep stored ZIP entries deterministic. Yield at block boundaries so the
+// fallback for browsers that cannot start a module worker can still repaint.
+const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (0xedb88320 & -(value & 1));
+  return value >>> 0;
+});
+const zipBlock = 256 * 1024;
+function* zipSteps(files) {
   const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
-  const crc32 = (bytes) => { let c = 0xffffffff; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return (c ^ 0xffffffff) >>> 0; };
   const header = (length) => { const bytes = new Uint8Array(length); return [bytes, new DataView(bytes.buffer)]; };
   for (const [path, value] of Object.entries(files)) {
-    const name = enc.encode(path), data = typeof value === 'string' ? enc.encode(value) : value, crc = crc32(data);
+    const name = enc.encode(path), data = typeof value === 'string' ? enc.encode(value) : value;
+    let crc = 0xffffffff;
+    for (let start = 0; start < data.length; start += zipBlock) {
+      const end = Math.min(start + zipBlock, data.length);
+      for (let i = start; i < end; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ data[i]) & 255];
+      yield;
+    }
+    crc = (crc ^ 0xffffffff) >>> 0;
     const [local, l] = header(30); l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x800, true); l.setUint16(12, 33, true); l.setUint32(14, crc, true); l.setUint32(18, data.length, true); l.setUint32(22, data.length, true); l.setUint16(26, name.length, true);
     const [cd, d] = header(46); d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x800, true); d.setUint16(14, 33, true); d.setUint32(16, crc, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, name.length, true); d.setUint32(42, offset, true);
     chunks.push(local, name, data); central.push(cd, name); offset += local.length + name.length + data.length;
@@ -126,11 +138,39 @@ export function zipFiles(files) {
   const centralSize = central.reduce((n, a) => n + a.length, 0), count = Object.keys(files).length;
   const [end, e] = header(22); e.setUint32(0, 0x06054b50, true); e.setUint16(8, count, true); e.setUint16(10, count, true); e.setUint32(12, centralSize, true); e.setUint32(16, offset, true);
   const out = new Uint8Array(offset + centralSize + 22); let at = 0;
-  for (const chunk of [...chunks, ...central, end]) { out.set(chunk, at); at += chunk.length; }
+  for (const chunk of [...chunks, ...central, end]) {
+    for (let i = 0; i < chunk.length; i += zipBlock) {
+      const block = chunk.subarray(i, i + zipBlock);
+      out.set(block, at); at += block.length;
+      yield;
+    }
+  }
   return out;
 }
 
-export async function createTeacherDocx({ questions, title = 'דף עבודה במתמטיקה', note = '', showLevel = true, includeAnswers = true }, loadImage) {
+export function zipFiles(files) {
+  const steps = zipSteps(files);
+  let result;
+  do { result = steps.next(); } while (!result.done);
+  return result.value;
+}
+
+function checkAbort(signal) {
+  if (signal?.aborted) throw signal.reason || new DOMException('Aborted', 'AbortError');
+}
+
+// An older/managed browser can disallow module workers. Keep the same output,
+// splitting XML and ZIP work into short slices only on that fallback path.
+function timeSlice(signal) {
+  let lastYield = performance.now();
+  return () => {
+    checkAbort(signal);
+    if (performance.now() - lastYield < 8) return;
+    return new Promise(resolve => setTimeout(() => { lastYield = performance.now(); resolve(); }, 0));
+  };
+}
+
+async function buildTeacherDocx({ questions, title = 'דף עבודה במתמטיקה', note = '', showLevel = true, includeAnswers = true }, loadImage, pause) {
   if (!Array.isArray(questions) || !questions.length || questions.length > 100 || note.length > 600) throw new Error('WORD_SELECTION');
   const sourceContexts = new Map();
   for (const question of questions) {
@@ -182,7 +222,7 @@ export async function createTeacherDocx({ questions, title = 'דף עבודה ב
   const ids = new Set(), files = {}, images = [], body = [];
   body.push(para(title, { title: true }), para('שם התלמיד או התלמידה ____________________    תאריך ______________', { literal: true }));
   if (note) body.push(para(note, { literal: true }));
-  const appendContent = async (part, seen, size, keepAfter = true) => {
+  const appendContent = (part, seen, size, keepAfter = true) => {
     if (part.example) {
       if (part.example.title) body.push(para(part.example.title, { keep: true, size }));
       for (const line of part.example.lines || []) body.push(para(line, { keep: true, size }));
@@ -191,11 +231,10 @@ export async function createTeacherDocx({ questions, title = 'דף עבודה ב
     const hasFigure = part.figure && !seen.has(figureKey);
     if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || !!hasFigure, size }));
     if (part.table) body.push(tableXml(part.table, { size, keepAfter: keepAfter || !!hasFigure }));
-    if (part.figure && !seen.has(figureKey)) {
+    if (hasFigure) {
       seen.add(figureKey);
-      const image = await loadImage(part.figure); const index = images.length + 1;
-      images.push(index); files[`word/media/figure${index}.png`] = image.bytes;
-      body.push(imageXml(index, image, part.figure.alt || 'השרטוט המקורי של השאלה', keepAfter));
+      images.push({ figure: part.figure, position: body.length, keepAfter });
+      body.push('');
     }
   };
   const instructedSources = new Set();
@@ -214,12 +253,13 @@ export async function createTeacherDocx({ questions, title = 'דף עבודה ב
       body.push(para(instructions, { keep: true, size }));
     }
     body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true, size }));
-    const seen = new Set(); await appendContent(q, seen, size);
+    const seen = new Set(); appendContent(q, seen, size);
     const figureQuestion = canonical && [q, ...q.items].some(part => part.figure);
     for (const [partIndex, part] of q.items.entries()) {
       const lines = canonical ? (part.answerLines ?? 0) : 0;
       const moreFigureItems = figureQuestion && partIndex < q.items.length - 1;
-      await appendContent({ ...part, text: part.label ? part.label + '. ' + part.text : part.text }, seen, size,
+      if (pause) await pause();
+      appendContent({ ...part, text: part.label ? part.label + '. ' + part.text : part.text }, seen, size,
         !canonical || lines > 0 || moreFigureItems);
       if (canonical) for (let line = 0; line < lines; line++) {
         // Keep every declared writing line with this item, including text/table items.
@@ -234,40 +274,222 @@ export async function createTeacherDocx({ questions, title = 'דף עבודה ב
   if (includeAnswers) {
     body.push(para('תשובות סופיות', { title: true, pageBreak: true }));
     for (let i = 0; i < questions.length; i++) {
+      if (pause) await pause();
       const q = questions[i]; body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true }));
       for (const [index, part] of q.items.entries()) body.push(para((part.label ? part.label + '. ' : '') + part.answer, { keep: index < q.items.length - 1 }));
     }
   }
+  // Reserve positions and relationships in worksheet order; figure downloads
+  // may then finish in any order, even for interleaved questions from different topics.
+  let next = 0;
+  async function fillImages() {
+    try {
+      while (next < images.length) {
+        const index = next++;
+        const { figure, position, keepAfter } = images[index];
+        const image = await loadImage(figure);
+        body[position] = imageXml(index + 1, image, figure.alt || 'השרטוט המקורי של השאלה', keepAfter);
+        images[index].bytes = image.bytes;
+      }
+    } catch (error) {
+      next = images.length;
+      throw error;
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, images.length) }, fillImages));
+  images.forEach((image, index) => { files[`word/media/figure${index + 1}.png`] = image.bytes; });
   const rel = (id, type, target) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`;
   files['[Content_Types].xml'] = xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' + ['document','styles','settings','header1','footer1'].map((name) => `<Override PartName="/word/${name}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${{document:'document.main',styles:'styles',settings:'settings',header1:'header',footer1:'footer'}[name]}+xml"/>`).join('') + '</Types>');
   files['_rels/.rels'] = xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rel('document', 'officeDocument', 'word/document.xml') + '</Relationships>');
-  files['word/_rels/document.xml.rels'] = xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rel('styles','styles','styles.xml') + rel('settings','settings','settings.xml') + rel('header','header','header1.xml') + rel('footer','footer','footer1.xml') + images.map((n) => rel('image' + n,'image',`media/figure${n}.png`)).join('') + '</Relationships>');
+  files['word/_rels/document.xml.rels'] = xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rel('styles','styles','styles.xml') + rel('settings','settings','settings.xml') + rel('header','header','header1.xml') + rel('footer','footer','footer1.xml') + images.map((_, i) => rel('image' + (i + 1),'image',`media/figure${i + 1}.png`)).join('') + '</Relationships>');
   files['word/document.xml'] = xml(`<w:document ${ns}><w:body>${body.join('')}<w:sectPr><w:headerReference w:type="default" r:id="header"/><w:footerReference w:type="default" r:id="footer"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="907" w:right="1020" w:bottom="907" w:left="1020" w:header="400" w:footer="400"/><w:bidi/></w:sectPr></w:body></w:document>`);
   files['word/styles.xml'] = xml(`<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:rtl/><w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:bidi/><w:jc w:val="left"/></w:pPr></w:pPrDefault></w:docDefaults>${[['Normal','Normal'],['Title','Title'],['Heading1','heading 1']].map(([id,name]) => `<w:style w:type="paragraph" w:styleId="${id}"${id === 'Normal' ? ' w:default="1"' : ''}><w:name w:val="${name}"/>${id !== 'Normal' ? '<w:basedOn w:val="Normal"/>' : ''}<w:qFormat/><w:pPr><w:bidi/><w:jc w:val="left"/></w:pPr></w:style>`).join('')}</w:styles>`);
   files['word/settings.xml'] = xml(`<w:settings ${ns}><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><m:mathPr><m:mathFont m:val="Cambria Math"/></m:mathPr><w:themeFontLang w:val="he-IL" w:bidi="he-IL"/></w:settings>`);
   files['word/header1.xml'] = xml(`<w:hdr ${ns}>${para('בס״ד   מתמטיקה · נועם דורון', { literal: true })}</w:hdr>`);
   files['word/footer1.xml'] = xml(`<w:ftr ${ns}><w:p><w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>${textRun('נועם דורון · מתמטיקה  |  ')}<w:fldSimple w:instr="PAGE">${textRun('1')}</w:fldSimple></w:p></w:ftr>`);
-  return zipFiles(files);
+  if (!pause) return zipFiles(files);
+  const steps = zipSteps(files);
+  let result;
+  do { await pause(); result = steps.next(); } while (!result.done);
+  return result.value;
 }
 
-export async function loadWordFigure(figure) {
+function abortable(promise, signal) {
+  checkAbort(signal);
+  let stop;
+  const aborted = new Promise((_, reject) => {
+    stop = () => reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+    signal.addEventListener('abort', stop, { once: true });
+  });
+  return Promise.race([promise, aborted]).finally(() => signal.removeEventListener('abort', stop));
+}
+
+const workerName = 'teacher-word-document';
+const workerUnavailable = Symbol();
+async function buildInWorker(options, loadImage, signal) {
+  let worker;
+  try {
+    worker = new Worker(import.meta.url, { type: 'module', name: workerName });
+  } catch {
+    return workerUnavailable;
+  }
+  let started = false;
+  try {
+    return await abortable(new Promise((resolve, reject) => {
+      worker.onerror = event => {
+        event.preventDefault();
+        if (started) reject(new Error('WORD_WORKER_FAILED'));
+        else resolve(workerUnavailable);
+      };
+      worker.onmessageerror = () => reject(new Error('WORD_WORKER_MESSAGE'));
+      worker.onmessage = async ({ data }) => {
+        started = true;
+        if (data.type === 'figure') {
+          try {
+            const image = await loadImage(data.figure);
+            checkAbort(signal);
+            worker.postMessage({ type: 'image', id: data.id, image });
+          } catch (error) { reject(error); }
+        } else if (data.type === 'error') {
+          reject(new Error(data.message));
+        } else if (data.type === 'complete') {
+          resolve(data.bytes);
+        }
+      };
+      worker.postMessage({ type: 'build', options });
+    }), signal);
+  } finally { worker.terminate(); }
+}
+
+// A dedicated module worker runs this same file, so deployments and cached
+// revisions always use one matching XML/ZIP implementation. The small raster
+// operations use the page's image decoder and canvas, also available on iPad.
+if (typeof self !== 'undefined' && typeof document === 'undefined' && self.name === workerName) {
+  const waiting = new Map();
+  let nextId = 0;
+  self.onmessage = async ({ data }) => {
+    if (data.type === 'image') {
+      waiting.get(data.id)(data.image);
+      waiting.delete(data.id);
+      return;
+    }
+    if (data.type !== 'build') return;
+    self.postMessage({ type: 'ready' });
+    try {
+      const bytes = await buildTeacherDocx(data.options, figure => new Promise(resolve => {
+        const id = ++nextId;
+        waiting.set(id, resolve);
+        self.postMessage({ type: 'figure', id, figure });
+      }));
+      self.postMessage({ type: 'complete', bytes }, [bytes.buffer]);
+    } catch (error) { self.postMessage({ type: 'error', message: error.message }); }
+  };
+}
+
+export async function createTeacherDocx(selection, loadImage = loadWordFigure) {
+  const { signal, questions, title, note, showLevel, includeAnswers } = selection;
+  checkAbort(signal);
+  const controller = new AbortController();
+  const stop = () => controller.abort(signal.reason);
+  signal?.addEventListener('abort', stop, { once: true });
+  const job = controller.signal;
+  const options = { questions, title, note, showLevel, includeAnswers };
+  const load = figure => { checkAbort(job); return loadImage(figure, job); };
+  try {
+    if (typeof window !== 'undefined' && typeof Worker === 'function') {
+      const result = await buildInWorker(options, load, job);
+      if (result !== workerUnavailable) return result;
+    }
+    const pause = typeof window !== 'undefined' ? timeSlice(job) : undefined;
+    return await abortable(buildTeacherDocx(options, load, pause), job);
+  } finally {
+    controller.abort();
+    signal?.removeEventListener('abort', stop);
+  }
+}
+
+// Cache only hash-verified, rendered figures; keep retries in this tab cheap
+// without retaining an entire textbook worth of images in memory.
+const figureCache = new Map();
+const pendingByJob = new WeakMap();
+const pageSignal = new AbortController().signal;
+const cacheLimit = 32 * 1024 * 1024;
+let cacheBytes = 0;
+
+export async function loadWordFigure(figure, signal = pageSignal) {
+  checkAbort(signal);
   const png = /^\/teachers\/word-figures\/([a-f0-9]{64})\.png$/.exec(figure.url);
   const svg = /^\/noam-ai\/native\/[A-Za-z0-9_-]+\/[abc]\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.svg$/.test(figure.url);
   if ((!svg && (!png || png[1] !== figure.sha256)) || !/^[a-f0-9]{64}$/.test(figure.sha256)) throw new Error('WORD_FIGURE_SOURCE');
-  const response = await fetch(figure.url, { credentials: 'same-origin', signal: AbortSignal.timeout(30000) });
-  if (!response.ok) throw new Error('WORD_FIGURE_FETCH');
-  const bytes = await response.arrayBuffer();
-  const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (n) => n.toString(16).padStart(2, '0')).join('');
-  if (digest !== figure.sha256) throw new Error('WORD_FIGURE_CHANGED');
-  const url = URL.createObjectURL(new Blob([bytes], { type: png ? 'image/png' : 'image/svg+xml' }));
+  const width = Math.min(480, Number(figure.displayWidthPx) || 480);
+  if (!(width > 0)) throw new Error('WORD_FIGURE_SIZE');
+  const key = figure.sha256 + ':' + width;
+  let image = figureCache.get(key);
+  if (image) {
+    figureCache.delete(key);
+    figureCache.set(key, image);
+  } else {
+    let pending = pendingByJob.get(signal);
+    if (!pending) pendingByJob.set(signal, pending = new Map());
+    if (!pending.has(key)) {
+      const task = rasterFigure(figure, Boolean(png), width, signal).then(result => {
+        if (!figureCache.has(key) && result.blob.size <= cacheLimit) {
+          figureCache.set(key, result);
+          cacheBytes += result.blob.size;
+          while (cacheBytes > cacheLimit || figureCache.size > 256) {
+            const oldest = figureCache.keys().next().value;
+            cacheBytes -= figureCache.get(oldest).blob.size;
+            figureCache.delete(oldest);
+          }
+        }
+        return result;
+      }).finally(() => pending.delete(key));
+      pending.set(key, task);
+    }
+    image = await pending.get(key);
+  }
+  checkAbort(signal);
+  // A fresh view keeps the cached blob immutable if a caller edits its bytes.
+  const bytes = new Uint8Array(await abortable(image.blob.arrayBuffer(), signal));
+  return { bytes, width: image.width, height: image.height };
+}
+
+async function rasterFigure(figure, png, requestedWidth, job) {
+  const controller = new AbortController();
+  const signal = controller.signal;
+  const stop = () => controller.abort(job.reason);
+  job.addEventListener('abort', stop, { once: true });
+  const timeout = setTimeout(() => controller.abort(new Error('WORD_FIGURE_TIMEOUT')), 30000);
+  let url, canvas;
   try {
-    const image = new Image(); image.src = url; await image.decode();
-    const width = image.naturalWidth, height = image.naturalHeight;
-    if (!(width > 0 && height > 0) || width * height > 4000000) throw new Error('WORD_FIGURE_SIZE');
-    const canvas = document.createElement('canvas'); canvas.width = width * 2; canvas.height = height * 2;
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error('WORD_FIGURE_ENCODE')), 'image/png'));
-    const displayWidth = Math.min(width, Number(figure.displayWidthPx) || width);
-    return { bytes: new Uint8Array(await blob.arrayBuffer()), width: displayWidth, height: height * displayWidth / width };
-  } finally { URL.revokeObjectURL(url); }
+    const response = await fetch(figure.url, { credentials: 'same-origin', signal });
+    if (!response.ok) throw new Error('WORD_FIGURE_FETCH');
+    const bytes = await response.arrayBuffer();
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2, '0')).join('');
+    checkAbort(signal);
+    if (digest !== figure.sha256) throw new Error('WORD_FIGURE_CHANGED');
+    let blob = new Blob([bytes], { type: png ? 'image/png' : 'image/svg+xml' });
+    url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.src = url;
+    await abortable(image.decode(), signal);
+    const width = Math.min(image.naturalWidth, requestedWidth);
+    const height = image.naturalHeight * width / image.naturalWidth;
+    if (!(width > 0 && height > 0 && height < 700) || image.naturalWidth * image.naturalHeight > 4000000) throw new Error('WORD_FIGURE_SIZE');
+    if (!png || image.naturalWidth > width * 2) {
+      canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(width * 2);
+      canvas.height = Math.ceil(height * 2);
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      blob = await abortable(new Promise((resolve, reject) => {
+        canvas.toBlob(result => result ? resolve(result) : reject(new Error('WORD_FIGURE_ENCODE')), 'image/png');
+      }), signal);
+    }
+    return { blob, width, height };
+  } finally {
+    clearTimeout(timeout);
+    job.removeEventListener('abort', stop);
+    if (url) URL.revokeObjectURL(url);
+    if (canvas) { canvas.width = 0; canvas.height = 0; }
+  }
 }
