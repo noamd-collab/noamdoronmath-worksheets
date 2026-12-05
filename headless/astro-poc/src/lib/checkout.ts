@@ -75,8 +75,8 @@ export const PLANS: Record<PlanId, Plan> = {
 /** Shekels the yearly plan saves against twelve monthly charges: 12×39−390 = 78. */
 export const YEARLY_SAVING_SHEKELS = 12 * PLANS.monthly.price - PLANS.yearly.price;
 
-/** One savings line: 78/468 is 16.67%, shown as about 17%. */
-export const YEARLY_SAVING_LABEL = `חיסכון של כ-${Math.round((YEARLY_SAVING_SHEKELS / (12 * PLANS.monthly.price)) * 100)}%`;
+/** One savings line: 78/468 is 16.67%, shown as about 16% (Noam, 5 Dec 2026). */
+export const YEARLY_SAVING_LABEL = `חיסכון של כ-${Math.floor((YEARLY_SAVING_SHEKELS / (12 * PLANS.monthly.price)) * 100)}%`;
 
 /**
  * The regular yearly price while the December 2026 launch runs. 30% off it is
