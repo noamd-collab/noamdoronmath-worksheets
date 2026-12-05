@@ -59,8 +59,26 @@
       },
       "hintSha256": [
         "356a23b3f3d518e63e15c4c8f7d37b62a8243d906f09c7c4f3e53eeb0b96a30b",
-        "e5a3aef271cf0273b742a528611d0dfcc3df3d3a7ed2169794b9c81c93be4341",
+        "ecfd51c84c2021ef6124a3bd5bb8931addaac775ff271052dba2454cc8badd18",
         "081a95bd736384cba0d31818dd411ffe4213fee47a675afa845bc983591884a5"
+      ]
+    },
+    {
+      "exerciseId": "G9-T55-E-Q02א",
+      "canonicalQuestionSha256": "e76a1a54c323f416338fa979805766204e11b1462fbe3d5edcb8c1019095d04b",
+      "canonicalItemId": "ms-g9-syq-01-c-r1.question.02.item.01",
+      "sourceExerciseSha256": "b220a0d2a4cb98738c26f9ed49754a7f3f9e78b4d8c77fcc69987cf04a4e9e63",
+      "q": 2,
+      "part": "א",
+      "pin": {
+        "page": 1,
+        "x": 0.8452388984101806,
+        "y": 0.7774196467008209
+      },
+      "hintSha256": [
+        "6f40788a72a437d7c40d9159a9eb753921ee2dd56a00916e38589e239f77bb73",
+        "7ba4da7bcb073ba89a00050a0b5f887787e081ba8345681cad6a38546e2e6e79",
+        "54624baa74a51f83121dbcc902bad01c98b50fa6e48f7be0d3d1e3dca6a5a001"
       ]
     },
     {
@@ -79,6 +97,24 @@
         "405f69c683da0c4a8c9f6642676c894c896a45226f448bfadf5b1ec85364dfc6",
         "3d2c945a4c9048caa46fa502fd6c3aa67c3f1e16077ac8f4b0676c76ab31a0f1",
         "d49dd931e699ecd4e234c831ea03679958897a47fd28f0d70fa2875fd27a049f"
+      ]
+    },
+    {
+      "exerciseId": "G9-T55-E-Q02ג",
+      "canonicalQuestionSha256": "e76a1a54c323f416338fa979805766204e11b1462fbe3d5edcb8c1019095d04b",
+      "canonicalItemId": "ms-g9-syq-01-c-r1.question.02.item.03",
+      "sourceExerciseSha256": "0893d4bd799c5fa50691c37106f8b19698edaeda2a8f1042e8efb9023153c258",
+      "q": 2,
+      "part": "ג",
+      "pin": {
+        "page": 2,
+        "x": 0.8478882128002732,
+        "y": 0.17970240849291427
+      },
+      "hintSha256": [
+        "22a8cd2ff290802e00651641e19a9a361b01789f277d39cdc010d3e8a3371e6a",
+        "f9b820ea6c5d6e632d386178b1e0d76cb96a5d184b1c88b93a59f91de5dd5cfc",
+        "48ed8aee5f2f60b5047d5ed2990dc5b1f2da1a0c381e42da863a8cda03e9b23a"
       ]
     },
     {
