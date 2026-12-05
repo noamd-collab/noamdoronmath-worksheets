@@ -65,8 +65,29 @@ body.exact-site {
 .exact-nav-tools:focus-within:not([data-shut]) .exact-nav-drop,
 .exact-nav-tools[data-open]:not([data-shut]) .exact-nav-drop {opacity:1;visibility:visible;pointer-events:auto;}
 .exact-nav-tools[data-shut] .exact-nav-drop {opacity:0;visibility:hidden;pointer-events:none;}
-.exact-nav-external,
-.exact-nav-teachers {display:inline-flex;align-items:center;gap:4px;}
+.exact-nav-external {display:inline-flex;align-items:center;gap:4px;}
+/* Teachers door: the only filled nav pill. Darker than the games rainbow
+   letters, white type stays at least 4.5:1 on every gradient stop. */
+.exact-header a.exact-nav-teachers {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:2px solid #12325c;border-radius:999px;
+  background:linear-gradient(135deg,#1e4f96 0%,#1a6984 55%,#16624e 100%);
+  box-shadow:2px 2px 0 #12325c;color:#fff;font-weight:800;line-height:1.2;
+  white-space:nowrap;text-align:center;
+}
+.exact-header a.exact-nav-teachers .exact-nav-teachers__mark {font-size:1.15em;line-height:1;}
+@media (hover:hover) {
+  .exact-header a.exact-nav-teachers:hover {
+    color:#fff;background:linear-gradient(135deg,#173f78 0%,#14566e 55%,#125443 100%);
+    transform:translateY(-2px);box-shadow:2px 4px 0 #12325c;
+  }
+}
+.exact-header a.exact-nav-teachers:focus-visible {outline:3px solid #22305a;outline-offset:3px;}
+@media (prefers-reduced-motion:reduce) {
+  .exact-header a.exact-nav-teachers:hover {transform:none;}
+}
+html.nd-motion-off .exact-header a.exact-nav-teachers:hover,
+html.noam-a11y-motion .exact-header a.exact-nav-teachers:hover {transform:none;}
 .exact-nav-ext {line-height:1;}
 .exact-nav-new {
   display:inline-block;margin:0;padding:0 6px;border-radius:999px;
@@ -87,6 +108,7 @@ body.exact-site {
   .exact-header nav[data-nav-panel] > .exact-nav-tools {flex:0 0 auto;}
   .exact-header nav[data-nav-panel] > a,
   .exact-nav-tools__btn {padding:6px 7px!important;white-space:nowrap;}
+  .exact-header nav[data-nav-panel] > a.exact-nav-teachers {padding:6px 12px!important;}
   .exact-header__learn {flex:none;padding:8px 12px!important;font-size:14px!important;white-space:nowrap;}
 }
 @container site-header (min-width: 1024px) and (max-width: 1279px) {
@@ -95,6 +117,7 @@ body.exact-site {
   .exact-header nav[data-nav-panel] {font-size:13px!important;gap:2px!important;}
   .exact-header nav[data-nav-panel] > a,
   .exact-nav-tools__btn {padding:6px 2px!important;}
+  .exact-header nav[data-nav-panel] > a.exact-nav-teachers {padding:4px 8px!important;gap:4px;}
   .exact-header__learn {padding:8px 6px!important;font-size:13px!important;}
   .exact-nav-new {padding:0 4px;}
 }
@@ -119,8 +142,11 @@ body.exact-site {
      each link on its own width. Stretch the rows and start-align the text (RTL = right). */
   .exact-header nav[data-nav-panel] {align-items:stretch;}
   .exact-header nav[data-nav-panel] a {box-sizing:border-box;min-height:44px;padding:10px 12px!important;border-radius:10px!important;text-align:start;}
-  .exact-header nav[data-nav-panel] a.exact-nav-external,
-  .exact-header nav[data-nav-panel] a.exact-nav-teachers {display:flex;align-items:center;gap:4px;}
+  .exact-header nav[data-nav-panel] a.exact-nav-external {display:flex;align-items:center;gap:4px;}
+  .exact-header nav[data-nav-panel] a.exact-nav-teachers {
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:999px!important;text-align:center;
+  }
   .exact-header nav[data-nav-panel] .exact-nav-learn-mobile,.exact-header nav[data-nav-panel] .exact-nav-search-mobile {display:block!important;}
   .exact-nav-tools {display:block;}
   .exact-nav-tools__btn {
