@@ -250,8 +250,26 @@ function beforeAddonsNav(file: string, content: string): string {
   }
   return content;
 }
+// Noam, 4 Dec 2026: the למורים item is a filled pill with the teacher mark.
+// Reverse only that label and its cache key; the games rainbow stays as it was.
+function beforeTeachersNavMark(file: string, content: string): string {
+  if (file !== 'public/learning.html') return content;
+  const pairs: Array<[string, string]> = [
+    ['noam-learning.css?v=20261205-teachers-pill', 'noam-learning.css?v=20261129-header-launch'],
+    [
+      '<a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers"><span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>',
+      '<a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>',
+    ],
+  ];
+  for (const [after, before] of pairs) {
+    assert.equal(content.split(after).length, 2, 'one exact teachers nav mark');
+    content = content.replace(after, before);
+  }
+  return content;
+}
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
+    content = beforeTeachersNavMark(file, content);
     content = beforeSiteAccountShell(file, content);
     const toolsAnchor = '      <a href="/math-tools">כלים</a>';
     const formerGamesAnchor = '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>';
