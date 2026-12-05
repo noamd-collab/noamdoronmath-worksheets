@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "editionId": "ms-20261122-g8-isp-01-r1",
+  "nativePrefix": "G8-T134",
+  "level": "b",
+  "levelCode": "B",
+  "title": "הוכחה — שווה־שוקיים",
+  "pdfId": "b40b70c0f2ca4a8494fa8c230536fba6",
+  "pdfSha256": "8c7f594fb1ddac2a055957c3900ac6035dbb675247b78d27d20af0374a33841e",
+  "canonicalSourceSha256": "f40f816e9f52adf47a60852e4ac41b79eceb4cef4c957ca5aaf8f67d91d7bdc1",
+  "items": [
+    {
+      "exerciseId": "G8-T134-B-Q01א",
+      "canonicalQuestionSha256": "79dab006eb2bd7299497de0efae599cbf631da051271a82254e4a1da541221aa",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.01.item.01",
+      "sourceExerciseSha256": "a5e0b4364d581f96a7d1ccae6a8d2a2f57cd21ad509fc39b2abb0bfdb2d67160",
+      "q": 1,
+      "part": "א",
+      "pin": {
+        "page": 1,
+        "x": 0.8452388984101806,
+        "y": 0.5223505642721271
+      },
+      "hintSha256": [
+        "ecf321a5d0f113731e3e6ac4e6da43b3a6154e659da7432ff4107632b44b1031",
+        "9c070faf55c41772f0bc4de080ba1986ea68951371eb7e8fefdfdfe2bf8d77a6",
+        "8b4c5b7057f036c31b2eba521b999c0b4637fe1c7fe66663d6321cc5128667c4"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q01ג",
+      "canonicalQuestionSha256": "79dab006eb2bd7299497de0efae599cbf631da051271a82254e4a1da541221aa",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.01.item.03",
+      "sourceExerciseSha256": "ec1357e987d35db968db058f4989383cc075a6d69e1901891aa7f8388f6b6e88",
+      "q": 1,
+      "part": "ג",
+      "pin": {
+        "page": 1,
+        "x": 0.8478882128002732,
+        "y": 0.8165316298476922
+      },
+      "hintSha256": [
+        "08c0bf3dfb38577663def94231ec5ac26982a97827cd12d9df74f1a0cf89b154",
+        "235d97ab703a900cc70a89d079fd29707990b3a67840948114b9d9cc04151fd0",
+        "1b626a3b46d4ceb9807406c441b5d2da575c81a526f8eaaa5a56cb75e40cd40e"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q01ד",
+      "canonicalQuestionSha256": "79dab006eb2bd7299497de0efae599cbf631da051271a82254e4a1da541221aa",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.01.item.04",
+      "sourceExerciseSha256": "3299ab6b29ee6357779eb2191281e8bc8ca57190430f598598a39f089711b05d",
+      "q": 1,
+      "part": "ד",
+      "pin": {
+        "page": 2,
+        "x": 0.8473291281293592,
+        "y": 0.06621724313775698
+      },
+      "hintSha256": [
+        "df4e5a6a4073f78f79b48132c2d4e890364e9506777da5407cc214f542e6d049",
+        "ebfacf6703ba0f9deae471dac50be31c4dbe0a1b420b7a16080594c4e7491990",
+        "8bfa9555952e4fa738c5fd72314d5028de9e931654be43b436c13f26fc3eafc2"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q02ב",
+      "canonicalQuestionSha256": "abd70cb0d92b255df54c61ebfdc76e7d8d5b237dd31b35975d46177c3906aa2f",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.02.item.02",
+      "sourceExerciseSha256": "ad61b596d1394343c42add8905ceaf7fbc4e3c1d61f78879519df46ed7065d9c",
+      "q": 2,
+      "part": "ב",
+      "pin": {
+        "page": 2,
+        "x": 0.8465953791630161,
+        "y": 0.41360237798584004
+      },
+      "hintSha256": [
+        "627a1eb19c532a147b191c0d9e1d11721b62782740ddbd554efd9605380559ff",
+        "bd27b5d6c2c40d2619360027cd73635c529b33f14ba53884d4b2726ac1407d7b",
+        "38655f5638aaa1805c6b24e9200ca7e95cdaa8fe5f41f7f8d5170ec489751113"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q02ד",
+      "canonicalQuestionSha256": "abd70cb0d92b255df54c61ebfdc76e7d8d5b237dd31b35975d46177c3906aa2f",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.02.item.04",
+      "sourceExerciseSha256": "d555db980b914e481e91f23a308b3aff4f029e692c1631057b5219c181232992",
+      "q": 2,
+      "part": "ד",
+      "pin": {
+        "page": 2,
+        "x": 0.8473291281293592,
+        "y": 0.6952117088006965
+      },
+      "hintSha256": [
+        "900157251558f443ca0eb880e4a1c99110d9d970d9dda5cae5d5834bc8e5b793",
+        "d788a9e3159f0665cf1460cf69b0d721880e049c50703ea9e0cf64a88b36b63f",
+        "e62b6e2de2cd26ddb5f94aeab5caded918decc0cd818d902c2fc409f3c11bdd1"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q03א",
+      "canonicalQuestionSha256": "8495dfe21598b930e61549e5667997ce0b9a55ae547ade518833e7045e2a2858",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.03.item.01",
+      "sourceExerciseSha256": "b77bbacd952d868d756a892fea36b6624366698c5968c5cbcdcdf2497ff63870",
+      "q": 3,
+      "part": "א",
+      "pin": {
+        "page": 3,
+        "x": 0.8452388984101806,
+        "y": 0.2568280603025101
+      },
+      "hintSha256": [
+        "cdedb9a229bd7669243385b697bb3f4f715dea46e0a5eb049289847e613575f8",
+        "5dfa26aca2cb04d860de51bff1728b1e919eb42ce8d5772c71f9af4318e431c1",
+        "ab258c7b6c04ec7e67dbfe06d239fbb7b4056591ed7434bac330d7b66635aea2"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q03ב",
+      "canonicalQuestionSha256": "8495dfe21598b930e61549e5667997ce0b9a55ae547ade518833e7045e2a2858",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.03.item.02",
+      "sourceExerciseSha256": "336abf48af6d142cc62169918fa8c090df9cc6f3bbb2d997bc6b358b624cc738",
+      "q": 3,
+      "part": "ב",
+      "pin": {
+        "page": 3,
+        "x": 0.8465953791630161,
+        "y": 0.3928814917611325
+      },
+      "hintSha256": [
+        "104e4edbe58233c1617926b347cf53e3b3720c89a1d6adcf0b3aab815c91e64d",
+        "b7b1fc1e512ffccc9b7999582378342d60e0875579c06ebef84e2df9195e24fe",
+        "13fb21b644c98b6f927434c07424ba6f425ee43153d8147637cfd0fd0f7e5126"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q03ג",
+      "canonicalQuestionSha256": "8495dfe21598b930e61549e5667997ce0b9a55ae547ade518833e7045e2a2858",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.03.item.03",
+      "sourceExerciseSha256": "141752cf814fd48ff87bc49bccf272832b13025f63f4c978ba13d47f65437ccf",
+      "q": 3,
+      "part": "ג",
+      "pin": {
+        "page": 3,
+        "x": 0.8478882128002732,
+        "y": 0.5336861390441107
+      },
+      "hintSha256": [
+        "b5f45e1ff02e37746b81b6b2135a1fdb1a31688ffdd957da79dc9c6226d7d2ff",
+        "09b2529b4da2dfc7ffd9200d269c2adfa80bad2e37b487c639ab415498d600b2",
+        "0e1f8c081e46efa357a0ebe3faea9306b2b7f834d194c87d0702b1b05305782e"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q04א",
+      "canonicalQuestionSha256": "aa7a49fdc14fa3da52018a6433e5f892a2b4ffdcadf70eff7d031b9737325fb3",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.04.item.01",
+      "sourceExerciseSha256": "41ffffe6fbd915efefb9748d0049005cbabec848cc5cbd4244eb15cacf81adf2",
+      "q": 4,
+      "part": "א",
+      "pin": {
+        "page": 4,
+        "x": 0.8452388984101806,
+        "y": 0.11323528356282028
+      },
+      "hintSha256": [
+        "c4f4dc5ed3899b2794ceb6377f6b006ee5b07d40c4e855700595ee4e0aba9383",
+        "e955a6a39daa3e0d894d2c782d8bfc5ad4badf9c336bdb6a96f922bedbf986e6",
+        "69482e21d767ab086727435a49188026f46fe963516ef39e882420d34a81417a"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q04ב",
+      "canonicalQuestionSha256": "aa7a49fdc14fa3da52018a6433e5f892a2b4ffdcadf70eff7d031b9737325fb3",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.04.item.02",
+      "sourceExerciseSha256": "170ae7f57734bc7c1ce2b517d52b8f2968d78f4489202153f33ce371be306807",
+      "q": 4,
+      "part": "ב",
+      "pin": {
+        "page": 4,
+        "x": 0.8465953791630161,
+        "y": 0.22196923309362177
+      },
+      "hintSha256": [
+        "3b8d990a5b12ac58dcdc5c3e3065683c330ebd0b149b4b74075f03989783ed31",
+        "ad01ce4a030e2acbf4c77b64549429fc51fd9398b2d4f553985453732a9c4422",
+        "f04eb99a3937dd925acfff697354d1c4420de29c8df8e15b448c32cd4715dd1f"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q04ג",
+      "canonicalQuestionSha256": "aa7a49fdc14fa3da52018a6433e5f892a2b4ffdcadf70eff7d031b9737325fb3",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.04.item.03",
+      "sourceExerciseSha256": "f88de4d40cb19633fdc7a698f83a72850e2ad9645a051bba9febf749c20ea6d9",
+      "q": 4,
+      "part": "ג",
+      "pin": {
+        "page": 4,
+        "x": 0.8478882128002732,
+        "y": 0.3354543893865541
+      },
+      "hintSha256": [
+        "dedb23a35c57d2d073293822f00e56e4ecfb35483c8420e2d489a7069432dce1",
+        "33911c882b781fefc2e91a6b78e5950e4078d94ab2ed9c5e449dcaf87e2d1a35",
+        "49ac61ed67537f2840527abc6318d2f8409447329b914cc029d3b22702579ff8"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q05ב",
+      "canonicalQuestionSha256": "d9d6be414aa5c94f2aee1601fe011cba54f61eb6f8cb59eb66adc66439d61ef6",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.05.item.02",
+      "sourceExerciseSha256": "461315fd9346f55e8c99c6d86c39ac6be2bfb3e91696c110d89eb3d13b62da89",
+      "q": 5,
+      "part": "ב",
+      "pin": {
+        "page": 5,
+        "x": 0.8465953791630161,
+        "y": 0.4869852674320598
+      },
+      "hintSha256": [
+        "5af071b33c2eafe6e3accf86a1394d454ae0a1aeaaad993e958686d9a07a3fe7",
+        "421c97f38ed10618bbb4c4a9c75d1c6e52e8491909263ca645ae25ee52102d71",
+        "1af6e215a5121873e16fc6294091fd41b80e99c13a37c42c557f00c374903b6f"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q05ג",
+      "canonicalQuestionSha256": "d9d6be414aa5c94f2aee1601fe011cba54f61eb6f8cb59eb66adc66439d61ef6",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.05.item.03",
+      "sourceExerciseSha256": "5f0998829195a6c267e74fdebfb0e08bc1e6700f73c1f95b3246fc3d24a31941",
+      "q": 5,
+      "part": "ג",
+      "pin": {
+        "page": 5,
+        "x": 0.8478882128002732,
+        "y": 0.6004704599738921
+      },
+      "hintSha256": [
+        "1adfab40027e678202d5620de0d69fb4c90061e809cae135ffb4d9d93c2eaa9a",
+        "0d08ab71f53ac1c54c340cfcde32479c183647a60a970fd349d0ad4db8a342cc",
+        "30ace12bb7a6a04ec138c45f35d96d52324969d681cbe25c1a04b99ff4eac010"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q05ד",
+      "canonicalQuestionSha256": "d9d6be414aa5c94f2aee1601fe011cba54f61eb6f8cb59eb66adc66439d61ef6",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.05.item.04",
+      "sourceExerciseSha256": "f7f5cb76c1ae2416f2618365e0aa74886d1cabdeee2c75ac16381af896dca76d",
+      "q": 5,
+      "part": "ד",
+      "pin": {
+        "page": 5,
+        "x": 0.8473291281293592,
+        "y": 0.7412750710079703
+      },
+      "hintSha256": [
+        "1aeced85cd46436725d770f136508ab6fcce38c55ce78bcd32172a08167352d9",
+        "35e9d1f4cf73300adf8b191dda507b2d9a35cbf493c14f920aff07d894fe3d11",
+        "790814e05ea5a3c1431be3d6db0c9966bf3ab2d21655931285ca0ddfce41bd93"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q06ב",
+      "canonicalQuestionSha256": "c6930c2d767ede0501983a3d6446f4cb4c63232afd97f570fa66f7a08b7c6688",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.06.item.02",
+      "sourceExerciseSha256": "35e7b1c87252876251260ba562b4ee0e69ab0041e4a7deddc5201a86652cf7ab",
+      "q": 6,
+      "part": "ב",
+      "pin": {
+        "page": 6,
+        "x": 0.8465953791630161,
+        "y": 0.5037772441295268
+      },
+      "hintSha256": [
+        "3765794296b71441cf35b62d3cb9d78744942da315c20b4e8d7e6887ad2354a0",
+        "c26ee23e987822e3455c930638e050c0bc1a393683791d3b882e6b7f762a5614",
+        "daeb1c4c6d763b8189551af844f533c56582f96ce3262ae12ab5edb9345bda9f"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q06ג",
+      "canonicalQuestionSha256": "c6930c2d767ede0501983a3d6446f4cb4c63232afd97f570fa66f7a08b7c6688",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.06.item.03",
+      "sourceExerciseSha256": "0192ee4585540da7dc5f991de20170d0ff7f4dc5d55e0ddc59a940a0c496f3e7",
+      "q": 6,
+      "part": "ג",
+      "pin": {
+        "page": 6,
+        "x": 0.8478882128002732,
+        "y": 0.6172624366713592
+      },
+      "hintSha256": [
+        "dc96942c1f73146c12931a20b24d22e1408210d72f92b3bb5c746fadec8f6e9b",
+        "108bd57c7610cb06da502df8d7ff6b9c4971d4fa9bfd5a0214b54becb9a1855e",
+        "e7d3736ac7b57c89cf06d86dbcd99411e4e78cd9d551fcb17bf5d6c7e141e358"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q07ג",
+      "canonicalQuestionSha256": "2f8b2c894913aed175d1d31f457a94d1bfa8b9286a634b8feee53abde5affca0",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.07.item.03",
+      "sourceExerciseSha256": "00ce974ec1276cf11bdbb442dd04af0449ff82336482a531bc3581b4f5984f5d",
+      "q": 7,
+      "part": "ג",
+      "pin": {
+        "page": 7,
+        "x": 0.8478882128002732,
+        "y": 0.4455201869399273
+      },
+      "hintSha256": [
+        "2ab22b2ccc6db04785296a3c917266b192b751bb1ff65c7261cd9db9a0e0f826",
+        "90aef59f908b920b01611e25a2bd65f68111b5a023f164a58dbd747740dca9c4",
+        "cb1f570fc8df78c7e613609f341682bfb8c106a1ddb6df4afd258f0dbcc0aa51"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q07ד",
+      "canonicalQuestionSha256": "2f8b2c894913aed175d1d31f457a94d1bfa8b9286a634b8feee53abde5affca0",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.07.item.04",
+      "sourceExerciseSha256": "e4a33883e7c75871d19bc64d073c2faa3769420fccf5c8001e5a5de09bd1542a",
+      "q": 7,
+      "part": "ד",
+      "pin": {
+        "page": 7,
+        "x": 0.8473291281293592,
+        "y": 0.6136443433374015
+      },
+      "hintSha256": [
+        "8af6cfeaba41162078f62c5c800c2d5bbdbba78c594e0d1a64d1c4a97d0e9967",
+        "36dea60b7fae20f3605066404e992a0f740c34b1d298288fc453ea5d18b8d988",
+        "5ab73a8eaa9f9089ccb84e05e4d9e45f5e5e276dc76c8e65588735337c8ce331"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q08א",
+      "canonicalQuestionSha256": "4e20a3200f8f455d140e837c226bdd68392acf53910beac1fc0b6b95e24d3c5f",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.08.item.01",
+      "sourceExerciseSha256": "ea80f80b17da2a76272630fd87b46a25df641ecc21a437ea1f36588a72e3db36",
+      "q": 8,
+      "part": "א",
+      "pin": {
+        "page": 8,
+        "x": 0.8452388984101806,
+        "y": 0.15787771154459318
+      },
+      "hintSha256": [
+        "af428e1dcf5270f5aacbce5fdbf2a74713ad37255c28e3a2db87b357ecf56a5f",
+        "df3a77c2a588f1a33bb49cd4d0024e0d6e9c539b49ffd96040f4e2681044c145",
+        "0ebc9f83d9a2483709b401aeb264e168a9229340a9eb6e16b3bb640bbc66ce5b"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q08ג",
+      "canonicalQuestionSha256": "4e20a3200f8f455d140e837c226bdd68392acf53910beac1fc0b6b95e24d3c5f",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.08.item.03",
+      "sourceExerciseSha256": "393ca244f79c0ee87c732d8a141efa030832e1ef31ac91b8e95319d019c0fde9",
+      "q": 8,
+      "part": "ג",
+      "pin": {
+        "page": 8,
+        "x": 0.8478882128002732,
+        "y": 0.48937475867294805
+      },
+      "hintSha256": [
+        "7cc88caa75309bc2ad9305a983ded4612090797236f41e43d927db0fc6eebda6",
+        "6914c027ca8721cdd570c1078ccc748008e38faf1791c7a13fa2f37477644e95",
+        "e0b03ff7eb61b255c33bdc0aa534b544baf1a1dcbcf75c3adde347883e46cb76"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q09א",
+      "canonicalQuestionSha256": "91cc5803a36169b4eea6261164e42798c638c47b7e29df7140db851cc30a228d",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.09.item.01",
+      "sourceExerciseSha256": "0ec88004b7989b5957a9280fff14d4853bbd1caba9d299f29a86cdf798b5b3e4",
+      "q": 9,
+      "part": "א",
+      "pin": {
+        "page": 9,
+        "x": 0.8452388984101806,
+        "y": 0.15787771154459318
+      },
+      "hintSha256": [
+        "06aa4a1e59d0f55a3bd4bae97583f25c6a53fc0eb23b52bc52ad381e4550a05c",
+        "5f9a88f5b44d53d9caaa3fcf1f645d7e889faff69b5e6ac0e1cdddfa4c370d40",
+        "b316d65ada88e066f8f029e85d911f664b866275b026df8b2f846453241d43e1"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q09ג",
+      "canonicalQuestionSha256": "91cc5803a36169b4eea6261164e42798c638c47b7e29df7140db851cc30a228d",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.09.item.03",
+      "sourceExerciseSha256": "0d94ca51d14eacad01afc077612c66aa317588b548763960fa9f10d3e27aaf11",
+      "q": 9,
+      "part": "ג",
+      "pin": {
+        "page": 9,
+        "x": 0.8478882128002732,
+        "y": 0.48937475867294805
+      },
+      "hintSha256": [
+        "1fff1eac558416605b8a57005dfb581a123a1cbef129fa8b9ee05ae0cc5769b9",
+        "881adbd50bc22c9eb418f4f06159eb92fe4cb5a5d8a108b81bc138d954893db1",
+        "b6c682d4875d9b9f0a149531a2797f3c34b5b5863f953a54e4ea9590bf2c3638"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q09ד",
+      "canonicalQuestionSha256": "91cc5803a36169b4eea6261164e42798c638c47b7e29df7140db851cc30a228d",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.09.item.04",
+      "sourceExerciseSha256": "9119516cea4829043d210c60fdebda9fd1e094e6dc91052ee5e5fdc58a950f8e",
+      "q": 9,
+      "part": "ד",
+      "pin": {
+        "page": 9,
+        "x": 0.8473291281293592,
+        "y": 0.6301794422048262
+      },
+      "hintSha256": [
+        "a3afcf3b5dc7681c63e0394aa56b5c8311a7f2dd591869d6a00d3ec71343c0ed",
+        "a01fffc21483b8e1992409587472d95f4f81c2b715e7f7552e623c9d83e49046",
+        "cb7b801c8f676e4e0da8aad025449c1799bdc52048d218543d24890112f525c5"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q10א",
+      "canonicalQuestionSha256": "435b2ad68b03a8da4b7b7926b35deb2f38685526071c9cb0d9cbc8eeae5bed2e",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.10.item.01",
+      "sourceExerciseSha256": "2d81266f694e8a5796dfdd4e168a4dcdeceb57d6e109280a5e6a3ed267781586",
+      "q": 10,
+      "part": "א",
+      "pin": {
+        "page": 10,
+        "x": 0.8452388984101806,
+        "y": 0.36159234748021574
+      },
+      "hintSha256": [
+        "afa5b6ad87bbc0eb3caa4b56f4287d886aebba7a46495d8a59b1506af144d49d",
+        "c66b44967dba0e74cf0127bd5e8a5a76ac006da1e7b5bc6ec22c2905cb5627f4",
+        "4834e011278b039c9b46ade78052d738613552b2ba6496997289ca152245eb0f"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q10ב",
+      "canonicalQuestionSha256": "435b2ad68b03a8da4b7b7926b35deb2f38685526071c9cb0d9cbc8eeae5bed2e",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.10.item.02",
+      "sourceExerciseSha256": "fbdacdc1e8b1a281629db5e3729b8354f9f307ec80a4b85267de98fc38a82472",
+      "q": 10,
+      "part": "ב",
+      "pin": {
+        "page": 10,
+        "x": 0.8465953791630161,
+        "y": 0.4430067969587463
+      },
+      "hintSha256": [
+        "ea362c8a7b1210990079dfd864e65a3e3c2835c5b589b98565daa6692b2f5762",
+        "5f22aeb06aa67de0ea6b37505f9b51eb789981032388b58c2e8e798ea7b0f3a5",
+        "254d7b5673fb46b732ff090cbe1dce5d3c37217c4f705b4c5c205747862aef29"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q10ג",
+      "canonicalQuestionSha256": "435b2ad68b03a8da4b7b7926b35deb2f38685526071c9cb0d9cbc8eeae5bed2e",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.10.item.03",
+      "sourceExerciseSha256": "47dda3e512749db6cf9e62c2cffdd4bbc5dd0a7b48bf2ba1129de6c230890a21",
+      "q": 10,
+      "part": "ג",
+      "pin": {
+        "page": 10,
+        "x": 0.8478882128002732,
+        "y": 0.6111309171073204
+      },
+      "hintSha256": [
+        "a26f9d5206138acca4e02b1fb94543ea5ba41a094403b6a74fe50df81580c156",
+        "e24baa2d91ba996a8969c371f6d020ff17e356cc68595bceed884e80b6359e74",
+        "532826f6fb0b590cb474d2b49c8142aabb1439edf588177a2f8ab5cac8ef6fd9"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q11א",
+      "canonicalQuestionSha256": "9084c184377e12155f6727f7a9fad8c8991be9980846e1ec0423ef230590c940",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.11.item.01",
+      "sourceExerciseSha256": "31b6aabbe7a190185462223d62c935a439890115f0aa4ff9f3d1a6d9f49ffc76",
+      "q": 11,
+      "part": "א",
+      "pin": {
+        "page": 11,
+        "x": 0.8452388984101806,
+        "y": 0.20018727812954515
+      },
+      "hintSha256": [
+        "87bd6b81e4aa8afe4b06b64b2f453f386d259f3b13945e15d3af93caad130185",
+        "cfc28949d3dbc4d6b451fc9e3e427c4d6ec828f03fad5e3a789ae2736f0db609",
+        "e8dbdd2872b0fe68a43b584483bbafb6a3dd4db08c294e2702cd356012382409"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q11ג",
+      "canonicalQuestionSha256": "9084c184377e12155f6727f7a9fad8c8991be9980846e1ec0423ef230590c940",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.11.item.03",
+      "sourceExerciseSha256": "8d9caab82796eaaaed778b31facb758521f8a04d16db7db232a96923dfc8c40b",
+      "q": 11,
+      "part": "ג",
+      "pin": {
+        "page": 11,
+        "x": 0.8478882128002732,
+        "y": 0.5316843297890126
+      },
+      "hintSha256": [
+        "183d7b88ef3cfae78f08edadc892cfb0e2c4657b2577ee547297b894eb25760d",
+        "f6447d76281ea48937f748b91cfb38d3fc6be5e50aed096f49ce2acb021ac770",
+        "7f11bd594511f60a3800cedd3fa5a7cbb3c0fdda07211a9ba858b0ff7e5c760c"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q11ד",
+      "canonicalQuestionSha256": "9084c184377e12155f6727f7a9fad8c8991be9980846e1ec0423ef230590c940",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.11.item.04",
+      "sourceExerciseSha256": "1af71534bba93547c1087de63ef23df54ebecfe310fb3bdf7725e75f8f2b6db8",
+      "q": 11,
+      "part": "ד",
+      "pin": {
+        "page": 11,
+        "x": 0.8473291281293592,
+        "y": 0.6724890858186908
+      },
+      "hintSha256": [
+        "3c654249244ccb1b9a28b97e9af12e56e0955a16bc46e60564aee2e811b360a6",
+        "8844cfe2896a246e58cd3da0bdbda83b87eed3e0084c397c1b466ab8fa92b294",
+        "7316c279d97b6c58c63b33485f57110ddf2725c26babb91d451be8e603373c97"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q12ב",
+      "canonicalQuestionSha256": "eb1f12d3654dede9684fcdf4e1fb3a442a95e4a4721ab85c162a01cc6d8d460e",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.12.item.02",
+      "sourceExerciseSha256": "bff0c4c35ffa311b4181797084a489ddd5675fe4357439b81fe16523fb520a05",
+      "q": 12,
+      "part": "ב",
+      "pin": {
+        "page": 12,
+        "x": 0.8465953791630161,
+        "y": 0.44965850636262444
+      },
+      "hintSha256": [
+        "ca539dda4273e869c00cd23f96e7f0739d61bd0b411854e9d265a70ea64ac47f",
+        "a73df1169168ced668c6089eced3524213b7f8f8c8601f4692dd6c4ff9592963",
+        "25228d037aeaf00dd789104798f625125a44e45e8a6faf1e6a77060ebdc4c660"
+      ]
+    },
+    {
+      "exerciseId": "G8-T134-B-Q12ג",
+      "canonicalQuestionSha256": "eb1f12d3654dede9684fcdf4e1fb3a442a95e4a4721ab85c162a01cc6d8d460e",
+      "canonicalItemId": "ms-g8-isp-01-b-r1.question.12.item.03",
+      "sourceExerciseSha256": "d4bd97a36fff2f1790b5dcc15f7aa2207e7463ac2e1f9ad42c5ff13caae65abc",
+      "q": 12,
+      "part": "ג",
+      "pin": {
+        "page": 12,
+        "x": 0.8478882128002732,
+        "y": 0.6177826808845486
+      },
+      "hintSha256": [
+        "9076441e7cd7d6df97d582fef005721411418fd2bd972a175e1ea176d0476fbf",
+        "f8ecdaee39f8d4efb5c4d081a055118d439a652e63666cd95baac2c56dbfd266",
+        "5ba42f6c716c727fc9500cf60556db48a66d959e67e721c991769658fa05f1a8"
+      ]
+    }
+  ]
+}
