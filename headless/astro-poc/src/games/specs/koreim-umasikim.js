@@ -204,7 +204,7 @@
       + T(329, 130, 14, BAD, 'middle', 'ספירה כפולה');
     NAMES.forEach(function (c, i) {
       s += '<g id="c' + i + '" tabindex="0" role="button" aria-pressed="false" aria-label="' + c.t + '. Enter או רווח מסמנים כספירה כפולה" style="cursor:grab">'
-        + '<rect id="r' + i + '" x="6" y="' + NY[i] + '" width="246" height="38" rx="8"/>' + T(246, NY[i] + 23, 12, INK, 'end', c.t) + '</g>';
+        + '<rect id="r' + i + '" x="6" y="' + NY[i] + '" width="246" height="38" rx="8"/>' + T(246, NY[i] + 23, 12, INK, 'start', c.t) + '</g>';
     });
     ctx.draw(s);
     var box = ctx.extra('<div style="font-weight:800;font-size:13px;text-align:center;margin-bottom:4px">כותרת העמודה: <span data-h></span></div>'
