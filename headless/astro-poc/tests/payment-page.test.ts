@@ -233,6 +233,7 @@ test('the requested offer renders the selected plan, total and consent before sc
       assert.ok(methods.includes(label), label);
     }
     assert.equal(recurring.hasAttribute('hidden'), plan !== 'monthly', 'the recurring option describes the monthly payment');
+    assert.equal(recurring.textContent.trim(), 'במסלול החודשי אפשר לשלם בכרטיס אשראי או בפייבוקס. החיוב מתחדש מדי חודש.');
     const planChooser = form.querySelector('.co-plans')!;
     const customerName = form.querySelector('input[name="firstName"]')!;
     const inReadingOrder = [...form.querySelectorAll('[data-wallets-single], [data-wallets-recurring], .co-plans, input[name="firstName"]')];
