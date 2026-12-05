@@ -14,19 +14,27 @@ const recurring = checkout === 'teachers' && plan === 'monthly';
     </svg>
   </span>
   <div>
-    <h2 id="checkout-security-title">תשלום מאובטח דרך <bdi>Grow</bdi></h2>
-    <p>כאן לא מזינים פרטי כרטיס. החיבור לדף התשלום מוצפן (<bdi>HTTPS</bdi>).</p>
-    <p class="co-security__methods" data-wallets-single>
-      {checkout === 'teachers' ? (
-        <>לתשלום חד־פעמי במסלול השנתי אפשר לשלם בכרטיס אשראי, בביט, בפייבוקס, ב־<bdi>Apple&nbsp;Pay</bdi> או ב־<bdi>Google&nbsp;Pay</bdi>, לפי הזמינות בקופה ובמכשיר.</>
-      ) : (
-        <>לפי העסקה והמכשיר, האפשרויות עשויות לכלול אשראי, ביט, פייבוקס, <bdi>Apple&nbsp;Pay</bdi> ו־<bdi>Google&nbsp;Pay</bdi>.</>
-      )}
-    </p>
-    {checkout === 'teachers' && (
-      <p class="co-security__methods" data-wallets-recurring hidden={!recurring}>
-        במסלול החודשי בוחרים אמצעי תשלום שתומך בחיוב מתחדש.
-      </p>
+    {checkout === 'teachers' ? (
+      <>
+        <h2 id="checkout-security-title">משלמים בבטחה, בלי למסור לנו את פרטי האשראי</h2>
+        <p>התשלום מתבצע בדף המאובטח של <bdi>Grow</bdi>.</p>
+        <p class="co-security__methods" data-wallets-single>
+          לתשלום חד־פעמי במסלול השנתי אפשר לשלם בכרטיס אשראי, בביט, בפייבוקס,
+          ב־<bdi>Apple&nbsp;Pay</bdi> או ב־<bdi>Google&nbsp;Pay</bdi>, לפי הזמינות בקופה ובמכשיר.
+        </p>
+        <p class="co-security__methods" data-wallets-recurring hidden={!recurring}>
+          במסלול החודשי בוחרים אמצעי תשלום שתומך בחיוב מתחדש.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2 id="checkout-security-title">תשלום מאובטח דרך <bdi>Grow</bdi></h2>
+        <p>כאן לא מזינים פרטי כרטיס. החיבור לדף התשלום מוצפן (<bdi>HTTPS</bdi>).</p>
+        <p class="co-security__methods" data-wallets-single>
+          לפי העסקה והמכשיר, האפשרויות עשויות לכלול אשראי, ביט, פייבוקס,
+          <bdi>Apple&nbsp;Pay</bdi> ו־<bdi>Google&nbsp;Pay</bdi>.
+        </p>
+      </>
     )}
   </div>
 </section>

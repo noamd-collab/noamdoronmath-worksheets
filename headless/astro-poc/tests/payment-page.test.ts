@@ -226,6 +226,7 @@ test('the requested offer renders the selected plan, total and consent before sc
     assert.equal(form.querySelector('[data-plan-consent]:not([hidden])')!.textContent.includes('כולל מע״מ'), displayedVat);
     const single = form.querySelector('[data-wallets-single]')!;
     const recurring = form.querySelector('[data-wallets-recurring]')!;
+    assert.equal(form.querySelector('#checkout-security-title')!.textContent, 'משלמים בבטחה, בלי למסור לנו את פרטי האשראי');
     assert.equal(single.hasAttribute('hidden'), false, 'annual payment options are visible on every plan');
     const methods = single.textContent.replace(/\s+/g, ' ');
     for (const label of ['במסלול השנתי', 'כרטיס אשראי', 'ביט', 'פייבוקס', 'Apple Pay', 'Google Pay']) {
