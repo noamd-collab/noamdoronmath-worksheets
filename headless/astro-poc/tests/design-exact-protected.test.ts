@@ -79,6 +79,10 @@ function beforeSiteAccountShell(file: string, source: string): string {
 
 function beforeWorksheetAiEntry(file: string, content: string): string {
   if (file !== aiEntryDelta.file) return content;
+  // The headless viewer serves this reviewed reprint from the site.
+  const correction = '  if (["f2d78978ee4b4674868c14eca5f8e535"].includes(v)) return "/worksheet-pdfs/corrections/" + v + ".pdf";\n';
+  assert.equal(content.split(correction).length, 2, 'one reviewed G7-T15 PDF routing change');
+  content = content.replace(correction, '');
   content = beforeSiteAccountShell(file, content);
   for (const {before, after} of aiEntryDelta.hunks) {
     const parts = content.split(after);
