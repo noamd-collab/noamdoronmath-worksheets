@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "editionId": "ms-base-g9-t49-4f5c35c9063fd4b0",
+  "nativePrefix": "G9-T52",
+  "level": "c",
+  "levelCode": "E",
+  "title": "משוואות עם מכנה מספרי",
+  "pdfId": "038d9928b68942ca91f3a17ac6cf92b3",
+  "pdfSha256": "a5e18b5b9bc8324c34077eb3e72fa12bfa29704a84fefa75030f37cbbca06e2a",
+  "canonicalSourceSha256": "d6417af6d0585ff23869003ff3657c38bf900f703341a8310710ff0a34837490",
+  "items": [
+    {
+      "exerciseId": "G9-T52-E-Q03א",
+      "canonicalQuestionSha256": "572697f1c09fa4035c6e756225f37f17c821ceb0381719b55f5be5d23dc385e3",
+      "canonicalItemId": "ms-base-g9-t49-4f5c35c9063fd4b0-c.question.03.item.01",
+      "sourceExerciseSha256": "4dddf4c21516f14eb9dd48a392071430c4706393221aae244de3f849e055a068",
+      "q": 3,
+      "part": "א",
+      "pin": {
+        "page": 2,
+        "x": 0.8452388984101806,
+        "y": 0.36127727204117993
+      },
+      "hintSha256": [
+        "53d2114a2957991464d37c73a7144976bb757535241045e9be065f8a5b41c499",
+        "d40904a58b2823a2a1a0a274b5fb1c3dd8cd31b9a38b6c9682ee515c49721551",
+        "b85b5f40f09158b79747374d0f6828948416fa16448ed0d4245fd58e2e9db0ba"
+      ]
+    },
+    {
+      "exerciseId": "G9-T52-E-Q03ב",
+      "canonicalQuestionSha256": "572697f1c09fa4035c6e756225f37f17c821ceb0381719b55f5be5d23dc385e3",
+      "canonicalItemId": "ms-base-g9-t49-4f5c35c9063fd4b0-c.question.03.item.02",
+      "sourceExerciseSha256": "3bbae938baafe3c04f5724bbc8c6c9537ea2f526c7547525e173177a84e9f5dd",
+      "q": 3,
+      "part": "ב",
+      "pin": {
+        "page": 2,
+        "x": 0.8465953791630161,
+        "y": 0.47626142909693403
+      },
+      "hintSha256": [
+        "ad3fbc85d6996def21b9ff47434295ce4912768e5bffcee35af0edb862b229b3",
+        "2a3f375eb9f1ef564e6a9a2eb86435d415968bf9c949f81a69161a5a3ef38196",
+        "aba56e8dc0098452d1c03db73962363315bb380e4839ef78ef247d28d66bde0a"
+      ]
+    },
+    {
+      "exerciseId": "G9-T52-E-Q03ג",
+      "canonicalQuestionSha256": "572697f1c09fa4035c6e756225f37f17c821ceb0381719b55f5be5d23dc385e3",
+      "canonicalItemId": "ms-base-g9-t49-4f5c35c9063fd4b0-c.question.03.item.03",
+      "sourceExerciseSha256": "b9ae4a027b3e2221348a0f3c486c482bb88349da66e7997e61d15dd718979b6f",
+      "q": 3,
+      "part": "ג",
+      "pin": {
+        "page": 2,
+        "x": 0.8478882128002732,
+        "y": 0.5936116243552589
+      },
+      "hintSha256": [
+        "68eb1082e41d95fd2c4ea50b56e6698f4c92a5e73982e02b8dadab7caa3245b6",
+        "c79b079bc682023dd617782a688f353eb836163d8b1a24e28c6c544472790c60",
+        "e3039d23f40f419020eb674e989420eac8c1f3bb2e1f3f53140621ea942b6617"
+      ]
+    },
+    {
+      "exerciseId": "G9-T52-E-Q04א",
+      "canonicalQuestionSha256": "15cc40e27ce7735fb9728589f162bd62954b0768174d82ecc4b22988db8e5923",
+      "canonicalItemId": "ms-base-g9-t49-4f5c35c9063fd4b0-c.question.04.item.01",
+      "sourceExerciseSha256": "3ba1b337501ba765f78b11514229d1485bb2f2631ad3f3337f6a2d331c4135e9",
+      "q": 4,
+      "part": "א",
+      "pin": {
+        "page": 3,
+        "x": 0.8452388984101806,
+        "y": 0.09716426123799274
+      },
+      "hintSha256": [
+        "f8dbfbd19b3ccc574e5a92ebea3637c91d76a8ebb9f763406f5bf7e2e8ab1d11",
+        "49e699a117fdb39e22bef036665635772871b574f1c9a17616f65b0717bc6b62",
+        "06f7330b64866a393850e6e0f8d925f4c0776223ae328c87ff054011898ce6a6"
+      ]
+    },
+    {
+      "exerciseId": "G9-T52-E-Q06ב",
+      "canonicalQuestionSha256": "78694144f7d835f9a5252c04832d32e6b4ebc13faffbf7bf9ce3f73f51890583",
+      "canonicalItemId": "ms-base-g9-t49-4f5c35c9063fd4b0-c.question.06.item.02",
+      "sourceExerciseSha256": "5497776da31872489d8fe2d90e72fef7a1c2dd5e493bdf856c13aab0ecff2a5f",
+      "q": 6,
+      "part": "ב",
+      "pin": {
+        "page": 4,
+        "x": 0.8465953791630161,
+        "y": 0.2269675214205625
+      },
+      "hintSha256": [
+        "e30bb954e13b9e43cddffa86baea53ac586d9325c998b608f60aaca84b461a65",
+        "f25b44a1ac4e28c8e5a48c76e671206ab10420c88359144c3366637a010cbfcb",
+        "864f220e32b2b0213e38b31a3c2f244528131e2462274a7fda06b0627ed9d619"
+      ]
+    }
+  ]
+}

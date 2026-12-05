@@ -1,3 +1,4 @@
+import { matchesBaseCatalog, type BaseHintContext } from '../partialBaseHints';
 import indexes from '../../data/partial-worksheet-hints.v1.json';
 import sectionIndex from '../../data/ramzi-section-index.v1.json';
 import type { CatalogEdition, CatalogLevel } from './types';
@@ -13,9 +14,11 @@ export function hasSectionChat(edition: CatalogEdition, level: CatalogLevel): bo
   return 'pdfSha256' in level ? entry.pdfSha256 === level.pdfSha256 : edition.editionId === 'legacy';
 }
 
-export function partialHintCount(edition: CatalogEdition, level: CatalogLevel): number {
+export function partialHintCount(edition: CatalogEdition, level: CatalogLevel, context?: BaseHintContext): number {
   const entry = byPdf[level.pdfId];
-  if (!entry || edition.routing.usesViewer || entry.editionId !== edition.editionId ||
+  if (!entry || edition.routing.usesViewer) return 0;
+  if (edition.editionId === 'legacy' && context && matchesBaseCatalog(context,level,entry)) return entry.items;
+  if (entry.editionId !== edition.editionId ||
       !('pdfSha256' in level) || entry.pdfSha256 !== level.pdfSha256) return 0;
   return entry.items;
 }
