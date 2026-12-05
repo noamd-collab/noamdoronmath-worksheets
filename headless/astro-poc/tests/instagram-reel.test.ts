@@ -14,8 +14,13 @@ import {
   CAT_FILM_TITLE,
   INSTAGRAM_FEATURED_REEL_URL,
   INSTAGRAM_PROFILE_URL,
+  INSTAGRAM_REEL_URLS,
+  REEL_ROTATION_DAYS,
   featuredReelUrl,
   instagramPermalink,
+  jerusalemDayNumber,
+  reelPermalinks,
+  reelWindowIndex,
 } from '../src/lib/instagramReel.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,6 +86,7 @@ describe('homepage placement', () => {
     assert.match(card, /lang="he"/);
     assert.match(card, /href=\{INSTAGRAM_PROFILE_URL\}[^>]*target="_blank"[^>]*rel="noopener"/);
     assert.match(card, /לעמוד האינסטגרם שלנו/);
+    assert.match(card, /featuredReelUrl\(new Date\(\)\)/);
     assert.match(card, /data-ig-state=\{reelUrl \? 'reel' : 'fallback'\}/);
     assert.match(card, /class="instagram-media"/);
     assert.match(card, /data-instgrm-permalink=\{reelUrl\}/);
@@ -118,5 +124,90 @@ describe('homepage placement', () => {
       }
     }
     walk(join(root, 'public'));
+  });
+});
+
+const FIXTURE_REELS = [
+  'https://www.instagram.com/reel/AAAAAA11111/',
+  'https://www.instagram.com/reel/BBBBBB22222/',
+  'https://www.instagram.com/reel/CCCCCC33333/',
+];
+
+/** Noon UTC stays on the same Jerusalem civil date in both UTC+2 and UTC+3. */
+function noonUtc(year: number, month: number, day: number): Date {
+  return new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+}
+
+describe('two-day Instagram reel rotation', () => {
+  it('counts Asia/Jerusalem calendar days, not UTC midnights', () => {
+    const dec5 = Math.floor(Date.UTC(2026, 11, 5) / 86_400_000);
+    assert.equal(jerusalemDayNumber(new Date('2026-12-05T21:30:00Z')), dec5);
+    assert.equal(jerusalemDayNumber(new Date('2026-12-05T22:30:00Z')), dec5 + 1);
+    assert.equal(jerusalemDayNumber(new Date('2026-12-05T23:30:00Z')), dec5 + 1);
+    assert.equal(jerusalemDayNumber(new Date('2026-12-06T00:30:00Z')), dec5 + 1);
+    assert.equal(jerusalemDayNumber(new Date('1970-01-01T12:00:00Z')), 0);
+  });
+
+  it('keeps one reel for two Jerusalem days, then advances, for every visitor', () => {
+    assert.equal(REEL_ROTATION_DAYS, 2);
+    const day = Math.floor(Date.UTC(2026, 11, 5) / 86_400_000);
+    const dec5 = noonUtc(2026, 12, 5);
+    const dec6 = noonUtc(2026, 12, 6);
+    const dec7 = noonUtc(2026, 12, 7);
+    assert.equal(reelWindowIndex(dec5), Math.floor(day / 2));
+    assert.equal(reelWindowIndex(dec6), Math.floor((day + 1) / 2));
+    assert.equal(reelWindowIndex(dec7), Math.floor((day + 2) / 2));
+    assert.equal(featuredReelUrl(dec5, FIXTURE_REELS), FIXTURE_REELS[Math.floor(day / 2) % 3]);
+    assert.equal(featuredReelUrl(dec5, FIXTURE_REELS), featuredReelUrl(new Date(dec5.getTime()), FIXTURE_REELS));
+    const sameWindow = Math.floor(day / 2) === Math.floor((day + 1) / 2);
+    if (sameWindow) {
+      assert.equal(featuredReelUrl(dec5, FIXTURE_REELS), featuredReelUrl(dec6, FIXTURE_REELS));
+      assert.notEqual(featuredReelUrl(dec6, FIXTURE_REELS), featuredReelUrl(dec7, FIXTURE_REELS));
+    } else {
+      assert.notEqual(featuredReelUrl(dec5, FIXTURE_REELS), featuredReelUrl(dec6, FIXTURE_REELS));
+      assert.equal(featuredReelUrl(dec6, FIXTURE_REELS), featuredReelUrl(dec7, FIXTURE_REELS));
+    }
+  });
+
+  it('does not show the same reel in two windows in a row, including the wrap', () => {
+    let previous = '';
+    for (let step = 0; step < FIXTURE_REELS.length * 2; step += 1) {
+      const date = noonUtc(2026, 1, 1 + step * REEL_ROTATION_DAYS);
+      const url = featuredReelUrl(date, FIXTURE_REELS);
+      assert.ok(url);
+      assert.notEqual(url, previous);
+      previous = url;
+    }
+    const wrapped = ['https://www.instagram.com/reel/ZZZZZZ99999/', ...FIXTURE_REELS];
+    const list = reelPermalinks(wrapped);
+    const start = reelWindowIndex(noonUtc(2026, 1, 1));
+    const at = (windowOffset: number) => {
+      const day = (start + windowOffset) * REEL_ROTATION_DAYS;
+      return featuredReelUrl(new Date(day * 86_400_000 + 12 * 3_600_000), wrapped);
+    };
+    assert.equal(at(0), list[start % list.length]);
+    assert.equal(at(list.length), at(0));
+    assert.notEqual(at(list.length - 1), at(list.length));
+  });
+
+  it('drops invalid and repeated permalinks before indexing', () => {
+    const urls = ['TODO', FIXTURE_REELS[0], FIXTURE_REELS[0], FIXTURE_REELS[1]];
+    assert.deepEqual(reelPermalinks(urls), [FIXTURE_REELS[0], FIXTURE_REELS[1]]);
+    let previous = '';
+    for (let step = 0; step < 4; step += 1) {
+      const url = featuredReelUrl(noonUtc(2026, 3, 1 + step * REEL_ROTATION_DAYS), urls);
+      assert.notEqual(url, previous);
+      previous = url ?? '';
+    }
+    assert.equal(featuredReelUrl(noonUtc(2026, 3, 1), []), null);
+  });
+
+  it('keeps only verified @noamdoronmath permalinks in the live list', () => {
+    assert.deepEqual(INSTAGRAM_REEL_URLS, [INSTAGRAM_FEATURED_REEL_URL]);
+    assert.equal(featuredReelUrl(noonUtc(2020, 1, 1)), INSTAGRAM_FEATURED_REEL_URL);
+    assert.equal(featuredReelUrl(noonUtc(2030, 6, 1)), INSTAGRAM_FEATURED_REEL_URL);
+    for (const code of REMOVED_REELS) {
+      assert.equal(INSTAGRAM_REEL_URLS.some((url) => url.includes(code)), false, code);
+    }
   });
 });
