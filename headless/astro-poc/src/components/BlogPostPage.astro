@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BlogSeoTags from './BlogSeoTags.astro';
+import ResponsiveImg from './ResponsiveImg.astro';
+import { wixPicture } from '../lib/wixResponsiveImage';
 import {
   localizeBlogHref,
   type BlogBodyBlock,
@@ -34,6 +36,8 @@ const articleFallback =
         dateModified: post.dateModified,
       });
 const coverSize = storedImageDimensions(post.jsonLd, post.coverImage);
+const coverPicture = post.coverImage ? wixPicture(post.coverImage) : null;
+const coverSizes = '(max-width: 820px) 100vw, 820px';
 const postCrumbs = [
   { name: 'בית', path: '/' },
   { name: 'בלוג', path: '/blog' },
@@ -70,6 +74,20 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
 >
   <BlogSeoTags slot="seo-tags" description={post.description} image={post.ogImage || post.coverImage} jsonLd={post.jsonLd} />
   {
+    coverPicture && (
+      <link
+        slot="seo-tags"
+        rel="preload"
+        as="image"
+        href={coverPicture.preloadHref}
+        imagesrcset={coverPicture.avifSrcSet}
+        imagesizes={coverSizes}
+        type="image/avif"
+        fetchpriority="high"
+      />
+    )
+  }
+  {
     jsonLdScripts.map((ld) => (
       <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     ))
@@ -101,7 +119,9 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
               alt={post.authorAvatar.alt || ''}
               width="32"
               height="32"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
             />
           )
         }
@@ -145,13 +165,13 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
     {
       post.coverImage && (
         <figure class="blog-post__cover">
-          <img
+          <ResponsiveImg
             src={post.coverImage}
             alt={post.coverAlt || post.h1}
             width={coverSize?.width}
             height={coverSize?.height}
-            loading="eager"
-            decoding="async"
+            sizes={coverSizes}
+            fetchpriority="high"
           />
         </figure>
       )
@@ -224,7 +244,7 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
           if (block.type === 'figure') {
             return (
               <figure class="blog-post__figure">
-                <img src={block.src} alt={block.alt || ''} loading="lazy" decoding="async" />
+                <ResponsiveImg src={block.src} alt={block.alt || ''} loading="lazy" />
                 {block.caption && <figcaption>{block.caption}</figcaption>}
               </figure>
             );
@@ -232,7 +252,7 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
           if (block.type === 'img') {
             return (
               <figure class="blog-post__figure">
-                <img src={block.src} alt={block.alt || ''} loading="lazy" decoding="async" />
+                <ResponsiveImg src={block.src} alt={block.alt || ''} loading="lazy" />
               </figure>
             );
           }
@@ -392,7 +412,12 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
                       tabindex="-1"
                       aria-hidden="true"
                     >
-                      <img src={item.imageSrc} alt={item.imageAlt || ''} loading="lazy" />
+                      <ResponsiveImg
+                        src={item.imageSrc}
+                        alt={item.imageAlt || ''}
+                        loading="lazy"
+                        sizes="(max-width: 720px) 100vw, 88px"
+                      />
                     </a>
                   )
                 }

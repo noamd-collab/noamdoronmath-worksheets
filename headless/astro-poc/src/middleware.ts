@@ -149,10 +149,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // files at the edge before this middleware; the header still applies when
   // Astro handles the request (local preview and any pass-through).
   const versionedFont = /^\/fonts\/[^/]+\.[a-f0-9]{8}\.woff2$/.test(path);
-  if (response.ok && (path.startsWith('/_astro/') || versionedFont)) {
+  const versionedPublic =
+    /^\/(?:site-account(?:-auth)?\.(?:css|js)|site-account\.js|noam-site-companion\.js)$/.test(path) &&
+    /(?:^|[?&])v=[\w.-]+/.test(context.url.search);
+  const staticImage =
+    /^\/(?:design-exact\/assets|films)\//.test(path) &&
+    /\.(?:webp|svg|png|jpe?g|avif|gif)$/i.test(path);
+  if (response.ok && (path.startsWith('/_astro/') || versionedFont || versionedPublic)) {
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (response.ok && staticImage) {
+    response.headers.set('Cache-Control', 'public, max-age=2592000');
   }
   // @wix/astro HTML embeds run as post middleware. At this point their tags
   // are in the response stream, so crawlers receive one authored metadata set.
+  // Do not gzip here: Wix injects into the uncompressed stream, and the edge
+  // already compresses responses. Encoding them again would corrupt the page.
   return deduplicateSeoResponse(response);
 });

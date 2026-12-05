@@ -80,7 +80,7 @@
   padding: 8px 0 28px;
 }
 .exact-catalog .exact-catalog-heading h1 {
-  font: 400 clamp(34px, 4.4vw, 54px)/normal 'Secular One', sans-serif;
+  font: 400 clamp(34px, 4.4vw, 54px)/1.45 'Secular One', 'Secular One Fallback', sans-serif;
   margin: 0 0 8px;
   color: #22305a;
 }
@@ -195,7 +195,7 @@
   box-shadow: none;
   transform: none;
   white-space: normal;
-  font: 400 30px/normal 'Secular One', sans-serif;
+  font: 400 30px/1.45 'Secular One', 'Secular One Fallback', sans-serif;
   color: #22305a;
 }
 .exact-catalog .group-head .count {
@@ -249,7 +249,7 @@
   padding: 2px 8px;
   border-radius: 8px;
   color: #fff;
-  font: 400 14px/normal 'Secular One', sans-serif;
+  font: 400 14px/1.45 'Secular One', 'Secular One Fallback', sans-serif;
   white-space: nowrap;
 }
 .exact-catalog .exact-card-description,
