@@ -2,6 +2,7 @@
 import { getSecret } from 'astro:env/server';
 import { PAID_GENERATION_OPEN, TEACHER_FAQ } from '../lib/teacherLandingContent';
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
+import { PAID_GENERATION_WEEKLY_LIMIT } from '../lib/teacherGenerationContract';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import Icon from './TeacherSalesIcon.astro';
@@ -20,7 +21,7 @@ const workspaceHref = '/teachers/start';
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
 const choices = generatorOpen ? ['generator', 'bank'] : ['bank', 'generator'];
 const benefits = ['לפי תוכנית הלימודים', 'תשובות לבחירה', 'ייצוא ל־Word בדפים נתמכים'];
-const planFeatures = [...(paidGeneration ? ['יצירת דפים חדשים עם AI'] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
+const planFeatures = [...(paidGeneration ? [`יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} בשבוע`] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
 const offer = teacherOfferAt();
 const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.prices.yearly;
 ---
@@ -76,7 +77,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
             {paymentOpen && availability[plan] ? <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a> : <><p class="sales-plan-status">הרכישה במסלול הזה תיפתח בקרוב.</p>{checkoutPreview && <a class="sales-plan-checkout" href={`/payment?plan=${plan}`} data-teacher-checkout-preview={plan}>לעמוד התשלום: פרטים, תקנון ותנאי רכישה</a>}</>}
           </article>)}
         </div>
-        <p class="sales-price-note">{paidGeneration ? 'המנוי כולל יצירת דפים חדשים עם AI.' : 'יצירת דפים חדשים עם AI: בקרוב!!!'}</p>
+        <p class="sales-price-note">{paidGeneration ? `המנוי כולל יצירת דפים חדשים עם AI, עד ${PAID_GENERATION_WEEKLY_LIMIT} דפים בשבוע.` : 'יצירת דפים חדשים עם AI: בקרוב!!!'}</p>
         <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
       </div>
     </details>

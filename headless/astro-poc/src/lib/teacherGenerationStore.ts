@@ -16,7 +16,7 @@ export function workerAcceptsCurriculumIntake(capabilities: any): boolean {
 export type GenerationState = typeof GENERATION_STATES[number];
 export const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
 export class GenerationStoreError extends Error {
-  constructor(public readonly code: 'GENERATION_UNAVAILABLE' | 'GENERATOR_OFFLINE' | 'GENERATION_ACTIVE' | 'GENERATION_LIMIT' | 'DAILY_GENERATION_LIMIT' | 'DAILY_ATTEMPT_LIMIT' | 'TRIAL_CLOSED' | 'REQUEST_CONFLICT', public readonly status = 503) { super(code); }
+  constructor(public readonly code: 'GENERATION_UNAVAILABLE' | 'GENERATOR_OFFLINE' | 'GENERATION_ACTIVE' | 'GENERATION_LIMIT' | 'DAILY_GENERATION_LIMIT' | 'DAILY_ATTEMPT_LIMIT' | 'WEEKLY_GENERATION_LIMIT' | 'TRIAL_CLOSED' | 'REQUEST_CONFLICT', public readonly status = 503) { super(code); }
 }
 
 async function readBoundedText(response: Response, maximum: number): Promise<string> {
@@ -54,6 +54,11 @@ export interface GenerationQuota extends PublicGenerationTrial {
   dailyAttemptLimit?: number | null;
   remainingAttemptsToday?: number | null;
   resetsAt?: string | null;
+  /** Weekly sheet cap (Noam, 3 Dec 2026: 4 a week). The three fields come
+   * together, and are absent while the database still has only the daily caps. */
+  weeklyLimit?: number;
+  remainingThisWeek?: number;
+  weekResetsAt?: string;
   plan?: 'monthly' | 'yearly' | null;
   paidUntil?: string | null;
 }
@@ -124,6 +129,8 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
             throw new GenerationStoreError('DAILY_GENERATION_LIMIT', 429);
           if (response.status === 429 && providerError?.code === 'PT429' && providerError.message === 'DAILY_ATTEMPT_LIMIT')
             throw new GenerationStoreError('DAILY_ATTEMPT_LIMIT', 429);
+          if (response.status === 429 && providerError?.code === 'PT429' && providerError.message === 'WEEKLY_GENERATION_LIMIT')
+            throw new GenerationStoreError('WEEKLY_GENERATION_LIMIT', 429);
         }
         throw new GenerationStoreError('GENERATION_UNAVAILABLE');
       }
@@ -154,15 +161,24 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
         Number.isInteger(quota.remainingAttemptsToday) && quota.remainingAttemptsToday >= 0 && quota.remainingAttemptsToday <= quota.dailyAttemptLimit &&
         typeof quota.resetsAt === 'string' && Number.isFinite(Date.parse(quota.resetsAt)) &&
         typeof quota.paidUntil === 'string' && Number.isFinite(Date.parse(quota.paidUntil));
+      // All three weekly fields or none. A partial or inconsistent weekly answer
+      // is refused, so a teacher is never let past a cap the site cannot read.
+      const weekly = paid && [quota.weeklyLimit, quota.remainingThisWeek, quota.weekResetsAt].some(value => value !== undefined);
+      const weeklyValid = !weekly || (
+        Number.isInteger(quota.weeklyLimit) && quota.weeklyLimit >= quota.dailyLimit && quota.weeklyLimit <= 350 &&
+        Number.isInteger(quota.remainingThisWeek) && quota.remainingThisWeek >= 0 && quota.remainingThisWeek <= quota.weeklyLimit &&
+        quota.remainingToday <= quota.remainingThisWeek &&
+        typeof quota.weekResetsAt === 'string' && Number.isFinite(Date.parse(quota.weekResetsAt)));
       const trial = quota?.mode === 'trial' && quota.totalLimit === 5 && Number.isInteger(quota.remainingTotal) &&
         quota.remainingTotal >= 0 && quota.remainingTotal <= 5 && (!quota.active || quota.startsAt !== null);
-      if (!validWindow(quota) || !(owner || paid || trial)) throw new GenerationStoreError('GENERATION_UNAVAILABLE');
+      if (!validWindow(quota) || !(owner || paid || trial) || !weeklyValid) throw new GenerationStoreError('GENERATION_UNAVAILABLE');
       const { mode, totalLimit, remainingTotal, startsAt, endsAt, active } = quota;
       if (paid) {
         return { mode, totalLimit, remainingTotal, startsAt, endsAt, active,
           dailyLimit: quota.dailyLimit, remainingToday: quota.remainingToday,
           dailyAttemptLimit: quota.dailyAttemptLimit, remainingAttemptsToday: quota.remainingAttemptsToday,
-          resetsAt: quota.resetsAt, plan: quota.plan, paidUntil: quota.paidUntil };
+          resetsAt: quota.resetsAt, plan: quota.plan, paidUntil: quota.paidUntil,
+          ...(weekly ? { weeklyLimit: quota.weeklyLimit, remainingThisWeek: quota.remainingThisWeek, weekResetsAt: quota.weekResetsAt } : {}) };
       }
       return { mode, totalLimit, remainingTotal, startsAt, endsAt, active };
     },
