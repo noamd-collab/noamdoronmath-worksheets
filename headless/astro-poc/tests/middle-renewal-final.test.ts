@@ -48,6 +48,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
   assert.equal(digest(previous), finalRenew.baselineCatalogSha256);
   const registry = read('headless/catalog/worksheet-editions.v1.json');
   assert.equal(digest(registryBeforeRelease(registry, packages.map(p => p.edition))), finalRenew.baselineRegistrySha256);
+  const partialHintsIndex = read('headless/astro-poc/src/data/partial-worksheet-hints.v1.json') as Record<string, unknown>;
   const media = new Set<string>();
   for (const [index, pack] of packages.entries()) {
     const { edition } = pack;
@@ -107,6 +108,9 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       const activeDownload = file.downloads[0].url.replace(level.pdfId, activeLevel.pdfId);
       assert.equal(added.levels[i].href, activeDownload);
       if ([111, 112, 113, 114, 115, 116].includes(pack.number)) {
+        assert.ok(Object.hasOwn(partialHintsIndex, activeLevel.pdfId));
+      }
+      if (Object.hasOwn(partialHintsIndex, activeLevel.pdfId)) {
         assert.deepEqual(added.levels[i].partialHints, {
           href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
           label: 'רמזי',
