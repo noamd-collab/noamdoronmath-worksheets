@@ -1,3 +1,11 @@
+## 2026-12-06 — answer corrections from the middle-school audit (21 sheets)
+
+A full audit of the grade 7–9 worksheets checked logic, wording, and whether each final answer fits its question and is correct. This entry corrects 24 final answers in 21 sheets, where the result or the reasoning was wrong. Four of them were severe: G8-T10 excellence 11ד, G7-T35 level b 5ב, G8-T29 level a 16ג and G8-T31 excellence 9ד. Question pages are pixel-identical to the live PDF; only answer pages changed.
+
+Every sheet keeps its catalog ID. The corrected PDF is served from `/worksheet-pdfs/corrections/<id>.pdf`, as with the G7-T15 correction. Teacher answer crops were regenerated from the new layout, with the raster and ink-edge checks. The editable-Word sources carry the corrected answers. Ramzi hint rows, native exports and Noam AI manifests do not change, because the questions are the same.
+
+Three more corrected sheets change a question or a figure: G7-T32 level b question 11, G8-T19 excellence question 17 and G8-T46 excellence question 8. Their native exports are pinned by Noam AI manifests, release records and Ramzi bindings, so they go out together with the Ramzi rebinding. Eight more topics (10 PDFs) wait for Noam's decision, because the chronology gate (G84) now rejects terms those live sheets already print.
+
 ## 2026-12-05 — G7-T15 special triangles, excellence, exercise 3ג
 
 The corrected answer keeps the decision “no”. With a uniform rate, subtracting the shared side once would suffice because the perimeter sum counts it twice. The fence costs 3 shekels per metre along the 40 m outer boundary and 5 along the 10 m shared side, for a total of 170 shekels.

@@ -1,6 +1,6 @@
 {
   "sourceSha256": "7027a6630e4a25191a72140fc81b164d57f13e41740aa8d10e0f54a706731d1f",
-  "answerSourceSha256": "2c7eb6807e7b729f515cc9f406a1cac1a5df697fef3c017c8711099f722222a1",
+  "answerSourceSha256": "831c89c22bb61d3b29635fb77f4be1fc1ec929f31ea8871f2480f3d1c627409b",
   "nativeSha256": "dcdf3d5f5b0cd6a4e2b3e2b1b895ce03cf91673dac2ce07ad56d6088812792cd",
   "questions": {
     "1": {
@@ -320,7 +320,7 @@
             "url": "/noam-ai/native/G9-SIDEANG/a/figures/q8_head.svg",
             "sha256": "813e7d79d5a9202a8a9faf0b6808d0ec7a8dff8354207dfff5dc78b58baefa7d"
           },
-          "answer": "לא. מן הנתון הזה נובע רק $ST>RT$, כי $ST$ מול $∠SRT$ ו־$RT$ מול $∠RST$. לא ידוע איפה $∠RTS$ ביחס לשתי הזוויות האחרות, ולכן $RS$ יכולה להיות הארוכה ביותר, האמצעית או הקצרה ביותר. חסרה השוואה של $∠RTS$ לזוויות האחרות, או השוואה של $RS$ לצלע אחרת."
+          "answer": "לא. מן הנתון הזה נובע רק $ST>RT$, כי $ST$ מול $∠SRT$ ו־$RT$ מול $∠RST$. לא ידוע איפה $∠RTS$ ביחס לשתי הזוויות האחרות, ולכן $RS$ יכולה להיות הארוכה ביותר, האמצעית או הקצרה ביותר. חסרה השוואה בין $RS$ ל־$ST$, או בין $∠RTS$ ל־$∠SRT$."
         }
       ]
     },
