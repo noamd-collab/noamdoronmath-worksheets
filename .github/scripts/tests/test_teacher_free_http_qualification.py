@@ -1,4 +1,7 @@
 """Local mocked tests; no Docker, cloud, provider, or database calls."""
+import base64
+import io
+import zipfile
 import importlib.util
 import json
 from pathlib import Path
@@ -79,6 +82,44 @@ class OfflineTransport(unittest.TestCase):
         self.patch_url = ('/rest/v1/noam_teacher_generation_jobs?select=id,owner_id&id=eq.' + worker.JOB
                           + '&owner_id=eq.' + worker.ACTOR + '&lease_token=eq.' + worker.LEASE
                           + '&status=eq.running&lease_until=gt.' + datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'))
+
+    def test_mixed_worker_claims_the_explicit_legacy_fixture_once(self):
+        rows = self.remote.call(self.claim + '_v2', 'POST', {})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['delivery_mode'], 'legacy')
+        self.assertEqual(self.remote.call(self.claim + '_v2', 'POST', {}), [])
+        self.assertEqual(self.remote.call(self.claim, 'POST', {}), [])
+
+    def test_browser_claim_rebuilds_real_frames_checks_content_and_refuses_storage(self):
+        worker.bind(self.real, {'lesson': 'synthetic'}, {}, {}, browser=True)
+        remote = self.real.Remote(worker.SYNTHETIC)
+        self.assertEqual(remote.call(self.claim, 'POST', {}), [])
+        self.assertEqual(remote.call(self.claim + '_v2', 'POST', {})[0]['delivery_mode'], 'browser-v1')
+        with io.BytesIO() as output:
+            with zipfile.ZipFile(output, 'w') as document:
+                document.writestr('word/document.xml', '<document/>')
+            word = output.getvalue()
+        data = {'docx': word, 'pdf': b'%PDF-' + b'x' * 50000}
+        manifest = [{'kind': kind, 'bytes': len(content), 'sha256': worker.sha(content)} for kind, content in data.items()]
+        wire = '/realtime/v1/api/broadcast'
+        def send(event, **frame):
+            message = {'topic': 'teacher-delivery:' + worker.ACTOR + ':' + worker.REQUEST_KEY,
+                       'private': True, 'event': event,
+                       'payload': {'v': 1, 'jobId': worker.JOB, 'requestKey': worker.REQUEST_KEY, **frame}}
+            remote.call(wire, 'POST', {'messages': [message]})
+        for kind, content in data.items():
+            for index in reversed(range((len(content) + 49151) // 49152)):
+                send('worksheet-chunk', kind=kind, index=index, size=len(content),
+                     data=base64.b64encode(content[49152 * index:49152 * (index + 1)]).decode())
+        with self.assertRaisesRegex(RuntimeError, 'RECEIVED_DIGEST_MISMATCH'):
+            send('worksheet-manifest', artifacts=[{**item, 'sha256': 'a' * 64} for item in manifest])
+        send('worksheet-manifest', artifacts=manifest)
+        with worker.state() as saved:
+            self.assertEqual(saved['browserReceipt'], manifest)
+            self.assertEqual(saved['uploads'], {})
+        path = '/storage/v1/object/' + self.real.BUCKET + '/' + worker.ACTOR + '/' + worker.JOB + '/sheet.pdf'
+        with self.assertRaisesRegex(RuntimeError, 'UNEXPECTED_REMOTE'):
+            remote.call(path, 'POST', raw=data['pdf'], mime='application/pdf')
 
     def test_refuses_any_real_key_and_unknown_remote_operation(self):
         with self.assertRaisesRegex(RuntimeError, 'SYNTHETIC'):

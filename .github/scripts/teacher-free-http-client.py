@@ -84,10 +84,17 @@ def main():
                     and s['cyclesStarted'] == s['cyclesFinished']): break
             if time.monotonic() - started > BUDGET: raise RuntimeError('WORKER_TIMEOUT')
         report['stages']['wakeToSettledSeconds'] = round(time.monotonic() - before, 3)
-        if (s['claimedJobs'] != 1 or s['authorCalls'] != 1 or s['heartbeats'] < 1
-                or s.get('job', {}).get('status') != 'needs_review' or set(s['uploads']) != {'pdf', 'docx'}):
-            raise RuntimeError('WORKER_EVIDENCE_INCOMPLETE')
         config = json.loads(Path('/ci/config.json').read_text())
+        browser = config['case'] == 'browser-grade3-division'
+        if browser:
+            verified_files = s.get('browserReceipt', [])
+            delivery_ok = (s.get('ramVerified') is True and not s['uploads']
+                           and {file['kind'] for file in verified_files} == {'pdf', 'docx'})
+        else:
+            delivery_ok = set(s['uploads']) == {'pdf', 'docx'}
+        if (s['claimedJobs'] != 1 or s['authorCalls'] != 1 or s['heartbeats'] < 1
+                or s.get('job', {}).get('status') != 'needs_review' or not delivery_ok):
+            raise RuntimeError('WORKER_EVIDENCE_INCOMPLETE')
         if config['case'] == 'chromium-fallback' and not s.get('chromium', {}).get('passed'):
             raise RuntimeError('CHROMIUM_NOT_QUALIFIED')
         report['state'] = s

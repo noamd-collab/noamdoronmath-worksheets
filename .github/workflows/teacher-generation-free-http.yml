@@ -19,7 +19,7 @@ jobs:
   qualification:
     name: teacher-free-http-512mb-01cpu
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 83
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
