@@ -484,7 +484,7 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
       <header className="exact-catalog-heading">
         <div data-doodle="fish" className="exact-catalog-fish">
           <button type="button" className="exact-doodle-btn" aria-label="הנפשת השרבוט">
-            <img src="/design-exact/assets/doodles/geometry-fish.webp" alt="" />
+            <img src="/design-exact/assets/doodles/geometry-fish.webp" alt="" width="400" height="400" decoding="async" fetchpriority="low" />
           </button>
         </div>
         <h1 data-pop="0">{showGradePrompt ? 'דפי עבודה במתמטיקה — בחרו כיתה' : `דפי עבודה ל${gradeLabel}`}</h1>
@@ -516,7 +516,7 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
             boxShadow: '4px 4px 0 #e6a534',
           }}
         >
-          <h2 style={{ margin: '0 0 14px', fontFamily: "'Secular One', sans-serif", fontWeight: 400, fontSize: '26px', color: '#22305a' }}>
+          <h2 style={{ margin: '0 0 14px', fontFamily: "'Secular One', 'Secular One Fallback', sans-serif", fontWeight: 400, fontSize: '26px', lineHeight: 1.45, color: '#22305a' }}>
             באיזו כיתה תרצו לתרגל?
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
