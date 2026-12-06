@@ -12,7 +12,7 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${cha
 const teacherChrome = (subscriptionLine: string | null) => '<link rel="stylesheet" href="/teachers/auth.css"><div class="teacher-private-access" data-teacher-auth="workspace"><a href="/teachers/start">אזור המורים · כלי עבודה</a>' +
   (subscriptionLine ? `<a href="${TEACHER_SUBSCRIPTION_PATH}" data-subscription-link>${escapeHtml(subscriptionLine)}</a>` : '') +
   '<button type="button" data-teacher-logout>התנתקות</button><p id="teacher-auth-status" role="status" aria-live="polite"></p></div>';
-const authScripts = '<script src="/noam-learning-config.js" defer></script><script src="/vendor/supabase-2.116.0.js" defer></script><script src="/teachers/auth.js?v=20261204-site-account-2" defer></script>';
+const authScripts = '<script src="/noam-learning-config.js?v=20261207-1" defer></script><script src="/vendor/supabase-2.116.0.js" defer></script><script src="/teachers/auth.js?v=20261204-site-account-2" defer></script>';
 export const GET: APIRoute = async ({ request, url }) => {
   // Paid tool: a Google account alone opens the purchase page, not the wizard.
   const access = await requirePaidTeacher(request, { bind: true });

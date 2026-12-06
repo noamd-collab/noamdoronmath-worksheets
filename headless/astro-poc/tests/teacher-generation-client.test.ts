@@ -28,15 +28,16 @@ function trialQuota(remainingTotal:number, endsAt:string, active=true): Quota {
   return {mode:'trial',totalLimit:5,remainingTotal,active,startsAt:new Date(Date.parse(endsAt)-72*3600000).toISOString(),endsAt};
 }
 type Reply = { ok?: boolean; status?: number; body?: any; error?: Error };
+type DriveSave = { getKey(): string; getFiles(): Promise<{ name: string; blob: Blob }[]> };
 
-function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; jobs?: any[]; history?: any[]; timingStats?: any; jobDetails?: Record<string,Reply>; captcha?: boolean; emptyCapabilities?: boolean; general?: boolean; catalogMismatch?: boolean; firstHealth?: Promise<Reply>; storage?: Map<string,string>; owner?: string } = {}) {
+function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; jobs?: any[]; history?: any[]; timingStats?: any; jobDetails?: Record<string,Reply>; captcha?: boolean; emptyCapabilities?: boolean; general?: boolean; catalogMismatch?: boolean; firstHealth?: Promise<Reply>; storage?: Map<string,string>; owner?: string; mountDrive?: (region: Element, save: DriveSave)=>void; openDelivery?: (owner:string,key:string)=>Promise<any>; files?: Record<string,Response> } = {}) {
   const { document, window } = parseHTML(`<!doctype html><html><head></head><body>${markup}</body></html>`);
   const form = document.getElementById('generation-form') as any;
   form.dataset.draftOwner=options.owner ?? '00000000-0000-4000-8000-000000000001';
   const entries=options.storage ?? new Map<string,string>();
   const storage={getItem:(key:string)=>entries.get(key) ?? null, setItem:(key:string,value:string)=>entries.set(key,value), removeItem:(key:string)=>entries.delete(key)};
   const navigations:string[]=[],location=Object.assign(new URL('https://teachers.example/teachers/generate'),{assign:(href:string)=>navigations.push(href)});
-  const browserWindow=new Proxy(window,{get(target,key){if(key==='sessionStorage')return storage;if(key==='location')return location;return Reflect.get(target,key);}});
+  const browserWindow=new Proxy(window,{get(target,key){if(key==='sessionStorage')return storage;if(key==='location')return location;if(key==='NoamWorksheetDelivery')return {open:options.openDelivery || (async (_owner:string,key:string)=>({key,close(){}}))};if(key==='NoamDriveLibrary')return options.mountDrive && {mount:options.mountDrive};return Reflect.get(target,key);}});
   (window.HTMLInputElement.prototype as any).checkValidity=()=>true;
   Object.defineProperty(window.HTMLInputElement.prototype,'checked',{configurable:true,get(){return this.hasAttribute('checked');},set(value){if(value)this.setAttribute('checked','');else this.removeAttribute('checked');}});
   const fields = new Map(Array.from(form.querySelectorAll('[name]')).map((el: any) => [el.getAttribute('name'), el]));
@@ -99,6 +100,7 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
     if(url==='/teachers/generation-curriculum.json')return {ok:true,arrayBuffer:async()=>Uint8Array.from(options.catalogMismatch?Buffer.from('{}'):catalogBytes).buffer};
     if (url === '/api/noamBotConfig') return { ok: true, json: async () => ({ ok: true, active: true, siteKey: 'K'.repeat(40) }) };
     if(url.startsWith('/api/teacherGeneration?id=')) {
+      if(new URL(url,'https://teachers.example').searchParams.has('file'))return options.files?.[url]?.clone() ?? new Response(null,{status:404});
       const id=new URL(url,'https://teachers.example').searchParams.get('id')!;
       const reply=jobDetails[id] ?? {ok:false,status:404,body:{ok:false,code:'JOB_NOT_FOUND'}};
       if(reply.error)throw reply.error;
@@ -723,6 +725,41 @@ test('only storage-confirmed formats appear in history, independently of recent 
  assert.equal(app.element('history-empty').hidden,false);assert.equal(app.element('generation-jobs').children.length,0);
 });
 
+test('Drive fetches approved generator artifacts only on demand and keeps the mounted control across polling', async()=>{
+ const ready={id:'saved-job',created_at:'2026-11-20T00:00:00Z',lesson:{topicId:topic.topicId},status:'needs_review',result:{automatedChecksPassed:true},formats:['pdf','docx']};
+ const pdf='/api/teacherGeneration?id=saved-job&file=pdf', docx='/api/teacherGeneration?id=saved-job&file=docx';
+ const files: Record<string,Response>={
+  [pdf]:new Response('pdf contents',{headers:{'content-type':'application/pdf'}}),
+  [docx]:new Response('word contents',{headers:{'content-type':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}}),
+ };
+ const mounts:{region:Element;save:DriveSave}[]=[];
+ const app=harness({history:[ready,{...ready,id:'unchecked',result:{automatedChecksPassed:false}}],files,
+  mountDrive:(region,save)=>mounts.push({region,save})});
+ await app.flush();
+ assert.equal(mounts.length,1);
+ assert.match(mounts[0].region.getAttribute('aria-label')!,/Google Drive/);
+ assert.equal(mounts[0].save.getKey(),'ai-saved-job');
+ await app.visible();
+ assert.equal(mounts.length,1);
+ assert.equal(mounts[0].region.isConnected,true);
+ assert.equal(app.calls.filter(call=>call.url.includes('&file=')).length,0);
+ const saved=await mounts[0].save.getFiles();
+ assert.equal(saved.length,2);
+ assert.ok(saved[0].name.endsWith('.pdf') && saved[1].name.endsWith('.docx'));
+ assert.equal(await saved[0].blob.text(),'pdf contents');
+ assert.equal(await saved[1].blob.text(),'word contents');
+ const downloads=app.calls.filter(call=>call.url.includes('&file='));
+ assert.deepEqual(downloads.map(call=>call.url),[pdf,docx]);
+ assert.ok(downloads.every(call=>call.init.credentials==='same-origin' && call.init.redirect==='error'));
+ files[docx]=new Response('<html>Sign in</html>',{headers:{'content-type':'text/html'}});
+ await assert.rejects(mounts[0].save.getFiles(),/לא ניתן להוריד/);
+ assert.deepEqual([...app.document.querySelectorAll('#generation-jobs a')].map(link=>link.getAttribute('href')),[pdf,docx]);
+ app.setHistory([{...ready,formats:['pdf']}]);
+ await app.visible();
+ assert.equal(mounts.length,2);
+ assert.equal((await mounts[1].save.getFiles()).length,1);
+});
+
 test('a saved job outside recent activity recovers by its owner-scoped ID; 404 and revoked access stop polling',async()=>{
  const id='10000000-0000-4000-8000-000000000003';
  const key='20000000-0000-4000-8000-000000000003';
@@ -826,7 +863,7 @@ test('paid subscriber sees only 4 measured launch topics, locked minimum questio
  await app.click('refresh-generation');
  assert.equal(
   app.element('generation-quota').textContent,
-  'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',
+  'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, ודפים שנשמרו בעבר באתר זמינים ב„הדפים שלי”.',
  );
  assert.equal(app.element('generation-creator').hidden, true);
 });
@@ -864,7 +901,7 @@ test('submission immediately displays dynamic data-driven estimate, recalibrates
  assert.equal(app.posts.length, 1);
  assert.equal(
   app.element('generation-status').textContent,
-  'ממתין ליצירה… עברו 0 שניות · נותרו כ־155 שניות (סה״כ משוער: כ־155 שניות). אפשר לצאת ולחזור לעמוד למעקב.',
+  'ממתין ליצירה… עברו 0 שניות · נותרו כ־155 שניות (סה״כ משוער: כ־155 שניות). יש להשאיר את העמוד פתוח לקבלת הקבצים.',
  );
  assert.equal(app.element('generation-live-card').hidden, false);
  assert.equal(app.element('generation-status').classList.contains('visually-hidden'), true);
@@ -881,7 +918,7 @@ test('submission immediately displays dynamic data-driven estimate, recalibrates
  app.tickClock(3);
  assert.equal(
   app.element('generation-status').textContent,
-  'ממתין ליצירה… עברו 3 שניות · נותרו כ־155 שניות (סה״כ משוער: כ־155 שניות). אפשר לצאת ולחזור לעמוד למעקב.',
+  'ממתין ליצירה… עברו 3 שניות · נותרו כ־155 שניות (סה״כ משוער: כ־155 שניות). יש להשאיר את העמוד פתוח לקבלת הקבצים.',
  );
  assert.equal(app.element('generation-live-elapsed').textContent, '3 שניות');
  assert.equal(app.element('generation-live-estimate').textContent, 'עוד כ־155 שניות');
@@ -893,7 +930,7 @@ test('submission immediately displays dynamic data-driven estimate, recalibrates
 
  assert.equal(
   app.element('generation-status').textContent,
-  'מכינים את השאלות… עברו 3 שניות · נותרו כ־152 שניות (סה״כ משוער: כ־155 שניות). אפשר לצאת ולחזור לעמוד למעקב.',
+  'מכינים את השאלות… עברו 3 שניות · נותרו כ־152 שניות (סה״כ משוער: כ־155 שניות). יש להשאיר את העמוד פתוח לקבלת הקבצים.',
  );
  assert.equal(app.element('generation-live-step').textContent, 'שלב 2 מתוך 4');
  assert.equal(app.element('generation-live-bar-fill').style.width, '16%');
@@ -977,4 +1014,40 @@ test('in-flight pre-POST visibility refresh cannot strand status without timer o
  assert.match(app.element('generation-status').textContent, /מכינים את השאלות… עברו \d+ שניות · נותרו כ־\d+ שניות \(סה״כ משוער: כ־\d+ שניות\)/);
  assert.equal(app.intervals.size, 1);
  assert.ok([...app.timers.values()].some(t => t.delay === 4000), '4s poll remains scheduled after concurrent refresh');
+});
+
+test('a connection refusal prevents enqueue, billing and any artifact request',async()=>{
+  const app=harness({openDelivery:async()=>{throw new Error('חיבור פרטי נכשל');}});
+  await app.flush();await app.choose();await app.submit();await app.click('create-button');
+  assert.equal(app.posts.length,0);assert.match(app.element('generation-status').textContent,/חיבור פרטי נכשל/);
+  assert.equal(app.calls.some(c=>c.url.includes('&file=')),false);
+});
+test('new documents download locally and only the per-job opt-in saves them to Drive',async()=>{
+  for(const driveResult of ['off','saved','rejected']){
+    const chooseDrive=driveResult!=='off';
+    const received=[{name:'draft.pdf',blob:new Blob(['validated pdf'],{type:'application/pdf'})},
+      {name:'draft.docx',blob:new Blob(['validated word'],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}];
+    const uploads:any[]=[],session=new Map<string,string>();let finished=0,selection:DriveSave|undefined;
+    const app=harness({storage:session,openDelivery:async(_owner,key)=>({key,close(){},async finish(){finished++;return received;}}),
+      mountDrive(_region,options){
+        if((options as any).offerAutoSave)return {wantsAutoSave:()=>chooseDrive,saveIfChosen:async(files:any,k:string)=>{uploads.push([files,k]);if(driveResult==='rejected')throw new Error('test');return 'https://drive.google.com/drive/folders/test';}};
+        selection=options;
+      }});
+    await app.flush();await app.choose();await app.submit();await app.click('create-button');
+    assert.equal(app.posts.length,1);
+    const post=app.posts[0], id='99999999-9999-4999-8999-999999999999';
+    assert.equal(post.deliveryMode,'browser-v1');assert.equal(post.deliveryReady,true);
+    app.setJobs([{id,request_key:post.requestKey,status:'needs_review',delivery_mode:'browser-v1',created_at:new Date().toISOString()}]);
+    await app.visible();await app.visible();
+    assert.equal(finished,1);assert.equal(app.element('generation-received').hidden,false);
+    assert.deepEqual([...app.element('generation-received').querySelectorAll('a[download]')].map(el=>el.getAttribute('download')),['draft.pdf','draft.docx']);
+    assert.equal(app.element('generation-jobs').children.length,0);
+    assert.equal(app.calls.some(call=>call.url.includes('&file=')),false);
+    assert.equal(await selection!.getFiles(),received);assert.equal(selection!.getKey(),'ai-'+id);
+    assert.deepEqual(uploads,chooseDrive?[[received,'ai-'+id]]:[]);
+    const notice=app.element('generation-status').textContent;
+    if(driveResult==='rejected')assert.match(notice,/השמירה ב־Google Drive לא הושלמה/);
+    if(driveResult==='saved')assert.match(notice,/שני הקבצים נשמרו/);
+    assert.equal([...session.values()].some(value=>value.includes('validated') || value.includes('blob:')),false);
+  }
 });

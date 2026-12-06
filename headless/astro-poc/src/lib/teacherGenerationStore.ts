@@ -3,16 +3,18 @@ import { TEACHER_SESSION_COOKIE } from './teacherAccess';
 import { GENERAL_GENERATION_PROFILE, GENERATION_CURRICULUM_SHA256 } from './teacherGenerationContract';
 
 export const GENERATION_BUCKET = 'teacher-generation-private';
+export const BROWSER_DELIVERY_MODE = 'browser-v1';
 export const GENERATION_STATES = ['queued', 'running', 'needs_review', 'failed'] as const;
 /** A fresh heartbeat alone is not enough during an intake-contract rollout. */
 export function workerAcceptsCurrentIntake(capabilities: any): boolean {
-  return Array.isArray(capabilities?.acceptedIntakeVersions) &&
+  return capabilities?.browserDeliveryVersion === 1 && Array.isArray(capabilities.acceptedIntakeVersions) &&
     (capabilities.acceptedIntakeVersions.includes(2) || workerAcceptsCurriculumIntake(capabilities));
 }
 export function workerAcceptsCurriculumIntake(capabilities: any): boolean {
   return capabilities?.profile === GENERAL_GENERATION_PROFILE && capabilities.curriculumSha256 === GENERATION_CURRICULUM_SHA256 &&
     Array.isArray(capabilities.acceptedIntakeVersions) && capabilities.acceptedIntakeVersions.includes(3);
 }
+export interface DeliveryDigest { kind: 'pdf' | 'docx'; bytes: number; sha256: string }
 export type GenerationState = typeof GENERATION_STATES[number];
 export const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
 export class GenerationStoreError extends Error {
@@ -114,7 +116,7 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
           const text = await readBoundedText(response, 2048);
           let providerError: { code?: string; message?: string } | null = null;
           try { providerError = JSON.parse(text); } catch { /* Not the database quota response. */ }
-          if (response.status === 503 && providerError?.code === 'PT503' && providerError.message === 'TRIAL_WORKER_UNAVAILABLE')
+          if (response.status === 503 && providerError?.code === 'PT503' && ['TRIAL_WORKER_UNAVAILABLE', 'BROWSER_WORKER_UNAVAILABLE'].includes(providerError.message ?? ''))
             throw new GenerationStoreError('GENERATOR_OFFLINE', 503);
           if (response.status === 403 && providerError?.code === 'PT403' && providerError.message === 'TRIAL_CLOSED')
             throw new GenerationStoreError('TRIAL_CLOSED', 403);
@@ -133,8 +135,14 @@ export function createGenerationStore(token: string, fetcher: typeof fetch = fet
       throw new GenerationStoreError('GENERATION_UNAVAILABLE');
     } finally { clearTimeout(timer); }
   }
-  const columns = 'id,request_key,request_hash,lesson,status,phase,result,error_code,created_at,updated_at';
+  const columns = 'id,request_key,request_hash,delivery_mode,lesson,status,phase,result,error_code,created_at,updated_at';
   return {
+    async acknowledgeDelivery(id: string, requestKey: string, artifacts: DeliveryDigest[]) {
+      return await request('/rest/v1/rpc/noam_teacher_generation_received', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ p_job_id: id, p_request_key: requestKey, p_artifacts: artifacts }),
+      }) === true;
+    },
     async health() {
       const rows = await request('/rest/v1/noam_teacher_generation_workers?id=eq.primary&select=updated_at,capabilities&limit=1');
       const row = Array.isArray(rows) ? rows[0] : null;

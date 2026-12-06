@@ -63,7 +63,7 @@ def _open_job(lesson, model_payload, workdir, skill_paths, allow_legacy, *, elem
         from runtime_catalog import scope_for_lesson
         dump(work/'curriculum-scope.json',scope_for_lesson(lesson))
     (work/'logs').mkdir()
-    env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','TMPDIR','LANG','LC_ALL','DYLD_FALLBACK_LIBRARY_PATH','FONTCONFIG_PATH')}
+    env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','TMPDIR','TEMP','TMP','XDG_CACHE_HOME','XDG_CONFIG_HOME','XDG_DATA_HOME','LANG','LC_ALL','DYLD_FALLBACK_LIBRARY_PATH','FONTCONFIG_PATH')}
     env['PYTHONDONTWRITEBYTECODE']='1'
     # Fixed, reviewed OCR adapter; model input and ambient environment cannot
     # select an executable. It emits actual Tesseract observations to G79.

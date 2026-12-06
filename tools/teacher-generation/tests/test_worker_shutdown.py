@@ -23,6 +23,7 @@ class WorkerShutdownTests(unittest.TestCase):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
+        self.stack.enter_context(patch.object(worker, 'browser_ram_root', return_value=None))
         self.original = {signal.SIGTERM: Mock(name='old_term'), signal.SIGINT: signal.SIG_IGN}
         self.handlers = dict(self.original)
         self.installations = []

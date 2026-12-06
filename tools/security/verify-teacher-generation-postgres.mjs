@@ -489,4 +489,175 @@ try {
     );
   });
 
+  await as('postgres');
+  // Supabase Realtime probes RLS with the authenticated role, JWT, channel topic
+  // and one ephemeral row per extension. Include broad pre-existing policies.
+  await db.exec(`
+    create schema realtime;
+    grant usage on schema realtime to anon, authenticated, service_role;
+    create table realtime.messages(topic text,extension text);
+    alter table realtime.messages enable row level security;
+    grant all on realtime.messages to anon, authenticated, service_role;
+    create function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic',true) $$;
+    create policy existing_open_realtime_policy on realtime.messages for all to anon,authenticated using(true) with check(true);
+  `);
+  await db.exec(await readFile(path.join(root,'supabase/migrations/20261122050000_teacher_generation_created_worksheets.sql'),'utf8'));
+  await resetJobs();
+  await as('service_role');
+  const legacy = (await sample({owner_id:owner, created_at:new Date(Date.now()-600000)}))[0];
+  const olderPaid = (await sample({owner_id:paidMonthly, created_at:new Date(Date.now()-300000)}))[0];
+  const migrated = await readFile(path.join(root,'supabase/migrations/20261207010000_teacher_generation_browser_delivery.sql'),'utf8');
+  await as('postgres');
+  await db.exec(migrated);
+  const claim = async (version='') => query('select * from public.claim_teacher_generation_job'+version+'()');
+  const browserJob = async (actor=owner) => (await sample({
+    owner_id:actor,delivery_mode:'browser-v1',lesson:{lastLesson:'private local fixture'}
+  }))[0];
+  const result = {automatedChecksPassed:false,humanReviewRequired:true,renderingChecksPassed:true,
+    authoringProfile:'general-skill-source/v1',checks:[{name:'example',status:'REVIEW',note:'sensitive'}],teacherNotes:['sensitive'],
+    artifacts:['pdf','docx'].map(kind=>({kind,sha256:'a'.repeat(64),bytes:1024,path:'sensitive'}))};
+  const finish = async (id, manifest) => (await query(`update public.noam_teacher_generation_jobs
+      set status='needs_review',phase='needs_review',result=$2 where id=$1 returning *`,[id,manifest]))[0];
+
+  const acknowledge = async (id,key,files) => (await query(
+    'select public.noam_teacher_generation_received($1,$2,$3::jsonb) as accepted',[id,key,JSON.stringify(files)]
+  ))[0].accepted;
+  const verifiedDigests = result.artifacts.map(({kind,sha256,bytes})=>({kind,sha256,bytes}));
+
+  await test('mixed-version workers, stale clients and direct Storage writes cannot archive new worksheets',async()=>{
+    await as('service_role');
+    const [oldJob] = await claim();
+    assert.equal(oldJob.id,legacy.id);
+    assert.equal(oldJob.delivery_mode,'legacy');
+    await query('insert into storage.objects(bucket_id,name) values($1,$2)',[bucket,owner+'/'+legacy.id+'/sheet.pdf']);
+    await finish(legacy.id,{automatedChecksPassed:true});
+    await assert.rejects(sample({owner_id:owner}),e=>e.message==='BROWSER_DELIVERY_REQUIRED');
+    await assert.rejects(sample({owner_id:owner,delivery_mode:'legacy'}),e=>e.message==='BROWSER_DELIVERY_REQUIRED');
+    await assert.rejects(browserJob(),e=>e.code==='PT503');
+    await query(`update public.noam_teacher_generation_workers
+      set updated_at=now(),capabilities=capabilities||'{"browserDeliveryVersion":1}'`);
+    await query("update public.noam_teacher_generation_workers set updated_at=now()-interval '91 seconds'");
+    await assert.rejects(browserJob(),e=>e.message==='BROWSER_WORKER_UNAVAILABLE');
+    await query("update public.noam_teacher_generation_workers set updated_at=now()");
+    const current = await browserJob();
+    await assert.rejects(query("update public.noam_teacher_generation_jobs set delivery_mode='legacy' where id=$1",[current.id]),e=>e.code==='23514');
+    await assert.rejects(sample({owner_id:owner,delivery_mode:'browser-v1',request_key:current.request_key}),e=>e.code==='23505');
+    await assert.rejects(browserJob(),e=>e.code==='PT423');
+    // One mixed claim returns the older pending legacy job first. The old RPC
+    // still cannot take the browser job alongside it.
+    const [firstMixed] = await claim('_v2');
+    assert.equal(firstMixed.id,olderPaid.id);
+    assert.equal(firstMixed.delivery_mode,'legacy');
+    await query("update public.noam_teacher_generation_jobs set status='failed',phase='failed' where id=$1",[firstMixed.id]);
+    assert.deepEqual(await claim(),[]);
+    const [secondMixed] = await claim('_v2');
+    assert.equal(secondMixed.id,current.id);
+    assert.equal(secondMixed.delivery_mode,'browser-v1');
+    for(const kind of ['pdf','docx'])
+      await assert.rejects(query('insert into storage.objects(bucket_id,name) values($1,$2)',[bucket,owner+'/'+current.id+'/sheet.'+kind]),e=>e.message==='LEGACY_STORAGE_ONLY');
+    await as('authenticated',google(other));
+    assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests),false);
+    await as('anon');
+    await denied('select public.noam_teacher_generation_received($1,$2,$3)',[current.id,current.request_key,JSON.stringify(verifiedDigests)]);
+    await as('authenticated',google(owner));
+    assert.equal(await acknowledge(current.id,crypto.randomUUID(),verifiedDigests),false);
+    assert.equal(await acknowledge(current.id,current.request_key,[verifiedDigests[0]]),false);
+    assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests),true);
+    assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests.slice().reverse()),true);
+    assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests.map(f=>({...f,bytes:111}))),false);
+    await as('service_role');
+    const done = await finish(current.id,result);
+    assert.equal(done.delivery_receipt,null);
+    assert.equal(done.status,'needs_review');
+    assert.equal(done.result.artifacts.length,2);
+    assert.deepEqual(done.lesson,{});
+    assert.deepEqual(done.result.checks,[{status:'REVIEW'}]);
+    assert.equal(done.result.humanReviewRequired,true);
+    assert.ok(!JSON.stringify(done).includes('sensitive'));
+    await assert.rejects(query('update public.noam_teacher_generation_jobs set lesson=$2 where id=$1',[current.id,{title:'sensitive'}]),e=>e.code==='23514');
+    await as('authenticated',google(owner));
+    assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests),true);
+    assert.deepEqual((await query('select * from public.noam_teacher_created_worksheets()')).map(j=>j.id),[legacy.id]);
+    await denied('select * from public.claim_teacher_generation_job_v2()');
+  });
+
+  await test('trial reservation is retained only for a valid delivered manifest, failures release it and scrub inputs',async()=>{
+    await as('postgres');
+    await db.exec(`delete from noam_teacher_trial.reservations;
+      update noam_teacher_trial.campaign set enabled=true,starts_at=now()-interval '1 hour',ends_at=now()+interval '71 hours';
+      update public.noam_teacher_generation_workers set updated_at=now();`);
+    await as('service_role');
+    for (const broken of [
+      {...result,artifacts:[result.artifacts[0],result.artifacts[0]]},
+      {...result,artifacts:[result.artifacts[0],{...result.artifacts[1],bytes:'1234'}]},
+      {...result,artifacts:[result.artifacts[0],{...result.artifacts[1],sha256:'not-valid'}]},
+      {...result,checks:[{status:'FAIL'}]},
+    ]) {
+      const current = await browserJob(unpaidUser);
+      assert.equal((await claim('_v2'))[0].id,current.id);
+      await as('authenticated',google(unpaidUser));
+      assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests),true);
+      await as('service_role');
+      const row = await finish(current.id,broken);
+      assert.equal(row.status,'failed');
+      assert.deepEqual(row.lesson,{});
+      assert.equal(row.result,null);
+      assert.deepEqual(await query('select job_id from noam_teacher_trial.reservations where job_id=$1',[row.id]),[]);
+    }
+    for (const receipt of [null,verifiedDigests.map(f=>({...f,bytes:999}))]) {
+      const missing = await browserJob(unpaidUser);
+      assert.equal((await claim('_v2'))[0].id,missing.id);
+      if (receipt) {
+        await as('authenticated',google(unpaidUser));
+        assert.equal(await acknowledge(missing.id,missing.request_key,receipt),true);
+        await as('service_role');
+      }
+      assert.equal((await finish(missing.id,result)).status,'failed');
+      assert.deepEqual(await query('select job_id from noam_teacher_trial.reservations where job_id=$1',[missing.id]),[]);
+    }
+    const current = await browserJob(unpaidUser);
+    assert.equal((await claim('_v2'))[0].id,current.id);
+    await as('authenticated',google(unpaidUser));
+    assert.equal(await acknowledge(current.id,current.request_key,verifiedDigests),true);
+    await as('service_role');
+    assert.equal((await finish(current.id,result)).status,'needs_review');
+    assert.deepEqual(await query('select job_id from noam_teacher_trial.reservations where job_id=$1',[current.id]),[{job_id:current.id}]);
+  });
+
+  await test('expired browser work releases its inputs and reservations without affecting the legacy queue',async()=>{
+    await as('service_role');
+    const queued = await browserJob(unpaidUser);
+    await query("update public.noam_teacher_generation_jobs set created_at=now()-interval '21 minutes' where id=$1",[queued.id]);
+    assert.deepEqual(await claim(),[]);
+    assert.equal((await query('select status from public.noam_teacher_generation_jobs where id=$1',[queued.id]))[0].status,'queued');
+    assert.deepEqual(await claim('_v2'),[]);
+    const next = await browserJob(unpaidUser);
+    assert.equal((await claim('_v2'))[0].id,next.id);
+    await query("update public.noam_teacher_generation_jobs set lease_until=now()-interval '1 second' where id=$1",[next.id]);
+    assert.deepEqual(await claim('_v2'),[]);
+    for (const id of [queued.id,next.id]) {
+      assert.deepEqual(await query('select status,lesson,result,lease_token from public.noam_teacher_generation_jobs where id=$1',[id]),
+        [{status:'failed',lesson:{},result:null,lease_token:null}]);
+      assert.deepEqual(await query('select job_id from noam_teacher_trial.reservations where job_id=$1',[id]),[]);
+    }
+  });
+
+  await test('Realtime RLS isolates Google identities and forbids browser broadcasts despite permissive historical policies',async()=>{
+    const topic='teacher-delivery:'+owner+':'+jobId;
+    const selectTopic=async t=>{await query("select set_config('realtime.topic',$1,false)",[t]);return query('select topic,extension from realtime.messages');};
+    await as('postgres');
+    await query("insert into realtime.messages values($1,'broadcast'),($1,'presence'),('unrelated','broadcast')",[topic]);
+    for (const [role,claims,allowed] of [
+      ['authenticated',google(owner),true],['authenticated',google(other),false],['authenticated',google(owner,{is_anonymous:true}),false],
+      ['authenticated',google(owner,{app_metadata:{provider:'email'}}),false],['anon',google(owner),false],
+    ]) {
+      await as(role,claims);
+      assert.deepEqual(await selectTopic(topic),allowed?[{topic,extension:'broadcast'}]:[]);
+      await denied("insert into realtime.messages values($1,'broadcast')",[topic]);
+      assert.deepEqual(await query('delete from realtime.messages where topic=$1 returning topic',[topic]),[]);
+      assert.deepEqual(await selectTopic('unrelated'),[{topic:'unrelated',extension:'broadcast'}]);
+      assert.deepEqual(await selectTopic(topic+':other'),[]);
+    }
+  });
+
 } finally { await db.close(); }

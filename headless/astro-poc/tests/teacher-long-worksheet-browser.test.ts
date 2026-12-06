@@ -11,6 +11,15 @@ import { longWorksheet } from './fixtures/teacherLongWorksheet';
 import { resolveTestBrowser } from './helpers/chromium';
 import { unzipStored } from './helpers/teacherWordZip';
 
+interface BankDriveOutput {
+  getFiles(): Promise<{ name: string; blob: Blob }[]>;
+  getKey(): string;
+}
+type TestWindow = Window & typeof globalThis & {
+  NoamDriveLibrary: { mount: (container: Element, options: BankDriveOutput) => { destroy(): void } };
+  bankOutput: BankDriveOutput;
+};
+
 const require = createRequire(import.meta.url);
 const publicDir = new URL('../public/', import.meta.url);
 
@@ -25,6 +34,8 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
       '<script>pdfjsLib.GlobalWorkerOptions.workerPort = new Worker("/fixture/pdf.worker.min.js");</script>';
     return '';
   });
+  let pdfModuleRequests = 0;
+  let noWord = false;
   const selected: string[] = [];
   let active = 0, peak = 0, requested = 0;
   let resume!: () => void;
@@ -35,6 +46,8 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
     const url = new URL(req.url!, 'http://localhost'), path = url.pathname;
     const json = (value: unknown) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(value));
     try {
+      if (path === '/teachers/worksheet-drive-pdf.js') pdfModuleRequests++;
+      if (path === '/api/teacherWordQuestions' && noWord) return res.writeHead(422, {'content-type':'application/json'}).end(JSON.stringify({error:'WORD_CONTENT_UNAVAILABLE'}));
       if (path === '/teachers/app') return res.writeHead(200, { 'content-type': 'text/html;charset=utf-8' }).end(html);
       if (path === '/fixture/pdf.min.js' || path === '/fixture/pdf.worker.min.js') {
         return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(require.resolve('pdfjs-dist/build/' + path.split('/').pop())));
@@ -87,6 +100,11 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
     else void req.abort();
   });
   await page.evaluateOnNewDocument(() => {
+    const state = window as TestWindow;
+    state.NoamDriveLibrary = { mount(_container, options) {
+      state.bankOutput = options;
+      return { destroy() {} };
+    } };
     window.print = () => { document.body.dataset.printed = 'yes'; };
     document.addEventListener('click', event => {
       if (!event.isTrusted && event.target instanceof HTMLAnchorElement && event.target.download) {
@@ -157,7 +175,7 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
   assert.equal((xml.match(/<m:oMath>/g) || []).length, 100);
 
   const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  const output = await page.evaluate(async ({ base64, markers }) => {
+  const inspectPdf = (base64: string) => page.evaluate(async ({ base64, markers }) => {
     const lib = (window as Window & typeof globalThis & { pdfjsLib: typeof import('pdfjs-dist') }).pdfjsLib;
     const data = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
     const pdf = await lib.getDocument({ data }).promise;
@@ -174,18 +192,68 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
         const key = (pixels[at] << 16) | (pixels[at + 1] << 8) | pixels[at + 2];
         if (expected.has(key)) { colors.add(key); found.add(key); }
       }
-      perPage.push({ width: canvas.width, height: canvas.height, crops: colors.size });
+      perPage.push({ width: canvas.width, height: canvas.height, crops: colors.size, markers: Array.from(colors).sort((a, b) => a - b) });
       printedPage.cleanup();
     }
     await pdf.destroy();
     return { perPage, found: Array.from(found) };
-  }, { base64: Buffer.from(printed).toString('base64'), markers: markerColors });
+  }, { base64, markers: markerColors });
+  const output = await inspectPdf(Buffer.from(printed).toString('base64'));
   assert.equal(output.perPage.length, numberOfPages);
   for (const p of output.perPage) {
     assert.ok(Math.abs(p.width - 595) <= 1 && Math.abs(p.height - 842) <= 1, 'A4 output');
     assert.ok(p.crops > 0, 'each printed page contains source content');
   }
   assert.deepEqual(new Set(output.found), new Set(markerColors), 'all 100 exercises and 100 answers survived printing');
+  assert.equal(pdfModuleRequests, 0, 'Drive PDF preparation is lazy');
+  const uploads = await page.evaluate(async () => {
+    const options = (window as TestWindow).bankOutput;
+    const files = await options.getFiles();
+    const data = [];
+    for (const file of files) {
+      data.push(await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file.blob);
+      }));
+    }
+    return { key: options.getKey(), names: files.map(f => f.name), pdf: data[0], docx: data[1] };
+  });
+  assert.equal(pdfModuleRequests, 1);
+  assert.match(uploads.names[0], /\.pdf$/u);
+  assert.match(uploads.names[1], /\.docx$/u);
+  assert.deepEqual(Buffer.from(uploads.docx, 'base64'), await readFile(join(directory, filename)));
+  const saved = await inspectPdf(uploads.pdf);
+  assert.equal(saved.perPage.length, numberOfPages);
+  assert.ok(saved.perPage.every(p => Math.abs(p.width - 595) <= 1 && Math.abs(p.height - 842) <= 1 && p.crops > 0));
+  assert.deepEqual(new Set(saved.found), new Set(markerColors));
+  assert.deepEqual(saved.perPage.map(p => p.markers), output.perPage.map(p => p.markers), 'Drive keeps the printer’s exact question and answer page order');
+
+  noWord = true;
+  await page.evaluate(() => {
+    const testWindow = window as TestWindow & { previousOutput?: BankDriveOutput };
+    testWindow.previousOutput = testWindow.bankOutput;
+    delete document.body.dataset.automaticBlocked;
+    document.querySelector<HTMLInputElement>('#print-include-answers')!.click();
+  });
+  await page.waitForFunction(key => {
+    const current = (window as TestWindow).bankOutput.getKey();
+    return current && current !== key;
+  }, {}, uploads.key);
+  const updated = await page.evaluate(async () => {
+    const state = window as TestWindow & { previousOutput: BankDriveOutput };
+    const rejected = await state.previousOutput.getFiles().then(() => false, () => true);
+    return { rejected, stale: state.previousOutput.getKey(), names: (await state.bankOutput.getFiles()).map(f => f.name),
+      note: document.querySelector('#wizard-drive')?.textContent,
+      automaticallyDownloaded: Boolean(document.body.dataset.automaticBlocked) };
+  });
+  assert.ok(updated.rejected);
+  assert.equal(updated.stale, '');
+  assert.equal(updated.names.length, 1);
+  assert.match(updated.names[0], /\.pdf$/u);
+  assert.match(updated.note || '', /PDF/);
+  assert.equal(updated.automaticallyDownloaded, false);
   assert.deepEqual(errors, []);
   t.diagnostic(`${numberOfPages} A4 pages retained ${output.found.length} source crops, DOCX retained 40 figures`);
 });

@@ -1,0 +1,17 @@
+.teacher-drive-panel {
+  border: 1px solid #bdcbd1;
+  border-radius: .75rem;
+  padding: .75rem 1rem;
+  color: #1d3644;
+  background: #fff;
+  text-align: start;
+}
+.teacher-drive-panel summary { cursor: pointer; font-weight: 650; }
+.teacher-drive-body { display: grid; gap: .75rem; margin-block-start: .75rem; }
+.teacher-drive-body p { margin: 0; line-height: 1.55; }
+.teacher-drive-body p:empty, .teacher-drive-body [hidden] { display: none; }
+.teacher-drive-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.teacher-drive-actions button { padding: .6rem .9rem; cursor: pointer; font: inherit; }
+.teacher-drive-actions button:disabled { cursor: wait; }
+.teacher-drive-panel :focus-visible { outline: 2px solid #006578; outline-offset: 3px; }
+@media print { .teacher-drive-panel { display: none !important; } }

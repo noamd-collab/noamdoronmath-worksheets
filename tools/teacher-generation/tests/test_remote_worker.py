@@ -1,5 +1,6 @@
 """Worker boundaries with local fakes only: never Auth, Storage, CAPTCHA or paid AI."""
 from __future__ import annotations
+import base64
 import copy
 import hashlib
 import io
@@ -30,6 +31,8 @@ class FakeRemote:
     def __init__(self):
         self.calls = []
         self.claims = []
+        self.receipt = None
+        self.receive_frames = True
         self.fail_updates = False
         self.job_owners = {JOB_ID:TEACHER_A}
         self.fail_upload = False
@@ -39,6 +42,10 @@ class FakeRemote:
 
     def call(self, path, method='GET', value=None, **kwargs):
         self.calls.append((path, method, copy.deepcopy(value), kwargs))
+        if path=='/realtime/v1/api/broadcast' and self.receive_frames:
+            for msg in value['messages']:
+                if msg['event']=='worksheet-manifest': self.receipt=msg['payload']['artifacts']
+        if method=='GET' and 'select=delivery_receipt' in path: return [{'delivery_receipt':self.receipt}]
         if '/rpc/claim_' in path:
             if self.fail_claim: raise RuntimeError('private SQL details')
             return self.claims
@@ -134,6 +141,10 @@ class WorkerTests(unittest.TestCase):
         self.job = {'id': JOB_ID, 'owner_id': TEACHER_A, 'lease_token': LEASE, 'status': 'running',
                     'lease_until': (datetime.now(timezone.utc) + timedelta(minutes=20)).isoformat(), 'lesson': self.lesson}
         self.remote = FakeRemote()
+        # Legacy fixtures must run identically on macOS and Linux (where /dev/shm exists).
+        self.ram = patch.object(worker, 'browser_ram_root', return_value=None)
+        self.ram.start()
+        self.addCleanup(self.ram.stop)
 
     def rendered(self, lesson, payload, target):
         target.mkdir(parents=True, exist_ok=True)
@@ -147,6 +158,108 @@ class WorkerTests(unittest.TestCase):
                 'skill': {'name': 'elementary', 'version': '1.0.5-noam', 'sha256': 'a' * 64},
                 'steps': [{'name': 'fixture-check', 'status': 'PASS', 'log': '/private/sensitive-log.txt'}],
                 'artifacts': artifacts, 'debug': 'private model source and local path'}
+
+    def test_browser_job_uses_only_render_scratch_and_private_realtime(self):
+        ram=self.root/'scratch';ram.mkdir()
+        key='55555555-5555-4555-8555-555555555555'
+        job={**self.job, 'delivery_mode':'browser-v1','request_key':key}
+        env_before={key:os.environ.get(key) for key in ('TMPDIR','XDG_CACHE_HOME')}
+        def render(lesson,payload,target):
+            self.assertTrue(target.is_relative_to(ram))
+            self.assertTrue(Path(tempfile.gettempdir()).is_relative_to(ram))
+            self.assertTrue(Path(os.environ['XDG_CACHE_HOME']).is_relative_to(ram))
+            return self.rendered(lesson,payload,target)
+        with patch.object(worker,'browser_ram_root',return_value=ram), patch.object(worker,'author_lesson',return_value={}), patch.object(worker,'render_job',side_effect=render):
+            worker.process_job(self.remote,job,self.root/'site')
+        self.assertEqual(list(ram.iterdir()),[])
+        self.assertFalse((self.root/'site').exists())
+        self.assertEqual({k:os.environ.get(k) for k in env_before},env_before)
+        self.assertEqual(self.remote.uploads(),[])
+        calls=[c for c in self.remote.calls if c[0]=='/realtime/v1/api/broadcast']
+        self.assertEqual(calls[-1][2]['messages'][0]['event'],'worksheet-manifest')
+        calls=calls[:-1]
+        self.assertEqual(len(calls),2)
+        for path,method,body,kwargs in calls:
+            self.assertEqual(method,'POST')
+            msg,=body['messages']; self.assertIs(msg['private'],True)
+            self.assertEqual(msg['topic'],'teacher-delivery:'+TEACHER_A+':'+key)
+            self.assertEqual(msg['event'],'worksheet-chunk')
+            frame=msg['payload'];self.assertEqual((frame['jobId'],frame['requestKey'],frame['index']),(JOB_ID,key,0))
+            self.assertEqual(base64.b64decode(frame['data']),('synthetic '+frame['kind']).encode())
+        completed=self.remote.calls[-1][2]
+        self.assertEqual(completed['status'],'needs_review')
+        self.assertEqual({x['kind'] for x in completed['result']['artifacts']},{'pdf','docx'})
+        self.assertNotIn('synthetic',json.dumps(completed));self.assertNotIn('source',json.dumps(completed))
+
+    def test_browser_delivery_aborts_without_ram_or_on_invalid_manifest_and_erases_failed_draft(self):
+        ram=self.root/'scratch';ram.mkdir()
+        job={**self.job,'delivery_mode':'browser-v1','request_key':TEACHER_B}
+        with patch.object(worker,'author_lesson') as author,self.assertRaisesRegex(RuntimeError,'BROWSER_RAM_UNAVAILABLE'):
+            worker.process_job(self.remote,job,self.root)
+        author.assert_not_called()
+        def corrupt(*args):
+            manifest=self.rendered(*args);manifest['artifacts'][1]['sha256']='0'*64;return manifest
+        with patch.object(worker,'browser_ram_root',return_value=ram), patch.object(worker,'author_lesson',return_value={}), patch.object(worker,'render_job',side_effect=corrupt):
+            with self.assertRaisesRegex(RuntimeError,'ARTIFACT_HASH_MISMATCH'):
+                worker.process_job(self.remote,job,self.root)
+        self.assertEqual(list(ram.iterdir()),[])
+        self.assertFalse(any('broadcast' in c[0] or '/object/' in c[0] for c in self.remote.calls))
+
+    def test_worker_retries_one_unacknowledged_delivery_then_fails_without_a_completed_row(self):
+        self.remote.receive_frames=False
+        job={**self.job,'request_key':TEACHER_B}
+        files=[('pdf',b'pdf'),('docx',b'docx')]
+        manifest=[{'kind':kind,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()} for kind,data in files]
+        lost=Mock();lost.is_set.return_value=False
+        with self.assertRaises(GenerationError) as err:
+            worker.deliver_to_browser(self.remote,job,files,manifest,lost)
+        self.assertEqual(err.exception.code,'BROWSER_DELIVERY_INTERRUPTED')
+        self.assertEqual(sum(any(m['event']=='worksheet-manifest' for m in call[2]['messages']) for call in self.remote.calls if '/broadcast' in call[0]),2)
+        self.assertFalse(self.remote.uploads())
+
+    def test_mac_ram_verification_checks_device_and_ram_image_backing(self):
+        node='/dev/testdisk'
+        def invoke(cmd,**kwargs):
+            if 'diskutil' in cmd[0]: return worker.plistlib.dumps({'DeviceNode':node,'MountPoint':str(self.root)})
+            return worker.plistlib.dumps({'images':[{'image-path':self.source,'system-entities':[{'dev-entry':self.device}]}]})
+        self.ram.stop()
+        with patch.object(worker.sys,'platform','darwin'), patch.dict(os.environ,{'TEACHER_BROWSER_RAM_DIR':str(self.root)}), patch.object(worker.subprocess,'check_output',side_effect=invoke):
+            self.source,self.device='ram://1048576',node
+            self.assertEqual(worker.browser_ram_root(),self.root)
+            self.source='/private/teacher.dmg';self.assertIsNone(worker.browser_ram_root())
+            self.source,self.device='ram://1048576','/dev/other';self.assertIsNone(worker.browser_ram_root())
+
+    def test_only_abandoned_marked_ram_folders_are_cleaned(self):
+        abandoned=self.root/(worker.SCRATCH_PREFIX+'orphan');abandoned.mkdir(mode=0o700)
+        active=self.root/(worker.SCRATCH_PREFIX+'active');active.mkdir(mode=0o700)
+        unrelated=self.root/(worker.SCRATCH_PREFIX+'unrelated');unrelated.mkdir(mode=0o700)
+        (abandoned/worker.SCRATCH_LOCK).touch();(abandoned/'synthetic-tmp-file').touch()
+        with (active/worker.SCRATCH_LOCK).open('x') as marker:
+            worker.fcntl.flock(marker.fileno(),worker.fcntl.LOCK_EX)
+            for folder in (abandoned,active): os.utime(folder/worker.SCRATCH_LOCK,(0,0))
+            worker.clean_abandoned_scratch(self.root)
+        self.assertFalse(abandoned.exists());self.assertTrue(active.is_dir());self.assertTrue(unrelated.is_dir())
+
+    def test_linux_ram_detection_uses_the_mount_id_for_the_open_directory(self):
+        self.ram.stop()
+        def read(path):
+            if 'fdinfo' in str(path): return 'pos: 0\nmnt_id: 7\n'
+            return '6 1 0:1 / /overlap rw - tmpfs none rw\n7 1 0:2 / /overlap rw - '+self.file_system+' none rw\n'
+        with patch.object(worker.sys,'platform','linux'), patch.dict(os.environ,{'TEACHER_BROWSER_RAM_DIR':str(self.root)}), patch.object(Path,'read_text',read):
+            self.file_system='ext4';self.assertIsNone(worker.browser_ram_root())
+            self.file_system='tmpfs';self.assertEqual(worker.browser_ram_root(),self.root)
+
+    def test_a_malformed_browser_claim_cannot_fall_back_to_legacy_uploads(self):
+        self.remote.claims=[self.job]
+        with patch.object(sys, 'argv', ['worker','--once','--work-dir',str(self.root)]), patch.object(worker,'browser_ram_root',return_value=self.root), patch.object(worker,'check_readiness',return_value={'ready':True}), patch.object(worker,'Remote',return_value=self.remote), patch.object(worker,'process_job') as process, redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit): worker.main()
+        process.assert_not_called();self.assertFalse(self.remote.uploads())
+
+    def test_ram_worker_polls_once_for_either_mode_and_advertises_version(self):
+        with patch.object(sys, 'argv', ['worker','--once','--work-dir',str(self.root)]), patch.object(worker,'browser_ram_root',return_value=self.root), patch.object(worker,'check_readiness',return_value={'ready':True}), patch.object(worker,'Remote',return_value=self.remote):
+            worker.main()
+        self.assertEqual([c[0] for c in self.remote.calls if '/rpc/' in c[0]],['/rest/v1/rpc/claim_teacher_generation_job_v2'])
+        self.assertEqual(self.remote.calls[-1][2]['capabilities']['browserDeliveryVersion'],1)
 
     def test_queued_legacy_intake_is_rejected_before_any_paid_call(self):
         self.lesson['version'] = 1

@@ -1498,6 +1498,7 @@ let printGeneration = 0;
 function clearPreparedPrint(keepReview = false) {
   // A print-only change can keep an already prepared Word document.
   checkWordSelection();
+  if ($('wizard-drive')) clearWorksheetDrive();
   printGeneration += 1;
   if ($('wizard-print')) $('wizard-print').disabled = true;
   renderTeacherPageCount($('wizard-page-count'));
@@ -3334,18 +3335,27 @@ function clickWordSaveLink() {
   (visible || links[0])?.click();
 }
 
-async function downloadTeacherWord() {
-  if (wordPending) return wordPending.done;
+function downloadTeacherWord() {
+  return prepareWordOutput(true);
+}
+
+async function prepareWordOutput(download) {
+  if (wordPending) {
+    if (download) wordPending.download = true;
+    await wordPending.done;
+    return wordResult;
+  }
   const key = wordSelectionKey();
-  if (wordResult?.key === key && wordResult.url) {
-    clickWordSaveLink();
-    return;
+  if (wordResult?.key === key && wordResult.blob) {
+    if (download) clickWordSaveLink();
+    return wordResult;
   }
   clearWordResult();
-  const job = { key, controller: new AbortController() };
+  const job = { key, download, controller: new AbortController() };
   wordPending = job;
   job.done = prepareWordDownload(job);
   await job.done;
+  return wordResult;
 }
 
 async function prepareWordDownload(job) {
@@ -3427,8 +3437,8 @@ async function prepareWordDownload(job) {
     const output = await Promise.race([build(), stopped]);
     if (signal.aborted || job.key !== wordSelectionKey()) return;
     if (output.blob) {
-      wordResult = { key: job.key, url: URL.createObjectURL(output.blob),
-        text: 'קובץ ה־Word מוכן. אם ההורדה לא התחילה, אפשר לשמור אותו כאן.',
+      wordResult = { key: job.key, blob: output.blob, url: URL.createObjectURL(output.blob),
+        text: job.download ? 'קובץ ה־Word מוכן. אם ההורדה לא התחילה, אפשר לשמור אותו כאן.' : 'קובץ ה־Word מוכן לעריכה.',
         details: options.includeAnswers
           ? 'הטקסט והנוסחאות ניתנים לעריכה. התשובות בסוף הקובץ. עריכת שאלה ב־Word אינה מעדכנת את התשובה.'
           : 'הקובץ לתלמיד כולל את השאלות בלבד. הטקסט והנוסחאות ניתנים לעריכה.' };
@@ -3436,7 +3446,7 @@ async function prepareWordDownload(job) {
       wordResult = { key: job.key, ...output };
     }
     paintWordResult(wordResult);
-    if (wordResult.url) {
+    if (wordResult.url && job.download) {
       // Keep the real link usable even if an automatic click is blocked.
       try { clickWordSaveLink(); } catch { /* The teacher can still save the file. */ }
     }
@@ -3454,6 +3464,59 @@ async function prepareWordDownload(job) {
     signal.removeEventListener('abort', onAbort);
     setBusy(false);
     wordPending = null;
+  }
+}
+
+function clearWorksheetDrive() {
+  const host = $('wizard-drive');
+  host.driveControl?.destroy();
+  delete host.driveControl;
+  host.replaceChildren();
+  host.hidden = true;
+}
+
+async function mountWorksheetDrive(generation, title) {
+  const host = $('wizard-drive');
+  const area = $('print-area');
+  const section = document.createElement('section');
+  section.setAttribute('aria-label', 'שמירת דף העבודה ב־Google Drive');
+  const formats = document.createElement('p');
+  formats.hidden = true;
+  host.replaceChildren(section, formats);
+  const key = 'bank-' + crypto.randomUUID();
+  const current = () => generation === printGeneration && section.isConnected && state.wizard === 'result'
+    && area.dataset.printGeneration === String(generation);
+  const assertCurrent = () => {
+    if (!current()) throw new Error('בחירת השאלות השתנתה. יש לשמור את הדף המעודכן.');
+  };
+  try {
+    if (!window.NoamDriveLibrary?.mount) {
+      await import('/teachers/personal-drive.js?v=20261207-1');
+      await import('/teachers/personal-drive-ui.js?v=20261207-1');
+    }
+    if (!current()) return;
+    host.hidden = false;
+    host.driveControl = window.NoamDriveLibrary.mount(section, {
+      getKey: () => current() ? key : '',
+      getFiles: async () => {
+        assertCurrent();
+        const { worksheetDrivePdf } = await import('./worksheet-drive-pdf.js?v=20261207-1');
+        assertCurrent();
+        const pdf = await worksheetDrivePdf(area, assertCurrent);
+        assertCurrent();
+        const word = await prepareWordOutput(false);
+        assertCurrent();
+        const files = [{ name: title + '.pdf', blob: pdf }];
+        if (word?.blob) files.push({ name: title + '.docx', blob: word.blob });
+        formats.hidden = Boolean(word?.blob);
+        formats.textContent = word?.blob ? '' : 'הקובץ הזמין לשמירה הוא PDF. קובץ Word לא הוכן עבור הבחירה הזאת.';
+        return files;
+      },
+    });
+  } catch (error) {
+    if (!current()) return;
+    host.hidden = false;
+    section.textContent = 'השמירה ב־Google Drive אינה זמינה כרגע. אפשר להדפיס או להוריד ל־Word.';
   }
 }
 
@@ -3478,6 +3541,7 @@ function paintTeacherReview(chosen, blocks, note, scenario, style) {
 
 async function updatePrint(waitForWord) {
   const generation = ++printGeneration;
+  if ($('wizard-drive')) clearWorksheetDrive();
   const options = {
     showLevel: $('print-show-level')?.checked ?? true,
     includeAnswers: $('print-include-answers')?.checked ?? true,
@@ -3498,7 +3562,7 @@ async function updatePrint(waitForWord) {
   const plan = document.createElement('div');
   const printArea = document.createElement('div');
   $('print-area').innerHTML = PRINT_UNPREPARED;
-  const commit = (ready = true) => {
+  const commit = (ready = true, chosen) => {
     if (generation !== printGeneration) return false;
     $('dialog-plan').replaceChildren(...plan.childNodes);
     $('print-area').replaceChildren(...printArea.childNodes);
@@ -3507,6 +3571,7 @@ async function updatePrint(waitForWord) {
       $('print-area').dataset.printMode = mode;
       if ($('wizard-print')) $('wizard-print').disabled = false;
       renderTeacherPageCount($('wizard-page-count'), $('print-area'));
+      if ($('wizard-drive') && state.wizard === 'result') void mountWorksheetDrive(generation, worksheetTitle(chosen));
       for (const id of ['prepare-hint', 'dialog-plan', 'wizard-preview']) {
         const target = $(id);
         if (!target || target.getAttribute('role') !== 'alert') continue;
@@ -3555,7 +3620,7 @@ async function updatePrint(waitForWord) {
     }
     if (mode === 'short') {
       await updateShortPrint(plan, printArea, chosen, note, cfg, blocks, options);
-      return commit();
+      return commit(true, chosen);
     }
     const answerOptions = { ...options, deferBitmaps: true };
     const answers = await answerMeasured(groupsOf(chosen), answerOptions);
@@ -3572,7 +3637,7 @@ async function updatePrint(waitForWord) {
     await paintPacked(printedAnswers, [], answers, worksheetTitle(chosen), answerOptions);
     copyCanvases(printedAnswers, plan.querySelector('.marked-answers'), true);
     await attachTeacherNote(printArea, note);
-    return commit();
+    return commit(true, chosen);
   } catch (error) {
     if (generation !== printGeneration) return false;
     $('print-area').innerHTML = PRINT_UNPREPARED;

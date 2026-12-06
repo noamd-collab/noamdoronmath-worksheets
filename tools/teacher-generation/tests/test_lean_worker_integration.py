@@ -942,6 +942,8 @@ class LeanWorkerIntegrationTests(unittest.TestCase):
                     super().__init__(jid, oid)
                     self._claimed_job = claimed_job
                 def call(self, path, method="GET", value=None, raw=None, mime=None, prefer=None):
+                    if path == "/rest/v1/rpc/claim_teacher_generation_job_v2":
+                        return [{**self._claimed_job, "delivery_mode": "legacy"}]
                     if path == "/rest/v1/rpc/claim_teacher_generation_job":
                         return [self._claimed_job]
                     return super().call(path, method=method, value=value, raw=raw, mime=mime, prefer=prefer)

@@ -197,7 +197,7 @@ for (const search of ['', '?view=history']) test('while the generator is closed,
   const main = document.querySelector('main[data-generator-locked]')!;
   assert.equal(main.querySelector('.coming-soon-big')!.textContent!.trim(), 'בקרוב!!!');
   assert.deepEqual([...main.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers/start']);
-  assert.equal(document.querySelectorAll('form,#create-button,#generation-jobs,#generation-history,script[src="/teachers/generation-v3.js"]').length, 0);
+  assert.equal(document.querySelectorAll('form,#create-button,#generation-jobs,#generation-history,script[src^="/teachers/generation-v3.js"],script[src^="/teachers/personal-drive"]').length, 0);
 });
 
 test('a denied identity receives a Google sign-in prompt and no private form or scripts', async () => {
@@ -213,7 +213,8 @@ for (const identity of ['owner'] as const) test(identity+' can access the genera
   assert.equal(response.status, 200);
   assert.equal(document.querySelector('#generation-form')!.getAttribute('data-draft-owner'), 'test-'+identity);
   assert.equal(document.querySelectorAll('#create-button').length, 1);
-  assert.equal(document.querySelectorAll('script[src="/teachers/generation-v3.js"]').length, 1);
+  const scripts = [...document.querySelectorAll('script[defer][src^="/teachers/"]')].map(script => script.getAttribute('src')!.split('?')[0]);
+  assert.deepEqual(scripts.slice(-4), ['/teachers/personal-drive.js', '/teachers/personal-drive-ui.js', '/teachers/generation-delivery.js', '/teachers/generation-v3.js']);
   assert.ok(document.querySelector('#generation-history')!.hasAttribute('open'));
   assert.equal(
     document.querySelector('#generation-beta-notice')!.textContent.trim(),
