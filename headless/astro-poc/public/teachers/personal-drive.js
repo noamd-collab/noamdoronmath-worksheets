@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   if (window.NoamTeacherDrive || window.self !== window.top) return;
+  const googleWebClientId = '105713563948-tnq1hhns58dbg846qr5alresoe3o45m8.apps.googleusercontent.com';
   const scope = 'https://www.googleapis.com/auth/drive.file';
   const api = 'https://www.googleapis.com/drive/v3';
   const folderMime = 'application/vnd.google-apps.folder';
@@ -107,7 +108,7 @@
       signal.addEventListener('abort', cancel, { once: true });
       function finish(fn, value) { signal.removeEventListener('abort', cancel); fn(value); }
       const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: window.NOAM_LEARNING_CONFIG.driveClientId,
+        client_id: googleWebClientId,
         scope, include_granted_scopes: false, login_hint: teacher.email,
         error_callback: () => finish(reject, error('POPUP')),
         callback: response => {

@@ -25,13 +25,14 @@ function harness() {
   };
   const uploads = new Map<string, Entry>();
   const page = Object.assign(new EventTarget(), {
-    NOAM_LEARNING_CONFIG: { driveClientId: 'web.apps.googleusercontent.com', url: 'https://sample.supabase.co', key: 'publishable' },
+    NOAM_LEARNING_CONFIG: { url: 'https://sample.supabase.co', key: 'publishable' },
     NoamSiteAuth: { getState: () => Promise.resolve({ status: 'signed-in', email: data.email }), isChanging: () => false },
     NoamGoogleClient: { auth: {
       getSession: () => Promise.resolve({ data: { session: { access_token: 'site-session', user: { id: data.email, email: data.email, identities: [{ provider: 'google', identity_data: { email: data.email } }] } } } }),
       getUser: async (jwt: string) => { assert.equal(jwt, 'site-session'); return { data: { user: { id: data.email, user_metadata: data.metadata } } }; },
     } },
     google: { accounts: { oauth2: { initTokenClient(options: OAuth) {
+      assert.match(options.client_id, /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/);
       assert.equal(options.scope, scope); assert.equal(options.include_granted_scopes, false);
       assert.equal(options.login_hint, data.email);
       return { requestAccessToken() {
