@@ -7,7 +7,7 @@
  const curriculumHash='57adca1891cbc2ef333709a6adee18045da23035f9e981f091673d2f8547527b';
  let catalog=[], catalogLoading=null, generalReady=false, legacyReady=false, boundaryLegacy=false, accessDenied=false;
  const labels = {queued:'ממתין ליצירה',authoring:'מכינים את השאלות',checking:'בודקים את התוכן והתשובות',rendering:'מפיקים PDF ו־Word',needs_review:'טיוטה מוכנה לעיון שלך',failed:'היצירה נעצרה בבדיקה'};
- const errors = {GENERATION_COMING_SOON:'יצירת דפים חדשים עם AI: בקרוב!!!',TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. הדפים שהכנתם זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',DAILY_ATTEMPT_LIMIT:'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שכבר הכנתם מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
+ const errors = {BROWSER_DELIVERY_REQUIRED:'חיבור מסירת הקבצים אינו מוכן. יש לרענן את העמוד ולנסות שוב.',GENERATION_COMING_SOON:'יצירת דפים חדשים עם AI: בקרוב!!!',TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. דפים ששמרתם ב־Drive זמינים בתיקייה שלכם. דפים שנשמרו בעבר באתר זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, ודפים שנשמרו בעבר באתר זמינים ב„הדפים שלי”.',DAILY_ATTEMPT_LIMIT:'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שנשמרו בעבר באתר מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
  let capabilities = [], online = false, planned = null, requestKey = null, polling = null, clock = null, startedAt = null, busy = false, submitting = false;
  let submittedJobId = null, terminal = false, pollFailures = 0, refreshing = null, initialized = false, dispatchPending = false;
  let wakingUntil = null, wakingChecks = 0, verificationAttempt=null, pendingLink=null, navigationTimer=null;
@@ -16,6 +16,8 @@
  const steps=Array.from(form.querySelectorAll('[data-generation-step]')), stepNames=['כיתה','נושא','רמה','השיעור'];
  let step=0, restorePending=true, attempted=false, receiptChecks=0;
  const draftKey='teacher-generation-draft-v1', owner=form.dataset.draftOwner;
+ let delivery=null, completedId=null, finishedMessage=null, autoChoice=null, choiceKey=null, autoForKey=null, resultDrive=null, savingToDrive=false;
+ const objectUrls=[];
  const draftFields=['gradeNumber','topicId','level','questionCount','minutes','lessonGoal','lastLesson','alreadyLearned','boundaryMaxDividend','boundarySignedNumbers'];
  const uuid=value=>typeof value==='string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
  function forgetDraft() {try {window.sessionStorage.removeItem(draftKey);} catch (_) {}}
@@ -164,7 +166,7 @@
   if(focus)steps[step].querySelector('h2').focus();
  }
  function showStep(index) {step=index;updateWizard(true);}
- function clearPlan() {stopClock();attempted=false;receiptChecks=0;planned=null;requestKey=null;submittedJobId=null;terminal=false;dispatchPending=false;}
+ function clearPlan() {clearDelivery();stopClock();attempted=false;receiptChecks=0;planned=null;requestKey=null;submittedJobId=null;terminal=false;dispatchPending=false;}
  function resetBoundary() {
   form.querySelectorAll('[name=learnedDivisor]').forEach(input=>{input.checked=false;});
   field('boundaryMaxDividend').value='';field('boundarySignedNumbers').value='';
@@ -388,7 +390,7 @@
    const lead=dispatchPending && stageKey==='queued'
     ? 'הבקשה נשמרה בתור, אך העבודה עדיין לא התחילה. רענון המצב ינסה להעיר את המנוע בלי ליצור בקשה נוספת. '
     : (labels[stageKey]||labels.queued)+'… ';
-   status(`${lead}עברו ${elapsed} שניות · נותרו כ־${est.remainingSeconds} שניות (סה״כ משוער: כ־${est.estimatedTotalSeconds} שניות). אפשר לצאת ולחזור לעמוד למעקב.`);
+   status(`${lead}עברו ${elapsed} שניות · נותרו כ־${est.remainingSeconds} שניות (סה״כ משוער: כ־${est.estimatedTotalSeconds} שניות). יש להשאיר את העמוד פתוח לקבלת הקבצים.`);
    renderLiveCard(stageKey,elapsed,est);
   };
   show();
@@ -479,7 +481,7 @@
  ]);
  const retryableJobErrors=new Set([
   ...draftValidationErrors,'SOURCE_PLAIN_MATH','SOURCE_NOTATION','SOURCE_RICH_TEXT',
-  'PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR','WORKER_INTERRUPTED','WORKER_FAILED'
+  'PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR','WORKER_INTERRUPTED','WORKER_FAILED','BROWSER_DELIVERY_INTERRUPTED'
  ]);
  function jobFailureMessage(code) {
   const sourceReasons={
@@ -494,16 +496,91 @@
      : ' ניסיון שלא הושלם אינו גורע מ־'+currentQuota.dailyLimit+' הדפים היומיים (נותרו '+currentQuota.remainingAttemptsToday+' מתוך '+currentQuota.dailyAttemptLimit+' ניסיונות להיום).')
    : '';
   if(Object.hasOwn(sourceReasons,code))return sourceReasons[code]+(attemptsExhausted?'':' אפשר לשלוח בקשה חדשה לאותו שיעור.')+note;
+  if(code==='BROWSER_DELIVERY_INTERRUPTED')return 'לא התקבל אישור ששני הקבצים הגיעו לחלון הזה. אפשר להתחיל יצירה חדשה ולהשאיר את העמוד פתוח עד להורדה.'+note;
   if(draftValidationErrors.has(code))return 'התוכן שנוצר לא עבר את בדיקות הדף.'+(attemptsExhausted?'':' אפשר לשלוח בקשה חדשה לאותו שיעור.')+note;
   if(['PROVIDER_UNAVAILABLE','PROVIDER_HTTP_ERROR','PROVIDER_TLS_ERROR'].includes(code))return 'שירות הכנת השאלות לא היה זמין בזמן היצירה.'+(attemptsExhausted?'':' אפשר לנסות שוב מאוחר יותר.')+note;
   if(code==='WORKER_INTERRUPTED' || code==='WORKER_FAILED')return 'עיבוד הדף בשרת נפסק לפני שהטיוטה הושלמה.'+(attemptsExhausted?'':' אפשר לשלוח בקשת יצירה חדשה.')+note;
   return 'הטיוטה לא הושלמה.'+(attemptsExhausted?'':' כדי לנסות שוב, יש לשלוח בקשת יצירה חדשה.')+note;
  }
+ const historyViews = new WeakMap(), historyControls = new WeakMap();
+ const artifactTypes = {pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+ function artifactPath(id, kind) {
+  return api+'?id='+encodeURIComponent(id)+'&file='+kind;
+ }
+ async function driveArtifact(id, kind, title) {
+  const response = await fetch(artifactPath(id, kind), {credentials:'same-origin', cache:'no-store', redirect:'error'});
+  if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== artifactTypes[kind]) {
+   throw new Error('לא ניתן להוריד את הקובץ לשמירה ב־Google Drive.');
+  }
+  const blob = await response.blob();
+  if (!blob.size) throw new Error('התקבל קובץ ריק. אפשר לנסות לשמור שוב.');
+  return {name:title+'.'+kind, blob};
+ }
+ function clearDelivery() {
+  if(verificationAttempt){verificationAttempt.cancelled=true;verificationAttempt=null;submitting=false;busy=false;}
+  delivery?.close();
+  delivery=null; savingToDrive=false;
+  completedId=null;
+  finishedMessage=null;
+  autoForKey=null;
+  autoChoice?.destroy?.(); autoChoice=null; choiceKey=null;
+  resultDrive?.destroy?.(); resultDrive=null;
+  $('generation-drive-choice').replaceChildren();
+  while (objectUrls.length) URL.revokeObjectURL(objectUrls.pop());
+  const result=$('generation-received'); result.replaceChildren(); result.hidden=true;
+ }
+ function prepareDriveChoice() {
+  if (!requestKey || choiceKey===requestKey) return;
+  autoChoice?.destroy?.();
+  $('generation-drive-choice').replaceChildren();
+  choiceKey=requestKey;
+  autoChoice=window.NoamDriveLibrary?.mount($('generation-drive-choice'),{offerAutoSave:true});
+ }
+ async function showReceived(job) {
+  if (completedId===job.id) return finishedMessage;
+  const receiver=delivery;
+  if (!receiver || receiver.key!==job.request_key) return 'הקבצים נמסרו לחלון שבו התחילה היצירה. אם החלון נסגר לפני שמירה, אפשר להתחיל יצירה חדשה.';
+  completedId=job.id;
+  try {
+   const title=catalog.find(topic=>topic.topicId===planned?.topicId)?.title || 'דף לשיעור';
+   const filename=title+' – '+job.created_at.slice(0,10);
+   const files=await receiver.finish(job,filename);
+   if (delivery!==receiver || accessDenied) return '';
+   const target=$('generation-received');
+   const actions=node('div',null,'actions');
+   for (const {name,blob} of files) {
+    const link=node('a',blob.type===artifactTypes.pdf?'הורדת PDF לעיון':'הורדת Word לעריכה','download');
+    const url=URL.createObjectURL(blob); objectUrls.push(url); link.href=url; link.setAttribute('download',name); actions.append(link);
+   }
+   target.replaceChildren(node('h2',title),node('p','טיוטה לעיון. יש לבדוק את השאלות והתשובות לפני שימוש בכיתה.'),actions);
+   target.hidden=false;
+   if(window.NoamDriveLibrary?.mount){
+    const drive=node('section'); drive.setAttribute('aria-label','שמירה ב־Google Drive'); target.append(drive);
+    resultDrive=window.NoamDriveLibrary.mount(drive,{getKey:()=>'ai-'+job.id,getFiles:async()=>files});
+   }
+   finishedMessage='הקבצים מוכנים בדפדפן. אפשר להוריד אותם או לשמור ב־Google Drive.';
+   if (autoForKey===job.request_key && autoChoice?.saveIfChosen) {
+    savingToDrive=true;
+    try {
+     const folder=await autoChoice.saveIfChosen(files,'ai-'+job.id);
+     if (delivery===receiver) finishedMessage=folder
+      ? 'שני הקבצים נשמרו בתיקייה שלך ב־Google Drive. הם זמינים גם להורדה כאן.'
+      : 'שני הקבצים מוכנים להורדה. כדי לשמור אותם ב־Google Drive, יש לאשר את השמירה בעמוד.';
+    } catch {
+     if (delivery===receiver) finishedMessage='שני הקבצים מוכנים להורדה. השמירה ב־Google Drive לא הושלמה. אפשר לנסות שוב מכאן.';
+    } finally { if(delivery===receiver)savingToDrive=false; }
+   }
+  } catch {
+   if(delivery===receiver) finishedMessage='לא התקבלו שני הקבצים בשלמותם. אפשר להתחיל יצירה חדשה ולהשאיר את העמוד פתוח.';
+  }
+  return finishedMessage;
+ }
  function renderHistory(history) {
   const root=$('generation-jobs'), worksheets=new Set();
-  root.replaceChildren();
+  const previous = new Map(Array.from(root.children, row => [row.dataset.jobId, row]));
+  let position = 0;
   for(const job of history) {
-   if(job.status!=='needs_review' || !Array.isArray(job.formats))continue;
+   if(job.delivery_mode==='browser-v1' || job.status!=='needs_review' || !Array.isArray(job.formats))continue;
    const formats=['pdf','docx'].filter(kind=>job.formats.includes(kind));
    if(!formats.length)continue;
    const result=job.result, checks=result?.checks;
@@ -511,19 +588,44 @@
    const reviewReady=result?.automatedChecksPassed===false && result.authoringProfile==='general-skill-source/v1' && result.renderingChecksPassed===true && result.humanReviewRequired===true && Array.isArray(checks) && checks.length>0 && checks.every(c=>c?.status==='PASS' || c?.status==='REVIEW');
    if(!allPassed && !reviewReady)continue;
    worksheets.add(job.id);
-   const article=node('article',null,'generation-job');
    const topic=catalog.find(t=>t.topicId===job.lesson?.topicId);
-   article.append(node('h3',topic?.title || 'דף לשיעור'));
+   const title = topic?.title || 'דף לשיעור';
+   const view = JSON.stringify([formats,title,job.created_at,job.lesson?.lastLesson,allPassed]);
+   const existing = previous.get(job.id);
+   const next = root.children[position++] || null;
+   // Polling also runs while the Drive consent popup is open. Keep its controls and focus.
+   if (existing && historyViews.get(existing) === view) {
+    if (existing !== next) root.insertBefore(existing, next);
+    continue;
+   }
+   const article=node('article',null,'generation-job');
+   article.dataset.jobId = job.id;
+   historyViews.set(article, view);
+   article.append(node('h3',title));
    article.append(node('p',new Date(job.created_at).toLocaleString('he-IL')+' · '+labels.needs_review));
    if(job.lesson?.lastLesson)article.append(node('p','נקודת העצירה: '+job.lesson.lastLesson));
    article.append(node('p',allPassed?'הבדיקות האוטומטיות עברו. יש לעיין בטיוטה לפני שימוש בכיתה.':'טיוטה לבדיקה — חלק מההסברים או ההוכחות דורשים בדיקה שלך.'));
    const actions=node('div',null,'actions');
    for(const kind of formats) {
     const link=node('a',kind==='pdf'?'הורדת PDF לעיון':'הורדת Word לעריכה','download');
-    link.href=api+'?id='+encodeURIComponent(job.id)+'&file='+kind;
+    link.href=artifactPath(job.id,kind);
     actions.append(link);
    }
-   article.append(actions);root.append(article);
+   article.append(actions);
+   root.insertBefore(article, next);
+   if (window.NoamDriveLibrary?.mount) {
+    const drive = node('section');
+    drive.setAttribute('aria-label','שמירת '+title+' ב־Google Drive');
+    article.append(drive);
+    const filename = title+' – '+job.created_at.slice(0,10);
+    historyControls.set(article, window.NoamDriveLibrary.mount(drive, {
+     getKey: () => 'ai-'+job.id,
+     getFiles: () => Promise.all(formats.map(kind => driveArtifact(job.id, kind, filename))),
+    }));
+   }
+  }
+  while (root.children.length > position) {
+   const last=root.lastElementChild; historyControls.get(last)?.destroy?.(); last.remove();
   }
   $('history-empty').hidden=worksheets.size>0;
   return worksheets;
@@ -547,8 +649,8 @@
   }
   $('generator-availability').textContent=online && generalReady?'היצירה זמינה לפי הנושאים והחומר שתבחרו. כל דף חדש נמסר כטיוטה לעיון.':waking
    ? 'מתחברים למנוע היצירה. אחרי זמן ללא שימוש ההתעוררות עשויה להימשך כדקה. לא נוצרת בקשה חדשה.'
-   : data.waking===true ? 'המנוע עדיין אינו מוכן. אפשר לנסות שוב באמצעות „רענון מצב היצירה”. הדפים שכבר נוצרו נשארים זמינים.'
-   : online && legacyReady?'אפשר לתכנן דף בכל נושא. יצירת חלק מהנושאים עדיין ממתינה לעדכון המנוע.':'מנוע היצירה אינו מחובר כרגע. אפשר לבחור נושא ולתכנן דף; הדפים שכבר נוצרו נשארים זמינים.';
+   : data.waking===true ? 'המנוע עדיין אינו מוכן. אפשר לנסות שוב באמצעות „רענון מצב היצירה”. דפים שנשמרו בעבר באתר זמינים ב„הדפים שלי”.'
+   : online && legacyReady?'אפשר לתכנן דף בכל נושא. יצירת חלק מהנושאים עדיין ממתינה לעדכון המנוע.':'מנוע היצירה אינו מחובר כרגע. אפשר לבחור נושא ולתכנן דף; דפים שנשמרו בעבר באתר זמינים ב„הדפים שלי”.';
   $('generator-availability').hidden=Boolean(quotaBlock);
   $('generator-availability').classList.toggle('notice',!online);
   restoreDraft();
@@ -584,7 +686,8 @@
    $('create-button').disabled=true;$('edit-plan').disabled=true;scheduleRefresh(4000);
   } else if(!submitting) {
    busy=false;stopClock();$('create-button').disabled=!canCreate(planned) || terminal;$('edit-plan').disabled=false;
-   if(current?.status==='failed')status(jobFailureMessage(current.error_code));
+   if(current?.status==='failed'){ delivery?.close(); delivery=null; autoForKey=null; status(jobFailureMessage(current.error_code)); }
+   else if(current?.status==='needs_review' && current.delivery_mode==='browser-v1')status(await showReceived(current));
    else if(current?.status==='needs_review')status(worksheets.has(current.id)?labels.needs_review:'היצירה הסתיימה. קובץ להורדה אינו מופיע בהיסטוריה כרגע.');
    else if(attempted)status('טרם התקבל אישור שהבקשה נשמרה. אפשר לבדוק שוב את המצב או לשלוח שוב את אותה הבקשה.');
   }
@@ -628,6 +731,7 @@
   showPlan(true);saveDraft();
  });
  function showPlan(focus) {
+  prepareDriveChoice();
   const topic=selectedTopic(),details=$('plan-details');details.replaceChildren();
   const boundary=planned.lessonBoundary;
   const boundaryText=boundary.kind==='curriculum_scope'?conceptGroups(topic).filter(group=>group.ids.some(id=>boundary.conceptIds.includes(id))).map(group=>group.text).join(' · '):boundary.kind==='division_facts'?'מחלקים: '+boundary.allowedDivisors.join(', ')+' · מחולק עד '+boundary.maxDividend:boundary.allowSignedNumbers?'כולל מספרים שליליים':'ללא מספרים שליליים';
@@ -643,7 +747,7 @@
  }
  function retryCurrentPlan() {
   if(busy || accessDenied || !planned || !canCreate(planned))return;
-  stopClock();requestKey=crypto.randomUUID();submittedJobId=null;terminal=false;attempted=false;receiptChecks=0;dispatchPending=false;
+  clearDelivery();stopClock();requestKey=crypto.randomUUID();prepareDriveChoice();submittedJobId=null;terminal=false;attempted=false;receiptChecks=0;dispatchPending=false;
   form.hidden=true;$('generation-plan').hidden=false;$('create-button').hidden=false;$('edit-plan').hidden=false;retryButton.hidden=true;newDraftButton.hidden=true;
   $('create-button').disabled=false;saveDraft();$('create-button').click();
  }
@@ -683,22 +787,39 @@
   },25000);
   status('מסיימים את האימות ושומרים את הבקשה לפני המעבר לדף שבחרתם.');
  });
- logoutButton?.addEventListener('click',forgetDraft);
+ logoutButton?.addEventListener('click',()=>{forgetDraft();clearDelivery();});
+ window.addEventListener('pagehide', clearDelivery);
+ window.addEventListener('beforeunload',event=>{
+  if (delivery && (!terminal || !finishedMessage || savingToDrive)) {event.preventDefault(); event.returnValue='';}
+ });
+ window.addEventListener('noam:account-changed',async()=>{
+  if (!delivery || !window.NoamGoogleClient) return;
+  const {data,error}=await window.NoamGoogleClient.auth.getSession().catch(()=>({error:true}));
+  if (error || data?.session?.user?.id!==owner) clearDelivery();
+ });
  $('create-button').addEventListener('click',async()=>{
   if(!planned || busy || !canCreate(planned) || terminal)return;busy=true;submitting=true;$('create-button').disabled=true;$('edit-plan').disabled=true;updateWizard();status('מאמתים את הדפדפן. הבקשה טרם נשלחה. יש להמתין לאישור השמירה.');
-  const attempt={cancelled:false};verificationAttempt=attempt;
+  const attempt={cancelled:false,key:requestKey,save:autoChoice?.wantsAutoSave?.()===true};verificationAttempt=attempt;
   try {
    const verification=await botToken();
    if(attempt.cancelled)return;
+   if(accessDenied || logoutButton?.disabled){verificationAttempt=null;busy=false;submitting=false;return;}
+   if (!window.NoamWorksheetDelivery) throw new Error('החיבור למסירת הקבצים לא נטען. אפשר לרענן את העמוד ולנסות שוב.');
+   if (!delivery || delivery.key!==requestKey) {
+    delivery?.close();
+    const receiver=await window.NoamWorksheetDelivery.open(owner,requestKey);
+    if (attempt.cancelled || requestKey!==attempt.key || accessDenied || logoutButton?.disabled) {receiver.close();verificationAttempt=null;submitting=false;busy=false;return;}
+    delivery=receiver;
+   }
    verificationAttempt=null;
-   if(accessDenied || logoutButton?.disabled){busy=false;submitting=false;return;}
+   autoForKey=attempt.save ? requestKey : null;
    attempted=true;receiptChecks=0;saveDraft();status('שולחים את הבקשה וממתינים לאישור שהיא נשמרה.');
-   const created=await read(api,{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({requestKey,lesson:planned,botToken:verification})});
+   const created=await read(api,{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({requestKey,lesson:planned,botToken:verification,deliveryMode:'browser-v1',deliveryReady:true})});
    submittedJobId=created.job?.id || submittedJobId;dispatchPending=created.dispatchPending===true;
    submitting=false;attempted=false;saveDraft();
-   if(followPendingLink()){status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');return;}
+   if(followPendingLink()){status('הבקשה נשמרה. יש להשאיר את העמוד פתוח לקבלת הקבצים.');return;}
    if(created.job?.id && !['needs_review','failed'].includes(created.job.status)){stopClock();tick(created.job.phase || 'queued',created.job.created_at,created.job);scheduleRefresh(4000);}
-   else status('הבקשה נשמרה. אפשר לחזור לעמוד כדי לבדוק את מצב היצירה.');
+   else status('הבקשה נשמרה. יש להשאיר את העמוד פתוח לקבלת הקבצים.');
    if(refreshing)await refreshing.catch(()=>{});
    await requestRefresh();
   } catch(e) {
@@ -706,7 +827,7 @@
    verificationAttempt=null;submitting=false;busy=false;stopClock();status(e.message+(e.issues?.length?' '+e.issues.map(i=>i.message).join(' '):''));
    if(denied(e)){refreshFailed(e);return;}
    if(attempted && (!e.status || e.status<400 || e.status>=500)){await requestRefresh(true);return;}
-   attempted=false;saveDraft();
+   delivery?.close();delivery=null;autoForKey=null;attempted=false;saveDraft();
    if(e.code==='TRIAL_CLOSED' || e.code==='GENERATION_COMING_SOON' || e.code==='GENERATION_LIMIT' || e.code==='DAILY_GENERATION_LIMIT' || e.code==='DAILY_ATTEMPT_LIMIT' || e.code==='GENERATION_ACTIVE') {
     if(e.code!=='GENERATION_ACTIVE')quotaAllowsCreation=false;
     await requestRefresh(true);

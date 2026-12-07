@@ -18,7 +18,7 @@ const refreshCheckoutReturn = freshEntry && Boolean(storedReturn) && storedRetur
   <p>{returnTo === '/teachers/games' || returnTo.startsWith('/games/') ? 'המשחקים זמינים למנויי אזור המורים. לאחר ההתחברות ממשיכים למשחקים.' : returnTo.split('?')[0] === '/teachers/generate' ? 'לאחר ההתחברות, חשבון עם גישה בתשלום ממשיך למחולל ולדפי העבודה שלו.' : 'כלי בחירת השאלות, ההדפסה והייצוא ל־Word פתוחים לחשבון Google שיש לו גישה בתשלום לאזור המורים.'}</p>
   <button id="teacher-google-sign-in" type="button" disabled>התחברות עם Google</button>
   <p id="teacher-auth-status" role="status" aria-live="polite">טוענים את ההתחברות המאובטחת…</p>
-  <p class="teacher-login-privacy">ההתחברות משמשת לזיהוי החשבון. אין בקשת גישה ל־Gmail או ל־Drive.</p>
+  <p class="teacher-login-privacy">ההתחברות משמשת לזיהוי החשבון בלבד. שמירת דפים ב־Google Drive היא לבחירתך ודורשת אישור נפרד.</p>
   <a href="/">חזרה לדף הבית</a>
   <noscript><p>כדי להתחבר עם Google יש להפעיל JavaScript. דפי העבודה הציבוריים זמינים כרגיל במאגר.</p></noscript>
 </main>

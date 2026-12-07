@@ -23,8 +23,8 @@ const curriculum = parseTeacherGenerationCurriculum(JSON.parse(rawCurriculum.toS
 const lesson = { version: 2, lessonBoundary: {version: 1, kind: 'division_facts', allowedDivisors: [1,2,3,4,5,6,7,8,9,10], maxDividend: 100}, gradeNumber: 3, topicId: 'ג10', level: 'b', lessonGoal: 'practice',
   lastLesson: 'חילוק בתחום לוח הכפל', alreadyLearned: ['כפל'], minutes: 45, questionCount: 12, explicitShortSheet: false };
 const requestHash = createHash('sha256').update(JSON.stringify(lesson)).digest('hex');
-const job = { id: jobId, request_key: requestKey, request_hash: requestHash, status: 'queued', lesson };
-const input = (extra = {}) => ({ requestKey, lesson, botToken: 'local-unit-fixture', ...extra });
+const job = { delivery_mode: 'browser-v1', id: jobId, request_key: requestKey, request_hash: requestHash, status: 'queued', lesson };
+const input = (extra = {}) => ({ deliveryMode: 'browser-v1', deliveryReady: true, requestKey, lesson, botToken: 'local-unit-fixture', ...extra });
 function post(body: unknown = input(), headers: Record<string, string> = {}) {
   return new Request(origin + '/api/teacherGeneration', { method: 'POST',
     headers: { origin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', ...headers },
@@ -33,7 +33,9 @@ function post(body: unknown = input(), headers: Record<string, string> = {}) {
 function fixture() {
   const calls: string[] = [];
   const store = {
-    health: async () => { calls.push('health'); return { online: true, capabilities: { acceptedIntakeVersions: [2], topics: [{ topicId: 'ג10', gradeNumber: 3,
+    timingSamples: async (): Promise<any[]> => [],
+    acknowledgeDelivery: async (_id:string, _key:string, _files: unknown[]) => { calls.push('receipt'); return true; },
+    health: async () => { calls.push('health'); return { online: true, capabilities: { browserDeliveryVersion:1, acceptedIntakeVersions: [2], topics: [{ topicId: 'ג10', gradeNumber: 3,
       enabled: true, e2eVerified: true, levels: ['b'], questionCounts: [12] }] } }; },
     quota: async (): Promise<GenerationQuota> => ({ mode:'owner', totalLimit:null, remainingTotal:null, active:true, startsAt:null, endsAt:null }),
     list: async (): Promise<any[]> => { calls.push('list'); return []; },
@@ -44,7 +46,7 @@ function fixture() {
     download: async (_owner: string, _id: string, _kind: 'pdf' | 'docx') => { calls.push('download'); return new Response('PDF', { headers: { 'content-length': '3' } }); },
   };
   const deps: GenerationDependencies = { store,
-    authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, expiresAt: 2e9 }; },
+    authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, email:"owner@example.test", expiresAt: 2e9 }; },
     loadCurriculum: async () => { calls.push('curriculum'); return curriculum; },
     verifyBot: async () => { calls.push('bot'); return true; },
     // The paid flows below test the generator as it works when open to subscribers.
@@ -61,7 +63,7 @@ async function code(response: Response, status: number, expected: string) {
 test('version3 grade8 uses pinned general profile and explicit scope without claiming e2e verification',async()=>{
  const f=fixture(),lesson3={...lesson,version:3,gradeNumber:8,topicId:'g8:congruence',questionCount:20,alreadyLearned:[],
   lessonBoundary:{version:1,kind:'curriculum_scope',curriculumSha256:GENERATION_CURRICULUM_SHA256,conceptIds:['g8:congruence#0']}};
- const capabilities={profile:'general-skill-source/v1',curriculumSha256:GENERATION_CURRICULUM_SHA256,acceptedIntakeVersions:[2,3],
+ const capabilities={browserDeliveryVersion:1,profile:'general-skill-source/v1',curriculumSha256:GENERATION_CURRICULUM_SHA256,acceptedIntakeVersions:[2,3],
   topics:[{topicId:lesson3.topicId,gradeNumber:8,enabled:true,e2eVerified:false,readiness:'private_draft',levels:['b','a','e'],questionCounts:[20]}]};
  f.store.health=async()=>({online:true,capabilities}) as any;
  assert.equal((await handleTeacherGeneration(post(input({lesson:lesson3})),f.deps)).status,202);
@@ -107,6 +109,8 @@ test('active creation and exhausted trial quota have distinct responses, gateway
 test('actual Python general heartbeat agrees with API admission for all232 source topics and retains v2 bounds',async()=>{
  const capabilities=JSON.parse(execFileSync('python3',['-c',"import json; from pathlib import Path; from runtime_catalog import general_capabilities; print(json.dumps(general_capabilities(json.loads(Path('capabilities.json').read_text()))))"],{
   cwd:fileURLToPath(new URL('../../../tools/teacher-generation/',import.meta.url)),encoding:'utf8'}));
+ // The runtime attaches this marker only when the worker has verified volatile storage.
+ capabilities.browserDeliveryVersion=1;
  assert.equal(capabilities.topics.length,232);assert.equal(capabilities.profile,'general-skill-source/v1');
  for(const cap of capabilities.topics) {
   const f=fixture();f.store.health=async()=>({online:true,capabilities});
@@ -124,10 +128,10 @@ test('owner can download an explicit general review draft only with successful r
  const result={authoringProfile:'general-skill-source/v1',automatedChecksPassed:false,renderingChecksPassed:true,humanReviewRequired:true,
   checks:[{name:'render',status:'PASS'},{name:'didactic',status:'REVIEW'}],reviewFindings:[{code:'DIDACTIC_REVIEW',count:1}]};
  const url=origin+'/api/teacherGeneration?id='+jobId+'&file=pdf';
- const f=fixture();f.store.get=async()=>({...job,status:'needs_review',result});
+ const f=fixture();f.store.get=async()=>({...job,delivery_mode:'legacy',status:'needs_review',result});
  assert.equal((await handleTeacherGeneration(new Request(url),f.deps)).status,200);
  for(const change of [{authoringProfile:'unknown'},{renderingChecksPassed:false},{humanReviewRequired:false},{checks:[]},{checks:[{status:'FAIL'}]},{checks:[{status:'SKIP'}]},{automatedChecksPassed:true,checks:[{status:'FAIL'}]}]) {
-  f.calls.length=0;f.store.get=async()=>({...job,status:'needs_review',result:{...result,...change}});
+  f.calls.length=0;f.store.get=async()=>({...job,delivery_mode:'legacy',status:'needs_review',result:{...result,...change}});
   await code(await handleTeacherGeneration(new Request(url),f.deps),409,'DRAFT_NOT_AVAILABLE');
   assert.ok(!f.calls.includes('download'));
  }
@@ -268,7 +272,7 @@ test('invalid input and cross-origin POST cannot wake, while job and download GE
   }
   for (const suffix of ['', '&file=pdf', '&file=docx']) {
     const f = fixture(); f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
-    f.store.get = async () => { f.calls.push('get'); return { ...job, status: 'needs_review', result: { automatedChecksPassed: true } }; };
+    f.store.get = async () => { f.calls.push('get'); return { ...job, delivery_mode: 'legacy', status: 'needs_review', result: { automatedChecksPassed: true } }; };
     assert.equal((await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration?id=' + jobId + suffix), f.deps)).status, 200);
     assert.ok(!f.calls.includes('wake'));
   }
@@ -341,7 +345,7 @@ test('a duplicate-key race returns the original job only when request hashes mat
 });
 
 test('offline or unsupported worker capability prevents bot and enqueue', async () => {
-  const offline = fixture(); offline.store.health = async () => ({ online: false, capabilities: { acceptedIntakeVersions: [2], topics: [] } });
+  const offline = fixture(); offline.store.health = async () => ({ online: false, capabilities: { browserDeliveryVersion:1, acceptedIntakeVersions: [2], topics: [] } });
   await code(await handleTeacherGeneration(post(), offline.deps), 503, 'GENERATOR_OFFLINE');
   assert.ok(!offline.calls.includes('bot') && !offline.calls.includes('enqueue'));
   for (const changed of [{ lessonGoal: 'assessment' }, { explicitShortSheet: true }, { topicId: 'ג09' }, { level: 'a' }, { questionCount: 13 }]) {
@@ -350,7 +354,7 @@ test('offline or unsupported worker capability prevents bot and enqueue', async 
   }
   for (const changed of [{ enabled: false }, { e2eVerified: false }, { levels: [] }, { questionCounts: [] }]) {
     const f = fixture();
-    f.store.health = async () => ({ online: true, capabilities: { acceptedIntakeVersions: [2], topics: [{ topicId: 'ג10', gradeNumber: 3,
+    f.store.health = async () => ({ online: true, capabilities: { browserDeliveryVersion:1, acceptedIntakeVersions: [2], topics: [{ topicId: 'ג10', gradeNumber: 3,
       enabled: true, e2eVerified: true, levels: ['b'], questionCounts: [12], ...changed }] } });
     await code(await handleTeacherGeneration(post(), f.deps), 422, 'TOPIC_NOT_SUPPORTED_YET');
     assert.ok(!f.calls.includes('bot') && !f.calls.includes('enqueue'));
@@ -375,7 +379,7 @@ test('draft downloads require a completed review-state job and passing automated
     assert.ok(!f.calls.includes('download'));
   }
   for (const [kind, mime] of [['pdf', 'application/pdf'], ['docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']]) {
-    const f = fixture(); f.store.get = async () => { f.calls.push('get'); return { ...job, status: 'needs_review', result: { automatedChecksPassed: true } }; };
+    const f = fixture(); f.store.get = async () => { f.calls.push('get'); return { ...job, delivery_mode: 'legacy', status: 'needs_review', result: { automatedChecksPassed: true } }; };
     const response = await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration?id=' + jobId + '&file=' + kind), f.deps);
     assert.equal(response.status, 200); assert.equal(await response.text(), 'PDF');
     assert.equal(response.headers.get('content-type'), mime);
@@ -390,7 +394,7 @@ test('draft downloads require a completed review-state job and passing automated
 });
 
 test('download IDs, file kinds and missing or oversized response lengths fail closed', async () => {
-  const f = fixture(); f.store.get = async () => ({ ...job, status: 'needs_review', result: { automatedChecksPassed: true } });
+  const f = fixture(); f.store.get = async () => ({ ...job, delivery_mode: 'legacy', status: 'needs_review', result: { automatedChecksPassed: true } });
   await code(await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration?id=bad&file=pdf'), f.deps), 400, 'INVALID_JOB');
   await code(await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration?id=' + jobId + '&file=../json'), f.deps), 400, 'INVALID_FILE');
   for (const length of ['', '0', '15728641', 'NaN']) {
@@ -421,7 +425,7 @@ test('store reads use the user token; only enqueue uses the server key, and path
 
 test('store heartbeat expires, rejects future clocks, and provider errors reveal no SQL or secrets', async () => {
   for (const [date, expected] of [[Date.now(), true], [Date.now() - 100000, false], [Date.now() + 30000, false], [NaN, false]] as const) {
-    const store = createGenerationStore('token', async () => Response.json([{ updated_at: Number.isFinite(date) ? new Date(date).toISOString() : 'bad', capabilities: { acceptedIntakeVersions: [2] } }]));
+    const store = createGenerationStore('token', async () => Response.json([{ updated_at: Number.isFinite(date) ? new Date(date).toISOString() : 'bad', capabilities: { browserDeliveryVersion:1, acceptedIntakeVersions: [2] } }]));
     assert.equal((await store.health()).online, expected);
   }
   const store = createGenerationStore('token', async () => new Response('secret SQL row', { status: 500 }));
@@ -473,7 +477,7 @@ test('insufficient minority division facts fail before any store call or paid jo
 
 test('completed legacy job remains readable and downloadable without intake revalidation', async () => {
   const f=fixture(); const old={...lesson,version:1}; delete (old as any).lessonBoundary;
-  f.store.get=async()=>({...job,lesson:old,status:'needs_review',result:{automatedChecksPassed:true}});
+  f.store.get=async()=>({...job,delivery_mode:'legacy',lesson:old,status:'needs_review',result:{automatedChecksPassed:true}});
   assert.equal((await handleTeacherGeneration(new Request(origin+'/api/teacherGeneration?id='+jobId),f.deps)).status,200);
   assert.equal((await handleTeacherGeneration(new Request(origin+'/api/teacherGeneration?id='+jobId+'&file=pdf'),f.deps)).status,200);
 });
@@ -508,7 +512,7 @@ test('public trial status uses only anonymous window metadata and fails closed',
 test('trial admissions require the actor-safe renderer and a remaining slot; closed history and accepted retries stay readable',async()=>{
   const user='44444444-4444-4444-8444-444444444444';
   const f=fixture();
-  f.deps.authorize=async()=>({ok:true,userId:user,expiresAt:2e9});
+  f.deps.authorize=async()=>({ok:true,userId:user,email:"teacher@example.test",expiresAt:2e9});
   let remaining=5, active=true, marker:number|undefined;
   f.store.quota=async()=>({mode:'trial',totalLimit:5,remainingTotal:remaining,active,
     startsAt:'2026-11-22T15:00:00Z',endsAt:'2026-11-25T15:00:00Z'});
@@ -563,6 +567,7 @@ test('paid monthly subscriber gets 3 sheets / 6 attempts per day, only the 4 mea
   await assert.rejects(store.enqueue({}), e => e instanceof GenerationStoreError && e.code === 'DAILY_ATTEMPT_LIMIT' && e.status === 429);
 
   const fullCaps = {
+    browserDeliveryVersion: 1,
     profile: 'general-skill-source/v1',
     curriculumSha256: GENERATION_CURRICULUM_SHA256,
     acceptedIntakeVersions: [2, 3],
@@ -719,4 +724,77 @@ test('GET /api/teacherGeneration summarizes timingStats without leaking lesson f
   const fallbackBody = await fallbackRes.json();
   assert.equal(fallbackBody.timingStats.sampleCount, 0);
   assert.equal(fallbackBody.timingStats.overall, null);
+});
+
+test('new generation requires an explicit subscribed browser and a compatible worker before taking a credit', async () => {
+  for (const flags of [{ deliveryMode: undefined }, { deliveryMode: 'legacy' }, { deliveryReady: undefined }, { deliveryReady: 'true' }]) {
+    const f = fixture();
+    await code(await handleTeacherGeneration(post(input(flags)), f.deps), 409, 'BROWSER_DELIVERY_REQUIRED');
+    assert.deepEqual(f.calls,['auth']);
+  }
+  for (const marker of [undefined, 0, '1', 2]) {
+    const f = fixture();
+    const health = await f.store.health();
+    f.store.health = async () => ({ ...health, capabilities:{ ...health.capabilities, browserDeliveryVersion: marker } }) as any;
+    await code(await handleTeacherGeneration(post(), f.deps), 503, 'GENERATOR_OFFLINE');
+    assert.ok(!f.calls.includes('bot') && !f.calls.includes('enqueue'));
+  }
+  const f = fixture();
+  f.store.enqueue = async row => {
+    assert.equal(row.delivery_mode, 'browser-v1');
+    assert.equal(row.owner_id, owner);
+    assert.equal(row.request_key, requestKey);
+    return job;
+  };
+  const response = await handleTeacherGeneration(post(), f.deps);
+  assert.equal(response.status, 202);
+  assert.equal((await response.json()).job.delivery_mode, 'browser-v1');
+});
+
+test('a key already used by an archived request cannot change delivery mode, even on a concurrent retry', async () => {
+  for (const race of [false,true]) {
+    const f = fixture();
+    let reads = 0;
+    f.store.findRequest = async () => (++reads === 1 && race) ? null : { ...job, delivery_mode: 'legacy' };
+    f.store.enqueue = async () => { throw new GenerationStoreError('REQUEST_CONFLICT',409); };
+    await code(await handleTeacherGeneration(post(), f.deps), 409, 'REQUEST_CONFLICT');
+    assert.equal(reads,race ? 2 : 1);
+  }
+});
+
+test('browser jobs and unknown modes never access the private artifact bucket, even with passing checks', async () => {
+  for (const mode of ['browser-v1', undefined, 'other']) for (const kind of ['pdf','docx']) {
+    const f = fixture();
+    f.store.get = async () => ({ ...job, delivery_mode:mode, status:'needs_review', result:{ automatedChecksPassed:true } });
+    await code(await handleTeacherGeneration(new Request(origin+'/api/teacherGeneration?id='+jobId+'&file='+kind), f.deps),409,'DRAFT_NOT_AVAILABLE');
+    assert.ok(!f.calls.includes('download'));
+  }
+});
+
+test('receipt posts only two verified digest records under the signed-in account, without reserving or waking a worker', async () => {
+  const artifacts = ['pdf','docx'].map(kind=>({kind,bytes:1034,sha256:'f'.repeat(64)}));
+  const payload = {action:'deliveryReceived',id:jobId,requestKey,artifacts};
+  const f = fixture();
+  f.store.acknowledgeDelivery = async (id,key,files) => {
+    f.calls.push('receipt'); assert.equal(id,jobId); assert.equal(key,requestKey); assert.deepEqual(files,artifacts); return true;
+  };
+  assert.equal((await handleTeacherGeneration(post({...payload,artifacts:artifacts.map(item=>({...item,untrusted:'omitted'}))}),f.deps)).status,200);
+  assert.deepEqual(f.calls,['auth','receipt']);
+  for (const invalid of [[],[artifacts[0],artifacts[0]],[artifacts[0],{...artifacts[1],sha256:'x'}],
+    [artifacts[0],{...artifacts[1],bytes:'32'}],[artifacts[0],{...artifacts[1],bytes:15728641}]]) {
+    f.calls.length=0;
+    await code(await handleTeacherGeneration(post({...payload,artifacts:invalid}),f.deps),400,'INVALID_DELIVERY_RECEIPT');
+    assert.deepEqual(f.calls,['auth']);
+  }
+  await code(await handleTeacherGeneration(post(payload,{origin:'https://other.example'}),f.deps),403,'ORIGIN_NOT_ALLOWED');
+  f.store.acknowledgeDelivery = async()=>false;
+  await code(await handleTeacherGeneration(post(payload),f.deps),409,'DELIVERY_RECEIPT_REJECTED');
+  const store = createGenerationStore('user-token',async (input,init)=>{
+    assert.equal(new URL(String(input)).pathname,'/rest/v1/rpc/noam_teacher_generation_received');
+    assert.equal(new Headers(init?.headers).get('authorization'),'Bearer user-token');
+    assert.deepEqual(JSON.parse(String(init?.body)),{p_job_id:jobId,p_request_key:requestKey,p_artifacts:artifacts});
+    return Response.json(true);
+  });
+  assert.equal(await store.acknowledgeDelivery(jobId,requestKey,[
+    {kind:'pdf',bytes:1034,sha256:'f'.repeat(64)},{kind:'docx',bytes:1034,sha256:'f'.repeat(64)}]),true);
 });

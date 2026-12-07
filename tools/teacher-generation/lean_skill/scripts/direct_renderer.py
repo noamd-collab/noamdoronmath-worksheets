@@ -185,7 +185,7 @@ def _clean_env() -> dict[str, str]:
     env = {
         k: v
         for k, v in os.environ.items()
-        if k in ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "DYLD_FALLBACK_LIBRARY_PATH", "FONTCONFIG_PATH")
+        if k in ("PATH", "HOME", "TMPDIR", "TEMP", "TMP", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "LANG", "LC_ALL", "DYLD_FALLBACK_LIBRARY_PATH", "FONTCONFIG_PATH")
     }
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     if sys.platform == "darwin":

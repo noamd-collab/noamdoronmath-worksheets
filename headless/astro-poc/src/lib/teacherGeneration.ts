@@ -1,7 +1,7 @@
 import { teacherAccessFailure, TEACHER_PRIVATE_HEADERS, type TeacherAccessResult } from './teacherAccess';
 import { requirePaidTeacher } from './teacherEntitlement';
 import { sameOriginTeacherMutation } from './teacherSession';
-import { createGenerationStore, generationSessionToken, GenerationStoreError, uuid, workerAcceptsCurrentIntake, workerAcceptsCurriculumIntake, type GenerationQuota } from './teacherGenerationStore';
+import { BROWSER_DELIVERY_MODE, createGenerationStore, generationSessionToken, GenerationStoreError, uuid, workerAcceptsCurrentIntake, workerAcceptsCurriculumIntake, type GenerationQuota, type DeliveryDigest } from './teacherGenerationStore';
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
 import { summarizeGenerationTimings } from './teacherGenerationEstimate';
 import type { TeacherWorkerWake } from './teacherWorkerWake';
@@ -60,6 +60,16 @@ function scopeCapabilitiesForQuota(capabilities: any, quota: GenerationQuota): a
 function paidQuotaExhausted(quota: GenerationQuota): boolean {
   return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0);
 }
+function receiptDigests(input: unknown): DeliveryDigest[] | null {
+  if (!Array.isArray(input) || input.length !== 2) return null;
+  const files: DeliveryDigest[] = [];
+  for (const item of input) {
+    if (!item || (item.kind !== 'pdf' && item.kind !== 'docx') || !Number.isSafeInteger(item.bytes) ||
+      item.bytes < 1 || item.bytes > 15728640 || typeof item.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(item.sha256)) return null;
+    files.push({ kind:item.kind, bytes:item.bytes, sha256:item.sha256 });
+  }
+  return files[0].kind === files[1].kind ? null : files;
+}
 async function boundedBody(request: Request): Promise<string | null> {
   if(!request.body)return '';
   const reader=request.body.getReader(), decoder=new TextDecoder('utf-8',{fatal:true});
@@ -113,7 +123,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       const kind = query.get('file');
       if (!kind) return reply({ ok: true, job });
       if (kind !== 'pdf' && kind !== 'docx') return error('INVALID_FILE');
-      if (job.status !== 'needs_review' || !isTeacherGenerationDraftReady(job.result)) return error('DRAFT_NOT_AVAILABLE', 409);
+      if (job.delivery_mode !== 'legacy' || job.status !== 'needs_review' || !isTeacherGenerationDraftReady(job.result)) return error('DRAFT_NOT_AVAILABLE', 409);
       const file = await store.download(access.userId, id, kind);
       if (!file.ok) return error('DRAFT_NOT_AVAILABLE', 503);
       const length = Number(file.headers.get('content-length'));
@@ -124,7 +134,6 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
         'Content-Security-Policy': "default-src 'none'; sandbox allow-downloads",
       } });
     }
-    if (!deps.enqueueKey && !deps.store) return error('GENERATION_UNAVAILABLE', 503);
     if (!request.headers.get('content-type')?.startsWith('application/json')) return error('INVALID_REQUEST', 415);
     const declared = Number(request.headers.get('content-length') || 0);
     if (!Number.isFinite(declared) || declared < 0 || declared > 24000) return error('REQUEST_TOO_LARGE', 413);
@@ -133,12 +142,21 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
     let input: any;
     try { input = JSON.parse(text); } catch { return error('INVALID_REQUEST'); }
     if (!input || Array.isArray(input) || !uuid(input.requestKey)) return error('INVALID_REQUEST');
+    if (input.action === 'deliveryReceived') {
+      const files = receiptDigests(input.artifacts);
+      if (!uuid(input.id) || !files) return error('INVALID_DELIVERY_RECEIPT');
+      return await store.acknowledgeDelivery(input.id, input.requestKey, files)
+        ? reply({ ok: true }) : error('DELIVERY_RECEIPT_REJECTED', 409);
+    }
+    if (input.action !== undefined) return error('INVALID_REQUEST');
+    if (!deps.enqueueKey && !deps.store) return error('GENERATION_UNAVAILABLE', 503);
+    if (input.deliveryMode !== BROWSER_DELIVERY_MODE || input.deliveryReady !== true) return error('BROWSER_DELIVERY_REQUIRED', 409);
     const checked = validateTeacherGenerationIntake(input.lesson, await deps.loadCurriculum());
     if (!checked.ok) return reply({ ok: false, code: 'LESSON_INVALID', issues: checked.issues }, 422);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(checked.value)));
     const requestHash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
     const existing = await store.findRequest(input.requestKey);
-    if (existing) return existing.request_hash === requestHash
+    if (existing) return existing.delivery_mode === BROWSER_DELIVERY_MODE && existing.request_hash === requestHash
       ? reply({ ok: true, job: existing, reused: true, ...await queuedDispatch(existing, deps.wake) }) : error('REQUEST_CONFLICT', 409);
     const quota = await store.quota();
     if (!quota.active) return error('TRIAL_CLOSED', 403);
@@ -159,7 +177,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       if (!launch || checked.value.gradeNumber !== launch.gradeNumber ||
         !launch.levels.includes(checked.value.level as any) ||
         !launch.questionCounts.includes(checked.value.questionCount) ||
-        !launch.goals.includes(checked.value.lessonGoal) ||
+        !launch.goals.some(goal => goal === checked.value.lessonGoal) ||
         checked.value.explicitShortSheet) {
         return error('TOPIC_NOT_SUPPORTED_YET', 422);
       }
@@ -181,13 +199,13 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       !['practice', 'review'].includes(checked.value.lessonGoal) || checked.value.explicitShortSheet) return error('TOPIC_NOT_SUPPORTED_YET', 422);
     if (!await deps.verifyBot(input.botToken)) return error('BOT_VERIFICATION_FAILED', 403);
     try {
-      const job = await store.enqueue({ owner_id: access.userId, request_key: input.requestKey, request_hash: requestHash, lesson: checked.value });
+      const job = await store.enqueue({ owner_id: access.userId, request_key: input.requestKey, request_hash: requestHash, delivery_mode: BROWSER_DELIVERY_MODE, lesson: checked.value });
       return reply({ ok: true, job, ...await queuedDispatch(job, deps.wake) }, 202);
     } catch (e) {
       // A network retry with the same key never starts a second paid task.
       if (e instanceof GenerationStoreError && e.code === 'REQUEST_CONFLICT') {
         const raced = await store.findRequest(input.requestKey);
-        if (raced?.request_hash === requestHash) return reply({ ok: true, job: raced, reused: true, ...await queuedDispatch(raced, deps.wake) });
+        if (raced?.delivery_mode === BROWSER_DELIVERY_MODE && raced.request_hash === requestHash) return reply({ ok: true, job: raced, reused: true, ...await queuedDispatch(raced, deps.wake) });
       }
       throw e;
     }

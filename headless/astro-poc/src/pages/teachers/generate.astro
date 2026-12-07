@@ -59,7 +59,7 @@ const locked = access.ok && access.entitlement !== 'owner' && !PAID_GENERATION_O
     <li data-stage="checking">בדיקות</li>
     <li data-stage="rendering">PDF ו־Word</li>
    </ol>
-   <p class="live-reassure">אפשר לצאת מהעמוד ולחזור למעקב — הדף המוכן יופיע ב״הדפים שלי״.</p>
+   <p class="live-reassure">השאירו את העמוד פתוח עד שיופיעו הקבצים להורדה או לשמירה ב־Google Drive.</p>
   </section>
   <div id="generation-creator">
   <form id="generation-form" data-draft-owner={access.userId} novalidate>
@@ -115,15 +115,19 @@ const locked = access.ok && access.entitlement !== 'owner' && !PAID_GENERATION_O
    </fieldset>
    <div class="wizard-navigation"><button id="wizard-back" type="button" hidden>חזרה</button><button class="primary" id="plan-button" type="submit" disabled>המשך</button></div>
   </form>
-  <section id="generation-plan" hidden aria-labelledby="plan-title"><p class="wizard-progress">שלב 5 מתוך 5 · אישור</p><h2 id="plan-title" tabindex="-1">זה הדף שנכין</h2><dl id="plan-details"></dl><p>תיווצר טיוטה חדשה עם תשובות. לפני השימוש בכיתה יש לעיין בניסוח, בהתאמה לשיעור ובתצוגת PDF ו־Word.</p><div class="actions"><button id="create-button" class="primary" type="button" aria-describedby="generation-quota">יצירת טיוטה חדשה</button><button id="edit-plan" type="button">שינוי הפרטים</button></div></section>
+  <section id="generation-plan" hidden aria-labelledby="plan-title"><p class="wizard-progress">שלב 5 מתוך 5 · אישור</p><h2 id="plan-title" tabindex="-1">זה הדף שנכין</h2><dl id="plan-details"></dl><p>תיווצר טיוטה חדשה עם תשובות. יש להשאיר את העמוד פתוח עד לקבלת הקבצים ולבדוק את הטיוטה לפני שימוש בכיתה.</p><div id="generation-drive-choice"></div><div class="actions"><button id="create-button" class="primary" type="button" aria-describedby="generation-quota">יצירת טיוטה חדשה</button><button id="edit-plan" type="button">שינוי הפרטים</button></div></section>
   </div>
+  <section id="generation-received" aria-label="הקבצים שהתקבלו בדפדפן" hidden></section>
   <p id="generation-status" role="status" aria-live="polite"></p>
-  <details id="generation-history" class="generation-history" open={historyRequested}><summary id="history-title">הדפים שלי</summary><p id="history-empty">הדפים שתיצור יופיעו כאן. יצירת דף אינה מסמנת שהחומר כבר נלמד בכיתה.</p><div id="generation-jobs"></div></details>
+  <details id="generation-history" class="generation-history" open={historyRequested}><summary id="history-title">הדפים שלי</summary><p id="history-empty">כאן מופיעים דפים שנשמרו בעבר באתר. דפים חדשים מתקבלים בחלון היצירה.</p><div id="generation-jobs"></div></details>
  </main>
  <script src="/noam-learning-config.js" defer></script>
  <script src="/vendor/supabase-2.116.0.js" defer></script>
  <script src="/teachers/auth.js?v=20261204-site-account-2" defer></script>
- <script src="/teachers/generation-v3.js" defer></script>
+ <script src="/teachers/personal-drive.js?v=20261207-1" defer></script>
+ <script src="/teachers/personal-drive-ui.js?v=20261207-1" defer></script>
+ <script src="/teachers/generation-delivery.js?v=20261207-1" defer></script>
+ <script src="/teachers/generation-v3.js?v=20261207-drive" defer></script>
  <link rel="stylesheet" href="/teachers/generation.css" />
  </Fragment> : locked ? <main id="generation" class="generator-coming-soon" dir="rtl" aria-labelledby="coming-soon-title" data-generator-locked>
   <p class="coming-soon-label">אזור המורים</p>

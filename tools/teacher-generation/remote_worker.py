@@ -13,14 +13,22 @@ the claim. A sheet may fail; it never prints a question that a check refused.
 """
 from __future__ import annotations
 import argparse
+import base64
+import fcntl
+import plistlib
+import subprocess
 import hashlib
 import json
 import os
 import re
 import signal
+import shutil
+import stat
 import ssl
+import sys
 import certifi
 import threading
+import tempfile
 import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -64,7 +72,7 @@ class Remote:
         self._key=key
         self._opener=build_opener(NoRedirect(), HTTPSHandler(context=ssl.create_default_context(cafile=certifi.where())))
     def call(self, path, method='GET', value=None, raw=None, mime=None, prefer=None):
-        if not path.startswith(('/rest/v1/','/storage/v1/')): raise RuntimeError('REMOTE_PATH_DENIED')
+        if path != '/realtime/v1/api/broadcast' and not path.startswith(('/rest/v1/','/storage/v1/')): raise RuntimeError('REMOTE_PATH_DENIED')
         body=raw if raw is not None else json.dumps(value,ensure_ascii=False).encode() if value is not None else None
         headers={'apikey':self._key,'Authorization':'Bearer '+self._key,'Content-Type':mime or 'application/json'}
         if prefer: headers['Prefer']=prefer
@@ -72,7 +80,7 @@ class Remote:
             with self._opener.open(Request(ORIGIN+path,data=body,headers=headers,method=method),timeout=30) as response:
                 data=response.read(256001)
                 if len(data)>256000: raise RuntimeError('REMOTE_RESPONSE_TOO_LARGE')
-                return json.loads(data) if data else None
+                return None if path == '/realtime/v1/api/broadcast' else json.loads(data) if data else None
         except HTTPError as e:
             # Provider response bodies may contain database details; never log them.
             raise RuntimeError('REMOTE_HTTP_'+str(e.code)) from None
@@ -94,9 +102,140 @@ def check_transport(remote):
     rows = remote.call('/rest/v1/noam_teacher_generation_jobs?select=id,owner_id,lesson,status,phase,result,error_code,lease_token,lease_until,updated_at&limit=0')
     if rows != []: raise RuntimeError('QUEUE_NOT_READY')
 
+def browser_ram_root():
+    """Use a verified Linux memory mount or an attached macOS memory-backed image."""
+    try:
+        default = '/Volumes/NoamTeacherRAM' if sys.platform=='darwin' else '/dev/shm'
+        root = Path(os.environ.get('TEACHER_BROWSER_RAM_DIR') or default).resolve(strict=True)
+        if not root.is_dir() or not os.access(root,os.W_OK | os.X_OK):
+            return None
+        if sys.platform=='darwin':
+            def info(*cmd):
+                data=subprocess.check_output(cmd,timeout=4,stderr=subprocess.DEVNULL)
+                return plistlib.loads(data)
+            volume=info('/usr/sbin/diskutil','info','-plist',str(root))
+            device=volume.get('DeviceNode')
+            mount=volume.get('MountPoint')
+            if not isinstance(device,str) or not isinstance(mount,str) or not root.is_relative_to(Path(mount)):
+                return None
+            for image in info('/usr/bin/hdiutil','info','-plist').get('images',[]):
+                if re.fullmatch(r'ram://[0-9]+',str(image.get('image-path',''))) and any(
+                        e.get('dev-entry')==device for e in image.get('system-entities',[])):
+                    return root
+            return None
+        # Bind the decision to the kernel's mount ID for this directory. A
+        # pathname can have multiple mountinfo entries after a bind/remount.
+        fd=os.open(root,os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            mount_info=Path('/proc/self/fdinfo/'+str(fd)).read_text()
+            match=re.search(r'^mnt_id:\s*(\d+)$',mount_info,re.MULTILINE)
+            if not match: return None
+            for line in Path('/proc/self/mountinfo').read_text().splitlines():
+                left,right=line.split(' - ',1)
+                if left.split()[0]==match.group(1) and right.split()[0] in ('tmpfs','ramfs'):
+                    return root
+        finally:
+            os.close(fd)
+    except (OSError, IndexError, ValueError, subprocess.SubprocessError, plistlib.InvalidFileException):
+        pass
+    return None
+
+
+SCRATCH_PREFIX='noam-owned-teacher-generation-v1-'
+SCRATCH_LOCK='.worker-lock'
+
+
+def clean_abandoned_scratch(root):
+    """Clean only our locked RAM workspace after an abnormal worker exit."""
+    for directory in root.glob(SCRATCH_PREFIX+'*'):
+        try:
+            info=directory.lstat()
+            if not stat.S_ISDIR(info.st_mode) or stat.S_IMODE(info.st_mode)!=0o700 or info.st_uid!=os.geteuid(): continue
+            fd=os.open(directory/SCRATCH_LOCK,os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                marker=os.fstat(fd)
+                if not stat.S_ISREG(marker.st_mode) or marker.st_uid!=os.geteuid() or marker.st_nlink!=1: continue
+                fcntl.flock(fd,fcntl.LOCK_EX | fcntl.LOCK_NB)
+                shutil.rmtree(directory)
+            finally:
+                os.close(fd)
+        except (OSError,ValueError):
+            continue
+
+
+@contextmanager
+def browser_scratch():
+    root = browser_ram_root()
+    if not root:
+        raise RuntimeError('BROWSER_RAM_UNAVAILABLE')
+    # A worker runs one job at a time. Native subprocesses and Python's cached
+    # temp directory must use the same memory volume as the final artifacts.
+    clean_abandoned_scratch(root)
+    with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, dir=root) as folder, (Path(folder)/'.opening').open('x') as lock:
+        fcntl.flock(lock.fileno(),fcntl.LOCK_EX)
+        temporary = Path(folder)
+        # Publish the recovery marker atomically after acquiring its lock and
+        # before the first document or model response can enter the directory.
+        os.replace(lock.name,temporary/SCRATCH_LOCK)
+        names = ('TMPDIR','TEMP','TMP','XDG_CACHE_HOME','XDG_CONFIG_HOME','XDG_DATA_HOME')
+        previous = {key:os.environ.get(key) for key in names}
+        previous_tempdir = tempfile.tempdir
+        try:
+            for key in names:
+                destination = temporary / key.lower()
+                destination.mkdir(mode=0o700)
+                os.environ[key] = str(destination)
+            tempfile.tempdir = os.environ['TMPDIR']
+            yield temporary
+        finally:
+            tempfile.tempdir = previous_tempdir
+            for key, value in previous.items():
+                if value is None: os.environ.pop(key, None)
+                else: os.environ[key] = value
+
+
+CHUNK_BYTES = 49152
+
+
+def broadcast_artifact(remote, job, kind, blob, lost):
+    topic = 'teacher-delivery:' + job['owner_id'] + ':' + job['request_key']
+    batch = []
+    deadline = time.monotonic() + 150
+    for index, start in enumerate(range(0, len(blob), CHUNK_BYTES)):
+        payload = {'v':1, 'jobId':job['id'], 'requestKey':job['request_key'], 'kind':kind,
+                   'size':len(blob), 'index':index,
+                   'data':base64.b64encode(blob[start:start+CHUNK_BYTES]).decode('ascii')}
+        batch.append({'topic':topic, 'event':'worksheet-chunk', 'private':True, 'payload':payload})
+        if len(batch) == 3 or start + CHUNK_BYTES >= len(blob):
+            if lost.is_set() or time.monotonic() >= deadline: raise RuntimeError('BROWSER_DELIVERY_INTERRUPTED')
+            remote.call('/realtime/v1/api/broadcast','POST',{'messages':batch})
+            batch = []
+
+
+def deliver_to_browser(remote, job, files, manifest, lost):
+    topic='teacher-delivery:'+job['owner_id']+':'+job['request_key']
+    receipt_path=('/rest/v1/noam_teacher_generation_jobs?id=eq.'+job['id']+'&owner_id=eq.'+job['owner_id']
+                  +'&status=eq.running&lease_token=eq.'+job['lease_token']+'&select=delivery_receipt&limit=1')
+    expected=sorted(manifest,key=lambda item:item['kind'])
+    for attempt in range(2):
+        for kind,blob in files:
+            broadcast_artifact(remote,job,kind,blob,lost)
+        remote.call('/realtime/v1/api/broadcast','POST',{'messages':[{
+            'topic':topic,'event':'worksheet-manifest','private':True,
+            'payload':{'v':1,'jobId':job['id'],'requestKey':job['request_key'],'artifacts':manifest}}]})
+        for poll in range(7):
+            if lost.is_set(): raise RuntimeError('JOB_LEASE_LOST')
+            rows=remote.call(receipt_path)
+            if not isinstance(rows,list) or len(rows)!=1: raise RuntimeError('JOB_LEASE_LOST')
+            receipt=rows[0].get('delivery_receipt')
+            if isinstance(receipt,list) and sorted(receipt,key=lambda item:item['kind'])==expected: return
+            if poll<6: lost.wait(2)
+    raise GenerationError('BROWSER_DELIVERY_INTERRUPTED','The current tab did not confirm both artifacts')
+
+
 def heartbeat(remote):
     remote.call('/rest/v1/noam_teacher_generation_workers?on_conflict=id','POST',
-                {'id':'primary','updated_at':utc().isoformat(),'capabilities':{**capabilities(),'trialActorIsolation':1}},prefer='resolution=merge-duplicates')
+                {'id':'primary','updated_at':utc().isoformat(),'capabilities':{**capabilities(),'trialActorIsolation':1, **({'browserDeliveryVersion':1} if browser_ram_root() else {})}},prefer='resolution=merge-duplicates')
 
 def update_job(remote, job, values):
     for key in ('id','owner_id','lease_token'):
@@ -534,6 +673,16 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
 
 
 def process_job(remote, job, root, *, enable_skill_revision=ENABLE_SKILL_REVISION):
+    mode = job.get('delivery_mode', 'legacy')
+    if mode == 'browser-v1':
+        if not UUID.fullmatch(str(job.get('request_key',''))): raise RuntimeError('INVALID_JOB_ID')
+        with browser_scratch() as scratch:
+            return render_claim(remote, job, scratch, enable_skill_revision=enable_skill_revision)
+    if mode != 'legacy': raise RuntimeError('UNSUPPORTED_DELIVERY')
+    return render_claim(remote, job, root, enable_skill_revision=enable_skill_revision)
+
+
+def render_claim(remote, job, root, *, enable_skill_revision):
     if not all(isinstance(job.get(key), str) and UUID.fullmatch(job[key]) for key in ('owner_id','id')):
         raise RuntimeError('INVALID_JOB_ID')
     if job.get('status')!='running' or not UUID.fullmatch(str(job.get('lease_token',''))): raise RuntimeError('JOB_LEASE_LOST')
@@ -577,17 +726,24 @@ def process_job(remote, job, root, *, enable_skill_revision=ENABLE_SKILL_REVISIO
         # Bind private uploads to the durable claim again after the potentially long render.
         update_job(remote,job,{'phase':'checking'})
         published=[]
+        verified_files=[]
         for item in artifacts:
             if (artifact_root/item['path']).is_symlink(): raise RuntimeError('ARTIFACT_PATH_DENIED')
             path=(artifact_root/item['path']).resolve()
             if not path.is_relative_to(artifact_root) or path.is_symlink(): raise RuntimeError('ARTIFACT_PATH_DENIED')
+            if not 0 < path.stat().st_size <= ARTIFACT_LIMIT: raise RuntimeError('ARTIFACT_HASH_MISMATCH')
             blob=path.read_bytes()
             if not 0<len(blob)<=ARTIFACT_LIMIT or hashlib.sha256(blob).hexdigest()!=item['sha256']: raise RuntimeError('ARTIFACT_HASH_MISMATCH')
-            mime='application/pdf' if item['kind']=='pdf' else 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-            remote.call('/storage/v1/object/'+BUCKET+'/'+job['owner_id']+'/'+job['id']+'/sheet.'+item['kind'],'POST',raw=blob,mime=mime)
+            verified_files.append((item['kind'], blob))
             published.append({'kind':item['kind'],'sha256':item['sha256'],'bytes':len(blob)})
-        # Paths/logs/model source stay on the private worker; browser gets only
-        # bounded provenance and the exact two artifacts, never public URLs.
+        if job.get('delivery_mode') == 'browser-v1':
+            deliver_to_browser(remote,job,verified_files,published,lost)
+        else:
+            for kind, blob in verified_files:
+                mime='application/pdf' if kind=='pdf' else 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                remote.call('/storage/v1/object/'+BUCKET+'/'+job['owner_id']+'/'+job['id']+'/sheet.'+kind,'POST',raw=blob,mime=mime)
+        # The terminal row carries quality metadata and digests. Browser-mode files
+        # live only in this job's verified RAM scratch until the context exits.
         result={'version':1,'automatedChecksPassed':manifest.get('automatedChecksPassed') is True,'humanReviewRequired':True,'skill':manifest['skill'],
                 'artifacts':published,'checks':[{'name':s['name'],'status':s['status']} for s in manifest['steps']]}
         if general:
@@ -613,6 +769,10 @@ def process_job(remote, job, root, *, enable_skill_revision=ENABLE_SKILL_REVISIO
             if len(json.dumps(result,ensure_ascii=False).encode())>RESULT_LIMIT:
                 # Keep the notes and their counts; the positions are also printed on the sheet's key.
                 for entry in result['teacherNotes']: entry.pop('items',None)
+        if job.get('delivery_mode')=='browser-v1':
+            result={key:result[key] for key in ('artifacts','checks','automatedChecksPassed','renderingChecksPassed',
+                    'authoringProfile','humanReviewRequired') if key in result}
+            result['checks']=[{'status':step['status']} for step in result['checks']]
         if lost.is_set(): raise RuntimeError('JOB_LEASE_LOST')
         stop.set();thread.join(timeout=3)
         update_job(remote,job,{'status':'needs_review','phase':'needs_review','result':result,'lease_token':None,'lease_until':None})
@@ -624,7 +784,7 @@ def process_job(remote, job, root, *, enable_skill_revision=ENABLE_SKILL_REVISIO
 
 def load_env(path):
     allowed={'QWEN_API_KEY','DASHSCOPE_API_KEY','QWEN_BASE_URL','QWEN_MODEL','TEACHER_GENERATION_SERVICE_KEY','ELEMENTARY_SKILL_PATH','MIDDLE_SKILL_PATH',
-             'LEAN_SKILL_PATH','LEAN_MIDDLE_SKILL_PATH',
+             'LEAN_SKILL_PATH','LEAN_MIDDLE_SKILL_PATH','TEACHER_BROWSER_RAM_DIR',
              # The author switch and the selected provider's own credential and model (provider.author_config).
              'TEACHER_AUTHOR_PROVIDER','GEMINI_API_KEY','GEMINI_MODEL','OPENAI_API_KEY','OPENAI_MODEL',
              'ZAI_API_KEY','ZAI_OAUTH_TOKEN','ZAI_REFRESH_TOKEN','ZAI_MODEL','ZAI_BASE_URL','ZAI_REASONING_EFFORT',
@@ -668,6 +828,8 @@ def run_worker(args, shutdown):
     except Exception:
         print(json.dumps({'event':'worker_not_ready'}),flush=True)
         raise SystemExit(1)
+    ram=browser_ram_root()
+    if ram: clean_abandoned_scratch(ram)
     root=Path(args.work_dir).resolve();root.mkdir(parents=True,exist_ok=True);root.chmod(0o700)
     idle_seconds=max(0.0,min(300.0,float(getattr(args,'idle_seconds',0.0) or 0.0)))
     poll_seconds=max(0.5,min(60.0,float(getattr(args,'poll_seconds',5.0) or 5.0)))
@@ -680,9 +842,16 @@ def run_worker(args, shutdown):
             if need_hb:
                 check_transport(remote)
             if shutdown.is_set():return
-            rows=remote.call('/rest/v1/rpc/claim_teacher_generation_job','POST',{})
+            claim_rpc = 'claim_teacher_generation_job_v2' if browser_ram_root() else 'claim_teacher_generation_job'
+            rows=remote.call('/rest/v1/rpc/'+claim_rpc,'POST',{})
             if not isinstance(rows,list) or len(rows)>1 or (rows and not isinstance(rows[0],dict)):
                 raise RuntimeError('QUEUE_NOT_READY')
+            if rows:
+                mode=rows[0].get('delivery_mode')
+                if claim_rpc=='claim_teacher_generation_job_v2' and mode not in ('browser-v1','legacy'):
+                    raise RuntimeError('UNSUPPORTED_DELIVERY')
+                if claim_rpc=='claim_teacher_generation_job' and mode not in ('legacy',None):
+                    raise RuntimeError('UNSUPPORTED_DELIVERY')
             # A recurring claim failure must never keep the UI "online".
             # Existing heartbeats expire after 90 seconds on the website.
             if need_hb or rows:

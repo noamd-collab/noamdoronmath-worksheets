@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline HTTP + renderer resource qualification; not a Render deployment.
 
-Four cases run sequentially. Server entrypoint and child path are unchanged.
+Five cases run sequentially. Server entrypoint and child path are unchanged.
 Only readonly CI mounts substitute the external queue/model, never a production
 environment flag. Docker network-none and synthetic values exclude live I/O.
 """
@@ -13,7 +13,7 @@ import re
 import subprocess
 import time
 
-CASES = ('grade3-division', 'grade7-positive', 'grade7-signed', 'chromium-fallback')
+CASES = ('grade3-division', 'browser-grade3-division', 'grade7-positive', 'grade7-signed', 'chromium-fallback')
 MEMORY = 512 * 1024 * 1024
 BUDGET = 1050  # Includes <=110s preflight and the adapter's <=780s worker bound.
 CGROUP_FILES = ('memory.current', 'memory.peak', 'memory.max', 'memory.swap.max', 'memory.events', 'cpu.max', 'cpu.stat')
