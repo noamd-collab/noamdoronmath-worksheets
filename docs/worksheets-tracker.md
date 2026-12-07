@@ -1,3 +1,11 @@
+## 2026-12-07 — more audit answer corrections and chronology rewording (7 sheets)
+
+This entry follows the 6 December corrections. Six more audit fixes reach the site: two severe (G7-T28 level a 1ד and G9-T13 level a 5ב) and four with wrong reasoning (G7-T27 level a 5ד, G9-T23 level a 6ד and 15ד, G9-T26 level b 19ג). These sheets were held back because the chronology gate (G84) rejected terms their live versions already print. Noam chose to reword those terms. In this entry the rewording touches only answers: G7-T27 level a 18ג, G9-T26 level b 12ג, G9-T21 excellence 5א and G9-T23 excellence 10ה. Question pages are pixel-identical to the live PDF.
+
+Every sheet keeps its catalog ID and is served from `/worksheet-pdfs/corrections/<id>.pdf`. Teacher answer crops were regenerated with the raster and ink-edge checks, and the editable-Word sources carry the new answers. Native exports, Noam AI manifests and Ramzi hint rows do not change.
+
+Sheets where the rewording or the audit fix changes a question go out with the Ramzi rebinding: G8-T55 level a, G9-T13 excellence, G9-T21 level b, G9-T26 level a, G9-T27 excellence, and the reworded G7-T28 levels b and c, G9-T21 level a, G9-T26 excellence and G9-T27 levels a and b.
+
 ## 2026-12-06 — answer corrections from the middle-school audit (21 sheets)
 
 A full audit of the grade 7–9 worksheets checked logic, wording, and whether each final answer fits its question and is correct. This entry corrects 24 final answers in 21 sheets, where the result or the reasoning was wrong. Four of them were severe: G8-T10 excellence 11ד, G7-T35 level b 5ב, G8-T29 level a 16ג and G8-T31 excellence 9ד. Question pages are pixel-identical to the live PDF; only answer pages changed.
