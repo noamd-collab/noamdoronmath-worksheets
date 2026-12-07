@@ -1,3 +1,19 @@
+## 2026-12-07 — more audit answer corrections and chronology rewording (7 sheets)
+
+This entry follows the 6 December corrections. Six more audit fixes reach the site: two severe (G7-T28 level a 1ד and G9-T13 level a 5ב) and four with wrong reasoning (G7-T27 level a 5ד, G9-T23 level a 6ד and 15ד, G9-T26 level b 19ג). These sheets were held back because the chronology gate (G84) rejected terms their live versions already print. Noam chose to reword those terms. In this entry the rewording touches only answers: G7-T27 level a 18ג, G9-T26 level b 12ג, G9-T21 excellence 5א and G9-T23 excellence 10ה. Question pages are pixel-identical to the live PDF.
+
+Every sheet keeps its catalog ID and is served from `/worksheet-pdfs/corrections/<id>.pdf`. Teacher answer crops were regenerated with the raster and ink-edge checks, and the editable-Word sources carry the new answers. Native exports, Noam AI manifests and Ramzi hint rows do not change.
+
+Sheets where the rewording or the audit fix changes a question go out with the Ramzi rebinding: G8-T55 level a, G9-T13 excellence, G9-T21 level b, G9-T26 level a, G9-T27 excellence, and the reworded G7-T28 levels b and c, G9-T21 level a, G9-T26 excellence and G9-T27 levels a and b.
+
+## 2026-12-06 — answer corrections from the middle-school audit (21 sheets)
+
+A full audit of the grade 7–9 worksheets checked logic, wording, and whether each final answer fits its question and is correct. This entry corrects 24 final answers in 21 sheets, where the result or the reasoning was wrong. Four of them were severe: G8-T10 excellence 11ד, G7-T35 level b 5ב, G8-T29 level a 16ג and G8-T31 excellence 9ד. Question pages are pixel-identical to the live PDF; only answer pages changed.
+
+Every sheet keeps its catalog ID. The corrected PDF is served from `/worksheet-pdfs/corrections/<id>.pdf`, as with the G7-T15 correction. Teacher answer crops were regenerated from the new layout, with the raster and ink-edge checks. The editable-Word sources carry the corrected answers. Ramzi hint rows, native exports and Noam AI manifests do not change, because the questions are the same.
+
+Three more corrected sheets change a question or a figure: G7-T32 level b question 11, G8-T19 excellence question 17 and G8-T46 excellence question 8. Their native exports are pinned by Noam AI manifests, release records and Ramzi bindings, so they go out together with the Ramzi rebinding. Eight more topics (10 PDFs) wait for Noam's decision, because the chronology gate (G84) now rejects terms those live sheets already print.
+
 ## 2026-12-05 — G7-T15 special triangles, excellence, exercise 3ג
 
 The corrected answer keeps the decision “no”. With a uniform rate, subtracting the shared side once would suffice because the perimeter sum counts it twice. The fence costs 3 shekels per metre along the 40 m outer boundary and 5 along the 10 m shared side, for a total of 170 shekels.

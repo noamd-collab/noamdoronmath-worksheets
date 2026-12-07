@@ -322,7 +322,7 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
             raise RuntimeError('JOB_LEASE_LOST')
 
     from provider import author_provider
-    if author_provider() == 'openai':
+    if author_provider() in ('openai', 'zai'):
         from lean_worker_runner import author_and_render_lean_job
         try:
             try:
@@ -627,7 +627,8 @@ def load_env(path):
              'LEAN_SKILL_PATH','LEAN_MIDDLE_SKILL_PATH',
              # The author switch and the selected provider's own credential and model (provider.author_config).
              'TEACHER_AUTHOR_PROVIDER','GEMINI_API_KEY','GEMINI_MODEL','OPENAI_API_KEY','OPENAI_MODEL',
-             'TEACHER_PARALLEL_AUTHOR','TEACHER_DISABLE_FAST_COORDINATE'}
+             'ZAI_API_KEY','ZAI_OAUTH_TOKEN','ZAI_REFRESH_TOKEN','ZAI_MODEL','ZAI_BASE_URL','ZAI_REASONING_EFFORT',
+             'TEACHER_FALLBACK_PROVIDER','TEACHER_PARALLEL_AUTHOR','TEACHER_DISABLE_FAST_COORDINATE'}
     for line in Path(path).read_text().splitlines():
         if not line.strip() or line.lstrip().startswith('#') or '=' not in line:continue
         key,value=line.split('=',1);key=key.strip()
