@@ -1,3 +1,4 @@
+import { SITE_TOOLS_FREE } from './siteAccess';
 import { TEACHER_ACCESS_CONFIG } from './teacherAccessConfig';
 import {
   TEACHER_PRIVATE_HEADERS,
@@ -74,6 +75,13 @@ function lookupFailed(reason: string): TeacherAccessFailure {
 }
 const required = (): TeacherAccessFailure => ({ ok: false, status: 401, code: 'TEACHER_SIGN_IN_REQUIRED' });
 const unpaid = (): TeacherAccessFailure => ({ ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' });
+/** Signed in, and the tools are free: no plan, no charge, and no standing order. */
+function complimentaryAccess(access: GoogleTeacher): PaidTeacherAccess {
+  return {
+    ...access, entitlement: 'paid', plan: null, paidUntil: null, periodStart: null,
+    cancelRequestedAt: null, cancelNotifiedAt: null, renewing: false, pendingCancelNotice: null,
+  };
+}
 const unavailable = (): TeacherAccessFailure => ({ ok: false, status: 503, code: 'TEACHER_AUTH_UNAVAILABLE' });
 
 /**
@@ -206,7 +214,7 @@ export async function paidAccessFor(
     return lookupFailed(answer.reason);
   }
   const status = readPaidStatus(answer.value, (options.now ?? Date.now)());
-  if (status.kind === 'unpaid') return unpaid();
+  if (status.kind === 'unpaid') return SITE_TOOLS_FREE ? complimentaryAccess(access) : unpaid();
   if (status.kind === 'unclear') return lookupFailed('answer-shape');
   const { kind: _kind, ...period } = status;
   return { ...access, entitlement: 'paid', ...period };

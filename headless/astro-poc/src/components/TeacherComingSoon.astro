@@ -4,6 +4,7 @@ import { PAID_GENERATION_OPEN, TEACHER_FAQ } from '../lib/teacherLandingContent'
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
+import { SITE_TOOLS_FREE } from '../lib/siteAccess';
 import Icon from './TeacherSalesIcon.astro';
 import TeacherSalesVideo from './TeacherSalesVideo.astro';
 import '../styles/teacher-sales.css';
@@ -29,7 +30,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
     <div class="sales-wrap sales-hero-copy" id="teacher-start" tabindex="-1">
       <p class="sales-eyebrow sales-hero-eyebrow">אזור המורים · מתמטיקה לכיתות א׳–ט׳</p>
       <h1 id="teacher-coming-soon-title">מה הכיתה צריכה<br /><span class="sales-mark">לתרגל היום?</span></h1>
-      <p>כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.</p>
+      <p>{SITE_TOOLS_FREE ? 'בחינם למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות. מתחברים עם Google, בלי מנוי ובלי תשלום.' : 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.'}</p>
       <p>נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.</p>
       <div class="sales-choices">
         {choices.map(choice => choice === 'generator' ? (
@@ -56,6 +57,13 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
   </section>
 
   <section class="sales-more sales-wrap" aria-label="פרטים נוספים">
+    {SITE_TOOLS_FREE ? (
+      <div class="sales-fold sales-free-open" id="pricing">
+        <h2 class="sales-free-flag">בחינם!</h2>
+        <p>ללא תשלום. אחרי Google בונים דף. <a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
+        <p>מחולל הדפים החדש עדיין בבדיקה. מנוי שכבר נפתח: <a href="/teachers/subscription">לביטול</a>.</p>
+      </div>
+    ) : (
     <details class="sales-fold" id="pricing">
       <summary><h2>{offer.promotion ? 'הנחת דצמבר · 30%' : 'מחירים'} · {formatTeacherPrice(offer.prices.monthly)} ש״ח {offer.promotion ? 'לחודש הראשון' : 'לחודש'} או {formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה</h2><span aria-hidden="true"></span></summary>
       <div class="sales-fold-body" id="teacher-plans">
@@ -78,6 +86,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
         <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
       </div>
     </details>
+    )}
     {hasVideo && <details class="sales-fold">
       <summary><h2>סרטון הדגמה</h2><span aria-hidden="true"></span></summary>
       <div class="sales-fold-body sales-fold-video"><TeacherSalesVideo /></div>

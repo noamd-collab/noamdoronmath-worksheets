@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { buildPaymentRedirect, paymentUrlFor, validateCheckout, type CheckoutInput } from '../../lib/checkout';
+import { SITE_TOOLS_FREE } from '../../lib/siteAccess';
 import { existingPaidPeriodFor, newPurchasesOpen, purchaseStateFor } from '../../lib/paymentAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH, TEACHER_SUBSCRIPTION_TITLE } from '../../lib/teacherSubscription';
 
@@ -26,7 +27,14 @@ const closed = () =>
     403
   );
 
+const toolsFree = () =>
+  json(
+    { ok: false, code: 'TOOLS_FREE', message: 'אזור המורים בחינם. לא נפתח תשלום ולא בוצע חיוב.' },
+    403
+  );
+
 export const POST: APIRoute = async ({ request, locals }) => {
+  if (SITE_TOOLS_FREE) return toolsFree();
   if (!newPurchasesOpen(locals)) return closed();
   const purchase = await purchaseStateFor(request, locals);
   if (!purchase.open) return closed();
@@ -115,6 +123,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 };
 
 export const GET: APIRoute = async ({ request, locals }) => {
+  if (SITE_TOOLS_FREE) return toolsFree();
   if (!newPurchasesOpen(locals)) return closed();
   const { open, linkEnv } = await purchaseStateFor(request, locals);
   if (!open) return closed();

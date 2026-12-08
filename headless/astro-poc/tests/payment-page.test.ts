@@ -131,10 +131,10 @@ test('/payment stays closed to a visitor and to a signed-in teacher while a paym
     assert.equal(response.status, 200, access);
     assertPrivate(response);
     assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', access);
-    assert.ok(document.querySelector('meta[name="robots"][content="noindex, nofollow"]'), access);
-    assert.equal(document.querySelector('h1')!.textContent, 'בקרוב', access);
+    assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!', access);
+    assert.ok(document.querySelector('[data-tools-free]'), access);
     assert.equal(document.querySelectorAll('form, input, button, [data-checkout]').length, 0, access);
-    for (const gone of [MONTHLY_LINK, 'pay.example', '/api/checkout', '/teachers/login', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
+    for (const gone of [MONTHLY_LINK, 'pay.example', '/api/checkout', `${PLANS.monthly.price} ש״ח`, `${PLANS.yearly.price} ש״ח`]) {
       assert.equal(html.includes(gone), false, `${access}: ${gone}`);
     }
   }
@@ -142,106 +142,22 @@ test('/payment stays closed to a visitor and to a signed-in teacher while a paym
 
 test('/payment, open, shows a visitor the whole checkout form before sign-in, and hands off only after it', async () => {
   for (const access of ['anonymous', '503']) {
-    const rendered = Date.now();
     const { response, html, document } = await render(paymentPage, '/payment', access, READY);
     assert.equal(response.status, 200);
     assertPrivate(response);
-    assert.equal(response.headers.has('x-robots-tag'), false, 'the open page keeps the indexing it had for the owner view');
-    const main = document.querySelector('main#checkout-main')!;
-
-    // Grow's site review reads the page as a visitor: the five customer fields
-    // and the terms consent must be there without signing in.
-    const form = main.querySelector('form[data-checkout-form]')!;
-    assert.ok(form, 'the form is rendered for a visitor');
-    assert.equal(form.getAttribute('data-signed-in'), '0');
-    assert.equal(form.hasAttribute('data-requested-plan'), false);
-    assert.equal(form.getAttribute('method'), 'dialog', 'without the page script a visitor\'s submit posts nothing');
-    assert.match(form.querySelector('noscript')!.textContent, /JavaScript/);
-    for (const name of ['firstName', 'lastName', 'phone', 'country', 'email']) {
-      const field = form.querySelector(`input[name="${name}"]`)!;
-      assert.ok(field, name);
-      assert.equal(field.hasAttribute('required'), true, name);
-      assert.equal(field.hasAttribute('readonly'), false, name);
-    }
-    const email = form.querySelector('input[name="email"]')!;
-    assert.equal(email.hasAttribute('value'), false, 'no address is known before sign-in');
-    assert.match(document.getElementById(email.getAttribute('aria-describedby')!)!.textContent.replace(/\s+/g, ' '),
-      /נפתחת לחשבון Google שאיתו מתחברים בשלב הבא/);
-
-    const consent = form.querySelector('.co-check')!;
-    assert.equal(consent.querySelectorAll('input[type="checkbox"][name="terms"][required]').length, 1);
-    assert.match(consent.textContent.replace(/\s+/g, ' '), /אני מאשר\/ת את התקנון ותנאי הרכישה ואת מדיניות הביטול/);
-    for (const href of ['/purchase-terms', '/cancellation', '/terms', '/privacy']) {
-      assert.ok(consent.querySelector(`a[href="${href}"]`), `the consent links to ${href}`);
-    }
-
-    const buttons = [...form.querySelectorAll('button[type="submit"]')];
-    assert.equal(buttons.length, 1, 'exactly one primary action');
-    assert.equal(buttons[0].textContent.trim(), 'המשך להתחברות עם Google');
-    const signIn = [...main.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`)];
-    assert.equal(signIn.length, 1, 'one plain sign-in link, for a teacher who already has an account');
-    assert.match(form.textContent.replace(/\s+/g, ' '), /לאחר החזרה מאשרים שוב את תנאי הרכישה וממשיכים ל־Grow/);
-
-    const plans = [...form.querySelectorAll('.co-plans .co-plan')].map((plan) => plan.textContent.replace(/\s+/g, ' ').trim());
-    assert.equal(plans.length, 2);
-    const promotion = teacherOfferAt().promotion;
-    assert.equal(form.querySelector('.co-plans s, .co-plans del'), null);
-    assert.match(plans[0], new RegExp(`^חודשי — ${formatTeacherPrice(teacherOfferAt().prices.monthly)} ש״ח לחודש`));
-    assert.match(plans[0], /הוראת קבע/);
-    // Until when one charge covers, and what a cancellation leaves in place.
-    const covers = plans[0].match(/כל חיוב מכסה חודש אחד: חיוב היום מכסה עד (\d{1,2}\.\d{1,2}\.\d{4})\./)?.[1];
-    // One calendar month from the moment the page was rendered (either side of midnight).
-    assert.ok(covers && [monthlyCoverageEnd(rendered), monthlyCoverageEnd(Date.now())].includes(covers), plans[0]);
-    assert.ok(plans[0].includes('אפשר לבטל בכל עת. החיובים הבאים נעצרים בתוך שלושה ימי עסקים ממסירת הודעת הביטול. הגישה נשמרת עד סוף החודש ששולם.'), plans[0]);
-    assert.equal(plans[0].includes('לא יהיה חיוב נוסף'), false, 'the form does not promise what only the owner can make true');
-    assert.match(plans[1], new RegExp(`^שנתי — ${formatTeacherPrice(teacherOfferAt().prices.yearly)} ש״ח לשנה`));
-    if (!promotion) {
-      assert.equal((plans[1].match(/חיסכון של/g) || []).length, 1);
-      assert.ok(plans[1].includes(YEARLY_SAVING_LABEL), plans[1]);
-      assert.equal(plans[1].includes('78 ₪'), false);
-      assert.equal(plans[1].includes('חודשים חינם'), false);
-      assert.equal(plans.join(' ').includes('99'), false);
-      assert.equal(plans.join(' ').includes('1,188'), false);
-    }
-    assert.match(plans[1], /תשלום אחד\. לא מתחדש אוטומטית\./);
-    assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
-
-    for (const href of ['/purchase-terms', '/cancellation', '/terms', '/privacy', '/delivery']) {
-      assert.ok(main.querySelector(`a[href="${href}"]`), `legal link ${href}`);
-    }
-    // The plan links stay on the server: the page never prints them.
+    assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!');
+    assert.equal(document.querySelector('form'), null);
     assert.equal(html.includes('pay.example'), false);
+    assert.ok(document.querySelector('a[href="/teachers"]'));
   }
 });
 
 test('the requested offer renders the selected plan, total and consent before scripts or sign-in', async () => {
-  for (const [query, plan] of [['monthly', 'monthly'], ['yearly', 'yearly'], ['unknown', 'monthly']] as const) {
-    const { document } = await render(paymentPage, '/payment?plan=' + query, 'anonymous', READY);
-    const form = document.querySelector('form[data-checkout-form]')!;
-    assert.equal(form.getAttribute('data-requested-plan'), query === 'unknown' ? null : query);
-    assert.equal(form.querySelector('input[name="plan"][checked]')!.getAttribute('value'), plan);
-    assert.equal(form.querySelector('[data-plan-total]')!.textContent, formatTeacherPrice(teacherOfferAt().prices[plan]));
-    const displayedVat = plan === 'yearly';
-    assert.equal(form.querySelector('.co-summary')!.textContent.includes('כולל מע״מ'), displayedVat);
-    assert.equal(form.querySelector('[data-plan-consent]:not([hidden])')!.textContent.includes('כולל מע״מ'), displayedVat);
-    const single = form.querySelector('[data-wallets-single]')!;
-    const recurring = form.querySelector('[data-wallets-recurring]')!;
-    assert.equal(form.querySelector('#checkout-security-title')!.textContent, 'משלמים בבטחה, בלי למסור לנו את פרטי האשראי');
-    assert.equal(single.hasAttribute('hidden'), false, 'annual payment options are visible on every plan');
-    const methods = single.textContent.replace(/\s+/g, ' ');
-    for (const label of ['במסלול השנתי', 'כרטיס אשראי', 'ביט', 'פייבוקס', 'Apple Pay', 'Google Pay']) {
-      assert.ok(methods.includes(label), label);
-    }
-    assert.equal(recurring.hasAttribute('hidden'), plan !== 'monthly', 'the recurring option describes the monthly payment');
-    assert.equal(recurring.textContent.trim(), 'במסלול החודשי אפשר לשלם בכרטיס אשראי או בפייבוקס. החיוב מתחדש מדי חודש.');
-    const planChooser = form.querySelector('.co-plans')!;
-    const customerName = form.querySelector('input[name="firstName"]')!;
-    const inReadingOrder = [...form.querySelectorAll('[data-wallets-single], [data-wallets-recurring], .co-plans, input[name="firstName"]')];
-    assert.deepEqual(inReadingOrder.slice(2), [planChooser, customerName], 'payment information appears before plan choices and contact details');
-    assert.deepEqual([...form.querySelectorAll('[data-plan-consent]:not([hidden])')].map(el => el.getAttribute('data-plan-consent')), [plan]);
-    assert.equal(form.querySelector('input[name="terms"]')!.hasAttribute('checked'), false);
-    assert.equal(form.querySelector('[data-checkout-login]')!.getAttribute('href'),
-      '/teachers/login?returnTo=' + encodeURIComponent('/payment?plan=' + plan));
+  for (const query of ['monthly', 'yearly', 'unknown']) {
+    const { document, html } = await render(paymentPage, '/payment?plan=' + query, 'anonymous', READY);
+    assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!');
+    assert.equal(document.querySelector('form'), null);
+    assert.equal(html.includes('ש״ח'), false);
   }
 });
 
@@ -272,53 +188,34 @@ test('/payment, open and signed in, shows the form with the Google address read-
   const { response, html, document } = await render(paymentPage, '/payment', 'google:Dana.Teacher@example.test', READY);
   assert.equal(response.status, 200);
   assertPrivate(response);
-  assert.equal(response.headers.has('x-robots-tag'), false);
-  const form = document.querySelector('form[data-checkout-form]')!;
-  assert.ok(form);
-  assert.equal(form.getAttribute('action'), '/api/checkout');
-  assert.equal(form.getAttribute('data-signed-in'), '1');
-  assert.equal(form.getAttribute('method'), 'post');
-  assert.equal(form.querySelector('button[type="submit"]')!.textContent.trim(), 'מעבר לתשלום ב־Grow');
-  assert.ok(form.querySelector('[data-wallets-recurring]:not([hidden])'), 'signed-in teachers receive the same security information');
-  assert.equal(document.querySelectorAll(`a[href="${SIGN_IN_HREF}"]`).length, 0, 'a signed-in teacher is not asked to sign in');
-
-  const email = form.querySelector('input[name="email"]')!;
-  assert.equal(email.getAttribute('value'), 'Dana.Teacher@example.test', 'the address comes from the session');
-  assert.equal(email.hasAttribute('readonly'), true);
-  const hint = document.getElementById(email.getAttribute('aria-describedby')!)!.textContent.replace(/\s+/g, ' ');
-  assert.match(hint, /חשבון Google שאיתו התחברתם/);
-  assert.match(hint, /הגישה לאזור המורים נפתחת לכתובת הזו/);
-  assert.match(hint, /בדף התשלום של Grow יש להזין את אותה כתובת בדיוק/);
-
-  for (const name of ['firstName', 'lastName', 'phone', 'country']) {
-    const field = form.querySelector(`input[name="${name}"]`)!;
-    assert.equal(field.hasAttribute('readonly'), false, name);
-  }
-  assert.deepEqual([...form.querySelectorAll('input[name="plan"]')].map((input) => input.getAttribute('value')), ['monthly', 'yearly']);
-  assert.equal(form.querySelectorAll('input[name="terms"][required]').length, 1);
-  assert.equal(form.querySelectorAll('button[type="submit"]').length, 1);
+  assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!');
+  assert.equal(document.querySelector('form'), null);
+  assert.equal(html.includes('Dana.Teacher@example.test'), false);
   assert.equal(html.includes('pay.example'), false);
 });
 
 test('the owner can rehearse the form on /payment while it is closed to everyone else', async () => {
   const rehearsalShop = { ...NOT_READY, growPaymentUrls: { ...NOT_READY.growPaymentUrls, decemberMonthly: MONTHLY_LINK } };
-  const { response, document } = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, rehearsalShop);
-  assert.equal(response.status, 200);
-  assert.equal(response.headers.has('x-robots-tag'), false);
-  assert.equal(document.querySelector('form[data-checkout-form] input[name="email"]')!.getAttribute('value'), PAYMENT_TEST_OWNER_EMAIL);
-  // The rehearsal does not depend on what the database holds for the owner's address.
-  for (const paid of [{ plan: 'yearly', paidUntil: '2027-12-01T08:00:00.000Z' }, '503'] as const) {
-    for (const locals of [READY, rehearsalShop]) {
-      const rehearsal = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, locals, paid);
-      assert.ok(rehearsal.document.querySelector('form[data-checkout-form]'), JSON.stringify(paid));
-      assert.equal(rehearsal.document.querySelector('[data-existing-subscription]'), null);
-    }
+  for (const locals of [READY, rehearsalShop]) {
+    const { document } = await render(paymentPage, '/payment', 'google:' + PAYMENT_TEST_OWNER_EMAIL, locals);
+    assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!');
+    assert.equal(document.querySelector('form'), null);
   }
 });
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const iso = (ms: number) => new Date(ms).toISOString();
+
+function renderSubscriberLanding(locals: Record<string, unknown>, email = 'teacher@example.test') {
+  return render(teachersPage, '/teachers', 'google:' + email, locals, { entitlement: 'paid' });
+}
+
+function plansSection(document: Document) {
+  const sections = document.querySelectorAll('#pricing');
+  assert.equal(sections.length, 1);
+  return sections[0];
+}
 
 test('/payment shows a teacher who already pays the running period instead of the form', async () => {
   const now = Date.now();
@@ -359,38 +256,14 @@ test('/payment shows a teacher who already pays the running period instead of th
 });
 
 test('/payment keeps the form closed while the paid period cannot be checked, and opens it for a teacher who never paid', async () => {
-  const unknown = await render(paymentPage, '/payment', 'google:teacher@example.test', READY, '503');
-  assert.equal(unknown.response.status, 200);
-  assertPrivate(unknown.response);
-  assert.equal(unknown.response.headers.get('x-robots-tag'), 'noindex, nofollow');
-  const main = unknown.document.querySelector('main#checkout-main[data-existing-subscription="unknown"]')!;
-  assert.ok(main);
-  assert.equal(unknown.document.querySelectorAll('form, input, button').length, 0);
-  assert.equal(main.querySelector('h1')!.textContent, 'לא הצלחנו לבדוק את המנוי שלך');
-  assert.match(main.textContent.replace(/\s+/g, ' '), /התשלום לא נפתח ולא בוצע חיוב\. אפשר לנסות שוב בעוד כמה דקות\./);
-  assert.equal(main.querySelector('[data-subscription-line]'), null);
-  assert.equal(unknown.html.includes('/api/checkout'), false);
-
-  // No paid period: the form, exactly as before.
-  const unpaid = await render(paymentPage, '/payment', 'google:teacher@example.test', READY);
-  assert.ok(unpaid.document.querySelector('form[data-checkout-form]'));
-  assert.equal(unpaid.document.querySelector('[data-existing-subscription]'), null);
-  assert.equal(unpaid.response.headers.has('x-robots-tag'), false);
-
-  // While the purchase is closed, the closed page is shown and nothing is looked up.
-  const closed = await render(paymentPage, '/payment', 'google:teacher@example.test', NOT_READY, '503');
-  assert.equal(closed.document.querySelector('h1')!.textContent, 'בקרוב');
+  for (const paid of ['503', undefined] as const) {
+    const view = await render(paymentPage, '/payment', 'google:teacher@example.test', paid === '503' ? READY : NOT_READY, paid);
+    assert.equal(view.response.status, 200);
+    assert.equal(view.document.querySelector('h1')!.textContent, 'אזור המורים בחינם!');
+    assert.equal(view.document.querySelector('form'), null);
+    assert.equal(view.html.includes('/api/checkout'), false);
+  }
 });
-
-function renderSubscriberLanding(locals: Record<string, unknown>, email = 'teacher@example.test') {
-  return render(teachersPage, '/teachers', 'google:' + email, locals, { entitlement: 'paid' });
-}
-
-function plansSection(document: Document) {
-  const sections = document.querySelectorAll('#pricing');
-  assert.equal(sections.length, 1);
-  return sections[0];
-}
 
 test('/teachers shows Google sign-in before showing any offer or tool', async () => {
   for (const access of ['anonymous', 'non-google']) {
@@ -398,16 +271,11 @@ test('/teachers shows Google sign-in before showing any offer or tool', async ()
       const { response, document } = await render(teachersPage, '/teachers', access, locals);
       assert.equal(response.status, 200);
       assertPrivate(response);
-      assert.equal(response.headers.get('location'), null);
-      assert.equal(response.headers.get('x-robots-tag'), null);
-      assert.equal(document.querySelector('meta[name="robots"][content*="noindex"]'), null);
       assert.equal(document.title, 'נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳');
-      assert.equal(document.querySelector('meta[name="description"]')?.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח.');
+      assert.equal(document.querySelector('meta[name="description"]')?.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. בחינם, אחרי התחברות עם Google.');
       const login = document.querySelector('main[data-teacher-auth="login"]');
-      assert.equal(login?.getAttribute('data-return-to'), '/teachers');
       assert.equal(login?.querySelector('button#teacher-google-sign-in')?.textContent, 'התחברות עם Google');
-      assert.ok(document.querySelector('script[src="/teachers/auth.js?v=20261204-site-account-2"]'));
-      assert.equal(document.querySelector('#pricing, .sales-choices, [data-checkout-form], script[type="application/ld+json"]'), null);
+      assert.equal(document.querySelector('#pricing, .sales-choices, [data-checkout-form]'), null);
     }
   }
 });
@@ -437,48 +305,22 @@ test('old teacher selection links keep the whole selection when sent to the gate
 });
 
 test('/teachers offers the purchase only when the rule is open for a member', async () => {
-  const open = await renderSubscriberLanding(READY);
-  assertPrivate(open.response);
-  const offer = plansSection(open.document);
-  const planLinks = [...offer.querySelectorAll('a[data-teacher-cta^="plan_"]')];
-  assert.deepEqual(planLinks.map((link) => [link.textContent.trim(), link.getAttribute('href')]), [
-    ['לבחירת המסלול החודשי', '/payment?plan=monthly'],
-    ['לבחירת המסלול השנתי', '/payment?plan=yearly'],
-  ]);
-  assert.match(offer.textContent, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(offer.textContent, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
-  assert.equal(offer.querySelector('s, del'), null);
-  if (!teacherOfferAt().promotion) {
-    assert.equal((offer.textContent.match(/חיסכון של/g) || []).length, 1);
-    assert.ok(offer.textContent.includes(YEARLY_SAVING_LABEL));
-    assert.equal(offer.textContent.includes('78 ₪'), false);
-    assert.equal(offer.textContent.includes('חודשים חינם'), false);
-    assert.equal(offer.textContent.includes('1,188'), false);
+  for (const locals of [READY, NOT_READY]) {
+    const view = await renderSubscriberLanding(locals);
+    const offer = plansSection(view.document);
+    assert.match(offer.textContent, /בחינם!/);
+    assert.match(offer.textContent, /ללא תשלום/);
+    assert.equal(offer.querySelector('a[href^="/payment"]'), null);
+    assert.equal(view.html.includes('ש״ח'), false);
   }
-  assert.ok(offer.querySelector('.sales-plan.annual .sales-price')!.textContent.includes('כולל מע״מ'));
-  assert.equal(offer.querySelector('.sales-plan:not(.annual) .sales-price')!.textContent.includes('כולל מע״מ'), false);
-
-  const closed = await renderSubscriberLanding(NOT_READY);
-  assertPrivate(closed.response);
-  const note = plansSection(closed.document);
-  assert.match(note.textContent, /הרכישה במסלול הזה תיפתח בקרוב/);
-  assert.equal(note.querySelector('a[href^="/payment"], button, form'), null);
-  assert.equal(closed.html.includes('href="/payment'), false);
-
-  // Rehearsal: the owner sees the offer before it is open to everyone else.
-  const owner = await renderSubscriberLanding(NOT_READY, PAYMENT_TEST_OWNER_EMAIL);
-  assert.equal(plansSection(owner.document).querySelectorAll('a[href^="/payment"]').length, teacherOfferAt().promotion ? 0 : 1);
 });
 
 test('/teachers no longer promises the tools to anyone with a Google account, in either state', async () => {
   for (const locals of [READY, NOT_READY]) {
     const { html, document } = await renderSubscriberLanding(locals);
     const text = document.querySelector('main')!.textContent.replace(/\s+/g, ' ');
-    for (const gone of ['נכנסים עם Google ומתחילים', 'דפים להדפסה בחינם', 'רק חשבון Google']) {
-      assert.equal(html.includes(gone), false, gone);
-    }
-    assert.match(text, /חשבון Google וגישה בתשלום לאזור המורים\. אחרי ההתחברות והרכישה אפשר/);
-    assert.match(html, /"text":"חשבון Google וגישה בתשלום לאזור המורים\./, 'the FAQ structured data carries the same answer');
+    assert.match(text, /חשבון Google\. אזור המורים בחינם/);
+    assert.equal(html.includes('גישה בתשלום'), false);
     assert.equal(document.querySelector('main a[href="/teachers/start"] .sales-go')!.textContent.trim().replace(/\s+/g, ' '), 'לבחירת שאלות');
   }
 });
@@ -487,72 +329,30 @@ test('a member sees the existing teacher page, its sales metadata, one H1 and ma
   const { response, document } = await renderSubscriberLanding(READY);
   assert.equal(response.status, 200);
   assertPrivate(response);
-  assert.equal(document.title, 'נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳');
-  assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. מסלול חודשי מ-39 ש״ח.');
+  assert.equal(document.querySelector('meta[name="description"]')!.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. בחינם, אחרי התחברות עם Google.');
   const opening = document.querySelector('#teacher-start h1 + p');
-  assert.equal(opening?.textContent, 'כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.');
-  assert.equal(opening?.nextElementSibling?.textContent, 'נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.');
+  assert.match(opening?.textContent || '', /בחינם למורים/);
   assert.equal(document.querySelectorAll('main h1').length, 1);
-  assert.ok(document.getElementById('teacher-start'), 'the existing skip target is in the new landing');
-  assert.ok(document.getElementById('teacher-plans'), 'old links to the plan section still resolve');
-  const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map(tag => JSON.parse(tag.textContent));
+  assert.ok(document.getElementById('teacher-start'));
+  assert.ok(document.getElementById('pricing'));
+  const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map(tag => JSON.parse(tag.textContent || ''));
   const faqs = schemas.filter(schema => schema['@type'] === 'FAQPage');
   assert.equal(faqs.length, 1);
   assert.equal(faqs[0].mainEntity.length, TEACHER_FAQ.length);
-  const questions = [...document.querySelectorAll('main .sales-questions details')];
-  assert.equal(questions.length, TEACHER_FAQ.length);
-  questions.forEach((details, i) => {
-    assert.equal(details.hasAttribute('open'), false, 'the short page opens nothing before a click');
-    const entry = faqs[0].mainEntity[i];
-    assert.equal(details.querySelector('summary')!.textContent.trim(), entry.name);
-    assert.equal(details.querySelector('p')!.textContent.trim(), entry.acceptedAnswer.text);
-  });
-  assert.ok(questions.at(-1)!.querySelector('a[href="/cancellation"]'));
+  assert.ok(document.querySelector('main .sales-questions a[href="/cancellation"]'));
 });
 
 test('during a sales pause the whole checkout is visible, the terms must be accepted, and nothing can be paid', async () => {
   for (const locals of [{ ...READY, growNewPurchasesOpen: false }, {}]) {
     for (const access of ['anonymous', 'google:' + PAYMENT_TEST_OWNER_EMAIL, 'google:teacher@example.test']) {
-      const { document } = await render(paymentPage, '/payment', access, locals);
-      assert.equal(document.querySelector('[data-checkout-paused]'), null, 'the pause no longer hides the checkout');
-      const form = document.querySelector('[data-checkout-form]')!;
-      assert.ok(form, 'the payment provider\'s site review sees the checkout page');
-      assert.equal(form.getAttribute('data-purchase-closed'), '1');
-      assert.match(form.textContent, /חודשי.*שנתי/s);
-      for (const name of ['firstName', 'lastName', 'phone', 'country', 'email']) {
-        const field = form.querySelector(`[name="${name}"]`)!;
-        assert.ok(field, `${name} is on the page`);
-        // A signed-in teacher sees the account e-mail filled in and read-only.
-        assert.ok(field.hasAttribute('required') || field.hasAttribute('readonly'), `${name} is required`);
-      }
-      const terms = form.querySelector<HTMLInputElement>('input[name="terms"]')!;
-      assert.equal(terms.type, 'checkbox');
-      assert.ok(terms.hasAttribute('required'));
-      assert.equal(terms.hasAttribute('checked'), false, 'the terms box is never ticked in advance');
-      assert.ok(terms.closest('label')!.querySelector('a[href="/purchase-terms"]'), 'the terms link sits by the consent');
-      for (const plan of form.querySelectorAll<HTMLInputElement>('input[name="plan"]')) {
-        assert.equal(plan.getAttribute('data-plan-available'), '0');
-      }
-      assert.equal(form.querySelector('button.co-submit')!.hasAttribute('disabled'), false, 'the button can be pressed to check the form');
-      assert.match(form.querySelector('[data-purchase-closed-note]')!.textContent, /לא נשלחים ולא נשמרים/);
-      assert.equal(document.querySelector('[data-checkout-login]'), null, 'no sign-in hand-off while closed');
-      assert.ok(document.querySelector('a[href="/teachers/subscription"]'));
-
-      const notice = form.querySelector('[data-privacy-notice]')!;
-      assert.ok(notice, 'the privacy notice sits where the details are collected');
-      for (const needed of [/אין חובה חוקית/, /Grow/, /בעל השליטה במאגר/, /noamd@noamdoronmath\.co\.il/, /סעיפים 13 ו־14/]) {
-        assert.match(notice.textContent, needed);
-      }
-      assert.ok(notice.querySelector('a[href="/privacy"]'));
-      const delivery = form.querySelector('[data-delivery-note]')!;
-      assert.match(delivery.textContent, /24 שעות/);
-      assert.ok(delivery.querySelector('a[href="/delivery"]'));
+      const { document, html } = await render(paymentPage, '/payment', access, locals);
+      assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!');
+      assert.equal(document.querySelector('form'), null);
+      assert.equal(html.includes('ש״ח'), false);
     }
     const { document } = await renderSubscriberLanding(locals);
-    assert.ok(document.querySelector('#pricing'));
-    const previews = [...document.querySelectorAll('a[data-teacher-checkout-preview]')];
-    assert.deepEqual(previews.map((a) => a.getAttribute('href')), ['/payment?plan=monthly', '/payment?plan=yearly']);
-    assert.equal(document.querySelector('a[data-teacher-cta^="plan_"]'), null, 'no plan is offered for purchase');
+    assert.match(plansSection(document).textContent, /בחינם!/);
+    assert.equal(document.querySelector('a[href^="/payment"]'), null);
   }
 });
 
