@@ -710,6 +710,31 @@ def shows_task(question, item, solved, *, intro=None, middle_geometry=None):
     """
     task = solved["question"]
     if task.get("kind") == "figure_measure":
+        fig = task.get("figure") or {}
+        if fig.get("kind") == "coordinate_plane" and task.get("operation") in ("x_coordinate", "y_coordinate"):
+            axis = "x" if task["operation"] == "x_coordinate" else "y"
+            pt = str(task.get("point") or "")
+            prompt_txt = _words(item["prompt"])
+            prompt_tokens = set()
+            for s in item["prompt"]:
+                if not isinstance(s, dict):
+                    continue
+                if s.get("kind") == "formula" and isinstance(s.get("notation"), str):
+                    prompt_tokens.add(s["notation"].strip())
+                elif (
+                    s.get("kind") == "math"
+                    and isinstance(s.get("expression"), dict)
+                    and s["expression"].get("type") == "symbol"
+                ):
+                    prompt_tokens.add(str(s["expression"].get("name") or ""))
+                elif s.get("kind") == "geometry" and isinstance(s.get("names"), str):
+                    prompt_tokens.add(s["names"].strip())
+            has_axis = (axis in prompt_tokens) or bool(re.search(rf"(?<![A-Za-z]){axis}(?![A-Za-z])", prompt_txt))
+            has_pt = bool(pt) and (
+                (pt in prompt_tokens) or bool(re.search(rf"(?<![A-Za-z]){re.escape(pt)}(?![A-Za-z])", prompt_txt))
+            )
+            if has_axis and has_pt:
+                return False
         return True
     if task.get("kind") == "decide":
         return False  # the printed question is the claim; the claim beside it would be its answer
@@ -743,11 +768,19 @@ def shows_task(question, item, solved, *, intro=None, middle_geometry=None):
         and not _GROUP_DIRECTIVE.fullmatch(" ".join(words.split()))
         and sum(1 for other in question.get("items", ()) if _words(other["prompt"]).strip() == words) <= 1
     )
+    story_abs = {abs(v) for v in story}
+    leaves_abs = {abs(v) for v in leaves_no_exp}
     if (
         (question.get("drawingFromWords") or is_verbal_story)
         and leaves_no_exp
-        and (leaves_no_exp - {Fraction(2)}) <= story
-        and (leaves_no_exp & story)
+        and (
+            ((leaves_no_exp - {Fraction(2)}) <= story and (leaves_no_exp & story))
+            or (
+                question.get("drawingFromWords")
+                and (leaves_abs - {Fraction(2)}) <= story_abs
+                and (leaves_abs & story_abs)
+            )
+        )
     ):
         # Drawing-from-words and middle-school geometry story questions state all measurements in the intro; ignore ^2 exponents and divisor/factor 2.
         return False

@@ -725,13 +725,18 @@ def _run_lean_job_body(
                 state["refusalCodes"] = dict(sorted(refusal_counts.items())[:40])
             reject("QUALITY_GATE_FAILED", f"Lean skill selection did not pass ({fail_code})")
 
+        raw_rule_he = caa._normalize_prefix_hyphen(
+            caa._normalize_middle_house_spelling(str(raw_v2.get("rule_hebrew") or ""), grade)
+        )
+        if caa._is_analytic_graph_lesson(lean_lesson) and raw_rule_he:
+            raw_rule_he = caa._prepare_analytic_prose(raw_rule_he, grade)[0]
         clean_title, clean_rule = _catalog_title_and_rule(
             cat,
             entry,
             rules,
             goal,
             caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("title") or ""), grade)),
-            caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("rule_hebrew") or ""), grade)),
+            raw_rule_he,
         )
         requested_count = int(lean_lesson["questionCount"])
         set_phase("rendering")
