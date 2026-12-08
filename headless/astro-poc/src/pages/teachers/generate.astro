@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
 import { requirePaidTeacher, TEACHER_PURCHASE_PATH } from '../../lib/teacherEntitlement';
-import { SITE_TOOLS_FREE } from '../../lib/siteAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
 import { worksheetGeneratorAllowed } from '../../lib/teacherLandingContent';
 export const prerender = false;
@@ -16,7 +15,7 @@ if (!access.ok && access.status !== 403) return new Response(null, {status: acce
 }});
 for (const [key,value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(key,value);
 if (!access.ok) Astro.response.status = 403;
-const subscription = !SITE_TOOLS_FREE && access.ok ? describeSubscription(access, Date.now()) : null;
+const subscription = access.ok ? describeSubscription(access, Date.now()) : null;
 // Noam, 8 Dec 2026: the generator stays closed for every account except his.
 // A paying teacher, including during a trial, sees only «בקרוב!!!».
 const locked = access.ok && !worksheetGeneratorAllowed(access);
