@@ -218,22 +218,32 @@ function plansSection(document: Document) {
   return sections[0];
 }
 
-test('/payment shows the free teacher page, with no plan, even for an account that already paid', async () => {
+test('/payment sends an account that already pays to «המנוי שלי», and shows no price', async () => {
   const now = Date.now();
   const periods = [
-    { name: 'monthly, renewing', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY), periodStart: iso(now - DAY) } },
-    { name: 'monthly, before the cancellation migration', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY) } },
-    { name: 'monthly, cancelled', paid: { plan: 'monthly', paidUntil: iso(now + 20 * DAY), periodStart: iso(now - 10 * DAY), cancelRequestedAt: iso(now - DAY) } },
-    { name: 'yearly', paid: { plan: 'yearly', paidUntil: iso(now + 300 * DAY), periodStart: iso(now - 65 * DAY) } },
+    { name: 'monthly, renewing', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY), periodStart: iso(now - DAY) },
+      line: /^מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\.$/ },
+    { name: 'monthly, before the cancellation migration', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY) },
+      line: /^מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\.$/ },
+    { name: 'monthly, cancelled', paid: { plan: 'monthly', paidUntil: iso(now + 20 * DAY), periodStart: iso(now - 10 * DAY), cancelRequestedAt: iso(now - DAY) },
+      line: /^המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\.$/ },
+    { name: 'yearly', paid: { plan: 'yearly', paidUntil: iso(now + 300 * DAY), periodStart: iso(now - 65 * DAY) },
+      line: /^מנוי שנתי פעיל עד \d{1,2}\.\d{1,2}\.\d{4}\. לא מתחדש אוטומטית\.$/ },
   ];
-  for (const { name, paid } of periods) {
+  for (const { name, paid, line } of periods) {
     const { response, html, document } = await render(paymentPage, '/payment', 'google:teacher@example.test', READY, paid);
     assert.equal(response.status, 200, name);
     assertPrivate(response);
-    assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!', name);
-    assert.equal(document.querySelector('form, [data-existing-subscription], [data-subscription-line]'), null, name);
-    const text = document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
-    for (const gone of ['מנוי', 'תשלום', 'ש״ח', '39', '390']) assert.equal(text.includes(gone), false, `${name}: ${gone}`);
+    const main = document.querySelector('main#checkout-main[data-existing-subscription="active"]')!;
+    assert.ok(main, name);
+    assert.equal(document.querySelector('form, [data-checkout]'), null, name);
+    assert.equal(main.querySelector('h1')!.textContent, 'כבר יש לך מנוי לאזור המורים', name);
+    assert.match(main.querySelector('[data-subscription-line]')!.textContent.trim(), line, name);
+    const link = main.querySelector('a[href="/teachers/subscription"]')!;
+    assert.equal(link.textContent.trim(), 'לעמוד „המנוי שלי”', name);
+    const text = main.textContent!.replace(/\s+/g, ' ');
+    assert.match(text, /הכלים עצמם בחינם/, name);
+    for (const gone of ['ש״ח', '39', '390']) assert.equal(text.includes(gone), false, `${name}: ${gone}`);
     for (const gone of ['pay.example', '/api/checkout', 'בחירת מסלול', 'teacher@example.test']) {
       assert.equal(html.includes(gone), false, `${name}: ${gone}`);
     }

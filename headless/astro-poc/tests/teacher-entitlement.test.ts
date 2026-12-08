@@ -396,10 +396,8 @@ test('the real /teachers/app route serves the wizard to a signed-in teacher with
   assert.equal(open.status, 200);
   const wizard = await open.text();
   assert.match(wizard, /PRIVATE_WIZARD/);
-  // While the tools are free, the bar does not mention a plan.
-  assert.equal(wizard.includes('המנוי שלי'), false);
-  assert.equal(wizard.includes('data-subscription-link'), false);
-  assert.match(wizard, /<button type="button" data-teacher-logout>/);
+  // A paying teacher still gets the link to cancel. A free account does not.
+  assert.match(wizard, /<a href="\/teachers\/subscription" data-subscription-link>המנוי שלי: חודשי, [^<]*\d{1,2}\.\d{1,2}\.\d{4}<\/a><button type="button" data-teacher-logout>/);
 });
 
 test('an unpaid teacher is not charged, and the generator stays closed before any worker work', async (t) => {
