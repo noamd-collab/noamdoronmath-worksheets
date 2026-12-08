@@ -1,5 +1,5 @@
-/** AI webinar strip, 15 Dec 2026 20:15 Israel. Hides when the session starts. Preview only until a real registration URL exists. */
-export const WEBINAR_REGISTER_URL = '#webinar-register';
+/** AI webinar strip, 15 Dec 2026 20:15 Israel. Hides when the session starts. */
+export const WEBINAR_REGISTER_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScRWIxicTIaUHAX70vbe3rgO374O3MBzvaWk0Q-nqFwhsymdw/viewform';
 export const WEBINAR_HIDE_AFTER = '2026-12-15T20:15:00+02:00';
 export const WEBINAR_HIDE_AFTER_MS = Date.parse(WEBINAR_HIDE_AFTER);
 export const WEBINAR_DISMISS_KEY = 'webinar-2026-12-15-dismissed';

@@ -68,7 +68,7 @@ const ctaHref = WEBINAR_REGISTER_URL.trim() || '#webinar-register';
         <span class="pulse-ring" aria-hidden="true"></span>
         <img class="logo" src="/brand/meet_2026_official.svg" width="88" height="88" alt="">
       </div>
-      <a class="cta cell-c" href={ctaHref} data-webinar-cta={ctaBlocked ? 'blocked' : 'ready'} aria-disabled={ctaBlocked ? 'true' : undefined}>
+      <a class="cta cell-c" href={ctaHref} data-webinar-cta={ctaBlocked ? 'blocked' : 'ready'} aria-disabled={ctaBlocked ? 'true' : undefined} target={ctaBlocked ? undefined : '_blank'} rel={ctaBlocked ? undefined : 'noopener'}>
         <span>לשמירת מקום בחינם</span>
         <span class="arrow" dir="ltr" aria-hidden="true">←</span>
       </a>

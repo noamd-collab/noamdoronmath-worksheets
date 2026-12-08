@@ -149,12 +149,15 @@ describe('webinar banner visibility rules', () => {
     assert.equal(webinarDismissActive('not-a-time', at), false);
   });
 
-  it('treats the placeholder registration URL as blocked and a real URL as ready', () => {
-    assert.equal(WEBINAR_REGISTER_URL, '#webinar-register');
+  it('uses the Google Form and still treats a placeholder as blocked', () => {
+    assert.equal(
+      WEBINAR_REGISTER_URL,
+      'https://docs.google.com/forms/d/e/1FAIpQLScRWIxicTIaUHAX70vbe3rgO374O3MBzvaWk0Q-nqFwhsymdw/viewform',
+    );
+    assert.equal(webinarCtaBlocked(WEBINAR_REGISTER_URL), false);
     assert.equal(webinarCtaBlocked('#webinar-register'), true);
     assert.equal(webinarCtaBlocked(''), true);
     assert.equal(webinarCtaBlocked('  '), true);
-    assert.equal(webinarCtaBlocked('https://meet.google.com/abc-defg-hij'), false);
   });
 });
 
@@ -197,9 +200,12 @@ describe('webinar banner markup', () => {
     assert.equal(banner.getAttribute('dir'), 'rtl');
     assert.equal(banner.querySelector('.dismiss')?.getAttribute('aria-label'), 'סגירת הבאנר');
     const cta = banner.querySelector('a.cta');
+    assert.equal(banner.querySelectorAll('a.cta').length, 1);
     assert.equal(cta?.getAttribute('href'), WEBINAR_REGISTER_URL);
-    assert.equal(cta?.getAttribute('data-webinar-cta'), 'blocked');
-    assert.equal(cta?.getAttribute('aria-disabled'), 'true');
+    assert.equal(cta?.getAttribute('target'), '_blank');
+    assert.equal(cta?.getAttribute('rel'), 'noopener');
+    assert.equal(cta?.getAttribute('data-webinar-cta'), 'ready');
+    assert.equal(cta?.hasAttribute('aria-disabled'), false);
     assert.match(banner.textContent || '', /וובינר חינמי בלייב:/);
     assert.equal(document.querySelectorAll('h1').length, 0);
     const closed = await render(WEBINAR_HIDE_AFTER_MS);
@@ -207,7 +213,7 @@ describe('webinar banner markup', () => {
     assert.equal(closed.includes('nd-webinar-banner'), false);
   });
 
-  it('hides immediately when already dismissed, stores the key for a new dismiss, and does not follow the placeholder', () => {
+  it('hides immediately when already dismissed, stores the key for a new dismiss, and leaves the form link clickable', () => {
     return render(Date.parse('2026-12-05T12:00:00+02:00')).then((html) => {
       const stored = String(Date.parse('2026-12-05T08:00:00+02:00'));
       const hidden = runScripts(html, { storage: memoryStorage({ [WEBINAR_DISMISS_KEY]: stored }) });
@@ -223,7 +229,7 @@ describe('webinar banner markup', () => {
       const originalPrevent = click.preventDefault.bind(click);
       click.preventDefault = () => { prevented = true; originalPrevent(); };
       fresh.document.querySelector('a.cta')?.dispatchEvent(click);
-      assert.equal(prevented, true);
+      assert.equal(prevented, false);
       assert.equal(fresh.storage.dump()[WEBINAR_DISMISS_KEY], undefined);
 
       fresh.document.querySelector('.dismiss')?.dispatchEvent(click);
