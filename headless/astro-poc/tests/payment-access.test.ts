@@ -335,252 +335,22 @@ test('middleware resolves the six settings once and shares only the links and th
   }, ALL_SETTINGS);
 });
 
-test('while a payment cannot be honoured, checkout rejects everyone except the owner session', async (t) => {
-  const body = {
-    plan: 'yearly',
-    firstName: 'נועם',
-    lastName: 'דורון',
-    phone: '507746289',
-    country: 'ישראל',
-    email: OWNER,
-    terms: true,
-  };
-  for (const locals of [NOT_READY, undefined]) {
-    await withoutPurchaseEnv(async () => {
-      const closed = await POST(context(new Request('https://www.noamdoronmath.co.il/api/checkout?email=' + OWNER, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body && typeof body === 'object' && 'plan' in body
-      ? { quotedPrice: teacherOfferAt().prices[body.plan === 'yearly' ? 'yearly' : 'monthly'], ...body }
-      : body),
-      }), locals));
-      assert.equal(closed.status, 403);
-      const closedBody = await closed.json();
-      assert.equal(closedBody.code, 'PAYMENT_CLOSED');
-      assert.equal(closedBody.redirectUrl, undefined);
-      assert.equal(JSON.stringify(closedBody).includes('grow'), false);
-      assert.equal(JSON.stringify(closedBody).includes('pay.example'), false);
-
-      const listing = await GET(context(new Request('https://www.noamdoronmath.co.il/api/checkout'), locals));
-      assert.equal(listing.status, 403);
-      assert.equal((await listing.json()).configured, undefined);
-    });
-  }
-
-  // A signed-in teacher who is not the owner is closed out too, and no Grow
-  // link is built even though one plan link already exists.
-  mockAuth(t, TEACHER_EMAIL, TEACHER_ID);
-  const other = await POST(context(checkoutPost(body, TEACHER_ID), NOT_READY));
-  assert.equal(other.status, 403);
-  assert.equal((await other.json()).code, 'PAYMENT_CLOSED');
-
-  t.mock.restoreAll();
-  mockAuth(t, OWNER);
-  // No locals: a direct call without middleware falls back to process.env.
-  await withoutPurchaseEnv(async () => {
-    const open = await POST(context(checkoutPost(body, USER_ID)));
-    assert.equal(open.status, 200);
-    const openBody = await open.json();
-    assert.equal(openBody.ok, true);
-    assert.match(openBody.redirectUrl, /^https:\/\/pay\.grow\.business\/example\?/);
-
-    // The owner rehearses with one link: the other plan is not configured yet.
-    const missing = await POST(context(checkoutPost({ ...body, plan: 'monthly' }, USER_ID)));
-    assert.equal(missing.status, 503);
-    assert.equal((await missing.json()).code, 'PAYMENT_NOT_CONFIGURED');
-  }, { GROW_NEW_PURCHASES_OPEN: 'true', GROW_PAYMENT_URL_YEARLY_390: 'https://pay.grow.business/example', GROW_PAYMENT_URL_DEC2026_YEARLY: 'https://pay.grow.business/example' });
-});
-
-test('open checkout answers an anonymous visitor 401 and builds no Grow link', async (t) => {
-  noAuthCall(t);
-  const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, email: 'buyer@example.test' }), READY));
-  assert.equal(response.status, 401);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
-  const body = await response.json();
-  assert.equal(body.ok, false);
-  assert.equal(body.code, 'SIGN_IN_REQUIRED');
-  assert.equal(body.message, 'צריך להתחבר עם Google כדי להמשיך לתשלום.');
-  assert.equal(body.redirectUrl, undefined);
-  assert.equal(JSON.stringify(body).includes('pay.example'), false);
-});
-
-test('checkout requires fresh consent to the current amount, including across offer expiry', async (t) => {
-  mockAuth(t, OWNER);
-  for (const quotedPrice of [undefined, 400, 0, '227.50']) {
-    const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan: 'yearly', quotedPrice }, USER_ID), READY));
-    const result = await response.json();
-    assert.equal(response.status, 409);
-    assert.equal(result.code, 'PRICE_CHANGED');
-    assert.equal(result.redirectUrl, undefined);
-  }
-});
-
-test('open checkout uses the session e-mail and ignores the one in the request body', async (t) => {
-  mockAuth(t, TEACHER_EMAIL, TEACHER_ID);
-  for (const posted of ['someone-else@example.test', OWNER, '', undefined, 'not-an-address', 42]) {
-    const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, email: posted }, TEACHER_ID), READY));
-    assert.equal(response.status, 200, `posted e-mail ${JSON.stringify(posted)}`);
-    const body = await response.json();
-    assert.equal(body.ok, true);
-    assert.equal(body.plan, 'monthly');
-    const redirect = new URL(body.redirectUrl);
-    assert.equal(redirect.origin + redirect.pathname, MONTHLY_LINK);
-    assert.equal(redirect.searchParams.get('email'), TEACHER_EMAIL, 'the address of the signed-in Google account');
-    assert.deepEqual(redirect.searchParams.getAll('email'), [TEACHER_EMAIL]);
-    assert.equal(redirect.searchParams.get('sum'), formatTeacherPrice(teacherOfferAt().prices.monthly));
-    assert.equal(body.redirectUrl.includes('someone-else'), false);
-  }
-
-  const yearly = await POST(
-    context(checkoutPost({ ...CHECKOUT_BODY, plan: 'yearly', email: 'someone-else@example.test' }, TEACHER_ID), READY)
-  );
-  const yearlyUrl = new URL((await yearly.json()).redirectUrl);
-  assert.equal(yearlyUrl.origin + yearlyUrl.pathname, YEARLY_LINK);
-  assert.equal(yearlyUrl.searchParams.get('email'), TEACHER_EMAIL);
-  assert.equal(yearlyUrl.searchParams.get('sum'), formatTeacherPrice(teacherOfferAt().prices.yearly));
-
-  // The other customer fields are still validated on the server.
-  const invalid = await POST(context(checkoutPost({ ...CHECKOUT_BODY, terms: false }, TEACHER_ID), READY));
-  assert.equal(invalid.status, 400);
-  assert.equal((await invalid.json()).code, 'TERMS_NOT_ACCEPTED');
-});
-
-test('open checkout does not sell while the account cannot be verified', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => new Response('down', { status: 500 }));
-  const outage = await POST(context(checkoutPost(CHECKOUT_BODY, TEACHER_ID), READY));
-  assert.equal(outage.status, 503);
-  const outageBody = await outage.json();
-  assert.equal(outageBody.code, 'AUTH_UNAVAILABLE');
-  assert.equal(outageBody.redirectUrl, undefined);
-
-  t.mock.restoreAll();
-  // Auth rejects the session, for example after it expired.
-  t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 401 }));
-  const expired = await POST(context(checkoutPost(CHECKOUT_BODY, TEACHER_ID), READY));
-  assert.equal(expired.status, 401);
-  assert.equal((await expired.json()).code, 'SIGN_IN_REQUIRED');
-});
-
-const DAY = 86_400_000;
-const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
-
-test('open checkout builds no Grow link for an account that already holds a paid period', async (t) => {
-  const running = [
-    // A renewing monthly plan, as a database before and after the cancellation migration reports it.
-    { active: true, plan: 'monthly', expiresAt: inDays(34) },
-    { active: true, plan: 'monthly', expiresAt: inDays(34), startsAt: inDays(-1), cancelRequestedAt: null, cancelNotifiedAt: null },
-    // Cancelled: the access still runs to the end of the paid month.
-    { active: true, plan: 'monthly', expiresAt: inDays(20), startsAt: inDays(-10), cancelRequestedAt: inDays(-1), cancelNotifiedAt: inDays(-1) },
-    { active: true, plan: 'yearly', expiresAt: inDays(300), startsAt: inDays(-65) },
-  ];
-  for (const paid of running) {
-    for (const plan of ['monthly', 'yearly']) {
-      const statusCalls = mockAuth(t, TEACHER_EMAIL, TEACHER_ID, paid);
-      const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan }, TEACHER_ID), READY));
-      assert.equal(response.status, 409, JSON.stringify(paid));
-      assert.equal(response.headers.get('cache-control'), 'no-store');
+test('while the teacher tools are free, checkout never opens a Grow charge', async () => {
+  for (const locals of [READY, NOT_READY, undefined]) {
+    for (const userId of [undefined, USER_ID, TEACHER_ID]) {
+      const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, email: 'buyer@example.test' }, userId), locals));
+      assert.equal(response.status, 403);
       const body = await response.json();
+      assert.equal(body.code, 'TOOLS_FREE');
       assert.equal(body.ok, false);
-      assert.equal(body.code, 'ALREADY_SUBSCRIBED');
-      assert.equal(body.redirectUrl, undefined, 'no payment link is built');
-      assert.equal(JSON.stringify(body).includes('pay.example'), false);
-      assert.equal(body.subscriptionUrl, '/teachers/subscription');
-      assert.match(body.message, /^כבר יש לך מנוי לאזור המורים, ולכן לא נפתח תשלום נוסף ולא בוצע חיוב\. /);
-      assert.match(body.message, /הפרטים בעמוד „המנוי שלי”\.$/);
-      assert.match(body.message, paid.plan === 'yearly' ? /מנוי שנתי פעיל עד \d{1,2}\.\d{1,2}\.\d{4}\. לא מתחדש אוטומטית\./
-        : paid.cancelRequestedAt ? /המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\. הפרטים בעמוד/
-          : /מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\./);
-      assert.equal(body.message.includes(TEACHER_EMAIL), false);
-      assert.equal(body.message.includes('לא יהיה חיוב נוסף'), false, 'no promise about charges the site cannot keep');
-      assert.equal(statusCalls.length, 1, 'the paid status is read once, with the read-only function');
-      t.mock.restoreAll();
+      assert.equal(body.redirectUrl, undefined);
+      assert.equal(JSON.stringify(body).includes('grow'), false);
+      assert.equal(JSON.stringify(body).includes('pay.'), false);
     }
+    const listing = await GET(context(new Request('https://www.noamdoronmath.co.il/api/checkout'), locals));
+    assert.equal(listing.status, 403);
+    assert.equal((await listing.json()).code, 'TOOLS_FREE');
   }
-});
-
-test('open checkout sells nothing while the paid status cannot be read', async (t) => {
-  t.mock.method(console, 'error', () => {});
-  const unreadable: Array<unknown | (() => Response)> = [
-    () => new Response('{"code":"PGRST202"}', { status: 404 }),
-    () => new Response('{}', { status: 500 }),
-    () => new Response('not json'),
-    () => { throw new Error('network down'); },
-    { active: true, plan: 'lifetime', expiresAt: inDays(30) },
-    { active: 'yes' },
-    {},
-  ];
-  for (const paid of unreadable) {
-    const fetchMock = t.mock.method(globalThis, 'fetch', async (url: string) => {
-      if (url === STATUS_RPC) return typeof paid === 'function' ? (paid as () => Response)() : Response.json(paid);
-      return Response.json(identity(TEACHER_EMAIL, TEACHER_ID));
-    });
-    const response = await POST(context(checkoutPost(CHECKOUT_BODY, TEACHER_ID), READY));
-    assert.equal(response.status, 503, String(paid));
-    const body = await response.json();
-    assert.equal(body.code, 'SUBSCRIPTION_CHECK_UNAVAILABLE');
-    assert.equal(body.redirectUrl, undefined);
-    assert.match(body.message, /התשלום לא נפתח ולא בוצע חיוב/);
-    assert.equal(JSON.stringify(body).includes('pay.example'), false);
-    fetchMock.mock.restore();
-  }
-});
-
-test('a period that already ended does not stand in the way of a new purchase', async (t) => {
-  for (const paid of [UNPAID, { active: false }, { active: true, plan: 'monthly', expiresAt: inDays(-1) }]) {
-    mockAuth(t, TEACHER_EMAIL, TEACHER_ID, paid);
-    const response = await POST(context(checkoutPost(CHECKOUT_BODY, TEACHER_ID), READY));
-    assert.equal(response.status, 200, JSON.stringify(paid));
-    assert.equal(new URL((await response.json()).redirectUrl).origin + '/monthly', MONTHLY_LINK);
-    t.mock.restoreAll();
-  }
-});
-
-test('the already-paid check asks the database only for a signed-in teacher of an open purchase, never for the owner', async (t) => {
-  const failing = () => { throw new Error('the paid status must not be asked'); };
-  // Anonymous, and closed to this teacher: nothing to look up.
-  const anonymous = new Request('https://www.noamdoronmath.co.il/payment');
-  t.mock.method(globalThis, 'fetch', async () => { throw new Error('unexpected request'); });
-  assert.deepEqual(await existingPaidPeriodFor(anonymous, await purchaseStateFor(anonymous, READY)), { state: 'none' });
-  t.mock.restoreAll();
-  let calls = mockAuth(t, TEACHER_EMAIL, TEACHER_ID, failing);
-  const closed = authed('/payment', TEACHER_ID);
-  assert.deepEqual(await existingPaidPeriodFor(closed, await purchaseStateFor(closed, NOT_READY)), { state: 'none' });
-  assert.equal(calls.length, 0);
-
-  // Rehearsal: the owner keeps the form whatever the database holds.
-  t.mock.restoreAll();
-  calls = mockAuth(t, OWNER, USER_ID, failing);
-  for (const locals of [READY, NOT_READY]) {
-    const request = authed('/payment');
-    assert.deepEqual(await existingPaidPeriodFor(request, await purchaseStateFor(request, locals)), { state: 'none' });
-  }
-  assert.equal(calls.length, 0);
-  const rehearsal = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan: 'yearly' }, USER_ID), READY));
-  assert.equal(rehearsal.status, 200);
-  assert.equal(calls.length, 0);
-
-  // An open purchase and a signed-in teacher: one lookup, and its answer is passed on.
-  t.mock.restoreAll();
-  const expiresAt = inDays(200);
-  calls = mockAuth(t, TEACHER_EMAIL, TEACHER_ID, { active: true, plan: 'yearly', expiresAt });
-  const request = authed('/payment', TEACHER_ID);
-  const existing = await existingPaidPeriodFor(request, await purchaseStateFor(request, READY));
-  assert.equal(existing.state, 'active');
-  assert.ok(existing.state === 'active');
-  assert.deepEqual([existing.access.plan, existing.access.paidUntil, existing.access.email], ['yearly', expiresAt, TEACHER_EMAIL]);
-  assert.equal(calls.length, 1);
-});
-
-test('the checkout listing follows the same rule', async (t) => {
-  noAuthCall(t);
-  const anonymous = () => new Request('https://www.noamdoronmath.co.il/api/checkout');
-  const open = await GET(context(anonymous(), READY));
-  assert.equal(open.status, 200);
-  assert.deepEqual(await open.json(), { ok: true, configured: true, plans: ['monthly', 'yearly'] });
-
-  const closed = await GET(context(anonymous(), NOT_READY));
-  assert.equal(closed.status, 403);
-  assert.equal((await closed.json()).code, 'PAYMENT_CLOSED');
 });
 
 test('the landing asks Auth who the visitor is only while the purchase is closed to everyone else', async (t) => {
@@ -679,7 +449,7 @@ test('configured Grow products stay closed by default for guests, teachers and t
             const response = await POST(context(checkoutPost({ ...CHECKOUT_BODY, plan }, id), locals));
             assert.equal(response.status, 403);
             const body = await response.json();
-            assert.equal(body.code, 'PAYMENT_CLOSED');
+            assert.equal(body.code, 'TOOLS_FREE');
             assert.equal(body.redirectUrl, undefined);
           }
         }

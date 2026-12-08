@@ -42,7 +42,7 @@ describe('homepage teacher advertisement', () => {
     assert.equal((index.match(/<TeachersAdvertisement \/>/g) || []).length, 1);
     assert.match(index, /<TeachersAdvertisement \/>[\s\S]*?<KislevGreeting \/>[\s\S]*?<h1/);
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
-    assert.match(ad, /href="\/teachers#pricing"/);
+    assert.match(ad, /href="\/teachers"/);
     assert.match(ad, /חדש באזור המורים!/);
     assert.match(ad, /דף עבודה/);
     assert.match(ad, /תשובות לבחירה/);

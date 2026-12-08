@@ -514,17 +514,18 @@ test('a database that was not migrated yet still gives the page a full answer', 
   assert.ok(main.querySelector('button[data-cancel-open]'));
 });
 
-test('the owner account sees that there is no subscription to manage', async (t) => {
+test('the owner account sees the free tools and no subscription to manage', async (t) => {
   const calls = network(t, live.ownerUserId, () => { throw new Error('the owner is not looked up'); });
-  const { response, document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(live.ownerUserId));
+  const { response, html, document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(live.ownerUserId));
   assert.equal(response.status, 200);
   assertPrivate(response);
   assert.deepEqual(calls, ['auth']);
   const main = document.querySelector('main#subscription')!;
-  assert.equal(main.getAttribute('data-subscription-state'), 'owner');
-  assert.equal(clean(main.querySelector('[data-subscription-line]')!.textContent), 'לחשבון הזה יש גישה קבועה לאזור המורים. אין מנוי בתשלום ואין חיוב.');
-  assert.equal(main.querySelector('.subscription-facts'), null);
-  assert.equal(main.querySelectorAll('button, [data-cancel], [data-cancelled-note]').length, 0);
+  assert.equal(main.hasAttribute('data-tools-free'), true);
+  assert.equal(main.querySelector('[data-cancel], [data-subscription-line], .subscription-facts'), null);
+  const text = clean(document.body.textContent);
+  for (const gone of ['מנוי', 'תשלום', 'מחיר', 'ש״ח']) assert.equal(text.includes(gone), false, gone);
+  assert.equal(html.includes('/payment'), false);
 });
 
 test('a visitor who may not enter is redirected exactly as /teachers/start does', async (t) => {
@@ -542,12 +543,15 @@ test('a visitor who may not enter is redirected exactly as /teachers/start does'
     t.mock.restoreAll();
     t.mock.method(console, 'error', () => {});
 
-    // Signed in without a paid period: to the purchase page.
+    // Signed in without a paid period: the tools are free, so the page opens with no plan.
     network(t, TEACHER, unpaidAnswer);
     const unpaid = await render(page, '/teachers/subscription', sessionCookie(TEACHER));
-    assert.equal(unpaid.response.status, 303);
-    assert.equal(unpaid.response.headers.get('location'), '/payment');
+    assert.equal(unpaid.response.status, 200);
+    assert.equal(unpaid.response.headers.get('location'), null);
     assertPrivate(unpaid.response);
+    assert.equal(unpaid.html.includes('מנוי'), false);
+    assert.equal(unpaid.html.includes('תשלום'), false);
+    assert.equal(unpaid.html.includes('data-cancel'), false);
     t.mock.restoreAll();
     t.mock.method(console, 'error', () => {});
 
