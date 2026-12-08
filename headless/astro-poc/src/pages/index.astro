@@ -5,6 +5,7 @@ import HomeTeachersCard from '../components/HomeTeachersCard.astro';
 import ExactHeroControls from '../components/ExactHeroControls.astro';
 import KislevGreeting from '../components/KislevGreeting.astro';
 import InstagramFeaturedReel from '../components/InstagramFeaturedReel.astro';
+import WebinarBanner from '../components/WebinarBanner.astro';
 import { HERO_DEFAULT, heroChip, heroPanel } from '../lib/heroRotation';
 import { homePageJsonLd, loadHomePage } from '../lib/homePage';
 import { siteIdentityJsonLd } from '../lib/structuredData';
@@ -55,6 +56,8 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
   </div>
         </div>
       </section>
+
+      <WebinarBanner surface="home" />
 
       <InstagramFeaturedReel />
 
