@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import page from '../../teacher-pages/wizard.html?raw';
 import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
+import { SITE_TOOLS_FREE } from '../../lib/siteAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
 
 export const prerender = false;
@@ -18,7 +19,7 @@ export const GET: APIRoute = async ({ request, url }) => {
   const access = await requirePaidTeacher(request, { bind: true });
   if (!access.ok) return paidTeacherPageRedirect(access,
     `/teachers/login?returnTo=${encodeURIComponent(sanitizeTeacherReturnTo(url.pathname + url.search))}`);
-  const chrome = teacherChrome(describeSubscription(access, Date.now())?.shortLine ?? null);
+  const chrome = teacherChrome(SITE_TOOLS_FREE ? null : describeSubscription(access, Date.now())?.shortLine ?? null);
   const privatePage = page.replace(/(<body\b[^>]*>)/i, (body) => body + chrome)
     .replace('</body>', `${authScripts}</body>`);
   return new Response(privatePage, { headers: {

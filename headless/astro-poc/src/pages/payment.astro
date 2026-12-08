@@ -34,7 +34,6 @@ const initialPlan = requestedPlan ?? 'monthly';
 // cannot say, the form stays closed too (existingPaidPeriodFor).
 const existing = await existingPaidPeriodFor(Astro.request, purchase);
 const toolsFree = SITE_TOOLS_FREE;
-const billable = existing.state === 'active' && (existing.access.plan === 'monthly' || existing.access.plan === 'yearly');
 const now = Date.now();
 const subscription = existing.state === 'active' ? describeSubscription(existing.access, now) : null;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
@@ -73,10 +72,10 @@ const plans = [
   },
 ];
 ---
-{toolsFree && !billable ? (
+{toolsFree ? (
 <BaseLayout
   title="אזור המורים בחינם | נועם דורון מתמטיקה"
-  description="אזור המורים בחינם. מתחברים עם Google ומשתמשים בכלים, בלי מנוי ובלי תשלום."
+  description="אזור המורים בחינם. מתחברים עם Google ומשתמשים בכלים."
   activeNav="teachers"
   skipHref="#checkout-main"
   noindex
@@ -90,9 +89,9 @@ const plans = [
     </nav>
     <header class="co-head">
       <h1>אזור המורים בחינם!</h1>
-      <p class="co-lede">אין מנוי ואין תשלום. מתחברים עם Google ובונים דף עבודה.</p>
+      <p class="co-lede">מתחברים עם Google ובונים דף עבודה.</p>
       <a class="co-submit co-submit--link" href="/teachers">לאזור המורים</a>
-      <p class="co-lede">מנוי חודשי שכבר נפתח ממשיך להתחדש עד שמבטלים אותו. <a href={TEACHER_SUBSCRIPTION_PATH}>למנוי שלי</a></p>
+      <p class="co-lede"><a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
     </header>
   </main>
 </BaseLayout>

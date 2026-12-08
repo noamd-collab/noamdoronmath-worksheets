@@ -4,6 +4,7 @@ import TeacherLanding from '../../components/TeacherLanding.astro';
 import Icon from '../../components/TeacherSalesIcon.astro';
 import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
+import { SITE_TOOLS_FREE } from '../../lib/siteAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
 import { worksheetGeneratorAllowed } from '../../lib/teacherLandingContent';
 
@@ -17,8 +18,8 @@ if (!access.ok) {
 for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
 // The generator tile is only for Noam's account. Games and page assembly stay.
 const canGenerate = worksheetGeneratorAllowed(access);
-// A paying teacher sees where the subscription stands; the owner has none.
-const subscription = describeSubscription(access, Date.now());
+// While the tools are free, the bar does not mention a plan. The owner has none.
+const subscription = SITE_TOOLS_FREE ? null : describeSubscription(access, Date.now());
 ---
 <BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-tiles-title" noindex>
   <div class="teacher-private-access" data-teacher-auth="workspace">
