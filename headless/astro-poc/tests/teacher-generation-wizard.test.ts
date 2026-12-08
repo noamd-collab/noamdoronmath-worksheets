@@ -8,7 +8,11 @@ import { resolveTestBrowser } from './helpers/chromium';
 import { GENERATION_CURRICULUM_SHA256, parseTeacherGenerationCurriculum, getTeacherGenerationMinimumQuestionCount } from '../src/lib/teacherGenerationContract';
 
 const source = readFileSync(new URL('../src/pages/teachers/generate.astro', import.meta.url), 'utf8');
-const markup = source.match(/<main[\s\S]*?<\/main>/)![0].replace(' open={historyRequested}','');
+const markup = source.match(/<main[\s\S]*?<\/main>/)![0]
+  .replace(' open={historyRequested}','')
+  // The fixture serves the source, not the compiled page. Drop the uncompiled
+  // subscription expression so it does not wrap the bar and push the button down.
+  .replace(/\{subscription &&[\s\S]*?<\/a>\}/, '');
 const css = readFileSync(new URL('../public/teachers/generation.css', import.meta.url), 'utf8');
 const script = readFileSync(new URL('../public/teachers/generation-v3.js', import.meta.url), 'utf8');
 const catalog=readFileSync(new URL('../public/teachers/generation-curriculum.json',import.meta.url),'utf8');
