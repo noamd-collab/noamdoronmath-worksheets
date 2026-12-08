@@ -379,16 +379,16 @@ function main() {
     href: TEACHER_LANDING_PATH,
     audience: PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
     contains: TEACHER_LANDING_DESCRIPTION,
-    how: 'עמוד ציבורי עם דוגמה מהמאגר הקיים. כלי בחירת השאלות, ההדפסה והייצוא ל־Word זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google. כשההתנסות פתוחה, כל חשבון Google יכול ליצור עד 5 דפי עבודה בחינם בכל נושאי הקטלוג. דפי העבודה הקיימים זמינים גם במאגר הציבורי.',
+    how: 'עמוד ציבורי עם דוגמה מהמאגר הקיים. כלי בחירת השאלות, ההדפסה והייצוא ל־Word בחינם, לאחר התחברות עם Google. מחולל הדפים החדש עדיין בבדיקה. דפי העבודה הקיימים זמינים גם במאגר הציבורי.',
   });
   push(records, {
     id: 'page-teachers-app',
     type: 'page',
     title: 'כלי המורים · ' + textOf(teachersHtml, /<h1>([^<]+)<\/h1>/),
     href: TEACHER_TOOL_PATH,
-    audience: 'מורים עם גישה בתשלום · ' + PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
-    contains: 'בחירת שאלות, הדפסה וייצוא ל־Word מתוך המאגר הקיים לאחר התחברות עם Google ורכישת גישה.',
-    how: 'כלי העבודה הקיימים זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google. ' + teachersHow,
+    audience: 'מורים, בחינם · ' + PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
+    contains: 'בחירת שאלות, הדפסה וייצוא ל־Word מתוך המאגר הקיים, בחינם, לאחר התחברות עם Google.',
+    how: 'כלי העבודה הקיימים בחינם לאחר התחברות עם Google. ' + teachersHow,
   });
   push(records, {
     id: 'page-learning',

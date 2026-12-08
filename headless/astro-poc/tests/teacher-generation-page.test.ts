@@ -113,9 +113,12 @@ test('the public landing keeps both choices visible and the remaining details fo
     const bank = main.querySelector('a.sales-choice.featured[href="/teachers/start"]')!;
     assert.match(bank.textContent!, /בונים דף מותאם אישית/);
 
-    const pricing = document.querySelector('#pricing')!;
-    assert.equal(pricing.tagName, 'DETAILS', 'prices are available to read even when payment is closed');
-    assert.ok(pricing.querySelector('summary')!.textContent!.includes(formatTeacherPrice(teacherOfferAt().prices.yearly)));
+    const pricing = document.querySelector('#teacher-tools-note')!;
+    assert.equal(pricing.tagName, 'DIV');
+    assert.equal(document.querySelector('#pricing'), null);
+    assert.match(pricing.textContent || '', /מחולל הדפים החדש עדיין בבדיקה/);
+    assert.equal((pricing.textContent || '').includes('מנוי'), false);
+    assert.equal((pricing.textContent || '').includes('תשלום'), false);
     const faq = folded.at(-1)!;
     assert.match(faq.querySelector('summary')!.textContent!, /שאלות נפוצות/);
     assert.ok(faq.querySelectorAll('details').length >= 4, 'the questions stay on the page for readers and for search');
@@ -135,12 +138,12 @@ test('the public landing keeps both choices visible and the remaining details fo
   // is the page as it will be when the generator opens again.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
   const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
-  assert.match(beforeOpen, /יצירת דפים חדשים עם AI: בקרוב!!!/);
+  assert.match(beforeOpen, /מחולל הדפים החדש עדיין בבדיקה/);
   assert.equal(text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } })), beforeOpen, 'closed by default');
   assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
   assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
   const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
-  assert.match(text(included), /המנוי כולל יצירת דפים חדשים עם AI\./);
+  assert.match(text(included), /מחולל הדפים החדש עדיין בבדיקה/);
   const paid = parseHTML(included).document;
   const paidMain = paid.querySelector('main')!;
   const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
@@ -148,31 +151,26 @@ test('the public landing keeps both choices visible and the remaining details fo
   assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   assert.equal(paid.querySelector('a[href="/teachers/generate"]'), null);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
-  assert.match(paid.querySelector('#pricing .sales-plan ul')!.textContent!, /יצירת דפים חדשים עם AI/);
+  assert.match(paid.querySelector('#teacher-tools-note')!.textContent!, /מחולל הדפים החדש עדיין בבדיקה/);
+  assert.equal(paid.querySelector('#pricing'), null);
 });
 
-test('the public landing always shows prices and links only to available plans', async () => {
+test('the public landing shows that the teacher tools are free and links to no plan', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
-  const section = (html: string) => parseHTML(html).document.querySelector('#pricing')!;
+  const section = (html: string) => parseHTML(html).document.querySelector('#teacher-tools-note')!;
   const closed = await container.renderToString(Landing, { props: { trial } });
   assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
-  assert.equal(section(closed).querySelector('a[href^="/payment"], button, form'), null);
-  assert.match(section(closed).textContent, /הרכישה במסלול הזה תיפתח בקרוב/);
-  assert.ok(section(closed).textContent.includes(formatTeacherPrice(teacherOfferAt().prices.yearly)));
-
-  const open = await container.renderToString(Landing, { props: { trial, paymentOpen: true } });
-  const offer = section(open);
+  const offer = section(closed);
   const text = offer.textContent.replace(/\s+/g, ' ');
-  assert.equal(offer.querySelectorAll('a[href^="/payment"]').length, 2);
-  assert.equal(offer.querySelector('button, input, form'), null);
-  assert.match(text, new RegExp(`${PLANS.monthly.price}\\s*ש״ח לחודש`));
-  assert.match(text, new RegExp(`${teacherOfferAt().regular.yearly}\\s*ש״ח לשנה`));
-  assert.ok(text.includes('הוראת קבע שמתחדשת כל חודש, עד שמבטלים'));
-  assert.match(text, /נשארים בחינם/);
+  assert.match(text, /המשחקים של אליהו/);
+  assert.equal(text.includes('מנוי'), false);
+  assert.equal(text.includes('תשלום'), false);
+  assert.equal(offer.querySelector('a[href^="/payment"], button, form'), null);
+  assert.equal(text.includes('ש״ח'), false);
   assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
-  assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false, 'the plan provider URLs never reach the landing');
+  assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false);
 });
 
 async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503', search = '') {

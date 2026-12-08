@@ -4,6 +4,7 @@ import { PAID_GENERATION_OPEN, TEACHER_FAQ } from '../lib/teacherLandingContent'
 import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
+import { SITE_TOOLS_FREE } from '../lib/siteAccess';
 import Icon from './TeacherSalesIcon.astro';
 import TeacherSalesVideo from './TeacherSalesVideo.astro';
 import '../styles/teacher-sales.css';
@@ -13,13 +14,15 @@ import '../styles/teacher-sales.css';
 // two big choices, everything else folded away behind one click.
 interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; generatorTester?: boolean; }
 const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false, generatorTester = false } = Astro.props;
-// The public trial and a paid subscription no longer open the generator.
+// The public trial and a paid period no longer open the generator.
 void trial;
 const showGenerator = generatorTester === true;
 const workspaceHref = '/teachers/start';
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
 const choices = showGenerator ? ['generator', 'bank'] : ['bank'];
 const benefits = ['לפי תוכנית הלימודים', 'תשובות לבחירה', 'ייצוא ל־Word בדפים נתמכים'];
+// Kept behind SITE_TOOLS_FREE so turning the switch off restores the old prices.
+// While the switch is on, this markup is not rendered.
 const planFeatures = [...(paidGeneration ? ['יצירת דפים חדשים עם AI'] : []), 'בחירת שאלות מהמאגר לפי כיתה, נושא ורמה', 'דף מוכן להדפסה, עם או בלי תשובות', 'ייצוא ל-Word לעריכה'];
 const offer = teacherOfferAt();
 const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.prices.yearly;
@@ -29,7 +32,11 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
     <div class="sales-wrap sales-hero-copy" id="teacher-start" tabindex="-1">
       <p class="sales-eyebrow sales-hero-eyebrow">אזור המורים · מתמטיקה לכיתות א׳–ט׳</p>
       <h1 id="teacher-coming-soon-title">מה הכיתה צריכה<br /><span class="sales-mark">לתרגל היום?</span></h1>
-      <p>כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.</p>
+      {SITE_TOOLS_FREE ? (
+        <p>בחינם למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות. מתחברים עם Google.</p>
+      ) : (
+        <p>כלי בתשלום למורים, למורים פרטיים ולהורים: דפי עבודה במתמטיקה לכיתות א׳ עד ט׳, מוכנים לשיעור תוך כמה דקות.</p>
+      )}
       <p>נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.</p>
       <div class="sales-choices">
         {choices.map(choice => choice === 'generator' ? (
@@ -56,28 +63,34 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
   </section>
 
   <section class="sales-more sales-wrap" aria-label="פרטים נוספים">
-    <details class="sales-fold" id="pricing">
-      <summary><h2>{offer.promotion ? 'הנחת דצמבר · 30%' : 'מחירים'} · {formatTeacherPrice(offer.prices.monthly)} ש״ח {offer.promotion ? 'לחודש הראשון' : 'לחודש'} או {formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה</h2><span aria-hidden="true"></span></summary>
-      <div class="sales-fold-body" id="teacher-plans">
-        {offer.promotion && <p>המחירים למצטרפים עד סוף 31 בדצמבר 2026, לפי שעון ישראל.</p>}
-        <div class="sales-plan-grid">
-          {(['monthly','yearly'] as const).map(plan => <article class:list={['sales-plan', { annual: plan === 'yearly' }]}>
-            {plan === 'yearly' && <span class="sales-best">הכי משתלם</span>}
-            <h3>{plan === 'monthly' ? 'מסלול חודשי' : 'מסלול שנתי'}</h3>
-            <p class="sales-price"><strong>{formatTeacherPrice(offer.prices[plan])}</strong> <span>ש״ח {plan === 'monthly' ? (offer.promotion ? 'לחודש הראשון' : 'לחודש') : 'לשנה, כולל מע״מ'}</span></p>
-            {offer.promotion && <p>{plan === 'monthly' ? `לאחר החודש הראשון המחיר הוא ${PLANS.monthly.price} ש״ח לחודש.` : `מחיר רגיל: ${offer.regular.yearly} ש״ח לשנה.`}</p>}
-            <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : offer.promotion ? `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת שנה במסלול החודשי.` : `תשלום אחד ל־365 יום. ${YEARLY_SAVING_LABEL}`}</p>
-            <ul role="list">
-              {planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}
-              <li><Icon name="check" size={18} /><a href="/teachers/games">המשחקים של אליהו לכל נושאי חטיבת הביניים</a></li>
-            </ul>
-            {paymentOpen && availability[plan] ? <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a> : <><p class="sales-plan-status">הרכישה במסלול הזה תיפתח בקרוב.</p>{checkoutPreview && <a class="sales-plan-checkout" href={`/payment?plan=${plan}`} data-teacher-checkout-preview={plan}>לעמוד התשלום: פרטים, תקנון ותנאי רכישה</a>}</>}
-          </article>)}
-        </div>
-        <p class="sales-price-note">{paidGeneration ? 'המנוי כולל יצירת דפים חדשים עם AI.' : 'יצירת דפים חדשים עם AI: בקרוב!!!'}</p>
-        <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
+    {SITE_TOOLS_FREE ? (
+      <div class="sales-fold sales-free-open" id="teacher-tools-note">
+        <p>מחולל הדפים החדש עדיין בבדיקה. <a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
       </div>
-    </details>
+    ) : (
+      <details class="sales-fold" id="pricing">
+        <summary><h2>{offer.promotion ? 'הנחת דצמבר · 30%' : 'מחירים'} · {formatTeacherPrice(offer.prices.monthly)} ש״ח {offer.promotion ? 'לחודש הראשון' : 'לחודש'} או {formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה</h2><span aria-hidden="true"></span></summary>
+        <div class="sales-fold-body" id="teacher-plans">
+          {offer.promotion && <p>המחירים למצטרפים עד סוף 31 בדצמבר 2026, לפי שעון ישראל.</p>}
+          <div class="sales-plan-grid">
+            {(['monthly','yearly'] as const).map(plan => <article class:list={['sales-plan', { annual: plan === 'yearly' }]}>
+              {plan === 'yearly' && <span class="sales-best">הכי משתלם</span>}
+              <h3>{plan === 'monthly' ? 'מסלול חודשי' : 'מסלול שנתי'}</h3>
+              <p class="sales-price"><strong>{formatTeacherPrice(offer.prices[plan])}</strong> <span>ש״ח {plan === 'monthly' ? (offer.promotion ? 'לחודש הראשון' : 'לחודש') : 'לשנה, כולל מע״מ'}</span></p>
+              {offer.promotion && <p>{plan === 'monthly' ? `לאחר החודש הראשון המחיר הוא ${PLANS.monthly.price} ש״ח לחודש.` : `מחיר רגיל: ${offer.regular.yearly} ש״ח לשנה.`}</p>}
+              <p>{plan === 'monthly' ? 'הוראת קבע שמתחדשת כל חודש, עד שמבטלים.' : offer.promotion ? `תשלום אחד ל־365 יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת שנה במסלול החודשי.` : `תשלום אחד ל־365 יום. ${YEARLY_SAVING_LABEL}`}</p>
+              <ul role="list">
+                {planFeatures.map(text => <li><Icon name="check" size={18} />{text}</li>)}
+                <li><Icon name="check" size={18} /><a href="/teachers/games">המשחקים של אליהו לכל נושאי חטיבת הביניים</a></li>
+              </ul>
+              {paymentOpen && availability[plan] ? <a class:list={['sales-btn',plan === 'monthly' ? 'secondary' : 'primary']} href={`/payment?plan=${plan}`} data-teacher-cta={`plan_${plan}`}>{plan === 'monthly' ? 'לבחירת המסלול החודשי' : 'לבחירת המסלול השנתי'} {plan === 'yearly' && <Icon name="arrow" />}</a> : <><p class="sales-plan-status">הרכישה במסלול הזה תיפתח בקרוב.</p>{checkoutPreview && <a class="sales-plan-checkout" href={`/payment?plan=${plan}`} data-teacher-checkout-preview={plan}>לעמוד התשלום: פרטים, תקנון ותנאי רכישה</a>}</>}
+            </article>)}
+          </div>
+          <p class="sales-price-note">{paidGeneration ? 'המנוי כולל יצירת דפים חדשים עם AI.' : 'יצירת דפים חדשים עם AI: בקרוב!!!'}</p>
+          <p class="sales-free">דפי העבודה במאגר הציבורי נשארים בחינם. <a href="/worksheets" data-teacher-cta="public_worksheets">לדפי העבודה הקיימים <Icon name="external" size={16} /></a></p>
+        </div>
+      </details>
+    )}
     {hasVideo && <details class="sales-fold">
       <summary><h2>סרטון הדגמה</h2><span aria-hidden="true"></span></summary>
       <div class="sales-fold-body sales-fold-video"><TeacherSalesVideo /></div>
