@@ -1,5 +1,6 @@
 ---
 import {
+  WEBINAR_DISMISS_KEY,
   WEBINAR_HIDE_AFTER,
   WEBINAR_REGISTER_URL,
   type WebinarSurface,
@@ -18,11 +19,11 @@ const ctaHref = WEBINAR_REGISTER_URL.trim() || '#webinar-register';
 ---
 {show && (
 <>
-<script is:inline>
+<script is:inline define:vars={{ WEBINAR_DISMISS_KEY, WEBINAR_HIDE_AFTER }}>
 (function(){
-  var KEY = 'webinar-2026-12-10-dismissed';
+  var KEY = WEBINAR_DISMISS_KEY;
   var TTL = 7 * 24 * 60 * 60 * 1000;
-  var hideAfter = Date.parse('2026-12-10T20:15:00+02:00');
+  var hideAfter = Date.parse(WEBINAR_HIDE_AFTER);
   try {
     if (Number.isFinite(hideAfter) && Date.now() >= hideAfter) {
       document.documentElement.classList.add('nd-webinar-hide');
@@ -56,7 +57,7 @@ const ctaHref = WEBINAR_REGISTER_URL.trim() || '#webinar-register';
       </div>
       <div class="date cell-d" dir="rtl">
         <div class="date-row">
-          <span class="when">יום חמישי <bdi dir="ltr">10.12</bdi></span>
+          <span class="when">יום שלישי <bdi dir="ltr">15.12</bdi></span>
           <span class="dot">·</span>
           <bdi dir="ltr">20:15</bdi>
           <span class="dot">·</span>
@@ -74,13 +75,13 @@ const ctaHref = WEBINAR_REGISTER_URL.trim() || '#webinar-register';
     </div>
   </section>
 </div>
-<script is:inline>
+<script is:inline define:vars={{ WEBINAR_DISMISS_KEY, WEBINAR_HIDE_AFTER }}>
 (function(){
   var root = document.querySelector('.nd-webinar-banner');
   if (!root) return;
-  var KEY = 'webinar-2026-12-10-dismissed';
+  var KEY = WEBINAR_DISMISS_KEY;
   var TTL = 7 * 24 * 60 * 60 * 1000;
-  var hideAt = Date.parse(root.getAttribute('data-hide-after') || '2026-12-10T20:15:00+02:00');
+  var hideAt = Date.parse(root.getAttribute('data-hide-after') || WEBINAR_HIDE_AFTER);
 
   function shouldHide() {
     if (Number.isFinite(hideAt) && Date.now() >= hideAt) return true;

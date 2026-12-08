@@ -120,8 +120,11 @@ describe('webinar banner visibility rules', () => {
   const wide = 1200;
   const phone = 390;
 
-  it('shows on the homepage and login at every width, and on teachers only above 700px, until the start time', () => {
-    assert.equal(WEBINAR_HIDE_AFTER, '2026-12-10T20:15:00+02:00');
+  it('shows on the homepage and login at every width, and on teachers only above 700px, until 21:00 Israel time', () => {
+    assert.equal(WEBINAR_HIDE_AFTER, '2026-12-15T21:00:00+02:00');
+    assert.equal(WEBINAR_DISMISS_KEY, 'webinar-2026-12-15-dismissed');
+    assert.equal(webinarExpired(Date.parse('2026-12-15T20:15:00+02:00')), false);
+    assert.equal(webinarExpired(Date.parse('2026-12-15T21:00:00+02:00')), true);
     assert.equal(webinarExpired(before), false);
     assert.equal(webinarExpired(after), true);
     for (const surface of ['home', 'login'] as const) {
@@ -159,7 +162,8 @@ describe('webinar banner markup', () => {
   it('uses the approved copy, the close control, three pulses, and the official Meet icon', () => {
     assert.match(source, /וובינר חינמי בלייב:/);
     assert.match(source, /למורים למתמטיקה — ישר מהשטח/);
-    assert.match(source, /יום חמישי <bdi dir="ltr">10\.12<\/bdi>/);
+    assert.match(source, /יום שלישי <bdi dir="ltr">15\.12<\/bdi>/);
+    assert.doesNotMatch(source, /יום חמישי|10\.12|2026-12-10/);
     assert.match(source, /<bdi dir="ltr">20:15<\/bdi>/);
     assert.match(source, /class="meet">Google Meet<\/bdi>/);
     assert.match(source, /לשמירת מקום בחינם/);
@@ -184,7 +188,7 @@ describe('webinar banner markup', () => {
     assert.match(svg.toString('utf8'), /viewBox="0 0 192 192"/);
   });
 
-  it('renders the strip before the webinar and omits it at the start time', async () => {
+  it('renders the strip through 20:15 and omits it at 21:00', async () => {
     const open = await render(WEBINAR_HIDE_AFTER_MS - 1);
     const { document } = parseHTML(open);
     const banner = document.querySelector('[data-webinar-banner="home"]');
