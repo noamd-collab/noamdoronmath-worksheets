@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { handleTeacherGeneration, type GenerationDependencies } from '../src/lib/teacherGeneration';
+import { worksheetGeneratorAllowed } from '../src/lib/teacherLandingContent';
 import { createGenerationStore, GenerationStoreError, generationSessionToken, readPublicGenerationTrial, type GenerationQuota } from '../src/lib/teacherGenerationStore';
 import { loadGenerationCurriculum } from '../src/lib/teacherGenerationCurriculum';
 import { parseTeacherGenerationCurriculum, GENERATION_CURRICULUM_SHA256 } from '../src/lib/teacherGenerationContract';
@@ -16,6 +17,7 @@ import { createTeacherWorkerWake } from '../src/lib/teacherWorkerWake';
 // This suite never contacts a live Auth, CAPTCHA, storage or model endpoint.
 const origin = 'https://www.noamdoronmath.co.il';
 const owner = TEACHER_ACCESS_CONFIG.ownerUserId;
+const testerEmail = 'amiramnoam@gmail.com';
 const requestKey = '11111111-1111-4111-8111-111111111111';
 const jobId = '22222222-2222-4222-8222-222222222222';
 const rawCurriculum = readFileSync(new URL('../public/teachers/generation-curriculum.json', import.meta.url));
@@ -44,7 +46,7 @@ function fixture() {
     download: async (_owner: string, _id: string, _kind: 'pdf' | 'docx') => { calls.push('download'); return new Response('PDF', { headers: { 'content-length': '3' } }); },
   };
   const deps: GenerationDependencies = { store,
-    authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, expiresAt: 2e9 }; },
+    authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, expiresAt: 2e9, email: testerEmail }; },
     loadCurriculum: async () => { calls.push('curriculum'); return curriculum; },
     verifyBot: async () => { calls.push('bot'); return true; },
     // The paid flows below test the generator as it works when open to subscribers.
@@ -508,7 +510,7 @@ test('public trial status uses only anonymous window metadata and fails closed',
 test('trial admissions require the actor-safe renderer and a remaining slot; closed history and accepted retries stay readable',async()=>{
   const user='44444444-4444-4444-8444-444444444444';
   const f=fixture();
-  f.deps.authorize=async()=>({ok:true,userId:user,expiresAt:2e9});
+  f.deps.authorize=async()=>({ok:true,userId:user,expiresAt:2e9,email:testerEmail});
   let remaining=5, active=true, marker:number|undefined;
   f.store.quota=async()=>({mode:'trial',totalLimit:5,remainingTotal:remaining,active,
     startsAt:'2026-11-22T15:00:00Z',endsAt:'2026-11-25T15:00:00Z'});
@@ -579,7 +581,8 @@ test('paid monthly subscriber gets 3 sheets / 6 attempts per day, only the 4 mea
   };
 
   const f = fixture();
-  f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9 }) as any;
+  // Quota rules below apply only after the address gate. This is Noam's address with a paid quota.
+  f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9, email: testerEmail }) as any;
   let remainingToday = 3;
   let remainingAttemptsToday = 6;
   f.store.quota = async () => ({ ...paidRaw, remainingToday, remainingAttemptsToday });
@@ -661,24 +664,50 @@ test('paid monthly subscriber gets 3 sheets / 6 attempts per day, only the 4 mea
   await code(await handleTeacherGeneration(post(input({ lesson: mkV3(7, 'g7:equations', 'b', 20) })), f.deps), 423, 'GENERATION_ACTIVE');
 });
 
-test('while the generator is closed to subscribers, a paid account is refused before any wake and the owner is not', async () => {
+test('the worksheet generator opens only for Noam\'s address, for both engines', () => {
+  assert.equal(worksheetGeneratorAllowed({ email: testerEmail }), true);
+  assert.equal(worksheetGeneratorAllowed({ email: ' AmiramNoam@Gmail.com ' }), true);
+  assert.equal(worksheetGeneratorAllowed({ email: testerEmail, entitlement: 'paid' } as any), true);
+  for (const email of ['dana.teacher@example.test', 'amiramnoam@gmail.com.evil.test', '', 'not-an-email']) {
+    assert.equal(worksheetGeneratorAllowed({ email, entitlement: 'owner' } as any), false, email);
+  }
+  assert.equal(worksheetGeneratorAllowed({ entitlement: 'owner' } as any), false);
+  assert.equal(worksheetGeneratorAllowed(null), false);
+});
+
+test('while the generator is closed, every other address is refused before any wake, including a paid or trial quota and an owner quota', async () => {
   const subscriber = '66666666-6666-4666-8666-666666666666';
   const paid: GenerationQuota = { mode: 'paid', active: true, plan: 'monthly', paidUntil: '2027-01-02T10:00:00Z', totalLimit: null, remainingTotal: null,
     dailyLimit: 3, remainingToday: 3, dailyAttemptLimit: 6, remainingAttemptsToday: 6, resetsAt: '2026-12-03T22:00:00Z', startsAt: null, endsAt: null } as any;
-  for (const closed of [{ paidGenerationOpen: false }, {}]) {
-    const f = fixture();
-    delete (f.deps as any).paidGenerationOpen; Object.assign(f.deps, closed);
-    f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9 }) as any;
-    f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
-    f.store.quota = async () => paid;
-    const status = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).json();
-    assert.equal(status.ok, true); assert.equal(status.online, false);
-    await code(await handleTeacherGeneration(post(), f.deps), 403, 'GENERATION_COMING_SOON');
-    for (const call of ['wake', 'health', 'bot', 'enqueue']) assert.ok(!f.calls.includes(call), call);
+  const trial: GenerationQuota = { mode: 'trial', active: true, totalLimit: 5, remainingTotal: 5, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' } as any;
+  const ownerQuota: GenerationQuota = { mode: 'owner', active: true, totalLimit: null, remainingTotal: null, startsAt: null, endsAt: null } as any;
+  for (const closed of [{ paidGenerationOpen: true }, { paidGenerationOpen: false }, {}]) {
+    for (const quota of [paid, trial, ownerQuota]) {
+      const f = fixture();
+      delete (f.deps as any).paidGenerationOpen; Object.assign(f.deps, closed);
+      f.deps.authorize = async () => ({ ok: true, userId: subscriber, expiresAt: 2e9, email: 'dana.teacher@example.test', entitlement: 'owner' }) as any;
+      f.deps.wake = async () => { f.calls.push('wake'); return 'accepted'; };
+      f.store.quota = async () => quota;
+      f.store.list = async () => [{ id: jobId, status: 'needs_review', lesson: { lastLesson: 'טיוטה פרטית' } }];
+      f.store.createdWorksheets = async () => [{ id: jobId, title: 'טיוטה פרטית' }];
+      f.store.download = async () => { f.calls.push('download'); return new Response('PDF', { headers: { 'content-length': '3' } }); };
+      const raw = await (await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration'), f.deps)).text();
+      assert.equal(raw.includes('טיוטה פרטית'), false);
+      assert.equal(raw.includes(jobId), false);
+      const status = JSON.parse(raw);
+      assert.equal(status.ok, true); assert.equal(status.online, false);
+      assert.deepEqual(status.jobs, []);
+      assert.deepEqual(status.history, []);
+      await code(await handleTeacherGeneration(post(), f.deps), 403, 'GENERATION_COMING_SOON');
+      await code(await handleTeacherGeneration(new Request(origin + '/api/teacherGeneration?id=' + jobId + '&file=pdf'), f.deps), 403, 'GENERATION_COMING_SOON');
+      for (const call of ['wake', 'health', 'bot', 'enqueue', 'download']) assert.ok(!f.calls.includes(call), call + ' ' + quota.mode);
+    }
   }
-  const owner = fixture();
-  owner.deps.paidGenerationOpen = false;
-  assert.equal((await handleTeacherGeneration(post(), owner.deps)).status, 202);
+  const allowed = fixture();
+  allowed.deps.paidGenerationOpen = true;
+  allowed.deps.authorize = async () => ({ ok: true, userId: owner, expiresAt: 2e9, email: ' AmiramNoam@Gmail.com ' });
+  allowed.store.quota = async () => ownerQuota;
+  assert.equal((await handleTeacherGeneration(post(), allowed.deps)).status, 202);
 });
 
 test('GET /api/teacherGeneration summarizes timingStats without leaking lesson free text and degrades safely if timingSamples fails', async () => {

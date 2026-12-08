@@ -15,7 +15,7 @@ const refreshCheckoutReturn = freshEntry && Boolean(storedReturn) && storedRetur
 <main class="teacher-login" id="teacher-sign-in" data-teacher-auth="login" data-return-to={returnTo} data-refresh-checkout-return={refreshCheckoutReturn ? '1' : undefined} tabindex="-1">
   <p class="teacher-login-eyebrow">אזור המורים</p>
   <h1>התחברות עם Google</h1>
-  <p>{returnTo === '/teachers/games' || returnTo.startsWith('/games/') ? 'המשחקים זמינים למנויי אזור המורים. לאחר ההתחברות ממשיכים למשחקים.' : returnTo.split('?')[0] === '/teachers/generate' ? 'לאחר ההתחברות, חשבון עם גישה בתשלום ממשיך למחולל ולדפי העבודה שלו.' : 'כלי בחירת השאלות, ההדפסה והייצוא ל־Word פתוחים לחשבון Google שיש לו גישה בתשלום לאזור המורים.'}</p>
+  <p>{returnTo === '/teachers/games' || returnTo.startsWith('/games/') ? 'המשחקים זמינים למנויי אזור המורים. לאחר ההתחברות ממשיכים למשחקים.' : returnTo.split('?')[0] === '/teachers/generate' ? 'מחולל הדפים עדיין בבדיקה. לאחר ההתחברות מוצג שהגישה תיפתח בקרוב.' : 'כלי בחירת השאלות, ההדפסה והייצוא ל־Word פתוחים לחשבון Google שיש לו גישה בתשלום לאזור המורים.'}</p>
   <button id="teacher-google-sign-in" type="button" disabled>התחברות עם Google</button>
   <p id="teacher-auth-status" role="status" aria-live="polite">טוענים את ההתחברות המאובטחת…</p>
   <p class="teacher-login-privacy">ההתחברות משמשת לזיהוי החשבון. אין בקשת גישה ל־Gmail או ל־Drive.</p>

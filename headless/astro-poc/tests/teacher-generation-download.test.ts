@@ -17,7 +17,7 @@ test('isolated Chromium downloads both private attachments from ordinary links',
   // Only in-process auth/storage substitutes: no credentials, model, CAPTCHA,
   // Supabase, served application bypass, or user browser profile is involved.
   const deps: GenerationDependencies = {
-    authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, expiresAt: 2e9 }; },
+    authorize: async () => { calls.push('auth'); return { ok: true, userId: owner, expiresAt: 2e9, email: 'amiramnoam@gmail.com' }; },
     store: {
       get: async received => { assert.equal(received, id); calls.push('get'); return { status: 'needs_review', result: { automatedChecksPassed: true } }; },
       download: async (user, received, kind) => {

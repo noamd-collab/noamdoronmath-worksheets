@@ -9,6 +9,7 @@ import { newPurchasesOpen, purchaseOpenFor, purchaseSettingsFrom } from '../lib/
 import {
   TEACHER_FAQ,
   legacyTeacherToolRedirect,
+  worksheetGeneratorAllowed,
 } from '../lib/teacherLandingContent';
 
 export const prerender = false;
@@ -61,6 +62,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       paymentOpen={await purchaseOpenFor(Astro.request, Astro.locals)}
       availability={availableTeacherPlans(purchaseSettingsFrom(Astro.locals).linkEnv)}
       checkoutPreview={!newPurchasesOpen(Astro.locals)}
+      generatorTester={worksheetGeneratorAllowed(access)}
     />
   </> : <TeacherSignIn requestedReturn="/teachers" />}
 </BaseLayout>

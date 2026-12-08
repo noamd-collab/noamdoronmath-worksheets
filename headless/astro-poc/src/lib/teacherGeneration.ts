@@ -5,7 +5,7 @@ import { createGenerationStore, generationSessionToken, GenerationStoreError, uu
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
 import { summarizeGenerationTimings } from './teacherGenerationEstimate';
 import type { TeacherWorkerWake } from './teacherWorkerWake';
-import { PAID_GENERATION_OPEN } from './teacherLandingContent';
+import { worksheetGeneratorAllowed } from './teacherLandingContent';
 
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: TEACHER_PRIVATE_HEADERS });
 export interface GenerationDependencies {
@@ -15,7 +15,7 @@ export interface GenerationDependencies {
   verifyBot: (token: unknown) => Promise<boolean>;
   enqueueKey?: string;
   wake?: TeacherWorkerWake;
-  /** Defaults to PAID_GENERATION_OPEN. While false a paid account cannot start a sheet. */
+  /** Ignored. A paid period, a trial, and the owner flag do not start a sheet. */
   paidGenerationOpen?: boolean;
 }
 const error = (code: string, status = 400) => reply({ ok: false, code }, status);
@@ -57,6 +57,10 @@ function scopeCapabilitiesForQuota(capabilities: any, quota: GenerationQuota): a
   };
 }
 
+/** ZCode and the previous engine both start here. Any other address is refused. */
+function generationHeld(access: { email?: unknown }): boolean {
+  return !worksheetGeneratorAllowed(access);
+}
 function paidQuotaExhausted(quota: GenerationQuota): boolean {
   return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0);
 }
@@ -97,7 +101,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
       if (!id) {
         const quota = await store.quota();
         const quotaExhausted = quota.remainingTotal === 0 || paidQuotaExhausted(quota);
-        const paidLocked = quota.mode === 'paid' && !(deps.paidGenerationOpen ?? PAID_GENERATION_OPEN);
+        const paidLocked = generationHeld(access);
         const health = quota.active && !quotaExhausted && !paidLocked
           ? await workerReadiness(store, quota, deps.wake)
           : { online: false, waking: false, capabilities: null };
@@ -106,8 +110,12 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
           : Promise.resolve([]);
         const [jobs, history, timingRows] = await Promise.all([store.list(), store.createdWorksheets(), timingPromise]);
         const timingStats = summarizeGenerationTimings(Array.isArray(timingRows) ? timingRows : []);
-        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota, jobs, history, timingStats });
+        // A closed account gets no draft list and no file ids. Status stays readable.
+        return reply({ ok: true, ...health, capabilities: scopeCapabilitiesForQuota(health.capabilities, quota), quota,
+          jobs: paidLocked ? [] : jobs, history: paidLocked ? [] : history,
+          timingStats: paidLocked ? summarizeGenerationTimings([]) : timingStats });
       }
+      if (generationHeld(access)) return error('GENERATION_COMING_SOON', 403);
       const job = await store.get(id);
       if (!job) return error('JOB_NOT_FOUND', 404);
       const kind = query.get('file');
@@ -124,6 +132,7 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
         'Content-Security-Policy': "default-src 'none'; sandbox allow-downloads",
       } });
     }
+    if (generationHeld(access)) return error('GENERATION_COMING_SOON', 403);
     if (!deps.enqueueKey && !deps.store) return error('GENERATION_UNAVAILABLE', 503);
     if (!request.headers.get('content-type')?.startsWith('application/json')) return error('INVALID_REQUEST', 415);
     const declared = Number(request.headers.get('content-length') || 0);
@@ -137,12 +146,11 @@ export async function handleTeacherGeneration(request: Request, deps: Generation
     if (!checked.ok) return reply({ ok: false, code: 'LESSON_INVALID', issues: checked.issues }, 422);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(checked.value)));
     const requestHash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+    const quota = await store.quota();
     const existing = await store.findRequest(input.requestKey);
     if (existing) return existing.request_hash === requestHash
       ? reply({ ok: true, job: existing, reused: true, ...await queuedDispatch(existing, deps.wake) }) : error('REQUEST_CONFLICT', 409);
-    const quota = await store.quota();
     if (!quota.active) return error('TRIAL_CLOSED', 403);
-    if (quota.mode === 'paid' && !(deps.paidGenerationOpen ?? PAID_GENERATION_OPEN)) return error('GENERATION_COMING_SOON', 403);
     if (paidQuotaExhausted(quota)) {
       const jobs = await store.list();
       return jobs.some((job: { status: string }) => job.status === 'queued' || job.status === 'running')
