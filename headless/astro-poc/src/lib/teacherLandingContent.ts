@@ -13,8 +13,25 @@ export const TEACHER_LANDING_DESCRIPTION =
  * pages say «בקרוב!!!», the generator page shows only that to a paying
  * teacher, and the generation API refuses a paid account. The owner keeps
  * the generator. Turn this back on only when Noam says so.
+ *
+ * Access does not follow this flag. On 8 Dec 2026 Noam closed the generator
+ * (ZCode and the previous engine) to every account except his own, because
+ * it is not ready. A paid subscription and the public trial do not open it.
  */
 export const PAID_GENERATION_OPEN = false;
+
+/** Verified Google address that may keep using the closed worksheet generator. */
+const GENERATOR_TESTER_EMAIL = 'amiramnoam@gmail.com';
+
+/**
+ * The worksheet generator stays open only for Noam's verified Google address.
+ * Owner entitlement, a paid period, and a trial do not. The address is the
+ * one Auth already verified. A client flag, query, or form field never counts.
+ */
+export function worksheetGeneratorAllowed(access: { email?: unknown } | null | undefined): boolean {
+  if (!access || typeof access.email !== 'string') return false;
+  return access.email.trim().toLowerCase() === GENERATOR_TESTER_EMAIL;
+}
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */
