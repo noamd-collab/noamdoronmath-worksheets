@@ -1,3 +1,11 @@
+## 2026-12-08 — medium audit findings, answers only (10 sheets)
+
+This entry follows the 7 December corrections. It carries the medium-severity audit fixes that change only final answers, in 10 sheets: G7-T04 excellence 4ג (the story now fits the division shown), G7-T22 level b 10ג (the example no longer describes a candle that grows), G7-T49 level a 6ג, G8-T03 level a 9ב (when a fraction may be reduced), G8-T08 level b 12א, G8-T16 level a 4א, G8-T31 excellence 12ד (the range is 17<w<27; this sheet was already corrected on 6 December), G8-T32 excellence 8ג, G8-T45 level a 14ד and G9-T38 excellence 5ב.
+
+As before, every sheet keeps its catalog ID and is served from `/worksheet-pdfs/corrections/<id>.pdf`. The question pages are identical to the live sheets, teacher answer crops were regenerated with the raster and ink-edge checks, and the editable-Word sources carry the new answers. Native exports, Noam AI manifests and Ramzi hint rows do not change.
+
+The other medium fixes change question text in 270 sheets. They go out with the Ramzi rebinding.
+
 ## 2026-12-07 — more audit answer corrections and chronology rewording (7 sheets)
 
 This entry follows the 6 December corrections. Six more audit fixes reach the site: two severe (G7-T28 level a 1ד and G9-T13 level a 5ב) and four with wrong reasoning (G7-T27 level a 5ד, G9-T23 level a 6ד and 15ד, G9-T26 level b 19ג). These sheets were held back because the chronology gate (G84) rejected terms their live versions already print. Noam chose to reword those terms. In this entry the rewording touches only answers: G7-T27 level a 18ג, G9-T26 level b 12ג, G9-T21 excellence 5א and G9-T23 excellence 10ה. Question pages are pixel-identical to the live PDF.
