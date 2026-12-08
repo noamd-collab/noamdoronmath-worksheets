@@ -379,7 +379,7 @@ function main() {
     href: TEACHER_LANDING_PATH,
     audience: PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
     contains: TEACHER_LANDING_DESCRIPTION,
-    how: 'עמוד ציבורי עם דוגמה מהמאגר הקיים. כלי בחירת השאלות, ההדפסה והייצוא ל־Word בחינם, לאחר התחברות עם Google. אין מנוי ואין תשלום. מחולל הדפים החדש עדיין בבדיקה. דפי העבודה הקיימים זמינים גם במאגר הציבורי.',
+    how: 'עמוד ציבורי עם דוגמה מהמאגר הקיים. כלי בחירת השאלות, ההדפסה והייצוא ל־Word בחינם, לאחר התחברות עם Google. מחולל הדפים החדש עדיין בבדיקה. דפי העבודה הקיימים זמינים גם במאגר הציבורי.',
   });
   push(records, {
     id: 'page-teachers-app',
@@ -388,7 +388,7 @@ function main() {
     href: TEACHER_TOOL_PATH,
     audience: 'מורים, בחינם · ' + PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
     contains: 'בחירת שאלות, הדפסה וייצוא ל־Word מתוך המאגר הקיים, בחינם, לאחר התחברות עם Google.',
-    how: 'כלי העבודה הקיימים בחינם לאחר התחברות עם Google. אין מנוי ואין תשלום. ' + teachersHow,
+    how: 'כלי העבודה הקיימים בחינם לאחר התחברות עם Google. ' + teachersHow,
   });
   push(records, {
     id: 'page-learning',

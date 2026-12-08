@@ -192,7 +192,8 @@ describe('Noam AI site manual', () => {
     assert.match(teachers[0].how, /עמוד ציבורי/);
     assert.match(teachers[0].how, /דוגמה מהמאגר הקיים/);
     assert.match(teachers[0].how, /כלי בחירת השאלות.*בחינם, לאחר התחברות עם Google\./);
-    assert.match(teachers[0].how, /אין מנוי ואין תשלום/);
+    assert.doesNotMatch(teachers[0].how, /מנוי|תשלום/);
+    assert.doesNotMatch(teacherApps[0].how, /מנוי|תשלום/);
     assert.match(teachers[0].contains, /בחינם, לאחר התחברות עם Google/);
     assert.match(teachers[0].how, /מחולל הדפים החדש עדיין בבדיקה/);
     assert.doesNotMatch(teachers[0].how, /בדיקות פרטיות|לבעלים בלבד/);

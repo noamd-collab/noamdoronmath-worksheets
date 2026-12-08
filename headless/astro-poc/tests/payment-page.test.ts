@@ -212,46 +212,31 @@ function renderSubscriberLanding(locals: Record<string, unknown>, email = 'teach
 }
 
 function plansSection(document: Document) {
-  const sections = document.querySelectorAll('#pricing');
+  const sections = document.querySelectorAll('#teacher-tools-note');
   assert.equal(sections.length, 1);
+  assert.equal(document.querySelector('#pricing'), null);
   return sections[0];
 }
 
-test('/payment shows a teacher who already pays the running period instead of the form', async () => {
+test('/payment shows the free teacher page, with no plan, even for an account that already paid', async () => {
   const now = Date.now();
   const periods = [
-    { name: 'monthly, renewing', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY), periodStart: iso(now - DAY) },
-      line: /^מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\.$/ },
-    { name: 'monthly, before the cancellation migration', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY) },
-      line: /^מנוי חודשי פעיל\. החיוב הבא: \d{1,2}\.\d{1,2}\.\d{4}\. אפשר לבטל בכל עת\.$/ },
-    { name: 'monthly, cancelled', paid: { plan: 'monthly', paidUntil: iso(now + 20 * DAY), periodStart: iso(now - 10 * DAY), cancelRequestedAt: iso(now - DAY) },
-      line: /^המנוי בוטל\. הגישה שלך נשארת עד \d{1,2}\.\d{1,2}\.\d{4}\.$/ },
-    { name: 'yearly', paid: { plan: 'yearly', paidUntil: iso(now + 300 * DAY), periodStart: iso(now - 65 * DAY) },
-      line: /^מנוי שנתי פעיל עד \d{1,2}\.\d{1,2}\.\d{4}\. לא מתחדש אוטומטית\.$/ },
+    { name: 'monthly, renewing', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY), periodStart: iso(now - DAY) } },
+    { name: 'monthly, before the cancellation migration', paid: { plan: 'monthly', paidUntil: iso(now + 34 * DAY) } },
+    { name: 'monthly, cancelled', paid: { plan: 'monthly', paidUntil: iso(now + 20 * DAY), periodStart: iso(now - 10 * DAY), cancelRequestedAt: iso(now - DAY) } },
+    { name: 'yearly', paid: { plan: 'yearly', paidUntil: iso(now + 300 * DAY), periodStart: iso(now - 65 * DAY) } },
   ];
-  for (const { name, paid, line } of periods) {
+  for (const { name, paid } of periods) {
     const { response, html, document } = await render(paymentPage, '/payment', 'google:teacher@example.test', READY, paid);
     assert.equal(response.status, 200, name);
     assertPrivate(response);
-    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', name);
-    assert.ok(document.querySelector('meta[name="robots"][content="noindex, nofollow"]'), name);
-    const main = document.querySelector('main#checkout-main[data-existing-subscription="active"]')!;
-    assert.ok(main, name);
-    assert.equal(document.querySelectorAll('form, input, button, [data-checkout-form]').length, 0, name + ': nothing to fill in or submit');
-    assert.equal(main.querySelector('h1')!.textContent, 'כבר יש לך מנוי לאזור המורים', name);
-    assert.match(main.querySelector('[data-subscription-line]')!.textContent.trim(), line, name);
-    const text = main.textContent.replace(/\s+/g, ' ');
-    assert.match(text, /אין צורך לשלם שוב, ולא נפתח תשלום נוסף\./, name);
-    const link = main.querySelector('a[href="/teachers/subscription"]')!;
-    assert.equal(link.textContent.trim(), 'לעמוד „המנוי שלי”', name);
-    assert.ok(main.querySelector('a[href="/teachers/start"]'), name);
-    assert.equal(text.includes('מנוי חדש אפשר לרכוש אחרי שהגישה מסתיימת.'), name === 'monthly, cancelled', name);
-    // The purchase terms allow extending a yearly plan before it ends; the form is closed, so the page says how.
-    assert.equal(text.includes('כדי להאריך את המנוי השנתי לפני שהוא מסתיים, אפשר לפנות בדוא״ל'), name === 'yearly', name);
+    assert.equal(document.querySelector('h1')!.textContent, 'אזור המורים בחינם!', name);
+    assert.equal(document.querySelector('form, [data-existing-subscription], [data-subscription-line]'), null, name);
+    const text = document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
+    for (const gone of ['מנוי', 'תשלום', 'ש״ח', '39', '390']) assert.equal(text.includes(gone), false, `${name}: ${gone}`);
     for (const gone of ['pay.example', '/api/checkout', 'בחירת מסלול', 'teacher@example.test']) {
       assert.equal(html.includes(gone), false, `${name}: ${gone}`);
     }
-    assert.ok(text.includes(business.phone) && text.includes(business.email), name + ': help details');
   }
 });
 
@@ -308,8 +293,9 @@ test('/teachers offers the purchase only when the rule is open for a member', as
   for (const locals of [READY, NOT_READY]) {
     const view = await renderSubscriberLanding(locals);
     const offer = plansSection(view.document);
-    assert.match(offer.textContent, /בחינם!/);
-    assert.match(offer.textContent, /ללא תשלום/);
+    assert.match(offer.textContent, /המשחקים של אליהו/);
+    assert.equal(offer.textContent.includes('מנוי'), false);
+    assert.equal(offer.textContent.includes('תשלום'), false);
     assert.equal(offer.querySelector('a[href^="/payment"]'), null);
     assert.equal(view.html.includes('ש״ח'), false);
   }
@@ -334,12 +320,15 @@ test('a member sees the existing teacher page, its sales metadata, one H1 and ma
   assert.match(opening?.textContent || '', /בחינם למורים/);
   assert.equal(document.querySelectorAll('main h1').length, 1);
   assert.ok(document.getElementById('teacher-start'));
-  assert.ok(document.getElementById('pricing'));
+  assert.equal(document.getElementById('pricing'), null);
+  assert.ok(document.getElementById('teacher-tools-note'));
   const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map(tag => JSON.parse(tag.textContent || ''));
   const faqs = schemas.filter(schema => schema['@type'] === 'FAQPage');
   assert.equal(faqs.length, 1);
   assert.equal(faqs[0].mainEntity.length, TEACHER_FAQ.length);
-  assert.ok(document.querySelector('main .sales-questions a[href="/cancellation"]'));
+  assert.equal(document.querySelector('main .sales-questions a[href="/cancellation"]'), null);
+  const faqText = document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
+  for (const gone of ['מנוי', 'תשלום', 'ש״ח', 'מחיר']) assert.equal(faqText.includes(gone), false, gone);
 });
 
 test('during a sales pause the whole checkout is visible, the terms must be accepted, and nothing can be paid', async () => {
@@ -351,7 +340,7 @@ test('during a sales pause the whole checkout is visible, the terms must be acce
       assert.equal(html.includes('ש״ח'), false);
     }
     const { document } = await renderSubscriberLanding(locals);
-    assert.match(plansSection(document).textContent, /בחינם!/);
+    assert.match(plansSection(document).textContent, /המשחקים של אליהו/);
     assert.equal(document.querySelector('a[href^="/payment"]'), null);
   }
 });

@@ -113,9 +113,12 @@ test('the public landing keeps both choices visible and the remaining details fo
     const bank = main.querySelector('a.sales-choice.featured[href="/teachers/start"]')!;
     assert.match(bank.textContent!, /בונים דף מותאם אישית/);
 
-    const pricing = document.querySelector('#pricing')!;
+    const pricing = document.querySelector('#teacher-tools-note')!;
     assert.equal(pricing.tagName, 'DIV');
-    assert.match(pricing.textContent || '', /בחינם!/);
+    assert.equal(document.querySelector('#pricing'), null);
+    assert.match(pricing.textContent || '', /מחולל הדפים החדש עדיין בבדיקה/);
+    assert.equal((pricing.textContent || '').includes('מנוי'), false);
+    assert.equal((pricing.textContent || '').includes('תשלום'), false);
     const faq = folded.at(-1)!;
     assert.match(faq.querySelector('summary')!.textContent!, /שאלות נפוצות/);
     assert.ok(faq.querySelectorAll('details').length >= 4, 'the questions stay on the page for readers and for search');
@@ -148,20 +151,22 @@ test('the public landing keeps both choices visible and the remaining details fo
   assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   assert.equal(paid.querySelector('a[href="/teachers/generate"]'), null);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
-  assert.match(paid.querySelector('#pricing')!.textContent!, /בחינם!/);
+  assert.match(paid.querySelector('#teacher-tools-note')!.textContent!, /מחולל הדפים החדש עדיין בבדיקה/);
+  assert.equal(paid.querySelector('#pricing'), null);
 });
 
 test('the public landing shows that the teacher tools are free and links to no plan', async () => {
   const container = await AstroContainer.create();
   const Landing = await landing;
   const trial = { active: false, startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
-  const section = (html: string) => parseHTML(html).document.querySelector('#pricing')!;
+  const section = (html: string) => parseHTML(html).document.querySelector('#teacher-tools-note')!;
   const closed = await container.renderToString(Landing, { props: { trial } });
   assert.equal(section(closed).outerHTML, section(await container.renderToString(Landing, { props: { trial, paymentOpen: false } })).outerHTML);
   const offer = section(closed);
   const text = offer.textContent.replace(/\s+/g, ' ');
-  assert.match(text, /בחינם!/);
-  assert.match(text, /ללא תשלום/);
+  assert.match(text, /המשחקים של אליהו/);
+  assert.equal(text.includes('מנוי'), false);
+  assert.equal(text.includes('תשלום'), false);
   assert.equal(offer.querySelector('a[href^="/payment"], button, form'), null);
   assert.equal(text.includes('ש״ח'), false);
   assert.equal(text.includes('/'), false, 'no price or fraction is written with a slash');
