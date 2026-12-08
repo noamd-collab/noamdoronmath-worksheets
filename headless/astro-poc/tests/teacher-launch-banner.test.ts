@@ -65,7 +65,7 @@ describe('teacher launch banner', () => {
       const { document } = parseHTML(await render());
       const banner = document.querySelector('[data-teacher-launch]');
       assert.ok(banner);
-      assert.deepEqual([...banner.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers#pricing']);
+      assert.deepEqual([...banner.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/teachers']);
       assert.ok(banner.querySelector('[data-teacher-launch-dismiss]')?.getAttribute('aria-label'));
       const heading = document.getElementById(banner.getAttribute('aria-labelledby')!);
       assert.match(heading?.textContent || '', /דף עבודה.*לכיתה שלכם/);
@@ -145,7 +145,7 @@ describe('teacher launch banner', () => {
         window.dispatchEvent(new Event('pageshow'));
       }
       assert.equal(document.querySelector('[data-teacher-launch-offer]'), null);
-      assert.ok(document.querySelector('[data-teacher-launch] a[href="/teachers#pricing"]'));
+      assert.ok(document.querySelector('[data-teacher-launch] a[href="/teachers"]'));
       document.querySelector<HTMLElement>('[data-teacher-launch-dismiss]')!.click();
       assert.equal(document.querySelector('[data-teacher-launch]'), null);
     });

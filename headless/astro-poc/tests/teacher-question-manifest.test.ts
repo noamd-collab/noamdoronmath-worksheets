@@ -166,17 +166,17 @@ test('a Google account with an active paid period can read active preview geomet
   assert.deepEqual(body, previews[activeIds[0]]);
 });
 
-test('a signed-in Google account that has not paid gets 402 and no preview geometry', async (t) => {
+test('a signed-in Google account that has not paid can still read preview geometry', async (t) => {
   for (const paid of [
     { active: false, plan: null, expiresAt: null },
     { active: true, plan: 'monthly', expiresAt: new Date(Date.now() - 1000).toISOString() },
   ]) {
     const request = googleRequests(t, '99999999-2222-4333-8444-555555555555', paid);
-    for (const query of ['pdfId=' + activeIds[0], 'pdfId=invalid']) {
-      const response = await request(query);
-      assert.equal(response.status, 402);
-      assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
-    }
+    const open = await request('pdfId=' + activeIds[0]);
+    assert.equal(open.status, 200);
+    assert.deepEqual(await open.json(), previews[activeIds[0]]);
+    const invalid = await request('pdfId=invalid');
+    assert.equal(invalid.status, 400);
     t.mock.restoreAll();
   }
 });

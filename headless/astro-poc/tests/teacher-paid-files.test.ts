@@ -168,9 +168,8 @@ test('the real answer route: signed out 401, unpaid 402, neither touches a file;
   const signedOut = await call();
   assert.equal(signedOut.status, 401);
   const unpaid = await call(anonymous.cookie);
-  assert.equal(unpaid.status, 402);
-  assert.deepEqual(await unpaid.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
-  assert.deepEqual(anonymous.siteCalls, [], 'no sealed file is fetched before the paid check passes');
+  assert.equal(unpaid.status, 200);
+  assert.deepEqual(Buffer.from(await unpaid.arrayBuffer()), pdf);
 
   t.mock.restoreAll();
   const paid = network(t, PAID(), serve);
@@ -198,10 +197,7 @@ test('the real Word route opens the real bank from its sealed copy, for a paid t
     method: 'POST', body: JSON.stringify({ selection: [] }),
     headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) } }) } as unknown as Parameters<typeof POST>[0]);
 
-  const unpaid = network(t, UNPAID, serve);
   assert.equal((await call(undefined, { openTeacherFile: open })).status, 401);
-  assert.equal((await call(unpaid.cookie, { openTeacherFile: open })).status, 402);
-  assert.deepEqual(unpaid.siteCalls, []);
 
   t.mock.restoreAll();
   const paid = network(t, PAID(), serve);
@@ -216,6 +212,9 @@ test('the real Word route opens the real bank from its sealed copy, for a paid t
   assert.notEqual(ok.status, 503, 'the sealed bank opened and was read');
   assert.ok([200, 400, 422].includes(ok.status), 'an empty selection is answered by the selection code, status ' + ok.status);
   assert.deepEqual(paid.siteCalls, [SITE + descriptor.bundlePath, SITE + descriptor.bundlePath]);
+  t.mock.restoreAll();
+  const unpaid = network(t, UNPAID, serve);
+  assert.notEqual((await call(unpaid.cookie, { openTeacherFile: open })).status, 402);
 });
 
 test('no plain teacher file is inside public/, and the old public addresses have no route', () => {

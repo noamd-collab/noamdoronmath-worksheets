@@ -4,6 +4,7 @@ import CheckoutSecurity from '../components/CheckoutSecurity.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
 import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
+import { SITE_TOOLS_FREE } from '../lib/siteAccess';
 import { availableTeacherPlans, formatTeacherPrice, isPlanId, PLANS, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import { checkoutSignInPath } from '../lib/checkoutDraft';
 import {
@@ -32,6 +33,8 @@ const initialPlan = requestedPlan ?? 'monthly';
 // form, so the same teacher is not sold a second plan. When the database
 // cannot say, the form stays closed too (existingPaidPeriodFor).
 const existing = await existingPaidPeriodFor(Astro.request, purchase);
+const toolsFree = SITE_TOOLS_FREE;
+const billable = existing.state === 'active' && (existing.access.plan === 'monthly' || existing.access.plan === 'yearly');
 const now = Date.now();
 const subscription = existing.state === 'active' ? describeSubscription(existing.access, now) : null;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
@@ -70,7 +73,30 @@ const plans = [
   },
 ];
 ---
-{existing.state !== 'none' ? (
+{toolsFree && !billable ? (
+<BaseLayout
+  title="אזור המורים בחינם | נועם דורון מתמטיקה"
+  description="אזור המורים בחינם. מתחברים עם Google ומשתמשים בכלים, בלי מנוי ובלי תשלום."
+  activeNav="teachers"
+  skipHref="#checkout-main"
+  noindex
+>
+  <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
+  <main id="checkout-main" class="wrap co" data-tools-free>
+    <nav class="co-crumbs" aria-label="מיקום">
+      <a href="/">בית</a>
+      <span aria-hidden="true">·</span>
+      <a href="/teachers">אזור המורים</a>
+    </nav>
+    <header class="co-head">
+      <h1>אזור המורים בחינם!</h1>
+      <p class="co-lede">אין מנוי ואין תשלום. מתחברים עם Google ובונים דף עבודה.</p>
+      <a class="co-submit co-submit--link" href="/teachers">לאזור המורים</a>
+      <p class="co-lede">מנוי חודשי שכבר נפתח ממשיך להתחדש עד שמבטלים אותו. <a href={TEACHER_SUBSCRIPTION_PATH}>למנוי שלי</a></p>
+    </header>
+  </main>
+</BaseLayout>
+) : existing.state !== 'none' ? (
 <BaseLayout
   title={existing.state === 'active' ? 'כבר יש לך מנוי לאזור המורים | נועם דורון מתמטיקה' : 'תשלום על גישה לאזור המורים | נועם דורון מתמטיקה'}
   description={existing.state === 'active'
@@ -94,6 +120,7 @@ const plans = [
         <h1>כבר יש לך מנוי לאזור המורים</h1>
         {subscription && <p class="co-lede" data-subscription-line>{subscription.line}</p>}
         <p class="co-lede">אין צורך לשלם שוב, ולא נפתח תשלום נוסף.</p>
+        {toolsFree && <p class="co-lede">הכלים עצמם בחינם. הוראת קבע שכבר נפתחה ממשיכה עד לביטול.</p>}
         {subscription?.state === 'monthly-cancelled' && (
           <p class="co-lede">מנוי חדש אפשר לרכוש אחרי שהגישה מסתיימת.</p>
         )}
