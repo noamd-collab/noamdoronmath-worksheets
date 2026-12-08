@@ -120,11 +120,11 @@ describe('webinar banner visibility rules', () => {
   const wide = 1200;
   const phone = 390;
 
-  it('shows on the homepage and login at every width, and on teachers only above 700px, until 21:00 Israel time', () => {
-    assert.equal(WEBINAR_HIDE_AFTER, '2026-12-15T21:00:00+02:00');
+  it('shows on the homepage and login at every width, and on teachers only above 700px, until 20:15 Israel time', () => {
+    assert.equal(WEBINAR_HIDE_AFTER, '2026-12-15T20:15:00+02:00');
     assert.equal(WEBINAR_DISMISS_KEY, 'webinar-2026-12-15-dismissed');
-    assert.equal(webinarExpired(Date.parse('2026-12-15T20:15:00+02:00')), false);
-    assert.equal(webinarExpired(Date.parse('2026-12-15T21:00:00+02:00')), true);
+    assert.equal(webinarExpired(Date.parse('2026-12-15T20:14:59+02:00')), false);
+    assert.equal(webinarExpired(Date.parse('2026-12-15T20:15:00+02:00')), true);
     assert.equal(webinarExpired(before), false);
     assert.equal(webinarExpired(after), true);
     for (const surface of ['home', 'login'] as const) {
@@ -188,7 +188,7 @@ describe('webinar banner markup', () => {
     assert.match(svg.toString('utf8'), /viewBox="0 0 192 192"/);
   });
 
-  it('renders the strip through 20:15 and omits it at 21:00', async () => {
+  it('renders the strip before 20:15 and omits it when the webinar starts', async () => {
     const open = await render(WEBINAR_HIDE_AFTER_MS - 1);
     const { document } = parseHTML(open);
     const banner = document.querySelector('[data-webinar-banner="home"]');
