@@ -72,6 +72,14 @@ describe('teacher launch banner', () => {
       assert.equal(banner.querySelector('h1'), null);
       const offer = banner.querySelector('[data-teacher-launch-offer]');
       assert.equal(Boolean(offer), active, new Date(instant).toISOString());
+      const bannerText = (banner.textContent || '').replace(/\s+/g, ' ');
+      const free = banner.querySelector('[data-teacher-free]');
+      assert.ok(free);
+      assert.match(free.textContent.replace(/\s+/g, ' '), /בחינם!/);
+      assert.match(free.textContent, /ללא תשלום/);
+      assert.equal(bannerText.includes('₪'), false);
+      assert.equal(bannerText.includes('39'), false);
+      assert.equal(bannerText.includes('390'), false);
       if (active) {
         assert.ok(offer);
         const copy = offer.textContent.replace(/\s+/g, ' ');
@@ -79,9 +87,7 @@ describe('teacher launch banner', () => {
         for (const part of ['הנחת השקה', '30%', 'למצטרפים בדצמבר 2026', 'הנחה כזו לא תחזור!']) {
           assert.ok(copy.includes(part), part);
         }
-        assert.match(copy, /27\.30\s*₪ לחודש הראשון, אחריו 39\s*₪ לחודש/);
-        assert.match(copy, /מנוי שנתי בתשלום אחד של 227\.50\s*₪ במקום 325\s*₪/);
-        assert.match(copy, /כולל(?:ים)?\s+מע[״"]מ/);
+        assert.equal(offer.querySelector('.teacher-launch__prices'), null);
         assert.match(copy, /עד סוף\s+3\.12\.2026\s*\(שעון ישראל\)/);
         const clock = offer.querySelector('[data-teacher-countdown]');
         assert.ok(clock);
@@ -95,18 +101,11 @@ describe('teacher launch banner', () => {
         assert.equal(banner.querySelector('[data-teacher-countdown]'), null);
         assert.doesNotMatch(banner.textContent, /30%|27\.30|הנחת השקה|הנחה כזו לא תחזור/);
         if (instant >= end) {
-          // After the offer: 39 a month and 390 a year, with the 78 shekel saving once.
-          const prices = banner.querySelector('[data-teacher-prices]');
-          assert.ok(prices);
-          assert.equal(prices.querySelector('s, del'), null);
-          const text = prices.textContent.replace(/\s+/g, ' ');
-          assert.match(text, /39 ₪ לחודש/);
-          assert.match(text, /390 ₪ לשנה · חיסכון של כ-16%/);
-          assert.equal(text.includes('78 ₪'), false);
-          assert.equal((text.match(/חיסכון של/g) || []).length, 1);
-          assert.equal(text.includes('99'), false);
-          assert.equal(text.includes('1,188'), false);
-          assert.equal(text.includes('חודשים חינם'), false);
+          assert.equal(banner.querySelector('[data-teacher-prices], .teacher-launch__prices'), null);
+          assert.equal(bannerText.includes('חיסכון של'), false);
+          assert.equal(bannerText.includes('99'), false);
+          assert.equal(bannerText.includes('1,188'), false);
+          assert.equal(bannerText.includes('חודשים חינם'), false);
         }
       }
     }
