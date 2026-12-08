@@ -4,9 +4,8 @@ import TeacherLanding from '../../components/TeacherLanding.astro';
 import Icon from '../../components/TeacherSalesIcon.astro';
 import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
-import { readPublicGenerationTrial } from '../../lib/teacherGenerationStore';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
-import { PAID_GENERATION_OPEN } from '../../lib/teacherLandingContent';
+import { worksheetGeneratorAllowed } from '../../lib/teacherLandingContent';
 
 export const prerender = false;
 // Paid area: a Google account alone opens the purchase page, not the tools.
@@ -16,12 +15,8 @@ if (!access.ok) {
     `/teachers/login?returnTo=${encodeURIComponent(sanitizeTeacherReturnTo(Astro.url.pathname + Astro.url.search))}`);
 }
 for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
-const owner = access.entitlement === 'owner';
-const trial = owner ? null : await readPublicGenerationTrial();
-// The generator opens for the owner, for a paid subscription once the quota
-// accepts one, and for a teacher inside a trial window.
-const freeTrial = !owner && !PAID_GENERATION_OPEN && Boolean(trial?.active);
-const canGenerate = owner || PAID_GENERATION_OPEN || freeTrial;
+// The generator tile is only for Noam's account. Games and page assembly stay.
+const canGenerate = worksheetGeneratorAllowed(access);
 // A paying teacher sees where the subscription stands; the owner has none.
 const subscription = describeSubscription(access, Date.now());
 ---
@@ -40,7 +35,6 @@ const subscription = describeSubscription(access, Date.now());
         <strong id="workspace-ai-title">יוצרים שיעור עם <bdi dir="ltr">AI</bdi></strong>
         <div id="workspace-ai-detail">
           <p>המחולל מכין טיוטת דף עבודה לפי מה שלימדתם. מערך שיעור מלא עדיין בתכנון.</p>
-          {freeTrial && <p class="trial-limit">בהתנסות החינמית אפשר ליצור עד 5 דפים לחשבון Google.</p>}
         </div>
         <span class="tile-action" id="workspace-ai-action">כניסה למחולל <Icon name="arrow" size={18} /></span>
       </a>}
@@ -62,11 +56,6 @@ const subscription = describeSubscription(access, Date.now());
         <p id="workspace-games-detail">בוחרים משחק לפי כיתה ומתרגלים בשיעור.</p>
         <span class="tile-action" id="workspace-games-action">לבחירת משחק <Icon name="arrow" size={18} /></span>
       </a>
-      {!canGenerate && <div class="teacher-tile soon">
-        <div class="tile-top"><Icon name="spark" size={28} /><span class="tile-badge">בקרוב!!!</span></div>
-        <strong>יצירת שיעור עם <bdi dir="ltr">AI</bdi></strong>
-        <p>מחולל דפי העבודה בגרסת בטא. הגישה למנויים ומערכי שיעור מלאים עדיין בתכנון.</p>
-      </div>}
     </div>
   </nav>
   <TeacherLanding />
@@ -89,10 +78,6 @@ const subscription = describeSubscription(access, Date.now());
   .teacher-tile.featured.ai { border-color: #22305a; background: #233457; color: #fff; box-shadow: 3px 4px 0 #efbd60; }
   .ai .tile-top, .ai .tile-action { color: #ffdf97; }
   .tile-badge { border-radius: 999px; padding: .15rem .65rem; background: #ffe29e; color: #253256; font-size: .83rem; font-weight: 750; }
-  .teacher-tile .trial-limit { margin-top: .3rem; color: #ffe6b2; font-size: .9rem; }
-  .teacher-tile.soon { background: #f2f0e8; border-style: dashed; border-color: #aaa89e; color: #51596a; }
-  .soon .tile-top { color: inherit; }
-  .soon .tile-badge { background: #e1dfd5; color: #454a54; }
   @media (hover: hover) { a.teacher-tile:hover { border-color: #326665; } a.teacher-tile:hover .tile-action { text-decoration: underline; text-underline-offset: .2em; } }
   a.teacher-tile:focus-visible, .teacher-tiles h1:focus-visible { outline: 3px solid #276e6b; outline-offset: 5px; }
   @media (max-width: 720px) {
