@@ -12,7 +12,10 @@ import { parseHTML } from 'linkedom';
 import {
   WEBINAR_DISMISS_KEY,
   WEBINAR_DISMISS_TTL_MS,
+  WEBINAR_HIDE_AFTER,
+  WEBINAR_HIDE_AFTER_MS,
   WEBINAR_MOBILE_MAX_PX,
+  WEBINAR_REGISTER_URL,
   webinarDismissActive,
   webinarExpired,
   webinarVisibleOnSurface,
@@ -114,17 +117,22 @@ describe('webinar banner visibility rules', () => {
   const wide = 1200;
   const phone = 390;
 
-  it('stays up with no date, on the homepage and login at every width, and on teachers only above 700px', () => {
-    assert.equal(WEBINAR_DISMISS_KEY, 'webinar-soon-dismissed');
-    assert.equal(webinarExpired(), false);
+  it('shows until 21:15 Israel time on 23 Dec, on the homepage and login at every width, and on teachers only above 700px', () => {
+    const before = WEBINAR_HIDE_AFTER_MS - 1;
+    assert.equal(WEBINAR_HIDE_AFTER, '2026-12-23T21:15:00+02:00');
+    assert.equal(WEBINAR_DISMISS_KEY, 'webinar-2026-12-23-dismissed');
+    assert.equal(webinarExpired(Date.parse('2026-12-23T21:14:59+02:00')), false);
+    assert.equal(webinarExpired(WEBINAR_HIDE_AFTER_MS), true);
     for (const surface of ['home', 'login'] as const) {
-      assert.equal(webinarVisibleOnSurface(surface, wide), true, surface);
-      assert.equal(webinarVisibleOnSurface(surface, phone), true, surface + ' phone');
+      assert.equal(webinarVisibleOnSurface(surface, wide, before), true, surface);
+      assert.equal(webinarVisibleOnSurface(surface, phone, before), true, surface + ' phone');
+      assert.equal(webinarVisibleOnSurface(surface, wide, WEBINAR_HIDE_AFTER_MS), false, surface + ' expired');
     }
-    assert.equal(webinarVisibleOnSurface('teachers', wide), true);
-    assert.equal(webinarVisibleOnSurface('teachers', WEBINAR_MOBILE_MAX_PX + 0.02), true);
-    assert.equal(webinarVisibleOnSurface('teachers', WEBINAR_MOBILE_MAX_PX), false);
-    assert.equal(webinarVisibleOnSurface('teachers', phone), false);
+    assert.equal(webinarVisibleOnSurface('teachers', wide, before), true);
+    assert.equal(webinarVisibleOnSurface('teachers', WEBINAR_MOBILE_MAX_PX + 0.02, before), true);
+    assert.equal(webinarVisibleOnSurface('teachers', WEBINAR_MOBILE_MAX_PX, before), false);
+    assert.equal(webinarVisibleOnSurface('teachers', phone, before), false);
+    assert.equal(webinarVisibleOnSurface('teachers', wide, WEBINAR_HIDE_AFTER_MS), false);
   });
 
   it('keeps a dismiss for 7 days and then shows the banner again', () => {
@@ -140,9 +148,18 @@ describe('webinar banner visibility rules', () => {
 
 describe('webinar banner markup', () => {
   it('uses the approved copy, the close control, three pulses, and the official Meet icon', () => {
-    assert.match(source, /AI<\/bdi><span class="rest">למורים למתמטיקה, בלי פאניקה/);
-    assert.match(source, /הרשמה בקרוב · המועד ייקבע/);
-    assert.doesNotMatch(source, /15\.12|20:15|Google Meet<\/|docs\.google|לשמירת מקום/);
+    assert.match(source, /וובינר חינמי בלייב:/);
+    assert.match(source, /למורים למתמטיקה — ישר מהשטח/);
+    assert.match(source, /יום רביעי <bdi dir="ltr">23\.12<\/bdi>/);
+    assert.match(source, /<bdi dir="ltr">20:30<\/bdi>/);
+    assert.match(source, /class="meet">Google Meet<\/bdi>/);
+    assert.match(source, /לשמירת מקום בחינם/);
+    assert.match(source, /מספר המקומות מוגבל/);
+    assert.doesNotMatch(source, /מקומות אחרונים/);
+    assert.match(source, /target="_blank"/);
+    assert.match(source, /rel="noopener"/);
+    assert.match(source, /data-hide-after=\{WEBINAR_HIDE_AFTER\}/);
+    assert.doesNotMatch(source, /15\.12|20:15|בלי פאניקה|הרשמה בקרוב|#webinar-register/);
     assert.match(source, /בס\u05F4ד/);
     assert.match(source, /aria-label="סגירת הבאנר"/);
     assert.match(source, /\.dismiss\{[^}]*width:44px;height:44px/);
@@ -164,21 +181,28 @@ describe('webinar banner markup', () => {
     assert.match(svg.toString('utf8'), /viewBox="0 0 192 192"/);
   });
 
-  it('renders the title and the soon line, with a close button and no registration link', async () => {
-    const open = await render(Date.parse('2026-12-20T12:00:00+02:00'));
+  it('renders the designed strip and the form link before 21:15, and omits it after', async () => {
+    const open = await render(WEBINAR_HIDE_AFTER_MS - 1);
     const { document } = parseHTML(open);
     const banner = document.querySelector('[data-webinar-banner="home"]');
     assert.ok(banner);
-    assert.equal(banner.hasAttribute('data-hide-after'), false);
+    assert.equal(banner.getAttribute('data-hide-after'), WEBINAR_HIDE_AFTER);
     assert.equal(banner.getAttribute('dir'), 'rtl');
     assert.equal(banner.querySelector('.dismiss')?.getAttribute('aria-label'), 'סגירת הבאנר');
-    assert.equal(banner.querySelector('a'), null);
-    assert.equal(open.includes('docs.google'), false);
-    assert.equal(open.includes('15.12'), false);
-    assert.equal(open.includes('20:15'), false);
-    assert.match(banner.textContent || '', /למורים למתמטיקה, בלי פאניקה/);
-    assert.match(banner.textContent || '', /הרשמה בקרוב · המועד ייקבע/);
+    const cta = banner.querySelector('a.cta');
+    assert.equal(banner.querySelectorAll('a').length, 1);
+    assert.equal(cta?.getAttribute('href'), WEBINAR_REGISTER_URL);
+    assert.equal(cta?.getAttribute('target'), '_blank');
+    assert.equal(cta?.getAttribute('rel'), 'noopener');
+    assert.match(banner.textContent || '', /וובינר חינמי בלייב:/);
+    assert.match(banner.textContent || '', /יום רביעי/);
+    assert.match(banner.textContent || '', /23\.12/);
+    assert.match(banner.textContent || '', /20:30/);
+    assert.match(banner.textContent || '', /Google Meet/);
+    assert.match(banner.textContent || '', /מספר המקומות מוגבל/);
     assert.equal(document.querySelectorAll('h1').length, 0);
+    const closed = await render(WEBINAR_HIDE_AFTER_MS);
+    assert.equal(parseHTML(closed).document.querySelector('[data-webinar-banner]'), null);
   });
 
   it('hides immediately when already dismissed and stores the new key', () => {
@@ -204,6 +228,10 @@ describe('webinar banner markup', () => {
       const again = runScripts(html, { storage: expiredStore });
       assert.equal(again.document.documentElement.classList.contains('nd-webinar-hide'), false);
       assert.equal(expiredStore.dump()[WEBINAR_DISMISS_KEY], undefined);
+
+      const late = runScripts(html, { now: WEBINAR_HIDE_AFTER_MS });
+      assert.equal(late.document.documentElement.classList.contains('nd-webinar-hide'), true);
+      assert.equal(late.document.querySelector('.nd-webinar-banner')?.getAttribute('hidden'), '');
     });
   });
 });
