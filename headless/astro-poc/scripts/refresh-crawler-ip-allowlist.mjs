@@ -21,6 +21,8 @@ const SOURCES = [
   { id: 'openai-chatgpt-user', url: 'https://openai.com/chatgpt-user.json' },
   { id: 'anthropic', url: 'https://claude.com/crawling/bots.json' },
   { id: 'perplexitybot', url: 'https://www.perplexity.ai/perplexitybot.json' },
+  { id: 'perplexity-user', url: 'https://www.perplexity.ai/perplexity-user.json' },
+  { id: 'applebot', url: 'https://search.developer.apple.com/applebot.json' },
 ];
 
 const CIDR = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]+)\/\d{1,3}$/;

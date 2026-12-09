@@ -1,39 +1,40 @@
 /**
- * Per-IP limit for HTML documents and PDFs.
- * The in-memory window runs on every counted request. The shared Wix Data
- * counter is consulted only after an IP passes the memory gate, and any
- * store error allows the request. Allowlisted crawler IPs skip the limit.
- * The published ranges live in src/data/crawler-ip-allowlist.json.
+ * Per-IP limit for top-level HTML navigations and PDFs.
+ * Counting stays in this isolate. There is no shared store: the worker
+ * fetch hook has no Wix auth context, and a school NAT address must not
+ * pay for a data call or share a counter that could block a class.
+ * Allowlisted crawler IPs skip the limit. Ranges: crawler-ip-allowlist.json.
+ *
+ * 800/minute is the default so one school Wi-Fi address stays safe.
+ * Forty students and a teacher opening a handful of real pages is a few
+ * hundred counted navigations. Iframes, loops and prefetches are not counted.
+ * A scraper doing about 1000 real navigations a minute still crosses 800.
  */
 import allowlistFile from '../data/crawler-ip-allowlist.json';
 
 export const PAGE_RATE_LIMIT_MARKER = 'X-Noam-Page-Rate-Limit';
 export const PAGE_RATE_WINDOW_MS = 60_000;
-export const PAGE_RATE_MEMORY_GATE = 20;
-export const PAGE_RATE_DEFAULT_PER_MINUTE = 60;
-export const PAGE_RATE_KEY_PREFIX = 'page:';
-const STORE_TIMEOUT_MS = 800;
+export const PAGE_RATE_DEFAULT_PER_MINUTE = 800;
 const MAX_TRACKED_IPS = 4096;
+const MAX_HITS_PER_IP = 4096;
 const HASH_PREFIX = 'noam-page-v1:';
 
 const SUBRESOURCE_DEST = new Set([
   'script', 'style', 'image', 'font', 'audio', 'video', 'manifest',
   'worker', 'serviceworker', 'sharedworker', 'object', 'embed', 'track',
+  'iframe', 'frame',
 ]);
 
 const STATIC_EXT = new Set([
   'js', 'mjs', 'css', 'map', 'woff', 'woff2', 'ttf', 'otf', 'eot',
   'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'ico', 'bmp',
-  'mp4', 'webm', 'mp3', 'wasm',
+  'mp4', 'webm', 'mp3', 'wasm', 'xml', 'json', 'txt',
 ]);
 
 type Interval = { start: bigint; end: bigint };
 type CompiledAllowlist = { v4: Interval[]; v6: Interval[] };
 
 export type PageRateMode = 'off' | 'log' | 'enforce';
-export type PageRateStore = {
-  take(key: string, now: number, max: number, windowMs: number): Promise<{ ok: boolean }>;
-};
 export type PageRateLog = {
   event: 'noam-page-rate-limit';
   mode: PageRateMode;
@@ -42,19 +43,16 @@ export type PageRateLog = {
   count: number;
   path: string;
   ua: string;
-  store: 'skipped' | 'ok' | 'blocked' | 'error';
 };
 
 type LimitDeps = {
   now?: () => number;
-  take?: PageRateStore['take'];
-  loadStore?: () => Promise<PageRateStore>;
   log?: (entry: PageRateLog) => void;
 };
 
 const hitsByIp = new Map<string, number[]>();
+const lastLogAt = new Map<string, number>();
 let compiled: CompiledAllowlist | null = null;
-let storePromise: Promise<PageRateStore> | null = null;
 
 const RATE_PAGE = `<!DOCTYPE html>
 <html lang="he" dir="rtl">
@@ -72,7 +70,7 @@ const RATE_PAGE = `<!DOCTYPE html>
 
 export function resetPageRateMemoryForTests(): void {
   hitsByIp.clear();
-  storePromise = null;
+  lastLogAt.clear();
 }
 
 export function ipv4ToInt(ip: string): number | null {
@@ -124,7 +122,9 @@ function prefixInterval(cidr: string): { start: bigint; end: bigint; v6: boolean
   const slash = cidr.lastIndexOf('/');
   if (slash <= 0) return null;
   const addr = cidr.slice(0, slash).trim();
-  const bits = Number(cidr.slice(slash + 1));
+  const bitsText = cidr.slice(slash + 1);
+  if (!/^\d{1,3}$/.test(bitsText)) return null;
+  const bits = Number(bitsText);
   const v6 = addr.includes(':');
   const width = v6 ? 128 : 32;
   if (!Number.isInteger(bits) || bits < 0 || bits > width) return null;
@@ -220,9 +220,11 @@ export function ipInAllowlist(ip: string): boolean {
 }
 
 export function clientIpFromHeaders(headers: Headers): string {
+  // Wix writes true-client-ip and replaces a spoofed value. cf-connecting-ip
+  // is client-supplied on this host, so it is never a key.
   const trueClient = headers.get('true-client-ip');
-  if (trueClient != null && trueClient.trim() !== '') return oneIp(trueClient);
-  return oneIp(headers.get('cf-connecting-ip') || '');
+  if (trueClient == null || trueClient.trim() === '') return '';
+  return oneIp(trueClient);
 }
 
 function oneIp(value: string): string {
@@ -247,18 +249,32 @@ export function isSkippedPagePath(pathname: string): boolean {
   if (path === '/llms.txt' || path === '/llms-full.txt' || path.endsWith('/llms.txt') || path.endsWith('/llms-full.txt')) return true;
   if (path.includes('sitemap')) return true;
   if (path === '/api' || path.startsWith('/api/')) return true;
+  if (path === '/hero-loops' || path.startsWith('/hero-loops/')) return true;
+  if (path === '/loops' || path.startsWith('/loops/')) return true;
+  if (path === '/_wix' || path.startsWith('/_wix/')) return true;
+  if (path === '/.well-known' || path.startsWith('/.well-known/')) return true;
+  if (path === '/blog-feed.xml' || path.endsWith('/blog-feed.xml')) return true;
+  if (path === '/bingsiteauth.xml' || path.endsWith('/bingsiteauth.xml')) return true;
+  if (/^\/[0-9a-f]{32}\.txt$/.test(path)) return true;
+  if (/^\/google[0-9a-f]+\.html$/.test(path)) return true;
   if (path.includes('favicon')) return true;
   if (path === '/manifest.json' || path.endsWith('/manifest.json') || path.endsWith('.webmanifest')) return true;
   if (path.includes('/fonts/') || path.includes('/font/')) return true;
   return STATIC_EXT.has(extensionOf(path));
 }
 
+function isPrefetch(headers: Headers): boolean {
+  const purpose = `${headers.get('sec-purpose') || ''} ${headers.get('purpose') || ''}`;
+  return purpose.toLowerCase().includes('prefetch');
+}
+
 export function isCountedPageRequest(url: URL, request: Pick<Request, 'method' | 'headers'>): boolean {
   if (request.method.toUpperCase() !== 'GET') return false;
+  if (isPrefetch(request.headers)) return false;
   if (isSkippedPagePath(url.pathname)) return false;
-  if (url.pathname.toLowerCase().endsWith('.pdf')) return true;
   const dest = (request.headers.get('sec-fetch-dest') || '').trim().toLowerCase();
   if (SUBRESOURCE_DEST.has(dest)) return false;
+  if (url.pathname.toLowerCase().endsWith('.pdf')) return true;
   if (dest === 'document') return true;
   const accept = (request.headers.get('accept') || '').toLowerCase();
   if (accept.includes('text/html') || accept.includes('application/xhtml') || accept.includes('application/pdf')) return true;
@@ -276,6 +292,7 @@ export async function hashVisitorIp(ip: string): Promise<string> {
 function setting(env: unknown, name: string): string | null {
   if (env && typeof env === 'object' && Object.prototype.hasOwnProperty.call(env, name)) {
     const value = (env as Record<string, unknown>)[name];
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
     return typeof value === 'string' ? value.trim() : '';
   }
   try {
@@ -313,43 +330,21 @@ function noteHit(ipHash: string, now: number): number {
   let drop = 0;
   while (drop < hits.length && hits[drop] < cutoff) drop += 1;
   if (drop) hits.splice(0, drop);
+  if (hits.length >= MAX_HITS_PER_IP) hits.shift();
   hits.push(now);
   hitsByIp.set(ipHash, hits);
   return hits.length;
 }
 
-async function defaultLoadStore(): Promise<PageRateStore> {
-  const { createWixRateBackend } = await import('./noamRateStore');
-  const backend = createWixRateBackend();
-  return {
-    async take(key, now, max, windowMs) {
-      const result = await backend.take(key, now, max, windowMs);
-      return { ok: Boolean(result?.ok) };
-    },
-  };
-}
-
-function sharedStore(load: () => Promise<PageRateStore>): Promise<PageRateStore> {
-  if (!storePromise) {
-    storePromise = load().catch((error) => {
-      storePromise = null;
-      throw error;
-    });
-  }
-  return storePromise;
-}
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('page-rate-store-timeout')), ms);
-    promise.then((value) => {
-      clearTimeout(timer);
-      resolve(value);
-    }, (error) => {
-      clearTimeout(timer);
-      reject(error);
-    });
-  });
+function shouldLog(ipHash: string, now: number): boolean {
+  const previous = lastLogAt.get(ipHash);
+  if (previous != null && now - previous < PAGE_RATE_WINDOW_MS) return false;
+  if (previous == null && lastLogAt.size >= MAX_TRACKED_IPS) {
+    const oldest = lastLogAt.keys().next().value;
+    if (oldest) lastLogAt.delete(oldest);
+  } else if (previous != null) lastLogAt.delete(ipHash);
+  lastLogAt.set(ipHash, now);
+  return true;
 }
 
 function tooManyResponse(): Response {
@@ -381,35 +376,20 @@ export async function limitPageRequest(request: Request, env?: unknown, deps: Li
   const ipHash = await hashVisitorIp(ip);
   const count = noteHit(ipHash, now);
   const limit = pageRatePerMinute(env);
-  let store: PageRateLog['store'] = 'skipped';
-  let storeBlocked = false;
-  if (count >= PAGE_RATE_MEMORY_GATE) {
-    try {
-      const take = deps.take ?? (await sharedStore(deps.loadStore || defaultLoadStore)).take;
-      const result = await withTimeout(
-        take(`${PAGE_RATE_KEY_PREFIX}${ipHash}`, now, limit, PAGE_RATE_WINDOW_MS),
-        STORE_TIMEOUT_MS,
-      );
-      storeBlocked = result?.ok === false;
-      store = storeBlocked ? 'blocked' : 'ok';
-    } catch {
-      store = 'error';
-      storeBlocked = false;
-    }
+  if (count <= limit) return null;
+  if (shouldLog(ipHash, now)) {
+    const entry: PageRateLog = {
+      event: 'noam-page-rate-limit',
+      mode,
+      decision: mode === 'enforce' ? 'block' : 'would-block',
+      ipHash,
+      count,
+      path: url.pathname.slice(0, 200),
+      ua: (request.headers.get('user-agent') || '').slice(0, 180),
+    };
+    if (deps.log) deps.log(entry);
+    else console.error(JSON.stringify(entry));
   }
-  if (!storeBlocked && count <= limit) return null;
-  const entry: PageRateLog = {
-    event: 'noam-page-rate-limit',
-    mode,
-    decision: mode === 'enforce' ? 'block' : 'would-block',
-    ipHash,
-    count,
-    path: url.pathname.slice(0, 200),
-    ua: (request.headers.get('user-agent') || '').slice(0, 180),
-    store,
-  };
-  if (deps.log) deps.log(entry);
-  else console.error(JSON.stringify(entry));
   if (mode !== 'enforce') return null;
   return tooManyResponse();
 }
