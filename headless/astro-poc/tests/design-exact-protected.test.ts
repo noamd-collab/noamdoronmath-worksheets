@@ -711,6 +711,14 @@ describe('exact-design protected live-baseline boundaries', () => {
           '  security: { checkOrigin: false },\n';
         assert.equal(content.split(originCheck).length, 2, 'the cross-site form check is switched off once, with its comment');
         content = content.replace(originCheck, '');
+        // Page rate limit. Optional worker env. Unset stays log and never blocks.
+        // Removing this comment and the two keys restores the hash above.
+        const pageRate =
+          '      // Page/PDF rate limit on the worker fetch hook. Unset = log (never blocks).\n' +
+          "      PAGE_RATE_LIMIT_MODE: envField.string({ context: 'server', access: 'secret', optional: true }),\n" +
+          "      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        assert.equal(content.split(pageRate).length, 2, 'the page rate limit env is declared once');
+        content = content.replace(pageRate, '');
       }
       if (file === 'src/data/catalog.v1.json') {
         // Noam's elementary renewal adds exactly these four grade-one editions.
