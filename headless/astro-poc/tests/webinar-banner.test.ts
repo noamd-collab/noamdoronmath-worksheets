@@ -140,9 +140,13 @@ describe('webinar banner visibility rules', () => {
 
 describe('webinar banner markup', () => {
   it('uses the approved copy, the close control, three pulses, and the official Meet icon', () => {
-    assert.match(source, /AI<\/bdi><span class="rest">למורים למתמטיקה, בלי פאניקה/);
-    assert.match(source, /הרשמה בקרוב · המועד ייקבע/);
-    assert.doesNotMatch(source, /15\.12|20:15|Google Meet<\/|docs\.google|לשמירת מקום/);
+    assert.match(source, /וובינר חינמי בלייב:/);
+    assert.match(source, /למורים למתמטיקה — ישר מהשטח/);
+    assert.match(source, /<span class="when">בקרוב<\/span>/);
+    assert.match(source, /class="meet">Google Meet<\/bdi>/);
+    assert.match(source, /לשמירת מקום בחינם/);
+    assert.match(source, /href="#webinar-register"/);
+    assert.doesNotMatch(source, /15\.12|20:15|בלי פאניקה|הרשמה בקרוב|docs\.google|data-hide-after/);
     assert.match(source, /בס\u05F4ד/);
     assert.match(source, /aria-label="סגירת הבאנר"/);
     assert.match(source, /\.dismiss\{[^}]*width:44px;height:44px/);
@@ -164,20 +168,25 @@ describe('webinar banner markup', () => {
     assert.match(svg.toString('utf8'), /viewBox="0 0 192 192"/);
   });
 
-  it('renders the title and the soon line, with a close button and no registration link', async () => {
-    const open = await render(Date.parse('2026-12-20T12:00:00+02:00'));
+  it('renders the designed strip, the soon pill, and a placeholder CTA', async () => {
+    const open = await render(Date.parse('2027-06-01T12:00:00+02:00'));
     const { document } = parseHTML(open);
     const banner = document.querySelector('[data-webinar-banner="home"]');
     assert.ok(banner);
     assert.equal(banner.hasAttribute('data-hide-after'), false);
     assert.equal(banner.getAttribute('dir'), 'rtl');
     assert.equal(banner.querySelector('.dismiss')?.getAttribute('aria-label'), 'סגירת הבאנר');
-    assert.equal(banner.querySelector('a'), null);
+    const cta = banner.querySelector('a.cta');
+    assert.equal(banner.querySelectorAll('a').length, 1);
+    assert.equal(cta?.getAttribute('href'), '#webinar-register');
     assert.equal(open.includes('docs.google'), false);
     assert.equal(open.includes('15.12'), false);
     assert.equal(open.includes('20:15'), false);
-    assert.match(banner.textContent || '', /למורים למתמטיקה, בלי פאניקה/);
-    assert.match(banner.textContent || '', /הרשמה בקרוב · המועד ייקבע/);
+    assert.equal(open.includes('בלי פאניקה'), false);
+    assert.match(banner.textContent || '', /וובינר חינמי בלייב:/);
+    assert.match(banner.textContent || '', /למורים למתמטיקה — ישר מהשטח/);
+    assert.match(banner.textContent || '', /בקרוב/);
+    assert.match(banner.textContent || '', /Google Meet/);
     assert.equal(document.querySelectorAll('h1').length, 0);
   });
 
