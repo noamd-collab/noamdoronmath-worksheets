@@ -78,6 +78,9 @@ export default defineConfig({
       // While it is missing the answer PDFs and the Word bank answer 503 to a
       // paid teacher; nothing is exposed.
       NOAM_TEACHER_FILES_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Page/PDF rate limit on the worker fetch hook. Unset = log (never blocks).
+      PAGE_RATE_LIMIT_MODE: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });
