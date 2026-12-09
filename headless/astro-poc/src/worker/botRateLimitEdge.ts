@@ -7,6 +7,7 @@ import { PAGE_RATE_LIMIT_MODE, PAGE_RATE_LIMIT_PER_MINUTE } from 'astro:env/serv
 import { limitPageRequest } from '../lib/pageRateLimit';
 
 function text(value: unknown): string {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   return typeof value === 'string' ? value : '';
 }
 
