@@ -154,6 +154,8 @@ describe('webinar banner markup', () => {
     assert.match(source, /<bdi dir="ltr">20:30<\/bdi>/);
     assert.match(source, /class="meet">Google Meet<\/bdi>/);
     assert.match(source, /לשמירת מקום בחינם/);
+    assert.match(source, /מספר המקומות מוגבל/);
+    assert.doesNotMatch(source, /מקומות אחרונים/);
     assert.match(source, /target="_blank"/);
     assert.match(source, /rel="noopener"/);
     assert.match(source, /data-hide-after=\{WEBINAR_HIDE_AFTER\}/);
@@ -197,6 +199,7 @@ describe('webinar banner markup', () => {
     assert.match(banner.textContent || '', /23\.12/);
     assert.match(banner.textContent || '', /20:30/);
     assert.match(banner.textContent || '', /Google Meet/);
+    assert.match(banner.textContent || '', /מספר המקומות מוגבל/);
     assert.equal(document.querySelectorAll('h1').length, 0);
     const closed = await render(WEBINAR_HIDE_AFTER_MS);
     assert.equal(parseHTML(closed).document.querySelector('[data-webinar-banner]'), null);
