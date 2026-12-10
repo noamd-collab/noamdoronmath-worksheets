@@ -1,174 +1,214 @@
----
-const before = ['מחפשים שאלות ברשת', 'מעתיקים ומסדרים', 'פותרים את התשובות לבד'];
-const today = ['בוחרים כיתה ונושא', 'מקבלים דף מוכן', 'מדפיסים עם תשובות'];
----
 <div class="exact-hero-teachers" id="for-teachers">
-  <article class="teacher-card" dir="rtl" aria-labelledby="teachers-card-label">
-    <div class="topline">
-      <span id="teachers-card-label">אזור המורים</span>
-      <span class="beta">בטא</span>
-    </div>
-    <div class="headline">
-      <h2>מהפכה<span>.</span></h2>
-      <p class="subtitle">בעולם תכנון השיעורים</p>
-      <div class="handwritten">
-        <p>מכיתה א׳ ועד ט׳</p>
-        <svg width="170" height="12" viewBox="0 0 170 12" fill="none" aria-hidden="true" focusable="false">
-          <path d="M3 8 C 20 3, 34 11, 52 7 S 86 3, 104 7 S 138 11, 167 6" stroke="#8FBDB6" stroke-width="3.5" stroke-linecap="round" />
-        </svg>
+  <!-- Noam Doron Math · teachers-area promo card «מורים יקרים» · RTL · בס״ד -->
+  <section class="ndtfc" dir="rtl" lang="he" aria-labelledby="ndtfc-title">
+    <article class="ndtfc-card">
+      <header class="ndtfc-top">
+        <span class="ndtfc-bsd">בס״ד</span>
+        <span class="ndtfc-label">אזור המורים</span>
+      </header>
+
+      <div class="ndtfc-head">
+        <h2 class="ndtfc-title" id="ndtfc-title">מורים יקרים <svg class="ndtfc-heart" viewBox="0 0 32 30" role="img" aria-label="לב"><path fill="#e8684a" d="M16 28.5C13.2 26.2 2 18.6 2 10.4 2 5.6 5.6 2 10 2c2.6 0 4.8 1.3 6 3.3C17.2 3.3 19.4 2 22 2c4.4 0 8 3.6 8 8.4 0 8.2-11.2 15.8-14 18.1z"/></svg></h2>
+        <p class="ndtfc-sub">האתר עובר למודל כמעט חינמי, בעזרת ה׳.</p>
       </div>
-    </div>
-    <div class="comparison">
-      <div class="before">
-        <p class="column-title">פעם</p>
-        <ul role="list">{before.map(item => <li>{item}</li>)}</ul>
+
+      <div class="ndtfc-lists">
+        <div class="ndtfc-box ndtfc-now">
+          <p class="ndtfc-box-title">כבר עכשיו</p>
+          <ul role="list">
+            <li><svg class="ndtfc-check" viewBox="0 0 24 24" fill="none" stroke="#2f6660" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>דף עבודה לפי נושא</span></li>
+            <li><svg class="ndtfc-check" viewBox="0 0 24 24" fill="none" stroke="#2f6660" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>דף חזרה, דף לקיץ או מבחן</span></li>
+            <li><svg class="ndtfc-check" viewBox="0 0 24 24" fill="none" stroke="#2f6660" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>המשחקים של אליהו</span></li>
+          </ul>
+        </div>
+        <div class="ndtfc-box ndtfc-soon">
+          <p class="ndtfc-box-title"><span class="ndtfc-soon-tag">בקרוב</span></p>
+          <ul role="list">
+            <li><span class="ndtfc-dot" aria-hidden="true"></span><span>משחקי גאוגברה לכל נושא</span></li>
+            <li><span class="ndtfc-dot" aria-hidden="true"></span><span>מחולל דפים ב־AI במחיר עלות</span></li>
+          </ul>
+        </div>
       </div>
-      <div class="today">
-        <p class="column-title">היום</p>
-        <ul role="list">
-          {today.map(item =>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2F6660" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              <span>{item}</span>
-            </li>
-          )}
-        </ul>
-      </div>
-    </div>
-    <p class="slogan">השיעור שאתה רוצה,<br /><span>בכמה רגעים.</span></p>
-    <a class="teacher-cta" href="/teachers" data-peek="teachers">
-      <span>ליצירת השיעור הבא שלי</span>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M19 12H5M11 6l-6 6 6 6" />
-      </svg>
-    </a>
-    <p class="audience">למורים · למורים פרטיים · להורים</p>
-  </article>
+
+      <p class="ndtfc-slogan"><span>ממשיכים בדיוק מאיפה שעצרתם בכיתה.</span></p>
+
+      <a class="ndtfc-cta" href="/teachers" data-peek="teachers">
+        <span>להכנת דף עכשיו</span>
+        <svg class="ndtfc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+
+      <p class="ndtfc-closing">ועוד כל כך הרבה!</p>
+
+      <aside class="ndtfc-webinar">
+        <div class="ndtfc-webinar-icon">
+          <img src="/brand/meet_2026_official.svg" alt="" width="34" height="34" decoding="async" />
+        </div>
+        <div class="ndtfc-webinar-body">
+          <p class="ndtfc-webinar-title">איך עובדים עם AI כמו מקצוענים?</p>
+          <p class="ndtfc-webinar-text">וובינר חינמי עם נועם דורון, מורה למתמטיקה שפיתח אלגוריתמים לחיזוי שווקים מנתוני אשראי ביותר מ־100 מדינות.</p>
+          <a class="ndtfc-webinar-link" href="/webinar">לפרטים והרשמה ←</a>
+        </div>
+      </aside>
+
+      <p class="ndtfc-audience">למורים • למורים פרטיים • להורים</p>
+    </article>
+  </section>
 </div>
 
-<style>
-  /* Rubik is distributed under /fonts/rubik-OFL.txt. */
-  @font-face {
-    font-family: Rubik;
-    font-style: normal;
-    font-weight: 400 900;
-    font-display: swap;
-    src: url('../assets/teachers-card/rubik-hebrew.woff2') format('woff2');
-    unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
-  }
-  @font-face {
-    font-family: Rubik;
-    font-style: normal;
-    font-weight: 400 900;
-    font-display: swap;
-    src: url('../assets/teachers-card/rubik-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  .exact-hero-teachers { container-type: inline-size; }
-  .teacher-card {
+<style is:global>
+  /* Fonts: Heebo + Secular One already load from /fonts/ via fonts.css. */
+  .ndtfc {
+    --ndtfc-navy: #232e55;
+    --ndtfc-navy-dark: #141b36;
+    --ndtfc-gold: #e2aa45;
+    --ndtfc-teal: #3f7b74;
+    --ndtfc-coral: #e8684a;
+    --ndtfc-muted: #c9d0e4;
+    container-type: inline-size;
     box-sizing: border-box;
-    width: 100%;
+    direction: rtl;
+    font-family: Heebo, 'Heebo Fallback', sans-serif;
+  }
+  .ndtfc *, .ndtfc *::before, .ndtfc *::after { box-sizing: border-box; }
+  .ndtfc :is(h2, p, ul) { margin: 0; }
+  .ndtfc ul { padding: 0; list-style: none; }
+
+  .ndtfc-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 22px clamp(12px, calc(20cqi - 40px), 24px) 24px;
-    color: white;
-    background: #232e55;
-    border: 3px solid #141b36;
+    align-items: stretch;
+    gap: 22px;
+    padding: 24px 22px 26px;
+    color: #fff;
+    background: var(--ndtfc-navy);
+    border: 3px solid var(--ndtfc-navy-dark);
     border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px;
-    box-shadow: 7px 7px 0 #3f7b74, 14px 13px 0 #e2aa45;
-    font: 400 16px Rubik, Heebo, sans-serif;
+    box-shadow: 7px 7px 0 var(--ndtfc-teal), 14px 13px 0 var(--ndtfc-gold);
     text-align: start;
   }
-  .teacher-card :is(h2, p, ul) { margin: 0; }
-  .topline, .teacher-cta {
+
+  .ndtfc-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ndtfc-muted);
+  }
+  .ndtfc-bsd { font-weight: 700; }
+  .ndtfc-label { letter-spacing: .3px; }
+
+  .ndtfc-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-top: 6px; }
+  .ndtfc-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font: 400 clamp(44px, 13.5cqi, 60px)/1.05 'Secular One', 'Secular One Fallback', Heebo, sans-serif;
+    color: var(--ndtfc-gold);
+    white-space: nowrap;
+  }
+  .ndtfc-heart { width: .72em; height: .68em; flex: none; transform: translateY(.04em); }
+  .ndtfc-sub {
+    font-size: clamp(17px, 4.6cqi, 23px);
+    line-height: 1.35;
+    font-weight: 700;
+    color: #fff;
+    text-wrap: balance;
+  }
+
+  .ndtfc-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 4px; }
+  .ndtfc-box { padding: 16px 24px 18px; border-radius: 14px; text-align: start; }
+  .ndtfc-now { background: #fff; color: var(--ndtfc-navy); }
+  .ndtfc-soon { background: rgba(255, 255, 255, .05); border: 2px dashed #5d6a93; color: #dfe3f0; }
+  .ndtfc-box-title { font-size: 16px; font-weight: 800; line-height: 1.3; }
+  .ndtfc-now .ndtfc-box-title { color: #2f6660; }
+  .ndtfc-soon-tag {
+    display: inline-block;
+    padding: 2px 12px 3px;
+    border-radius: 999px;
+    background: var(--ndtfc-gold);
+    color: var(--ndtfc-navy);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .ndtfc-box ul { display: grid; gap: 9px; margin-top: 10px; font-size: 18px; line-height: 1.4; }
+  .ndtfc-box li { display: flex; align-items: flex-start; gap: 9px; text-wrap: pretty; }
+  .ndtfc-now li { font-weight: 700; }
+  .ndtfc-soon li { font-weight: 500; }
+  .ndtfc-check { flex: none; width: 17px; height: 17px; margin-top: 4px; }
+  .ndtfc-dot { flex: none; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: var(--ndtfc-gold); }
+
+  .ndtfc-slogan {
+    text-align: center;
+    font-size: clamp(19px, 5cqi, 22px);
+    line-height: 1.5;
+    font-weight: 800;
+    margin-top: 4px;
+    text-wrap: balance;
+  }
+  .ndtfc-slogan span {
+    padding-bottom: 5px;
+    background-image: linear-gradient(var(--ndtfc-gold), var(--ndtfc-gold));
+    background-size: 100% 4px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .ndtfc-cta {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 12px;
-  }
-  .topline { font-size: 13px; font-weight: 700; color: #c9d0e4; }
-  #teachers-card-label { letter-spacing: .3px; }
-  .beta {
-    padding: 4px 12px;
-    border: 2px solid #8fbdb6;
-    border-radius: 12px 15px 12px 15px;
-    color: #1f4f4a;
-    background: #c9e3de;
-    font-weight: 800;
-    transform: rotate(-4deg);
-  }
-  .headline { display: flex; flex-direction: column; gap: 2px; }
-  .teacher-card h2 {
-    font: 900 clamp(48px, 20cqi, 66px)/.95 Rubik, Heebo, sans-serif;
-    letter-spacing: -1px;
-    color: #e2aa45;
-  }
-  .headline h2 span, .handwritten { color: #f2c6b6; }
-  .headline .subtitle {
-    margin-top: 6px;
-    font-size: clamp(20px, 8.1cqi, 27px);
-    line-height: 1.15;
-    font-weight: 800;
-  }
-  .handwritten {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 2px;
-    font: 700 clamp(29px, 10.8cqi, 36px)/1.05 'Amatic SC', 'Amatic SC Fallback', cursive;
-  }
-  .comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 4px;
-  }
-  .comparison > div {
-    padding: clamp(7px, calc(12cqi - 27px), 12px);
-    border-radius: 12px;
-  }
-  .before { background: #2e3a66; border: 2px dashed #5d6a93; color: #b9c0d6; }
-  .today { background: white; border: 2px solid white; color: #232e55; }
-  .column-title { font-size: 14px; font-weight: 800; }
-  .before .column-title { color: #c9d0e4; }
-  .today .column-title { color: #2f6660; }
-  .comparison ul {
-    display: grid;
-    gap: 8px;
-    padding: 0;
-    margin-top: 8px;
-    list-style: none;
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .before li { font-weight: 500; text-decoration: line-through; }
-  .today li { display: flex; align-items: flex-start; gap: 6px; font-weight: 700; }
-  .today svg { flex: none; margin-top: 2px; }
-  .teacher-card .slogan { margin-top: 4px; font-size: 20px; line-height: 1.35; font-weight: 800; }
-  .slogan span { border-bottom: 4px solid #e2aa45; padding-bottom: 1px; }
-  .teacher-cta {
-    box-sizing: border-box;
     width: 100%;
-    min-height: 60px;
-    margin-top: 4px;
-    padding: 0 clamp(10px, calc(22cqi - 48px), 26px) 0 clamp(10px, calc(22cqi - 52px), 22px);
-    gap: clamp(6px, 3cqi, 12px);
+    min-height: 62px;
+    padding: 0 24px;
     border-radius: 999px;
-    color: #232e55;
-    background: #e2aa45;
+    color: var(--ndtfc-navy);
+    background: var(--ndtfc-gold);
     box-shadow: 0 4px 0 #a5741f;
-    font-size: clamp(15px, 5.5cqi, 18px);
-    line-height: 1.2;
+    font-size: clamp(18px, 5cqi, 20px);
     font-weight: 900;
     text-decoration: none;
     white-space: nowrap;
   }
-  .teacher-cta svg { flex: none; }
-  .teacher-cta:hover { background: #ecba5c; color: #232e55; }
-  .teacher-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #a5741f; }
-  .teacher-cta:focus-visible { outline: 3px solid white; outline-offset: 4px; }
-  .audience { text-align: center; font-size: 13px; font-weight: 500; color: #c9d0e4; }
+  .ndtfc-cta .ndtfc-arrow { width: 24px; height: 24px; flex: none; }
+  .ndtfc-cta:hover { background: #ecba5c; color: var(--ndtfc-navy); }
+  .ndtfc-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #a5741f; }
+  .ndtfc-cta:focus-visible, .ndtfc-webinar-link:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+  .ndtfc-closing { text-align: center; font-size: 17px; font-weight: 800; color: var(--ndtfc-gold); margin-top: -6px; text-wrap: balance; }
+
+  .ndtfc-webinar {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1.5px solid rgba(143, 189, 182, .55);
+    border-radius: 14px;
+    background: rgba(143, 189, 182, .07);
+  }
+  .ndtfc-webinar-icon { flex: none; width: 34px; height: 34px; margin-top: 2px; }
+  .ndtfc-webinar-icon img { display: block; width: 100%; height: 100%; }
+  .ndtfc-webinar-body { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; flex: 1; text-align: start; }
+  .ndtfc-webinar-title { font-size: 18px; font-weight: 800; line-height: 1.3; color: #fff; text-wrap: balance; }
+  .ndtfc-webinar-text { font-size: 14.5px; line-height: 1.55; font-weight: 400; color: #d6dbea; text-wrap: pretty; }
+  .ndtfc-webinar-link { align-self: flex-start; margin-top: 2px; font-size: 15px; font-weight: 800; color: var(--ndtfc-gold); text-decoration: underline; text-underline-offset: 4px; }
+
+  .ndtfc-audience { text-align: center; font-size: 13px; font-weight: 500; color: var(--ndtfc-muted); text-wrap: balance; }
+
+  @container (min-width: 720px) {
+    .ndtfc-card { gap: 26px; padding: 30px 44px 32px; }
+    .ndtfc-top { font-size: 18px; }
+    .ndtfc-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .ndtfc-box { padding: 20px 26px 24px; }
+    .ndtfc-box ul { font-size: 19px; }
+    .ndtfc-cta { width: min(100%, 520px); align-self: center; }
+    .ndtfc-webinar { align-items: center; padding: 18px 26px; gap: 20px; }
+    .ndtfc-webinar-icon { width: 44px; height: 44px; margin-top: 0; }
+  }
 </style>
