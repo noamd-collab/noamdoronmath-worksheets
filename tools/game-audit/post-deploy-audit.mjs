@@ -87,54 +87,60 @@ check('packed index: live body matches inflated packed index',
   live.buf.equals(packed) || sha(live.buf) === sha(packed.subarray(0, packed.length - 1)),
   `live ${live.buf.length}B vs inflated ${packed.length}B`);
 
-// 2. Live 20-game suite (incl. diagramat-haouga & mechonat-hahatsava) + maznayim-2 vs local build (checks 8..10).
-const auditedSlugs = [...LIVE_20_GAMES, 'maznayim-2'];
-const pageResults = await Promise.all(
-  auditedSlugs.map(async (slug) => {
-    const p = await get(`${base}/games/${slug}/play`);
-    const h = p.buf.toString('utf8');
-    const c = [...new Set([...h.matchAll(/\/_astro\/[A-Za-z0-9._-]+\.js/g)].map((m) => m[0]))];
-    return { slug, status: p.res.status, chunks: c };
-  })
-);
-const ok200 = pageResults.filter((r) => r.status === 200).length;
-const withChunks = pageResults.filter((r) => r.chunks.length > 0).length;
-const chunks = [...new Set(pageResults.flatMap((r) => r.chunks))];
-const mazPage = pageResults.find((r) => r.slug === 'maznayim-2');
-check('play page: HTTP 200 (20 live games + maznayim-2)', ok200 === auditedSlugs.length,
-  `${ok200}/${auditedSlugs.length} status 200 (20 live games incl. diagramat-haouga, mechonat-hahatsava + maznayim-2)`);
-check('play page: references built chunks (20 live games + maznayim-2)', withChunks === auditedSlugs.length,
-  `${withChunks}/${auditedSlugs.length} pages reference ${chunks.length} unique chunk(s)`);
-
-let matched = 0, mismatched = 0, missingLocal = 0;
-for (const relPath of chunks) {
-  const name = relPath.split('/').pop();
-  const cleanRel = relPath.replace(/^\//, '');
-  const localPath = [join(distDir, cleanRel), join(distDir, 'client', cleanRel)].find((p) => existsSync(p));
-  const liveChunk = await get(`${base}${relPath}`);
-  if (!localPath) { missingLocal++; continue; }
-  const localChunk = readFileSync(localPath);
-  if (sha(liveChunk.buf) === sha(localChunk)) matched++;
-  else { mismatched++; check(`chunk ${name}: live == local build`, false, `${liveChunk.buf.length}B vs ${localChunk.length}B`); }
-}
-check('chunks: every served chunk matches the local build', mismatched === 0 && missingLocal === 0,
-  `${matched} matched, ${mismatched} mismatched, ${missingLocal} not in local dist`);
-
-// 3. The bonus payload itself (checks 11..13).
-const maz = (mazPage?.chunks ?? chunks).find((p) => p.includes('maznayim-2'));
-if (maz) {
-  const body = (await get(`${base}${maz}`)).buf.toString('utf8');
-  const label = 'מכונת המשוואות';
-  const newLabel = (body.match(new RegExp(label, 'g')) ?? []).length;
-  const oldPick = (body.match(/pick\(0,\s*1\)/g) ?? []).length;
-  const both = (body.match(/both:\s*!?0?\s*true/g) ?? []).length;
-  check('bonus: new label present twice', newLabel === 2, `${newLabel} occurrence(s) of "${label}"`);
-  check('bonus: no one-sided branch', oldPick === 0, `pick(0, 1) x${oldPick}`);
-  check('bonus: both-sides flag present', both >= 1, `both: true x${both}`);
+const paidAuditPath = join(app, 'scripts/audit-paid-game-release.mjs');
+if (existsSync(paidAuditPath)) {
+  const { auditPaidGames } = await import(pathToFileURL(paidAuditPath).href);
+  await auditPaidGames({ app, base, check });
 } else {
-  check('bonus: new label present twice', false, 'maznayim-2 chunk not found');
-  check('bonus: no one-sided branch', false, 'maznayim-2 chunk not found');
-  check('bonus: both-sides flag present', false, 'maznayim-2 chunk not found');
+  // 2. Live 20-game suite (incl. diagramat-haouga & mechonat-hahatsava) + maznayim-2 vs local build (checks 8..10).
+  const auditedSlugs = [...LIVE_20_GAMES, 'maznayim-2'];
+  const pageResults = await Promise.all(
+    auditedSlugs.map(async (slug) => {
+      const p = await get(`${base}/games/${slug}/play`);
+      const h = p.buf.toString('utf8');
+      const c = [...new Set([...h.matchAll(/\/_astro\/[A-Za-z0-9._-]+\.js/g)].map((m) => m[0]))];
+      return { slug, status: p.res.status, chunks: c };
+    })
+  );
+  const ok200 = pageResults.filter((r) => r.status === 200).length;
+  const withChunks = pageResults.filter((r) => r.chunks.length > 0).length;
+  const chunks = [...new Set(pageResults.flatMap((r) => r.chunks))];
+  const mazPage = pageResults.find((r) => r.slug === 'maznayim-2');
+  check('play page: HTTP 200 (20 live games + maznayim-2)', ok200 === auditedSlugs.length,
+    `${ok200}/${auditedSlugs.length} status 200 (20 live games incl. diagramat-haouga, mechonat-hahatsava + maznayim-2)`);
+  check('play page: references built chunks (20 live games + maznayim-2)', withChunks === auditedSlugs.length,
+    `${withChunks}/${auditedSlugs.length} pages reference ${chunks.length} unique chunk(s)`);
+
+  let matched = 0, mismatched = 0, missingLocal = 0;
+  for (const relPath of chunks) {
+    const name = relPath.split('/').pop();
+    const cleanRel = relPath.replace(/^\//, '');
+    const localPath = [join(distDir, cleanRel), join(distDir, 'client', cleanRel)].find((p) => existsSync(p));
+    const liveChunk = await get(`${base}${relPath}`);
+    if (!localPath) { missingLocal++; continue; }
+    const localChunk = readFileSync(localPath);
+    if (sha(liveChunk.buf) === sha(localChunk)) matched++;
+    else { mismatched++; check(`chunk ${name}: live == local build`, false, `${liveChunk.buf.length}B vs ${localChunk.length}B`); }
+  }
+  check('chunks: every served chunk matches the local build', mismatched === 0 && missingLocal === 0,
+    `${matched} matched, ${mismatched} mismatched, ${missingLocal} not in local dist`);
+
+  // 3. The bonus payload itself (checks 11..13).
+  const maz = (mazPage?.chunks ?? chunks).find((p) => p.includes('maznayim-2'));
+  if (maz) {
+    const body = (await get(`${base}${maz}`)).buf.toString('utf8');
+    const label = 'מכונת המשוואות';
+    const newLabel = (body.match(new RegExp(label, 'g')) ?? []).length;
+    const oldPick = (body.match(/pick\(0,\s*1\)/g) ?? []).length;
+    const both = (body.match(/both:\s*!?0?\s*true/g) ?? []).length;
+    check('bonus: new label present twice', newLabel === 2, `${newLabel} occurrence(s) of "${label}"`);
+    check('bonus: no one-sided branch', oldPick === 0, `pick(0, 1) x${oldPick}`);
+    check('bonus: both-sides flag present', both >= 1, `both: true x${both}`);
+  } else {
+    check('bonus: new label present twice', false, 'maznayim-2 chunk not found');
+    check('bonus: no one-sided branch', false, 'maznayim-2 chunk not found');
+    check('bonus: both-sides flag present', false, 'maznayim-2 chunk not found');
+  }
 }
 
 // 4. Build-time payload gate (check 14): read from PAYLOAD_LOG or measure built worker directly.

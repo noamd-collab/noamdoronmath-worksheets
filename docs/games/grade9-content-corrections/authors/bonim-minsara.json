@@ -1,0 +1,18 @@
+{
+  "slug": "bonim-minsara",
+  "beforeSha256": "9a4813d481fcc8da01bc21efcf6f46f9a06c163ee753e094f247442433f2d013",
+  "afterSha256": "8cb280acad2151b989ab50f3632066fd64a565cc48f7237897841d688b3afc65",
+  "fixedIssueCount": 2,
+  "changes": [
+    "תוקנו בדיוק שני הממצאים במערך mathematicalIssues בדוח המקורי; חתימת המקור לפני השינוי זהה ל-sourceSha256 שבדוח.",
+    "ממצא 1: הוחלפה ההכללה שכל מנסרה משולשת היא חצי תיבה בניסוח המוגבל למנסרה הישרה בעלת הבסיס ישר־הזווית שבבנייה. הובהר שבמשולש כללי משתמשים בצלע ובגובה המאונך לה, ולא בשתי צלעות שרירותיות; גובה המשולש בבסיס הובחן מגובה המנסרה כמרחק המאונך בין מישורי הבסיסים.",
+    "ממצא 2: שני המשולשים בפריסה שוקפו אופקית, כך שצלע 4 יוצאת מהקצה הסמוך למלבן ברוחב 4 וצלע 5 מתאימה למלבן האחרון ברצועת 3,4,5. תוויות השטח הועברו עם השיקוף כדי להישאר בתוך המשולשים.",
+    "נוספה בדיקת Node VM עם linkedom: חישובי שטח ונפח ותנאי הצלחה בכל 175 צירופי המידות המותרים; קואורדינטות, אורכי צלעות, זווית ישרה, שימור שטח והתאמת הצלעות בכל שמונת הגבהים בפריסה; בדיקת תוויות בתוך המשולשים וסכימת חמש הפאות.",
+    "נשמרו תשעה שלבים, ארבעה שאלונים וארבע מיומנויות. נבדקו הפעלת בקרות הגובה בכפתורים, בחיצים ובקריאות ל-drag callbacks. לא שונו מנוע משותף, registry או flow, ולא בוצעו Git, התקנת תלויות או בנייה מלאה."
+  ],
+  "testCommand": "node --check src/games/specs/bonim-minsara.js && node scripts/check-game-specs.mjs bonim-minsara && node --import tsx --test /Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/bonim-minsara-content-corrections-20261201.test.ts",
+  "testResult": "עבר: בדיקת תחביר JavaScript; checker למפרט bonim-minsara; שלוש בדיקות רגרסיה, 3 עברו ו-0 נכשלו. ההרצות בוצעו מתוך headless/astro-poc באמצעות התלויות הקיימות בלבד. אלה בדיקות קוד ו-DOM מדומה, לא בדיקת דפדפן: תצוגת 390/1280, RTL בפועל, פוקוס נראה, יעדי מגע של 44px והפחתת תנועה לא אומתו בדפדפן. ניסיון נוסף להרצת בדיקות רגישות בהשבת הממצאים בזיכרון בלבד לא התחיל עקב איפוס מסוף; אין טענה שבדיקות נוספות אלה הורצו.",
+  "reportPath": "/Users/noamdoron/CU-Test/.work/g9-topic-tools-20261130/reports/fix20/bonim-minsara.json",
+  "testPath": "/Users/noamdoron/CU-Test/.work/g9-topic-complete-20261130/headless/astro-poc/tests/bonim-minsara-content-corrections-20261201.test.ts",
+  "unresolved": []
+}

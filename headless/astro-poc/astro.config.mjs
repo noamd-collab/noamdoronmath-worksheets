@@ -17,6 +17,9 @@ export default defineConfig({
   integrations: [react(), wix({ robots: false }), wixPages(), compactServerBuild()],
   output: 'server',
   adapter: wixHosting(),
+  // Astro's cross-site form check runs in src/middleware.ts instead (same rule,
+  // src/lib/originCheck.ts), so that Grow's payment notification can be exempt.
+  security: { checkOrigin: false },
 
   server: {
     host: '127.0.0.1',
@@ -65,11 +68,19 @@ export default defineConfig({
       // link. The purchase stays closed to teachers until both are saved.
       GROW_PAYMENT_URL_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_YEARLY_390: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_NEW_PURCHASES_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_DEC2026_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_DEC2026_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Opens the paid teacher files, which are published only sealed
       // (src/lib/teacherSealedFiles.ts). Made by tools/security/new-teacher-files-key.mjs.
       // While it is missing the answer PDFs and the Word bank answer 503 to a
       // paid teacher; nothing is exposed.
       NOAM_TEACHER_FILES_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Page/PDF rate limit on the worker fetch hook. Unset = log (never blocks).
+      PAGE_RATE_LIMIT_MODE: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

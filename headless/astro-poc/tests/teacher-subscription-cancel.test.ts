@@ -403,7 +403,7 @@ test('only a signed-in teacher with a running paid period reaches the cancellati
   assert.equal(fetches, 0, 'an anonymous request contacts neither Auth nor the database');
 
   const unpaid = backend(TEACHER, { status: { active: false, plan: null, expiresAt: null } });
-  assert.equal(await refusal(await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: unpaid.access }), 402, 'TEACHER_PAYMENT_REQUIRED'),
+  assert.equal(await refusal(await handleTeacherSubscriptionCancel(cancelPost(TEACHER), { access: unpaid.access }), 409, 'NO_ACTIVE_SUBSCRIPTION'),
     'לחשבון הזה אין מנוי פעיל, ולכן אין מה לבטל.');
   assert.deepEqual(unpaid.calls, ['auth', 'status']);
 
@@ -741,7 +741,9 @@ test('the mail key stays in middleware: the route and the page receive a functio
   assert.equal(transport.includes('console.'), false);
   // The route never decides from the plan the status reports before it asks the database.
   const body = handler.slice(handler.indexOf('export async function handleTeacherSubscriptionCancel'));
-  assert.equal(body.slice(0, body.indexOf("callTeacherAccessRpc(request, 'cancel'")).includes('access.plan'), false);
+  const beforeCancel = body.slice(0, body.indexOf("callTeacherAccessRpc(request, 'cancel'"));
+  assert.equal(beforeCancel.includes("access.plan === 'yearly'"), false);
+  assert.match(beforeCancel, /access\.plan == null/);
   // The page asks before it sends, on the page itself.
   assert.equal(/\b(?:confirm|alert|prompt)\(/.test(page.replace(/JSON\.stringify\(\{ confirm: true \}\)/, '')), false, 'no browser dialog');
   assert.match(page, /fetch\('\/api\/teacherSubscriptionCancel', \{\s*method: 'POST',\s*credentials: 'same-origin',\s*cache: 'no-store',\s*headers: \{ 'Content-Type': 'application\/json' \},\s*body: JSON\.stringify\(\{ confirm: true \}\),/);

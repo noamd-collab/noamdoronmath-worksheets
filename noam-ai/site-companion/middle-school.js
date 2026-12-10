@@ -77,7 +77,7 @@ export function middleSchoolData(settings) {
   const scoped = { ...settings };
   if (settings.catalog) scoped.catalog = { ...settings.catalog, grades: (settings.catalog.grades || []).filter(row => middleGrade(row.grade)) };
   if (settings.guide) {
-    const records = (settings.guide.records || []).filter(row => middleGrade(row.grade));
+    const records = (settings.guide.records || []).filter(row => middleGrade(row.grade) || row.id === 'teacher-games');
     scoped.guide = { ...settings.guide, records, ...(settings.guide.catalog ? { catalog: scoped.catalog } : {}) };
   }
   if (Array.isArray(settings.teacherIndex)) scoped.teacherIndex = settings.teacherIndex.filter(row => middleGrade(row.grade));

@@ -8,7 +8,14 @@
   var button = document.getElementById('teacher-google-sign-in');
   var cfg = window.NOAM_LEARNING_CONFIG || {};
   var client, pending = false, leaving = false;
-  var sessionMutation = Promise.resolve();
+  // initialize() can already have removed the authorization code by the time
+  // it resolves. Capture presence now, without persisting the code itself.
+  var entry = new URL(location.href);
+  var fragment = new URLSearchParams(entry.hash.slice(1));
+  var sharedEntry = window.NoamSiteAuth && window.NoamSiteAuth.oauthEntry;
+  var cancelled = (sharedEntry && sharedEntry.cancelled) || entry.searchParams.has('error') || fragment.has('error') || fragment.has('error_description');
+  var callbackEntered = (sharedEntry && sharedEntry.callback) || entry.searchParams.has('code') || cancelled || fragment.has('access_token');
+  entry = fragment = null;
   function tell(text) { if (status) status.textContent = text; }
   function returnPath() {
     if (mode === 'workspace') return location.pathname + location.search;
@@ -17,12 +24,13 @@
   function loginPath() { return '/teachers/login?returnTo=' + encodeURIComponent(returnPath()); }
   function postSession(body) {
     // Finish any earlier refresh bridge before clearing the cookie on logout.
-    var operation = sessionMutation.catch(function () {}).then(function () { return fetch('/api/teacherSession', {
+    if (window.NoamSiteAuth) return window.NoamSiteAuth.postSession(body);
+    var operation = (window.NoamSessionMutation || Promise.resolve()).catch(function () {}).then(function () { return fetch('/api/teacherSession', {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }); });
-    sessionMutation = operation;
+    window.NoamSessionMutation = operation;
     return operation;
   }
   async function clearCookie() {
@@ -31,7 +39,7 @@
     try { window.sessionStorage.removeItem('teacher-generation-draft-v1'); } catch (_) {}
   }
   async function bridge(session, navigate) {
-    if (leaving) return;
+    if (leaving || (window.NoamSiteAuth && window.NoamSiteAuth.isChanging())) return;
     if (!session || !session.access_token) {
       if (mode === 'workspace') { leaving = true; location.replace(loginPath()); }
       else tell('יש להתחבר עם חשבון Google כדי להשתמש בכלי המורים.');
@@ -44,9 +52,11 @@
       var updated = await postSession({ action: 'start', returnTo: returnPath() });
       if (!updated.ok) throw new Error('START_FAILED');
     }
-    var response = await postSession({ accessToken: session.access_token, returnTo: returnPath() });
+    var body = { accessToken: session.access_token, returnTo: returnPath() };
+    if (!navigate && window.NoamSiteAuth) body.action = 'refresh';
+    var response = await postSession(body);
     var result = await response.json();
-    if (leaving) return;
+    if (leaving || (window.NoamSiteAuth && window.NoamSiteAuth.isChanging())) return;
     if (!response.ok) {
       if (mode === 'workspace') { leaving = true; location.replace(loginPath()); return; }
       tell(response.status === 403 ? 'נדרש חשבון Google מאומת כדי להשתמש בכלי המורים. אפשר לבחור חשבון Google אחר.' : 'לא ניתן לאמת את הכניסה כרגע. נסו להתחבר שוב.');
@@ -54,18 +64,35 @@
       return;
     }
     tell('');
+    if (!navigate && window.NoamSiteAuth) {
+      if (result.identityChanged) { leaving = true; window.NoamSiteAuth.sessionEstablished(); location.reload(); return; }
+      window.NoamSiteAuth.sessionRefreshed();
+    }
     if (navigate) {
       // The server returns only an allowlisted same-origin teacher path.
       var destination = new URL(result.returnTo, location.origin);
       var checkout = /^\/payment\?plan=(monthly|yearly)$/.test(result.returnTo);
-      var teacherPath = /^\/teachers\/(start|app|generate)$/.test(destination.pathname);
-      if (destination.origin !== location.origin || destination.hash || (!teacherPath && !checkout)) throw new Error('INVALID_RETURN');
+      var teacherPath = result.returnTo === '/teachers' || /^\/teachers\/(start|app|generate|subscription)$/.test(destination.pathname);
+      var game = result.returnTo === '/teachers/games' || /^\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result.returnTo);
+      var sitePage = result.siteAccount === true && typeof result.returnTo === 'string' && /^\/(?!\/)/.test(result.returnTo) && !/[\\\u0000-\u0020\u007f]/.test(result.returnTo) && destination.pathname.indexOf('//') !== 0;
+      if (destination.origin !== location.origin || destination.hash || (!teacherPath && !checkout && !game && !sitePage)) throw new Error('INVALID_RETURN');
       leaving = true;
+      if (callbackEntered && window.NoamSiteAuth) window.NoamSiteAuth.sessionEstablished();
       location.replace(destination.pathname + destination.search);
     }
   }
   async function googleSignIn() {
     if (pending || !client) return;
+    if (window.NoamSiteAuth) {
+      pending = true; button.disabled = true;
+      try {
+        var current = await client.auth.getSession();
+        if (current.error) throw current.error;
+        if (current.data.session) await window.NoamSiteAuth.switchAccount();
+        else await window.NoamSiteAuth.signIn();
+      } catch (_) { pending = false; button.disabled = false; tell('לא הצלחנו לפתוח את ההתחברות. אפשר לנסות שוב.'); }
+      return;
+    }
     pending = true; button.disabled = true;
     tell('פותחים את ההתחברות עם Google…');
     try {
@@ -86,9 +113,13 @@
   async function logout(event) {
     var control = event && event.currentTarget;
     if (event) event.preventDefault();
-    if (leaving) return;
+    if (leaving || (window.NoamSiteAuth && window.NoamSiteAuth.isChanging())) return;
     leaving = true;
     if (control) control.disabled = true;
+    if (window.NoamSiteAuth) {
+      try { await window.NoamSiteAuth.signOut(); } catch (_) { leaving = false; if (control) control.disabled = false; tell('לא ניתן להשלים את ההתנתקות כרגע. נסו שוב.'); }
+      return;
+    }
     try {
       await clearCookie();
     } catch (_) {
@@ -115,26 +146,22 @@
     return;
   }
   try {
-    client = window.supabase.createClient(cfg.url, cfg.key, {
+    client = window.NoamGoogleClient || (window.NoamGoogleClient = window.supabase.createClient(cfg.url, cfg.key, {
       auth: { flowType: 'pkce', storageKey: 'noam-learning-auth-v1', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
-    });
+    }));
   } catch (_) { tell('לא ניתן לטעון את ההתחברות. נסו לרענן.'); return; }
   if (button) { button.disabled = false; button.addEventListener('click', googleSignIn); }
   client.auth.onAuthStateChange(function (event, session) {
     // Supabase calls the listener synchronously; run network work outside it.
-    if (mode !== 'workspace' || leaving) return;
+    if (mode !== 'workspace' || leaving || (window.NoamSiteAuth && window.NoamSiteAuth.isChanging())) return;
     if (event === 'TOKEN_REFRESHED') setTimeout(function () { bridge(session, false).catch(function () { location.replace(loginPath()); }); }, 0);
-    if (event === 'SIGNED_OUT') setTimeout(function () { clearCookie().then(function () { location.replace('/teachers'); }).catch(function () { location.replace(loginPath()); }); }, 0);
+    if (event === 'SIGNED_OUT') setTimeout(function () { (window.NoamSiteAuth ? window.NoamSiteAuth.externalSignOut() : clearCookie()).then(function () { location.replace('/teachers'); }).catch(function () { location.replace(loginPath()); }); }, 0);
   });
   client.auth.initialize().then(async function (initialization) {
-    var entry = new URL(location.href);
-    var fragment = new URLSearchParams(entry.hash.slice(1));
-    var cancelled = entry.searchParams.has('error') || fragment.has('error') || fragment.has('error_description');
-    var callback = entry.searchParams.has('code') || cancelled || fragment.has('access_token');
     // PKCE exchange has completed before removing its one-time code from the URL.
-    if (callback) history.replaceState(null, '', '/teachers/login');
+    if (callbackEntered) history.replaceState(null, '', '/teachers/login');
     if (cancelled || initialization.error) {
-      if (callback) await clearCookie();
+      if (callbackEntered) await clearCookie();
       tell('ההתחברות לא הושלמה. נסו להתחבר שוב עם Google.'); return;
     }
     var result = await client.auth.getSession();

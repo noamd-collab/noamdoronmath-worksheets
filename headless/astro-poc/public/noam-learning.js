@@ -13,7 +13,7 @@
   entryUrl.searchParams.delete('signin');history.replaceState(null,'',entryUrl.pathname+entryUrl.search+entryUrl.hash);
  }
  var storage;try{storage=localStorage;}catch(e){storage={getItem:function(){throw e;},setItem:function(){throw e;},removeItem:function(){throw e;}};}
- function makeClient(){if(!(cfg.googleEnabled&&window.supabase&&!embedded))return null;try{return window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce',storageKey:'noam-learning-auth-v1',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});}catch(e){return null;}}
+ function makeClient(){if(!(cfg.googleEnabled&&window.supabase&&!embedded))return null;try{return window.NoamGoogleClient||(window.NoamGoogleClient=window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce',storageKey:'noam-learning-auth-v1',detectSessionInUrl:portalMode,persistSession:true,autoRefreshToken:true}}));}catch(e){return null;}}
  client=makeClient();
  engine=Core.create({catalog:catalog,storage:storage,client:client});
  var message=document.createElement('p');message.className='nl-message';message.setAttribute('role','status');message.setAttribute('aria-live','polite');
@@ -23,6 +23,8 @@
  function tell(text){message.textContent=text;}
  function fail(){tell('השינוי לא נשמר. בדקו את החיבור ונסו שוב. אפשר להמשיך לפתוח ולתרגל את כל הדפים.');}
  async function signInWithGoogle(){
+  if(signInPending||engine.snapshot().user)return;
+  if(window.NoamSiteAuth){try{await window.NoamSiteAuth.signIn();}catch(e){tell('לא הצלחנו לפתוח את הכניסה בגוגל. אפשר להמשיך ללא כניסה.');}return;}
   if(!client){
    if(signInPending||!window.NoamEnsureSupabase)return;
    signInPending=true;renderAuth();
@@ -83,7 +85,7 @@
   if(s.user){authBox.append(el('p','מחוברים: '+s.user.email));authBox.append(el('p',s.cloudReady?'ההתקדמות נשמרת בחשבון וניתן להמשיך ממכשיר אחר.':'ממתינים לטעינת ההתקדמות מהחשבון.'));
    authBox.append(button('רענון ההתקדמות',function(){engine.refresh().catch(fail);}));
    if(s.guestCount)authBox.append(button('הוספת הסימונים מהמכשיר לחשבון',function(){if(!confirm('להוסיף לחשבון הנוכחי את הסימונים המקומיים? סימונים שכבר קיימים בחשבון לא יוחלפו.'))return;engine.importGuest().then(function(){tell('הסימונים החסרים נוספו לחשבון. העותק המקומי נשאר במכשיר.');}).catch(fail);}));
-   authBox.append(button('התנתקות',async function(){var r=await client.auth.signOut({scope:'local'});if(r.error){fail();return;}tell('התנתקתם. מוצגים כעת רק הסימונים המקומיים במכשיר.');}));
+   authBox.append(button('התנתקות',async function(){if(window.NoamSiteAuth){try{await window.NoamSiteAuth.signOut();}catch(e){fail();}return;}var r=await client.auth.signOut({scope:'local'});if(r.error){fail();return;}tell('התנתקתם. מוצגים כעת רק הסימונים המקומיים במכשיר.');},'nl-legacy-logout'));
   }else{
    authBox.append(el('strong','אפשר לעבוד כאן בלי להתחבר.'));
    authBox.append(el('p','סימוני העבודה נשמרים בדפדפן הזה. במחשב משותף כדאי למחוק אותם בסיום.'));
@@ -138,7 +140,8 @@
  var authWired=false;
  function wireAuth(){if(!client||authWired)return;authWired=true;
   client.auth.onAuthStateChange(function(event,session){
-   if(event==='SIGNED_OUT')fetch('/api/teacherSession',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'}),credentials:'same-origin',cache:'no-store'}).catch(function(){});
+   if(event==='SIGNED_OUT'&&window.NoamSiteAuth){if(!window.NoamSiteAuth.isChanging())window.NoamSiteAuth.externalSignOut().catch(function(){});}
+   else if(event==='SIGNED_OUT')fetch('/api/teacherSession',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'}),credentials:'same-origin',cache:'no-store'}).catch(function(){});
    setTimeout(function(){engine.setUser(session&&session.user).catch(fail);},0);
   });
   client.auth.getSession().then(async function(r){if(r.error){tell('החיבור לחשבון אינו זמין. נסו לרענן את הדף.');}await engine.setUser(r.data&&r.data.session&&r.data.session.user);if(signInRequested&&!r.error)await signInWithGoogle();}).catch(fail);

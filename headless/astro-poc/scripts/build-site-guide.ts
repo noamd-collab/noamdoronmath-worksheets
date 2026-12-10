@@ -13,13 +13,8 @@ import { worksheetHref, worksheetVariants } from '../../../noam-ai/site-companio
 import { buildGradeLoopPool, gradeLoopCopy } from '../src/lib/gradeLoopPools';
 import { cssLoopIdea, topicLandingLoop } from '../src/lib/landingLoops';
 import { PK } from '../src/lib/linkPeek';
-import { PUBLIC_LESSON_DESCRIPTION, PUBLIC_LESSON_PATH, PUBLIC_LESSON_TITLE } from '../src/lib/publicLesson';
+import { GAMES_INDEX_PATH } from '../src/lib/eliyahuGames';
 import { TEACHER_LANDING_PATH, TEACHER_TOOL_PATH, TEACHER_LANDING_TITLE, TEACHER_LANDING_DESCRIPTION } from '../src/lib/teacherLandingContent';
-import {
-  PYTHAGORAS_GAME_DESCRIPTION,
-  PYTHAGORAS_GAME_PATH,
-  PYTHAGORAS_GAME_TITLE,
-} from '../src/lib/pythagorasGame';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = join(root, '..', '..');
@@ -170,8 +165,6 @@ function main() {
   const viewerHtml = readFileSync(join(root, 'public/worksheet-viewer-noam.html'), 'utf8');
   const teachersHtml = readFileSync(join(root, 'src/teacher-pages/wizard.html'), 'utf8');
   const learningHtml = readFileSync(join(root, 'public/learning.html'), 'utf8');
-  const lessonHtml = readFileSync(join(root, 'src/public-lesson/lesson.html'), 'utf8');
-  const pythagorasHtml = readFileSync(join(root, 'src/games/eliyahu-pythagoras.html'), 'utf8');
   const viewerHow = [
     mustInclude(viewerHtml, 'הורדה / הדפסה'),
     mustInclude(viewerHtml, 'כלי PDF'),
@@ -386,16 +379,16 @@ function main() {
     href: TEACHER_LANDING_PATH,
     audience: PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
     contains: TEACHER_LANDING_DESCRIPTION,
-    how: 'עמוד ציבורי עם דוגמה מהמאגר הקיים. כלי בחירת השאלות, ההדפסה והייצוא ל־Word זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google. כשההתנסות פתוחה, כל חשבון Google יכול ליצור עד 5 דפי עבודה בחינם בכל נושאי הקטלוג. דפי העבודה הקיימים זמינים גם במאגר הציבורי.',
+    how: 'עמוד ציבורי עם דוגמה מהמאגר הקיים. כלי בחירת השאלות, ההדפסה והייצוא ל־Word בחינם, לאחר התחברות עם Google. מחולל הדפים החדש עדיין בבדיקה. דפי העבודה הקיימים זמינים גם במאגר הציבורי.',
   });
   push(records, {
     id: 'page-teachers-app',
     type: 'page',
     title: 'כלי המורים · ' + textOf(teachersHtml, /<h1>([^<]+)<\/h1>/),
     href: TEACHER_TOOL_PATH,
-    audience: 'מורים עם גישה בתשלום · ' + PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
-    contains: 'בחירת שאלות, הדפסה וייצוא ל־Word מתוך המאגר הקיים לאחר התחברות עם Google ורכישת גישה.',
-    how: 'כלי העבודה הקיימים זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google. ' + teachersHow,
+    audience: 'מורים, בחינם · ' + PK.teachers.tag + ' · ' + mustInclude(teachersHtml, 'כיתות א׳–ט׳'),
+    contains: 'בחירת שאלות, הדפסה וייצוא ל־Word מתוך המאגר הקיים, בחינם, לאחר התחברות עם Google.',
+    how: 'כלי העבודה הקיימים בחינם לאחר התחברות עם Google. ' + teachersHow,
   });
   push(records, {
     id: 'page-learning',
@@ -415,23 +408,12 @@ function main() {
     how: viewerHow,
   });
   push(records, {
-    id: 'game-kefel',
-    type: 'game',
-    title: PUBLIC_LESSON_TITLE,
-    href: PUBLIC_LESSON_PATH,
-    contains: [PUBLIC_LESSON_DESCRIPTION, textOf(lessonHtml, /<title>([^<]+)<\/title>/)].join(' '),
-    how: mustInclude(lessonHtml, 'שלב 1 מתוך 7'),
-  });
-  push(records, {
-    id: 'game-pythagoras',
-    type: 'game',
-    title: PYTHAGORAS_GAME_TITLE,
-    href: PYTHAGORAS_GAME_PATH,
-    grade: 8,
-    gradeLabel: 'כיתה ח׳',
-    audience: 'כיתה ח׳ · כיתה ט׳',
-    contains: [PYTHAGORAS_GAME_DESCRIPTION, textOf(pythagorasHtml, /<title>([^<]+)<\/title>/)].join(' '),
-    how: mustInclude(pythagorasHtml, 'שלב 1 מתוך 9'),
+    id: 'teacher-games',
+    type: 'page',
+    title: 'משחקי אליהו באזור המורים בתשלום',
+    href: GAMES_INDEX_PATH,
+    audience: 'מורים עם מנוי פעיל',
+    how: 'מתחברים לאזור המורים ובוחרים משחק מהקטלוג.',
   });
 
   const seen = new Set<string>();
@@ -454,6 +436,7 @@ function main() {
       'src/data/site-pages',
       'src/data/home-page.json',
       'src/lib/teacherLandingContent.ts',
+      'src/lib/eliyahuGames.ts',
       'src/teacher-pages/wizard.html',
       'public/worksheet-viewer-noam.html',
       'public/learning.html',

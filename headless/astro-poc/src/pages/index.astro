@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroLoop from '../components/HeroLoop.astro';
 import HomeTeachersCard from '../components/HomeTeachersCard.astro';
 import ExactHeroControls from '../components/ExactHeroControls.astro';
-import JuniorHighLaunchBanner from '../components/JuniorHighLaunchBanner.astro';
 import KislevGreeting from '../components/KislevGreeting.astro';
 import InstagramFeaturedReel from '../components/InstagramFeaturedReel.astro';
+import WebinarBanner from '../components/WebinarBanner.astro';
 import { HERO_DEFAULT, heroChip, heroPanel } from '../lib/heroRotation';
 import { homePageJsonLd, loadHomePage } from '../lib/homePage';
 import { siteIdentityJsonLd } from '../lib/structuredData';
@@ -20,7 +20,6 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
 <BaseLayout title={home.title} description={home.description} crumbs={[{ name: 'בית', path: '/' }]} activeNav="home" skipHref="#home-main">
   {homeJsonLd.map(block=>(<script type="application/ld+json" set:html={JSON.stringify(block)} />))}
     <main id="home-main" class="exact-home" data-family="home" data-home-page data-screen-label="בית">
-      <JuniorHighLaunchBanner />
       <KislevGreeting />
 
       <!-- HERO -->
@@ -57,6 +56,8 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
   </div>
         </div>
       </section>
+
+      <WebinarBanner surface="home" />
 
       <InstagramFeaturedReel />
 

@@ -1,30 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
-import { TEACHER_RETURN_COOKIE } from '../../lib/teacherSession';
+import TeacherSignIn from '../../components/TeacherSignIn.astro';
+import WebinarBanner from '../../components/WebinarBanner.astro';
+import { TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
 export const prerender = false;
 for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
 Astro.response.headers.set('Referrer-Policy', 'no-referrer');
-// A fresh checkout link selects a plan. On the Google callback the return cookie carries that choice.
-const explicitReturn = sanitizeTeacherReturnTo(Astro.url.searchParams.get('returnTo'));
-const storedReturn = Astro.cookies.get(TEACHER_RETURN_COOKIE)?.value;
-const checkoutSelected = explicitReturn.startsWith('/payment?plan=');
-const returnTo = checkoutSelected ? explicitReturn : sanitizeTeacherReturnTo(storedReturn || explicitReturn);
-const refreshCheckoutReturn = checkoutSelected && Boolean(storedReturn) && storedReturn !== returnTo;
 ---
 <BaseLayout title="התחברות לאזור המורים | נועם דורון מתמטיקה" description="התחברות עם Google לבחירת שאלות ולהכנת דפי עבודה מהמאגר." activeNav="teachers" skipHref="#teacher-sign-in" noindex>
-  <main class="teacher-login" id="teacher-sign-in" data-teacher-auth="login" data-return-to={returnTo} data-refresh-checkout-return={refreshCheckoutReturn ? '1' : undefined} tabindex="-1">
-    <p class="teacher-login-eyebrow">אזור המורים</p>
-    <h1>התחברות עם Google</h1>
-    <p>{returnTo.split('?')[0] === '/teachers/generate' ? 'לאחר ההתחברות, חשבון עם גישה בתשלום ממשיך למחולל ולדפי העבודה שלו.' : 'כלי בחירת השאלות, ההדפסה והייצוא ל־Word פתוחים לחשבון Google שיש לו גישה בתשלום לאזור המורים.'}</p>
-    <button id="teacher-google-sign-in" type="button" disabled>התחברות עם Google</button>
-    <p id="teacher-auth-status" role="status" aria-live="polite">טוענים את ההתחברות המאובטחת…</p>
-    <p class="teacher-login-privacy">ההתחברות משמשת לזיהוי החשבון. אין בקשת גישה ל־Gmail או ל־Drive.</p>
-    <a href="/teachers">חזרה לעמוד המורים</a>
-    <noscript><p>כדי להתחבר עם Google יש להפעיל JavaScript. דפי העבודה הציבוריים זמינים כרגיל במאגר.</p></noscript>
-  </main>
-  <link rel="stylesheet" href="/teachers/auth.css" />
-  <script src="/noam-learning-config.js" defer></script>
-  <script src="/vendor/supabase-2.116.0.js" defer></script>
-  <script src="/teachers/auth.js" defer></script>
+  <WebinarBanner surface="login" />
+  <TeacherSignIn requestedReturn={Astro.url.searchParams.get('returnTo')} />
 </BaseLayout>

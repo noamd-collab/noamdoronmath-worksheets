@@ -15,8 +15,8 @@ try {
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
-<title>למה (a + b)² ≠ a² + b²?</title>
-<meta property="og:title" content="למה (a + b)² ≠ a² + b²?">
+<title>ריבוע סכום — למה בדרך כלל אינו סכום הריבועים?</title>
+<meta property="og:title" content="ריבוע סכום — למה בדרך כלל אינו סכום הריבועים?">
 <meta property="og:description" content="שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b².">
 <meta property="og:image" content="__OG_IMAGE__">
 <meta property="og:image:width" content="1200">
@@ -138,7 +138,16 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
 @media (prefers-reduced-motion:reduce){
   html:not(.nd-motion-enabled) *,html:not(.nd-motion-enabled) *::before,html:not(.nd-motion-enabled) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+@media (max-width:600px){
+  .head:has([data-site-account]:not(:empty)),
+  .head > div:has([data-site-account]:not(:empty)){
+    flex-wrap:wrap;
+    max-width:100%;
+  }
+}
 </style>
+<link rel="stylesheet" href="/site-account.css?v=20261204-2">
+<script src="/site-account-auth.js?v=20261204-2" defer></script>
 </head>
 <body>
 <div id="app" data-lesson="kefel-mekutsar" dir="rtl" lang="he">
@@ -146,6 +155,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
     <div class="head">
       <div id="stepLabel" class="step-chip">שלב 1 מתוך 7</div>
       <div style="display:flex;align-items:center;gap:8px">
+        <span data-site-account></span>
         <span data-noam-ai-launch-slot></span>
         <div id="scoreChip" class="score-chip" data-score-chip dir="ltr" aria-label="ניקוד"><span style="color:#f0b429;font-size:15px">★</span><span id="scoreTotal">0</span></div>
         <button id="soundBtn" type="button" aria-label="השתק צלילים">🔊</button>
@@ -156,7 +166,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       <div class="col" id="colVisual">
         <div id="panelIntro" class="panel" data-enter>
           <div class="puzzle" aria-hidden="true">🧩</div>
-          <div id="heroEq" class="math-line">(a + b)² ≠ a² + b²</div>
+          <div id="heroEq" class="math-line">(a + b)² − (a² + b²) = 2ab</div>
           <div class="mini" dir="ltr" aria-hidden="true">
             <div style="background:#1a8a80;color:#fff;font-size:14px">a²</div>
             <div style="border:2px dashed #d4930d;background:#fef8eb;color:#8a5a00;font-size:14px;animation:qPulse 1.6s ease-in-out infinite">?</div>
@@ -277,27 +287,27 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
   const VB = { idle: '20 20 120 130', blink: '180 20 120 130', happy: '340 20 120 130', think: '500 20 120 130', talk: '660 20 120 130' };
   const WRONG = ['אופס! הריבוע לא מסכים.', 'כמעט. בוא נסתכל שוב על הציור.', 'טעות טובה. ממנה לומדים.'];
   const STEPS = [
-    { mode: 'intro', tA: 'למה ', tM: '(a + b)² ≠ a² + b²', tB: '?', sub: 'זו הטעות הכי נפוצה.', tip: 'הרבה חושבים שרק מעלים בריבוע. בוא נראה למה זה לא נכון.', btn: 'בוא נחקור ←', cue: 'לחץ כדי להתחיל' },
+    { mode: 'intro', tA: 'ריבוע סכום אינו שווה בדרך כלל לסכום הריבועים', sub: 'במודל כאן האורכים חיוביים. יש שוויון רק אם ' + m('a = 0') + ' או ' + m('b = 0') + '.', tip: 'הזהות ' + m('(a+b)² = a² + 2ab + b²') + ' נכונה לכל ' + m('a,b') + ' ממשיים. כאן נגלה אותה באמצעות אורכים חיוביים.', btn: 'בוא נחקור ←', cue: 'לחץ כדי להתחיל' },
     { mode: 'explore', tA: 'בנה את הריבוע', sub: 'שנה את ' + m('a') + ' ו־' + m('b') + ' בגרירה, בכפתורים או בחיצים.', tip: 'הצלע כולה היא ' + m('a + b') + '. שים לב לשני המלבנים הצהובים.', btn: 'הבנתי ←', cue: 'שנה את המספרים כדי להמשיך', cueDone: 'כל הכבוד! אפשר להמשיך ←' },
-    { mode: 'quiz', tA: 'מה שטח הריבוע הטורקיז?', sub: 'החלק למעלה־שמאל.', tip: 'צלע ' + m('a') + ' לאורך ולרוחב. מה השטח?', hl: ['a2'], btn: 'המשך ←', win: 'יש! צלע כפול צלע.',
+    { mode: 'quiz', tA: 'מהי הנוסחה לשטח הריבוע הטורקיז?', sub: 'בחר נוסחה נכונה לכל אורכי הצלעות החיוביים ' + m('a,b') + ', לא רק למספרים בציור.', tip: 'צלע ' + m('a') + ' לאורך ולרוחב. איזו נוסחה נכונה לכל ' + m('a,b') + '?', hl: ['a2'], btn: 'המשך ←', win: 'יש! צלע כפול צלע.',
       opts: [
         { t: 'a²', c: true, f: 'נכון! ' + m('a · a = a²') + '.' },
-        { t: '2a', f: m('2a') + ' זה סכום. שטח הוא מכפלה.', show: { sides: true } },
-        { t: 'a + a', f: 'זה לא שטח. שטח = ' + m('a · a') + '.', show: { sides: true } },
-        { t: 'b²', f: 'כאן הצלע היא ' + m('a') + ', לא ' + m('b') + '.', show: { tiles: ['b2'] } }],
+        { t: '2a', f: m('2a') + ' עשוי להשתוות מספרית לשטח כאשר ' + m('a = 2') + ', אך אינו נוסחה נכונה לכל ' + m('a,b') + '. הנוסחה היא ' + m('a · a = a²') + '.', show: { sides: true } },
+        { t: 'a + a', f: m('a + a') + ' עשוי להשתוות מספרית לשטח כאשר ' + m('a = 2') + ', אך אינו נוסחה נכונה לכל ' + m('a,b') + '. השטח הוא ' + m('a · a = a²') + '.', show: { sides: true } },
+        { t: 'b²', f: 'כאשר ' + m('a = b') + ' השטחים שווים מספרית, אך ' + m('b²') + ' אינו נוסחה נכונה לכל ' + m('a,b') + ' לשטח הטורקיז. צלעו ' + m('a') + ', ולכן שטחו ' + m('a²') + '.', show: { tiles: ['b2'] } }],
       hints: ['הסתכל על צלעות הריבוע הטורקיז — לאורך ולרוחב.', 'שתי הצלעות שוות, ושתיהן ' + m('a') + '. שטח ריבוע הוא מכפלת הצלעות.'] },
-    { mode: 'quiz', tA: 'מה שטח שני המלבנים?', sub: 'שני החלקים הצהובים.', tip: 'לכל מלבן יש צלע ' + m('a') + ' וצלע ' + m('b') + '. יש שניים כאלה.', hl: ['ab1', 'ab2'], btn: 'המשך ←', win: 'מעולה. שני מלבנים, לא אחד.',
+    { mode: 'quiz', tA: 'מהי הנוסחה לשטח שני המלבנים?', sub: 'בחר נוסחה נכונה לכל אורכי הצלעות החיוביים ' + m('a,b') + ', לא רק למספרים בציור.', tip: 'לכל מלבן יש צלע ' + m('a') + ' וצלע ' + m('b') + '. יש שניים כאלה.', hl: ['ab1', 'ab2'], btn: 'המשך ←', win: 'מעולה. שני מלבנים, לא אחד.',
       opts: [
         { t: '2ab', c: true, f: 'מעולה! ' + m('ab + ab = 2ab') + '.' },
         { t: 'ab', f: 'זה מלבן אחד. יש שניים.', show: { tiles: ['ab1'] } },
-        { t: 'a² + b²', f: 'אלו הריבועים, לא המלבנים.', show: { tiles: ['a2', 'b2'] } },
-        { t: '2(a + b)', f: 'זה היקף, לא שטח.', show: { perim: true } }],
+        { t: 'a² + b²', f: 'כאשר ' + m('a = b') + ' זה שווה מספרית ל־' + m('2ab') + ', אך אינו נוסחה נכונה לכל ' + m('a,b') + ' לשטח שני המלבנים. הנוסחה היא ' + m('2ab') + '.', show: { tiles: ['a2', 'b2'] } },
+        { t: '2(a + b)', f: 'זה היקף של מלבן אחד שצלעותיו ' + m('a,b') + ', המסומן בצהוב; נוסחת השטח של שני המלבנים לכל ' + m('a,b') + ' היא ' + m('2ab') + '.', show: { tiles: ['ab1'] } }],
       hints: ['כל מלבן צהוב בנוי מצלע ' + m('a') + ' וצלע ' + m('b') + '.', 'יש שני מלבנים זהים. חבר את שני השטחים — בלי לשכוח אף אחד.'] },
-    { mode: 'quiz', tA: 'מהו ', tM: '(a + b)²', tB: '?', sub: 'חבר את ארבעת החלקים.', tip: 'צלע גדולה = ' + m('a + b') + '. שטח = ' + m('(a + b)²') + '. זה סכום ארבעת החלקים.', hl: ['a2', 'ab1', 'ab2', 'b2'], synth: true, btn: 'בדיקה במספרים ←', win: 'בינגו! זה ה־' + m('2ab') + ' שכולם שוכחים.',
+    { mode: 'quiz', tA: 'מהו ', tM: '(a + b)²', tB: '?', sub: 'חבר את ארבעת החלקים ובחר נוסחה נכונה לכל ' + m('a,b') + '.', tip: 'צלע גדולה = ' + m('a + b') + '. שטח = ' + m('(a + b)²') + '. זה סכום ארבעת החלקים.', hl: ['a2', 'ab1', 'ab2', 'b2'], synth: true, btn: 'בדיקה במספרים ←', win: 'בינגו! זה ה־' + m('2ab') + ' שכולם שוכחים.',
       opts: [
         { t: 'a² + 2ab + b²', c: true, f: 'בינגו! ' + m('a² + 2ab + b²') + '.' },
         { t: 'a² + b²', f: 'חסרים שני המלבנים ' + m('(2ab)') + '.', show: { tiles: ['ab1', 'ab2'], kind: 'miss' } },
-        { t: '(a+b) · 2', f: 'שטח ריבוע הוא צלע בריבוע.', show: { perim: true } },
+        { t: '(a+b) · 2', f: 'זה פעמיים אורך הצלע, לא נוסחת שטח הריבוע. שטחו הוא ' + m('(a+b)² = a² + 2ab + b²') + '.' },
         { t: 'ab²', f: 'אין לנו שטח כזה.' }],
       hints: ['צלע הריבוע הגדול היא ' + m('a + b') + '. השטח הוא צלע בריבוע — חבר את ארבעת החלקים.', 'יש ריבוע של ' + m('a') + ', ריבוע של ' + m('b') + ', ושני מלבנים זהים באמצע. חבר את כולם.'] },
     { mode: 'numeric', tA: 'בדיקה עם מספרים', sub: m('a = 3') + ' ו־' + m('b = 2') + '.', tip: m('(3+2)² = 25') + '. גם הנוסחה נותנת 25. זה עובד!', btn: 'סיום 🏆', cue: 'קרא ולחץ להמשך' },
@@ -716,7 +726,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
     goStep(i) {
       this.clearAll(); this._enter = true; this.wrongN = 0; this.saidDrag = false; this.drag = null; this.tDrag = null; this.setGaze(0, 0);
       this.px = null;
-      this.setState(Object.assign({ idx: i, dragged: false, dragging: false, done: false, wrong: [], hint: 0, fb: null, mood: 'idle', trans: null, flash: null, attn: false, typing: false, msg: '', target: 'home', demo: null, demoJoined: false, demoDone: false, revealed: [] }, i === 0 ? { split: 150, res: {}, retry: false } : {}, (i === 6 ? { retry: false } : {})));
+      this.setState(Object.assign({ idx: i, dragged: false, dragging: false, done: false, wrong: [], hint: 0, fb: null, mood: 'idle', trans: null, flash: null, attn: false, typing: false, msg: '', target: 'home', demo: null, demoJoined: false, demoDone: false, revealed: [], placements: {} }, i === 0 ? { split: 150, res: {}, retry: false } : {}, (i === 6 ? { retry: false } : {})));
     },
     enterFx() {
       const S = STEPS[this.state.idx], root = $('app'); if (!root) return;
@@ -880,7 +890,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       if (this.state.done) return;
       const gp = 34, sy = -6, D = { a2: [-1, -1], ab1: [1, -1], ab2: [-1, 1], b2: [1, 1] };
       this.demoAnims.forEach((a) => { try { a.cancel(); } catch (e) {} }); this.demoAnims = [];
-      this.setState({ demo: 'full', demoJoined: false, demoDone: false, revealed: [] });
+      this.setState({ demo: 'full', demoJoined: false, demoDone: false, revealed: [], placements: {} });
       this.point('demo', 'בוא נפרק את כל הריבוע…');
       const o = { duration: this.rm ? 1 : 1400, delay: this.rm ? 0 : 600 };
       Object.keys(D).forEach((id) => {
@@ -888,7 +898,7 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         const dx = D[id][0] * gp / 2, dy = D[id][1] * gp / 2 + sy;
         this.demoAnims.push(this.tileMotion(g, dx, dy, 0, o));
       });
-      this.later(() => { this.setState({ demoJoined: true }); this.say('שים כל חלק במקום שלו למטה: בגרירה או בכפתורים.', { attn: true, mood: 'think' }); }, this.rm ? 50 : 2000);
+      this.later(() => { this.setState({ demoJoined: true }); this.say('הנח חלקים בגרירה או בכפתורים; במקלדת בחר בחיצים והנח ב־Enter או ברווח. שני המלבנים ניתנים להחלפה כי ' + m('ab = ba') + '.', { attn: true, mood: 'think' }); }, this.rm ? 50 : 2000);
     },
     returnDemo() {
       const as = this.demoAnims; this.demoAnims = [];
@@ -916,9 +926,10 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         $('app').querySelectorAll('[data-term-slot]').forEach((s) => { const q = s.getBoundingClientRect(); if (ev.clientX > q.left - 14 && ev.clientX < q.right + 14 && ev.clientY > q.top - 14 && ev.clientY < q.bottom + 14) hit = s; });
         const back = () => { const fin = () => { el.remove(); g.style.opacity = ''; }; if (el.animate && !this.rm) { const a = el.animate([{ left: el.style.left, top: el.style.top }, { left: d.ox + 'px', top: d.oy + 'px' }], { duration: 380, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); a.onfinish = fin; } else fin(); };
         if (!d.moved) { back(); this.say('שים אותי במקום הנכון — בגרירה או בכפתורים.', { mood: 'think' }); return; }
-        if (hit && hit.getAttribute('data-term-slot') === id) {
-          const q = hit.getBoundingClientRect(), tx = q.left - c.left + q.width / 2 - r.width / 2, ty = q.top - c.top + q.height / 2 - r.height / 2;
-          const fin = () => { el.remove(); g.style.opacity = ''; this.tapTile(id); };
+        const targetRect = hit && hit.getBoundingClientRect();
+        if (hit && this.tapTile(id, hit.getAttribute('data-term-slot'))) {
+          const q = targetRect, tx = q.left - c.left + q.width / 2 - r.width / 2, ty = q.top - c.top + q.height / 2 - r.height / 2;
+          const fin = () => { el.remove(); };
           if (el.animate && !this.rm) { const a = el.animate([{ left: el.style.left, top: el.style.top, opacity: 1 }, { left: tx + 'px', top: ty + 'px', opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); a.onfinish = fin; } else fin();
         } else {
           back(); this.sfx('error');
@@ -928,10 +939,17 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
       };
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     },
-    tapTile(id) {
-      const st = this.state; if (st.demo !== 'full' || !st.demoJoined || (st.revealed || []).includes(id)) return;
-      const rv = (st.revealed || []).concat(id); this.setState({ revealed: rv }); this.sfx('tick');
+    tapTile(id, slot) {
+      const st = this.state, ids = ['a2', 'ab2', 'ab1', 'b2'], placed = st.placements || {};
+      if (st.demo !== 'full' || !st.demoJoined || !ids.includes(id) || (st.revealed || []).includes(id)) return false;
+      const equivalent = (target) => target === id || (['ab1', 'ab2'].includes(id) && ['ab1', 'ab2'].includes(target));
+      // Buttons and keyboard choose the first equivalent empty slot; drag chooses explicitly.
+      if (slot == null) slot = ids.find((target) => !placed[target] && equivalent(target));
+      if (!ids.includes(slot) || placed[slot] || !equivalent(slot)) return false;
+      const rv = (st.revealed || []).concat(id);
+      this.setState({ revealed: rv, placements: Object.assign({}, placed, { [slot]: id }) }); this.sfx('tick');
       if (rv.length === 4) this.later(() => this.say('נוווו… כמה זה יוצא ביחד?', { attn: true, mood: 'think' }), 400);
+      return true;
     },
     retry(i) { this.sfx('click'); this.goStep(i); this.setState({ retry: true }); },
     buildSquare() {
@@ -1222,8 +1240,8 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
         const TS = { a2: ['a²', a * a, T], ab2: ['ab', a * b, '#b7791f'], ab1: ['ba', a * b, '#b7791f'], b2: ['b²', b * b, C] };
         const rv = st.revealed || [];
         slots.innerHTML = order.map((id, k) => {
-          const on = rv.includes(id);
-          return '<div style="display:flex;align-items:flex-start;gap:6px"><div class="slot" data-term-slot="' + id + '" style="border:1.5px ' + (on ? 'solid transparent' : 'dashed #cbd5e1') + ';background:' + (on ? 'transparent' : '#fff') + '"><span style="font-size:18px;color:' + (on ? TS[id][2] : '#cbd5e1') + '">' + TS[id][0] + '</span><span style="font-size:14px;color:#475569">' + (on ? TS[id][1] : '\u00a0') + '</span></div>' + (k < 3 ? '<div class="plus">+</div>' : '') + '</div>';
+          const occupant = (st.placements || {})[id], on = !!occupant, term = TS[occupant || id];
+          return '<div style="display:flex;align-items:flex-start;gap:6px"><div class="slot" data-term-slot="' + id + '" data-term-occupant="' + (occupant || '') + '" style="border:1.5px ' + (on ? 'solid transparent' : 'dashed #cbd5e1') + ';background:' + (on ? 'transparent' : '#fff') + '"><span style="font-size:18px;color:' + (on ? term[2] : '#cbd5e1') + '">' + term[0] + '</span><span style="font-size:14px;color:#475569">' + (on ? term[1] : '\u00a0') + '</span></div>' + (k < 3 ? '<div class="plus">+</div>' : '') + '</div>';
         }).join('') + '<div class="plus">=</div><div class="slot" style="min-width:56px;font-size:18px;color:' + (st.demoDone ? '#1f9d61' : '#b7791f') + ';border:1.5px ' + (st.demoDone ? 'solid #9fe0bf' : 'dashed #e0b84a') + ';background:' + (st.demoDone ? '#eafaf1' : '#fef8eb') + '"><span>' + (st.demoDone ? '(a+b)²' : '??') + '</span><span style="font-size:14px">' + (st.demoDone ? '100' : (rv.length === 4 ? '??' : '\u00a0')) + '</span></div>';
       }
       this.syncLabels();
@@ -1339,5 +1357,6 @@ h1{margin:0;font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp
   syncMotion();
 })();
 </script>
+<script src="/site-account.js?v=20261204-2" defer></script>
 </body>
 </html>

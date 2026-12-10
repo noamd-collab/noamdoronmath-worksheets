@@ -3,17 +3,35 @@ export const TEACHER_LANDING_PATH = '/teachers';
 export const TEACHER_TOOL_PATH = '/teachers/app';
 export const TEACHER_LANDING_TITLE = 'אזור המורים: דפי עבודה וכלי הוראה | נועם דורון מתמטיקה';
 export const TEACHER_LANDING_DESCRIPTION =
-  'כלי בחירת שאלות, הדפסה וייצוא ל־Word לאחר התחברות עם Google ורכישת גישה. מידע על התנסות ביצירת דפי עבודה חדשים לפי הכיתה והחומר שנלמד.';
+  'כלי בחירת שאלות, הדפסה וייצוא ל־Word בחינם, לאחר התחברות עם Google. מחולל הדפים החדש עדיין בבדיקה.';
 
 /**
  * Whether a paid subscription can create new sheets with AI today.
  * Noam decided on 2 Dec 2026 that the subscription includes AI generation
- * («המנוי כולל יצירה ב-AI»). The generation quota still knows only the owner
- * and a trial window, so until it accepts paying teachers the pages say
- * "soon" instead of promising it. Turn this on in the same change that opens
- * the quota, not before.
+ * («המנוי כולל יצירה ב-AI»), and it opened that day. On 3 Dec 2026 he wrote
+ * «כרגע תנעל את איזור המחולל ותרשום ״בקרוב!!!״», so it is closed again: the
+ * pages say «בקרוב!!!», the generator page shows only that to a paying
+ * teacher, and the generation API refuses a paid account. The owner keeps
+ * the generator. Turn this back on only when Noam says so.
+ *
+ * Access does not follow this flag. On 8 Dec 2026 Noam closed the generator
+ * (ZCode and the previous engine) to every account except his own, because
+ * it is not ready. A paid subscription and the public trial do not open it.
  */
 export const PAID_GENERATION_OPEN = false;
+
+/** Verified Google address that may keep using the closed worksheet generator. */
+const GENERATOR_TESTER_EMAIL = 'amiramnoam@gmail.com';
+
+/**
+ * The worksheet generator stays open only for Noam's verified Google address.
+ * Owner entitlement, a paid period, and a trial do not. The address is the
+ * one Auth already verified. A client flag, query, or form field never counts.
+ */
+export function worksheetGeneratorAllowed(access: { email?: unknown } | null | undefined): boolean {
+  if (!access || typeof access.email !== 'string') return false;
+  return access.email.trim().toLowerCase() === GENERATOR_TESTER_EMAIL;
+}
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */
@@ -25,7 +43,7 @@ export const TEACHER_FAQ: ReadonlyArray<{
 }> = [
   {
     question: 'מה צריך כדי להתחיל להשתמש בכלי המורים?',
-    answer: 'חשבון Google וגישה בתשלום לאזור המורים. אחרי ההתחברות והרכישה אפשר לבחור שאלות מהמאגר לפי כיתה, נושא ורמה, להרכיב דף אחד, להדפיס אותו או לייצא אותו ל־Word.',
+    answer: 'חשבון Google. אזור המורים בחינם: אחרי ההתחברות אפשר לבחור שאלות מהמאגר לפי כיתה, נושא ורמה, להרכיב דף אחד, להדפיס אותו או לייצא אותו ל־Word.',
   },
   {
     question: 'האם הדפים תואמים לתוכנית הלימודים?',
@@ -38,11 +56,6 @@ export const TEACHER_FAQ: ReadonlyArray<{
   {
     question: 'אפשר לצרף תשובות לדף שמרכיבים?',
     answer: 'כן. בזמן הרכבת הדף אפשר לבחור אם לצרף אליו את התשובות.',
-  },
-  {
-    question: 'אפשר לבטל את המנוי החודשי?',
-    answer: 'המסלול החודשי מתחדש כל חודש עד שמבטלים. הפרטים המלאים בעמוד ביטול עסקה והחזר.',
-    link: { href: '/cancellation', label: 'ביטול עסקה והחזר.' },
   },
 ];
 

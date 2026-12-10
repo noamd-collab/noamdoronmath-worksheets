@@ -7,7 +7,7 @@ import re
 from general_source import GeneralSourceError, MAX_BYTES
 from math_tasks import MAX_POWER, MathTaskError, inspect_ast, number, operation
 from numeric_literals import COEFFICIENT, NUMBER_TOKEN, arithmetic_tokens, display_literal, elementary_operations, literal_value
-from source_normalize import normalize_source
+from source_normalize import has_typed_label_context, normalize_source
 
 GEOMETRY = re.compile(r"(point|segment|triangle|angle|polygon):([A-Z]{1,8})")
 OP = {
@@ -114,6 +114,8 @@ def expression(value, grade, *, blank_symbol=False, printed=False, spellings=Non
             left = (
                 number(-arg["numerator"], arg["denominator"])
                 if arg["type"] == "number"
+                else operation("multiply", number(-1), arg)
+                if grade >= 7
                 else operation("subtract", number(0), arg)
             )
             if spellings is not None and id(arg) in spellings:
@@ -220,7 +222,34 @@ def geometric_display(source):
 
 
 # A blank between two complete operands stands for a sign, never a number.
-SIGN_BLANK = re.compile(r"(?<=[0-9)%])\s*___\s*(?=[-−]?(?:[0-9(]|frac|sqrt))")
+SIGN_BLANK = re.compile(r"(?<=[0-9)%])\s*___\s*(?=[-−]?(?:[0-9(]|frac|sqrt|[fgh]\())")
+FUNC_CALL = re.compile(r"(?<![A-Za-z0-9_])([fgh])\s*\(([^()]{1,40})\)")
+
+
+def _format_func_arg(arg_src, grade):
+    """Validate and format a bounded middle-school function argument such as x, x - 2, or -3."""
+    inner = arg_src.strip()
+    if not inner or RELATION.search(inner) or "___" in inner or FUNC_CALL.search(inner):
+        invalid()
+    inner_parts = display_parts(inner, grade)
+    if len(inner_parts) != 1:
+        invalid()
+    part = inner_parts[0]
+    if isinstance(part, str):
+        return part.replace("-", "−")
+    tree, inner_aliases, inner_spellings = part
+    from math_tasks import to_house_math
+
+    text = to_house_math(
+        tree,
+        number_spellings=inner_spellings,
+        schoolbook=all(re.fullmatch("[a-z]", nm) for nm in inner_aliases.values()),
+    )
+    return re.sub(
+        r"\\[A-Za-z]+|[xyab]",
+        lambda m: m[0] if m[0].startswith("\\") else inner_aliases.get(m[0], m[0]),
+        text,
+    )
 
 
 def display_parts(value, grade):
@@ -267,8 +296,8 @@ def display_parts(value, grade):
             continue
         aliases = {}
 
-        def alias(name):
-            if name != "___" and (
+        def alias(name, *, is_func=False):
+            if name != "___" and not is_func and (
                 grade < 7 or not re.fullmatch(r"[a-z]|[A-Z]{1,8}|∠[A-Z]{1,3}|[a-z][0-9]", name)
             ):
                 invalid()
@@ -280,6 +309,11 @@ def display_parts(value, grade):
 
         def rename(match):
             name = match[0]
+            if grade >= 7:
+                func_match = FUNC_CALL.fullmatch(name)
+                if func_match:
+                    fn, arg_src = func_match[1], func_match[2]
+                    return alias(f"{fn}({_format_func_arg(arg_src, grade)})", is_func=True)
             if name in ("frac", "sqrt", "pi"):
                 return name
             if grade >= 7 and re.fullmatch(r"[xyab]{2,4}", name) and len(set(name)) == len(name):
@@ -290,12 +324,16 @@ def display_parts(value, grade):
         names = DISPLAY_NAME
         if grade >= 7:
             # An angle is one name (∠BAD = 3x); d1 is a subscripted name, unless its
-            # letter also stands alone, where x2 could be a product.
+            # letter also stands alone, where x2 could be a product. Function calls
+            # f(x), g(x - 2), f(3) keep their application form rather than multiplying.
             bare = set(re.findall(r"(?<![A-Za-z0-9_])[xy](?![A-Za-z0-9_])", piece))
             subscript = r"(?<![A-Za-z0-9_])[a-z][0-9](?![0-9A-Za-z_.])"
-            names = re.compile(r"∠\s*[A-Z]{1,3}(?![A-Za-z])|" + subscript + "|" + DISPLAY_NAME.pattern)
+            func_pat = FUNC_CALL.pattern
+            names = re.compile(func_pat + r"|∠\s*[A-Z]{1,3}(?![A-Za-z])|" + subscript + "|" + DISPLAY_NAME.pattern)
             if any(re.search(r"(?<![A-Za-z0-9_])" + letter + r"[0-9]", piece) for letter in bare):
-                names = re.compile(r"∠\s*[A-Z]{1,3}(?![A-Za-z])|" + DISPLAY_NAME.pattern)
+                names = re.compile(func_pat + r"|∠\s*[A-Z]{1,3}(?![A-Za-z])|" + DISPLAY_NAME.pattern)
+        if grade >= 7 and re.search(r"(?<![A-Za-z0-9_])[fgh]\s*\(", FUNC_CALL.sub("", piece)):
+            invalid()
         rewritten = names.sub(rename, piece)
         spellings = {}
         # Two diagram labels side by side are not a product.
@@ -418,7 +456,7 @@ PROSE_COMPARATOR = re.compile(r"(?<![^\s(,])(!=|<=|>=|[=<>≤≥≠])(?![^\s),.:
 PROSE_ATOM = re.compile(
     r"(?P<coordinate>[A-Z]?\(\s*[-−]?[0-9]{1,6}\s*,\s*[-−]?[0-9]{1,6}\s*\))"
     rf"|(?P<number>[-−]?(?:{NUMBER_TOKEN.pattern})%?)"
-    r"|(?P<label>[A-Z]{1,8}|[abxy])"
+    r"|(?P<label>[A-Z]{1,8}|[abfghxy])"
     rf"|(?P<comparison>{PROSE_COMPARATOR.pattern})"
 )
 SEGMENT_EQUALITY = rf"[A-Z]{{2}}\s*=\s*(?:[A-Z]{{2}}|{NUMBER_TOKEN.pattern})"
@@ -428,10 +466,12 @@ EQUATION_CUE = re.compile(r"(?<![א-ת])(?:[בהלו]?משוואה|[בהלו]?ש
 MIDDLE_ATOM = re.compile(rf"(?P<geometric>{GEO_SYMBOLS.pattern}|{SEGMENT_EQUALITY})|"
                          rf"(?P<equation>{LINEAR_SIDE}\s*=\s*{LINEAR_SIDE})|" + PROSE_ATOM.pattern)
 HEBREW_PREFIX = re.compile(r"(?:^|\s)(?:ו[מבכלהש]?|[מבכלהש])$")
+_PROSE_NIQQUD = re.compile(r"[\u05b0-\u05bc\u05c1\u05c2\u05c7]")
 LABEL_CONTEXT = re.compile(
-    r"(?:^|\s)(?:[ובלכמשה]{0,3}(?:נקוד(?:ה|ת|ות)|קטע(?:ים)?|צלע(?:ות)?|זווית|"
-    r"משולש|מרובע|מלבן|ריבוע|מצולע|אלכסון|ישר|ציר|קודקוד|משתנה|נעלם|גובה|תיכון|"
-    r"בסיס|ניצב|יתר|אמצע|אורך|רדיוס|מיתר|קוטר)|ער[ךכ]ו? של)\s+$"
+    r"(?:^|\s)(?:[ובלכמשה]{0,3}(?:נקוד(?:ה|ת|ות)|קטע(?:ים)?|צלע(?:ות)?|שוקיים|זווי(?:ת|ות)|"
+    r"משולש(?:ים)?|מרובע(?:ים)?|מלבן|מלבנים|ריבוע(?:ים)?|מצולע(?:ים)?|אלכסון|אלכסונים|ישר(?:ים)?|ציר(?:ים)?|קודקוד(?:ים)?|משתנה|משתנים|נעלם|נעלמים|גובה|גבהים|תיכון|תיכונים|"
+    r"פונקצי(?:ה|ת|ות)|פרבול(?:ה|ת|ות)|גרף|גרפים|"
+    r"בסיס(?:ים)?|ניצב(?:ים)?|יתר(?:ים)?|אמצע(?:ים)?|אורך|אורכים|רדיוס(?:ים)?|מיתר(?:ים)?|קוטר|קטרים|אנכים)|ער[ךכ]ו? של)\s+$"
 )
 LABEL_DESCRIPTION = re.compile(r"\s+(?:הוא|היא)\s+(?:ה?גובה|ה?תיכון|ה?צלע|ה?קטע|ה?יתר|ה?בסיס|חוצה זווית|אמצע|משולש|מרובע)(?![א-ת])")
 COORDINATE_CONTEXT = re.compile(r"(?:נקוד(?:ה|ת|ות)|שיעורים|זוג סדור)\s*$")
@@ -440,11 +480,19 @@ NUMBER_LIST_PREFIX = re.compile(
     rf"(?:(?:רשימה|אפשרויות|מספרים)\s*:|(?:התוצאות הן|הערכים הם|המספרים הם))"
     rf"\s*(?:[-−]?{NUMBER_TOKEN.pattern}%?\s*,\s+)*$"
 )
+_VERBAL_COORD_NUM = rf"(?:מינוס\s+|[-−])?{NUMBER_TOKEN.pattern}"
+_VERBAL_COORD_PAIR = rf"{_VERBAL_COORD_NUM}\s+ו(?:[־-]\s*|\s+|(?=מינוס\s+)){_VERBAL_COORD_NUM}"
+VERBAL_COORD_LIST_BEFORE = re.compile(
+    rf"(?<![א-ת])בשיעורים\s+{_VERBAL_COORD_PAIR},\s+$"
+)
+VERBAL_COORD_LIST_AFTER = re.compile(
+    rf"\s+(?:בשיעורים\s+{_VERBAL_COORD_PAIR}|בראשית\s+הצירים)(?![א-תA-Za-z0-9])"
+)
 
 
-def standalone_atom(prose, start, end):
+def standalone_atom(prose, start, end, *, grade=0):
     """Leave dates, ratios, ranges, algebra, identifiers and markup to strict validation."""
-    before, after = prose[:start], prose[end:]
+    before, atom, after = prose[:start], prose[start:end], prose[end:]
     # An ASCII hyphen immediately after a Hebrew prefix is punctuation (מ-25),
     # unlike a unary minus. Handle it on the next unsigned candidate.
     left = before.rstrip()
@@ -456,9 +504,20 @@ def standalone_atom(prose, start, end):
         return False
     if re.search(r"[A-Za-z0-9_.$%@#א-ת]$", before) or re.match(r"[A-Za-z0-9_$@#]", after):
         return False
+    if atom in ("f", "g", "h") and right.startswith("("):
+        return False
     left_joined = re.search(r"[0-9]\s*[:,.]\s*$", before)
     right_joined = re.match(r"\s*[:,.]\s*[0-9]", after)
     if left_joined or right_joined:
+        if (
+            grade >= 7
+            and not right_joined
+            and len(atom) == 1
+            and "A" <= atom <= "Z"
+            and VERBAL_COORD_LIST_BEFORE.search(before)
+            and VERBAL_COORD_LIST_AFTER.match(after)
+        ):
+            return True
         if not NUMBER_LIST_PREFIX.search(before):
             return False
         if right_joined and not re.match(r",\s+[0-9]", after):
@@ -466,9 +525,8 @@ def standalone_atom(prose, start, end):
     return True
 
 
-def prose_spans(prose, grade):
+def prose_spans(prose, grade, *, previous_label=False):
     start = 0
-    previous_label = False
     scanner = MIDDLE_ATOM if grade >= 7 else PROSE_ATOM
     for match in scanner.finditer(prose):
         first, last = match.span()
@@ -479,7 +537,7 @@ def prose_spans(prose, grade):
             if atom.startswith("-") and HEBREW_PREFIX.search(prose[:first]):
                 first += 1
                 atom = atom[1:]
-            if not standalone_atom(prose, first, last):
+            if not standalone_atom(prose, first, last, grade=grade):
                 continue
             if match.lastgroup in ("geometric", "equation"):
                 if match.lastgroup == "equation" and not EQUATION_CUE.search(prose[:first]):
@@ -507,6 +565,14 @@ def prose_spans(prose, grade):
                         continue
                 elif not (
                     LABEL_CONTEXT.search(prose[:first])
+                    or has_typed_label_context(prose[:first], atom)
+                    or (
+                        atom.isupper()
+                        and 1 <= len(atom) <= 5
+                        and not _PROSE_NIQQUD.search(prose)
+                        and not prose[:first][-1:].isalpha()
+                        and not prose[last:last + 1].isalpha()
+                    )
                     or (atom.isupper() and len(atom) in (2, 3, 4) and LABEL_DESCRIPTION.match(prose[last:]))
                     or (previous_label and LABEL_SEPARATOR.fullmatch(prose[start:first]))
                     or (len(atom) == 1 and re.search(r"[א-ת]", prose))
@@ -611,9 +677,10 @@ def spans(value, grade, *, fraction_notation=False):
     value = re.sub(r"\[\[([-−]?[0-9]+(?:\.[0-9]+)?)\]\]%", r"[[\1%]]", value)
     pieces = re.split(r"(\[\[|\]\])", join_islands(value))
     i = 0
+    previous_label = False
     while i < len(pieces):
         prose = pieces[i]
-        result.extend(prose_spans(prose, grade))
+        result.extend(prose_spans(prose, grade, previous_label=previous_label))
         if i + 1 == len(pieces):
             break
         if pieces[i + 1] != "[[" or i + 3 >= len(pieces) or pieces[i + 3] != "]]":
@@ -638,6 +705,10 @@ def spans(value, grade, *, fraction_notation=False):
             result.append(
                 {"kind": "math", "expression": expression(atom, grade, printed=True)}
             )
+        previous_label = bool(geo) and (
+            bool(LABEL_CONTEXT.search(prose))
+            or (previous_label and bool(LABEL_SEPARATOR.fullmatch(prose)))
+        )
         i += 4
     # Outer whitespace is immaterial. Two adjoining mathematical tokens with
     # only whitespace between them would otherwise print as one number/name.

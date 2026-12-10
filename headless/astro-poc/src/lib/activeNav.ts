@@ -18,7 +18,6 @@ export type ActiveNavKey =
   | 'learning'
   | 'about'
   | 'blog'
-  | 'games'
   | 'tools'
   | 'highschool'
   | 'teachers'
@@ -55,8 +54,7 @@ export function resolveActiveNav(pathname: string): ActiveNavKey | null {
 
   if (path === '/') return 'home';
   if (path === '/aboutus') return 'about';
-  // Eliyahu's games corner is the משחקים item. /math-tools is כלים.
-  if (path === '/games' || path.startsWith('/games/')) return 'games';
+  if (path === '/games' || path.startsWith('/games/')) return 'teachers';
   if (path === '/math-tools') return 'tools';
   if (path === '/search') return 'search';
   if (path === '/high-school-math' || path === '/high-school-math-1') {
@@ -76,7 +74,7 @@ export function resolveActiveNav(pathname: string): ActiveNavKey | null {
   if (path === '/blog' || path.startsWith('/blog/') || path.startsWith('/post/')) {
     return 'blog';
   }
-  if (path === '/teachers' || path === '/teachers/app') return 'teachers';
+  if (path === '/teachers' || path === '/teachers/app' || path === '/teachers/games') return 'teachers';
 
   // Legal / policy / other site pages — do not fake "home"
   return null;

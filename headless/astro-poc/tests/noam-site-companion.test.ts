@@ -160,7 +160,7 @@ describe('Noam AI site manual', () => {
       name.endsWith('.json')
     );
     assert.equal(guide.counts.blog, blogFiles.length);
-    assert.equal(guide.counts.game, 2);
+    assert.equal(guide.records.some(row => row.href.startsWith('/games/')), false);
     assert.ok(guide.counts.page >= 10);
     assert.equal(typeof guide.manifestMatches, 'number');
     const level = factoringLevelA();
@@ -191,17 +191,18 @@ describe('Noam AI site manual', () => {
     assert.equal(teachers[0].contains, TEACHER_LANDING_DESCRIPTION);
     assert.match(teachers[0].how, /עמוד ציבורי/);
     assert.match(teachers[0].how, /דוגמה מהמאגר הקיים/);
-    assert.match(teachers[0].how, /כלי בחירת השאלות.*זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google\./);
-    assert.match(teachers[0].how, /כשההתנסות פתוחה/);
-    assert.match(teachers[0].contains, /לאחר התחברות עם Google ורכישת גישה/);
-    assert.match(teachers[0].how, /עד 5 דפי עבודה בחינם/);
+    assert.match(teachers[0].how, /כלי בחירת השאלות.*בחינם, לאחר התחברות עם Google\./);
+    assert.doesNotMatch(teachers[0].how, /מנוי|תשלום/);
+    assert.doesNotMatch(teacherApps[0].how, /מנוי|תשלום/);
+    assert.match(teachers[0].contains, /בחינם, לאחר התחברות עם Google/);
+    assert.match(teachers[0].how, /מחולל הדפים החדש עדיין בבדיקה/);
     assert.doesNotMatch(teachers[0].how, /בדיקות פרטיות|לבעלים בלבד/);
     assert.doesNotMatch(teachers[0].how, /ממשיכים לכלי העבודה/);
     assert.equal(teacherApps[0].id, 'page-teachers-app');
     assert.match(teacherApps[0].title!, /^כלי המורים · /);
-    assert.match(teacherApps[0].audience, /^מורים עם גישה בתשלום · /);
-    assert.match(teacherApps[0].contains, /מתוך המאגר הקיים לאחר התחברות עם Google ורכישת גישה\./);
-    assert.match(teacherApps[0].how, /^כלי העבודה הקיימים זמינים למורים עם גישה בתשלום, לאחר התחברות עם Google\./);
+    assert.match(teacherApps[0].audience, /^מורים, בחינם · /);
+    assert.match(teacherApps[0].contains, /בחינם, לאחר התחברות עם Google\./);
+    assert.match(teacherApps[0].how, /^כלי העבודה הקיימים בחינם לאחר התחברות עם Google\./);
     assert.match(teacherApps[0].how, /כיתה, נושא ומטרת השיעור/);
     assert.match(teacherApps[0].how, /הדף המלא, עם סימון/);
     assert.match(teacherApps[0].how, /דף מצומצם מהמקור/);
@@ -216,8 +217,7 @@ describe('Noam AI site manual', () => {
     assert.ok(guide.builtFrom.includes('src/lib/teacherLandingContent.ts'));
     assert.ok(guide.builtFrom.includes('src/teacher-pages/wizard.html'));
     assert.equal(guide.builtFrom.includes('public/teachers/index.html'), false);
-    assert.ok(guide.records.some((row) => row.type === 'game' && row.href === '/games/kefel-mekutsar-2'));
-    assert.ok(guide.records.some((row) => row.id === 'game-pythagoras' && row.href === '/games/eliyahu-pythagoras'));
+    assert.ok(guide.records.some(row => row.id === 'teacher-games' && row.href === '/teachers/games' && row.title.includes('בתשלום')));
   });
 
   it('fails when the committed guide differs from a fresh build', () => {

@@ -45,6 +45,8 @@ export default defineConfig({
   integrations: [react(), devOnlyRoutes, compactServerBuild()],
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  // Same as astro.config.mjs: the cross-site form check runs in src/middleware.ts.
+  security: { checkOrigin: false },
   server: { host: '127.0.0.1', port: 4337 },
   image: { domains: ['static.wixstatic.com'] },
 
@@ -77,7 +79,15 @@ export default defineConfig({
       SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_YEARLY_390: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_NEW_PURCHASES_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_DEC2026_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GROW_PAYMENT_URL_DEC2026_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_TEACHER_FILES_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Page/PDF rate limit on the worker fetch hook. Unset = log (never blocks).
+      PAGE_RATE_LIMIT_MODE: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

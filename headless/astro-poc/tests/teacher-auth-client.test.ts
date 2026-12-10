@@ -377,7 +377,7 @@ test('logout waits for an earlier token bridge and a queued refresh cannot resto
   assert.deepEqual(h.navigations, ['/teachers']);
 });
 
-test('Google returns to the selected checkout through the session bridge, including an existing session', async t => {
+test('Google returns to the teacher landing, checkout or paid game through the session bridge, including an existing session', async t => {
   const preview = 'https://abc123-noam-math-astro-poc-amiramnoam-130a.wix-site-host.com';
   const id = '173c1896-00ab-4c51-912c-c3e9a1b7325f';
   const claims = {
@@ -397,10 +397,10 @@ test('Google returns to the selected checkout through the session bridge, includ
     });
   });
 
-  for (const plan of ['monthly', 'yearly']) {
-    const selected = '/payment?plan=' + plan;
-    const opposite = '/payment?plan=' + (plan === 'monthly' ? 'yearly' : 'monthly');
-    const entryUrl = preview + '/teachers/login?returnTo=' + encodeURIComponent(selected);
+  const destinations = ['/teachers', '/payment?plan=monthly', '/payment?plan=yearly', '/teachers/games', '/games/achuzim'];
+  for (const selected of destinations) {
+    const opposite = selected === '/payment?plan=monthly' ? '/payment?plan=yearly' : '/payment?plan=monthly';
+    const entryUrl = selected === '/teachers' ? preview + '/teachers' : preview + '/teachers/login?returnTo=' + encodeURIComponent(selected);
     const values = new Map([[TEACHER_RETURN_COOKIE, opposite]]);
     const cookies = {
       get: (name: string) => values.has(name) ? { value: values.get(name) } : undefined,
@@ -428,5 +428,5 @@ test('Google returns to the selected checkout through the session bridge, includ
     await settle();
     assert.deepEqual(existing.navigations, [selected]);
   }
-  assert.equal(authReads, 4);
+  assert.equal(authReads, 2 * destinations.length);
 });

@@ -31,6 +31,7 @@ interface Props {
   companionTeacher?: boolean;
   title?: string;
   description?: string;
+  socialCopy?: { title: string; description: string };
   ogImage?: string;
   /** website for hubs and tools; article for blog posts. */
   ogType?: OgType;
@@ -51,6 +52,7 @@ interface Props {
 const {
   title = DEFAULT_SITE_TITLE,
   description = DEFAULT_SITE_DESCRIPTION,
+  socialCopy,
   ogImage,
   ogType = 'website',
   crumbs,
@@ -85,8 +87,8 @@ const productionHosts = new Set(['www.noamdoronmath.co.il', 'noamdoronmath.co.il
 const showAnalytics = productionHosts.has(Astro.url.hostname);
 const showPreviewNote = isPreviewHost(Astro.url.hostname);
 const social = buildSocialMeta({
-  title: resolvedTitle,
-  description: resolvedDescription,
+  title: socialCopy?.title ?? resolvedTitle,
+  description: socialCopy?.description ?? resolvedDescription,
   url: canonical,
   image: ogImage,
   type: ogType,
@@ -141,6 +143,8 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     {/* Server middleware removes matching Wix defaults before delivery. Blog
         image dimensions supplement these authored tags through this slot. */}
     <slot name="seo-tags" />
+    <link rel="stylesheet" href="/site-account.css?v=20261204-2" />
+    <script is:inline src="/site-account-auth.js?v=20261204-2" defer></script>
     <link
       rel="preload"
       href="/fonts/secular-one-400-hebrew.c1e45f5b.woff2"
@@ -175,6 +179,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     <LinkPeek />
     <!-- The development notice is non-blocking; legal links remain in the footer. -->
     <script src="/noam-accessibility.js" defer></script>
+    <script is:inline src="/site-account.js?v=20261204-2" defer></script>
     {(companionTeacher || isMiddleSchoolGrade(companionGrade)) && <script is:inline src="/noam-site-companion.js?v=20261130-middle-grades" defer></script>}
     </div>
   </body>

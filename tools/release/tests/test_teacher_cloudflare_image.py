@@ -110,6 +110,54 @@ class ImageTests(unittest.TestCase):
                 metadata['sourceSha']='5'*40
                 with self.assertRaises(guard.GuardError):guard.verify_ci_image(p)
 
+    def test_ci_evidence_falls_back_to_verified_https_and_strips_auth_on_cross_host_redirect(self):
+        with tempfile.TemporaryDirectory() as d:
+            tar,params,_=fixture(Path(d));p=self.plan(params)
+            metadata={'sourceSha':SHA,'archiveSha256':p['archiveSha256'],'archiveBytes':p['archiveBytes'],'imageDigest':params['image_digest']}
+            stream=io.BytesIO()
+            with zipfile.ZipFile(stream,'w') as z:z.writestr('image-metadata.json',json.dumps(metadata))
+            zip_bytes=stream.getvalue()
+
+            def run(args,**kwargs):
+                if args[:2]==['gh','api']:
+                    return type('Result',(),{'returncode':1,'stdout':b''})()
+                if args[:3]==['gh','auth','token']:
+                    return type('Result',(),{'returncode':0,'stdout':'gho_testtoken\n'})()
+                raise AssertionError(args)
+
+            seen_urls=[]
+            class Resp:
+                def __init__(self,data): self._data=data; self.status=200
+                def read(self,limit=None): return self._data
+                def __enter__(self): return self
+                def __exit__(self,*exc): return False
+
+            class Opener:
+                def open(self,req,timeout=None):
+                    seen_urls.append(req.full_url)
+                    if req.full_url.endswith('/123'):
+                        val={'head_sha':SHA,'conclusion':'success','status':'completed','path':'.github/workflows/teacher-generation-cloud.yml'}
+                        return Resp(json.dumps(val).encode())
+                    if req.full_url.endswith('/artifacts'):
+                        val={'artifacts':[{'name':'teacher-cloud-qualification-'+SHA,'expired':False,'size_in_bytes':1000,'id':456}]}
+                        return Resp(json.dumps(val).encode())
+                    if req.full_url.endswith('/456/zip'):
+                        return Resp(zip_bytes)
+                    raise AssertionError(req.full_url)
+
+            redir=guard.GitHubRedirect()
+            orig=guard.Request('https://api.github.com/repos/x/y',headers={'Authorization':'Bearer gho_testtoken'})
+            with self.assertRaises(guard.GuardError):
+                redir.redirect_request(orig,None,302,'Found',{},'http://insecure.example/blob')
+            stripped=redir.redirect_request(orig,None,302,'Found',{},'https://pipelines.actions.githubusercontent.com/blob')
+            self.assertNotIn('Authorization',stripped.headers)
+            self.assertNotIn('Authorization',stripped.unredirected_hdrs)
+
+            with patch.object(guard.subprocess,'run',run), patch.object(guard,'build_opener',return_value=Opener()):
+                proof=guard.verify_ci_image(p)
+            self.assertEqual(proof['runId'],123)
+            self.assertEqual(len(seen_urls),3)
+
     def test_mock_upload_private_auth_cleanup_and_remote_digest(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);tar,params,manifest=fixture(root);p=self.plan(params);c=self.context(p)

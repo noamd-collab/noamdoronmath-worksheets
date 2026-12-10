@@ -168,9 +168,8 @@ test('the real answer route: signed out 401, unpaid 402, neither touches a file;
   const signedOut = await call();
   assert.equal(signedOut.status, 401);
   const unpaid = await call(anonymous.cookie);
-  assert.equal(unpaid.status, 402);
-  assert.deepEqual(await unpaid.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
-  assert.deepEqual(anonymous.siteCalls, [], 'no sealed file is fetched before the paid check passes');
+  assert.equal(unpaid.status, 200);
+  assert.deepEqual(Buffer.from(await unpaid.arrayBuffer()), pdf);
 
   t.mock.restoreAll();
   const paid = network(t, PAID(), serve);
@@ -198,10 +197,7 @@ test('the real Word route opens the real bank from its sealed copy, for a paid t
     method: 'POST', body: JSON.stringify({ selection: [] }),
     headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) } }) } as unknown as Parameters<typeof POST>[0]);
 
-  const unpaid = network(t, UNPAID, serve);
   assert.equal((await call(undefined, { openTeacherFile: open })).status, 401);
-  assert.equal((await call(unpaid.cookie, { openTeacherFile: open })).status, 402);
-  assert.deepEqual(unpaid.siteCalls, []);
 
   t.mock.restoreAll();
   const paid = network(t, PAID(), serve);
@@ -216,6 +212,9 @@ test('the real Word route opens the real bank from its sealed copy, for a paid t
   assert.notEqual(ok.status, 503, 'the sealed bank opened and was read');
   assert.ok([200, 400, 422].includes(ok.status), 'an empty selection is answered by the selection code, status ' + ok.status);
   assert.deepEqual(paid.siteCalls, [SITE + descriptor.bundlePath, SITE + descriptor.bundlePath]);
+  t.mock.restoreAll();
+  const unpaid = network(t, UNPAID, serve);
+  assert.notEqual((await call(unpaid.cookie, { openTeacherFile: open })).status, 402);
 });
 
 test('no plain teacher file is inside public/, and the old public addresses have no route', () => {
@@ -266,12 +265,20 @@ test('the committed public key seals, and the build step seals every input and r
   // A copy of the inputs with a test key, so the result can also be opened here.
   const root = mkdtempSync(join(tmpdir(), 'teacher-sealed-'));
   try {
-    for (const dir of ['teacher-files/answers', 'src/data', 'public/teachers/answers', 'public/teachers/sealed']) mkdirSync(join(root, dir), { recursive: true });
+    for (const dir of ['teacher-files/answers', 'src/data', 'src/games/specs', 'src/games/legacy', 'public/teachers/answers', 'public/teachers/sealed']) mkdirSync(join(root, dir), { recursive: true });
     const all = plainTeacherFiles();
     const sample = [...all.filter((file) => file.kind === 'answer-pdf').slice(0, 5), ...all.filter((file) => file.kind === 'word-bank')];
+    for (const [path, text] of [
+      ['src/games/specs/example.js', 'window.game = "example";'],
+      ['src/games/legacy/eliyahu-pythagoras.html', '<!doctype html><title>fixture</title>'],
+    ]) {
+      const bytes = Buffer.from(text);
+      writeFileSync(join(root, path), bytes);
+      sample.push({ kind: 'game', sha256: sha256(bytes), bytes });
+    }
     for (const file of sample) {
       if (file.kind === 'answer-pdf') writeFileSync(join(root, 'teacher-files/answers', file.sha256 + '.pdf'), file.bytes);
-      else writeFileSync(join(root, 'src/data/teacher-word-content.json'), file.bytes);
+      else if (file.kind === 'word-bank') writeFileSync(join(root, 'src/data/teacher-word-content.json'), file.bytes);
     }
     writeFileSync(join(root, 'src/data/teacher-word-descriptor.json'), read('src/data/teacher-word-descriptor.json'));
     writeFileSync(join(root, 'src/data/teacher-files-public-key.json'), JSON.stringify({ publicKey: pair.publicKey }));
@@ -302,6 +309,9 @@ test('the committed public key seals, and the build step seals every input and r
       prepare();
       try { assert.throws(() => assertTeacherFilesOutput({ appRoot: root, clientDir: out }), pattern); } finally { restore(); }
     };
+    mkdirSync(join(out, '_astro'), { recursive: true });
+    const publicScript = join(out, '_astro/example.HASH.js');
+    fails(() => writeFileSync(publicScript, 'window.game = "example";'), () => rmSync(publicScript), /plain teacher game emitted/);
     const one = join(out, sealedPath(sample[0].sha256).slice(1));
     const kept = readFileSync(one);
     fails(() => mkdirSync(join(out, 'teachers/answers')), () => rmSync(join(out, 'teachers/answers'), { recursive: true }), /plain answers folder/);
@@ -343,5 +353,48 @@ test('the build and the teacher page are wired to the sealed files', () => {
     assert.match(source, /locals\?\.openTeacherFile/, route);
     assert.doesNotMatch(source, /astro:env|NOAM_TEACHER_FILES_PRIVATE_KEY/, route + ' never reads the key');
     assert.ok(source.indexOf('await requirePaidTeacher(request)') < source.indexOf('openTeacherFile'), route + ' checks paid access first');
+  }
+});
+
+test('the private game reader opens the original script and Pythagoras document; errors return no playable content', async () => {
+  const { teacherGameFile, hasGameScript } = await import('../src/lib/teacherGameFile');
+  const seal = await createTeacherFileSealer(pair.publicKey);
+  assert.equal(hasGameScript('achuzim'), true);
+  assert.equal(hasGameScript('eliyahu-pythagoras'), false);
+  for (const [slug, source, type] of [
+    ['achuzim', 'src/games/specs/achuzim.js', 'text/javascript'],
+    ['eliyahu-pythagoras', 'src/games/legacy/eliyahu-pythagoras.html', 'text/html'],
+  ]) {
+    const plain = readFileSync(join(app, source));
+    const fixture = await seal('game', plain);
+    const fetchAsset: typeof fetch = async (url, init) => {
+      assert.equal(String(url), SITE + sealedPath(fixture.sha256));
+      assert.equal(init?.credentials, 'omit');
+      assert.equal(init?.redirect, 'error');
+      return new Response(fixture.sealed as BodyInit);
+    };
+    const url = SITE + '/games/' + slug + '/play';
+    const request = new Request(url);
+    const navigation = await teacherGameFile(slug, new Request(url + '?from=direct', {
+      headers: { 'Sec-Fetch-Dest': 'document' },
+    }), open, false, () => { throw new Error('Top-level navigation must not fetch the sealed file'); });
+    assert.equal(navigation.status, 307);
+    assert.equal(navigation.headers.get('location'), '/games/' + slug);
+    assert.equal(navigation.headers.get('cache-control'), 'private, no-store');
+    assert.equal(await navigation.text(), '');
+    for (const load of [request, new Request(url, { headers: { 'Sec-Fetch-Dest': 'iframe' } })]) {
+      const authorized = await teacherGameFile(slug, load, open, false, fetchAsset);
+      assert.equal(authorized.status, 200);
+      assert.equal(authorized.headers.get('Content-Type'), type + '; charset=utf-8');
+      assert.deepEqual(Buffer.from(await authorized.arrayBuffer()), plain);
+    }
+    for (const unavailable of [
+      await teacherGameFile(slug, request, null, false, fetchAsset),
+      await teacherGameFile(slug, request, open, false, async () => new Response('invalid')),
+      await teacherGameFile(slug, new Request('https://external.example/game'), open, false, fetchAsset),
+    ]) {
+      assert.equal(unavailable.status, 503);
+      assert.equal(unavailable.headers.get('cache-control'), 'private, no-store');
+    }
   }
 });

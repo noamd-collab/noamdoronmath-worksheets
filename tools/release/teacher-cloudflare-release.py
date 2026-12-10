@@ -20,12 +20,17 @@ import os
 from pathlib import Path
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlparse
 from urllib.request import Request, build_opener, HTTPSHandler, HTTPRedirectHandler
 
+sys.dont_write_bytecode = True
+
 ACCOUNT = '94be626240d3c682145e18cf9d2790e7'
+USER_AGENT = 'NoamTeacherRelease/1.0 (+https://www.noamdoronmath.co.il)'
 CANONICAL = 'headless/astro-poc-baseline'
 CLOUD_DIRECTORY = Path('tools/teacher-generation/cloud/cloudflare')
 PLAN_KEYS = {'version', 'target', 'phase', 'sourceSha', 'accountId', 'workerName',
@@ -405,6 +410,20 @@ def execute(plan, context, adapter, ledger_path, *, now=None):
 
 RUNTIME_SECRET_KEYS = {'TEACHER_CLOUD_OPERATOR_KEY', 'TEACHER_GENERATION_SERVICE_KEY',
                        'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}
+CORE_RUNTIME_SECRET_KEYS = {'TEACHER_CLOUD_OPERATOR_KEY', 'TEACHER_GENERATION_SERVICE_KEY'}
+PROVIDER_RUNTIME_SECRET_RULES = {
+    'qwen': ({'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}, {'TEACHER_AUTHOR_PROVIDER'}),
+    'gemini': ({'TEACHER_AUTHOR_PROVIDER', 'GEMINI_API_KEY'},
+               {'GEMINI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+    'openai': ({'TEACHER_AUTHOR_PROVIDER', 'OPENAI_API_KEY'},
+               {'OPENAI_MODEL', 'TEACHER_PARALLEL_AUTHOR', 'TEACHER_DISABLE_FAST_COORDINATE',
+                'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+    'zai': ({'TEACHER_AUTHOR_PROVIDER'},
+            {'ZAI_OAUTH_TOKEN', 'ZAI_REFRESH_TOKEN', 'ZAI_API_KEY', 'ZAI_MODEL', 'ZAI_BASE_URL', 'ZAI_REASONING_EFFORT',
+             'TEACHER_FALLBACK_PROVIDER', 'OPENAI_API_KEY', 'OPENAI_MODEL',
+             'TEACHER_PARALLEL_AUTHOR', 'TEACHER_DISABLE_FAST_COORDINATE',
+             'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+}
 
 
 def runtime_secrets(path, repo, operator_key):
@@ -420,7 +439,16 @@ def runtime_secrets(path, repo, operator_key):
             result[key] = value
         return result
     values = json.loads(path.read_text(), object_pairs_hook=unique)
-    require(isinstance(values, dict) and set(values) == RUNTIME_SECRET_KEYS, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    require(isinstance(values, dict), 'RUNTIME_SECRET_NAMES_MISMATCH')
+    provider = values.get('TEACHER_AUTHOR_PROVIDER', 'qwen')
+    require(isinstance(provider, str) and provider in PROVIDER_RUNTIME_SECRET_RULES, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    required_provider_keys, optional_provider_keys = PROVIDER_RUNTIME_SECRET_RULES[provider]
+    required_keys = CORE_RUNTIME_SECRET_KEYS | required_provider_keys
+    allowed_keys = required_keys | optional_provider_keys
+    keys = set(values)
+    require(required_keys <= keys <= allowed_keys, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    if provider == 'zai':
+        require(bool({'ZAI_OAUTH_TOKEN', 'ZAI_API_KEY'} & keys), 'RUNTIME_SECRET_NAMES_MISMATCH')
     require(all(isinstance(v, str) and 0 < len(v) <= 8192 and not any(ord(c) < 32 for c in v)
                 for v in values.values()), 'RUNTIME_SECRET_VALUE_INVALID')
     require(re.fullmatch(r'[a-f0-9]{64}', values['TEACHER_CLOUD_OPERATOR_KEY'])
@@ -535,7 +563,8 @@ class WranglerAdapter:
         require(path in ('/operator/status', '/operator/preflight', '/operator/activate', '/operator/deactivate'), 'OPERATOR_PATH_DENIED')
         require(self.origin is not None, 'VERIFIED_ORIGIN_REQUIRED')
         data = canonical_json(body).encode() if body is not None else None
-        headers = {'Authorization': 'Bearer ' + self._token, 'Cache-Control': 'no-cache'}
+        headers = {'Authorization': 'Bearer ' + self._token, 'Cache-Control': 'no-cache',
+                   'User-Agent': USER_AGENT}
         if data is not None: headers['Content-Type'] = 'application/json'
         request = Request(self.origin + path, data=data, headers=headers,
                           method='POST' if data is not None else 'GET')
@@ -564,12 +593,45 @@ class WranglerAdapter:
         return json.loads(self.context_path.read_text())
 
 
+class GitHubRedirect(HTTPRedirectHandler):
+    """Allow GitHub artifact 302s only over HTTPS and strip Bearer auth off api.github.com."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        require(parsed.scheme == 'https', 'IMAGE_CI_READ_FAILED')
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None and parsed.hostname != 'api.github.com':
+            new_req.headers.pop('Authorization', None)
+            new_req.unredirected_hdrs.pop('Authorization', None)
+        return new_req
+
+
 def verify_ci_image(plan):
     repository = 'repos/noamd-collab/noamdoronmath-worksheets/'
     def api(path):
         result = subprocess.run(['gh', 'api', repository + path], capture_output=True)
-        require(result.returncode == 0, 'IMAGE_CI_READ_FAILED')
-        return result.stdout
+        if result.returncode == 0:
+            return result.stdout
+        token_res = subprocess.run(['gh', 'auth', 'token'], capture_output=True, text=True)
+        token = token_res.stdout.strip() if token_res.returncode == 0 else ''
+        require(token and not any(ord(c) < 33 for c in token), 'IMAGE_CI_READ_FAILED')
+        opener = build_opener(HTTPSHandler(context=ssl.create_default_context()), GitHubRedirect())
+        req = Request(
+            'https://api.github.com/' + repository + path,
+            headers={
+                'Authorization': 'Bearer ' + token,
+                'Accept': 'application/vnd.github+json',
+                'User-Agent': USER_AGENT,
+            },
+        )
+        try:
+            with opener.open(req, timeout=120) as resp:
+                require(resp.status == 200, 'IMAGE_CI_READ_FAILED')
+                return resp.read(64*1024*1024 + 1)
+        except GuardError:
+            raise
+        except Exception:
+            raise GuardError('IMAGE_CI_READ_FAILED')
     run = json.loads(api('actions/runs/' + str(plan['buildRunId'])))
     require(run.get('head_sha') == plan['sourceSha'] and run.get('conclusion') == 'success'
             and run.get('status') == 'completed'

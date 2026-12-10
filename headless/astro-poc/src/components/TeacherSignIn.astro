@@ -1,0 +1,28 @@
+---
+import { sanitizeTeacherReturnTo } from '../lib/teacherAccess';
+import { TEACHER_RETURN_COOKIE } from '../lib/teacherSession';
+
+interface Props { requestedReturn: string | null }
+const explicitReturn = sanitizeTeacherReturnTo(Astro.props.requestedReturn);
+const storedReturn = Astro.cookies.get(TEACHER_RETURN_COOKIE)?.value;
+// Fresh entries take precedence over an unfinished flow. The callback has no
+// explicit target and resumes the path saved before opening Google.
+const freshEntry = explicitReturn === '/teachers' || explicitReturn.startsWith('/payment?plan=') ||
+  explicitReturn === '/teachers/games' || explicitReturn.startsWith('/games/');
+const returnTo = freshEntry ? explicitReturn : sanitizeTeacherReturnTo(storedReturn || explicitReturn);
+const refreshCheckoutReturn = freshEntry && Boolean(storedReturn) && storedReturn !== returnTo;
+---
+<main class="teacher-login" id="teacher-sign-in" data-teacher-auth="login" data-return-to={returnTo} data-refresh-checkout-return={refreshCheckoutReturn ? '1' : undefined} tabindex="-1">
+  <p class="teacher-login-eyebrow">אזור המורים</p>
+  <h1>התחברות עם Google</h1>
+  <p>{returnTo === '/teachers/games' || returnTo.startsWith('/games/') ? 'המשחקים בחינם. לאחר ההתחברות עם Google ממשיכים למשחקים.' : returnTo.split('?')[0] === '/teachers/generate' ? 'מחולל הדפים עדיין בבדיקה. לאחר ההתחברות מוצג שהגישה תיפתח בקרוב.' : 'כלי בחירת השאלות, ההדפסה והייצוא ל־Word בחינם אחרי התחברות עם Google.'}</p>
+  <button id="teacher-google-sign-in" type="button" disabled>התחברות עם Google</button>
+  <p id="teacher-auth-status" role="status" aria-live="polite">טוענים את ההתחברות המאובטחת…</p>
+  <p class="teacher-login-privacy">ההתחברות משמשת לזיהוי החשבון. אין בקשת גישה ל־Gmail או ל־Drive.</p>
+  <a href="/">חזרה לדף הבית</a>
+  <noscript><p>כדי להתחבר עם Google יש להפעיל JavaScript. דפי העבודה הציבוריים זמינים כרגיל במאגר.</p></noscript>
+</main>
+<link rel="stylesheet" href="/teachers/auth.css" />
+<script src="/noam-learning-config.js" defer></script>
+<script src="/vendor/supabase-2.116.0.js" defer></script>
+<script src="/teachers/auth.js?v=20261204-site-account-2" defer></script>

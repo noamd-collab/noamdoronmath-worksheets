@@ -175,6 +175,9 @@ export async function handleTeacherSubscriptionCancel(request: Request, deps: Ca
   if (!confirmed) return refuse(400, 'INVALID_REQUEST', CANCEL_MESSAGES.INVALID_REQUEST);
 
   if (access.entitlement === 'owner') return refuse(409, 'OWNER_ACCOUNT', CANCEL_MESSAGES.OWNER_ACCOUNT);
+  // A complimentary account has no plan and no standing order. A yearly plan still
+  // asks the database: a monthly order of the same account can outlive it.
+  if (access.plan == null) return refuse(409, 'NO_ACTIVE_SUBSCRIPTION', CANCEL_MESSAGES.NO_ACTIVE_SUBSCRIPTION);
 
   // Every paid account is asked, whatever plan its current period is: the
   // period the status reports can be a yearly one while a monthly standing

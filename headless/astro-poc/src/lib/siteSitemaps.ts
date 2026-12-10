@@ -11,9 +11,6 @@
  */
 import redirectsMap from '../data/redirects.json';
 import { BLOG_SITEMAP_PATH, listBlogSitemapEntries } from './blogSitemap';
-import { listGamePaths } from './eliyahuGames';
-import { PUBLIC_LESSON_PATH } from './publicLesson';
-import { PYTHAGORAS_GAME_PATH } from './pythagorasGame';
 import { REDIRECT_RULES } from './redirects';
 import { SITE_CANONICAL_ORIGIN } from './siteSeo';
 import { topicPageDateModifiedByPath } from './topicPages';
@@ -62,16 +59,7 @@ export function listMainPagePaths(pageModuleKeys: readonly string[]): string[] {
   if (!pageModuleKeys.length) {
     throw new Error('listMainPagePaths requires Vite glob module keys (no filesystem on Workers)');
   }
-  const paths = pathsFromAstroModuleKeys(pageModuleKeys);
-  // Nested routes are outside the top-level pages glob. /math-tools is in that
-  // glob; the public lesson lives under it in the menu, so it is listed too.
-  if (!paths.includes(PUBLIC_LESSON_PATH)) paths.push(PUBLIC_LESSON_PATH);
-  if (!paths.includes(PYTHAGORAS_GAME_PATH)) paths.push(PYTHAGORAS_GAME_PATH);
-  // The games corner and every engine game live under /games/**, also nested.
-  for (const gamePath of listGamePaths()) {
-    if (!paths.includes(gamePath)) paths.push(gamePath);
-  }
-  return paths.sort((a, b) => a.localeCompare(b));
+  return pathsFromAstroModuleKeys(pageModuleKeys);
 }
 
 /**

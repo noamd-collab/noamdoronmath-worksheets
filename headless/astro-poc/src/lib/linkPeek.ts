@@ -131,7 +131,7 @@ export const PK: Record<string, PeekEntry> = {
     ],
   },
   tools: {
-    title: 'משחקים',
+    title: 'כלים',
     tag: 'כלים',
     desc: 'מחשבון מדעי וכלים שעוזרים בבגרות במחשבון.',
     blocks: [

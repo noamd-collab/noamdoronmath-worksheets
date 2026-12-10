@@ -1,6 +1,6 @@
 {
   "sourceSha256": "d91ff87eb7a5ca1e6e2837e25c6e61967639518bcb0f4e7e52b609014f7cac7d",
-  "answerSourceSha256": "c0b637a8e0627a80f09ca9b4e5b51cfbf808be9badf6d187b77e3f8cb08e5b1f",
+  "answerSourceSha256": "f65d68387385a8468779e1a34c309033757bd3377c3825262d741ca78164ec1f",
   "nativeSha256": "1e36312e9e976be0626fe883c2372f97b976cb0eecee86bf6f3020d6beae0e25",
   "questions": {
     "1": {
@@ -49,7 +49,7 @@
             "url": "/noam-ai/native/G7-T28/a/figures/q1_head.svg",
             "sha256": "55a20eb5044c17c0d9e9073f3c21ce116c228b36ac92c8b740d78be9f646c857"
           },
-          "answer": "כן, סיכוי הלבן אינו משתנה: הוא נשאר $\\f{3}{7}$, כי מספר הלבנות (6) והסך (14) קבועים וכל דיסקית שווה סיכוי."
+          "answer": "לא. סיכוי הדיסקית שאינה לבנה נשאר $\\f{4}{7}$, כי מספר הדיסקיות שאינן לבנות (8) והסך (14) אינם משתנים, וכל דיסקית שווה סיכוי."
         }
       ]
     },

@@ -1,7 +1,7 @@
 /**
  * Eliyahu game engine.
  *
- * Generalised from src/games/eliyahu-pythagoras.html: the same card, the same
+ * Generalised from public/games/eliyahu-pythagoras.html: the same card, the same
  * mascot with his speech bubble and moods, the same quiz scoring and the same
  * finish report, driven by a declarative spec instead of one hand-written file.
  *
@@ -792,7 +792,15 @@
       var row = $('sceneRow');
       if (row) row.innerHTML = '';
       var extra = $('sceneExtra');
-      if (extra) { extra.innerHTML = ''; extra.hidden = true; }
+      // Replace the node itself: clearing innerHTML keeps the listeners that the
+      // previous scene attached to this shared container, and those stale
+      // handlers then fire on the next scene's buttons (bdikat-pitaron,
+      // function-representations, rate-of-change console errors).
+      if (extra) {
+        var fresh = extra.cloneNode(false);
+        fresh.hidden = true;
+        extra.replaceWith(fresh);
+      }
       var svg = $('sceneSvg');
       if (svg) { svg.innerHTML = ''; svg.removeAttribute('aria-label'); }
       var cap = $('sceneCap');

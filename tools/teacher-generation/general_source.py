@@ -124,25 +124,61 @@ DRAWING_REQUEST = re.compile(
 )
 
 
-def geometry_topic(scope):
-    """Only a geometry domain in the pinned curriculum permits drawings."""
+ANALYTIC_GRAPH_TOPIC_IDS = frozenset({
+    "g8:functions_intro",
+    "g8:slope_linear",
+    "g8:systems_basic",
+    "g9r:quad_func_and_eq",
+    "g9r:quad_inequalities",
+    "g9r:system_degree_2",
+    "g9r:function_properties",
+    "g9m:linear_function",
+    "g9m:quad_partial",
+})
+COORDINATE_PLANE_TOPIC_IDS = frozenset({"g7:coordinate_system", "g7:points_on_graph"}) | ANALYTIC_GRAPH_TOPIC_IDS
+
+
+def pure_geometry_topic(scope):
+    """Only a pure geometry domain in the pinned curriculum permits general Euclidean drawings."""
     return scope["topic"]["domain"] in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+
+
+def coordinate_plane_topic(scope):
+    """Coordinate-system topics allow coordinate_plane figures and plotting from words."""
+    return scope["topic"].get("topicId") in COORDINATE_PLANE_TOPIC_IDS
+
+
+def coordinate_plane_only_topic(scope):
+    """Return True when only coordinate_plane figures (never Euclidean shapes) are allowed."""
+    return coordinate_plane_topic(scope) and not pure_geometry_topic(scope)
+
+
+def geometry_topic(scope):
+    """Only a geometry domain (or explicit coordinate-system topic) permits drawings."""
+    return pure_geometry_topic(scope) or coordinate_plane_topic(scope)
 
 
 def validate_figure(fig, scope):
     if type(fig) is not dict or not geometry_topic(scope):
         bad("DRAWING_POLICY", "This topic does not permit this figure")
     kind = fig["kind"]
+    if coordinate_plane_only_topic(scope) and kind != "coordinate_plane":
+        bad("DRAWING_POLICY", "Coordinate-system topics permit only coordinate_plane figures")
     middle = scope["topic"]["skillId"] == "middle"
     if kind == "coordinate_plane" and middle:
-        exact(fig,("kind","xr","yr","points","segments"),("placement",))
+        exact(fig,("kind","xr","yr","points","segments"),("placement","curves","dashed_segments"))
         if fig.get("placement","side") not in ("side","wide"):bad("SOURCE_FIGURE","Unknown coordinate figure placement")
+        raw_curves=fig.get("curves")
+        has_curves=isinstance(raw_curves,list) and len(raw_curves)>0
+        axis_limit=12 if has_curves else 10
+        span_limit=20 if has_curves else 16
         for key in ("xr","yr"):
             span=fig[key]
             if type(span) is not list or len(span)!=2:bad("SOURCE_FIGURE","Axes need two integer bounds")
-            for value in span:bounded_int(value,-10,10)
-            if not span[0]<=0<=span[1] or not 2<=span[1]-span[0]<=16:bad("SOURCE_FIGURE","Coordinate window must contain the origin")
-        if type(fig["points"]) is not list or not 1<=len(fig["points"])<=8:bad("SOURCE_FIGURE","Coordinate plane needs one to eight points")
+            for value in span:bounded_int(value,-axis_limit,axis_limit)
+            if not span[0]<=0<=span[1] or not 2<=span[1]-span[0]<=span_limit:bad("SOURCE_FIGURE","Coordinate window must contain the origin")
+        min_pts=0 if has_curves else 1
+        if type(fig["points"]) is not list or not min_pts<=len(fig["points"])<=8:bad("SOURCE_FIGURE","Coordinate plane needs one to eight points")
         names=set()
         for point in fig["points"]:
             exact(point,("name","x","y"))
@@ -152,6 +188,32 @@ def validate_figure(fig, scope):
         if type(fig["segments"]) is not list or len(fig["segments"])>10:bad("SOURCE_FIGURE","Too many coordinate segments")
         for pair in fig["segments"]:
             if type(pair) is not list or len(pair)!=2 or pair[0]==pair[1] or any(type(n) is not str or n not in names for n in pair):bad("SOURCE_FIGURE","Segments must reference existing distinct points")
+        if raw_curves is not None:
+            if type(raw_curves) is not list or len(raw_curves)>2:bad("SOURCE_FIGURE","Coordinate plane supports up to two curves")
+            x0,x1=fig["xr"]; y0,y1=fig["yr"]
+            for curve in raw_curves:
+                exact(curve,("a","b","c"),("label",))
+                lbl=curve.get("label")
+                if lbl is not None and (type(lbl) is not str or lbl not in ("","f","g","h","p","l")):
+                    bad("SOURCE_FIGURE","Curve label must be a standard function letter or empty")
+                coeffs=[]
+                for k in ("a","b","c"):
+                    val=curve[k]
+                    if type(val) not in (int,float) or abs(val)>24 or round(val*4)!=val*4:
+                        bad("SOURCE_FIGURE","Curve coefficient out of bounds")
+                    coeffs.append(float(val))
+                ca,cb,cc=coeffs
+                in_win=sum(1 for step in range(41) if y0 <= ca*(x0+(x1-x0)*step/40.0)**2 + cb*(x0+(x1-x0)*step/40.0) + cc <= y1)
+                if in_win < 3:
+                    bad("SOURCE_FIGURE","Curve does not pass visibly through the selected coordinate window")
+        raw_dashed=fig.get("dashed_segments")
+        if raw_dashed is not None:
+            if type(raw_dashed) is not list or len(raw_dashed)>4:bad("SOURCE_FIGURE","Too many dashed segments")
+            for pair in raw_dashed:
+                if type(pair) is not list or len(pair)!=2 or pair[0]==pair[1]:bad("SOURCE_FIGURE","Dashed segment needs two distinct points")
+                for pt in pair:
+                    if type(pt) is not list or len(pt)!=2:bad("SOURCE_FIGURE","Dashed point needs two integer coordinates")
+                    bounded_int(pt[0],*fig["xr"]);bounded_int(pt[1],*fig["yr"])
     elif kind == "shape" and middle:
         exact(fig, ("kind", "shape", "parameters", "names", "rotate"))
         shape = fig["shape"]
@@ -185,6 +247,17 @@ def validate_figure(fig, scope):
             bounded_int(value, 1, 8)
         if fig["shape"]=="cube" and len(set(fig["dimensions"]))!=1:
             bad("SOURCE_FIGURE","Cube dimensions must all be equal")
+    elif kind == "describe" and middle:
+        exact(fig, ("kind", "description"), ("seed", "rotate", "placement"))
+        desc = text(fig["description"], 600)
+        if NIQQUD.search(desc):
+            bad("SOURCE_NIQQUD", "Grades three and up use unvocalized prose")
+        if "seed" in fig:
+            bounded_int(fig["seed"], 0, 1000)
+        if "rotate" in fig:
+            bounded_int(fig["rotate"], -180, 180)
+        if fig.get("placement", "side") not in ("side", "wide"):
+            bad("SOURCE_FIGURE", "Unknown describe figure placement")
     else:
         bad("SOURCE_FIGURE", "Figure constructor is not supported by this pinned skill")
     return deepcopy(fig)
@@ -494,17 +567,24 @@ def authoring_schema(lesson, scope):
         answers += [obj({"kind": {"const": "label"}, "text": label_schema}), obj({"kind": {"const": "open"}})]
     answer = {"oneOf": answers}
     figures = []
+    coord_only = coordinate_plane_only_topic(scope)
     if scope["topic"]["skillId"] == "middle" and geometry_topic(scope):
-        for shape, keys in SHAPES.items():
-            figures.append(obj({"kind": {"const": "shape"}, "shape": {"const": shape}, "parameters": obj({k: {"type": "integer", "minimum": 0 if k == "dx" else 1, "maximum": 179 if k == "angle" else 100} for k in sorted(keys)}), "names": {"type": "string", "pattern": "^[A-Z]{1,8}$"}, "rotate": {"type": "integer", "minimum": -180, "maximum": 180}}))
-        figures.append(obj({"kind":{"const":"coordinate_plane"},"xr":arr({"type":"integer","minimum":-10,"maximum":10},2,2),"yr":arr({"type":"integer","minimum":-10,"maximum":10},2,2),"points":arr(obj({"name":{"type":"string","pattern":"^[A-Z]$"},"x":{"type":"integer","minimum":-10,"maximum":10},"y":{"type":"integer","minimum":-10,"maximum":10}}),1,8),"segments":arr(arr({"type":"string","pattern":"^[A-Z]$"},2,2),0,10),"placement":{"enum":["side","wide"]}},["kind","xr","yr","points","segments"]))
+        if not coord_only:
+            for shape, keys in SHAPES.items():
+                figures.append(obj({"kind": {"const": "shape"}, "shape": {"const": shape}, "parameters": obj({k: {"type": "integer", "minimum": 0 if k == "dx" else 1, "maximum": 179 if k == "angle" else 100} for k in sorted(keys)}), "names": {"type": "string", "pattern": "^[A-Z]{1,8}$"}, "rotate": {"type": "integer", "minimum": -180, "maximum": 180}}))
+        coord_curve=obj({"a":{"type":"number","minimum":-24,"maximum":24},"b":{"type":"number","minimum":-24,"maximum":24},"c":{"type":"number","minimum":-24,"maximum":24},"label":{"type":"string","enum":["","f","g","h","p","l"]}},["a","b","c"])
+        coord_dashed=arr(arr({"type":"integer","minimum":-12,"maximum":12},2,2),2,2)
+        figures.append(obj({"kind":{"const":"coordinate_plane"},"xr":arr({"type":"integer","minimum":-12,"maximum":12},2,2),"yr":arr({"type":"integer","minimum":-12,"maximum":12},2,2),"points":arr(obj({"name":{"type":"string","pattern":"^[A-Z]$"},"x":{"type":"integer","minimum":-12,"maximum":12},"y":{"type":"integer","minimum":-12,"maximum":12}}),0,8),"segments":arr(arr({"type":"string","pattern":"^[A-Z]$"},2,2),0,10),"curves":arr(coord_curve,0,2),"dashed_segments":arr(coord_dashed,0,4),"placement":{"enum":["side","wide"]}},["kind","xr","yr","points","segments"]))
+        if not coord_only:
+            figures.append(obj({"kind":{"const":"describe"},"description":st,"seed":{"type":"integer","minimum":0,"maximum":1000},"rotate":{"type":"integer","minimum":-180,"maximum":180},"placement":{"enum":["side","wide"]}},["kind","description"]))
     elif scope["topic"]["skillId"] == "elementary" and geometry_topic(scope):
         figures += [obj({"kind": {"const": "grid_shape"}, "cells": arr(arr({"enum": [0, 1]}, 1, 10), 1, 8)}), obj({"kind": {"const": "solid"}, "shape": {"enum": ["box", "cube", "prism", "pyramid"]}, "dimensions": arr({"type": "integer", "minimum": 1, "maximum": 8}, 3, 3)})]
     props = {"intro": rt, "star": {"type": "boolean"}, "items": arr(obj({"prompt": rt, "answer": answer}), 5 if lesson["gradeNumber"]<=2 else 3, 9), "table": obj({"head": arr(rt, 2, 6), "rows": arr(arr(rt, 2, 6), 1, 12)})}
     if figures:
         props["figure"] = {"oneOf": figures}
         props["drawingFromWords"]={"type":"boolean"}
-        answers.append(obj({"kind":{"const":"figure"},"operation":{"enum":list(FIGURE_OPERATIONS)},"unit":unit_schema,"point":{"type":"string","pattern":"^[A-Z]$"}},["kind","operation","unit"]))
+        allowed_fig_ops = ["x_coordinate", "y_coordinate", "coordinates", "quadrant", "distance_x_axis", "distance_y_axis", "maximum", "minimum"] if coord_only else list(FIGURE_OPERATIONS)
+        answers.append(obj({"kind":{"const":"figure"},"operation":{"enum":allowed_fig_ops},"unit":unit_schema,"point":{"type":"string","pattern":"^[A-Z]$"}},["kind","operation","unit"]))
     question = obj(props, ["intro", "star", "items"])
     result = obj({"version": {"const": 4}, "title": {**st,"maxLength":160}, "rule": rt, "sections": arr(obj({"title": {**st,"maxLength":160}, "conceptIds": arr({"enum": [c["id"] for c in scope["selectedConcepts"]]}, 1, len(scope["selectedConcepts"])), "questions": arr(question, 1, lesson["questionCount"])}), 1, 8)})
     result["$defs"] = {"expression": expression, "task": {"oneOf": tasks}, "rich": rich_schema}

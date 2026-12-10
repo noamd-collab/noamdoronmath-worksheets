@@ -20,7 +20,6 @@ import {
   LEGACY_GAMES,
   findEngineGame,
   gamePath,
-  listGamePaths,
 } from '../src/lib/eliyahuGames';
 import { PUBLIC_LESSON_PATH } from '../src/lib/publicLesson';
 import { PUBLIC_LESSON_DESCRIPTION, PUBLIC_LESSON_TITLE } from '../src/lib/publicLesson';
@@ -56,7 +55,7 @@ const mascotHtml = readFromTest('../src/games/engine/mascot.html');
 const composer = readFromTest('../src/lib/eliyahuGameDocument.ts');
 const playRoute = readFromTest('../src/pages/games/[slug]/play.ts');
 const wrapperPage = readFromTest('../src/pages/games/[slug]/index.astro');
-const cornerPage = readFromTest('../src/pages/games/index.astro');
+const cornerPage = readFromTest('../src/pages/teachers/games.astro');
 const header = readFromTest('../src/components/SiteHeader.astro');
 
 const TOPIC_PATHS = new Set(TOPIC_PAGE_SLUGS.map((slug) => `/${slug}`));
@@ -140,6 +139,8 @@ describe('games corner registry', () => {
 describe('game specs', () => {
   it('ships one spec per engine game and nothing stale', () => {
     assert.deepEqual([...specSources.keys()].sort(), [...ENGINE_GAME_SLUGS].sort());
+    const sealed = JSON.parse(readFromTest('../src/data/teacher-game-files.json'));
+    assert.deepEqual(Object.keys(sealed).sort(), [...ENGINE_GAME_SLUGS, 'eliyahu-pythagoras'].sort());
   });
 
   it('stays self-contained: no network, no module imports', () => {
@@ -163,14 +164,14 @@ describe('game specs', () => {
     }
   });
 
-  it('runs the same nine-step shape with four quizzes and four skills', () => {
+  it('scores every quiz: at least four quizzes, one named skill each', () => {
     for (const [slug, source] of specSources) {
       assert.match(source, /steps\s*:/, slug);
       const skillsAt = source.indexOf('skills: [');
       assert.ok(skillsAt > 0, `${slug} declares no skills`);
       const block = source.slice(skillsAt, source.indexOf(']', skillsAt));
       const rows = block.match(/\{\s*step:\s*\d+/g) || [];
-      assert.equal(rows.length, 4, `${slug} has ${rows.length} skills`);
+      assert.ok(rows.length >= 4, `${slug} has only ${rows.length} skills`);
       for (const label of block.match(/name:\s*'([^']+)'/g) || []) {
         assert.match(label, /[\u0590-\u05FF]/, `${slug}: ${label} is not Hebrew`);
       }
@@ -220,23 +221,22 @@ describe('game engine', () => {
 
 describe('game routes', () => {
   it('keeps the engine, specs and fonts out of the server bundle', () => {
-    // Only the small font-face rules and the mascot sprite are inlined; the rest
-    // is emitted as hashed static files, which the Wix worker payload excludes.
+    // The generic assets are static. Authored game scripts are opened only after authorization.
     const rawImports = [...composer.matchAll(/from '([^']+)\?raw'/g)].map((match) => match[1]);
     assert.deepEqual(rawImports.sort(), ['../games/engine/fonts.css', '../games/engine/mascot.html']);
     assert.ok(Buffer.byteLength(fontsCss) < 32_000, 'fonts.css must hold font-face rules, not font data');
     assert.ok(Buffer.byteLength(mascotHtml) < 16_000, 'mascot.html grew past the inline budget');
     assert.match(composer, /engine\/engine\.css\?url/);
     assert.match(composer, /engine\/engine\.js\?url/);
-    assert.match(composer, /import\.meta\.glob\('\.\.\/games\/specs\/\*\.js', \{ query: '\?url'/);
+    assert.equal(composer.includes('games/specs/'), false, 'no public game-specific JS bundle');
     assert.match(composer, /import\.meta\.glob\('\.\.\/games\/engine\/fonts\/\*\.woff2', \{ query: '\?url'/);
-    assert.match(composer, /<script src="\$\{engineJsUrl\}"><\/script>\n<script src="\$\{specUrl\}"><\/script>/);
+    assert.match(composer, /<script src="\$\{engineJsUrl\}"><\/script>\n<script>\$\{inlineScript\}<\/script>/);
     assert.match(composer, /lang="he"/);
     assert.match(composer, /dir="rtl"/);
   });
 
   it('serves the raw document noindex and the wrapper page as canonical', () => {
-    assert.match(playRoute, /x-robots-tag': 'noindex/);
+    assert.match(playRoute, /TEACHER_PRIVATE_HEADERS/);
     assert.match(playRoute, /renderGameDocument/);
     assert.match(playRoute, /getStaticPaths|ENGINE_GAME_SLUGS|findEngineGame/);
     assert.match(wrapperPage, /<BaseLayout/);
@@ -260,15 +260,15 @@ describe('game routes', () => {
 });
 
 describe('games corner in nav, sitemap and link resolver', () => {
-  it('marks the whole corner as the games nav item', () => {
-    assert.equal(resolveActiveNav(GAMES_INDEX_PATH), 'games');
-    assert.equal(resolveActiveNav(`${GAMES_INDEX_PATH}/`), 'games');
-    assert.equal(resolveActiveNav(PYTHAGORAS_GAME_PATH), 'games');
-    assert.equal(resolveActiveNav(PUBLIC_LESSON_PATH), 'games');
+  it('marks the whole corner as part of the teachers area', () => {
+    assert.equal(resolveActiveNav(GAMES_INDEX_PATH), 'teachers');
+    assert.equal(resolveActiveNav(`${GAMES_INDEX_PATH}/`), 'teachers');
+    assert.equal(resolveActiveNav(PYTHAGORAS_GAME_PATH), 'teachers');
+    assert.equal(resolveActiveNav(PUBLIC_LESSON_PATH), 'teachers');
     assert.equal(resolveActiveNav('/math-tools'), 'tools');
-    for (const game of ENGINE_GAMES) assert.equal(resolveActiveNav(gamePath(game)), 'games');
-    assert.ok(header.includes('GAMES_INDEX_PATH'));
-    assert.ok(header.includes('aria-label="משחקים"'));
+    for (const game of ENGINE_GAMES) assert.equal(resolveActiveNav(gamePath(game)), 'teachers');
+    assert.equal(header.includes('GAMES_INDEX_PATH'), false);
+    assert.ok(header.includes('href="/teachers"'));
     assert.ok(header.includes('>כלים</a>'));
     assert.ok(header.includes('href="/math-tools"'));
     assert.equal(header.includes('תוספים'), false);
@@ -292,14 +292,14 @@ describe('games corner in nav, sitemap and link resolver', () => {
     }
   });
 
-  it('puts the corner and the game pages in the sitemap, but not the play documents', () => {
+  it('keeps the members catalog and every game out of the public sitemap', () => {
     const paths = listMainPagePaths(['./math-tools.astro', './aboutus.astro']);
-    assert.ok(paths.includes(GAMES_INDEX_PATH));
-    for (const game of ENGINE_GAMES) {
-      assert.ok(paths.includes(gamePath(game)), game.slug);
+    assert.equal(paths.includes('/games'), false);
+    assert.equal(paths.includes(GAMES_INDEX_PATH), false);
+    for (const game of ALL_GAMES) {
+      assert.equal(paths.includes(gamePath(game)), false, game.slug);
       assert.equal(paths.includes(game.playPath), false, game.slug);
     }
-    assert.deepEqual(listGamePaths()[0], GAMES_INDEX_PATH);
     assert.equal(new Set(paths).size, paths.length);
     assert.deepEqual(paths, [...paths].sort((a, b) => a.localeCompare(b)));
   });

@@ -14,12 +14,17 @@
  * the bundled HTML body instead so the browser URL (and location.search) stay.
  */
 import { defineMiddleware } from 'astro:middleware';
+import { gameEntryFor, withPaidGameAccess } from './lib/teacherGameAccess';
 import { deduplicateSeoResponse } from './lib/serverSeo';
 import {
   CONTACT_BOT_INKBOX_KEY,
   GROW_IPN_SECRET,
   GROW_PAYMENT_URL_MONTHLY,
   GROW_PAYMENT_URL_YEARLY,
+  GROW_PAYMENT_URL_YEARLY_390,
+  GROW_NEW_PURCHASES_OPEN,
+  GROW_PAYMENT_URL_DEC2026_MONTHLY,
+  GROW_PAYMENT_URL_DEC2026_YEARLY,
   NOAM_TEACHER_FILES_PRIVATE_KEY,
   NOAM_TEACHER_GRANT_SECRET,
   OTTERLY_API_KEY,
@@ -36,6 +41,7 @@ import { OTTERLY_API_KEY_NAME, scheduleOtterlyPageLog } from './lib/otterlyAiLog
 import { purchaseLocalsFrom } from './lib/paymentAccess';
 import { createTeacherFileOpener, TEACHER_FILES_KEY_NAME, type TeacherFileOpener } from './lib/teacherSealedFiles';
 import { createTeacherCancelNoticeSender } from './lib/teacherCancelNotice';
+import { crossSiteFormRefusal } from './lib/originCheck';
 
 // One opener per worker instance, remade only if the secret value changes, so
 // the private key is imported once and not on every request.
@@ -46,6 +52,16 @@ function teacherFileOpener(secret: string): TeacherFileOpener | null {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // Astro's own cross-site form check is off in astro.config.mjs and runs here
+  // instead, first, so that Grow's payment notification can be exempt from it.
+  // See src/lib/originCheck.ts.
+  const crossSite = crossSiteFormRefusal({
+    request: context.request,
+    url: context.url,
+    isPrerendered: context.isPrerendered,
+  });
+  if (crossSite) return crossSite;
+
   // The worker has no process.env, and a route that imports astro:env/server
   // cannot be imported by the unit tests in plain Node. So the purchase settings
   // are resolved once here, where astro:env already lives. Pages and the
@@ -56,6 +72,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     purchaseLocalsFrom({
       GROW_PAYMENT_URL_MONTHLY: secretFromEnv('GROW_PAYMENT_URL_MONTHLY', GROW_PAYMENT_URL_MONTHLY),
       GROW_PAYMENT_URL_YEARLY: secretFromEnv('GROW_PAYMENT_URL_YEARLY', GROW_PAYMENT_URL_YEARLY),
+      GROW_PAYMENT_URL_YEARLY_390: secretFromEnv('GROW_PAYMENT_URL_YEARLY_390', GROW_PAYMENT_URL_YEARLY_390),
+      GROW_NEW_PURCHASES_OPEN: secretFromEnv('GROW_NEW_PURCHASES_OPEN', GROW_NEW_PURCHASES_OPEN),
+      GROW_PAYMENT_URL_DEC2026_MONTHLY: secretFromEnv('GROW_PAYMENT_URL_DEC2026_MONTHLY', GROW_PAYMENT_URL_DEC2026_MONTHLY),
+      GROW_PAYMENT_URL_DEC2026_YEARLY: secretFromEnv('GROW_PAYMENT_URL_DEC2026_YEARLY', GROW_PAYMENT_URL_DEC2026_YEARLY),
       GROW_IPN_SECRET: secretFromEnv('GROW_IPN_SECRET', GROW_IPN_SECRET),
       NOAM_TEACHER_GRANT_SECRET: secretFromEnv('NOAM_TEACHER_GRANT_SECRET', NOAM_TEACHER_GRANT_SECRET),
       SUPABASE_URL: secretFromEnv('SUPABASE_URL', SUPABASE_URL),
@@ -95,6 +115,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     console.error('Otterly AI log skipped');
   }
   const path = context.url.pathname;
+  const gameEntry = gameEntryFor(path, context.routePattern);
+  if (gameEntry) return withPaidGameAccess(context.request, gameEntry, async () => deduplicateSeoResponse(await next()));
   const retired = retiredJuniorRequestTarget(path, context.url.searchParams);
   if (retired) {
     return context.redirect(retired, 301);

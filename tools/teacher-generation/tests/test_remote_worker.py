@@ -900,12 +900,22 @@ class WorkerTests(unittest.TestCase):
     def test_failure_line_is_fixed_labels_codes_and_small_numbers_only(self):
         detail = worker.failure_detail(GenerationError('X', 'PRIVATE'), {
             'stage': 'PRIVATE stage', 'question': 'PRIVATE', 'gateCode': 'G32 PRIVATE', 'attempts': 9,
-            'corrections': 1, 'firstCode': 'private-code', 'text': 'PRIVATE'})
+            'corrections': 1, 'firstCode': 'private-code', 'text': 'PRIVATE',
+            'httpStatus': '504', 'providerError': 'PRIVATE_ERR', 'selectionCode': 'bad:PRIVATE',
+            'refusalCodes': {'PRIVATE_hebrew_שלום': 2, 'RAW_MATH_IN_HEBREW_PROSE': 0, 'TOO_BIG': 1000}})
         self.assertEqual(detail, {'stage': 'author', 'question': None, 'gate': None, 'corrections': 1})
         self.assertEqual(worker.failure_detail(None, {'stage': 'precheck', 'question': 7, 'gateCode': 'G66', 'attempts': 2,
                                                       'corrections': 0, 'firstCode': 'SOURCE_SHAPE'}, None),
                          {'stage': 'precheck', 'question': 7, 'gate': 'G66', 'attempts': 2, 'corrections': 0,
                           'firstCode': 'SOURCE_SHAPE'})
+        self.assertEqual(worker.failure_detail(None, {
+            'stage': 'source', 'attempts': 1, 'corrections': 2, 'firstCode': 'V2_SELECTION_FAILED',
+            'httpStatus': 200, 'providerError': 'server_error', 'selectionCode': 'G75_INSUFFICIENT_FIGURES',
+            'refusalCodes': {'ENGINE_SOURCE_NIQQUD': 4, 'V2_WRONG_ITEM_COUNT': 2, 'bad:secret': 1}}, None),
+            {'stage': 'source', 'question': None, 'gate': None, 'attempts': 1, 'corrections': 2,
+             'firstCode': 'V2_SELECTION_FAILED', 'httpStatus': 200, 'providerError': 'server_error',
+             'selectionCode': 'G75_INSUFFICIENT_FIGURES',
+             'refusalCodes': {'ENGINE_SOURCE_NIQQUD': 4, 'V2_WRONG_ITEM_COUNT': 2}})
         self.assertEqual(worker.failure_detail(None, {'stage': 'render'}, 'upload')['stage'], 'upload')
 
     def test_upload_failure_never_sets_review_status_or_repeats_paid_call(self):

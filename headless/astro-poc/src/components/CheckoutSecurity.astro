@@ -1,0 +1,40 @@
+---
+interface Props {
+  checkout: 'lesson' | 'teachers';
+  plan?: 'monthly' | 'yearly';
+}
+const { checkout, plan } = Astro.props;
+const recurring = checkout === 'teachers' && plan === 'monthly';
+---
+<section class="co-security" aria-labelledby="checkout-security-title">
+  <span class="co-security__lock" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <rect x="4.5" y="10" width="15" height="11" rx="3" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2" />
+    </svg>
+  </span>
+  <div>
+    {checkout === 'teachers' ? (
+      <>
+        <h2 id="checkout-security-title">משלמים בבטחה, בלי למסור לנו את פרטי האשראי</h2>
+        <p>התשלום מתבצע בדף המאובטח של <bdi>Grow</bdi>.</p>
+        <p class="co-security__methods" data-wallets-single>
+          לתשלום חד־פעמי במסלול השנתי אפשר לשלם בכרטיס אשראי, בביט, בפייבוקס,
+          ב־<bdi>Apple&nbsp;Pay</bdi> או ב־<bdi>Google&nbsp;Pay</bdi>, לפי הזמינות בקופה ובמכשיר.
+        </p>
+        <p class="co-security__methods" data-wallets-recurring hidden={!recurring}>
+          במסלול החודשי אפשר לשלם בכרטיס אשראי או בפייבוקס. החיוב מתחדש מדי חודש.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2 id="checkout-security-title">תשלום מאובטח דרך <bdi>Grow</bdi></h2>
+        <p>כאן לא מזינים פרטי כרטיס. החיבור לדף התשלום מוצפן (<bdi>HTTPS</bdi>).</p>
+        <p class="co-security__methods" data-wallets-single>
+          לפי העסקה והמכשיר, האפשרויות עשויות לכלול אשראי, ביט, פייבוקס,
+          <bdi>Apple&nbsp;Pay</bdi> ו־<bdi>Google&nbsp;Pay</bdi>.
+        </p>
+      </>
+    )}
+  </div>
+</section>

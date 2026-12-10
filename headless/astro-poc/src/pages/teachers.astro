@@ -2,13 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { readPublicGenerationTrial } from '../lib/teacherGenerationStore';
 import TeacherComingSoon from '../components/TeacherComingSoon.astro';
-import { purchaseOpenFor } from '../lib/paymentAccess';
+import TeacherSignIn from '../components/TeacherSignIn.astro';
+import WebinarBanner from '../components/WebinarBanner.astro';
+import { requirePaidTeacher, paidTeacherPageRedirect } from '../lib/teacherEntitlement';
+import { availableTeacherPlans } from '../lib/checkout';
+import { newPurchasesOpen, purchaseOpenFor, purchaseSettingsFrom } from '../lib/paymentAccess';
 import {
   TEACHER_FAQ,
   legacyTeacherToolRedirect,
+  worksheetGeneratorAllowed,
 } from '../lib/teacherLandingContent';
 
 export const prerender = false;
+
+const teacherSharingCopy = {
+  title: 'אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים',
+  description: 'בוחרים שאלות במתמטיקה לפי כיתה, נושא ורמה ומכינים דף עבודה לשיעור, בחינם אחרי התחברות עם Google.',
+};
 
 const teacherFaqJsonLd = {
   '@context': 'https://schema.org',
@@ -30,19 +40,31 @@ if (legacyTarget) {
     headers: { location: legacyTarget, 'cache-control': 'no-store' },
   });
 }
-const trial = await readPublicGenerationTrial();
-// The same rule as /payment and the checkout route: the offer and its link
-// appear only when the purchase is open for this visitor.
-const paymentOpen = await purchaseOpenFor(Astro.request, Astro.locals);
+const access = await requirePaidTeacher(Astro.request, { bind: true });
+if (!access.ok && access.status !== 401 && access.status !== 403) {
+  return paidTeacherPageRedirect(access, '/teachers');
+}
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 ---
 <BaseLayout
-  title="אזור המורים – דפי עבודה במתמטיקה לכיתות א׳–ט׳ בכמה רגעים"
-  description="בוחרים שאלות במתמטיקה לפי כיתה, נושא ורמה ומכינים דף עבודה לשיעור. כאן תמצאו גם את מחולל הדפים ב־AI בגרסת בטא ואת מסלולי המנוי למורים ולהורים."
+  title="נועם דורון מתמטיקה למורים: אזור המורים לכיתות א׳ עד ט׳"
+  description="נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. בחינם, אחרי התחברות עם Google."
+  socialCopy={teacherSharingCopy}
+  crumbs={[{ name: 'בית', path: '/' }, { name: teacherSharingCopy.title, path: '/teachers' }]}
   activeNav="teachers"
-  skipHref="#teacher-start"
+  skipHref={access.ok ? '#teacher-start' : '#teacher-sign-in'}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(teacherFaqJsonLd)} />
-  <TeacherComingSoon trial={trial} paymentOpen={paymentOpen} />
+  <WebinarBanner surface="teachers" />
+  {access.ok ? <>
+    <script type="application/ld+json" set:html={JSON.stringify(teacherFaqJsonLd)} />
+    <TeacherComingSoon
+      trial={await readPublicGenerationTrial()}
+      paymentOpen={await purchaseOpenFor(Astro.request, Astro.locals)}
+      availability={availableTeacherPlans(purchaseSettingsFrom(Astro.locals).linkEnv)}
+      checkoutPreview={!newPurchasesOpen(Astro.locals)}
+      generatorTester={worksheetGeneratorAllowed(access)}
+    />
+  </> : <TeacherSignIn requestedReturn="/teachers" />}
 </BaseLayout>

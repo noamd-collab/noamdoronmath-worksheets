@@ -4,6 +4,7 @@ import business from '../../data/business.json';
 import { readWaitUntil } from '../../lib/otterlyAiLogs';
 import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
+import { SITE_TOOLS_FREE } from '../../lib/siteAccess';
 import { describeSubscription, TEACHER_SUBSCRIPTION_TITLE, type SubscriptionState } from '../../lib/teacherSubscription';
 import { CANCEL_MESSAGES, retryCancelNotice } from '../../lib/teacherSubscriptionCancel';
 
@@ -23,7 +24,10 @@ await retryCancelNotice(Astro.request, access, {
   sendNotice: Astro.locals?.sendTeacherCancelNotice,
   waitUntil: readWaitUntil(Astro.locals),
 });
+const toolsFree = SITE_TOOLS_FREE;
 const view = describeSubscription(access, Date.now());
+// Free page only with no subscription to cancel. An active standing order keeps the cancel button.
+const showFreePage = toolsFree && !view;
 const untilLabel: Record<SubscriptionState, string> = {
   'monthly-active': 'התשלום האחרון מכסה עד',
   'monthly-overdue': 'הגישה פתוחה עד',
@@ -31,6 +35,7 @@ const untilLabel: Record<SubscriptionState, string> = {
   yearly: 'הגישה בתוקף עד',
 };
 ---
+{!showFreePage ? (
 <BaseLayout title={`${TEACHER_SUBSCRIPTION_TITLE} | אזור המורים`} description="מצב המנוי לאזור המורים: עד מתי התשלום מכסה, מתי החיוב הבא ואיך מבטלים." activeNav="teachers" skipHref="#subscription" noindex>
   <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
   <div class="teacher-private-access" data-teacher-auth="workspace">
@@ -255,9 +260,31 @@ const untilLabel: Record<SubscriptionState, string> = {
   </script>
   <script src="/noam-learning-config.js" defer></script>
   <script src="/vendor/supabase-2.116.0.js" defer></script>
-  <script src="/teachers/auth.js" defer></script>
+  <script src="/teachers/auth.js?v=20261204-site-account-2" defer></script>
   <link rel="stylesheet" href="/teachers/auth.css" />
 </BaseLayout>
+) : (
+<BaseLayout title="אזור המורים" description="בוחרים שאלות, מדפיסים ומייצאים אחרי התחברות עם Google." activeNav="teachers" skipHref="#subscription" noindex>
+  <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
+  <div class="teacher-private-access" data-teacher-auth="workspace">
+    <a href="/teachers/start">אזור המורים · כלי עבודה</a>
+    <button type="button" data-teacher-logout>התנתקות</button>
+    <p id="teacher-auth-status" role="status" aria-live="polite"></p>
+  </div>
+  <main id="subscription" class="wrap co subscription" data-tools-free>
+    <header class="co-head">
+      <h1>אזור המורים</h1>
+      <p class="co-lede">בוחרים שאלות, מדפיסים ומייצאים אחרי התחברות עם Google.</p>
+    </header>
+    <p class="subscription-back"><a href="/teachers/start">לכלי המורים</a></p>
+    <p class="subscription-back"><a href="/teachers/games">פינת המשחקים</a></p>
+  </main>
+  <script src="/noam-learning-config.js" defer></script>
+  <script src="/vendor/supabase-2.116.0.js" defer></script>
+  <script src="/teachers/auth.js?v=20261204-site-account-2" defer></script>
+  <link rel="stylesheet" href="/teachers/auth.css" />
+</BaseLayout>
+)}
 
 <style>
   .subscription { line-height: 1.7; color: #1c2333; }

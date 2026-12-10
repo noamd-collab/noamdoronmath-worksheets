@@ -13,6 +13,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PrivateLessonCta } from '../src/components/PrivateLessonCta.tsx';
 import { validateCustomer } from '../src/lib/customerDetails.ts';
+import { privateLessonPaymentUrl } from '../src/lib/privateLessonPayment.ts';
 import {
   PRIVATE_LESSON,
   PRIVATE_LESSON_BUTTON,
@@ -26,10 +27,10 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const PAYMENT_URL =
+const RETIRED_PAYMENT_URL =
   'https://pay.grow.link/MTA5MzAw~bffc76f350cb0213e9c97b53a04e493b-NDM3NzM1OQ';
 const CHECKOUT_PATH = '/private-lesson';
-const ARIA_LABEL = 'לתשלום וקביעת שיעור עם נועם, שעה שלמה, 250 שקלים כולל מע״מ.';
+const ARIA_LABEL = 'לתשלום וקביעת שיעור עם נועם, שעה שלמה.';
 
 /** Literal text for use inside a RegExp. */
 function escapeRegExp(text: string): string {
@@ -55,20 +56,18 @@ function renderedLink(html: string): Record<string, string> {
 }
 
 describe('private lesson offer', () => {
-  it('keeps the checkout path, payment URL, price and duration in one config', () => {
+  it('keeps one checkout path and duration, and the price text for the checkout page only', () => {
     assert.equal(PRIVATE_LESSON.checkoutPath, CHECKOUT_PATH);
-    assert.equal(PRIVATE_LESSON.paymentUrl, PAYMENT_URL);
-    assert.equal(PRIVATE_LESSON.priceIls, 250);
+    assert.equal(PRIVATE_LESSON.priceIls, 200);
     assert.equal(PRIVATE_LESSON.durationLabel, 'שעה שלמה');
-    assert.equal(privateLessonOfferText(), 'שעה שלמה · 250 ₪ כולל מע״מ');
+    assert.equal(privateLessonOfferText(), 'שעה שלמה · 200 ₪ כולל מע״מ');
     assert.equal(
       privateLessonPriceLine(),
-      'שעה שלמה · 250 ₪ כולל מע״מ · מחיר שווה לכל כיס',
+      'שעה שלמה · 200 ₪ כולל מע״מ · מחיר שווה לכל כיס',
     );
     const source = readFileSync(join(root, 'src/lib/privateLesson.ts'), 'utf8');
-    assert.equal(source.split('https://').length - 1, 1);
-    assert.equal(source.split('pay.grow.link').length - 1, 1);
-    assert.equal(source.split('250').length - 1, 1);
+    assert.ok(!source.includes('pay.grow.link'));
+    assert.equal(source.split(String(PRIVATE_LESSON.priceIls)).length - 1, 1);
     assert.ok(!source.includes('180'));
   });
 
@@ -83,13 +82,15 @@ describe('private lesson offer', () => {
     assert.equal(privateLessonAriaLabel(), ARIA_LABEL);
     // מע״מ is written with gershayim (U+05F4), never an ASCII quote.
     assert.ok(privateLessonOfferText().includes('מע״מ'));
-    assert.ok(privateLessonAriaLabel().includes('מע״מ'));
+    assert.equal(privateLessonAriaLabel().includes('200'), false);
+    assert.equal(privateLessonAriaLabel().includes('מע״מ'), false);
   });
 
   it('renders the offer once, with a same-tab link to the checkout page on this site', () => {
     const html = renderToStaticMarkup(createElement(PrivateLessonCta));
     assert.equal(html.split(PRIVATE_LESSON_HEADLINE).length - 1, 1);
-    assert.ok(html.includes(privateLessonOfferText()));
+    assert.equal(html.includes(privateLessonOfferText()), false, 'the card does not state the price');
+    assert.equal(html.includes('200'), false);
     assert.ok(html.includes(PRIVATE_LESSON_VALUE_BADGE));
     assert.ok(html.includes('private-lesson__badge'));
     assert.ok(html.includes(PRIVATE_LESSON_PAYMENT_NOTE));
@@ -105,10 +106,10 @@ describe('private lesson offer', () => {
     assert.equal(link.target, undefined, 'the checkout page opens in the same tab');
     assert.equal(link['aria-label'], ARIA_LABEL);
 
-    // The card never links straight to the payment page, and the price is 250.
+    // The card never links straight to the payment page, or displays a price.
     assert.equal(html.includes('http'), false);
     assert.equal(html.includes('pay.grow.link'), false);
-    assert.ok(!html.includes('180'));
+    assert.doesNotMatch(html, /(?:180|200|250)(?:\s)*(?:₪|שקלים)/);
     assert.ok(!/calendly/i.test(html));
   });
 
@@ -126,11 +127,21 @@ describe('private lesson offer', () => {
     assert.ok(landing.includes('private-lesson__badge'));
   });
 
-  it('only the checkout page holds the payment address', () => {
+  it('only the checkout page reads the dedicated server setting', () => {
     const users = filesUnder(join(root, 'src')).filter((file) =>
-      readFileSync(join(root, file), 'latin1').includes('PRIVATE_LESSON.paymentUrl'),
+      readFileSync(join(root, file), 'latin1').includes('GROW_PAYMENT_URL_PRIVATE_LESSON_200'),
     );
     assert.deepEqual(users, ['src/pages/private-lesson.astro']);
+  });
+
+  it('opens only the configured new Grow payment page and refuses the retired link', () => {
+    const fixture = 'https://pay.grow.link/fixture-only';
+    assert.equal(privateLessonPaymentUrl(fixture), fixture);
+    for (const invalid of [undefined, '', RETIRED_PAYMENT_URL, RETIRED_PAYMENT_URL + '/',
+      RETIRED_PAYMENT_URL + '?amount=200', 'https://example.test/fixture-only',
+      'https://pay.grow.link.example.test/fixture-only', 'http://pay.grow.link/fixture-only']) {
+      assert.equal(privateLessonPaymentUrl(invalid), null);
+    }
   });
 
   it('keeps the booking address out of the site source', () => {
@@ -174,8 +185,14 @@ describe('private lesson checkout page', () => {
   it('states the offer from the one config and never hard-codes the price or the payment address', () => {
     assert.ok(page.includes('PRIVATE_LESSON.priceIls'));
     assert.ok(page.includes('privateLessonOfferText()'));
-    assert.ok(page.includes('data-payment-url={PRIVATE_LESSON.paymentUrl}'));
-    assert.ok(!page.includes('250'));
+    assert.ok(page.includes('data-payment-url={paymentUrl}'));
+    assert.ok(page.includes('privateLessonPaymentUrl(GROW_PAYMENT_URL_PRIVATE_LESSON_200)'));
+    // While ordering is closed the form is shown with its consent and terms,
+    // and the button checks them, but the page has no payment address.
+    assert.ok(!page.includes('{paymentUrl && ('), 'the customer form is always on the page');
+    assert.ok(!page.includes('disabled={!paymentUrl}'), 'the button can be pressed to check the form');
+    const script = page.slice(page.indexOf('<script>'));
+    assert.ok(script.indexOf('if (!result.ok)') < script.indexOf('if (!paymentUrl)'), 'the details and consent are checked before the closed notice');
     assert.ok(!page.includes('pay.grow.link'));
     assert.ok(!/calendly/i.test(page));
     assert.ok(page.includes('Grow'));

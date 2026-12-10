@@ -186,7 +186,7 @@ describe('SEO-5: sitemap lastmod is each page\'s real dateModified', () => {
 
   it('pages that declare no date get no <lastmod> instead of a made-up one', () => {
     const entries = new Map(listPagesSitemapEntries(pageGlobKeysFromDisk()).map((e) => [e.path, e.lastmod]));
-    for (const path of ['/', '/aboutus', '/worksheets', '/grade-7', '/grade-9', '/games']) {
+    for (const path of ['/', '/aboutus', '/worksheets', '/grade-7', '/grade-9', '/teachers']) {
       assert.ok(entries.has(path), `${path} is listed`);
       assert.equal(entries.get(path), null, `${path} has no page date, so no lastmod`);
     }

@@ -1,13 +1,6 @@
-/**
- * Permanent public lesson.
- *
- * Path: /games/kefel-mekutsar-2
- * `/games/` keeps interactive extras next to, but not inside, the calculator
- * page at /math-tools. `kefel-mekutsar` is the topic name from the handoff,
- * and `-2` is the second short-multiplication formula (שנייה) without a token.
- */
+/** The second binomial formula game retains its bookmarked route within the paid collection. */
 import { LEGACY_GAMES, middleSchoolGameGrade } from './eliyahuGames';
-import { canonicalUrl, robotsContent, SITE_CANONICAL_ORIGIN } from './siteSeo';
+import { canonicalUrl, SITE_CANONICAL_ORIGIN } from './siteSeo';
 
 export const PUBLIC_LESSON_PATH = '/games/kefel-mekutsar-2';
 
@@ -16,15 +9,13 @@ export const PUBLIC_LESSON_TITLE = 'משחק נוסחה כפל מקוצר שני
 export const PUBLIC_LESSON_DESCRIPTION =
   'שיעור קצר עם אליהו: מגלים למה (a + b)² = a² + 2ab + b².';
 
-const LESSON_TITLE = 'למה (a + b)² ≠ a² + b²?';
+const LESSON_TITLE = 'ריבוע סכום — למה בדרך כלל אינו סכום הריבועים?';
 
 export function publicLessonImageUrl(): string {
   return `${SITE_CANONICAL_ORIGIN}${PUBLIC_LESSON_PATH}/preview.png`;
 }
 
-/** Indexable on the production host, noindex on preview, same rule as other public pages. */
-export function renderPublicLesson(lessonHtml: string, hostname: string): string {
-  const robots = robotsContent(hostname);
+export function renderPublicLesson(lessonHtml: string): string {
   const canonical = canonicalUrl(PUBLIC_LESSON_PATH);
   const image = publicLessonImageUrl();
   const withAccessibility = lessonHtml.includes('noam-accessibility.js')
@@ -35,7 +26,6 @@ export function renderPublicLesson(lessonHtml: string, hostname: string): string
     ? withAccessibility
     : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js?v=20261130-middle-grades" data-noam-ai-grade="' + grade + '" defer></script>\n</body>');
   return withCompanion
-    .replaceAll('content="noindex, nofollow"', `content="${robots}"`)
     .replace(
       `<title>${LESSON_TITLE}</title>`,
       `<title>${PUBLIC_LESSON_TITLE}</title>\n<meta name="description" content="${PUBLIC_LESSON_DESCRIPTION}">\n<link rel="canonical" href="${canonical}">`

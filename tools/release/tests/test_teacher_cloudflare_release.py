@@ -210,6 +210,16 @@ class GuardTests(unittest.TestCase):
                 with self.assertRaises(guard.GuardError):guard.runtime_secrets(path,repo,'a'*64)
             write();path.write_text(path.read_text()[:-1]+',"QWEN_MODEL":"duplicate"}')
             with self.assertRaisesRegex(guard.GuardError,'DUPLICATE_RUNTIME_SECRET'):guard.runtime_secrets(path,repo,'a'*64)
+            openai_values={'TEACHER_CLOUD_OPERATOR_KEY':'a'*64,'TEACHER_GENERATION_SERVICE_KEY':'fixture-service',
+                           'TEACHER_AUTHOR_PROVIDER':'openai','OPENAI_API_KEY':'fixture-openai-not-a-secret',
+                           'OPENAI_MODEL':'gpt-6.1-terra'}
+            write(openai_values)
+            self.assertEqual(guard.runtime_secrets(path,repo,'a'*64),openai_values)
+            for bad_openai in ({k:v for k,v in openai_values.items() if k!='OPENAI_API_KEY'},
+                               {**openai_values,'TEACHER_AUTHOR_PROVIDER':'unknown'},
+                               {**openai_values,'OPENAI_BASE_URL':'https://example.invalid'}):
+                write(bad_openai)
+                with self.assertRaises(guard.GuardError):guard.runtime_secrets(path,repo,'a'*64)
 
     def test_wrangler_environment_pins_destination_and_disables_sensitive_disk_logs(self):
         hostile={'WRANGLER_WRITE_LOGS':'true','WRANGLER_LOG_SANITIZE':'false',
@@ -265,6 +275,28 @@ class GuardTests(unittest.TestCase):
             with self.subTest(versions=versions),self.assertRaises(guard.GuardError):adapter.active_version(plan())
         adapter.command=lambda *args:json.dumps({'versions':[{'version_id':VERSION,'percentage':100}]})
         self.assertEqual(adapter.active_version(plan()),VERSION)
+
+    def test_operator_requests_send_explicit_user_agent_and_disable_bytecode(self):
+        self.assertIs(guard.sys.dont_write_bytecode,True)
+        self.assertTrue(guard.USER_AGENT.startswith('NoamTeacherRelease/1.0'))
+        adapter=object.__new__(guard.WranglerAdapter)
+        adapter.origin='https://noam-teacher-generation.example.workers.dev'
+        adapter._token='a'*64
+        captured=[]
+        class FakeResp:
+            status=200
+            def __enter__(self):return self
+            def __exit__(self,*_):return False
+            def read(self,limit):return b'{"ok":true}'
+        class FakeOpener:
+            def open(self,req,timeout=None):
+                captured.append((req,timeout))
+                return FakeResp()
+        adapter._http=FakeOpener()
+        self.assertEqual(adapter.request('/operator/status'),{'ok':True})
+        req,timeout=captured[0]
+        self.assertEqual(timeout,180)
+        self.assertEqual(req.get_header('User-agent'),guard.USER_AGENT)
 
     def test_release_dispatch_does_not_touch_wix_default_body(self):
         shell=PATH.with_name('release.sh').read_text()

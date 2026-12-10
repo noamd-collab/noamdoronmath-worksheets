@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "grade": 9,
+  "baseline": "2078f451c3c9b7bbb982a9d54b3d0722a8ea6227",
+  "rule": "משחק ייעודי אחד לכל נושא. משחק יחידות רחב אינו כיסוי מלא. לא לפרסם לפני אימות ואישור.",
+  "topics": [
+    {
+      "topic": 1,
+      "title": "חוק הפילוג המורחב",
+      "href": "/distributive-law-grade-9",
+      "primary": "model-hashetach",
+      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-existing13-reviews/model-hashetach.json"
+      }
+    },
+    {
+      "topic": 44,
+      "title": "דו־איבר בריבוע",
+      "href": "/binomial-square-grade-9",
+      "primary": "kefel-mekutsar-2",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/kefel-mekutsar-2.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 4,
+          "evidence": "grade9-existing13-reviews/kefel-mekutsar-2.json"
+        },
+        "fixedOriginalIssueCount": 4,
+        "sourceSha256": "137d6542319e984e8f74698498b4592ecdd508f0442d8a067b8603d5fac15591",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 45,
+      "title": "הפרש ריבועים",
+      "href": "/difference-of-squares-grade-9",
+      "primary": "square-diff",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 2,
+      "title": "פירוק לגורמים",
+      "href": "/factoring-grade-9",
+      "primary": "sadnat-hagormim",
+      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-existing13-reviews/sadnat-hagormim.json"
+      }
+    },
+    {
+      "topic": 41,
+      "title": "פירוק לגורמים 1 — הוצאת גורם משותף",
+      "href": "/common-factor-grade-9",
+      "primary": "common-factor-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 42,
+      "title": "פירוק לגורמים 2 — נוסחאות הכפל המקוצר וטרינום",
+      "href": "/factoring-identities-grade-9",
+      "primary": "trinomial-identities-factorization-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 43,
+      "title": "פירוק לגורמים 3 — פירוק מלא, משוואות ושברים אלגבריים",
+      "href": "/complete-factoring-grade-9",
+      "primary": "complete-factorization-equations-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 3,
+      "title": "צמצום שברים אלגבריים",
+      "href": "/algebraic-fractions-grade-9",
+      "primary": "algebraic-fractions-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 4,
+      "title": "משולש שווה־שוקיים",
+      "href": "/isosceles-triangle-grade-9",
+      "primary": "isosceles-proof",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 5,
+      "title": "הפונקציה הריבועית",
+      "href": "/quadratic-function-grade-9",
+      "primary": "maabadat-haparabolot",
+      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-existing13-reviews/maabadat-haparabolot.json"
+      }
+    },
+    {
+      "topic": 6,
+      "title": "משוואות ריבועיות ונוסחת השורשים",
+      "href": "/quadratic-equations-grade-9",
+      "primary": "nuschat-hashorashim",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/nuschat-hashorashim.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 3,
+          "evidence": "grade9-existing13-reviews/nuschat-hashorashim.json"
+        },
+        "fixedOriginalIssueCount": 3,
+        "sourceSha256": "5386d1782dac6c722360139ffcad665c9a48ea280e3342e687e5720a69c4ebd8",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 47,
+      "title": "משוואות רציונליות",
+      "href": "/rational-equations-grade-9",
+      "primary": "rational-equations-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 46,
+      "title": "דלתון",
+      "href": "/kite-grade-9",
+      "primary": "kite-properties-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 7,
+      "title": "המקבילית",
+      "href": "/parallelogram-grade-9",
+      "primary": "mishpachat-hamerubaim",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/mishpachat-hamerubaim.json",
+        "beforeCorrection": {
+          "fit": "partial",
+          "mathematicalIssueCount": 0,
+          "evidence": "grade9-existing13-reviews/mishpachat-hamerubaim.json"
+        },
+        "fixedOriginalIssueCount": 0,
+        "sourceSha256": "d6d175317e413dc6beafcf6bbece823d69c5b34357761426915930e371667934",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 8,
+      "title": "אי־שוויונות ריבועיים ומערכות משוואות",
+      "href": "/quadratic-inequalities-systems-grade-9",
+      "primary": "quadratic-inequalities-systems-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 9,
+      "title": "סטטיסטיקה",
+      "href": "/statistics-grade-9",
+      "primary": "data-detective",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 10,
+      "title": "הסתברות",
+      "href": "/probability-grade-9",
+      "primary": "probability-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 48,
+      "title": "משולש ישר־זווית — התיכון ליתר",
+      "href": "/median-to-hypotenuse-grade-9",
+      "primary": "hypotenuse-median",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 50,
+      "title": "ישרים מקבילים — זוויות מתאימות ומתחלפות",
+      "href": "/parallel-lines-angles-grade-9",
+      "primary": "yesharim-makbilim",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/yesharim-makbilim.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 5,
+          "evidence": "grade9-existing13-reviews/yesharim-makbilim.json"
+        },
+        "fixedOriginalIssueCount": 5,
+        "sourceSha256": "5c31c1ec4750fddf0288b7223af5b27ae4c649e111cbe8af93e2171ac2e8b2ff",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 51,
+      "title": "זוויות חד־צדדיות בין ישרים מקבילים",
+      "href": "/co-interior-angles-grade-9",
+      "primary": "same-side-interior-angles-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 11,
+      "title": "המלבן",
+      "href": "/rectangle-grade-9",
+      "primary": "rectangle-properties-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 12,
+      "title": "קדם אנליזה — מפונקציות לגרפים ובחזרה",
+      "href": "/precalculus-functions-graphs-grade-9",
+      "primary": "precalculus-functions-graphs-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 13,
+      "title": "המעוין",
+      "href": "/rhombus-grade-9",
+      "primary": "rhombus-properties-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 14,
+      "title": "הריבוע",
+      "href": "/square-grade-9",
+      "primary": "square-properties-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 39,
+      "title": "הטרפז",
+      "href": "/trapezoid-grade-9",
+      "primary": "trapezoid-properties-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 15,
+      "title": "גיאומטריה אנליטית",
+      "href": "/analytic-geometry-grade-9",
+      "primary": "analytic-geometry-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 16,
+      "title": "חוקי חזקות",
+      "href": "/exponent-rules-grade-9",
+      "primary": "power-rules",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 17,
+      "title": "שורשים",
+      "href": "/square-roots-grade-9",
+      "primary": "square-roots-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 18,
+      "title": "בעיות מילוליות",
+      "href": "/word-problems-grade-9",
+      "primary": "word-problems-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 52,
+      "title": "משימות אוריינות — מודל מתמטי בהקשר מציאותי",
+      "href": "/math-literacy-tasks-grade-9",
+      "primary": "math-literacy-modeling-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 40,
+      "title": "דמיון משולשים — משפט ז.ז וחישובים",
+      "href": "/triangle-similarity-aa-grade-9",
+      "primary": "aa-similarity-calculations-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 19,
+      "title": "דמיון משולשים",
+      "href": "/similar-triangles-grade-9",
+      "primary": "zchuchit-hamagdelet",
+      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-existing13-reviews/zchuchit-hamagdelet.json"
+      }
+    },
+    {
+      "topic": 20,
+      "title": "מעבר לחטיבה העליונה",
+      "href": "/transition-to-high-school-grade-9",
+      "primary": "bridge-to-highschool-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 21,
+      "title": "משולשים מיוחדים — חזרה מכיתה ז׳",
+      "href": "/equilateral-triangle-grade-9",
+      "primary": "special-triangles-review-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 22,
+      "title": "משולש שווה־צלעות — העמקה ורשות — לכיתה ט׳",
+      "href": "/equilateral-triangle-grade-9",
+      "primary": "equilateral-triangle-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 23,
+      "title": "מצולעים חופפים וטרנספורמציות — לכיתה ט׳",
+      "href": "/congruent-polygons-transformations-grade-9",
+      "primary": "congruent-polygons-transformations-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 24,
+      "title": "פיתגורס חלק 1 — היכרות וחישוב — לכיתה ט׳",
+      "href": "/pythagoras-basics-grade-9",
+      "primary": "pythagoras-introduction-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 25,
+      "title": "פיתגורס חלק 2 — שימושים — לכיתה ט׳",
+      "href": "/pythagoras-applications-grade-9",
+      "primary": "pythagoras-applications-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 26,
+      "title": "שטח מלבן וריבוע — העמקה — לכיתה ט׳",
+      "href": "/rectangle-square-area-grade-9",
+      "primary": "rectangle-square-area-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 27,
+      "title": "שטח משולש — העמקה — לכיתה ט׳",
+      "href": "/triangle-area-grade-9",
+      "primary": "triangle-area-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 28,
+      "title": "שטחים ב׳ חלק 1 — מקבילית וטרפז — לכיתה ט׳",
+      "href": "/parallelogram-trapezoid-area-grade-9",
+      "primary": "gozrim-umadbikim",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/gozrim-umadbikim.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 1,
+          "evidence": "grade9-existing13-reviews/gozrim-umadbikim.json"
+        },
+        "fixedOriginalIssueCount": 1,
+        "sourceSha256": "a7cbef0e1ea0983f26fe57d11173e05e9d651ec540bae03f595b14274e932531",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 29,
+      "title": "שטחים ב׳ חלק 2 — מצולעים מורכבים — לכיתה ט׳",
+      "href": "/composite-polygons-area-grade-9",
+      "primary": "composite-polygons-area-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 30,
+      "title": "מנסרה משולשת חלק 1 — מבנה ונפח — לכיתה ט׳",
+      "href": "/triangular-prism-volume-grade-9",
+      "primary": "bonim-minsara",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/bonim-minsara.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 2,
+          "evidence": "grade9-existing13-reviews/bonim-minsara.json"
+        },
+        "fixedOriginalIssueCount": 2,
+        "sourceSha256": "8cb280acad2151b989ab50f3632066fd64a565cc48f7237897841d688b3afc65",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 31,
+      "title": "מנסרה משולשת חלק 2 — שטח פנים — לכיתה ט׳",
+      "href": "/triangular-prism-surface-area-grade-9",
+      "primary": "triangular-prism-surface-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 32,
+      "title": "הרחבת מערכת הצירים חלק 2 — יישום והעמקה — לכיתה ט׳",
+      "href": "/coordinate-plane-applications-grade-9",
+      "primary": "coordinate-plane-extension-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 33,
+      "title": "גיאומטריה חישובית — משולש",
+      "href": "/triangle-calculations-grade-9",
+      "primary": "triangle-computational-geometry-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 34,
+      "title": "פונקציה קווית",
+      "href": "/linear-function-grade-9",
+      "primary": "shipua-kavi",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/shipua-kavi.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 2,
+          "evidence": "grade9-existing13-reviews/shipua-kavi.json"
+        },
+        "fixedOriginalIssueCount": 2,
+        "sourceSha256": "e7c30e3ff9a7d7de6a9e1a4ed0cd8bc4b77dfcb3d96db5f0c7d0aa8a4a0a26b5",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 35,
+      "title": "משפט פיתגורס",
+      "href": "/pythagorean-theorem-grade-9",
+      "primary": "eliyahu-pythagoras",
+      "status": "קיים ותוקן בענף — מתאים כמשחק ראשי בביקורת קוד עצמאית; אימות דפדפן מלא ממתין",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-content-corrections/reviews/eliyahu-pythagoras.json",
+        "beforeCorrection": {
+          "fit": "suitable",
+          "mathematicalIssueCount": 3,
+          "evidence": "grade9-existing13-reviews/eliyahu-pythagoras.json"
+        },
+        "fixedOriginalIssueCount": 3,
+        "sourceSha256": "1bda9ea0442d4ad1e2bc20b4386069deb04c8b51a45d5927ad0f9c0dfe1bf153",
+        "scope": "independent offline review; not a full browser audit"
+      }
+    },
+    {
+      "topic": 36,
+      "title": "קריאת גרפים",
+      "href": "/reading-graphs-grade-9",
+      "primary": "reading-graphs-grade9",
+      "status": "מוכן בענף — צורף ללא שכפול"
+    },
+    {
+      "topic": 53,
+      "title": "אחוזים: חלק מהשלם, הגדלה והקטנה",
+      "href": "/percentages-grade-9",
+      "primary": "shinui-baachuzim",
+      "status": "קיים בבסיס — מתאים כמשחק ראשי בבדיקת קוד; אין אישור נגישות חדש",
+      "pedagogicalReview": {
+        "fit": "suitable",
+        "mathematicalIssueCount": 0,
+        "evidence": "grade9-existing13-reviews/shinui-baachuzim.json"
+      }
+    },
+    {
+      "topic": 49,
+      "title": "משוואות עם מכנה מספרי",
+      "href": "/equations-numeric-denominator-grade-9",
+      "primary": "numerical-denominator-equations-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 37,
+      "title": "משולש ישר־זווית 30–60–90",
+      "href": "/triangle-30-60-90-grade-9",
+      "primary": "triangle-30-60-90-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    },
+    {
+      "topic": 38,
+      "title": "יחסי צלעות וזוויות",
+      "href": "/triangle-sides-angles-grade-9",
+      "primary": "sides-angles-relations-grade9",
+      "status": "נבנה בענף — בדיקות מבניות עברו; אימות דפדפן טרם הושלם"
+    }
+  ],
+  "updated": "2026-12-01",
+  "summary": {
+    "primaryAssignments": 53,
+    "existingNeedPedagogicalReview": 0,
+    "preparedPreviously": 15,
+    "authoredNew": 25,
+    "unwritten": 0,
+    "newBrowserAuditCompleted": 0,
+    "existingReviewedOffline": 13,
+    "existingFitCounts": {
+      "suitable": 13,
+      "partial": 0
+    },
+    "existingMathematicalIssues": 0,
+    "existingPrimaryFitGaps": 0,
+    "zeroPointerBrowserSmokes": 1,
+    "historicalExistingMathematicalIssues": 20,
+    "existingMathematicalIssuesFixedOffline": 20,
+    "existingGamesCorrected": 8,
+    "existingFullBrowserAuditsCompletedAfterCorrections": 0
+  }
+}

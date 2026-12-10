@@ -181,20 +181,12 @@ test('a paid non-owner Google teacher reaches existing selection only after the 
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
 });
 
-test('a signed-in teacher who has not paid stops before rate, CAPTCHA, model and monitoring work', async () => {
+test('a signed-in teacher who has not paid is not stopped for a subscription', async () => {
   const run = route({ realEndpoint: true, identity: 'unpaid' });
   const response = await run.post();
-  assert.equal(response.status, 402);
+  assert.notEqual(response.status, 402);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
-  const body = await response.json();
-  assert.equal(body.code, 'TEACHER_PAYMENT_REQUIRED');
-  assert.equal(body.error.code, 'TEACHER_PAYMENT_REQUIRED');
-  // The guide panel prints error.message as its answer: it must be words, not a code.
-  assert.match(body.error.message, /גישה בתשלום/);
-  assert.doesNotMatch(body.error.message, /TEACHER_/);
-  assert.deepEqual(run.calls, ['auth', 'paid']);
-  assert.deepEqual(run.captures, []);
-  assert.deepEqual(run.consoleEntries, []);
+  assert.deepEqual(run.calls, ['auth', 'paid', 'rate', 'verify', 'model']);
 });
 
 test('anonymous and non-Google teacher requests stop before rate, CAPTCHA, model and monitoring work', async () => {

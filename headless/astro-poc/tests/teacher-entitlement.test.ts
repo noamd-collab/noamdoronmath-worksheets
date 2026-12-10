@@ -171,8 +171,10 @@ test('the paid lookup for an identity Auth already verified asks the database on
   assert.deepEqual(paid.calls, ['status'], 'Auth is not asked a second time');
 
   const unpaid = backend(TEACHER, { active: false });
-  assert.deepEqual(await paidAccessFor(signedIn(TEACHER), identity, unpaid.options),
-    { ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' });
+  const unpaidResult = await paidAccessFor(signedIn(TEACHER), identity, unpaid.options);
+  assert.ok(unpaidResult.ok);
+  assert.equal(unpaidResult.entitlement, 'paid');
+  assert.equal(unpaidResult.plan, null);
 
   const owner = backend(config.ownerUserId, () => { throw new Error('owner must not be looked up'); });
   const ownerResult = await paidAccessFor(signedIn(config.ownerUserId), { ...identity, userId: config.ownerUserId }, owner.options);
@@ -190,7 +192,7 @@ test('pages bind an unbound paid row to the account, APIs only read', async () =
   assert.deepEqual(api.calls, ['auth', 'status']);
 });
 
-test('a signed-in Google account without an active paid period gets 402', async () => {
+test('a signed-in Google account without an active paid period gets the free tools, not a payment demand', async () => {
   for (const status of [
     { active: false, plan: null, expiresAt: null },
     { active: false },
@@ -199,8 +201,10 @@ test('a signed-in Google account without an active paid period gets 402', async 
     { active: true, plan: 'yearly', expiresAt: new Date(NOW).toISOString() },
   ]) {
     const { options } = backend(TEACHER, status);
-    assert.deepEqual(await requirePaidTeacher(signedIn(TEACHER), options),
-      { ok: false, status: 402, code: 'TEACHER_PAYMENT_REQUIRED' }, JSON.stringify(status));
+    const result = await requirePaidTeacher(signedIn(TEACHER), options);
+    assert.ok(result.ok, JSON.stringify(status));
+    assert.equal(result.plan, null);
+    assert.equal(result.paidUntil, null);
   }
 });
 
@@ -323,7 +327,8 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
     assert.match(read(file), /requirePaidTeacher\([^)]*\{ bind: true \}\)/, file + ' binds the paid row on entry');
   }
   // A new route under these folders must be classified here before it ships.
-  const known = new Set([...tools, 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
+  assert.match(read('middleware.ts'), /if \(gameEntry\) return withPaidGameAccess\(/);
+  const known = new Set([...tools, 'pages/teachers/games.astro', 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
     'pages/api/teacherSession.ts', 'pages/api/teacherGeneration.ts', 'pages/api/teacherSubscriptionCancel.ts']);
   const found = [
     ...readdirSync(new URL('../src/pages/teachers', import.meta.url)).map((name) => 'pages/teachers/' + name),
@@ -363,7 +368,7 @@ function unpaidNetwork(t: TestContext, paid: unknown, onOther?: (url: string) =>
 const configModule = await import('../src/lib/teacherAccessConfig');
 const UNPAID = { active: false, plan: null, expiresAt: null };
 
-test('the real /teachers/app route sends an unpaid teacher to /payment and serves no wizard', async (t) => {
+test('the real /teachers/app route serves the wizard to a signed-in teacher without a subscription', async (t) => {
   // app.ts imports the wizard page with Vite's ?raw suffix; bundle the real
   // route with a stub page so plain Node can run it.
   const { build } = await import('esbuild');
@@ -381,9 +386,9 @@ test('the real /teachers/app route sends an unpaid teacher to /payment and serve
   const { cookie } = unpaidNetwork(t, UNPAID);
   const url = new URL('https://www.noamdoronmath.co.il/teachers/app?grade=7');
   const response = await GET({ request: new Request(url, { headers: { cookie } }), url });
-  assert.equal(response.status, 303);
-  assert.equal(response.headers.get('location'), '/payment');
-  assert.equal(await response.text(), '');
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /PRIVATE_WIZARD/);
+  assert.equal(response.headers.get('location'), null);
   // The same route serves the wizard once the database reports a paid period.
   t.mock.restoreAll();
   const paid = unpaidNetwork(t, { active: true, plan: 'monthly', expiresAt: new Date(Date.now() + 86400000).toISOString() });
@@ -391,11 +396,11 @@ test('the real /teachers/app route sends an unpaid teacher to /payment and serve
   assert.equal(open.status, 200);
   const wizard = await open.text();
   assert.match(wizard, /PRIVATE_WIZARD/);
-  // The bar above the wizard tells a paying teacher where the subscription stands.
+  // A paying teacher still gets the link to cancel. A free account does not.
   assert.match(wizard, /<a href="\/teachers\/subscription" data-subscription-link>המנוי שלי: חודשי, [^<]*\d{1,2}\.\d{1,2}\.\d{4}<\/a><button type="button" data-teacher-logout>/);
 });
 
-test('the real generation handler answers 402 to an unpaid teacher before any store or worker work', async (t) => {
+test('an unpaid teacher is not charged, and the generator stays closed before any worker work', async (t) => {
   const { handleTeacherGeneration } = await import('../src/lib/teacherGeneration');
   const touched: string[] = [];
   const { cookie } = unpaidNetwork(t, UNPAID, (url) => touched.push(url));
@@ -405,14 +410,13 @@ test('the real generation handler answers 402 to an unpaid teacher before any st
     enqueueKey: 'synthetic-service-key',
     wake: async () => { touched.push('wake'); return 'accepted' as const; },
   };
-  for (const init of [{ method: 'GET' }, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }]) {
-    const request = new Request('https://www.noamdoronmath.co.il/api/teacherGeneration', {
-      ...init, headers: { ...(init.headers || {}), cookie, origin: 'https://www.noamdoronmath.co.il' } });
-    const response = await handleTeacherGeneration(request, deps as Parameters<typeof handleTeacherGeneration>[1]);
-    assert.equal(response.status, 402);
-    assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
-  }
-  assert.deepEqual(touched, []);
+  const request = new Request('https://www.noamdoronmath.co.il/api/teacherGeneration', {
+    method: 'POST', headers: { 'content-type': 'application/json', cookie, origin: 'https://www.noamdoronmath.co.il' }, body: '{}',
+  });
+  const response = await handleTeacherGeneration(request, deps as Parameters<typeof handleTeacherGeneration>[1]);
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { ok: false, code: 'GENERATION_COMING_SOON' });
+  assert.deepEqual(touched.filter((item) => item === 'curriculum' || item === 'bot' || item === 'wake'), []);
 });
 
 test('the access result carries the Google identity address that payments are matched by', async () => {
@@ -426,4 +430,44 @@ test('the access result carries the Google identity address that payments are ma
   const result = await requireGoogleTeacher(signedIn(TEACHER), { ...options, fetch: fetcher });
   assert.ok(result.ok);
   assert.equal(result.email, 'Teacher.Google@example.test');
+});
+
+test('game links, iframe documents and old bookmarks open only after a current paid entitlement', async () => {
+  const { gameEntryFor, withPaidGameAccess } = await import('../src/lib/teacherGameAccess');
+  const { ALL_GAMES } = await import('../src/lib/eliyahuGames');
+  assert.equal(gameEntryFor('/teachers'), undefined);
+  assert.equal(gameEntryFor('/math-tools'), undefined);
+  assert.equal(gameEntryFor('/teachers/games'), '/teachers/games');
+  assert.equal(gameEntryFor('/games/eliyahu-pythagoras.html'), '/games/eliyahu-pythagoras');
+  assert.equal(gameEntryFor('/g%61mes/achuzim/play'), '/games/achuzim');
+  assert.equal(gameEntryFor('/unexpected', '/games/[slug]/play'), '/teachers/games');
+  for (const game of ALL_GAMES) {
+    assert.equal(gameEntryFor(game.playPath), '/games/' + game.slug);
+    assert.equal(gameEntryFor('/games/' + game.slug), '/games/' + game.slug);
+  }
+
+  const document = 'private game body';
+  for (const { who, status, http, target } of [
+    { who: '', status: {}, http: 303, target: '/teachers/login?returnTo=%2Fgames%2Fachuzim' },
+    { who: TEACHER, status: { active: false }, http: 200, target: null },
+    { who: TEACHER, status: { active: true, plan: 'monthly', expiresAt: new Date(NOW - 1000).toISOString() }, http: 200, target: null },
+    { who: TEACHER, status: () => new Response(null, { status: 503 }), http: 503, target: null },
+    { who: TEACHER, status: { active: true, plan: 'monthly', expiresAt: FUTURE }, http: 200, target: null },
+    { who: TEACHER, status: { active: true, plan: 'yearly', expiresAt: FUTURE }, http: 200, target: null },
+    { who: config.ownerUserId, status: { active: false }, http: 200, target: null },
+    { who: config.ownerUserId, status: { active: true, plan: 'yearly', expiresAt: FUTURE }, http: 200, target: null },
+  ]) {
+    const request = who ? signedIn(who) : new Request('https://www.noamdoronmath.co.il/games/achuzim/play');
+    const { options } = backend(who, status);
+    let serves = 0;
+    const response = await withPaidGameAccess(request, '/games/achuzim', async () => {
+      serves++;
+      return new Response(document, { headers: { 'cache-control': 'public' } });
+    }, (req, opts) => requirePaidTeacher(req, { ...options, ...opts }));
+    assert.equal(response.status, http);
+    assert.equal(response.headers.get('location'), target);
+    assert.equal(serves, http === 200 ? 1 : 0);
+    assert.equal((await response.text()).includes(document), http === 200);
+    for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) assert.equal(response.headers.get(name), value);
+  }
 });

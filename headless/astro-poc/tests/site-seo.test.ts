@@ -382,9 +382,12 @@ describe('SEO-1: worksheet viewer is noindex,follow without a canonical', () => 
   it('middleware serves the tagged shell for viewer URLs with a query', async () => {
     const mocks: Record<string, string> = {
       'astro:middleware': 'export const defineMiddleware = (handler) => handler;',
-      // Middleware also resolves the six purchase settings; empty here.
-      'astro:env/server': ['OTTERLY_API_KEY', 'GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY', 'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'NOAM_TEACHER_FILES_PRIVATE_KEY', 'CONTACT_BOT_INKBOX_KEY']
-        .map((name) => `export const ${name} = "";`).join(' '),
+      'astro:env/server': [
+        'OTTERLY_API_KEY', 'GROW_NEW_PURCHASES_OPEN', 'GROW_PAYMENT_URL_MONTHLY', 'GROW_PAYMENT_URL_YEARLY',
+        'GROW_PAYMENT_URL_YEARLY_390', 'GROW_PAYMENT_URL_DEC2026_MONTHLY', 'GROW_PAYMENT_URL_DEC2026_YEARLY',
+        'GROW_IPN_SECRET', 'NOAM_TEACHER_GRANT_SECRET', 'SUPABASE_URL', 'SUPABASE_ANON_KEY',
+        'NOAM_TEACHER_FILES_PRIVATE_KEY', 'CONTACT_BOT_INKBOX_KEY',
+      ].map((name) => `export const ${name} = "";`).join(' '),
       './lib/wixMedia': 'export const redirectTargetForSiteUgdPath = () => null;',
       './lib/redirects': 'export const resolveRedirect = () => null;',
     };
@@ -445,7 +448,7 @@ describe('SEO-1: sitemaps leave out 404, noindex and redirecting routes', () => 
     const generated = await generatedWixPagesModule();
     const filtered = filterWixPagesModuleSource(generated);
     assert.notEqual(filtered, generated, 'the current @wix/astro-pages module shape must be recognised');
-    const pages = ['/', '/404', '/search', '/teachers', '/teachers/login', '/teachers/start', '/teachers/generate', '/teachers/subscription', '/grade-7', '/worksheets']
+    const pages = ['/', '/404', '/search', '/teachers', '/teachers/login', '/teachers/start', '/teachers/generate', '/teachers/subscription', '/games', '/games/eliyahu-pythagoras', '/teachers/games', '/teachers/games/example', '/grade-7', '/worksheets']
       .map((path) => ({ path }));
     const runnable = filtered
       .replace(/^import \{ handlePages \} from .*$/m, `const handlePages = (_glob, added) => [...${JSON.stringify(pages)}, ...added];`)

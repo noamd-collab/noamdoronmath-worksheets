@@ -1,13 +1,18 @@
 ---
+import { GROW_PAYMENT_URL_PRIVATE_LESSON_200 } from 'astro:env/server';
+import { privateLessonPaymentUrl } from '../lib/privateLessonPayment';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CheckoutSecurity from '../components/CheckoutSecurity.astro';
 import business from '../data/business.json';
-import { PRIVATE_LESSON, PRIVATE_LESSON_PAYMENT_NOTE, privateLessonOfferText } from '../lib/privateLesson';
+import { PRIVATE_LESSON, privateLessonOfferText } from '../lib/privateLesson';
 export const prerender = false;
 
 // Checkout page of the private lesson: customer details and the terms consent
 // come first, and only then the customer moves on to the Grow payment page.
 // The details are checked in the browser and are not sent to this site or
 // stored by it; the payer details are entered on the payment page itself.
+const paymentUrl = Astro.locals.growNewPurchasesOpen === true ? privateLessonPaymentUrl(GROW_PAYMENT_URL_PRIVATE_LESSON_200) : null;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
 ---
 <BaseLayout
@@ -24,29 +29,35 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
     </nav>
 
     <header class="co-head">
-      <h1>שיעור פרטי עם נועם: פרטים ותשלום</h1>
+      <h1>הזמנת שיעור פרטי עם נועם</h1>
       <p class="co-lede">
-        ממלאים פרטים, מאשרים את התקנון וממשיכים לדף התשלום המאובטח. {PRIVATE_LESSON_PAYMENT_NOTE}.
+        <strong>{privateLessonOfferText()}</strong><br />
+        {paymentUrl ? 'משלמים פעם אחת. אחרי התשלום מתאמים עם נועם מועד לשיעור.' : 'ההזמנה המקוונת אינה זמינה כרגע. אפשר לפנות לנועם לתיאום שיעור.'}
       </p>
     </header>
 
     <!-- method="dialog": without the script below a submit does nothing, so the
          details can never be sent as a query string of this page. -->
-    <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={PRIVATE_LESSON.paymentUrl}>
-      <h2 class="co-sub">ההזמנה</h2>
-      <ul class="co-plans co-plans--list">
-        <li class="co-plan co-plan--static">
-          <span class="co-plan__body">
-            <span class="co-plan__name">שיעור פרטי במתמטיקה עם נועם דורון</span>
-            <span class="co-plan__note">{privateLessonOfferText()}</span>
-            <span class="co-plan__meta">תשלום אחד. אין חיוב חוזר. את מועד השיעור קובעים אחרי התשלום.</span>
-          </span>
-        </li>
-      </ul>
-
-      <h2 class="co-sub">פרטי הלקוח</h2>
+    <!-- The whole checkout form is shown also while online ordering is closed,
+         so the customer and the payment provider's site review see every field,
+         the consent and the terms before payment. Without a payment address the
+         button checks the details and the consent, then says that ordering is
+         not open yet, and nothing leaves the page. -->
+    <form class="co-form" method="dialog" novalidate data-lesson-form data-payment-url={paymentUrl}>
+      <CheckoutSecurity checkout="lesson" />
+      <h2 class="co-sub">פרטים להזמנת השיעור</h2>
       <p class="co-hint">
-        כל השדות חובה. הפרטים אינם נשמרים באתר; את פרטי המשלם מזינים גם בדף התשלום של Grow.
+        כל השדות חובה. הפרטים נשארים בדפדפן. בשלב התשלום ממלאים את פרטי המשלם גם ב־Grow.
+      </p>
+      <p class="co-hint co-privacy" data-privacy-notice>
+        <strong>מסירת הפרטים ופרטיות.</strong>
+        הפרטים בטופס הזה נבדקים בדפדפן בלבד: הם לא נשלחים לאתר ולא נשמרים בו.
+        את פרטי המשלם ממלאים בדף התשלום של Grow, ספק הסליקה, ואת מועד השיעור קובעים אחרי התשלום במערכת לתיאום מועדים.
+        אין חובה חוקית למסור את הפרטים, אבל בלעדיהם אי אפשר לשלם ולתאם שיעור.
+        הם משמשים לתשלום, להפקת מסמך מס, לתיאום השיעור ולטיפול בביטול או בהחזר, ומגיעים ל־Grow, למערכת תיאום המועדים ולנועם.
+        בעל השליטה במאגר: {business.name}, <a href={`mailto:${business.email}`}>{business.email}</a>.
+        יש לך זכות לעיין במידע עליך ולבקש לתקן אותו (סעיפים 13 ו־14 לחוק הגנת הפרטיות).
+        <a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>
       </p>
 
       <div class="co-grid">
@@ -101,17 +112,28 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
         </label>
       </div>
 
+      <p class="co-hint" data-delivery-note>
+        <strong>אספקה וביטול.</strong>
+        משלמים מראש, ואחרי התשלום קובעים את מועד השיעור מתוך המועדים הפנויים. השיעור ניתן במועד שנקבע.
+        בתוך 14 יום מההזמנה אפשר לבטל שיעור שלא נקבע, או שיעור שנקבע עד שני ימי עסקים לפני מועדו, בניכוי דמי ביטול של 5%; אחר כך אין החזר. שיעור שנקבע אפשר להעביר עד 24 שעות לפני מועדו, בלי עלות.
+        <a href="/delivery" target="_blank" rel="noopener">מדיניות אספקת השירות</a>
+      </p>
+
       <div class="co-summary" aria-live="polite">
         <span>סה״כ לתשלום</span>
         <strong>{priceLabel}</strong>
       </div>
 
       <button class="co-submit" type="submit">מעבר לתשלום מאובטח</button>
+      {!paymentUrl && (
+        <p class="co-hint" data-purchase-closed-note>
+          ההזמנה המקוונת עדיין לא נפתחה, ולכן אי אפשר לשלם כרגע. לחיצה על הכפתור בודקת את הפרטים ואת אישור התקנון בלבד.
+          הפרטים שבטופס לא נשלחים ולא נשמרים, ולא מתבצע חיוב. לתיאום שיעור אפשר לפנות לנועם בטלפון
+          <a href={`tel:${business.phoneHref}`}>{business.phone}</a> או בדוא״ל
+          <a href={`mailto:${business.email}`}>{business.email}</a>.
+        </p>
+      )}
 
-      <p class="co-pay">
-        התשלום מתבצע בדף התשלום של Grow, חברת תשלומים בעלת רישיון מרשות ניירות ערך. אמצעי התשלום הזמינים
-        מוצגים שם לפני אישור העסקה. איננו רואים ואיננו שומרים את פרטי הכרטיס או החשבון.
-      </p>
       <noscript>
         <p class="co-status" data-state="error">כדי להמשיך לתשלום צריך להפעיל JavaScript בדפדפן.</p>
       </noscript>
@@ -172,7 +194,11 @@ const priceLabel = `${PRIVATE_LESSON.priceIls} ₪ כולל מע״מ`;
 
         // The details stay in this page: nothing is added to the payment address.
         const paymentUrl = form.getAttribute('data-payment-url');
-        if (!paymentUrl) return;
+        if (!paymentUrl) {
+          status.textContent = 'הפרטים תקינים ואישור התקנון נקלט, אבל ההזמנה המקוונת עדיין לא נפתחה. הפרטים לא נשלחו ולא נשמרו, ולא בוצע חיוב.';
+          status.setAttribute('data-state', 'error');
+          return;
+        }
         status.textContent = 'מעבירים אותך לדף התשלום…';
         window.location.assign(paymentUrl);
       });

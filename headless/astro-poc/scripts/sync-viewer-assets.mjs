@@ -33,9 +33,11 @@ export function ensureHeadlessLearningSessionLogout(source) {
 export function ensureHeadlessLearningBootVersion(source) {
   const script = /(['"])noam-learning\.js(?:\?v=[A-Za-z0-9._-]+)?\1/g;
   if (!script.test(source)) throw new Error('Learning boot script reference missing');
-  return source.replace(script, "'noam-learning.js?v=20261114-edition-learning1'");
+  return source.replace(script, "'noam-learning.js?v=20261204-site-account-1'");
 }
 
+// Headless owns its learning client and lazy SDK boot loader. The GitHub copies
+// use a different sign-in and redirect flow. Leave the site versions in public/.
 const FILES = [
   'worksheet-viewer-noam.html',
   'learning.html',
@@ -47,11 +49,9 @@ const FILES = [
   'noam-geometry-guides.js',
   'noam-glossary-curriculum.js',
   'noam-glossary.js',
-  'noam-learning-boot.js',
   'noam-learning-catalog.js',
   'noam-learning-config.js',
   'noam-learning-core.js',
-  'noam-learning.js',
   'noam-local-visual.js',
   'noam-learning.css',
 ];
@@ -123,6 +123,28 @@ export function ensureHeadlessLearningChrome(html) {
     throw new Error('Failed to ensure Headless learning logo');
   }
   return learning;
+}
+
+// The standalone GitHub copies have no same-origin account service. Add the
+// launcher and its assets only to the site-hosted copies during a sync.
+export function addHeadlessSiteAccount(html) {
+  const slot = '<span data-site-account></span>';
+  const stylesheet = '<link rel="stylesheet" href="/site-account.css?v=20261204-2">';
+  const auth = '<script src="/site-account-auth.js?v=20261204-2" defer></script>';
+  const menu = '<script src="/site-account.js?v=20261204-2" defer></script>';
+  if (!html.includes(slot)) {
+    const learningHeader = /<header class="nl-header(?: exact-header)?">/;
+    const viewerBrand = /<header class="exact-viewer-header">\s*<a\b[^>]*>[\s\S]*?<\/a>/;
+    const anchor = learningHeader.test(html) ? learningHeader : viewerBrand;
+    if (!anchor.test(html)) throw new Error('Missing site account header in the learning or viewer shell');
+    html = html.replace(anchor, (match) => match + '\n  ' + slot);
+  }
+  if (!html.includes(stylesheet)) html = html.replace('</head>', stylesheet + '\n</head>');
+  if (!html.includes(auth)) html = html.replace('</head>', auth + '\n</head>');
+  if (!html.includes(menu)) html = html.replace('</body>', menu + '\n</body>');
+  const boot = /(<script src="noam-learning-boot\.js)(?:\?v=[A-Za-z0-9._-]+)?(" defer><\/script>)/;
+  if (!boot.test(html)) throw new Error('Missing Headless learning boot reference');
+  return html.replace(boot, '$1?v=20261204-site-account-1$2');
 }
 
 const isDirectRun =
@@ -198,6 +220,13 @@ html = html.replace(
   /var BASE =\s*"https:\/\/www\.noamdoronmath\.co\.il\/_files\/ugd\/d8e7ad_";/,
   'var BASE =\n  "https://static.wixstatic.com/ugd/d8e7ad_";'
 );
+// Display, print and download use the same PDF selected by the viewer.
+const correctedPdfIds = Object.keys(JSON.parse(readFileSync(join(pocRoot, 'src/data/worksheet-pdf-corrections.json'), 'utf8'))).sort();
+const pdfResolver = 'function noamWorksheetPdfUrl(v){\n';
+if (html.split(pdfResolver).length !== 2) throw new Error('Expected one worksheet PDF resolver');
+html = html.replace(pdfResolver, pdfResolver +
+  '  if (' + JSON.stringify(correctedPdfIds) + '.includes(v)) return "/worksheet-pdfs/corrections/" + v + ".pdf";\n');
+
 if (!html.includes('static.wixstatic.com/ugd/d8e7ad_')) {
   throw new Error('Viewer PDF BASE was not rewritten to Wix Media CDN');
 }
@@ -420,7 +449,7 @@ html = html.replaceAll(
   'href="/learning.html"'
 );
 
-writeFileSync(viewerPath, html);
+writeFileSync(viewerPath, addHeadlessSiteAccount(html));
 
 const learningPath = join(pub, 'learning.html');
 let learning = readFileSync(learningPath, 'utf8');
@@ -437,7 +466,7 @@ learning = learning.replaceAll(
 );
 // M37 בס״ד plus the cropped logo. Re-inject after the upstream copy.
 learning = ensureHeadlessLearningChrome(learning);
-writeFileSync(learningPath, learning);
+writeFileSync(learningPath, addHeadlessSiteAccount(learning));
 
 // M36: learning.js PDF construction → CDN (cutover-safe).
 const learningJsPath = join(pub, 'noam-learning.js');
@@ -449,8 +478,7 @@ learningJs = learningJs.replaceAll(
   'https://static.wixstatic.com/ugd/d8e7ad_'
 );
 writeFileSync(learningJsPath, learningJs);
-// FILES also copies the upstream boot loader. Keep its Headless script version
-// aligned so a later sync cannot restore a cached pre-logout-bridge client.
+// Keep the site loader's client version aligned with the HTML entry points.
 const learningBootPath = join(pub, 'noam-learning-boot.js');
 writeFileSync(learningBootPath, ensureHeadlessLearningBootVersion(readFileSync(learningBootPath, 'utf8')));
 

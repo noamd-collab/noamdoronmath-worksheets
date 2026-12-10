@@ -54,8 +54,36 @@ const aiEntryDelta = JSON.parse(aiEntryDeltaText) as {
   file: string; baselineSha256: string; hunks: {before: string; after: string}[];
 };
 
+function reverseAccountEdits(source: string, edits: ReadonlyArray<readonly [string, string]>): string {
+  for (const [current, previous] of edits) {
+    const parts = source.split(current);
+    assert.equal(parts.length, 2, 'one exact site account change: ' + current.slice(0, 90));
+    source = parts.join(previous);
+  }
+  return source;
+}
+
+function beforeSiteAccountShell(file: string, source: string): string {
+  const learning = file === 'public/learning.html';
+  const anchor = learning ? '<header class="nl-header exact-header">\n' : '  <nav aria-label="ראשי">';
+  const slot = '  <span data-site-account></span>\n';
+  return reverseAccountEdits(source, [
+    [learning ? anchor + slot : slot + anchor, anchor],
+    ['<link rel="stylesheet" href="/site-account.css?v=20261204-2">\n' +
+     '<script src="/site-account-auth.js?v=20261204-2" defer></script>\n</head>', '</head>'],
+    ['<script src="/site-account.js?v=20261204-2" defer></script>\n</body>', '</body>'],
+    ['<script src="noam-learning-boot.js?v=20261204-site-account-1" defer></script>',
+     '<script src="noam-learning-boot.js?v=20261114-edition-learning1" defer></script>'],
+  ]);
+}
+
 function beforeWorksheetAiEntry(file: string, content: string): string {
   if (file !== aiEntryDelta.file) return content;
+  // The headless viewer serves the reviewed reprints (G7-T15 and the December audit fixes) from the site.
+  const correction = '  if (["020e644457d94727938bbfddfc9ac7a7","07a64e423dc04a5e8c1afca0e5fd2378","13d2014e544a48fd9fb7301ee8b446e2","1890a0b2a77a48188a9a006af51d4ea6","1c0d862537914450946324c8a145af04","1c552950aa7043ff8c3f108798173c46","252d99e8b51d45e58a42714dd0e90fd4","2a6385d4e649433e89a2636d05be7e99","2b1d3056caa1496b863765c957d2f942","34fc04b2cbaa43d1ab142bf0a7f3eb3b","3cdf0cf512904354ba68a36728f246b7","41840861c0a4494f94f3a54fbd4d9943","41d812848a9b439c8c4c330a838e6616","4732bc82d5cb4976b0413b8ac1524595","4776eb8d58fd4a75b66820018b897e17","5e2500ea4a014e849977fc098ea9a835","60f35183946a43b4b718b6863df0eb9a","6b56a4db3e244387b12d7cf0bed3b55c","6b881f71dde74793a25ae8568c8aeeb2","70d353417c37451f8742b12fa3502850","7ce31c71cf7740d2b1b9452592eed853","863ebe2f492444358f2c9de7562084b2","86643d62d70443f6bef326fcbb673ab0","8970e00541ec4234bed08535fa14f392","90d77da84da74766aa7d844e5fd3faaa","9b91eb7cc20b4ad9bc48ac99c4ac87cc","af4c2da1ae18423087edf01b8e1f36d6","bf0b89ae4eb8453e9291d2834ab3c3f3","cecd744033ff487bbca173c75c8d9948","d5d8a3ba151d47ef8e9159956ecb5263","d80559e91b1e45848a6421eceb6bd24c","d86464b69435428dbd1666876f284fd1","dbfe708e32bb40579124db1987eed6eb","e1b7865746774b6a9a8293985626c15d","e67e7e378ebd44af9750988b85d1295e","ec2be9496a7d44c98e9ad618639b38d6","eeb2abc7a2074cd1901c2c800cd305bb","f2d78978ee4b4674868c14eca5f8e535"].includes(v)) return "/worksheet-pdfs/corrections/" + v + ".pdf";\n';
+  assert.equal(content.split(correction).length, 2, 'one reviewed PDF routing change for every corrected worksheet');
+  content = content.replace(correction, '');
+  content = beforeSiteAccountShell(file, content);
   for (const {before, after} of aiEntryDelta.hunks) {
     const parts = content.split(after);
     assert.equal(parts.length, 2, 'one exact worksheet AI-entry hunk');
@@ -226,8 +254,43 @@ function beforeAddonsNav(file: string, content: string): string {
   }
   return content;
 }
+// Noam, 4 Dec 2026: the למורים item is a filled pill with the teacher mark.
+// Reverse only that label and its cache key; the games rainbow stays as it was.
+function beforeTeachersNavMark(file: string, content: string): string {
+  if (file !== 'public/learning.html') return content;
+  const pairs: Array<[string, string]> = [
+    ['noam-learning.css?v=20261205-teachers-pill', 'noam-learning.css?v=20261129-header-launch'],
+    [
+      '<a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers"><span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>',
+      '<a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>',
+    ],
+  ];
+  for (const [after, before] of pairs) {
+    assert.equal(content.split(after).length, 2, 'one exact teachers nav mark');
+    content = content.replace(after, before);
+  }
+  // Noam, 5 Dec 2026: למורים sits immediately after אודותינו. Put that link
+  // back after מתמטיקה לתיכון before the historical learning.html hashes.
+  const placed = '      <a href="/aboutus">אודותינו</a>\n      <a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>\n';
+  const former = '      <a href="/high-school-math">מתמטיקה לתיכון ↗</a>\n';
+  assert.equal(content.split(placed).length, 2, 'one exact teachers nav placement');
+  content = content.replace(placed, '      <a href="/aboutus">אודותינו</a>\n');
+  assert.equal(content.split(former).length, 2, 'one exact high-school nav anchor');
+  content = content.replace(
+    former,
+    former + '      <a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>\n',
+  );
+  return content;
+}
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
+    content = beforeTeachersNavMark(file, content);
+    content = beforeSiteAccountShell(file, content);
+    const toolsAnchor = '      <a href="/math-tools">כלים</a>';
+    const formerGamesAnchor = '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>';
+    assert.equal(content.includes(formerGamesAnchor), false, 'the games menu is now private');
+    assert.equal(content.split(toolsAnchor).length, 2);
+    content = content.replace(toolsAnchor, formerGamesAnchor + '\n' + toolsAnchor);
     const toolsLink = [
       [
         '      <a class="exact-nav-games" href="/games" aria-label="משחקים"><span class="exact-nav-rainbow" aria-hidden="true"><span>מ</span><span>ש</span><span>ח</span><span>ק</span><span>י</span><span>ם</span></span></a>\n      <a href="/math-tools">כלים</a>',
@@ -383,7 +446,33 @@ function beforeElementaryPrintIndex(content: string): string {
   return content;
 }
 
+function beforeSharedLearningAccount(file: string, content: string): string {
+  if (file === 'public/noam-learning-boot.js') {
+    const start = '  window.NoamEnsureSupabase = function (done) {\n';
+    return reverseAccountEdits(content, [
+      [start + '    if (window.NoamSiteAuth) {\n      window.NoamSiteAuth.loadSdk().then(done, done);\n      return;\n    }\n', start],
+      ["    s.src = 'noam-learning.js?v=20261204-site-account-1';", "    s.src = 'noam-learning.js?v=20261114-edition-learning1';"],
+    ]);
+  }
+  if (file !== 'public/noam-learning.js') return content;
+  const createClient = "window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce',storageKey:'noam-learning-auth-v1',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})";
+  const signIn = ' async function signInWithGoogle(){\n';
+  const logoutButton = "   authBox.append(button('התנתקות',async function(){";
+  const localLogout = "var r=await client.auth.signOut({scope:'local'});if(r.error){fail();return;}tell('התנתקתם. מוצגים כעת רק הסימונים המקומיים במכשיר.');}";
+  const bridge = "if(event==='SIGNED_OUT')fetch('/api/teacherSession',";
+  return reverseAccountEdits(content, [
+    ['return window.NoamGoogleClient||(window.NoamGoogleClient=' + createClient.replace('detectSessionInUrl:true', 'detectSessionInUrl:portalMode') + ');', 'return ' + createClient + ';'],
+    [signIn + "  if(signInPending||engine.snapshot().user)return;\n" +
+     "  if(window.NoamSiteAuth){try{await window.NoamSiteAuth.signIn();}catch(e){tell('לא הצלחנו לפתוח את הכניסה בגוגל. אפשר להמשיך ללא כניסה.');}return;}\n", signIn],
+    [logoutButton + "if(window.NoamSiteAuth){try{await window.NoamSiteAuth.signOut();}catch(e){fail();}return;}" + localLogout + ",'nl-legacy-logout'));",
+     logoutButton + localLogout + '));'],
+    ["   if(event==='SIGNED_OUT'&&window.NoamSiteAuth){if(!window.NoamSiteAuth.isChanging())window.NoamSiteAuth.externalSignOut().catch(function(){});}\n   else " + bridge,
+     '   ' + bridge],
+  ]);
+}
+
 function beforeActivation(file: string, content: string): string {
+  content = beforeSharedLearningAccount(file, content);
   if (file === 'public/noam-learning.js') {
     // Only the shared worksheet's progress lookup changed for grade 9 review.
     const selectPlacement = [
@@ -525,7 +614,9 @@ const protectedFiles: Record<string, string> = {
   // Removing those five exact lines restores bf7bb941; no key is committed,
   // and tests/env-schema-parity.test.ts keeps the preview config in step.
   // This is a reviewed configuration change, not a regen.
-  'astro.config.mjs': '50ceb92c0fdc63420f9d576d8b2997e09e36445f2ee24d5171ea778473fd87a2',
+  // December pricing adds three optional server-side Grow checkout links. Removing
+  // their declarations restores 50ceb92c; no other configuration changed.
+  'astro.config.mjs': 'a2e0048fb83b5363e079c82a1233518afd278f1b7ca7ad3df49ebbcc8978d9d7',
   // Noam requested restoring main's reviewed native PDF catalog on baseline
   // (30 October 2026), keeping the baseline Hebrew title corrections.
   // G9 PDF v2, G8 PDF v2 (two c2 levels), and G7 PDF v2.
@@ -599,6 +690,36 @@ describe('exact-design protected live-baseline boundaries', () => {
   for (const [file, expected] of Object.entries(protectedFiles)) {
     it(`preserves ${file}`, () => {
       let content = beforeActivation(file, read(file));
+      if (file === 'astro.config.mjs') {
+        // Reverse the one lesson checkout setting before checking the December pricing baseline.
+        const yearly = "      GROW_PAYMENT_URL_YEARLY_325: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        const release = "      GROW_NEW_PURCHASES_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        const lesson = "      GROW_PAYMENT_URL_PRIVATE_LESSON_200: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        // Noam, 3 Dec 2026: after the launch the regular yearly product is the 399 one, so its link replaces the 325 one.
+        const yearly390 = yearly.replace('GROW_PAYMENT_URL_YEARLY_325', 'GROW_PAYMENT_URL_YEARLY_390');
+        assert.equal(content.split(yearly390).length, 2, 'the 390 yearly link is declared once, in place of the 325 one');
+        content = content.replace(yearly390, yearly);
+        assert.equal(content.split(yearly + release + lesson).length, 2, 'the lesson link is declared once beside the existing Grow links');
+        content = content.replace(yearly + release + lesson, yearly);
+        // Noam, 4 Dec 2026: Grow's payment notification can arrive form-encoded, so
+        // Astro's cross-site form check runs in src/middleware.ts instead, with one
+        // exemption (src/lib/originCheck.ts, tests/origin-check.test.ts). Strip only
+        // that exact setting and its two comment lines.
+        const originCheck =
+          "  // Astro's cross-site form check runs in src/middleware.ts instead (same rule,\n" +
+          "  // src/lib/originCheck.ts), so that Grow's payment notification can be exempt.\n" +
+          '  security: { checkOrigin: false },\n';
+        assert.equal(content.split(originCheck).length, 2, 'the cross-site form check is switched off once, with its comment');
+        content = content.replace(originCheck, '');
+        // Page rate limit. Optional worker env. Unset stays log and never blocks.
+        // Removing this comment and the two keys restores the hash above.
+        const pageRate =
+          '      // Page/PDF rate limit on the worker fetch hook. Unset = log (never blocks).\n' +
+          "      PAGE_RATE_LIMIT_MODE: envField.string({ context: 'server', access: 'secret', optional: true }),\n" +
+          "      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
+        assert.equal(content.split(pageRate).length, 2, 'the page rate limit env is declared once');
+        content = content.replace(pageRate, '');
+      }
       if (file === 'src/data/catalog.v1.json') {
         // Noam's elementary renewal adds exactly these four grade-one editions.
         // Strip only that reviewed addition, then require the complete prior
@@ -762,7 +883,12 @@ describe('exact-design protected live-baseline boundaries', () => {
     // G-6NF6B915E2) for the NoamDoronMath web stream. The tag renders only on
     // the production hosts (showAnalytics guard), never on preview or dev.
     // Explicit analytics addition — reviewed, not a silent regen.
-    assert.equal(sha256(head), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
+    const seoSlot = '    <slot name="seo-tags" />\n';
+    const accountAssets = seoSlot +
+      '    <link rel="stylesheet" href="/site-account.css?v=20261204-2" />\n' +
+      '    <script is:inline src="/site-account-auth.js?v=20261204-2" defer></script>\n';
+    assert.equal(head.split(accountAssets).length, 2, 'one account stylesheet and session bridge after the SEO slot');
+    assert.equal(sha256(head.replace(accountAssets, seoSlot)), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {
