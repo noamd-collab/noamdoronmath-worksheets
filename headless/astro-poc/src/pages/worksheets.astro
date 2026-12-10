@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { WorksheetsClient } from '../components/WorksheetsClient';
+import { catalogForWorksheetsClient } from '../lib/catalog/clientCatalog';
 import { loadCatalog } from '../lib/catalog/loadCatalog';
 import { topicPageHrefByCatalogTopic } from '../lib/elementaryTopicNav';
 import { familyOf, resolveWorksheetsGrade, worksheetsHref, type GradeNum } from '../lib/grades';
@@ -133,7 +134,7 @@ const initialUrlState = {
       <main>
         <WorksheetsClient
           client:load
-          catalog={catalog}
+          catalog={catalogForWorksheetsClient(catalog, grade!)}
           grade={grade!}
           gradeEntry={gradeEntry!}
           familyGrades={familyGrades}
