@@ -322,7 +322,7 @@ def author_and_render(remote, job, target, lost, enable_skill_revision, *, claim
             raise RuntimeError('JOB_LEASE_LOST')
 
     from provider import author_provider
-    if author_provider() == 'openai':
+    if author_provider() in ('openai', 'zai'):
         from lean_worker_runner import author_and_render_lean_job
         try:
             try:
@@ -626,7 +626,9 @@ def load_env(path):
     allowed={'QWEN_API_KEY','DASHSCOPE_API_KEY','QWEN_BASE_URL','QWEN_MODEL','TEACHER_GENERATION_SERVICE_KEY','ELEMENTARY_SKILL_PATH','MIDDLE_SKILL_PATH',
              'LEAN_SKILL_PATH','LEAN_MIDDLE_SKILL_PATH',
              # The author switch and the selected provider's own credential and model (provider.author_config).
-             'TEACHER_AUTHOR_PROVIDER','GEMINI_API_KEY','GEMINI_MODEL','OPENAI_API_KEY','OPENAI_MODEL'}
+             'TEACHER_AUTHOR_PROVIDER','GEMINI_API_KEY','GEMINI_MODEL','OPENAI_API_KEY','OPENAI_MODEL',
+             'ZAI_API_KEY','ZAI_OAUTH_TOKEN','ZAI_REFRESH_TOKEN','ZAI_MODEL','ZAI_BASE_URL','ZAI_REASONING_EFFORT',
+             'TEACHER_FALLBACK_PROVIDER','TEACHER_PARALLEL_AUTHOR','TEACHER_DISABLE_FAST_COORDINATE'}
     for line in Path(path).read_text().splitlines():
         if not line.strip() or line.lstrip().startswith('#') or '=' not in line:continue
         key,value=line.split('=',1);key=key.strip()
@@ -667,16 +669,25 @@ def run_worker(args, shutdown):
         print(json.dumps({'event':'worker_not_ready'}),flush=True)
         raise SystemExit(1)
     root=Path(args.work_dir).resolve();root.mkdir(parents=True,exist_ok=True);root.chmod(0o700)
+    idle_seconds=max(0.0,min(300.0,float(getattr(args,'idle_seconds',0.0) or 0.0)))
+    poll_seconds=max(0.5,min(60.0,float(getattr(args,'poll_seconds',5.0) or 5.0)))
+    idle_deadline=time.monotonic()+idle_seconds
+    last_heartbeat=0.0
     while not shutdown.is_set():
         try:
-            check_transport(remote)
+            now_mono=time.monotonic()
+            need_hb=(last_heartbeat==0.0) or (now_mono-last_heartbeat>=20.0)
+            if need_hb:
+                check_transport(remote)
             if shutdown.is_set():return
             rows=remote.call('/rest/v1/rpc/claim_teacher_generation_job','POST',{})
             if not isinstance(rows,list) or len(rows)>1 or (rows and not isinstance(rows[0],dict)):
                 raise RuntimeError('QUEUE_NOT_READY')
             # A recurring claim failure must never keep the UI "online".
             # Existing heartbeats expire after 90 seconds on the website.
-            heartbeat(remote)
+            if need_hb or rows:
+                heartbeat(remote)
+                last_heartbeat=time.monotonic()
             if rows:
                 # A signal may arrive while the claim is in flight. Finish that
                 # owned job; its separate lease-renewal event stays untouched.
@@ -691,15 +702,22 @@ def run_worker(args, shutdown):
                     detail=getattr(e,'job_failure',None) or failure_detail(e,None)
                     print(json.dumps({'event':'generation_failed','jobId':job.get('id'),'code':code,**detail}),flush=True)
                 else:print(json.dumps({'event':'generation_needs_review','jobId':job['id']}),flush=True)
-            if args.once:return
+                if args.once:return
+            if args.once:
+                rem=idle_deadline-time.monotonic()
+                if rem<=0:return
+                shutdown.wait(min(poll_seconds,max(0.1,rem)))
+                continue
         except Exception:
             print(json.dumps({'event':'worker_unavailable'}),flush=True)
             if args.once:raise SystemExit(1)
-        shutdown.wait(5)
+        shutdown.wait(poll_seconds)
 
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--env-file',action='append',default=[]);p.add_argument('--work-dir');p.add_argument('--once',action='store_true')
+    p.add_argument('--idle-seconds',type=float,default=0.0,help='Optional warm polling window in seconds when --once finds an empty queue')
+    p.add_argument('--poll-seconds',type=float,default=5.0,help='Interval in seconds between queue polls')
     p.add_argument('--check-only',action='store_true',help='Check local runtime and remote schema/private bucket without claim, heartbeat, uploads or model calls')
     args=p.parse_args()
     if not args.check_only and not args.work_dir:p.error('--work-dir is required unless --check-only')

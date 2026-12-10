@@ -3,9 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TEACHER_PRIVATE_HEADERS } from '../../lib/teacherAccess';
 import { requirePaidTeacher, TEACHER_PURCHASE_PATH } from '../../lib/teacherEntitlement';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
-import { PAID_GENERATION_OPEN } from '../../lib/teacherLandingContent';
+import { worksheetGeneratorAllowed } from '../../lib/teacherLandingContent';
 export const prerender = false;
-// Paid tool: the generator and the saved drafts open only for a paid account or the owner.
+// The generator and its saved drafts open only for Noam's verified Google address.
 const access = await requirePaidTeacher(Astro.request, { bind: true });
 const historyRequested = Astro.url.searchParams.get('view') === 'history';
 const returnTo = historyRequested ? '/teachers/generate?view=history' : '/teachers/generate';
@@ -16,9 +16,9 @@ if (!access.ok && access.status !== 403) return new Response(null, {status: acce
 for (const [key,value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(key,value);
 if (!access.ok) Astro.response.status = 403;
 const subscription = access.ok ? describeSubscription(access, Date.now()) : null;
-// While the generator is closed to subscribers (Noam, 3 Dec 2026) a paying
-// teacher sees only «בקרוב!!!»; the owner keeps the generator.
-const locked = access.ok && access.entitlement !== 'owner' && !PAID_GENERATION_OPEN;
+// Noam, 8 Dec 2026: the generator stays closed for every account except his.
+// A paying teacher, including during a trial, sees only «בקרוב!!!».
+const locked = access.ok && !worksheetGeneratorAllowed(access);
 ---
 <BaseLayout companionTeacher={access.ok} title={access.ok ? 'יצירת דף לשיעור | אזור המורים' : 'התחברות ליצירת דפי עבודה | אזור המורים'} description="יצירת טיוטת דף לפי נושא ופרטי השיעור." activeNav="teachers" skipHref="#generation" noindex>
  {access.ok && !locked ? <Fragment>

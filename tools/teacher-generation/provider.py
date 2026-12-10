@@ -8,9 +8,10 @@ import json
 import os
 import re
 import ssl
+import threading
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from urllib.request import Request, HTTPRedirectHandler, HTTPSHandler, build_opener
 from validation import MAX_JSON_BYTES, GenerationError, exact, integer, reject, validate_lesson, validate_model
 from author_quality import prepare_didactics
@@ -36,11 +37,20 @@ def qwen_chat_url(base):
 # Provider switch. Unset or empty keeps the unchanged Qwen path. Gemini has one
 # fixed OpenAI-compatible endpoint and a closed model list.
 AUTHOR_PROVIDER_ENV='TEACHER_AUTHOR_PROVIDER'
-AUTHOR_PROVIDERS=('qwen','gemini','openai')
+AUTHOR_PROVIDERS=('qwen','gemini','openai','zai')
 GEMINI_CHAT_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 GEMINI_MODELS=('gemini-3.8-flash',)
 OPENAI_CHAT_URL='https://api.openai.com/v1/chat/completions'
 OPENAI_MODELS=('gpt-6.1-terra','gpt-6.1-sol','gpt-5-mini')
+ZAI_CODING_CHAT_URL='https://api.z.ai/api/coding/paas/v4/chat/completions'
+ZAI_ANTHROPIC_MESSAGES_URL='https://api.z.ai/api/anthropic/v1/messages'
+ZAI_ALLOWED_URLS=(ZAI_CODING_CHAT_URL,ZAI_ANTHROPIC_MESSAGES_URL)
+ZAI_API_ORIGIN='https://api.z.ai'
+ZAI_AUTH_LOGIN_URL='https://api.z.ai/api/auth/z/login'
+ZAI_CUSTOMER_INFO_URL='https://api.z.ai/api/biz/customer/getCustomerInfo'
+ZAI_MODELS=('glm-5.3-flash','GLM-5.3-Flash','glm-5.1','glm-5-turbo')
+ZAI_EFFORTS=('max','high','medium','low')
+ZAI_OAUTH_PREFIX='zcode-oauth:'
 GEMINI_REPLY_RULE=(
     ' Reply with exactly one JSON object and nothing else. It must conform to sourceSchema in the user '
     'message: the same field names, every required field, the exact array lengths and no other fields. '
@@ -56,13 +66,22 @@ def author_provider():
     return name
 
 
-def author_config(api_key=None, base_url=None, model=None):
-    """Return (key, chat URL, model id) for the selected provider, or fail closed.
+def _zai_effort():
+    effort=(os.environ.get('ZAI_REASONING_EFFORT') or 'max').strip().lower()
+    if effort not in ZAI_EFFORTS:
+        reject('PROVIDER_CONFIG_INVALID','ZAI reasoning effort must be one of max, high, medium, low')
+    return effort
+
+
+def author_config_for(selected, api_key=None, base_url=None, model=None):
+    """Return (key, chat URL, model id) for one explicit provider, or fail closed.
 
     Each provider reads only its own credential, so one provider's key can
     never be sent to the other provider's host.
     """
-    selected=author_provider()
+    selected=(selected or '').strip().lower()
+    if selected not in AUTHOR_PROVIDERS:
+        reject('PROVIDER_CONFIG_INVALID','Author provider must be one of qwen, gemini, openai, zai')
     if selected=='gemini':
         # Explicit Qwen-style arguments are refused, never forwarded to Google.
         if api_key is not None or base_url is not None:
@@ -84,6 +103,26 @@ def author_config(api_key=None, base_url=None, model=None):
         if chosen not in OPENAI_MODELS:
             reject('PROVIDER_CONFIG_INVALID','OpenAI model is outside the closed allowlist')
         return key,OPENAI_CHAT_URL,chosen
+    if selected=='zai':
+        if api_key is not None or base_url is not None:
+            reject('PROVIDER_CONFIG_INVALID','ZAI uses its dedicated credential and fixed Coding Plan endpoint')
+        oauth_token=(os.environ.get('ZAI_OAUTH_TOKEN') or '').strip()
+        raw_api_key=(os.environ.get('ZAI_API_KEY') or '').strip()
+        if not oauth_token and not raw_api_key:
+            reject('PROVIDER_NOT_CONFIGURED','Configure ZAI_OAUTH_TOKEN or ZAI_API_KEY on the private worker')
+        raw_base=(os.environ.get('ZAI_BASE_URL') or '').strip()
+        if raw_base:
+            if raw_base not in ZAI_ALLOWED_URLS:
+                reject('PROVIDER_CONFIG_INVALID','ZAI base URL is outside the closed allowlist')
+            target=raw_base
+        else:
+            target=ZAI_ANTHROPIC_MESSAGES_URL if oauth_token else ZAI_CODING_CHAT_URL
+        default_model='GLM-5.3-Flash' if target==ZAI_ANTHROPIC_MESSAGES_URL else 'glm-5.3-flash'
+        chosen=model or os.environ.get('ZAI_MODEL') or default_model
+        if chosen not in ZAI_MODELS:
+            reject('PROVIDER_CONFIG_INVALID','ZAI model is outside the closed allowlist')
+        _zai_effort()
+        return (ZAI_OAUTH_PREFIX+oauth_token if oauth_token else raw_api_key),target,chosen
     key=api_key or os.environ.get('QWEN_API_KEY') or os.environ.get('DASHSCOPE_API_KEY')
     base=base_url or os.environ.get('QWEN_BASE_URL')
     chosen=model or os.environ.get('QWEN_MODEL')
@@ -93,6 +132,11 @@ def author_config(api_key=None, base_url=None, model=None):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}',chosen):
         reject('PROVIDER_CONFIG_INVALID','Invalid configured Qwen model')
     return key,target,chosen
+
+
+def author_config(api_key=None, base_url=None, model=None):
+    """Return (key, chat URL, model id) for the selected provider, or fail closed."""
+    return author_config_for(author_provider(),api_key=api_key,base_url=base_url,model=model)
 
 
 def author_body(target, body, example=None):
@@ -115,6 +159,80 @@ def author_body(target, body, example=None):
         if opts is not None and not isinstance(opts,dict):
             reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
         return {**body,'stream':True,'stream_options':{**(opts or {}),'include_usage':True}}
+    if target==ZAI_CODING_CHAT_URL:
+        if not isinstance(body,dict):
+            reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
+        if body.get('stream') is True and body.get('response_format')=={'type':'json_object'} and isinstance(body.get('thinking'),dict):
+            return body
+        effort=_zai_effort()
+        form=body.get('response_format')
+        adapted={k:v for k,v in body.items() if k not in ('enable_thinking','response_format','max_completion_tokens','temperature','thinking','reasoning_effort')}
+        if isinstance(form,dict) and form.get('type')=='json_schema':
+            try:
+                schema=form['json_schema']['schema']
+                system,user=body['messages']
+                data=json.loads(user['content'])
+                if not isinstance(data,dict) or not isinstance(system['content'],str):
+                    raise ValueError()
+                data.setdefault('sourceSchema',schema)
+                if example is not None:
+                    data['replyExample']=example
+                sys_txt=system['content'] if GEMINI_REPLY_RULE in system['content'] else system['content']+GEMINI_REPLY_RULE
+                adapted['messages']=[{**system,'content':sys_txt},{**user,'content':json.dumps(data,ensure_ascii=False)}]
+            except (KeyError,TypeError,ValueError):
+                pass
+        opts=adapted.get('stream_options')
+        if opts is not None and not isinstance(opts,dict):
+            reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
+        adapted.update(
+            response_format={'type':'json_object'},
+            thinking={'type':'enabled'},
+            reasoning_effort=effort,
+            max_tokens=32768,
+            stream=True,
+            stream_options={**(opts or {}),'include_usage':True},
+        )
+        return adapted
+    if target==ZAI_ANTHROPIC_MESSAGES_URL:
+        if not isinstance(body,dict):
+            reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
+        if isinstance(body.get('system'),str) and isinstance(body.get('output_config'),dict) and body.get('stream') is True:
+            return body
+        effort=_zai_effort()
+        form=body.get('response_format')
+        msgs=list(body.get('messages') or [])
+        sys_parts=[]
+        user_msgs=[]
+        for m in msgs:
+            if not isinstance(m,dict):
+                reject('PROVIDER_CONFIG_INVALID','Authoring request cannot be adapted for the selected provider')
+            if m.get('role')=='system':
+                sys_parts.append(str(m.get('content') or ''))
+            else:
+                user_msgs.append(dict(m))
+        sys_txt='\n'.join(p for p in sys_parts if p)
+        if GEMINI_REPLY_RULE not in sys_txt:
+            sys_txt=(sys_txt+GEMINI_REPLY_RULE) if sys_txt else GEMINI_REPLY_RULE.strip()
+        if isinstance(form,dict) and form.get('type')=='json_schema' and user_msgs:
+            try:
+                schema=form['json_schema']['schema']
+                data=json.loads(user_msgs[-1]['content'])
+                if isinstance(data,dict):
+                    data.setdefault('sourceSchema',schema)
+                    if example is not None:
+                        data['replyExample']=example
+                    user_msgs[-1]={**user_msgs[-1],'content':json.dumps(data,ensure_ascii=False)}
+            except (KeyError,TypeError,ValueError):
+                pass
+        return {
+            'model':body.get('model'),
+            'max_tokens':32768,
+            'system':sys_txt,
+            'messages':user_msgs,
+            'thinking':{'type':'enabled','budget_tokens':12288},
+            'output_config':{'effort':effort},
+            'stream':True,
+        }
     if target!=GEMINI_CHAT_URL:
         return body
     form=body.get('response_format') if isinstance(body,dict) else None
@@ -662,43 +780,402 @@ def _read_openai_stream(response, deadline=None):
     return json.dumps(envelope,ensure_ascii=False).encode('utf-8')
 
 
+def _anthropic_envelope_from_message(msg):
+    """Normalize a non-streaming Anthropic Messages JSON object into the canonical envelope."""
+    model=msg.get('model') if isinstance(msg.get('model'),str) else None
+    raw_usage=msg.get('usage') if isinstance(msg.get('usage'),dict) else {}
+    usage={}
+    if type(raw_usage.get('input_tokens')) is int:
+        usage['input_tokens']=raw_usage['input_tokens']
+        usage['prompt_tokens']=raw_usage['input_tokens']
+    if type(raw_usage.get('output_tokens')) is int:
+        usage['output_tokens']=raw_usage['output_tokens']
+        usage['completion_tokens']=raw_usage['output_tokens']
+    if 'prompt_tokens' in usage and 'completion_tokens' in usage:
+        usage['total_tokens']=usage['prompt_tokens']+usage['completion_tokens']
+    sr=msg.get('stop_reason')
+    fr='stop' if sr in ('end_turn','stop_sequence') else 'length' if sr=='max_tokens' else ('other' if sr is not None else None)
+    text_parts=[]
+    for block in msg.get('content') if isinstance(msg.get('content'),list) else []:
+        if isinstance(block,dict) and block.get('type')=='text' and isinstance(block.get('text'),str):
+            text_parts.append(block['text'])
+    out={'usage':usage or None,'choices':[{'finish_reason':fr,'message':{'content':''.join(text_parts)}}]}
+    if model is not None:
+        out['model']=model
+    return json.dumps(out,ensure_ascii=False).encode('utf-8')
+
+
+def _read_anthropic_stream(response, deadline=None):
+    """Read an Anthropic Messages SSE stream into the canonical chat envelope."""
+    import io
+    headers=getattr(response,'headers',None)
+    ctype=(headers.get('Content-Type') or '') if hasattr(headers,'get') else ''
+    is_event_stream='text/event-stream' in ctype.lower()
+    if not callable(getattr(response,'readline',None)):
+        _check_stream_deadline(response,deadline)
+        raw=response.read(_SSE_WIRE_LIMIT+1)
+        _check_stream_deadline(response,deadline)
+        if not isinstance(raw,bytes):
+            return b''
+        if len(raw)>_SSE_WIRE_LIMIT:
+            reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+        lead=raw.lstrip()
+        if not is_event_stream and not lead.startswith(_SSE_PREFIXES):
+            try:
+                parsed=json.loads(raw)
+                if isinstance(parsed,dict) and isinstance(parsed.get('content'),list) and 'choices' not in parsed:
+                    return _anthropic_envelope_from_message(parsed)
+            except (ValueError,RecursionError):
+                pass
+            return raw
+        reader=io.BytesIO(raw)
+        pending=[]
+        wire_bytes=0
+    else:
+        reader=response
+        pending=[]
+        wire_bytes=0
+        if not is_event_stream:
+            while True:
+                _check_stream_deadline(response,deadline)
+                line=reader.readline(_SSE_LINE_LIMIT)
+                if not line:
+                    raw=b''.join(pending)
+                    try:
+                        parsed=json.loads(raw)
+                        if isinstance(parsed,dict) and isinstance(parsed.get('content'),list) and 'choices' not in parsed:
+                            return _anthropic_envelope_from_message(parsed)
+                    except (ValueError,RecursionError):
+                        pass
+                    return raw
+                if len(line)>=_SSE_LINE_LIMIT and not line.endswith(b'\n'):
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+                wire_bytes+=len(line)
+                if wire_bytes>_SSE_WIRE_LIMIT:
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+                pending.append(line)
+                stripped_lead=line.lstrip(b' \t\r\n\xef\xbb\xbf')
+                if not stripped_lead:
+                    continue
+                if stripped_lead.startswith(_SSE_PREFIXES):
+                    break
+                _check_stream_deadline(response,deadline)
+                rest=reader.read(MAX_JSON_BYTES+100_001)
+                _check_stream_deadline(response,deadline)
+                raw=b''.join(pending)+rest
+                try:
+                    parsed=json.loads(raw)
+                    if isinstance(parsed,dict) and isinstance(parsed.get('content'),list) and 'choices' not in parsed:
+                        return _anthropic_envelope_from_message(parsed)
+                except (ValueError,RecursionError):
+                    pass
+                return raw
+
+    pieces=[]
+    content_bytes=0
+    events=0
+    model=None
+    stop_reason=None
+    in_tokens=None
+    out_tokens=None
+    saw_event=False
+    saw_choice=False
+    malformed=False
+    stream_error=False
+    event_data=[]
+    event_bytes=0
+    first_line=True
+
+    def handle_event():
+        nonlocal events,model,stop_reason,in_tokens,out_tokens,saw_event,saw_choice,malformed,stream_error,content_bytes,event_bytes
+        if not event_data:
+            return False
+        payload=b'\n'.join(event_data)
+        event_data.clear()
+        event_bytes=0
+        if payload.strip()==b'[DONE]':
+            return True
+        events+=1
+        if events>_SSE_MAX_EVENTS:
+            reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+        try:
+            ev=json.loads(payload)
+        except (ValueError,RecursionError):
+            malformed=True
+            return True
+        if not isinstance(ev,dict):
+            malformed=True
+            return True
+        saw_event=True
+        etype=ev.get('type')
+        if etype=='error':
+            stream_error=True
+            return True
+        if etype=='message_start':
+            msg=ev.get('message')
+            if isinstance(msg,dict):
+                saw_choice=True
+                if isinstance(msg.get('model'),str) and msg['model']:
+                    model=msg['model']
+                u=msg.get('usage')
+                if isinstance(u,dict) and type(u.get('input_tokens')) is int:
+                    in_tokens=u['input_tokens']
+                if isinstance(u,dict) and type(u.get('output_tokens')) is int:
+                    out_tokens=u['output_tokens']
+        elif etype=='content_block_delta':
+            delta=ev.get('delta')
+            if isinstance(delta,dict) and delta.get('type')=='text_delta':
+                piece=delta.get('text')
+                if not isinstance(piece,str):
+                    malformed=True
+                    return True
+                content_bytes+=len(piece.encode('utf-8'))
+                if content_bytes>MAX_JSON_BYTES:
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Invalid provider content')
+                pieces.append(piece)
+        elif etype=='message_delta':
+            saw_choice=True
+            delta=ev.get('delta')
+            if isinstance(delta,dict) and delta.get('stop_reason') is not None:
+                stop_reason=delta['stop_reason']
+            u=ev.get('usage')
+            if isinstance(u,dict):
+                if type(u.get('input_tokens')) is int:
+                    in_tokens=u['input_tokens']
+                if type(u.get('output_tokens')) is int:
+                    out_tokens=u['output_tokens']
+        elif etype=='message_stop':
+            return True
+        return False
+
+    while True:
+        if pending:
+            line=pending.pop(0)
+        else:
+            _check_stream_deadline(response,deadline)
+            line=reader.readline(_SSE_LINE_LIMIT)
+            if line:
+                if len(line)>=_SSE_LINE_LIMIT and not line.endswith(b'\n'):
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+                wire_bytes+=len(line)
+                if wire_bytes>_SSE_WIRE_LIMIT:
+                    reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+        if not line:
+            if event_data:
+                handle_event()
+            break
+        if first_line:
+            first_line=False
+            if line.startswith(b'\xef\xbb\xbf'):
+                line=line[3:]
+        stripped=line.rstrip(b'\r\n')
+        if not stripped:
+            if handle_event():
+                break
+            continue
+        if stripped.startswith(b':'):
+            continue
+        field,sep,val=stripped.partition(b':')
+        if sep and val.startswith(b' '):
+            val=val[1:]
+        if field==b'data':
+            event_bytes+=len(val)
+            if event_bytes>MAX_JSON_BYTES+100_000:
+                reject('PROVIDER_OUTPUT_TOO_LARGE','Provider response exceeded limit')
+            event_data.append(val)
+
+    _check_stream_deadline(response,deadline)
+    if not saw_event:
+        return b''
+    usage={}
+    if in_tokens is not None:
+        usage['input_tokens']=in_tokens
+        usage['prompt_tokens']=in_tokens
+    if out_tokens is not None:
+        usage['output_tokens']=out_tokens
+        usage['completion_tokens']=out_tokens
+    if in_tokens is not None and out_tokens is not None:
+        usage['total_tokens']=in_tokens+out_tokens
+    if malformed or stream_error:
+        bad={'usage':usage or None,'choices':[]}
+        if model is not None:
+            bad['model']=model
+        return json.dumps(bad,ensure_ascii=False).encode('utf-8')
+    fr='stop' if stop_reason in ('end_turn','stop_sequence') else 'length' if stop_reason=='max_tokens' else ('other' if stop_reason is not None else None)
+    envelope={'usage':usage or None,'choices':[] if not saw_choice else [{'finish_reason':fr,'message':{'content':''.join(pieces)}}]}
+    if model is not None:
+        envelope['model']=model
+    return json.dumps(envelope,ensure_ascii=False).encode('utf-8')
+
+
+_ZAI_OAUTH_LOCK=threading.Lock()
+_ZAI_LOCATION_CACHE={}
+_ZAI_ACCESS_CACHE={}
+
+
+def _invalidate_zcode_coding_plan_token(oauth_token):
+    with _ZAI_OAUTH_LOCK:
+        _ZAI_ACCESS_CACHE.pop(oauth_token,None)
+
+
+def _zcode_auth_json(opener, url, headers, payload, timeout):
+    body_bytes=None if payload is None else json.dumps(payload).encode('utf-8')
+    req=Request(url,data=body_bytes,headers=headers,method='GET' if payload is None else 'POST')
+    try:
+        with opener.open(req,timeout=timeout) as resp:
+            raw=resp.read(131_072)
+    except HTTPError as exc:
+        if exc.code in (401,403):
+            reject('PROVIDER_HTTP_ERROR',f'ZCode auth rejected with HTTP {exc.code}; body omitted')
+        reject('PROVIDER_UNAVAILABLE',f'ZCode auth endpoint returned HTTP {exc.code}; body omitted')
+    except (URLError,ssl.SSLError,TimeoutError,http.client.HTTPException,OSError):
+        reject('PROVIDER_UNAVAILABLE','ZCode auth request failed')
+    try:
+        parsed=json.loads(raw)
+    except (ValueError,RecursionError):
+        reject('PROVIDER_INVALID_RESPONSE','ZCode auth returned invalid JSON')
+    if not isinstance(parsed,dict):
+        reject('PROVIDER_INVALID_RESPONSE','ZCode auth returned unexpected envelope')
+    code=parsed.get('code')
+    if code is not None and code not in (0,200,'0','200'):
+        reject('PROVIDER_HTTP_ERROR','ZCode auth returned a business error')
+    return parsed.get('data') if 'data' in parsed else parsed
+
+
+def _resolve_zcode_coding_plan_token(oauth_token, opener, timeout=20):
+    """Exchange ZCode OAuth session token into short-lived Coding Plan accessToken (cached in memory)."""
+    now=time.monotonic()
+    with _ZAI_OAUTH_LOCK:
+        cached=_ZAI_ACCESS_CACHE.get(oauth_token)
+        if cached and now<cached[1]:
+            return cached[0]
+        loc=_ZAI_LOCATION_CACHE.get(oauth_token)
+    login_data=_zcode_auth_json(
+        opener,ZAI_AUTH_LOGIN_URL,{'Content-Type':'application/json'},{'token':oauth_token},timeout
+    )
+    if not isinstance(login_data,dict):
+        reject('PROVIDER_INVALID_RESPONSE','ZCode login response missing data')
+    biz_token=(login_data.get('access_token') or login_data.get('accessToken') or '').strip()
+    if not biz_token:
+        reject('PROVIDER_HTTP_ERROR','ZCode login returned no business token')
+    if loc is None:
+        cust=_zcode_auth_json(
+            opener,ZAI_CUSTOMER_INFO_URL,{'Authorization':biz_token,'Content-Type':'application/json'},None,timeout
+        )
+        orgs=cust.get('organizations') if isinstance(cust,dict) else None
+        if not isinstance(orgs,list) or not orgs:
+            reject('PROVIDER_HTTP_ERROR','ZCode account has no active Coding Plan organization')
+        personal=[]
+        for org in orgs:
+            if not isinstance(org,dict):
+                continue
+            oid=str(org.get('organizationId') or '').strip()
+            projs=[p for p in (org.get('projects') or []) if isinstance(p,dict) and str(p.get('projectType') or '').strip()!='2' and str(p.get('projectId') or '').strip()]
+            if oid and projs:
+                personal.append((org,projs))
+        if not personal:
+            for org in orgs:
+                if not isinstance(org,dict):
+                    continue
+                oid=str(org.get('organizationId') or '').strip()
+                projs=[p for p in (org.get('projects') or []) if isinstance(p,dict) and str(p.get('projectId') or '').strip()]
+                if oid and projs:
+                    personal.append((org,projs))
+        if not personal:
+            reject('PROVIDER_HTTP_ERROR','ZCode account has no active Coding Plan project')
+        chosen_org,projs=next(((o,ps) for o,ps in personal if '\u9ed8\u8ba4\u673a\u6784' in str(o.get('organizationName') or '')),personal[0])
+        chosen_proj=next((p for p in projs if '\u9ed8\u8ba4\u9879\u76ee' in str(p.get('projectName') or '')),projs[0])
+        org_id=str(chosen_org['organizationId']).strip()
+        proj_id=str(chosen_proj['projectId']).strip()
+        keys_url=f"{ZAI_API_ORIGIN}/api/biz/v1/organization/{quote(org_id,safe='')}/projects/{quote(proj_id,safe='')}/api_keys"
+        bearer_headers={'Authorization':'Bearer '+biz_token,'Content-Type':'application/json'}
+        keys_list=_zcode_auth_json(opener,keys_url,bearer_headers,None,timeout)
+        key_id=None
+        if isinstance(keys_list,list):
+            for entry in keys_list:
+                if isinstance(entry,dict) and entry.get('name')=='zcode-api-key' and isinstance(entry.get('apiKey'),str) and entry['apiKey'].strip():
+                    key_id=entry['apiKey'].strip()
+                    break
+        if not key_id:
+            created=_zcode_auth_json(opener,keys_url,bearer_headers,{'name':'zcode-api-key','usageScene':1},timeout)
+            if isinstance(created,dict) and isinstance(created.get('apiKey'),str):
+                key_id=created['apiKey'].strip()
+        if not key_id:
+            reject('PROVIDER_HTTP_ERROR','ZCode Coding Plan API key slot unavailable')
+        loc=(org_id,proj_id,key_id)
+        with _ZAI_OAUTH_LOCK:
+            _ZAI_LOCATION_CACHE[oauth_token]=loc
+    org_id,proj_id,key_id=loc
+    tok_url=f"{ZAI_API_ORIGIN}/api/biz/v1/organization/{quote(org_id,safe='')}/projects/{quote(proj_id,safe='')}/api_keys/{quote(key_id,safe='')}/access_tokens"
+    tok_data=_zcode_auth_json(
+        opener,tok_url,{'Authorization':'Bearer '+biz_token,'Content-Type':'application/json'},{'clientType':'zcode','clientVersion':'4.0.0'},timeout
+    )
+    if not isinstance(tok_data,dict) or not (tok_data.get('enabled') or tok_data.get('enable')):
+        reject('PROVIDER_HTTP_ERROR','ZCode Coding Plan access token disabled or invalid')
+    access_token=(tok_data.get('accessToken') or tok_data.get('access_token') or '').strip()
+    if not access_token:
+        reject('PROVIDER_HTTP_ERROR','ZCode Coding Plan access token missing')
+    raw_ttl=tok_data.get('expiresIn')
+    ttl=float(raw_ttl) if isinstance(raw_ttl,(int,float)) and raw_ttl>0 else 300.0
+    refresh_at=now+max(30.0,ttl-120.0)
+    with _ZAI_OAUTH_LOCK:
+        _ZAI_ACCESS_CACHE[oauth_token]=(access_token,refresh_at)
+    return access_token
+
+
 def fetch_author_reply(target, key, body, measured, timeout):
     """POST one authoring request and return the raw reply bytes.
 
-    OpenAI requests stream SSE chunks and reassemble into the standard chat
-    completion envelope so long completions avoid upstream 60s gateway timeouts.
+    OpenAI and ZAI requests stream SSE chunks and reassemble into the standard
+    chat completion envelope so long completions avoid upstream 60s gateway
+    timeouts.
     Only HTTP 429 and 503 are tried again, once, after a bounded wait: such a
     reply carries no completion. Any other outcome, and every HTTP 200, is
     final, so a delivered completion is never requested twice. Failures are
     raised after the handler ends, so no provider exception, header or body
     is chained to the engine error.
     """
-    streaming=target==OPENAI_CHAT_URL
+    streaming=target in (OPENAI_CHAT_URL,ZAI_CODING_CHAT_URL,ZAI_ANTHROPIC_MESSAGES_URL)
+    anthropic_wire=target==ZAI_ANTHROPIC_MESSAGES_URL
+    is_zcode_oauth=isinstance(key,str) and key.startswith(ZAI_OAUTH_PREFIX)
+    oauth_raw=key[len(ZAI_OAUTH_PREFIX):] if is_zcode_oauth else None
     if streaming:
         body=author_body(target,body)
     data=json.dumps(body).encode()
     opener=build_opener(NoRedirects(),BoundedConnectHTTPS(verified_tls_context()))
-    req_headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'}
-    if streaming:
-        req_headers['Accept']='text/event-stream'
     for attempt in range(1,MAX_ATTEMPTS+1):
         measured['attempts']=attempt
         for stale in ('httpStatus','httpDiagnostic','providerError','timeoutPhase'):
             measured.pop(stale,None)
-        req=Request(target,data=data,headers=dict(req_headers),method='POST')
+        eff_key=_resolve_zcode_coding_plan_token(oauth_raw,opener,min(timeout,20) if type(timeout) in (int,float) and timeout>0 else 20) if is_zcode_oauth else key
+        if anthropic_wire:
+            req_headers={'Authorization':'Bearer '+eff_key,'x-api-key':eff_key,'anthropic-version':'2023-06-01','Content-Type':'application/json','Accept':'text/event-stream'}
+        else:
+            req_headers={'Authorization':'Bearer '+eff_key,'Content-Type':'application/json'}
+            if streaming:
+                req_headers['Accept']='text/event-stream'
+        req=Request(target,data=data,headers=req_headers,method='POST')
         failure=wait=None
         try:
             attempt_deadline=(time.monotonic()+timeout) if type(timeout) in (int,float) and timeout>0 else None
             with opener.open(req,timeout=timeout) as response:
                 status=getattr(response,'status',200)
                 measured['httpStatus']=status if type(status) is int and 100<=status<=599 else 200
-                raw=_read_openai_stream(response,attempt_deadline) if streaming else response.read(MAX_JSON_BYTES+100_001)
+                if anthropic_wire:
+                    raw=_read_anthropic_stream(response,attempt_deadline)
+                elif streaming:
+                    raw=_read_openai_stream(response,attempt_deadline)
+                else:
+                    raw=response.read(MAX_JSON_BYTES+100_001)
             return raw
         except HTTPError as exc:
             measured['httpStatus']=exc.code
             measured['httpDiagnostic']=safe_http_diagnostic(exc)
             measured['providerError']=provider_error_class(exc.code,measured['httpDiagnostic'])
-            if exc.code in RETRY_STATUSES and attempt<MAX_ATTEMPTS:
+            if exc.code==401 and is_zcode_oauth and attempt<MAX_ATTEMPTS:
+                _invalidate_zcode_coding_plan_token(oauth_raw)
+                wait=0.25
+            elif exc.code in RETRY_STATUSES and attempt<MAX_ATTEMPTS:
                 wait=retry_delay(exc)
             else:
                 failure=('PROVIDER_HTTP_ERROR',f'Provider returned HTTP {exc.code}; body omitted')
@@ -770,6 +1247,10 @@ def author_reply_text(raw, measured):
         if finish!='stop': reject('PROVIDER_INCOMPLETE','Provider did not finish its JSON output')
         text=choice['message']['content']
         if not isinstance(text,str) or len(text.encode())>MAX_JSON_BYTES: reject('PROVIDER_OUTPUT_TOO_LARGE','Invalid provider content')
+        if measured.get('provider')=='zai' and text.lstrip().startswith('```'):
+            fenced=re.fullmatch(r'\s*```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```\s*',text)
+            if fenced:
+                text=fenced.group(1)
         return text
     except (ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
         if isinstance(exc,GenerationError): raise
@@ -816,7 +1297,7 @@ def request_author_json(target, key, body, measured, timeout):
     """One bounded TLS authoring call, shared by pilot and skill-source contracts."""
     # Guard for every caller: Google never receives the strict worksheet schema.
     body=author_body(target,body)
-    measured['provider']='gemini' if target==GEMINI_CHAT_URL else 'openai' if target==OPENAI_CHAT_URL else 'qwen'
+    measured['provider']='gemini' if target==GEMINI_CHAT_URL else 'openai' if target==OPENAI_CHAT_URL else 'zai' if target in ZAI_ALLOWED_URLS else 'qwen'
     started=time.monotonic()
     try:
         return parse_author_reply(fetch_author_reply(target,key,body,measured,timeout),measured)
@@ -824,7 +1305,8 @@ def request_author_json(target, key, body, measured, timeout):
         measured['elapsedSeconds']=round(time.monotonic()-started,3)
         # The returned model id is the only provider-chosen string that is kept.
         # Every other measurement is a number or a fixed label. It must not echo the credential.
-        if key and key in str(measured.get('responseModel','')):
+        raw_secret=key[len(ZAI_OAUTH_PREFIX):] if isinstance(key,str) and key.startswith(ZAI_OAUTH_PREFIX) else key
+        if raw_secret and raw_secret in str(measured.get('responseModel','')):
             del measured['responseModel']
 
 def author_lesson(lesson, *, api_key=None, base_url=None, model=None, timeout=90, metadata=None, allow_legacy=False, revision=None):

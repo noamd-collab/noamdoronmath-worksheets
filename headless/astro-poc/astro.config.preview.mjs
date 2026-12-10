@@ -85,6 +85,9 @@ export default defineConfig({
       GROW_PAYMENT_URL_DEC2026_MONTHLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GROW_PAYMENT_URL_DEC2026_YEARLY: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOAM_TEACHER_FILES_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Page/PDF rate limit on the worker fetch hook. Unset = log (never blocks).
+      PAGE_RATE_LIMIT_MODE: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

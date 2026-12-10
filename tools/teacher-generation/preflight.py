@@ -47,10 +47,10 @@ def check(require_provider=False):
         selected_provider = None
     try:
         from lean_worker_runner import verify_lean_runtime
-        lean_info=verify_lean_runtime(Path(__file__).resolve().parent,require_extracted_middle=(selected_provider=='openai'))
+        lean_info=verify_lean_runtime(Path(__file__).resolve().parent,require_extracted_middle=(selected_provider in ('openai','zai')))
         result['skills']['lean']={'status':'PASS','version':lean_info['leanSkillVersion'],'sha256':lean_info['leanSkillSha256']}
     except GenerationError as e:
-        if selected_provider=='openai':
+        if selected_provider in ('openai','zai'):
             result['ready']=False
         result['skills']['lean']={'status':'FAIL','reason':e.code}
     try:

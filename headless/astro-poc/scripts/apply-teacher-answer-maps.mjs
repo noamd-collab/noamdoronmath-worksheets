@@ -83,11 +83,17 @@ export function validateAnswerMap(source, map) {
 
 export function applyTeacherAnswerMaps({ check = false } = {}) {
   const bundle = JSON.parse(readFileSync(join(root, 'src/data/teacher-answer-maps.json'), 'utf8'));
+  const corrections = JSON.parse(readFileSync(join(root, 'src/data/worksheet-pdf-corrections.json'), 'utf8'));
   const additions = JSON.parse(readFileSync(join(root, 'src/data/teacher-question-supplements.json'), 'utf8'));
   assert.equal(bundle.version, 1);
   assert.equal(additions.version, 1);
   const catalog = JSON.parse(readFileSync(join(root, 'public/teachers/teacher-catalog.json'), 'utf8'));
-  const ids = [...new Set(catalog.grades.flatMap(grade => grade.topics.flatMap(topic => topic.sheets.filter(sheet => sheet.mode === 'exercise').map(sheet => sheet.pdfId))))];
+  const sheets = catalog.grades.flatMap(grade => grade.topics.flatMap(topic => topic.sheets.filter(sheet => sheet.mode === 'exercise')));
+  for (const sheet of sheets.filter(sheet => Object.hasOwn(corrections, sheet.pdfId))) {
+    assert.equal(sheet.pdfUrl, `/worksheet-pdfs/corrections/${sheet.pdfId}.pdf`, sheet.pdfId + ': stale catalog PDF route');
+    assert.equal(sheet.expectedSha256, corrections[sheet.pdfId], sheet.pdfId + ': stale catalog PDF digest');
+  }
+  const ids = [...new Set(sheets.map(sheet => sheet.pdfId))];
   assert.deepEqual(Object.keys(bundle.maps).sort(), [...ids].sort(), 'Answer maps must cover the current catalog exactly');
   assert.ok(Object.keys(additions.supplements).every(id => ids.includes(id)), 'Unknown question supplement source');
   let questions = 0;
@@ -102,6 +108,26 @@ export function applyTeacherAnswerMaps({ check = false } = {}) {
     const path = join(root, 'public/teachers/sheets', id + '.json');
     const source = JSON.parse(readFileSync(path, 'utf8'));
     const map = validateAnswerMap(source, bundle.maps[id]);
+    if (Object.hasOwn(corrections, id)) {
+      const expected = corrections[id];
+      assert.equal(source.pdfUrl, `/worksheet-pdfs/corrections/${id}.pdf`, id + ': corrected PDF route');
+      assert.equal(source.expectedSha256, expected, id + ': corrected PDF digest');
+      assert.equal(map.sourceSha256, expected, id + ': corrected answer map digest');
+      // A legacy geometry manifest predates the answer section of this reprint.
+      // Its verified in-document crops locate the first public answer page.
+      const pages = map.questions.flatMap(question => question.answerDocument ? [] : (question.crops ?? []).map(crop => crop.page));
+      const firstAnswer = Math.min(...pages);
+      assert.ok(Number.isInteger(firstAnswer) && firstAnswer > 1 && firstAnswer <= source.pageCount, id + ': corrected answer pages');
+      if (check) {
+        assert.equal(source.answerStartPage, firstAnswer, id + ': first answer page');
+        assert.equal(source.exercisePageCount, firstAnswer - 1, id + ': pages before answers');
+      } else {
+        source.answerStartPage = firstAnswer;
+        source.exercisePageCount = firstAnswer - 1;
+      }
+      const bytes = readFileSync(join(root, 'public', source.pdfUrl));
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, id + ': corrected PDF bytes');
+    }
     validateAnswerAssets(map, { cache: assetCache });
     const supplement = additions.supplements[id];
     if (supplement) {

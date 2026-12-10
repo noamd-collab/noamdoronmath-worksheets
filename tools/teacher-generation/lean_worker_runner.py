@@ -8,6 +8,7 @@ and never modifies any skill file on disk.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import hashlib
 import io
@@ -21,7 +22,7 @@ import sys
 import tarfile
 import time
 
-from provider import OPENAI_CHAT_URL, author_config, author_provider, request_author_json
+from provider import OPENAI_CHAT_URL, ZAI_ALLOWED_URLS, author_config, author_config_for, author_provider, request_author_json
 from validation import GenerationError, reject
 
 HERE = Path(__file__).resolve().parent
@@ -350,12 +351,15 @@ def author_and_render_lean_job(
     summary: dict | None = None,
 ) -> tuple[dict, Path]:
     """Run one cloud job end-to-end through the verified 2.8.17-cloud-pdf-docx pipeline."""
-    if author_provider() != "openai":
-        reject("PROVIDER_CONFIG_INVALID", "Lean skill cloud runner requires TEACHER_AUTHOR_PROVIDER=openai")
+    selected_provider = author_provider()
+    if selected_provider not in ("openai", "zai"):
+        reject("PROVIDER_CONFIG_INVALID", "Lean skill cloud runner requires TEACHER_AUTHOR_PROVIDER=openai or zai")
     verified = verify_lean_runtime(app_dir, require_extracted_middle=True)
     key, endpoint, chosen_model = author_config()
-    if endpoint != OPENAI_CHAT_URL:
+    if selected_provider == "openai" and endpoint != OPENAI_CHAT_URL:
         reject("PROVIDER_CONFIG_INVALID", "Unexpected OpenAI endpoint")
+    if selected_provider == "zai" and endpoint not in ZAI_ALLOWED_URLS:
+        reject("PROVIDER_CONFIG_INVALID", "Unexpected ZAI endpoint")
 
     lean_dir = verified["leanDir"]
     elem_dir = verified["elementaryDir"]
@@ -381,23 +385,69 @@ def author_and_render_lean_job(
             if not resolved_mod.is_relative_to(mid_dir) and not resolved_mod.is_relative_to(app_resolved):
                 sys.modules.pop(mod_name, None)
     try:
-        return _run_lean_job_body(
-            lesson=lesson,
-            target=target,
-            app_dir=app_dir,
-            lean_dir=lean_dir,
-            elem_dir=elem_dir,
-            mid_dir=mid_dir,
-            verified=verified,
-            key=key,
-            endpoint=endpoint,
-            chosen_model=chosen_model,
-            set_phase=set_phase,
-            lost_check=lost_check,
-            claimed_at=claimed_at,
-            metadata=metadata,
-            summary=summary,
-        )
+        try:
+            return _run_lean_job_body(
+                lesson=lesson,
+                target=target,
+                app_dir=app_dir,
+                lean_dir=lean_dir,
+                elem_dir=elem_dir,
+                mid_dir=mid_dir,
+                verified=verified,
+                key=key,
+                endpoint=endpoint,
+                chosen_model=chosen_model,
+                selected_provider=selected_provider,
+                set_phase=set_phase,
+                lost_check=lost_check,
+                claimed_at=claimed_at,
+                metadata=metadata,
+                summary=summary,
+            )
+        except GenerationError as primary_exc:
+            fallback_provider = (os.environ.get("TEACHER_FALLBACK_PROVIDER") or "").strip().lower()
+            has_openai_key = bool((os.environ.get("OPENAI_API_KEY") or "").strip())
+            if (
+                selected_provider == "zai"
+                and fallback_provider == "openai"
+                and has_openai_key
+                and primary_exc.code not in ("TOPIC_NOT_SUPPORTED_YET", "TOPIC_LEVEL_UNSUPPORTED")
+                and not lost_check()
+            ):
+                fb_key, fb_endpoint, fb_model = author_config_for("openai")
+                if fb_endpoint != OPENAI_CHAT_URL:
+                    reject("PROVIDER_CONFIG_INVALID", "Unexpected OpenAI fallback endpoint")
+                if target.exists() and not target.is_symlink():
+                    shutil.rmtree(target)
+                if isinstance(metadata, dict):
+                    metadata.clear()
+                if isinstance(summary, dict):
+                    summary.clear()
+                if isinstance(metadata, dict):
+                    metadata["fallbackFrom"] = {
+                        "provider": selected_provider,
+                        "model": chosen_model,
+                        "code": primary_exc.code,
+                    }
+                return _run_lean_job_body(
+                    lesson=lesson,
+                    target=target,
+                    app_dir=app_dir,
+                    lean_dir=lean_dir,
+                    elem_dir=elem_dir,
+                    mid_dir=mid_dir,
+                    verified=verified,
+                    key=fb_key,
+                    endpoint=fb_endpoint,
+                    chosen_model=fb_model,
+                    selected_provider="openai",
+                    set_phase=set_phase,
+                    lost_check=lost_check,
+                    claimed_at=claimed_at,
+                    metadata=metadata,
+                    summary=summary,
+                )
+            raise
     finally:
         sys.path[:] = prev_sys_path
         if prev_mid_env is None:
@@ -418,6 +468,7 @@ def _run_lean_job_body(
     key: str,
     endpoint: str,
     chosen_model: str,
+    selected_provider: str = "openai",
     set_phase,
     lost_check,
     claimed_at: float | None,
@@ -426,6 +477,7 @@ def _run_lean_job_body(
 ) -> tuple[dict, Path]:
     import catalog_registry
     import cloud_author_adapter as caa
+    import coordinate_system_fast as csf
     import rule_extractor
     from run_cloud_experiment import _catalog_title_and_rule
     import teacher_generator as tg
@@ -469,7 +521,7 @@ def _run_lean_job_body(
         elementary_skill_dir=elem_dir,
         middle_skill_dir=mid_dir,
     )
-    cfg = caa.validate_backend_provider("openai", chosen_model, "https://api.openai.com/v1", grade=grade)
+    cfg = caa.validate_backend_provider(selected_provider, chosen_model, endpoint, grade=grade)
     body = caa.build_cloud_request_body(config=cfg, lesson=lean_lesson, extracted_rules=rules)
 
     agg_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cached_tokens": 0, "reasoning_tokens": 0}
@@ -487,6 +539,35 @@ def _run_lean_job_body(
         if isinstance(ctd, dict) and type(ctd.get("reasoning_tokens")) is int:
             agg_usage["reasoning_tokens"] += ctd["reasoning_tokens"]
 
+    def _record_call_meta(call_meta: dict, *, is_repair: bool) -> None:
+        measured["provider"] = selected_provider
+        measured["providerCalled"] = True
+        measured["requestedModel"] = chosen_model
+        if "responseModel" in call_meta:
+            measured["responseModel"] = call_meta["responseModel"]
+        if "responseReceived" in call_meta:
+            measured["responseReceived"] = call_meta["responseReceived"]
+        for k in ("httpStatus", "attempts", "finishReason", "providerError", "timeoutPhase", "replyDefect", "httpDiagnostic"):
+            if k in call_meta:
+                measured[k] = call_meta[k]
+        if "httpStatus" in call_meta:
+            state["httpStatus"] = call_meta["httpStatus"]
+        else:
+            state.pop("httpStatus", None)
+        if "providerError" in call_meta:
+            state["providerError"] = call_meta["providerError"]
+        else:
+            state.pop("providerError", None)
+        _accumulate_usage(call_meta.get("usage") or {})
+        usage_out = {k: agg_usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens") if agg_usage[k] > 0}
+        if agg_usage["cached_tokens"] > 0:
+            usage_out["prompt_tokens_details"] = {"cached_tokens": agg_usage["cached_tokens"]}
+        if agg_usage["reasoning_tokens"] > 0:
+            usage_out["completion_tokens_details"] = {"reasoning_tokens": agg_usage["reasoning_tokens"]}
+        measured["usage"] = usage_out
+        if is_repair:
+            measured["correctionRequested"] = True
+
     def _call_openai(req_body: dict, is_repair: bool) -> dict:
         if lost_check():
             raise RuntimeError("JOB_LEASE_LOST")
@@ -497,44 +578,82 @@ def _run_lean_job_body(
         try:
             reply = request_author_json(endpoint, key, req_body, call_meta, LEAN_CALL_TIMEOUT_SECONDS)
         finally:
-            measured["provider"] = "openai"
-            measured["providerCalled"] = True
-            measured["requestedModel"] = chosen_model
-            if "responseModel" in call_meta:
-                measured["responseModel"] = call_meta["responseModel"]
-            if "responseReceived" in call_meta:
-                measured["responseReceived"] = call_meta["responseReceived"]
-            for k in ("httpStatus", "attempts", "finishReason", "providerError", "timeoutPhase", "replyDefect", "httpDiagnostic"):
-                if k in call_meta:
-                    measured[k] = call_meta[k]
-            if "httpStatus" in call_meta:
-                state["httpStatus"] = call_meta["httpStatus"]
-            else:
-                state.pop("httpStatus", None)
-            if "providerError" in call_meta:
-                state["providerError"] = call_meta["providerError"]
-            else:
-                state.pop("providerError", None)
-            _accumulate_usage(call_meta.get("usage") or {})
-            usage_out = {k: agg_usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens") if agg_usage[k] > 0}
-            if agg_usage["cached_tokens"] > 0:
-                usage_out["prompt_tokens_details"] = {"cached_tokens": agg_usage["cached_tokens"]}
-            if agg_usage["reasoning_tokens"] > 0:
-                usage_out["completion_tokens_details"] = {"reasoning_tokens": agg_usage["reasoning_tokens"]}
-            measured["usage"] = usage_out
-            if is_repair:
-                measured["correctionRequested"] = True
+            _record_call_meta(call_meta, is_repair=is_repair)
         if not isinstance(reply, dict):
             reject("INVALID_MODEL_OUTPUT", "Model reply must be a JSON object")
         return reply
 
+    def _call_openai_parallel(shard_bodies: list[dict]) -> list[dict]:
+        if lost_check():
+            raise RuntimeError("JOB_LEASE_LOST")
+        if time.monotonic() - claimed >= LEAN_MODEL_WINDOW_SECONDS:
+            reject("PROVIDER_UNAVAILABLE", "Model call window expired before completion")
+        set_phase("authoring")
+        shard_metas: list[dict] = [{} for _ in shard_bodies]
+
+        def _run_shard(idx_and_body: tuple[int, dict]) -> dict:
+            s_idx, s_body = idx_and_body
+            if lost_check():
+                raise RuntimeError("JOB_LEASE_LOST")
+            return request_author_json(endpoint, key, s_body, shard_metas[s_idx], LEAN_CALL_TIMEOUT_SECONDS)
+
+        try:
+            with ThreadPoolExecutor(max_workers=min(4, len(shard_bodies))) as pool:
+                replies = list(pool.map(_run_shard, enumerate(shard_bodies)))
+        finally:
+            for sm in shard_metas:
+                if sm:
+                    _record_call_meta(sm, is_repair=False)
+        for rep in replies:
+            if not isinstance(rep, dict):
+                reject("INVALID_MODEL_OUTPUT", "Model reply must be a JSON object")
+        return replies
+
+    if selected_provider == "zai":
+        use_fast_coord = (
+            os.environ.get("TEACHER_ENABLE_FAST_COORDINATE") == "1"
+            and csf.eligible_for_fast_coordinate_author(lean_lesson)
+        )
+        use_parallel_ai = (
+            not use_fast_coord
+            and os.environ.get("TEACHER_PARALLEL_AUTHOR") != "0"
+            and int(lean_lesson.get("questionCount") or 0) >= 8
+        )
+    else:
+        use_fast_coord = (
+            csf.eligible_for_fast_coordinate_author(lean_lesson)
+            and os.environ.get("TEACHER_DISABLE_FAST_COORDINATE") != "1"
+        )
+        use_parallel_ai = (
+            not use_fast_coord
+            and os.environ.get("TEACHER_PARALLEL_AUTHOR") == "1"
+            and int(lean_lesson.get("questionCount") or 0) >= 12
+        )
+
     try:
-        state["attempts"] = 1
-        raw_v2 = _call_openai(body, is_repair=False)
+        if use_fast_coord:
+            state["attempts"] = 0
+            measured["providerCalled"] = False
+            measured["responseReceived"] = False
+            raw_v2 = csf.author_fast_coordinate_v2(lean_lesson)
+        elif use_parallel_ai:
+            state["attempts"] = 1
+            shard_bodies = caa.build_parallel_shard_request_bodies(
+                config=cfg, lesson=lean_lesson, extracted_rules=rules
+            )
+            if len(shard_bodies) > 1:
+                shard_replies = _call_openai_parallel(shard_bodies)
+                raw_v2 = caa.merge_parallel_shard_drafts(shard_replies, lesson=lean_lesson)
+            else:
+                raw_v2 = _call_openai(shard_bodies[0], is_repair=False)
+        else:
+            state["attempts"] = 1
+            raw_v2 = _call_openai(body, is_repair=False)
         state["stage"] = "source"
         allow_figures = bool((rules.get("figurePolicy") or {}).get("geometryFiguresAllowed"))
         last_attempt_draft = deepcopy(raw_v2)
         repaired_slots_count = 0
+        effective_max_calls = 1 if use_fast_coord else (2 if use_parallel_ai else LEAN_MAX_CALLS)
 
         def _repair_slot_cb(*, empty_slots: list[int], refusals: list[dict]) -> dict:
             nonlocal last_attempt_draft, repaired_slots_count
@@ -574,8 +693,8 @@ def _run_lean_job_body(
             grade=grade,
             requested_count=int(lean_lesson["questionCount"]),
             eval_fn=caa.safe_eval_math_expr,
-            repair_slot_fn=_repair_slot_cb,
-            max_calls=LEAN_MAX_CALLS,
+            repair_slot_fn=None if use_fast_coord else _repair_slot_cb,
+            max_calls=effective_max_calls,
             allow_figures=allow_figures,
             topic_meta=entry,
         )
@@ -606,13 +725,18 @@ def _run_lean_job_body(
                 state["refusalCodes"] = dict(sorted(refusal_counts.items())[:40])
             reject("QUALITY_GATE_FAILED", f"Lean skill selection did not pass ({fail_code})")
 
+        raw_rule_he = caa._normalize_prefix_hyphen(
+            caa._normalize_middle_house_spelling(str(raw_v2.get("rule_hebrew") or ""), grade)
+        )
+        if caa._is_analytic_graph_lesson(lean_lesson) and raw_rule_he:
+            raw_rule_he = caa._prepare_analytic_prose(raw_rule_he, grade)[0]
         clean_title, clean_rule = _catalog_title_and_rule(
             cat,
             entry,
             rules,
             goal,
             caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("title") or ""), grade)),
-            caa._normalize_prefix_hyphen(caa._normalize_middle_house_spelling(str(raw_v2.get("rule_hebrew") or ""), grade)),
+            raw_rule_he,
         )
         requested_count = int(lean_lesson["questionCount"])
         set_phase("rendering")
@@ -620,6 +744,9 @@ def _run_lean_job_body(
         pipeline_dir = target / "pipeline"
         secret_keys = (
             "OPENAI_API_KEY",
+            "ZAI_API_KEY",
+            "ZAI_OAUTH_TOKEN",
+            "ZAI_REFRESH_TOKEN",
             "QWEN_API_KEY",
             "DASHSCOPE_API_KEY",
             "GEMINI_API_KEY",
