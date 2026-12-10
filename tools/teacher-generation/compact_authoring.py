@@ -114,6 +114,8 @@ def expression(value, grade, *, blank_symbol=False, printed=False, spellings=Non
             left = (
                 number(-arg["numerator"], arg["denominator"])
                 if arg["type"] == "number"
+                else operation("multiply", number(-1), arg)
+                if grade >= 7
                 else operation("subtract", number(0), arg)
             )
             if spellings is not None and id(arg) in spellings:
@@ -220,7 +222,34 @@ def geometric_display(source):
 
 
 # A blank between two complete operands stands for a sign, never a number.
-SIGN_BLANK = re.compile(r"(?<=[0-9)%])\s*___\s*(?=[-−]?(?:[0-9(]|frac|sqrt))")
+SIGN_BLANK = re.compile(r"(?<=[0-9)%])\s*___\s*(?=[-−]?(?:[0-9(]|frac|sqrt|[fgh]\())")
+FUNC_CALL = re.compile(r"(?<![A-Za-z0-9_])([fgh])\s*\(([^()]{1,40})\)")
+
+
+def _format_func_arg(arg_src, grade):
+    """Validate and format a bounded middle-school function argument such as x, x - 2, or -3."""
+    inner = arg_src.strip()
+    if not inner or RELATION.search(inner) or "___" in inner or FUNC_CALL.search(inner):
+        invalid()
+    inner_parts = display_parts(inner, grade)
+    if len(inner_parts) != 1:
+        invalid()
+    part = inner_parts[0]
+    if isinstance(part, str):
+        return part.replace("-", "−")
+    tree, inner_aliases, inner_spellings = part
+    from math_tasks import to_house_math
+
+    text = to_house_math(
+        tree,
+        number_spellings=inner_spellings,
+        schoolbook=all(re.fullmatch("[a-z]", nm) for nm in inner_aliases.values()),
+    )
+    return re.sub(
+        r"\\[A-Za-z]+|[xyab]",
+        lambda m: m[0] if m[0].startswith("\\") else inner_aliases.get(m[0], m[0]),
+        text,
+    )
 
 
 def display_parts(value, grade):
@@ -267,8 +296,8 @@ def display_parts(value, grade):
             continue
         aliases = {}
 
-        def alias(name):
-            if name != "___" and (
+        def alias(name, *, is_func=False):
+            if name != "___" and not is_func and (
                 grade < 7 or not re.fullmatch(r"[a-z]|[A-Z]{1,8}|∠[A-Z]{1,3}|[a-z][0-9]", name)
             ):
                 invalid()
@@ -280,6 +309,11 @@ def display_parts(value, grade):
 
         def rename(match):
             name = match[0]
+            if grade >= 7:
+                func_match = FUNC_CALL.fullmatch(name)
+                if func_match:
+                    fn, arg_src = func_match[1], func_match[2]
+                    return alias(f"{fn}({_format_func_arg(arg_src, grade)})", is_func=True)
             if name in ("frac", "sqrt", "pi"):
                 return name
             if grade >= 7 and re.fullmatch(r"[xyab]{2,4}", name) and len(set(name)) == len(name):
@@ -290,12 +324,16 @@ def display_parts(value, grade):
         names = DISPLAY_NAME
         if grade >= 7:
             # An angle is one name (∠BAD = 3x); d1 is a subscripted name, unless its
-            # letter also stands alone, where x2 could be a product.
+            # letter also stands alone, where x2 could be a product. Function calls
+            # f(x), g(x - 2), f(3) keep their application form rather than multiplying.
             bare = set(re.findall(r"(?<![A-Za-z0-9_])[xy](?![A-Za-z0-9_])", piece))
             subscript = r"(?<![A-Za-z0-9_])[a-z][0-9](?![0-9A-Za-z_.])"
-            names = re.compile(r"∠\s*[A-Z]{1,3}(?![A-Za-z])|" + subscript + "|" + DISPLAY_NAME.pattern)
+            func_pat = FUNC_CALL.pattern
+            names = re.compile(func_pat + r"|∠\s*[A-Z]{1,3}(?![A-Za-z])|" + subscript + "|" + DISPLAY_NAME.pattern)
             if any(re.search(r"(?<![A-Za-z0-9_])" + letter + r"[0-9]", piece) for letter in bare):
-                names = re.compile(r"∠\s*[A-Z]{1,3}(?![A-Za-z])|" + DISPLAY_NAME.pattern)
+                names = re.compile(func_pat + r"|∠\s*[A-Z]{1,3}(?![A-Za-z])|" + DISPLAY_NAME.pattern)
+        if grade >= 7 and re.search(r"(?<![A-Za-z0-9_])[fgh]\s*\(", FUNC_CALL.sub("", piece)):
+            invalid()
         rewritten = names.sub(rename, piece)
         spellings = {}
         # Two diagram labels side by side are not a product.
@@ -418,7 +456,7 @@ PROSE_COMPARATOR = re.compile(r"(?<![^\s(,])(!=|<=|>=|[=<>≤≥≠])(?![^\s),.:
 PROSE_ATOM = re.compile(
     r"(?P<coordinate>[A-Z]?\(\s*[-−]?[0-9]{1,6}\s*,\s*[-−]?[0-9]{1,6}\s*\))"
     rf"|(?P<number>[-−]?(?:{NUMBER_TOKEN.pattern})%?)"
-    r"|(?P<label>[A-Z]{1,8}|[abxy])"
+    r"|(?P<label>[A-Z]{1,8}|[abfghxy])"
     rf"|(?P<comparison>{PROSE_COMPARATOR.pattern})"
 )
 SEGMENT_EQUALITY = rf"[A-Z]{{2}}\s*=\s*(?:[A-Z]{{2}}|{NUMBER_TOKEN.pattern})"
@@ -432,6 +470,7 @@ _PROSE_NIQQUD = re.compile(r"[\u05b0-\u05bc\u05c1\u05c2\u05c7]")
 LABEL_CONTEXT = re.compile(
     r"(?:^|\s)(?:[ובלכמשה]{0,3}(?:נקוד(?:ה|ת|ות)|קטע(?:ים)?|צלע(?:ות)?|שוקיים|זווי(?:ת|ות)|"
     r"משולש(?:ים)?|מרובע(?:ים)?|מלבן|מלבנים|ריבוע(?:ים)?|מצולע(?:ים)?|אלכסון|אלכסונים|ישר(?:ים)?|ציר(?:ים)?|קודקוד(?:ים)?|משתנה|משתנים|נעלם|נעלמים|גובה|גבהים|תיכון|תיכונים|"
+    r"פונקצי(?:ה|ת|ות)|פרבול(?:ה|ת|ות)|גרף|גרפים|"
     r"בסיס(?:ים)?|ניצב(?:ים)?|יתר(?:ים)?|אמצע(?:ים)?|אורך|אורכים|רדיוס(?:ים)?|מיתר(?:ים)?|קוטר|קטרים|אנכים)|ער[ךכ]ו? של)\s+$"
 )
 LABEL_DESCRIPTION = re.compile(r"\s+(?:הוא|היא)\s+(?:ה?גובה|ה?תיכון|ה?צלע|ה?קטע|ה?יתר|ה?בסיס|חוצה זווית|אמצע|משולש|מרובע)(?![א-ת])")
@@ -464,6 +503,8 @@ def standalone_atom(prose, start, end, *, grade=0):
     if right.startswith(("+", "-", "−", "–", "—", "×", "÷", "·", "*", "/", "^", "=", "<", ">", "≤", "≥", "%")):
         return False
     if re.search(r"[A-Za-z0-9_.$%@#א-ת]$", before) or re.match(r"[A-Za-z0-9_$@#]", after):
+        return False
+    if atom in ("f", "g", "h") and right.startswith("("):
         return False
     left_joined = re.search(r"[0-9]\s*[:,.]\s*$", before)
     right_joined = re.match(r"\s*[:,.]\s*[0-9]", after)

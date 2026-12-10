@@ -4,7 +4,8 @@ import CheckoutSecurity from '../components/CheckoutSecurity.astro';
 import PaymentClosed from '../components/PaymentClosed.astro';
 import business from '../data/business.json';
 import { existingPaidPeriodFor, purchaseStateFor } from '../lib/paymentAccess';
-import { availableTeacherPlans, formatCrossedOutPrice, formatTeacherPrice, isPlanId, PLANS, YEARLY_FREE_MONTHS, type PlanId } from '../lib/checkout';
+import { SITE_TOOLS_FREE } from '../lib/siteAccess';
+import { availableTeacherPlans, formatTeacherPrice, isPlanId, PLANS, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import { checkoutSignInPath } from '../lib/checkoutDraft';
 import {
   describeSubscription,
@@ -32,6 +33,7 @@ const initialPlan = requestedPlan ?? 'monthly';
 // form, so the same teacher is not sold a second plan. When the database
 // cannot say, the form stays closed too (existingPaidPeriodFor).
 const existing = await existingPaidPeriodFor(Astro.request, purchase);
+const toolsFree = SITE_TOOLS_FREE;
 const now = Date.now();
 const subscription = existing.state === 'active' ? describeSubscription(existing.access, now) : null;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
@@ -63,12 +65,37 @@ const plans = [
     name: 'שנתי',
     price: formatTeacherPrice(offer.prices.yearly),
     priceLabel: `${formatTeacherPrice(offer.prices.yearly)} ש״ח לשנה, כולל מע״מ`,
-    note: `${offer.promotion ? `מחיר רגיל: ${offer.regular.yearly} ש״ח. ` : `${YEARLY_FREE_MONTHS} חודשים חינם! `}גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת 12 חודשים במסלול החודשי.`,
+    note: offer.promotion
+      ? `מחיר רגיל: ${offer.regular.yearly} ש״ח. גישה לכלי המורים ל־${PLANS.yearly.days} יום. חיסכון של ${formatTeacherPrice(yearlySaving)} ש״ח לעומת 12 חודשים במסלול החודשי.`
+      : `גישה לכלי המורים ל־${PLANS.yearly.days} יום. ${YEARLY_SAVING_LABEL}`,
     meta: 'תשלום אחד. לא מתחדש אוטומטית. ביטול בתוך 14 יום מהרכישה: החזר בניכוי הימים שנוצלו ודמי ביטול של 5%. אחר כך: הימים שנוצלו מחושבים לפי המחיר החודשי הרגיל (39 ש״ח לחודש), והיתרה, אם נשארה, מוחזרת.',
   },
 ];
 ---
-{existing.state !== 'none' ? (
+{toolsFree && !subscription ? (
+<BaseLayout
+  title="אזור המורים בחינם | נועם דורון מתמטיקה"
+  description="אזור המורים בחינם. מתחברים עם Google ומשתמשים בכלים."
+  activeNav="teachers"
+  skipHref="#checkout-main"
+  noindex
+>
+  <link slot="seo-tags" rel="stylesheet" href="/checkout.css" />
+  <main id="checkout-main" class="wrap co" data-tools-free>
+    <nav class="co-crumbs" aria-label="מיקום">
+      <a href="/">בית</a>
+      <span aria-hidden="true">·</span>
+      <a href="/teachers">אזור המורים</a>
+    </nav>
+    <header class="co-head">
+      <h1>אזור המורים בחינם!</h1>
+      <p class="co-lede">מתחברים עם Google ובונים דף עבודה.</p>
+      <a class="co-submit co-submit--link" href="/teachers">לאזור המורים</a>
+      <p class="co-lede"><a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
+    </header>
+  </main>
+</BaseLayout>
+) : existing.state !== 'none' ? (
 <BaseLayout
   title={existing.state === 'active' ? 'כבר יש לך מנוי לאזור המורים | נועם דורון מתמטיקה' : 'תשלום על גישה לאזור המורים | נועם דורון מתמטיקה'}
   description={existing.state === 'active'
@@ -92,6 +119,7 @@ const plans = [
         <h1>כבר יש לך מנוי לאזור המורים</h1>
         {subscription && <p class="co-lede" data-subscription-line>{subscription.line}</p>}
         <p class="co-lede">אין צורך לשלם שוב, ולא נפתח תשלום נוסף.</p>
+        {toolsFree && <p class="co-lede">הכלים עצמם בחינם. הוראת קבע שכבר נפתחה ממשיכה עד לביטול.</p>}
         {subscription?.state === 'monthly-cancelled' && (
           <p class="co-lede">מנוי חדש אפשר לרכוש אחרי שהגישה מסתיימת.</p>
         )}
@@ -177,7 +205,7 @@ const plans = [
                 data-plan-available={availability[plan.id] ? '1' : '0'}
               />
               <span class="co-plan__body">
-                <span class="co-plan__name">{plan.name} — {!offer.promotion && <><s class="co-plan__was">{formatCrossedOutPrice(PLANS[plan.id].crossedOutPrice)} ש״ח</s>{' '}</>}{plan.priceLabel}</span>
+                <span class="co-plan__name">{plan.name} — {plan.priceLabel}</span>
                 <span class="co-plan__note">{plan.note}</span>
                 <span class="co-plan__meta">{plan.meta}</span>
                 {!availability[plan.id] && <strong>הרכישה במסלול הזה תיפתח בקרוב.</strong>}
@@ -340,7 +368,6 @@ const plans = [
     const totalNodes = document.querySelectorAll('[data-plan-total]');
     const periodNodes = document.querySelectorAll('[data-plan-period]');
     const consentNodes = document.querySelectorAll('[data-plan-consent]');
-    const singlePaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-single]');
     const recurringPaymentMethods = form?.querySelector<HTMLElement>('[data-wallets-recurring]');
     // A visitor fills the form before signing in. The details wait in this tab
     // only (lib/checkoutDraft.ts), are never sent before sign-in, and are removed
@@ -364,7 +391,6 @@ const plans = [
 
     function syncSummary() {
       const plan = selectedPlan();
-      if (singlePaymentMethods) singlePaymentMethods.hidden = plan !== 'yearly';
       if (recurringPaymentMethods) recurringPaymentMethods.hidden = plan !== 'monthly';
       const login = form?.querySelector('[data-checkout-login]');
       if (login instanceof HTMLAnchorElement) login.href = checkoutSignInPath(plan);

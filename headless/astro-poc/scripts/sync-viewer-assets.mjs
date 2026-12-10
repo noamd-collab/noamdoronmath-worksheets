@@ -220,6 +220,13 @@ html = html.replace(
   /var BASE =\s*"https:\/\/www\.noamdoronmath\.co\.il\/_files\/ugd\/d8e7ad_";/,
   'var BASE =\n  "https://static.wixstatic.com/ugd/d8e7ad_";'
 );
+// Display, print and download use the same PDF selected by the viewer.
+const correctedPdfIds = Object.keys(JSON.parse(readFileSync(join(pocRoot, 'src/data/worksheet-pdf-corrections.json'), 'utf8'))).sort();
+const pdfResolver = 'function noamWorksheetPdfUrl(v){\n';
+if (html.split(pdfResolver).length !== 2) throw new Error('Expected one worksheet PDF resolver');
+html = html.replace(pdfResolver, pdfResolver +
+  '  if (' + JSON.stringify(correctedPdfIds) + '.includes(v)) return "/worksheet-pdfs/corrections/" + v + ".pdf";\n');
+
 if (!html.includes('static.wixstatic.com/ugd/d8e7ad_')) {
   throw new Error('Viewer PDF BASE was not rewritten to Wix Media CDN');
 }

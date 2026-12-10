@@ -38,6 +38,10 @@ MODEL_PRICING_PER_1M: dict[str, dict[str, float]] = {
     "gpt-4.1-mini": {"input": 0.40, "cached_input": 0.10, "output": 1.60},
     "gpt-6.1": {"input": 2.00, "cached_input": 0.10, "output": 10.00},
     "qwen3.8-flash": {"input": 0.15, "cached_input": 0.016, "output": 0.47},
+    "glm-5.3-flash": {"input": 0.0, "cached_input": 0.0, "output": 0.0},
+    "GLM-5.3-Flash": {"input": 0.0, "cached_input": 0.0, "output": 0.0},
+    "glm-5.1": {"input": 0.0, "cached_input": 0.0, "output": 0.0},
+    "glm-5-turbo": {"input": 0.0, "cached_input": 0.0, "output": 0.0},
 }
 
 DEFAULT_USD_TO_NIS = 3.334  # Bank of Israel representative rate verified 2026-11-26
@@ -47,6 +51,7 @@ GRADE_MINIMUMS = {1: 8, 2: 8, 3: 12, 4: 12, 5: 14, 6: 14, 7: 20, 8: 20, 9: 20}
 
 ALLOWED_BACKEND_HOSTS = {
     "openai": {"api.openai.com"},
+    "zai": {"api.z.ai"},
     "qwen": {
         "dashscope.aliyuncs.com",
         "dashscope-intl.aliyuncs.com",
@@ -207,6 +212,11 @@ def validate_backend_provider(provider: str, model: str, base_url: str, *, grade
             effort = "low"
         elif model in ("gpt-6.1-terra", "gpt-6.1"):
             effort = "none" if grade <= 6 else "low"
+    elif prov == "zai":
+        raw_effort = (os.environ.get("ZAI_REASONING_EFFORT") or "max").strip().lower()
+        if raw_effort not in ("max", "high", "medium", "low"):
+            raise CloudAuthorError("PROVIDER_CONFIG_INVALID", f"Unsupported ZAI reasoning effort: {raw_effort!r}")
+        effort = raw_effort
     return ProviderConfig(provider=prov, model=model, base_url=base_url.rstrip("/"), reasoning_effort=effort)
 
 
@@ -216,8 +226,9 @@ def build_structured_v2_schema(
     *,
     allow_figures: bool = True,
     coordinate_plane_only: bool = False,
+    analytic_graphs: bool = False,
 ) -> dict:
-    """OpenAI strict:true compliant V2.3 JSON Schema (supports tables + geometry figures; zero unsupported keywords)."""
+    """OpenAI strict:true & Z.AI compliant V2.3 JSON Schema (supports tables + geometry + curves)."""
     nullable_int = {"anyOf": [{"type": "integer"}, {"type": "null"}]}
     nullable_str = {"anyOf": [{"type": "string"}, {"type": "null"}]}
 
@@ -248,7 +259,7 @@ def build_structured_v2_schema(
         "additionalProperties": False,
         "required": ["kind", "expression", "rhs_expression", "figure_operation", "figure_point", "unit"],
         "properties": {
-            "kind": {"type": "string", "enum": ["evaluate", "compare", "solve_linear", "figure_measure"]},
+            "kind": {"type": "string", "enum": ["evaluate", "compare", "solve_linear"] + (["solve_quadratic"] if analytic_graphs else []) + ["figure_measure"]},
             "expression": {"type": "string"},
             "rhs_expression": nullable_str,
             "figure_operation": {
@@ -315,7 +326,7 @@ def build_structured_v2_schema(
     coord_figure_schema = {
         "type": "object",
         "additionalProperties": False,
-        "required": ["kind", "xr", "yr", "points", "segments", "placement"],
+        "required": ["kind", "xr", "yr", "points", "segments", "placement"] + (["curves", "dashed_segments"] if analytic_graphs else []),
         "properties": {
             "kind": {"type": "string", "enum": ["coordinate_plane"]},
             "xr": deepcopy(coord_axis_schema),
@@ -335,6 +346,31 @@ def build_structured_v2_schema(
             },
             "segments": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
             "placement": {"type": "string", "enum": ["wide", "side"]},
+            **(
+                {
+                    "curves": {
+                        "type": "array",
+                        "description": "1 or 2 curves y = a*x^2 + b*x + c (set a=0 for straight line y = b*x + c)",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["a", "b", "c", "label"],
+                            "properties": {
+                                "a": {"type": "number"},
+                                "b": {"type": "number"},
+                                "c": {"type": "number"},
+                                "label": nullable_str,
+                            },
+                        },
+                    },
+                    "dashed_segments": {
+                        "type": "array",
+                        "items": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+                    },
+                }
+                if analytic_graphs
+                else {}
+            ),
         },
     }
     if allow_figures and coordinate_plane_only:
@@ -392,6 +428,7 @@ def _notation_contract_for_grade(
     require_integer_answers: bool = False,
     is_pythagoras_20: bool = False,
     coordinate_plane_only: bool = False,
+    analytic_graphs: bool = False,
 ) -> dict:
     band_contract = {
         "addressing": "פנייה ברבים בלבד (חשבו:, פתרו:, מצאו:, השוו:).",
@@ -427,7 +464,29 @@ def _notation_contract_for_grade(
             if grade >= 7
             else ""
         )
-        if grade >= 7 and coordinate_plane_only:
+        if grade >= 8 and analytic_graphs:
+            sketch_cnt = max(1, (question_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
+            quad_clause = (
+                "לפתרון משוואה ריבועית (חיתוך עם ציר x או חיתוך פרבולה וישר) השתמשו ב־task.kind='solve_quadratic' "
+                "(ולמשוואה ממעלה ראשונה ב־'solve_linear'). "
+                if grade >= 9
+                else "לפתרון משוואה ממעלה ראשונה השתמשו ב־task.kind='solve_linear'. "
+            )
+            band_contract["geometryContract"] = (
+                f"גרפים של פונקציות במערכת צירים (חוקי G83+G76): חובה שבכל {question_count} השאלות יהיה figure מסוג coordinate_plane עם curves "
+                f"(לפחות {min_figs} שאלות כאלה וכן בכל שאלות הרזרבה), או משימת סרטוט מילולי (drawing_from_words=true, בדיוק {sketch_cnt} שאלות בדף), "
+                "או טבלת ערכים (table, 1–2 שאלות) — לעולם לא שאלת טקסט ריקה! "
+                "כתבו תמיד 'סרטוט'/'סרטטו' (לעולם לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים'/'קדקוד הפרבולה'/'ציר סימטריה' "
+                "(לעולם לא 'קואורדינטה', 'אבסציסה', 'אורדינטה', 'מישור קרטזי'). "
+                "חובה: בכל שאלה עם גרף עקומה שבו נדרש חישוב אלגברי, הזזה, שיקוף או חיתוך — כתבו את משוואות הפונקציות במפורש בתוך hebrew_intro "
+                "בתוך סוגריים כפולים, למשל [[f(x) = x^2 - 4x + 3]], [[g(x) = -x^2 + 4]] או [[y = x - 1]]. "
+                "גוונו placement בין 'side' ל־'wide' (לפחות 2 'side' ולפחות 2 'wide'), והשתמשו ב־dashed_segments לציר סימטריה או הטלות. "
+                + quad_clause
+                + "ב־figure_measure (כגון coordinates, x_coordinate, y_coordinate) ציינו תמיד את אות הנקודה המסומנת ב־hebrew_prompt (למשל 'מצאו את שיעור ה־y של נקודת החיתוך C עם ציר ה־y.'). "
+                "ב־compare על גרף פונקציה הציגו math_display נקי כגון 'f(1) ___ f(3)', 'f(2) ___ g(2)' או 'f(-1) ___ 0' (והציבו את הערכים לחישוב ב־task.expression ו־task.rhs_expression); "
+                "לעולם אל תנפחו מספרים קבועים עם '+ 0', '- 0', '* 1', '0 * ...' או '0 - x^2' (כתבו '0', '3', '-1' ו־'-(-3)^2' ישירות!)."
+            )
+        elif grade >= 7 and coordinate_plane_only:
             sketch_cnt = max(1, (question_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
             band_contract["geometryContract"] = (
                 f"מערכת צירים (חוקי G83): חובה שבכל {question_count} השאלות יהיה סרטוט coordinate_plane תקין, או משימת סרטוט מילולי (drawing_from_words=true), או טבלה — לעולם לא שאלת טקסט ריקה בלי figure, בלי table ובלי drawing_from_words! "
@@ -495,6 +554,17 @@ def _notation_contract_for_grade(
 
 _PLANAR_PYTHAGORAS_TOPIC_IDS = frozenset({"g7:pythagoras", "g8:pythagoras", "g9m:pythagoras"})
 _COORDINATE_SYSTEM_TOPIC_IDS = frozenset({"g7:coordinate_system", "g7:points_on_graph"})
+_ANALYTIC_GRAPH_TOPIC_IDS = frozenset({
+    "g8:functions_intro",
+    "g8:slope_linear",
+    "g8:systems_basic",
+    "g9r:quad_func_and_eq",
+    "g9r:quad_inequalities",
+    "g9r:system_degree_2",
+    "g9r:function_properties",
+    "g9m:linear_function",
+    "g9m:quad_partial",
+})
 
 
 def _is_coordinate_plane_only_topic(topic_meta: dict | None, *, allow_figures: bool) -> bool:
@@ -505,12 +575,77 @@ def _is_coordinate_plane_only_topic(topic_meta: dict | None, *, allow_figures: b
         return bool(topic_meta.get("coordinatePlaneOnly"))
     tid = str(topic_meta.get("id") or topic_meta.get("topicId") or "").strip()
     dom = str(topic_meta.get("domain") or "").strip()
-    return tid in _COORDINATE_SYSTEM_TOPIC_IDS and dom not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+    return tid in (_COORDINATE_SYSTEM_TOPIC_IDS | _ANALYTIC_GRAPH_TOPIC_IDS) and dom not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
 
 
 def _is_coordinate_system_lesson(lesson: dict) -> bool:
     """Return True for Grade 7 coordinate-system lessons that use the graded coordinate-plane slot plan."""
     return str(lesson.get("topicId", "")).strip() in _COORDINATE_SYSTEM_TOPIC_IDS
+
+
+def _is_analytic_graph_lesson(lesson: dict) -> bool:
+    """Return True for Grade 8–9 function, linear, parabola, and parabola+line topics."""
+    return str(lesson.get("topicId", "")).strip() in _ANALYTIC_GRAPH_TOPIC_IDS
+
+
+def _build_analytic_graph_slot_plan(lesson: dict, reserve_count: int = 4) -> dict:
+    """Build a diverse analytic-geometry slot plan using native 7.3.4 figkit_plus curves."""
+    tid = str(lesson.get("topicId", "")).strip()
+    level = str(lesson.get("level", "b")).strip()
+    q_count = int(lesson.get("questionCount") or 20)
+    sketch_cnt = max(1, (q_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
+    reg_res = max(0, reserve_count - 1)
+    if tid == "g9r:system_degree_2":
+        slots = [
+            "Q1–Q4 (פרבולה וישר אופקי או עולה בחיתוך בשתי נקודות, is_challenge=false): coordinate_plane עם 2 עקומות curves=[{פרבולה}, {ישר}] (למשל y=x^2-4x+3 ו-y=x-1), נקודות A,B של החיתוך עם שיעורים שלמים, קדקוד V, מציאת נקודות החיתוך ב-solve_quadratic ואורך קטע/שטח.",
+            "Q5–Q8 (פרבולה הפוכה + ישר יורד או משופע, placement='wide'/'side'): חלונות xr,yr מגוונים (-10..10), מציאת נקודות חיתוך (solve_quadratic), ערכי y (evaluate) וחיתוך עם ציר y.",
+            "Q9–Q12 (ישר משיק או פרבולה + צירים + ציר סימטריה מקווקו dashed_segments): קווים מקווקווים להטלות/ציר סימטריה, חישוב שטח משולש שקדקודיו נקודות החיתוך והראשית/הקדקוד.",
+            "Q13–Q15 (שתי פרבולות או מערכת + טבלת ערכים): שאלה אחת עם table לבדיקת נקודות משותפות/ערכים ו-2 שאלות coordinate_plane עם curves (שתי פרבולות או פרבולה+ישר).",
+            f"Q16–Q17 (משימות סרטוט במילים, figure=null, drawing_from_words=true): כללו בדף בדיוק {sketch_cnt} שאלות סרטוט במילים ('סרטטו באותה מערכת צירים את הפרבולה... ואת הישר...') — וכל שאלה אחרת שאינה טבלה חייבת coordinate_plane תקין.",
+            f"Q18–Q{q_count} (אתגר, is_challenge=true): בעיות פרבולה עם ישר הכוללות מציאת משולש/שטח בין נקודות חיתוך ונקודות צירים, ופתרון מערכות ממעלה שנייה (solve_quadratic).",
+        ]
+    elif tid == "g9r:function_properties":
+        slots = [
+            "Q1–Q4 (תכונות של גרף פונקציה — חיתוך עם הצירים, קדקוד/קיצון, ציר סימטריה, חיוביות ושליליות, עלייה וירידה, is_challenge=false): coordinate_plane עם curves=[{a,b,c,label:'f'}], ציר סימטריה ב־dashed_segments, נקודות A,B,C,V שלמות, ומשוואת הפרבולה ב־hebrew_intro בצורת [[f(x) = ...]]. שלבו figure_measure (עם שם הנקודה בפרומפט), solve_quadratic, evaluate ו־compare נקי (כגון math_display='f(1) ___ f(3)' או 'f(2) ___ 0').",
+            "Q5–Q8 (הזזה אנכית והזזה אופקית, placement='wide'/'side'): חובה לכלול לפחות 3 גרפים עם 2 עקומות באותה מערכת צירים curves=[{f}, {g}] המציגים את הפרבולה המקורית f ואת המוזזת g (למשל [[f(x) = x^2 - 4]] ו־[[g(x) = x^2 - 1]] להזזה אנכית, ו־[[f(x) = x^2]] ו־[[g(x) = x^2 - 4x + 4]] להזזה אופקית), עם קדקודים V,W ונקודות חיתוך שלמות, שאלות על שיעור הקדקוד החדש, חישוב ערכים והשוואה 'f(2) ___ g(2)'.",
+            "Q9–Q12 (שיקוף ביחס לציר ה־x וטרנספורמציות משולבות, placement='wide'/'side'): חובה לכלול לפחות 3 גרפים עם 2 עקומות curves=[{f}, {g}] שבהם g מתקבלת משיקוף של f ביחס לציר ה־x (כגון [[f(x) = x^2 - 4]] ו־[[g(x) = -x^2 + 4]], או [[f(x) = x^2 - 2x - 3]] ו־[[g(x) = -x^2 + 2x + 3]]), בדיקת נקודות משותפות על ציר ה־x, השוואת ערכי קיצון ושינוי תחומי עלייה/ירידה וחיוביות/שליליות.",
+            "Q13–Q15 (הקשר בין משוואות לגרף של פונקציה + טבלת ערכים): שאלה אחת עם table של ערכי f(x) ו־g(x) (כולל חישוב הפרשים/סכומים/ערכים מוזזים) ו־2 שאלות coordinate_plane עם curves (כולל פרבולה+ישר או שתי פרבולות ופתרון משוואה ב־solve_quadratic).",
+            f"Q16–Q17 (משימות סרטוט במילים, figure=null, drawing_from_words=true): בדיוק {sketch_cnt} שאלות סרטוט במילים ('סרטטו באותה מערכת צירים את הפרבולה [[f(x) = ...]] ואת הפרבולה המתקבלת מהזזה/שיקוף...') עם שאלות חישוב נלוות על קדקוד וחיתוכים.",
+            f"Q18–Q{q_count} (אתגר רב־שלבי, is_challenge=true): שילוב הזזה אנכית+אופקית ושיקוף על 2 עקומות curves=[f, g], מציאת נקודות חיתוך בין פרבולה לישר או שתי פרבולות (solve_quadratic עם פתרונות שלמים או חצאים יפים ללא שורשים אי־רציונליים מיותרים), וחישוב מרחקים ושטח משולש שקדקודיו קדקודי הפרבולות או נקודות החיתוך. הקפידו לחשב נכון את נוסחת ההזזה (למשל שיקוף של x^2-4 ואז הזזה p ימינה ו־k מעלה נותן -(x-p)^2+4+k) ולוודא שכל נקודה מסומנת (A,B,C,V,W) נמצאת במדויק על אחת העקומות!",
+        ]
+    elif tid in ("g9r:quad_func_and_eq", "g9m:quad_partial", "g9r:quad_inequalities"):
+        slots = [
+            "Q1–Q4 (פרבולה קדקודית וסטנדרטית — קדקוד, ציר סימטריה ונקודות חיתוך עם הצירים, is_challenge=false): coordinate_plane עם curves=[{a,b,c,label:'f'}], ציר סימטריה ב-dashed_segments, נקודות A,B,V,C — מציאת אפסים (solve_quadratic) וערך ב-evaluate.",
+            "Q5–Q8 (פרבולה כלפי מעלה ומטה, שיפועים שונים ומרווחים שונים): a שונה (1, -1, 0.5, 2, -0.5), הצבה והשוואת ערכים, שטח משולש הנוצר מנקודות החיתוך עם הצירים.",
+            "Q9–Q12 (פרבולה עם קו ישר אופקי y=k או ישר y=mx+n, placement='wide'/'side'): curves עם 2 עקומות [פרבולה, ישר], חיתוך בשתי נקודות שלמות, ופתרון משוואה ריבועית (solve_quadratic).",
+            "Q13–Q15 (קריאת תחום חיוביות/עלייה מטבלה או מגרף + טבלת ערכים): שאלה אחת עם table ו-2 שאלות coordinate_plane מגוונות.",
+            f"Q16–Q17 (סרטוט במילים, figure=null, drawing_from_words=true): בדיוק {sketch_cnt} שאלות סרטוט פרבולה במילים.",
+            f"Q18–Q{q_count} (אתגר, is_challenge=true): שטחי מצולעים החסומים תחת/מעל פרבולה וישר, ומערכת עם פרבולה וישר ב-solve_quadratic.",
+        ]
+    else:
+        slots = [
+            "Q1–Q4 (קריאת גרף קווי, שיפוע ונקודת חיתוך עם ציר y, is_challenge=false): coordinate_plane עם curves=[{a:0,b:m,c:k,label:'f'}], נקודות שלמות על הישר, חישוב ערכים ו-solve_linear.",
+            "Q5–Q8 (ישרים עולים ויורדים, ישרים מקבילים ושיפוע שלילי/חיובי, ערבוב 'side' ו-'wide'): עקומות ישרים שונות בכל שאלה.",
+            "Q9–Q12 (שני ישרים נחתכים על אותו גרף!): curves=[{a:0,b:m1,c:k1,label:'f'}, {a:0,b:m2,c:k2,label:'g'}], נקודת חיתוך P עם שיעורים שלמים, פתרון ב-solve_linear ושטח משולש עם הצירים.",
+            "Q13–Q15 (טבלאות ערכים וקצב שינוי + גרף): שאלה עם table ו-2 שאלות coordinate_plane עם curves.",
+            f"Q16–Q17 (משימות סרטוט במילים, figure=null, drawing_from_words=true): בדיוק {sketch_cnt} שאלות סרטוט גרף ישר במילים.",
+            f"Q18–Q{q_count} (אתגר, is_challenge=true): שטחי משולשים בין שני ישרים נחתכים והצירים, ובעיות השוואת תעריפים ליניאריים.",
+        ]
+    return {
+        "instruction": (
+            f"בנו את {q_count} השאלות לפי המשפחות המדורגות עם גרפים אמיתיים ב-coordinate_plane ו-curves! "
+            f"חוקי G83+G76+G77: חובה שבכל {q_count} השאלות יהיה coordinate_plane עם curves, או table (1–2 שאלות), או drawing_from_words=true (בדיוק {sketch_cnt} שאלות סרטוט). "
+            "בחרו מקדמי פרבולה וישר כך שנקודות הקדקוד ונקודות החיתוך יהיו מספרים שלמים בתוך xr,yr (למשל xr=[-5,5], yr=[-6,6]) וגוונו מקדמים, צירים ונקודות בכל שאלה כדי לעבור את G76. "
+            "בכל משבצת עם figure, כתבו את משוואות העקומות במפורש בתוך hebrew_intro בצורת [[f(x) = x^2 - 4x + 3]] / [[g(x) = -x^2 + 4]] / [[y = x - 1]]. "
+            "בכל סעיף figure_measure ציינו את אות הנקודה המסומנת ב־hebrew_prompt (למשל 'מצאו את שיעור ה־y של נקודת החיתוך C עם ציר ה־y.'). "
+            "בסעיפי compare על פונקציה כתבו math_display נקי כגון 'f(1) ___ f(3)', 'f(2) ___ g(2)' או 'f(-1) ___ 0' (לעולם אל תוסיפו '+ 0', '* 1', '0 * ...' או '0 - x^2'). "
+            "חובה לשלב לפחות 2 סרטוטים ב-placement='side' (למשל ישר או פרבולה פשוטה בחלון קומפקטי) ולפחות 2 ב-placement='wide'. "
+            "מינוח תקני: 'מערכת צירים', 'שיעורי הנקודה', 'קדקוד הפרבולה', 'ציר סימטריה', 'סרטוט'/'סרטטו' (לעולם לא 'שרטוט', 'אבסציסה', 'אורדינטה'). "
+            f"ב-reserves החזירו {reserve_count} שאלות עצמאיות עם coordinate_plane + curves (1 is_challenge=true ו-{reg_res} is_challenge=false)."
+        ),
+        "slots": slots,
+        "reservesPlan": f"R1: אתגר עם coordinate_plane ו-curves (wide); R2–R{reserve_count}: רגילות עם coordinate_plane ו-curves.",
+    }
 
 
 def _build_coordinate_system_slot_plan(lesson: dict, reserve_count: int = 4) -> dict:
@@ -756,14 +891,16 @@ def build_cloud_request_body(
     allow_figures = bool(fig_pol.get("geometryFiguresAllowed"))
     is_pythagoras_20 = _is_planar_pythagoras_lesson(lesson)
     is_coord_lesson = _is_coordinate_system_lesson(lesson)
+    is_analytic_lesson = _is_analytic_graph_lesson(lesson)
     coord_only = bool(fig_pol.get("coordinatePlaneOnly")) or (
-        is_coord_lesson and allow_figures and str(extracted_rules.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+        (is_coord_lesson or is_analytic_lesson) and allow_figures and str(extracted_rules.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
     )
     schema = build_structured_v2_schema(
         lesson["questionCount"],
         reserve_count=reserve_count,
         allow_figures=bool(allow_figures and grade >= 7),
         coordinate_plane_only=bool(coord_only and grade >= 7),
+        analytic_graphs=bool(is_analytic_lesson and allow_figures and grade >= 8),
     )
     min_items = 5 if grade <= 2 else 3
     if is_pythagoras_20:
@@ -793,6 +930,22 @@ def build_cloud_request_body(
             "מספרים רגילים בסיפור בספרות בלבד ('12 יחידות', לא 'שתים עשרה'). "
             "אסור לשים בעברית ביטוי עם פעולה/יחס (24 : 6, 30%, 7^2, x+2=5), [[...]], HTML או LaTeX, ואסור פנייה ביחיד, מספור ('1.', 'א.') או תוויות ('שאלת רזרבה').\n"
         )
+    elif is_analytic_lesson and allow_figures and grade >= 8:
+        line1 = (
+            f"1. כמות ומבנה: החזר בדיוק {lesson['questionCount']} שאלות ב־questions לפי סדר המשפחות ב־analyticGraphSlotPlan "
+            f"(מהן 3 שאלות אתגר עם is_challenge=true בסוף ברמה גבוהה יותר), "
+            f"ועוד {reserve_count} שאלות רזרבה עצמאיות עם figure תקין מסוג coordinate_plane + curves "
+            f"(מהן שאלת אתגר אחת עם is_challenge=true ו־{max(0, reserve_count - 1)} רגילות עם is_challenge=false). "
+            f"בכל שאלה לפחות {min_items} סעיפים. כל סעיף חייב להשתייך לנושא.\n"
+        )
+        line2 = (
+            "2. עברית, משוואות ומינוח: בשדות hebrew_intro ו־hebrew_prompt כתוב עברית טבעית נקייה "
+            "(כתוב 'מערכת צירים', 'שיעורי הנקודה', 'קדקוד הפרבולה', 'ציר סימטריה', 'סרטוט'/'סרטטו' — לעולם לא 'שרטוט', 'קואורדינטה', 'אבסציסה', 'אורדינטה', 'מישור קרטזי'). "
+            "מספרים רגילים בסיפור בספרות בלבד. "
+            "בכל שאלה עם גרף עקומה שבו שואלים על חישוב ערכים, הזזות, שיקוף או חיתוכים, חובה לכתוב את משוואות העקומות במפורש בתוך hebrew_intro בתוך סוגריים כפולים, "
+            "למשל [[f(x) = x^2 - 4x + 3]], [[g(x) = -x^2 + 4]], [[y = x - 1]] או [[x = 2]]. "
+            "אסור HTML, אסור LaTeX, אסור פנייה ביחיד, אסור מספור ('1.', 'א.') ואסור תוויות ('שאלת רזרבה').\n"
+        )
     else:
         line1 = (
             f"1. כמות ומבנה: החזר בדיוק {lesson['questionCount']} שאלות ב־questions (מהן 3 שאלות אתגר עם is_challenge=true בסוף ברמה גבוהה יותר), "
@@ -802,18 +955,46 @@ def build_cloud_request_body(
             "2. עברית ומספרים: בשדות hebrew_intro ו־hebrew_prompt כתוב עברית טבעית נקייה. מספרים רגילים בסיפור בספרות בלבד ('45 מדבקות', לא 'ארבעים וחמש'). "
             "אסור לשים בעברית ביטוי עם פעולה/יחס (24 : 6, 30%, 7^2, x+2=5), [[...]], HTML או LaTeX, ואסור פנייה ביחיד, מספור ('1.', 'א.') או תוויות ('שאלת רזרבה').\n"
         )
+    if is_analytic_lesson and allow_figures and grade >= 8:
+        line4 = (
+            "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); "
+            "השוואה -> kind='compare' עם rhs_expression (למשל math_display='f(1) ___ f(3)' או 'f(-1) ___ 0' וערכי החישוב ב־expression ו־rhs_expression; "
+            "לעולם אל תכתבו '+ 0', '- 0', '* 1', '0 * ...' או '0 - x^2' — כתבו קבוע ישירות כמו '0' או '3' ומינוס אונארי כמו '-(-3)^2'); "
+            + ("משוואה ריבועית / חיתוך פרבולה -> kind='solve_quadratic', משוואה ליניארית -> kind='solve_linear'; " if grade >= 9 else "משוואה ליניארית -> kind='solve_linear'; ")
+            + "קריאה מגרף -> kind='figure_measure' עם figure תקין וציון אות הנקודה (A/B/C/V) ב־hebrew_prompt. "
+            "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל 'x^2 - 4*x + 3', '2*x - 1', לעולם לא '2x' ולא f(x)).\n"
+        )
+        line5 = (
+            "5. טבלאות וגרפים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ערך מוזז — לא שליפת תא בודד). "
+            "לגרפי פונקציות השתמשו ב־figure.kind='coordinate_plane' עם curves (1 או 2 עקומות f, g), dashed_segments לציר סימטריה ונקודות שלמות A,B,C,V,W.\n"
+        )
+    else:
+        line4 = (
+            "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); השוואה -> kind='compare' עם rhs_expression; "
+            "משוואה בחטיבה -> kind='solve_linear' (ביסודי נעלם חסר עם evaluate הפוך!); סרטוט -> kind='figure_measure' עם figure תקין. "
+            "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל '2*x = 14', '2*(x + 3) = 16', לעולם לא '2x').\n"
+        )
+        line5 = (
+            "5. טבלאות וסרטוטים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ממוצע — לא שליפת תא בודד). סרטוטים בגיאומטריה בלבד ('סרטוט', לא 'שרטוט') עם כל המידות כתובות בספרות בשאלה.\n"
+        )
+    line3 = (
+        "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2' או 'f(1) ___ f(3)'). "
+        "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
+        if (is_analytic_lesson and allow_figures and grade >= 8)
+        else (
+            "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2'). "
+            "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
+        )
+    )
     system_msg = (
         "אתה מחבר דפי עבודה במתמטיקה בעברית לפי תוכנית הלימודים הישראלית.\n"
         "החזר JSON תקני בלבד לפי הסכמה worksheet-cloud-pdf/v2.3 והקפד על כל הכללים:\n"
         + line1
         + line2
-        + "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2'). "
-        "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
-        "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); השוואה -> kind='compare' עם rhs_expression; "
-        "משוואה בחטיבה -> kind='solve_linear' (ביסודי נעלם חסר עם evaluate הפוך!); סרטוט -> kind='figure_measure' עם figure תקין. "
-        "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל '2*x = 14', '2*(x + 3) = 16', לעולם לא '2x').\n"
-        "5. טבלאות וסרטוטים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ממוצע — לא שליפת תא בודד). סרטוטים בגיאומטריה בלבד ('סרטוט', לא 'שרטוט') עם כל המידות כתובות בספרות בשאלה.\n"
-        "6. ניקוד: א׳–ב׳ ניקוד מלא; ג׳–ט׳ בלי ניקוד כלל. א׳–ו׳ תשובות >= 0, נעלם '___' וחילוק ':'. rule_hebrew הוא כלל פדגוגי לתלמיד."
+        + line3
+        + line4
+        + line5
+        + "6. ניקוד: א׳–ב׳ ניקוד מלא; ג׳–ט׳ בלי ניקוד כלל. א׳–ו׳ תשובות >= 0, נעלם '___' וחילוק ':'. rule_hebrew הוא כלל פדגוגי לתלמיד."
     )
     meta = _topic_meta_for_lesson(lesson)
     concepts_txt = " ".join(str(c) for c in extracted_rules.get("allowedConcepts", []))
@@ -835,6 +1016,7 @@ def build_cloud_request_body(
             require_integer_answers=require_int,
             is_pythagoras_20=is_pythagoras_20,
             coordinate_plane_only=bool(coord_only and grade >= 7),
+            analytic_graphs=bool(is_analytic_lesson and allow_figures and grade >= 8),
         ),
         "levelRules": extracted_rules.get("levelProfile", extracted_rules.get("levelRules", {})),
         "goalRules": extracted_rules.get("goalProfile", {}),
@@ -843,6 +1025,8 @@ def build_cloud_request_body(
         topic_rules["pythagorasSlotPlan"] = _build_pythagoras_slot_plan(reserve_count=reserve_count)
     elif is_coord_lesson:
         topic_rules["coordinateSystemSlotPlan"] = _build_coordinate_system_slot_plan(lesson, reserve_count=reserve_count)
+    elif is_analytic_lesson and allow_figures:
+        topic_rules["analyticGraphSlotPlan"] = _build_analytic_graph_slot_plan(lesson, reserve_count=reserve_count)
     elif allow_figures and grade >= 7 and not coord_only:
         rich_guide = _build_geometry_figure_richness_guide(
             str(lesson.get("topicId", "")),
@@ -878,6 +1062,10 @@ def build_cloud_request_body(
             body["reasoning_effort"] = config.reasoning_effort
         if config.reasoning_effort in (None, "none"):
             body["temperature"] = 0.25
+    elif config.provider == "zai":
+        body["max_tokens"] = 32768
+        body["thinking"] = {"type": "enabled"}
+        body["reasoning_effort"] = config.reasoning_effort or "max"
     else:
         body["max_tokens"] = 16000  # generous cap so Qwen never truncates while bounding cost
         body["temperature"] = 0.25
@@ -900,9 +1088,10 @@ def build_parallel_shard_request_bodies(
     extracted_rules: dict,
     reserve_count: int = 4,
 ) -> list[dict]:
-    """Split a >=12-question worksheet into 2 or 4 concurrent OpenAI requests (~20-28s wall time)."""
+    """Split a worksheet into 2 or 4 concurrent provider requests (~15-30s wall time)."""
     q_total = int(lesson.get("questionCount") or 20)
-    if q_total < 12:
+    min_parallel = 8 if config.provider == "zai" else 12
+    if q_total < min_parallel:
         return [build_cloud_request_body(config=config, lesson=lesson, extracted_rules=extracted_rules, reserve_count=reserve_count)]
 
     num_shards = 4 if q_total >= 16 else 2
@@ -919,9 +1108,10 @@ def build_parallel_shard_request_bodies(
     fig_pol = extracted_rules.get("figurePolicy", {})
     allow_figures = bool(fig_pol.get("geometryFiguresAllowed"))
     is_coord_lesson = _is_coordinate_system_lesson(lesson)
+    is_analytic_lesson = _is_analytic_graph_lesson(lesson)
     is_pythagoras_20 = _is_planar_pythagoras_lesson(lesson)
     coord_only = bool(fig_pol.get("coordinatePlaneOnly")) or (
-        is_coord_lesson and allow_figures and str(extracted_rules.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+        (is_coord_lesson or is_analytic_lesson) and allow_figures and str(extracted_rules.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
     )
 
     pct = 20 if level == "b" else (15 if level == "a" else 10)
@@ -967,14 +1157,20 @@ def build_parallel_shard_request_bodies(
                 f"זהו פלח {idx + 1}/{num_shards} (שאלות Q{start_q}–Q{end_q} מתוך {q_total}). "
                 f"החזירו בדיוק {s_cnt} שאלות עבור משבצות Q{start_q}–Q{end_q} בלבד ({sk_cnt} מהן עם drawing_from_words=true והשאר עם coordinate_plane) ועוד {r_cnt} רזרבות!"
             )
+        if is_analytic_lesson and "analyticGraphSlotPlan" in t_rules:
+            t_rules["analyticGraphSlotPlan"]["instruction"] = (
+                f"זהו פלח {idx + 1}/{num_shards} (שאלות Q{start_q}–Q{end_q} מתוך {q_total}). "
+                f"החזירו בדיוק {s_cnt} שאלות למשבצות Q{start_q}–Q{end_q} בלבד ({sk_cnt} עם drawing_from_words=true והשאר עם coordinate_plane + curves מגוונות ושונות מפלחים אחרים!) ועוד {r_cnt} רזרבות עם coordinate_plane + curves!"
+            )
 
         geo_shard_note = ""
         if allow_figures and grade >= 7:
-            min_drawn_shard = max(1, s_cnt - sk_cnt - (1 if (is_coord_lesson and idx == num_shards - 2) else 0))
+            min_drawn_shard = max(1, s_cnt - sk_cnt - (1 if ((is_coord_lesson or is_analytic_lesson) and idx == num_shards - 2) else 0))
             palette = _SHARD_GEO_PALETTES[idx % len(_SHARD_GEO_PALETTES)]
+            extra_curve = " עם curves ושיעורים ייחודיים לפלח זה" if is_analytic_lesson else ""
             geo_shard_note = (
                 f" גיוון סרטוטים ייחודי לפלח {idx + 1}/{num_shards}: השתמשו ב־{palette} "
-                f"לפחות {min_drawn_shard} מתוך {s_cnt} השאלות בפלח זה חייבות לכלול figure מצויר תקין (kind={'coordinate_plane' if coord_only else 'describe'}), "
+                f"לפחות {min_drawn_shard} מתוך {s_cnt} השאלות בפלח זה חייבות לכלול figure מצויר תקין (kind={'coordinate_plane' if coord_only else 'describe'}){extra_curve}, "
                 f"ו־{sk_cnt} שאלות עם figure=null ו־drawing_from_words=true (עם פתיח 'סרטטו...'). "
                 f"גם כל {r_cnt} שאלות הרזרבה חייבות לכלול figure מצויר תקין."
             )
@@ -1098,7 +1294,7 @@ def _topic_meta_for_lesson(lesson: dict) -> dict:
                 is_frac = dom in ("fractions", "decimals") or any(
                     tok in combined for tok in ("שבר", "עשרונ", "אחוז", "שארית", "3.14", "פאי")
                 )
-                is_coord = topic_id in _COORDINATE_SYSTEM_TOPIC_IDS
+                is_coord = topic_id in (_COORDINATE_SYSTEM_TOPIC_IDS | _ANALYTIC_GRAPH_TOPIC_IDS)
                 is_geom = dom in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
                 info = {
                     "topicId": topic_id,
@@ -1371,13 +1567,19 @@ def build_targeted_repair_request_body(
         else ""
     )
     is_coord_lesson = _is_coordinate_system_lesson(lesson)
+    is_analytic_lesson = _is_analytic_graph_lesson(lesson)
     is_geo = bool(allow_figures) if allow_figures is not None else bool(meta["allow_figures"])
     if g75_note or has_variety_refusal:
         is_geo = True
     coord_only = bool(meta.get("coordinatePlaneOnly")) or (
-        is_coord_lesson and is_geo and str(meta.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+        (is_coord_lesson or is_analytic_lesson) and is_geo and str(meta.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
     )
-    if coord_only and has_variety_refusal:
+    if is_analytic_lesson and is_geo and grade >= 8 and has_variety_refusal:
+        variety_note = (
+            " בתיקון גיוון גרפי פונקציות (G75/G76): גוונו מקדמי העקומות (a,b,c), חלונות xr/yr (בטווח -10..10), "
+            "נקודות חיתוך וקדקודים שלמים, וקיבעו figure מסוג coordinate_plane עם curves (תמהיל 'side' ו־'wide') בכל משבצת ב־figureRequiredSlots."
+        )
+    elif coord_only and has_variety_refusal:
         variety_note = (
             " בתיקון גיוון מערכת צירים (G75/G76): גוונו חלונות xr/yr (בטווח -10..10), סטים חדשים של נקודות וקטעים, "
             "וקיבעו figure מסוג coordinate_plane (תמהיל 'side' ו־'wide') בכל משבצת ב־figureRequiredSlots."
@@ -1414,8 +1616,18 @@ def build_targeted_repair_request_body(
         reserve_count=0,
         allow_figures=bool(is_geo and grade >= 7),
         coordinate_plane_only=bool(coord_only and grade >= 7),
+        analytic_graphs=bool(is_analytic_lesson and is_geo and grade >= 8),
     )
-    if is_geo and coord_only and grade >= 7:
+    if is_geo and is_analytic_lesson and grade >= 8:
+        geo_repair_note = (
+            f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים'/'קדקוד הפרבולה' (לא 'קואורדינטה'). "
+            f"בגרפי פונקציות חייבים לפחות {min_figs} מתוך {q_count} סרטוטי coordinate_plane עם curves (ערבבו placement='side' ו־'wide', והוסיפו dashed_segments לציר סימטריה). "
+            "כתבו את משוואות העקומות במפורש בתוך hebrew_intro בצורת [[f(x) = ...]] / [[g(x) = ...]] / [[y = ...]]. "
+            + ("למשוואה ריבועית/חיתוך פרבולה השתמשו ב־solve_quadratic ולמשוואה ליניארית ב־solve_linear. " if grade >= 9 else "למשוואה ליניארית השתמשו ב־solve_linear. ")
+            + "ב־figure_measure ציינו את אות הנקודה (A/B/C/V) ב־hebrew_prompt. "
+            "ב־compare השתמשו ב־math_display נקי כגון 'f(1) ___ f(3)' ואל תנפחו קבועים עם '+ 0', '* 1' או '0 * ...'. "
+        )
+    elif is_geo and coord_only and grade >= 7:
         geo_repair_note = (
             f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים' (לא 'קואורדינטה'). "
             f"במערכת צירים חייבים לפחות {min_figs} מתוך {q_count} סרטוטי coordinate_plane (ללא shape וללא describe; ערבבו placement='side' ו־'wide'). "
@@ -1608,6 +1820,63 @@ def _norm_math_sig(text: str) -> str:
     s = str(text or "").strip().replace(" ", "")
     s = s.replace("−", "-").replace("×", "*").replace("x", "*").replace("·", "*").replace(":", "/")
     return s
+
+
+def _prepare_analytic_prose(text: str, grade: int) -> tuple[str, str]:
+    """For analytic-graph topics, validate/preserve [[...]] and bare function equations/calls/inequalities for LTR math islands."""
+    import compact_authoring as ca
+
+    src = str(text or "")
+    if not src:
+        return "", ""
+    # Temporarily mask existing [[...]] spans before auto-wrapping bare equations.
+    existing: list[str] = []
+
+    def _mask(m: re.Match) -> str:
+        existing.append(m.group(0))
+        return f"__ISLAND_{len(existing) - 1}__"
+
+    masked = re.sub(r"\[\[[^\]]+\]\]", _mask, src)
+    bare_eq_re = re.compile(
+        r"(?<![A-Za-z0-9_])(?:"
+        r"(?:[fgh]\s*\([^()]{1,24}\)|y)\s*(?:=|<=|>=|!=|[<>≤≥≠])\s*[-−]?\s*[0-9A-Za-z_^*+\-−/(). ]{1,48}"
+        r"|[-−]?\d+(?:\.\d+)?\s*(?:<=|>=|[<>≤≥])\s*x\s*(?:<=|>=|[<>≤≥])\s*[-−]?\d+(?:\.\d+)?"
+        r"|x\s*(?:=|<=|>=|!=|[<>≤≥≠])\s*[-−]?\d+(?:/\d+|\.\d+)?"
+        r"|[-−]?[fgh]\s*\([^()]{1,24}\)(?:\s*[+\-−]\s*\d+(?:\.\d+)?)?"
+        r")"
+    )
+
+    def _wrap_bare(m: re.Match) -> str:
+        raw = m.group(0)
+        trimmed = raw.rstrip()
+        lead_ws = raw[: len(raw) - len(raw.lstrip())]
+        trail_ws = raw[len(trimmed):]
+        core = trimmed.lstrip()
+        trail_punct = ""
+        while core and (core[-1] in ".,;:?!" or (core[-1] == "(" and core.count("(") > core.count(")"))):
+            trail_punct = core[-1] + trail_punct
+            core = core[:-1].rstrip()
+        if not core:
+            return raw
+        try:
+            ca.display_parts(core, grade)
+            return f"{lead_ws}[[{core}]]{trail_punct}{trail_ws}"
+        except Exception:
+            return raw
+
+    wrapped = bare_eq_re.sub(_wrap_bare, masked)
+    for idx_m, orig in enumerate(existing):
+        wrapped = wrapped.replace(f"__ISLAND_{idx_m}__", orig)
+
+    scrubbed = wrapped
+    for m in re.finditer(r"\[\[([^\]]+)\]\]", wrapped):
+        notation = m.group(1).strip()
+        try:
+            ca.display_parts(notation, grade)
+        except Exception:
+            return wrapped, wrapped  # let _check_prose_clean report PROSE_CONTAINS_RAW_MARKUP_OR_BRACKETS
+    scrubbed = re.sub(r"\[\[[^\]]+\]\]", "א", wrapped)
+    return wrapped, scrubbed
 
 
 def _check_prose_clean(text: str, *, strict_word_numbers: bool = False) -> list[str]:
@@ -1998,6 +2267,48 @@ def _wider_axis_span(span: list[int] | tuple[int, int], limit: int = 10) -> list
     return [low, high]
 
 
+def _render_middle_coordinate_plane_with_meta(fig: dict) -> tuple[str | None, dict]:
+    """Render coordinate_plane (with optional curves & dashed_segments), auto-promoting on LayoutError."""
+    from figkit_plus import plane, wide
+
+    points = {p["name"]: (p["x"], p["y"]) for p in (fig.get("points") or [])}
+    segs = [(points[a], points[b]) for a, b in (fig.get("segments") or []) if a in points and b in points]
+    pts_arg = [(xy, name) for name, xy in points.items()]
+    curves = [
+        (lambda x, a=float(c["a"]), b=float(c["b"]), cc=float(c["c"]): a * x * x + b * x + cc, (c.get("label") or None))
+        for c in (fig.get("curves") or ())
+    ]
+    dashed = [((d[0][0], d[0][1]), (d[1][0], d[1][1])) for d in (fig.get("dashed_segments") or ())]
+    limit = 12 if curves else 10
+
+    def _draw(xr_v, yr_v, pl_v):
+        fn = wide if pl_v == "wide" else plane
+        kw = {"points": pts_arg, "solid": segs}
+        if curves:
+            kw["curves"] = curves
+        if dashed:
+            kw["dashed"] = dashed
+        return fn(tuple(xr_v), tuple(yr_v), **kw)
+
+    place0 = "wide" if fig.get("placement") == "wide" else "side"
+    candidates = [
+        (fig["xr"], fig["yr"], place0),
+        (_wider_axis_span(fig["xr"], limit), _wider_axis_span(fig["yr"], limit), place0),
+    ]
+    if place0 != "wide":
+        candidates.append((fig["xr"], fig["yr"], "wide"))
+        candidates.append((_wider_axis_span(fig["xr"], limit), _wider_axis_span(fig["yr"], limit), "wide"))
+    for xr_v, yr_v, pl_v in candidates:
+        try:
+            svg = _draw(xr_v, yr_v, pl_v)
+            resolved = {**fig, "xr": [int(xr_v[0]), int(xr_v[1])], "yr": [int(yr_v[0]), int(yr_v[1])], "placement": pl_v}
+            return svg, resolved
+        except Exception as exc:
+            if type(exc).__name__ != "LayoutError":
+                return None, fig
+    return None, fig
+
+
 def _render_middle_figure_svg(fig: dict) -> str | None:
     """Render a compiled middle-school figure dict to SVG matching general_adapters._figure."""
     if not isinstance(fig, dict):
@@ -2018,22 +2329,8 @@ def _render_middle_figure_svg(fig: dict) -> str | None:
                 size=size,
             )
         if kind == "coordinate_plane":
-            from figkit_plus import plane, wide
-
-            points = {p["name"]: (p["x"], p["y"]) for p in (fig.get("points") or [])}
-            builder = wide if fig.get("placement") == "wide" else plane
-            segs = [(points[a], points[b]) for a, b in (fig.get("segments") or []) if a in points and b in points]
-            pts_arg = [(xy, name) for name, xy in points.items()]
-
-            def _draw(xr_v, yr_v):
-                return builder(tuple(xr_v), tuple(yr_v), points=pts_arg, solid=segs)
-
-            try:
-                return _draw(fig["xr"], fig["yr"])
-            except Exception as exc:
-                if type(exc).__name__ != "LayoutError":
-                    return None
-                return _draw(_wider_axis_span(fig["xr"]), _wider_axis_span(fig["yr"]))
+            svg, _ = _render_middle_coordinate_plane_with_meta(fig)
+            return svg
         if kind == "shape":
             _ensure_teacher_gen_on_path()
             from general_adapters import _build_shape_svg
@@ -2053,7 +2350,8 @@ def _describe_figure_brief(fig: dict) -> str:
         return _normalize_describe_hidden(str(fig.get("description", ""))).strip()
     if kind == "coordinate_plane":
         pts = ", ".join(f"{p.get('name')}({p.get('x')},{p.get('y')})" for p in (fig.get("points") or []))
-        return f"coordinate_plane [{pts}]"
+        crvs = ", ".join(f"{c.get('a')}x^2+{c.get('b')}x+{c.get('c')}" for c in (fig.get("curves") or []))
+        return f"coordinate_plane [{pts}]" + (f" curves[{crvs}]" if crvs else "")
     if kind == "shape":
         params = ", ".join(f"{k}={v}" for k, v in sorted((fig.get("parameters") or {}).items()) if v is not None)
         return f"shape {fig.get('shape')} ({params})"
@@ -2308,8 +2606,30 @@ def _check_task_givens_printed(
             for b_i in range(a_i + 1, len(coords)):
                 printed_nums.add(_canon_num_str(abs(coords[a_i][0] - coords[b_i][0])))
                 printed_nums.add(_canon_num_str(abs(coords[a_i][1] - coords[b_i][1])))
+        for c in compiled_figure.get("curves") or []:
+            if isinstance(c, dict):
+                for ck in ("a", "b", "c"):
+                    cv = c.get(ck)
+                    if isinstance(cv, (int, float)):
+                        printed_nums.add(_canon_num_str(cv))
+                        printed_nums.add(_canon_num_str(abs(cv)))
+                        if float(cv).is_integer() and abs(cv) == 0.5:
+                            printed_nums.update({"1", "2"})
+                        elif cv == 0.5 or cv == -0.5:
+                            printed_nums.update({"1", "2"})
+        for pair in compiled_figure.get("dashed_segments") or []:
+            if isinstance(pair, list) and len(pair) == 2:
+                for pt in pair:
+                    if isinstance(pt, list) and len(pt) == 2:
+                        printed_nums.add(_canon_num_str(abs(pt[0])))
+                        printed_nums.add(_canon_num_str(abs(pt[1])))
+        if prior_scalars:
+            printed_nums |= set(prior_scalars)
         printed_nums.add("0")
         printed_nums.add("2")
+        if compiled_figure.get("curves"):
+            printed_nums.add("1")
+            printed_nums.add("4")
 
     missing = expr_nums - printed_nums
     if missing and fig_kind == "shape" and isinstance(compiled_figure, dict):
@@ -2386,15 +2706,20 @@ def _normalize_and_validate_figure(raw_fig: dict) -> tuple[dict | None, list[str
         placement = str(raw_fig.get("placement", "wide"))
         if placement not in ("side", "wide"):
             return None, [f"INVALID_COORD_PLACEMENT:{placement}"]
+        raw_curves = raw_fig.get("curves")
+        has_curves = isinstance(raw_curves, list) and len(raw_curves) > 0
+        axis_limit = 12 if has_curves else 10
+        span_limit = 20 if has_curves else 16
         xr = raw_fig.get("xr")
         yr = raw_fig.get("yr")
         for axis_name, span in (("xr", xr), ("yr", yr)):
-            if not isinstance(span, list) or len(span) != 2 or any(isinstance(v, bool) or not isinstance(v, int) or not (-10 <= v <= 10) for v in span):
+            if not isinstance(span, list) or len(span) != 2 or any(isinstance(v, bool) or not isinstance(v, int) or not (-axis_limit <= v <= axis_limit) for v in span):
                 return None, [f"INVALID_COORD_AXIS:{axis_name}"]
-            if not (span[0] <= 0 <= span[1]) or not (2 <= span[1] - span[0] <= 16):
+            if not (span[0] <= 0 <= span[1]) or not (2 <= span[1] - span[0] <= span_limit):
                 return None, [f"INVALID_COORD_WINDOW:{axis_name}"]
         pts = raw_fig.get("points")
-        if not isinstance(pts, list) or not (1 <= len(pts) <= 8):
+        min_pts = 0 if has_curves else 1
+        if not isinstance(pts, list) or not (min_pts <= len(pts) <= 8):
             return None, ["INVALID_COORD_POINTS_COUNT"]
         seen_names: set[str] = set()
         seen_coords: set[tuple[int, int]] = set()
@@ -2423,14 +2748,80 @@ def _normalize_and_validate_figure(raw_fig: dict) -> tuple[dict | None, list[str
             if not isinstance(pair, list) or len(pair) != 2 or pair[0] == pair[1] or any(not isinstance(n, str) or n not in seen_names for n in pair):
                 return None, ["INVALID_COORD_SEGMENT_REF"]
             norm_segs.append([str(pair[0]), str(pair[1])])
-        return {
+        norm_curves: list[dict] = []
+        if raw_curves is not None:
+            if not isinstance(raw_curves, list) or len(raw_curves) > 2:
+                return None, ["INVALID_COORD_CURVES_COUNT"]
+            x0, x1 = int(xr[0]), int(xr[1])
+            y0, y1 = int(yr[0]), int(yr[1])
+            for curve in raw_curves:
+                if not isinstance(curve, dict):
+                    return None, ["INVALID_COORD_CURVE"]
+                lbl = curve.get("label")
+                if lbl is not None and (not isinstance(lbl, str) or lbl not in ("", "f", "g", "h", "p", "l")):
+                    return None, [f"INVALID_COORD_CURVE_LABEL:{lbl!r}"]
+                coeffs: dict[str, int | float] = {}
+                for k in ("a", "b", "c"):
+                    cv = curve.get(k)
+                    if isinstance(cv, bool) or not isinstance(cv, (int, float)) or abs(cv) > 24 or round(cv * 4) != cv * 4:
+                        return None, [f"INVALID_COORD_CURVE_COEFF:{k}"]
+                    coeffs[k] = int(cv) if float(cv).is_integer() else float(cv)
+                ca, cb, cc = float(coeffs["a"]), float(coeffs["b"]), float(coeffs["c"])
+                in_win = sum(
+                    1 for step in range(41)
+                    if y0 <= ca * (x0 + (x1 - x0) * step / 40.0) ** 2 + cb * (x0 + (x1 - x0) * step / 40.0) + cc <= y1
+                )
+                if in_win < 3:
+                    return None, ["INVALID_COORD_CURVE_OUTSIDE_WINDOW"]
+                c_out = dict(coeffs)
+                if lbl:
+                    c_out["label"] = lbl
+                norm_curves.append(c_out)
+            # Every marked point on a curve graph (except origin O(0,0)) must lie accurately on at least one drawn curve.
+            for pt in norm_pts:
+                if pt["name"] == "O" and pt["x"] == 0 and pt["y"] == 0:
+                    continue
+                px, py = float(pt["x"]), float(pt["y"])
+                if not any(
+                    abs(float(c["a"]) * px * px + float(c["b"]) * px + float(c["c"]) - py) < 1e-6
+                    for c in norm_curves
+                ):
+                    return None, [f"INVALID_COORD_POINT_NOT_ON_CURVE:{pt['name']}"]
+        norm_dashed: list[list[list[int]]] = []
+        raw_dashed = raw_fig.get("dashed_segments")
+        if raw_dashed is not None:
+            if not isinstance(raw_dashed, list) or len(raw_dashed) > 4:
+                return None, ["INVALID_COORD_DASHED"]
+            for pair in raw_dashed:
+                if not isinstance(pair, list) or len(pair) != 2 or pair[0] == pair[1]:
+                    return None, ["INVALID_COORD_DASHED"]
+                pts_pair = []
+                for pt in pair:
+                    if not isinstance(pt, list) or len(pt) != 2 or any(isinstance(v, bool) or not isinstance(v, int) for v in pt):
+                        return None, ["INVALID_COORD_DASHED"]
+                    if not (xr[0] <= pt[0] <= xr[1]) or not (yr[0] <= pt[1] <= yr[1]):
+                        return None, ["INVALID_COORD_DASHED_RANGE"]
+                    pts_pair.append([int(pt[0]), int(pt[1])])
+                norm_dashed.append(pts_pair)
+        out_cp: dict = {
             "kind": "coordinate_plane",
             "xr": [int(xr[0]), int(xr[1])],
             "yr": [int(yr[0]), int(yr[1])],
             "points": norm_pts,
             "segments": norm_segs,
             "placement": placement,
-        }, []
+        }
+        if norm_curves:
+            out_cp["curves"] = norm_curves
+        if norm_dashed:
+            out_cp["dashed_segments"] = norm_dashed
+        if norm_curves or norm_dashed:
+            _ensure_middle_skill_on_path()
+            svg_cp, resolved_cp = _render_middle_coordinate_plane_with_meta(out_cp)
+            if not svg_cp:
+                return None, ["INVALID_COORD_LAYOUT"]
+            out_cp = resolved_cp
+        return out_cp, []
     if kind == "describe":
         desc = raw_fig.get("description")
         if not isinstance(desc, str) or not (2 <= len(desc.strip()) <= 600):
@@ -2502,7 +2893,12 @@ def _check_topic_relevance(question: dict, items: list[dict], *, topic_meta: dic
                     errs.append(f"ITEM_{idx}_OFF_TOPIC_AVERAGE_REQUIRED")
         return errs
 
-    if "משוואות" in title or "equations" in tid:
+    tid_l = tid.lower()
+    if (
+        tid in ("g7:equations", "g9m:equations")
+        or ("משוואות ממעלה ראשונה" in title and "מילול" not in title)
+        or (tid not in _ANALYTIC_GRAPH_TOPIC_IDS and "משוואות" in title and not any(k in title for k in ("ריבועיות", "ממעלה שנייה", "מערכות", "רציונל", "מילול", "שאלות")))
+    ):
         for idx, it in enumerate(items, 1):
             if str((it.get("task") or {}).get("kind", "")) != "solve_linear":
                 errs.append(f"ITEM_{idx}_OFF_TOPIC_EQUATIONS_REQUIRED")
@@ -2664,7 +3060,7 @@ def _is_already_solved_linear_sides(tl_sym, tr_sym, var_sym) -> bool:
 def _resolve_middle_solve_linear_item(
     math_disp: str, compiled_task: dict, solved_val, *, grade: int, eval_fn
 ) -> tuple[bool, str, dict]:
-    """Resolve middle-school solve_linear display & task, handling already-solved tasks and engine symbol normalization."""
+    """Resolve middle-school solve_linear/solve_quadratic display & task against engine normalization."""
     import sympy as sp
 
     if str(_ENGINE_REPO_DIR) not in sys.path:
@@ -2679,7 +3075,7 @@ def _resolve_middle_solve_linear_item(
     tl_sym = eval_fn(lhs)
     tr_sym = eval_fn(rhs)
 
-    if _is_already_solved_linear_sides(tl_sym, tr_sym, var_sym):
+    if solved_val is not None and _is_already_solved_linear_sides(tl_sym, tr_sym, var_sym):
         parsed = _parse_normalized_middle_equation_display(math_disp, grade)
         if parsed is None:
             return False, math_disp, compiled_task
@@ -2775,8 +3171,13 @@ def validate_v2_question_and_compile_to_v4(
     strict_words = True
     _ = schema_version
     errors: list[str] = []
-    intro = _normalize_prefix_hyphen(_normalize_middle_house_spelling(str(question.get("hebrew_intro", "")).strip(), grade))
-    errors.extend(_check_prose_clean(intro, strict_word_numbers=strict_words))
+    is_analytic = bool(isinstance(topic_meta, dict) and str(topic_meta.get("topicId") or topic_meta.get("id") or "") in _ANALYTIC_GRAPH_TOPIC_IDS)
+    raw_intro = _normalize_prefix_hyphen(_normalize_middle_house_spelling(str(question.get("hebrew_intro", "")).strip(), grade))
+    if is_analytic:
+        intro, intro_check = _prepare_analytic_prose(raw_intro, grade)
+    else:
+        intro, intro_check = raw_intro, raw_intro
+    errors.extend(_check_prose_clean(intro_check, strict_word_numbers=strict_words))
     errors.extend(_check_middle_glossary_forbidden(intro, grade))
 
     items = question.get("items")
@@ -2835,7 +3236,11 @@ def validate_v2_question_and_compile_to_v4(
     compiled_items = []
     q_prior_scalars: set[str] = set()
     for idx, it in enumerate(items, 1):
-        prompt_he = _normalize_prefix_hyphen(_normalize_middle_house_spelling(str(it.get("hebrew_prompt", "")).strip(), grade))
+        raw_prompt_he = _normalize_prefix_hyphen(_normalize_middle_house_spelling(str(it.get("hebrew_prompt", "")).strip(), grade))
+        if is_analytic:
+            prompt_he, prompt_check = _prepare_analytic_prose(raw_prompt_he, grade)
+        else:
+            prompt_he, prompt_check = raw_prompt_he, raw_prompt_he
         math_disp = str(it.get("math_display", "")).strip()
         task = it.get("task") or {}
         kind = str(task.get("kind", "evaluate")).strip()
@@ -2845,7 +3250,7 @@ def validate_v2_question_and_compile_to_v4(
         fig_pt = task.get("figure_point")
         unit = _normalize_prefix_hyphen(str(task.get("unit", "")).strip())
 
-        prose_errs = _check_prose_clean(prompt_he, strict_word_numbers=strict_words)
+        prose_errs = _check_prose_clean(prompt_check, strict_word_numbers=strict_words)
         prose_errs.extend(_check_middle_glossary_forbidden(prompt_he, grade))
         if prose_errs:
             errors.extend(f"ITEM_{idx}_{c}" for c in prose_errs)
@@ -2964,6 +3369,33 @@ def validate_v2_question_and_compile_to_v4(
                     continue
                 solved_val = sols[0]
                 compiled_task = {"kind": "solve", "variable": vars_free[0].name, "lhs": lhs, "rhs": rhs}
+            elif kind == "solve_quadratic":
+                if grade < 9:
+                    errors.append(f"ITEM_{idx}_QUADRATIC_FORBIDDEN_BELOW_GRADE_9")
+                    continue
+                lhs, rhs = expr, rhs_expr
+                if not rhs and "=" in lhs:
+                    lhs, rhs = [p.strip() for p in lhs.split("=", 1)]
+                if not lhs or not rhs or "?" in lhs or "?" in rhs:
+                    errors.append(f"ITEM_{idx}_SOLVE_MISSING_SIDES")
+                    continue
+                import sympy as sp
+
+                eq_diff = eval_fn(f"({lhs}) - ({rhs})")
+                vars_free = sorted(eq_diff.free_symbols, key=lambda s: s.name)
+                if len(vars_free) != 1:
+                    errors.append(f"ITEM_{idx}_SOLVE_REQUIRES_ONE_VAR")
+                    continue
+                deg = sp.degree(sp.Poly(sp.together(eq_diff).as_numer_denom()[0], vars_free[0]))
+                if deg not in (1, 2):
+                    errors.append(f"ITEM_{idx}_SOLVE_NOT_QUADRATIC")
+                    continue
+                real_sols = [s for s in sp.solve(eq_diff, vars_free[0]) if s.is_real is True]
+                if not real_sols or len(real_sols) > 2:
+                    errors.append(f"ITEM_{idx}_SOLVE_NO_REAL_ROOTS")
+                    continue
+                solved_val = real_sols[0] if len(real_sols) == 1 else None
+                compiled_task = {"kind": "solve", "variable": vars_free[0].name, "lhs": lhs, "rhs": rhs}
             else:
                 errors.append(f"ITEM_{idx}_UNKNOWN_TASK_KIND:{kind}")
                 continue
@@ -3052,7 +3484,7 @@ def validate_v2_question_and_compile_to_v4(
             except Exception:
                 pass
 
-        if kind == "solve_linear" and grade >= 7 and math_disp and compiled_task:
+        if kind in ("solve_linear", "solve_quadratic") and grade >= 7 and math_disp and compiled_task:
             ok_sl, math_disp, compiled_task = _resolve_middle_solve_linear_item(
                 math_disp, compiled_task, solved_val, grade=grade, eval_fn=eval_fn
             )
@@ -3154,6 +3586,211 @@ _FIGURE_REFUSAL_PREFIXES = (
 )
 
 
+def _analytic_graph_bank(tid: str) -> list[dict]:
+    """Verified diverse coordinate_plane + curves bank for Condition 3 safety net."""
+    if tid not in _ANALYTIC_GRAPH_TOPIC_IDS:
+        return []
+    _ensure_middle_skill_on_path()
+    is_parab_line = tid == "g9r:system_degree_2"
+    is_func_props = tid == "g9r:function_properties"
+    is_parab_only = tid in ("g9r:quad_func_and_eq", "g9m:quad_partial", "g9r:quad_inequalities")
+    specs_pl = [
+        ((-2, 6), (-2, 6), 1, -4, 3, 0, 1, -1, [(1, 0, "A"), (4, 3, "B"), (2, -1, "V")], "y = x^2 - 4x + 3", "y = x - 1", [[2, -2], [2, 6]]),
+        ((-4, 4), (-5, 6), -1, 0, 4, 0, 1, 2, [(-2, 0, "A"), (1, 3, "B"), (0, 4, "V")], "y = -x^2 + 4", "y = x + 2", None),
+        ((-4, 5), (-3, 7), 1, -2, -3, 0, 1, 1, [(-1, 0, "A"), (4, 5, "B"), (1, -4, "V")], "y = x^2 - 2x - 3", "y = x + 1", [[1, -3], [1, 7]]),
+        ((-3, 5), (-4, 6), 1, -2, -1, 0, -1, 5, [(-2, 7, "A"), (3, 2, "B"), (1, -2, "V")], "y = x^2 - 2x - 1", "y = -x + 5", None),
+        ((-5, 3), (-3, 7), -1, -2, 3, 0, -1, 1, [(-2, 3, "A"), (1, 0, "B"), (-1, 4, "V")], "y = -x^2 - 2x + 3", "y = -x + 1", None),
+        ((-4, 4), (-3, 7), 1, 0, -2, 0, 1, 0, [(-1, -1, "A"), (2, 2, "B"), (0, -2, "V")], "y = x^2 - 2", "y = x", None),
+        ((-2, 6), (-4, 6), -1, 4, 0, 0, 1, 0, [(0, 0, "A"), (3, 3, "B"), (2, 4, "V")], "y = -x^2 + 4x", "y = x", [[2, -4], [2, 6]]),
+        ((-3, 5), (-2, 7), 1, -2, 0, 0, 2, -3, [(1, -1, "A"), (3, 3, "B")], "y = x^2 - 2x", "y = 2x - 3", None),
+    ]
+    specs_p = [
+        ((-2, 6), (-3, 5), 1, -4, 3, [(1, 0, "A"), (3, 0, "B"), (2, -1, "V")], "y = x^2 - 4x + 3", [[2, -3], [2, 5]]),
+        ((-4, 4), (-3, 6), -1, 0, 4, [(-2, 0, "A"), (2, 0, "B"), (0, 4, "V")], "y = -x^2 + 4", None),
+        ((-4, 4), (-4, 5), 1, 0, -4, [(-2, 0, "A"), (2, 0, "B"), (0, -4, "V")], "y = x^2 - 4", None),
+        ((-3, 5), (-5, 5), 1, -2, -3, [(-1, 0, "A"), (3, 0, "B"), (1, -4, "V")], "y = x^2 - 2x - 3", [[1, -5], [1, 5]]),
+        ((-5, 3), (-3, 6), -1, -2, 3, [(-3, 0, "A"), (1, 0, "B"), (-1, 4, "V")], "y = -x^2 - 2x + 3", [[-1, -3], [-1, 6]]),
+        ((-1, 7), (-3, 6), -1, 6, -5, [(1, 0, "A"), (5, 0, "B"), (3, 4, "V")], "y = -x^2 + 6x - 5", [[3, -3], [3, 6]]),
+        ((-6, 2), (-3, 6), 1, 4, 0, [(-4, 0, "A"), (0, 0, "B"), (-2, -4, "V")], "y = x^2 + 4x", [[-2, -3], [-2, 6]]),
+        ((-2, 6), (-2, 7), 1, -4, 0, [(0, 0, "A"), (4, 0, "B"), (2, -4, "V")], "y = x^2 - 4x", None),
+    ]
+    specs_l = [
+        ((-4, 4), (-4, 5), 2, -2, -1, 4, [(1, 0, "A"), (4, 0, "B"), (2, 2, "P")], "y = 2x - 2", "y = -x + 4"),
+        ((-4, 4), (-3, 6), 1, 1, -1, 5, [(2, 3, "P"), (0, 1, "A"), (0, 5, "B")], "y = x + 1", "y = -x + 5"),
+        ((-3, 5), (-4, 5), 1, -1, -2, 5, [(2, 1, "P"), (1, 0, "A")], "y = x - 1", "y = -2x + 5"),
+        ((-5, 3), (-3, 6), 1, 4, -1, 0, [(-2, 2, "P"), (0, 4, "A")], "y = x + 4", "y = -x"),
+        ((-3, 5), (-3, 6), 2, -4, 1, -1, [(3, 2, "P"), (2, 0, "A"), (1, 0, "B")], "y = 2x - 4", "y = x - 1"),
+        ((-4, 4), (-4, 6), 1, 2, -2, 2, [(0, 2, "P"), (-2, 0, "A"), (1, 0, "B")], "y = x + 2", "y = -2x + 2"),
+    ]
+    out: list[dict] = []
+    if is_parab_line:
+        for idx, (xr, yr, a, b, c, ma, mb, mc, pts, eq1, eq2, dseg) in enumerate(specs_pl):
+            fig = {
+                "kind": "coordinate_plane",
+                "xr": list(xr),
+                "yr": list(yr),
+                "points": [{"name": nm, "x": px, "y": py} for px, py, nm in pts],
+                "segments": [],
+                "curves": [{"a": a, "b": b, "c": c, "label": "f"}, {"a": ma, "b": mb, "c": mc, "label": "g"}],
+                "placement": "wide" if idx % 3 != 0 else "side",
+            }
+            if dseg:
+                fig["dashed_segments"] = [dseg]
+            svg, resolved_fig = _render_middle_coordinate_plane_with_meta(fig)
+            if not svg:
+                continue
+            p0, p1 = pts[0], pts[1]
+            expr1 = eq1.split("=", 1)[1].strip().replace("^", "^")
+            expr2 = eq2.split("=", 1)[1].strip()
+            out.append({
+                "intro": f"בסרטוט מתוארים גרף הפרבולה [[{eq1}]] והישר [[{eq2}]], הנחתכים בנקודות [[{p0[2]}]] ו־[[{p1[2]}]].",
+                "star": idx >= len(specs_pl) - 2,
+                "figure": resolved_fig,
+                "items": [
+                    {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך.", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": _insert_implicit_multiplication(expr1), "rhs": _insert_implicit_multiplication(expr2)}, "unit": ""}},
+                    {"prompt": f"חשבו את שיעור ה־[[y]] של הנקודה [[{p0[2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": _insert_implicit_multiplication(expr2.replace("x", f"({p0[0]})"))}, "unit": ""}},
+                    {"prompt": f"חשבו את שיעור ה־[[y]] של הנקודה [[{p1[2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": _insert_implicit_multiplication(expr2.replace("x", f"({p1[0]})"))}, "unit": ""}},
+                ],
+            })
+    elif is_func_props:
+        specs_fp = [
+            ((-2, 6), (-3, 5), [{"a": 1, "b": -4, "c": 3, "label": "f"}], [(1, 0, "A"), (3, 0, "B"), (0, 3, "C"), (2, -1, "V")], [[2, -3], [2, 5]],
+             "בסרטוט מתוארת הפרבולה [[f(x) = x^2 - 4x + 3]], החותכת את ציר ה־[[x]] בנקודות [[A]] ו־[[B]], את ציר ה־[[y]] בנקודה [[C]], וקדקודה הוא [[V]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 4*x + 3", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "מהו שיעור ה־[[y]] של נקודת החיתוך [[C]] עם ציר ה־[[y]]?", "answer": {"kind": "figure", "operation": "y_coordinate", "point": "C", "unit": ""}},
+                 {"prompt": "השוו בין ערכי הפונקציה: [[f(1) ___ f(2)]]", "answer": {"kind": "computed", "task": {"kind": "compare", "left": "1^2 - 4*1 + 3", "right": "2^2 - 4*2 + 3"}, "unit": ""}},
+             ], False),
+            ((-4, 4), (-5, 5), [{"a": 1, "b": 0, "c": -4, "label": "f"}, {"a": 1, "b": 0, "c": -1, "label": "g"}], [(0, -4, "V"), (0, -1, "W"), (2, 0, "A")], None,
+             "בסרטוט מתוארת הפרבולה [[f(x) = x^2 - 4]] והפרבולה [[g(x) = x^2 - 1]] המתקבלת מהזזה אנכית של [[f]].",
+             [
+                 {"prompt": "מהו שיעור ה־[[y]] של קדקוד הפרבולה [[V]]?", "answer": {"kind": "figure", "operation": "y_coordinate", "point": "V", "unit": ""}},
+                 {"prompt": "בכמה יחידות הוזזה הפרבולה [[f]] כלפי מעלה כדי לקבל את [[g]]?", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "(-1) - (-4)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את [[g(2)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "2^2 - 1"}, "unit": ""}},
+             ], False),
+            ((-3, 5), (-2, 6), [{"a": 1, "b": 0, "c": 0, "label": "f"}, {"a": 1, "b": -4, "c": 4, "label": "g"}], [(0, 0, "V"), (2, 0, "W"), (0, 4, "C")], None,
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2]] והפרבולה [[g(x) = x^2 - 4x + 4]] המתקבלת מהזזה אופקית של [[f]].",
+             [
+                 {"prompt": "מצאו את שיעור ה־[[x]] של קדקוד הפרבולה המוזזת [[W]].", "answer": {"kind": "figure", "operation": "x_coordinate", "point": "W", "unit": ""}},
+                 {"prompt": "חשבו את [[g(3)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "3^2 - 4*3 + 4"}, "unit": ""}},
+                 {"prompt": "השוו בין ערכי שתי הפונקציות: [[f(2) ___ g(2)]]", "answer": {"kind": "computed", "task": {"kind": "compare", "left": "2^2", "right": "2^2 - 4*2 + 4"}, "unit": ""}},
+             ], False),
+            ((-4, 4), (-5, 5), [{"a": 1, "b": 0, "c": -4, "label": "f"}, {"a": -1, "b": 0, "c": 4, "label": "g"}], [(-2, 0, "A"), (2, 0, "B"), (0, -4, "V"), (0, 4, "W")], None,
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2 - 4]] והפרבולה [[g(x) = -x^2 + 4]] המתקבלת משיקוף של [[f]] ביחס לציר ה־[[x]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך המשותפות [[A]] ו־[[B]] על ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 4", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "חשבו את המרחק בין קדקוד המינימום [[V]] לקדקוד המקסימום [[W]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "4 - (-4)"}, "unit": "יחידות"}},
+                 {"prompt": "השוו בין ערכי הפונקציות: [[f(1) ___ g(1)]]", "answer": {"kind": "computed", "task": {"kind": "compare", "left": "1^2 - 4", "right": "-1^2 + 4"}, "unit": ""}},
+             ], False),
+            ((-3, 5), (-3, 7), [{"a": 1, "b": 0, "c": -1, "label": "f"}, {"a": 1, "b": -4, "c": 5, "label": "g"}], [(0, -1, "V"), (2, 1, "W"), (0, 5, "C")], None,
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2 - 1]] והפרבולה [[g(x) = x^2 - 4x + 5]] המתקבלת מהזזה אופקית ואנכית של [[f]].",
+             [
+                 {"prompt": "מצאו את שיעורי הקדקוד [[W]] של הפרבולה [[g]].", "answer": {"kind": "figure", "operation": "coordinates", "point": "W", "unit": ""}},
+                 {"prompt": "בכמה יחידות הוזז הקדקוד כלפי מעלה מ־[[V]] אל [[W]]?", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "1 - (-1)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את [[g(3)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "3^2 - 4*3 + 5"}, "unit": ""}},
+             ], False),
+            ((-3, 5), (-5, 5), [{"a": 1, "b": -2, "c": -3, "label": "f"}, {"a": -1, "b": 2, "c": 3, "label": "g"}], [(-1, 0, "A"), (3, 0, "B"), (1, -4, "V"), (1, 4, "W")], [[1, -5], [1, 5]],
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2 - 2x - 3]] והפרבולה [[g(x) = -x^2 + 2x + 3]] המשוקפת ביחס לציר ה־[[x]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך [[A]] ו־[[B]] עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 2*x - 3", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "חשבו את אורך הקטע [[AB]] בין נקודות החיתוך עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "3 - (-1)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את [[g(2)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "-2^2 + 2*2 + 3"}, "unit": ""}},
+             ], False),
+            ((-2, 6), (-5, 5), [{"a": -1, "b": 4, "c": 0, "label": "f"}, {"a": 1, "b": -4, "c": 0, "label": "g"}], [(0, 0, "A"), (4, 0, "B"), (2, 4, "V"), (2, -4, "W")], [[2, -5], [2, 5]],
+             "בסרטוט מתוארות הפרבולה [[f(x) = -x^2 + 4x]] והפרבולה [[g(x) = x^2 - 4x]] המתקבלת משיקוף של [[f]] ביחס לציר ה־[[x]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך [[A]] ו־[[B]] עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "-x^2 + 4*x", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "חשבו את אורך האלכסון האנכי [[VW]] בין שני הקדקודים.", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "4 - (-4)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את שטח המעוין [[AVBW]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "(4 * (4 - (-4))) / 2"}, "unit": "יחידות שטח"}},
+             ], True),
+            ((-3, 6), (-5, 6), [{"a": 1, "b": -2, "c": -3, "label": "f"}, {"a": 0, "b": 1, "c": 1, "label": "g"}], [(-1, 0, "A"), (4, 5, "B"), (1, -4, "V")], [[1, -5], [1, 6]],
+             "בסרטוט מתוארים גרף הפרבולה [[f(x) = x^2 - 2x - 3]] והישר [[g(x) = x + 1]], הנחתכים בנקודות [[A]] ו־[[B]]. קדקוד הפרבולה הוא [[V]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך [[A]] ו־[[B]] בין הפרבולה לישר.", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 2*x - 3", "rhs": "x + 1"}, "unit": ""}},
+                 {"prompt": "חשבו את שיעור ה־[[y]] של הנקודה [[B]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "4 + 1"}, "unit": ""}},
+                 {"prompt": "חשבו את ההפרש [[g(1) - f(1)]] בקו ציר הסימטריה.", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "(1 + 1) - (1^2 - 2*1 - 3)"}, "unit": ""}},
+             ], True),
+        ]
+        for idx, (xr, yr, curves, pts, dseg, intro_txt, items_spec, is_star) in enumerate(specs_fp):
+            fig = {
+                "kind": "coordinate_plane",
+                "xr": list(xr),
+                "yr": list(yr),
+                "points": [{"name": nm, "x": px, "y": py} for px, py, nm in pts],
+                "segments": [],
+                "curves": curves,
+                "placement": "wide" if idx % 3 != 0 else "side",
+            }
+            if dseg:
+                fig["dashed_segments"] = [dseg]
+            svg, resolved_fig = _render_middle_coordinate_plane_with_meta(fig)
+            if not svg:
+                continue
+            out.append({
+                "intro": intro_txt,
+                "star": is_star,
+                "figure": resolved_fig,
+                "items": items_spec,
+            })
+    elif is_parab_only:
+        for idx, (xr, yr, a, b, c, pts, eq1, dseg) in enumerate(specs_p):
+            fig = {
+                "kind": "coordinate_plane",
+                "xr": list(xr),
+                "yr": list(yr),
+                "points": [{"name": nm, "x": px, "y": py} for px, py, nm in pts],
+                "segments": [],
+                "curves": [{"a": a, "b": b, "c": c, "label": "f"}],
+                "placement": "wide" if idx % 3 != 0 else "side",
+            }
+            if dseg:
+                fig["dashed_segments"] = [dseg]
+            svg, resolved_fig = _render_middle_coordinate_plane_with_meta(fig)
+            if not svg:
+                continue
+            p0, p1, pv = pts[0], pts[1], pts[2]
+            expr1 = eq1.split("=", 1)[1].strip()
+            xv = -b / (2 * a)
+            out.append({
+                "intro": f"בסרטוט מתוארת הפרבולה [[{eq1}]], החותכת את ציר ה־[[x]] בנקודות [[{p0[2]}]] ו־[[{p1[2]}]]. קדקודה הוא [[{pv[2]}]].",
+                "star": idx >= len(specs_p) - 2,
+                "figure": resolved_fig,
+                "items": [
+                    {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": _insert_implicit_multiplication(expr1), "rhs": "0"}, "unit": ""}},
+                    {"prompt": f"חשבו את שיעור ה־[[x]] של קדקוד הפרבולה [[{pv[2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": f"-({b}) / (2 * ({a}))"}, "unit": ""}},
+                    {"prompt": f"חשבו את שיעור ה־[[y]] של קדקוד הפרבולה [[{pv[2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": f"({a})*({int(xv)})^2 + ({b})*({int(xv)}) + ({c})"}, "unit": ""}},
+                ],
+            })
+    else:
+        for idx, (xr, yr, m1, k1, m2, k2, pts, eq1, eq2) in enumerate(specs_l):
+            fig = {
+                "kind": "coordinate_plane",
+                "xr": list(xr),
+                "yr": list(yr),
+                "points": [{"name": nm, "x": px, "y": py} for px, py, nm in pts],
+                "segments": [],
+                "curves": [{"a": 0, "b": m1, "c": k1, "label": "f"}, {"a": 0, "b": m2, "c": k2, "label": "g"}],
+                "placement": "wide" if idx % 3 != 0 else "side",
+            }
+            svg, resolved_fig = _render_middle_coordinate_plane_with_meta(fig)
+            if not svg:
+                continue
+            expr1 = eq1.split("=", 1)[1].strip()
+            expr2 = eq2.split("=", 1)[1].strip()
+            px = pts[0][0]
+            out.append({
+                "intro": f"בסרטוט מתוארים שני ישרים: [[{eq1}]] ו־[[{eq2}]], הנחתכים בנקודה [[{pts[0][2]}]].",
+                "star": idx >= len(specs_l) - 2,
+                "figure": resolved_fig,
+                "items": [
+                    {"prompt": f"מצאו את שיעור ה־[[x]] של נקודת החיתוך [[{pts[0][2]}]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": _insert_implicit_multiplication(expr1), "rhs": _insert_implicit_multiplication(expr2)}, "unit": ""}},
+                    {"prompt": f"חשבו את שיעור ה־[[y]] של נקודת החיתוך [[{pts[0][2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": f"({m1})*({px}) + ({k1})"}, "unit": ""}},
+                    {"prompt": "מהו שיעור ה־[[y]] של נקודת החיתוך של הישר הראשון עם ציר ה־[[y]]?", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": f"({m1})*0 + ({k1})"}, "unit": ""}},
+                ],
+            })
+    return out
+
+
 def _load_verified_geometry_bank(topic_meta: dict | None, grade: int) -> list[dict]:
     """Load pre-verified V4 drawn-figure questions from the topic's structuredSource as Condition 3 safety net."""
     if grade < 7 or not isinstance(topic_meta, dict):
@@ -3161,6 +3798,9 @@ def _load_verified_geometry_bank(topic_meta: dict | None, grade: int) -> list[di
     tid = str(topic_meta.get("topicId") or topic_meta.get("id") or "").strip()
     if not tid:
         return []
+    analytic_bank = _analytic_graph_bank(tid)
+    if analytic_bank:
+        return analytic_bank
     skill_root = Path(__file__).resolve().parents[1]
     src_rel = ((topic_meta.get("sourceSpec") or {}).get("structuredSource") or "").strip()
     if not src_rel:
@@ -3250,6 +3890,17 @@ def ensure_figure_placement_variety(questions: list[dict]) -> list[int]:
                 placement=target_mode,
             )
             if not ok_flip:
+                continue
+        elif fig.get("kind") == "coordinate_plane" and (fig.get("curves") or fig.get("dashed_segments")):
+            from figkit_plus import plane, wide
+            try:
+                _render_middle_skill = wide if target_mode == "wide" else plane
+                pts = {p["name"]: (p["x"], p["y"]) for p in (fig.get("points") or [])}
+                crvs = [(lambda x, a=float(c["a"]), b=float(c["b"]), cc=float(c["c"]): a * x * x + b * x + cc, (c.get("label") or None)) for c in (fig.get("curves") or ())]
+                dsh = [((d[0][0], d[0][1]), (d[1][0], d[1][1])) for d in (fig.get("dashed_segments") or ())]
+                _ensure_middle_skill_on_path()
+                _render_middle_skill(tuple(fig["xr"]), tuple(fig["yr"]), points=[(xy, nm) for nm, xy in pts.items()], solid=[(pts[a], pts[b]) for a, b in (fig.get("segments") or []) if a in pts and b in pts], curves=crvs, dashed=dsh)
+            except Exception:
                 continue
         fig["placement"] = target_mode
         changed.append(qi + 1)

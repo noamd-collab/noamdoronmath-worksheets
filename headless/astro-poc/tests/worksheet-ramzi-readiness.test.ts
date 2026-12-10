@@ -77,7 +77,7 @@ test('AI badge distinguishes all-ready, partial and legacy-only edition availabi
  const catalog=active();
  const topic=(grade:number,id:number)=>catalog.grades.find(g=>g.grade===grade)!.topics.find(t=>t.id===id)!;
  assert.equal(worksheetTopicHintLabel(topic(7,17)),'✦ רמזי AI');
- assert.equal(worksheetTopicHintLabel(topic(9,7)),'✦ רמזי AI בחלק מהדפים');
+ assert.equal(worksheetTopicHintLabel(topic(9,7)),'✦ רמזי זמין בחלק מהדפים');
  const legacyOnly=base.grades.find(g=>g.grade===7)!.topics.find(t=>t.id===17)!;
  assert.equal(worksheetTopicHintLabel(legacyOnly),'✦ רמזי AI בדפים קודמים');
 });

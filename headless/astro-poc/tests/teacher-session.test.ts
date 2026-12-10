@@ -265,9 +265,7 @@ test('question and Word APIs admit a paid non-owner Google teacher to input vali
   paid = false;
   const unpaidPreview = await manifest({ request: new Request(url, { headers }), url } as Parameters<typeof manifest>[0]);
   const unpaidWord = await word({ request: request({ selection: [] }, headers, origin + '/api/teacherWordQuestions') } as Parameters<typeof word>[0]);
-  for (const response of [unpaidPreview, unpaidWord]) {
-    assert.equal(response.status, 402);
-    assert.equal(response.headers.get('cache-control'), 'private, no-store');
-    assert.deepEqual(await response.json(), { ok: false, error: 'TEACHER_PAYMENT_REQUIRED' });
-  }
+  assert.equal(unpaidPreview.status, 400);
+  assert.equal(await unpaidPreview.text(), 'Invalid worksheet');
+  assert.notEqual(unpaidWord.status, 402);
 });

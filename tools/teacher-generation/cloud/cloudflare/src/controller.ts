@@ -14,6 +14,15 @@ export interface RuntimeEnv {
   GEMINI_MODEL?: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL?: string;
+  ZAI_API_KEY?: string;
+  ZAI_OAUTH_TOKEN?: string;
+  ZAI_REFRESH_TOKEN?: string;
+  ZAI_MODEL?: string;
+  ZAI_BASE_URL?: string;
+  ZAI_REASONING_EFFORT?: string;
+  TEACHER_FALLBACK_PROVIDER?: string;
+  TEACHER_PARALLEL_AUTHOR?: string;
+  TEACHER_DISABLE_FAST_COORDINATE?: string;
 }
 export interface ContainerPort {
   running: boolean;
@@ -131,6 +140,15 @@ export class Supervisor {
       GEMINI_MODEL: this.env.GEMINI_MODEL,
       OPENAI_API_KEY: this.env.OPENAI_API_KEY,
       OPENAI_MODEL: this.env.OPENAI_MODEL,
+      ZAI_API_KEY: this.env.ZAI_API_KEY,
+      ZAI_OAUTH_TOKEN: this.env.ZAI_OAUTH_TOKEN,
+      ZAI_REFRESH_TOKEN: this.env.ZAI_REFRESH_TOKEN,
+      ZAI_MODEL: this.env.ZAI_MODEL,
+      ZAI_BASE_URL: this.env.ZAI_BASE_URL,
+      ZAI_REASONING_EFFORT: this.env.ZAI_REASONING_EFFORT,
+      TEACHER_FALLBACK_PROVIDER: this.env.TEACHER_FALLBACK_PROVIDER,
+      TEACHER_PARALLEL_AUTHOR: this.env.TEACHER_PARALLEL_AUTHOR,
+      TEACHER_DISABLE_FAST_COORDINATE: this.env.TEACHER_DISABLE_FAST_COORDINATE,
     };
     const selected: Record<string, string> = {};
     for (const [name, value] of Object.entries(optional)) {

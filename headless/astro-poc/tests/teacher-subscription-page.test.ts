@@ -51,7 +51,10 @@ async function compilePage(relative: string, trialActive = false, paidGeneration
       if (paidGenerationOpen !== undefined) {
         builder.onResolve({ filter: /\/teacherLandingContent$/ }, () => ({ path: 'landingContent', namespace: 'fixture' }));
         builder.onLoad({ filter: /^landingContent$/, namespace: 'fixture' }, () => ({ loader: 'js',
-          contents: `export const PAID_GENERATION_OPEN = ${paidGenerationOpen};` }));
+          contents: `export const PAID_GENERATION_OPEN = ${paidGenerationOpen};
+            export function worksheetGeneratorAllowed(access) {
+              return typeof access?.email === 'string' && access.email.trim().toLowerCase() === 'amiramnoam@gmail.com';
+            }` }));
       }
       builder.onLoad({ filter: /\.astro$/ }, async (args) => ({
         contents: (await compileAstro(readFileSync(args.path, 'utf8'), { ...compileOptions, filename: args.path })).code,
@@ -86,9 +89,10 @@ function network(t: TestContext, userId: string, paid: unknown | (() => Response
     const url = String(input);
     if (url === live.supabaseUrl + '/auth/v1/user') {
       calls.push('auth');
+      const googleEmail = userId === live.ownerUserId ? 'amiramnoam@gmail.com' : TEACHER_EMAIL;
       return Response.json({ id: userId, email: 'primary@example.test', email_confirmed_at: '2026-01-01T00:00:00Z',
         app_metadata: { provider: 'google' },
-        identities: [{ provider: 'google', user_id: userId, identity_data: { email: TEACHER_EMAIL } }] });
+        identities: [{ provider: 'google', user_id: userId, identity_data: { email: googleEmail } }] });
     }
     const rpc = url.startsWith(live.supabaseUrl + '/rest/v1/rpc/noam_teacher_access_') ? url.split('noam_teacher_access_')[1] : null;
     if (!rpc) throw new Error('unexpected request ' + url);
@@ -510,17 +514,18 @@ test('a database that was not migrated yet still gives the page a full answer', 
   assert.ok(main.querySelector('button[data-cancel-open]'));
 });
 
-test('the owner account sees that there is no subscription to manage', async (t) => {
+test('the owner account sees the free tools and no subscription to manage', async (t) => {
   const calls = network(t, live.ownerUserId, () => { throw new Error('the owner is not looked up'); });
-  const { response, document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(live.ownerUserId));
+  const { response, html, document } = await render(subscriptionPage, '/teachers/subscription', sessionCookie(live.ownerUserId));
   assert.equal(response.status, 200);
   assertPrivate(response);
   assert.deepEqual(calls, ['auth']);
   const main = document.querySelector('main#subscription')!;
-  assert.equal(main.getAttribute('data-subscription-state'), 'owner');
-  assert.equal(clean(main.querySelector('[data-subscription-line]')!.textContent), 'לחשבון הזה יש גישה קבועה לאזור המורים. אין מנוי בתשלום ואין חיוב.');
-  assert.equal(main.querySelector('.subscription-facts'), null);
-  assert.equal(main.querySelectorAll('button, [data-cancel], [data-cancelled-note]').length, 0);
+  assert.equal(main.hasAttribute('data-tools-free'), true);
+  assert.equal(main.querySelector('[data-cancel], [data-subscription-line], .subscription-facts'), null);
+  const text = clean(document.body.textContent);
+  for (const gone of ['מנוי', 'תשלום', 'מחיר', 'ש״ח']) assert.equal(text.includes(gone), false, gone);
+  assert.equal(html.includes('/payment'), false);
 });
 
 test('a visitor who may not enter is redirected exactly as /teachers/start does', async (t) => {
@@ -538,12 +543,15 @@ test('a visitor who may not enter is redirected exactly as /teachers/start does'
     t.mock.restoreAll();
     t.mock.method(console, 'error', () => {});
 
-    // Signed in without a paid period: to the purchase page.
+    // Signed in without a paid period: the tools are free, so the page opens with no plan.
     network(t, TEACHER, unpaidAnswer);
     const unpaid = await render(page, '/teachers/subscription', sessionCookie(TEACHER));
-    assert.equal(unpaid.response.status, 303);
-    assert.equal(unpaid.response.headers.get('location'), '/payment');
+    assert.equal(unpaid.response.status, 200);
+    assert.equal(unpaid.response.headers.get('location'), null);
     assertPrivate(unpaid.response);
+    assert.equal(unpaid.html.includes('מנוי'), false);
+    assert.equal(unpaid.html.includes('תשלום'), false);
+    assert.equal(unpaid.html.includes('data-cancel'), false);
     t.mock.restoreAll();
     t.mock.method(console, 'error', () => {});
 
@@ -702,13 +710,9 @@ test('/teachers/start includes the game library, and the generator is a link onl
   const paidOpen = await render(compilePage('../src/pages/teachers/start.astro', false, true), '/teachers/start', sessionCookie(TEACHER));
   const openTiles = paidOpen.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(openTiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(openTiles.querySelectorAll('.teacher-tile').length, 4);
+  assert.equal(openTiles.querySelector('a[href^="/teachers/generate"]'), null, 'the old open flag does not show the generator to a paying teacher');
   assert.ok(openTiles.querySelector('a.teacher-tile[href="/teachers/games"]'));
-  const paidGenerate = openTiles.querySelector('a.teacher-tile.featured[href="/teachers/generate"]')!;
-  assert.equal(clean(paidGenerate.querySelector('strong')!.textContent), 'יוצרים שיעור עם AI');
-  assert.equal(clean(paidGenerate.querySelector('.tile-badge')!.textContent), 'גרסת בטא');
-  assert.equal(paidGenerate.querySelector('.trial-limit'), null);
-  assert.equal(openTiles.querySelector('.teacher-tile.soon'), null);
+  assert.ok(openTiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'));
   t.mock.restoreAll();
 
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
@@ -716,15 +720,11 @@ test('/teachers/start includes the game library, and the generator is a link onl
   const paidClosed = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
   const tiles = paidClosed.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
-  // When PAID_GENERATION_OPEN is false outside a trial, that choice is not a link.
-  const soon = tiles.querySelector('.teacher-tile.soon')!;
-  assert.equal(soon.tagName, 'DIV');
-  assert.equal(clean(soon.querySelector('.tile-badge')!.textContent), 'בקרוב!!!');
-  assert.match(clean(soon.textContent), /יצירת שיעור עם AI.*בגרסת בטא.*עדיין בתכנון/);
-  // «הדפים שלי» opens inside the generator, so it is hidden with it.
-  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games', null]);
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 2);
+  // The generator card is hidden. Page assembly and Eliyahu's games stay.
+  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
   assert.equal(tiles.querySelector('a[href^="/teachers/generate"]'), null);
+  assert.equal(tiles.querySelector('.teacher-tile.soon'), null);
   assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');
   // The picker (stubbed in this file) carries the target of that choice, and folds its explanations behind one line.
   const picker = readFileSync(new URL('../src/components/TeacherLanding.astro', import.meta.url), 'utf8');
@@ -745,9 +745,9 @@ test('/teachers/start includes the game library, and the generator is a link onl
 
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
   const trial = await render(compilePage('../src/pages/teachers/start.astro', true, false), '/teachers/start', sessionCookie(TEACHER));
-  const trialLink = trial.document.querySelector('nav.teacher-tiles a.featured[href="/teachers/generate"]')!;
-  assert.match(clean(trialLink.querySelector('.trial-limit')!.textContent), /עד 5 דפים לחשבון Google/);
-  assert.equal(trial.document.querySelector('.soon'), null);
+  assert.equal(trial.document.querySelector('a[href^="/teachers/generate"]'), null, 'a trial does not open the generator');
+  assert.ok(trial.document.querySelector('a.teacher-tile[href="/teachers/games"]'));
+  assert.ok(trial.document.querySelector('a.teacher-tile[href="#teacher-start"]'));
 });
 
 test('the generator and the wizard carry the same line, from the same paid-access answer', () => {

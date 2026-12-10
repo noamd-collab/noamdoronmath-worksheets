@@ -29,6 +29,13 @@
 .teacher-sales .sales-hero-copy { container-type: inline-size; min-width: 0; }
 .teacher-sales h1 { font-size: clamp(34px, 11cqi, 68px); line-height: 1.08; letter-spacing: -.028em; }
 .teacher-sales .sales-eyebrow { font-size: 15px; font-weight: 800; color: var(--teal-dark); }
+.teacher-sales .sales-free-open { margin-block: 28px; text-align: center; }
+.teacher-sales .sales-free-flag {
+  display: inline-block; margin-bottom: 12px; padding: 6px 18px;
+  color: var(--ink); background: var(--yellow);
+  border: 3px solid var(--ink); border-radius: 16px 6px 18px 8px / 8px 18px 6px 16px;
+  box-shadow: 4px 4px 0 var(--ink); font-size: clamp(32px, 5vw, 46px); line-height: 1;
+}
 .teacher-sales .sales-hero-eyebrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; margin-bottom: 16px; }
 .teacher-sales .sales-choice-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
 .teacher-sales .sales-beta { padding: 2px 10px; color: #604613; background: #fbebc0; border: 1px solid #d8bb73; border-radius: 6px 10px 5px 9px; font-size: 15px; font-weight: 800; }
@@ -86,7 +93,6 @@
 .teacher-sales .sales-price { color: var(--ink); }
 .teacher-sales .sales-price strong { font: 400 clamp(43px,4.5vw,60px)/1.1 'Secular One',sans-serif; }
 .teacher-sales .sales-price span { font-weight: 700; }
-.teacher-sales .sales-price .sales-was { color: #8a8f98; font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; }
 .teacher-sales .sales-plan ul { list-style: none; flex: 1; display: grid; align-content: start; gap: 12px; padding: 18px 0 0; margin-block: 4px 8px; border-block-start: 1px solid var(--sales-line); font-size: 17px; }
 .teacher-sales .sales-plan li { display: flex; align-items: baseline; gap: 10px; }
 .teacher-sales .sales-plan li svg { flex: none; align-self: flex-start; margin-top: 5px; color: var(--teal-dark); }

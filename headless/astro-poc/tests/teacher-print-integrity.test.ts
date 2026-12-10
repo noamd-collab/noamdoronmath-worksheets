@@ -53,6 +53,49 @@ test('missing full-page metadata cannot silently produce an answerless worksheet
   }
 });
 
+test('a long mixed worksheet measures without bitmaps, then shares each full-resolution page with its preview', async () => {
+  const { document } = parseHTML('<html><head></head><body><main></main><aside></aside></body></html>');
+  const render = new Function('document', `
+    const fetched = [], draws = [], encodes = [];
+    const sourceA = { pdfId: 'topic-a' }, sourceB = { pdfId: 'topic-b' };
+    const loadPdf = async source => ({ getPage: async page => {
+      fetched.push([source.pdfId, page]);
+      return { getViewport: ({ scale }) => ({ width: 550 * scale, height: 800 * scale }) };
+    } });
+    const pageBitmap = async (page, source) => ({ id: source.pdfId + ':' + page });
+    const packShort = measured => measured.map(item => [item]);
+    const sheetContentLimit = () => 1440, fittedScale = () => 1, fittedHeight = rows => rows[0].dh;
+    const SHEET_BASAD_H = 40, SHEET_TITLE_H = 86;
+    const paintPageChrome = () => 40;
+    const paintMeasuredPage = (ctx, items) => draws.push(items[0].bitmap.id);
+    const storePrintImage = async (img, canvas) => { encodes.push(canvas); img.src = '/page-' + encodes.length; };
+    Object.getPrototypeOf(document.createElement('canvas')).getContext = () => ({ fillRect() {} });
+    ${['escapeHTML', 'pdfCacheKey', 'printSourceViewport', 'measureSlices', 'paintPacked', 'installPrintImageStyles', 'copyCanvases'].map(definition).join('\n')}
+    return async () => {
+      const slices = Array.from({ length: 10 }, (_, i) => ({ source: i < 5 ? sourceA : sourceB,
+        kind: 'row', page: Math.floor((i % 5) / 2) + 1, box: { x: 0, y: 0, w: 1, h: 0.5 } }));
+      const opts = { deferBitmaps: true };
+      const measured = await measureSlices(slices, opts);
+      const root = document.querySelector('main'), preview = document.querySelector('aside');
+      await paintPacked(root, measured.slice(0, 8), measured.slice(8), 'דף תרגול', opts);
+      copyCanvases(root, preview, true);
+      return { measured, draws, fetched, encodes };
+    };
+  `)(document);
+  const { measured, draws, fetched, encodes } = await render();
+  assert.equal(fetched.length, 6, 'Measure each distinct source page once, including identical page numbers in different topics');
+  assert.ok(measured.every((item: { bitmap: unknown; sh: number }) => item.bitmap === null && item.sh === 800));
+  assert.deepEqual(draws, ['topic-a:1', 'topic-a:1', 'topic-a:2', 'topic-a:2', 'topic-a:3',
+    'topic-b:1', 'topic-b:1', 'topic-b:2', 'topic-b:2', 'topic-b:3']);
+  assert.equal(new Set(encodes).size, 1, 'Reuse one full-size drawing canvas and release it after encoding');
+  assert.equal(encodes[0].width, 0);
+  assert.equal(document.querySelectorAll('canvas').length, 0);
+  const images = (where: string) => [...document.querySelectorAll(where + ' img[data-print-page]')].map(img => img.getAttribute('src'));
+  assert.equal(images('main').length, 10);
+  assert.deepEqual(images('aside'), images('main'));
+  assert.equal(document.querySelectorAll('aside [data-answers="1"] figcaption').length, 2);
+});
+
 type PrintOptions = {
   failure?: boolean; sections?: boolean; wait?: Promise<void>; review?: boolean;
   selection?: { catalog: object; sources: object[]; state?: object };
@@ -103,9 +146,10 @@ function printApp(options: PrintOptions = {}) {
     // drawing primitive so the real packing/DOM pipeline can be exercised.
     const canvasPrototype = Object.getPrototypeOf(document.querySelector('canvas'));
     canvasPrototype.getContext = () => ({ fillRect() {}, drawImage() {} });
+    const checkWordSelection = () => {};
     const printInputs = [];
     const paintAllShort = async (root, chosen, blocks) => {
-      printInputs.push({ chosen, blocks, planText: root.parentElement?.textContent || '' });
+      printInputs.push({ chosen, blocks });
       await awaitPrintResources();
       root.innerHTML = '<figure class="crop-sheet" data-answers="0"><canvas></canvas></figure><figure class="crop-sheet" data-answers="1"><canvas></canvas></figure>';
     };
@@ -362,12 +406,14 @@ test('review and printing consume the same scoped saved/current selection and fu
   assert.match(sections[0].textContent, /קטע ממבחן · כיתה ז׳ · מצוינות · שאלה אחת · 2 סעיפים/);
   assert.match(sections[1].textContent, /דף חזרה · כיתה ט׳ · רמה א׳ · 2 שאלות · 2 סעיפים/);
   assert.doesNotMatch(content.textContent, /כיתה ד׳|הקשר מהמטמון|רמה ב׳/);
-  assert.ok(input.planText.includes(note), 'The detached print preview already uses the same full student instructions');
   assert.equal(content.querySelector('.teacher-review-note').textContent, note);
   assert.equal(content.querySelector('b'), null, 'The printed note is represented as text, not markup');
   finish();
   assert.equal(await pending, true);
   assert.equal(panel.hidden, false);
+  assert.equal(app.printInputs.length, 1, 'Render one full-resolution worksheet for all previews');
+  assert.ok(app.document.getElementById('dialog-plan').textContent.includes(note));
+  assert.equal(app.document.getElementById('print-area').querySelector('.teacher-print-note p').textContent, app.document.getElementById('teacher-note').value.trim());
   assert.equal(pageCount.textContent, 'עמוד שאלות אחד + עמוד תשובות אחד — 2 עמודים בסך הכול');
   assert.equal(app.document.getElementById('print-area').querySelector('.teacher-review-facts'), null);
 });
