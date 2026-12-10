@@ -106,7 +106,7 @@ test('student catalog lookup precedes the protected service in the shipped site 
   }
 });
 
-test('the launcher follows a recognized middle grade and discards requests when a teacher changes grade', async () => {
+test('the launcher is in the public menu, and still follows a middle grade on the viewer and teacher app', async () => {
   const browser = await puppeteer.launch({headless: true, executablePath: resolveTestBrowser()});
   try {
     for (const asset of ['../public/noam-site-companion.js', '../../../noam-site-companion.js']) {
@@ -133,10 +133,9 @@ test('the launcher follows a recognized middle grade and discards requests when 
         await page.goto('https://worksheet-fixture.test:4337' + path);
       };
       const launcher = '#noam-site-companion-launch';
+      // Viewer stays grade-gated (Ramzi's page). Public pages, including the
+      // homepage, keep the same Noam AI menu entry (Noam, 10 Dec 2026).
       for (const [path, attrs] of [
-        ['/?grade=9', ''], ['/games', ''], ['/unknown-grade-8', ''],
-        ['/grade-6', 'data-noam-ai-grade="6"'], ['/grade-10', 'data-noam-ai-grade="10"'],
-        ['/worksheets', 'data-noam-ai-grade="7"'], ['/worksheets?grade=6', 'data-noam-ai-grade="7"'],
         ['/worksheet-viewer-noam.html?pdf=unregistered.pdf&g=8', ''],
         ['/worksheet-viewer-noam.html?pdf=middle.pdf&g=7', ''],
         ['/worksheet-viewer-noam.html?pdf=elementary.pdf&g=8', ''],
@@ -146,6 +145,9 @@ test('the launcher follows a recognized middle grade and discards requests when 
         assert.equal(await page.$eval('#ramzi-fixture', button => button.textContent), 'רמזי');
       }
       for (const [path, attrs] of [
+        ['/', ''], ['/?grade=9', ''], ['/games', ''], ['/unknown-grade-8', ''],
+        ['/grade-6', 'data-noam-ai-grade="6"'], ['/grade-10', 'data-noam-ai-grade="10"'],
+        ['/worksheets', 'data-noam-ai-grade="7"'], ['/worksheets?grade=6', 'data-noam-ai-grade="7"'],
         ['/grade-7', 'data-noam-ai-grade="7"'], ['/grade-8', 'data-noam-ai-grade="8"'],
         ['/grade-9', 'data-noam-ai-grade="9"'], ['/worksheets?level=hatzava', 'data-noam-ai-grade="7"'],
         ['/worksheets?grade=8', 'data-noam-ai-grade="8"'], ['/worksheet-viewer-noam.html?pdf=middle.pdf', ''],

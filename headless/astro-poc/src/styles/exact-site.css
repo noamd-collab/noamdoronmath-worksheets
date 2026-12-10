@@ -100,6 +100,8 @@ html.noam-a11y-motion .exact-header a.exact-nav-teachers:hover {transform:none;}
 .exact-header__brand img {max-width:100%;object-fit:contain;}
 .exact-header [data-noam-ai-launch-slot] {display:inline-flex;align-items:center;flex:none;}
 .exact-header [data-noam-ai-launch-slot]:empty {display:none;}
+/* Same Noam AI entry, inside the mobile menu. Desktop uses the header slot. */
+.exact-nav-noam-ai{display:none!important;}
 .exact-nav-toggle,.exact-nav-learn-mobile,.exact-nav-search-mobile {display:none!important;}
 @container site-header (min-width: 1024px) {
   .exact-header__row {flex-wrap:nowrap!important;gap:10px!important;height:60px;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;padding-inline:12px!important;}
@@ -148,6 +150,16 @@ html.noam-a11y-motion .exact-header a.exact-nav-teachers:hover {transform:none;}
     border-radius:999px!important;text-align:center;
   }
   .exact-header nav[data-nav-panel] .exact-nav-learn-mobile,.exact-header nav[data-nav-panel] .exact-nav-search-mobile {display:block!important;}
+  html[data-noam-ai-mode="closed"] .exact-header nav[data-nav-panel] .exact-nav-noam-ai,
+  html[data-noam-ai-mode="compact"] .exact-header nav[data-nav-panel] .exact-nav-noam-ai,
+  html[data-noam-ai-mode="engaged"] .exact-header nav[data-nav-panel] .exact-nav-noam-ai{
+    display:inline-flex!important;align-items:center;justify-content:flex-start;gap:8px;box-sizing:border-box;
+    width:100%;min-height:44px;margin:0 0 6px;padding:8px 12px;border:2px solid #22305a;
+    border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;background:#fff;box-shadow:3px 3px 0 #22305a;
+    color:#22305a;font:700 16px/1.2 Heebo,'Heebo Fallback',sans-serif;cursor:pointer;text-align:start;
+  }
+  .exact-header nav[data-nav-panel] .exact-nav-noam-ai img{width:22px;height:22px;flex:none;}
+  .exact-header nav[data-nav-panel] .exact-nav-noam-ai:focus-visible{outline:3px solid #1e605e;outline-offset:3px;}
   .exact-nav-tools {display:block;}
   .exact-nav-tools__btn {
     display:inline-flex!important;width:100%;justify-content:flex-start;
@@ -261,6 +273,21 @@ html.noam-a11y-motion .exact-home h1[data-lcp] {
 .exact-hero__copy { grid-column: 1; grid-row: 1; }
 .exact-hero__panel { grid-column: 3; grid-row: 1; }
 .exact-hero__lede { margin: 0 0 32px; }
+.home-noam-ai{
+  display:inline-flex;align-items:center;gap:10px;box-sizing:border-box;flex:1 1 100%;
+  min-height:52px;margin:0;padding:8px 16px;border:2px solid #22305a;
+  border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;background:#fff;
+  box-shadow:4px 4px 0 #e6a534;color:#22305a;
+  font:700 17px/1.2 Heebo,'Heebo Fallback',sans-serif;cursor:pointer;text-align:start;
+}
+.home-noam-ai img{width:32px;height:32px;flex:none;}
+.home-noam-ai__copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
+.home-noam-ai__name{font-size:18px;}
+.home-noam-ai__hint{font-weight:500;font-size:14px;line-height:1.35;color:#3d4870;}
+.home-noam-ai:focus-visible{outline:3px solid #1e605e;outline-offset:3px;}
+@media (min-width: 720px){
+  .home-noam-ai{flex:0 1 auto;}
+}
 .exact-hero-teachers {
   position: relative;
   width: min(100%, 360px);

@@ -157,6 +157,7 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     const css = readFileSync(join(root, 'src', 'styles', 'exact-site.css'), 'utf8');
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
     assert.match(index, /class="exact-hero__lede"[\s\S]*?<HomeTeachersCard \/>[\s\S]*?data-home-search-cta/);
+    assert.match(index, /class="home-noam-ai"[\s\S]*?<bdi dir="ltr" lang="en">Noam AI<\/bdi>[\s\S]*?data-home-search-cta/);
     assert.match(card, /id="for-teachers"/);
     assert.match(card, /<h2 id="teachers-card-label">אזור המורים<\/h2>/);
     assert.match(card, /כיתות א׳–ט׳/);
