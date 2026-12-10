@@ -1,50 +1,42 @@
 ---
-const before = ['מחפשים שאלות ברשת', 'מעתיקים ומסדרים', 'פותרים את התשובות לבד'];
-const today = ['בוחרים כיתה ונושא', 'מקבלים דף מוכן', 'מדפיסים עם תשובות'];
+import business from '../data/business.json';
 ---
 <div class="exact-hero-teachers" id="for-teachers">
   <article class="teacher-card" dir="rtl" aria-labelledby="teachers-card-label">
-    <div class="topline">
-      <span id="teachers-card-label">אזור המורים</span>
-      <span class="beta">בטא</span>
-    </div>
-    <div class="headline">
-      <h2>מהפכה<span>.</span></h2>
-      <p class="subtitle">בעולם תכנון השיעורים</p>
-      <div class="handwritten">
-        <p>מכיתה א׳ ועד ט׳</p>
-        <svg width="170" height="12" viewBox="0 0 170 12" fill="none" aria-hidden="true" focusable="false">
-          <path d="M3 8 C 20 3, 34 11, 52 7 S 86 3, 104 7 S 138 11, 167 6" stroke="#8FBDB6" stroke-width="3.5" stroke-linecap="round" />
+    <header>
+      <div class="topline">
+        <span class="grade-range">כיתות א׳–ט׳
+          <svg width="112" height="9" viewBox="0 0 170 12" fill="none" aria-hidden="true" focusable="false">
+            <path d="M3 8 C 20 3, 34 11, 52 7 S 86 3, 104 7 S 138 11, 167 6" stroke="#8FBDB6" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="beta">בטא</span>
+      </div>
+      <h2 id="teachers-card-label">אזור המורים</h2>
+      <p class="subtitle">מבחנים ודפי עבודה</p>
+      <p class="intro">בחרו שאלות ממגוון נושאים במתמטיקה לפי כיתה ורמה.</p>
+    </header>
+    <div class="word">
+      <h3>
+        <svg width="23" height="25" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M14 2H5a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h7M14 2v7h7l-7-7ZM21 9v3M7 9h3M7 13h7M7 17h3" />
+          <path d="m13 22 1-3 6-6 3 3-6 6-4 1Z" />
         </svg>
-      </div>
+        <span>הורדה ועריכה ב־Word</span>
+      </h3>
+      <p>הורידו את הקובץ והוסיפו או הסירו סעיפים לפי צורכי הכיתה.</p>
+      <p class="format"><strong>ב־Word העמוד בנוי אחרת מאשר ב־PDF.</strong> השאלות והסעיפים מסודרים היטב וקלים לקריאה.</p>
     </div>
-    <div class="comparison">
-      <div class="before">
-        <p class="column-title">פעם</p>
-        <ul role="list">{before.map(item => <li>{item}</li>)}</ul>
-      </div>
-      <div class="today">
-        <p class="column-title">היום</p>
-        <ul role="list">
-          {today.map(item =>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2F6660" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              <span>{item}</span>
-            </li>
-          )}
-        </ul>
-      </div>
-    </div>
-    <p class="slogan">השיעור שאתה רוצה,<br /><span>בכמה רגעים.</span></p>
     <a class="teacher-cta" href="/teachers" data-peek="teachers">
-      <span>ליצירת השיעור הבא שלי</span>
+      <span>לכניסה לאזור המורים</span>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M19 12H5M11 6l-6 6 6 6" />
       </svg>
     </a>
-    <p class="audience">למורים · למורים פרטיים · להורים</p>
+    <p class="support">
+      אנחנו משקיעים כדי שתיהנו מחוויית שימוש חלקה. <span>לתלונות ולהצעות כתבו לנו</span>
+      <a href={`mailto:${business.email}`} dir="ltr">{business.email}</a>
+    </p>
   </article>
 </div>
 
@@ -73,7 +65,7 @@ const today = ['בוחרים כיתה ונושא', 'מקבלים דף מוכן',
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 22px clamp(12px, calc(20cqi - 40px), 24px) 24px;
+    padding: 18px clamp(12px, calc(20cqi - 40px), 24px) 6px;
     color: white;
     background: #232e55;
     border: 3px solid #141b36;
@@ -82,77 +74,66 @@ const today = ['בוחרים כיתה ונושא', 'מקבלים דף מוכן',
     font: 400 16px Rubik, Heebo, sans-serif;
     text-align: start;
   }
-  .teacher-card :is(h2, p, ul) { margin: 0; }
+  .teacher-card :is(h2, h3, p) { margin: 0; text-wrap: pretty; }
   .topline, .teacher-cta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
-  .topline { font-size: 13px; font-weight: 700; color: #c9d0e4; }
-  #teachers-card-label { letter-spacing: .3px; }
+  .grade-range { font-size: clamp(19px, 6.6cqi, 22px); font-weight: 700; }
+  .grade-range svg { display: block; width: 100%; }
   .beta {
     padding: 4px 12px;
     border: 2px solid #8fbdb6;
     border-radius: 12px 15px 12px 15px;
     color: #1f4f4a;
     background: #c9e3de;
+    font-size: 13px;
     font-weight: 800;
     transform: rotate(-4deg);
   }
-  .headline { display: flex; flex-direction: column; gap: 2px; }
   .teacher-card h2 {
-    font: 900 clamp(48px, 20cqi, 66px)/.95 Rubik, Heebo, sans-serif;
-    letter-spacing: -1px;
-    color: #e2aa45;
+    margin-block: 12px 6px;
+    font: 900 clamp(28px, 14cqi, 48px)/1.08 Rubik, Heebo, sans-serif;
+    letter-spacing: -.5px;
+    color: #eab34e;
   }
-  .headline h2 span, .handwritten { color: #f2c6b6; }
-  .headline .subtitle {
-    margin-top: 6px;
-    font-size: clamp(20px, 8.1cqi, 27px);
-    line-height: 1.15;
-    font-weight: 800;
+  .subtitle { font-size: clamp(20px, 7.7cqi, 26px); line-height: 1.2; font-weight: 750; }
+  .teacher-card .intro {
+    margin-block-start: 5px;
+    color: #e0e6f5;
+    font-size: clamp(15px, 5.6cqi, 17px);
+    line-height: 1.4;
   }
-  .handwritten {
+  .word {
+    background: #fff;
+    color: #232e55;
+    padding: clamp(12px, 5cqi, 18px);
+    border-radius: 14px;
+    font-size: clamp(15px, 5.4cqi, 17px);
+    line-height: 1.45;
+  }
+  .word h3 {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 2px;
-    font: 700 clamp(29px, 10.8cqi, 36px)/1.05 'Amatic SC', 'Amatic SC Fallback', cursive;
+    align-items: center;
+    gap: 7px;
+    color: #245e58;
+    font: 800 clamp(16px, 6.3cqi, 21px)/1.25 Rubik, Heebo, sans-serif;
   }
-  .comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 4px;
+  .word svg { flex: none; }
+  .word p { margin-block-start: 8px; }
+  .word .format {
+    border-block-start: 1px dashed #9cbab7;
+    padding-block-start: 9px;
+    margin-block-start: 10px;
+    font-size: clamp(14px, 5cqi, 16px);
   }
-  .comparison > div {
-    padding: clamp(7px, calc(12cqi - 27px), 12px);
-    border-radius: 12px;
-  }
-  .before { background: #2e3a66; border: 2px dashed #5d6a93; color: #b9c0d6; }
-  .today { background: white; border: 2px solid white; color: #232e55; }
-  .column-title { font-size: 14px; font-weight: 800; }
-  .before .column-title { color: #c9d0e4; }
-  .today .column-title { color: #2f6660; }
-  .comparison ul {
-    display: grid;
-    gap: 8px;
-    padding: 0;
-    margin-top: 8px;
-    list-style: none;
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .before li { font-weight: 500; text-decoration: line-through; }
-  .today li { display: flex; align-items: flex-start; gap: 6px; font-weight: 700; }
-  .today svg { flex: none; margin-top: 2px; }
-  .teacher-card .slogan { margin-top: 4px; font-size: 20px; line-height: 1.35; font-weight: 800; }
-  .slogan span { border-bottom: 4px solid #e2aa45; padding-bottom: 1px; }
+  .format strong { font-weight: 700; }
   .teacher-cta {
     box-sizing: border-box;
     width: 100%;
-    min-height: 60px;
+    min-height: 52px;
     margin-top: 4px;
     padding: 0 clamp(10px, calc(22cqi - 48px), 26px) 0 clamp(10px, calc(22cqi - 52px), 22px);
     gap: clamp(6px, 3cqi, 12px);
@@ -164,11 +145,29 @@ const today = ['בוחרים כיתה ונושא', 'מקבלים דף מוכן',
     line-height: 1.2;
     font-weight: 900;
     text-decoration: none;
-    white-space: nowrap;
+    text-align: center;
   }
   .teacher-cta svg { flex: none; }
   .teacher-cta:hover { background: #ecba5c; color: #232e55; }
   .teacher-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #a5741f; }
-  .teacher-cta:focus-visible { outline: 3px solid white; outline-offset: 4px; }
-  .audience { text-align: center; font-size: 13px; font-weight: 500; color: #c9d0e4; }
+  .teacher-card a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+  .teacher-card .support {
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #e0e6f5;
+    text-wrap: balance;
+  }
+  .support span { display: block; }
+  .support a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    color: #b6e8df;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .support a:hover { color: white; }
 </style>

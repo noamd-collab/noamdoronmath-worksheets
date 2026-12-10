@@ -151,19 +151,25 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.match(html, /<nav id="primary-nav"[^>]*data-nav-panel/);
   });
 
-  it('offers the new teacher card in the same hero slot and links its CTA to the teachers area', () => {
+  it('explains the teachers area, editable exams and Word layout in the homepage hero', () => {
     const index = readFileSync(join(root, 'src', 'pages', 'index.astro'), 'utf8');
     const card = readFileSync(join(root, 'src', 'components', 'HomeTeachersCard.astro'), 'utf8');
     const css = readFileSync(join(root, 'src', 'styles', 'exact-site.css'), 'utf8');
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
     assert.match(index, /class="exact-hero__lede"[\s\S]*?<HomeTeachersCard \/>[\s\S]*?data-home-search-cta/);
     assert.match(card, /id="for-teachers"/);
-    assert.match(card, /<a[^>]+href="\/teachers"[^>]*data-peek="teachers"[^>]*>\s*<span>ליצירת השיעור הבא שלי<\/span>/);
-    assert.match(card, /<h2>מהפכה<span>\.<\/span><\/h2>/);
-    assert.match(card, /מכיתה א׳ ועד ט׳/);
-    assert.match(card, /פותרים את התשובות לבד/);
-    assert.match(card, /מדפיסים עם תשובות/);
-    assert.match(card, /למורים · למורים פרטיים · להורים/);
+    assert.match(card, /<h2 id="teachers-card-label">אזור המורים<\/h2>/);
+    assert.match(card, /כיתות א׳–ט׳/);
+    assert.match(card, /מבחנים ודפי עבודה/);
+    assert.match(card, /מגוון נושאים במתמטיקה/);
+    assert.match(card, /הורדה ועריכה ב־Word/);
+    assert.match(card, /הוסיפו או הסירו סעיפים/);
+    assert.match(card, /<strong>ב־Word העמוד בנוי אחרת מאשר ב־PDF[.]<\/strong>/);
+    assert.match(card, /מסודרים היטב וקלים לקריאה/);
+    assert.match(card, /<a[^>]+href="\/teachers"[^>]*data-peek="teachers"[^>]*>\s*<span>לכניסה לאזור המורים<\/span>/);
+    assert.match(card, /לתלונות ולהצעות/);
+    assert.ok(card.includes('href={`mailto:${business.email}`} dir="ltr">{business.email}'));
+    assert.equal(JSON.parse(readFileSync(join(root, 'src', 'data', 'business.json'), 'utf8')).email, home.footer.email);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*align-self:\s*start/);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*--hero-panel-shift:/);
   });
