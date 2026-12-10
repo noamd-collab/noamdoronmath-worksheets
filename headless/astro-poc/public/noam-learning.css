@@ -246,6 +246,7 @@ body.nl-page .nl-all-worksheets{
 body.nl-page .exact-nav-toggle,
 body.nl-page .exact-nav-learn-mobile,
 body.nl-page .exact-nav-search-mobile{display:none!important;}
+body.nl-page .exact-nav-noam-ai{display:none!important;}
 @container learning-header (min-width: 1024px) {
   body.nl-page .nl-header__row {flex-wrap:nowrap!important;gap:10px!important;height:60px;box-sizing:border-box;padding-block:0!important;padding-inline:12px!important;}
   body.nl-page .nl-primary-nav {flex:1 0 max-content;flex-wrap:nowrap!important;justify-content:space-between;gap:4px!important;font-size:14px;}
@@ -320,6 +321,16 @@ body.nl-page .exact-nav-search-mobile{display:none!important;}
   body.nl-page .nl-primary-nav a.exact-nav-teachers{justify-content:center;border-radius:999px;text-align:center;}
   body.nl-page .exact-nav-learn-mobile,
   body.nl-page .exact-nav-search-mobile{display:block!important;}
+  html[data-noam-ai-mode="closed"] body.nl-page .nl-primary-nav .exact-nav-noam-ai,
+  html[data-noam-ai-mode="compact"] body.nl-page .nl-primary-nav .exact-nav-noam-ai,
+  html[data-noam-ai-mode="engaged"] body.nl-page .nl-primary-nav .exact-nav-noam-ai{
+    display:inline-flex!important;align-items:center;justify-content:flex-start;gap:8px;box-sizing:border-box;
+    width:100%;min-height:44px;margin:0 0 6px;padding:8px 12px;border:2px solid #22305a;
+    border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;background:#fff;box-shadow:3px 3px 0 #22305a;
+    color:#22305a;font:700 16px/1.2 Heebo,sans-serif;cursor:pointer;text-align:start;
+  }
+  body.nl-page .nl-primary-nav .exact-nav-noam-ai img{width:22px;height:22px;flex:none;}
+  body.nl-page .nl-primary-nav .exact-nav-noam-ai:focus-visible{outline:3px solid #1e605e;outline-offset:3px;}
   body.nl-page .exact-nav-tools__btn{
     display:inline-flex!important;
     width:100%;

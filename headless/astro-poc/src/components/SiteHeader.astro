@@ -23,6 +23,10 @@ const worksheetsBand: WorksheetsNavBand | null =
       </button>
       <span data-noam-ai-launch-slot></span>
       <nav id="primary-nav" aria-label="ניווט ראשי" data-nav-panel style="flex-wrap:wrap;font-weight:500;font-size:15px;">
+        <button type="button" class="exact-nav-noam-ai" data-noam-ai-open aria-expanded="false" aria-controls="noam-site-companion-panel">
+          <img src="/design-exact/assets/avatar/ramzi-A-idle.svg" alt="" width="22" height="22">
+          <bdi dir="ltr" lang="en">Noam AI</bdi>
+        </button>
         <a aria-current={active === 'home' ? 'page' : undefined} data-peek="home" href="/" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-13">בית</a>
         <a aria-current={active === 'about' ? 'page' : undefined} data-peek="about" href="/aboutus" style="padding:8px 12px;border-radius:999px;color:#22305a;" data-exact-hover="exact-hover-14">אודותינו</a>
         <a class="exact-nav-teachers" aria-current={active === 'teachers' ? 'page' : undefined} aria-label="למורים, Beta" data-peek="teachers" href="/teachers" style="padding:8px 12px;border-radius:999px;"><span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>
