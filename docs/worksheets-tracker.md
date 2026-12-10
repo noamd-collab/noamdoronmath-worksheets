@@ -4,6 +4,8 @@ The release candidate uses the 309 staged question and figure corrections and th
 
 All 711 parts of the 12 rewritten sheets have new three-step hints. Another 582 ladders were revised, including the follow-up to the earlier answer-only release. The review ledger and reproducible seed reflect 31,759 current rows. No database or deployment operation is included in this review step. The new bindings need a coordinated rollout before the revised sheets go live.
 
+Twelve superseded stand-alone answer supplements were moved to the private teacher-files archive. The active set now contains exactly the 108 documents referenced by the teacher sheets. All 310 corrected PDF paths are available. Under the existing public catalog policy, 304 legacy student links continue to redirect to their topic pages and six are still listed.
+
 The supplied PDFs retain two closing pages with only a good-luck message in the body (G9-T13 level a page 18 and G9-T35 level b page 12). Seven excellence PDFs also print the historic level label. See the review notes for those source details.
 
 ## 2026-12-08 — medium audit findings, answers only (10 sheets)

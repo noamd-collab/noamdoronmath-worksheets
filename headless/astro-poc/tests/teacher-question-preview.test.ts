@@ -4,6 +4,7 @@ import { sheetFromManifest } from '../scripts/build-teacher-catalog.mjs';
 import { groupWholeQuestions } from '../public/teachers/teacher-question-pick.js';
 import { test } from 'node:test';
 
+const factoringPdfId = '2a6385d4e649433e89a2636d05be7e99';
 const printer = readFileSync(new URL('../public/teachers/teacher-factoring-print.js', import.meta.url), 'utf8');
 
 type Box = { x: number; y: number; w: number; h: number; page?: number };
@@ -42,7 +43,7 @@ const covers = (slices: Slice[], page: number, y: number) => slices.some((slice)
 ));
 
 test('the question preview keeps the whole instruction and all four parts across source pages', () => {
-  const group = readGroup('40e46a64bcf0441bae36eba820884704', 2);
+  const group = readGroup(factoringPdfId, 2);
   const manifest = readManifest(group.source.pdfId);
   const before = JSON.stringify(manifest);
   const exercises = manifest.exercises.filter((exercise) => exercise.q === group.q);
@@ -51,11 +52,14 @@ test('the question preview keeps the whole instruction and all four parts across
   const slices = preview(group, manifest);
 
   assert.deepEqual(slices.map((slice) => slice.page), [1, 2], 'Four identical whole-question crops must not duplicate either page');
-  assert.ok(Math.abs(slices[0].box.y - 0.588343) < 1e-8);
-  assert.ok(Math.abs(slices[0].box.y + slices[0].box.h - 0.966742) < 1e-8);
-  assert.ok(Math.abs(slices[1].box.y - 0.032071) < 1e-8);
-  assert.ok(Math.abs(slices[1].box.y + slices[1].box.h - 0.224286) < 1e-8);
+  assert.ok(Math.abs(slices[0].box.y - 0.595470) < 1e-8);
+  assert.ok(Math.abs(slices[0].box.y + slices[0].box.h - 0.940000) < 1e-8);
+  assert.ok(Math.abs(slices[1].box.y - 0.052000) < 1e-8);
+  assert.ok(Math.abs(slices[1].box.y + slices[1].box.h - 0.232600) < 1e-8);
   assert.ok(covers(slices, 1, group.parts[0].stem!.y + group.parts[0].stem!.h / 2));
+  assert.ok(covers(slices, 1, 0.741), 'Keep the last row of the table');
+  assert.ok(covers(slices, 2, 0.155), 'Keep the last wrapped line of part ד');
+  assert.ok(!covers(slices, 2, 0.24), 'Stop before question 3');
   for (const exercise of exercises) {
     assert.ok(covers(slices, exercise.pin.page, exercise.pin.y), `Missing ${exercise.id}`);
   }
@@ -87,18 +91,28 @@ test('the kite preview includes the final wrapped sentence beyond the old print-
 });
 
 test('factoring question 6 excludes an unrelated question 5 crop and retains every own part', () => {
-  const group = readGroup('40e46a64bcf0441bae36eba820884704', 6);
+  const group = readGroup(factoringPdfId, 6);
   const manifest = readManifest(group.source.pdfId);
   const exercises = manifest.exercises.filter((exercise) => exercise.q === 6);
   assert.equal(exercises.length, 4);
   assert.ok(exercises.every((exercise) => !exercise.contextQuestionNumbers?.length));
 
+  // The current export has clean crops. Reproduce the legacy duplicate explicitly
+  // so this test continues to exercise the earlier-question exclusion.
+  const clean = preview(group, manifest);
+  const previous = manifest.exercises.find((exercise) => exercise.q === 5)!.crops![0];
+  assert.equal(previous.page, 3);
+  for (const exercise of exercises) exercise.crops!.unshift({ ...previous });
   const slices = preview(group, manifest);
+  assert.deepEqual(slices, clean, 'An unrelated duplicate must leave the entire preview unchanged');
   assert.deepEqual(slices.map((slice) => slice.page), [3, 4]);
-  assert.ok(Math.abs(slices[0].box.y - 0.633671) < 1e-8, 'The preview must start at question 6, not the extra question 5 crop');
-  assert.equal(covers(slices, 3, 0.051014 + 0.581469 / 2), false);
-  assert.ok(Math.abs(slices[1].box.y - 0.032071) < 1e-8);
-  assert.ok(Math.abs(slices[1].box.y + slices[1].box.h - 0.171379) < 1e-8);
+  assert.ok(Math.abs(slices[0].box.y - 0.640797) < 1e-8, 'The preview must start at question 6, not the extra question 5 crop');
+  assert.equal(covers(slices, 3, previous.y + previous.h / 2), false);
+  assert.ok(Math.abs(slices[0].box.y + slices[0].box.h - 0.940000) < 1e-8);
+  assert.ok(covers(slices, 4, 0.089), 'Keep the last wrapped line of part ד');
+  assert.ok(!covers(slices, 4, 0.186), 'Stop before question 7');
+  assert.ok(Math.abs(slices[1].box.y - 0.052000) < 1e-8);
+  assert.ok(Math.abs(slices[1].box.y + slices[1].box.h - 0.179693) < 1e-8);
   for (const exercise of exercises) {
     assert.ok(covers(slices, exercise.pin.page, exercise.pin.y), `Missing ${exercise.id}`);
   }
@@ -120,7 +134,7 @@ test('question 7 retains the earlier question 6 crop when its manifest explicitl
 });
 
 test('invalid manifest crops fail instead of silently truncating question content', () => {
-  const group = readGroup('40e46a64bcf0441bae36eba820884704', 2);
+  const group = readGroup(factoringPdfId, 2);
   for (const bad of [{ x: -0.1 }, { y: 0.9, h: 0.5 }, { w: 0 }, { page: 0 }]) {
     const manifest = readManifest(group.source.pdfId);
     const exercise = manifest.exercises.find((item) => item.q === group.q)!;
@@ -130,7 +144,7 @@ test('invalid manifest crops fail instead of silently truncating question conten
 });
 
 test('the preview canvas paints the entire question at natural height from both PDF pages', async () => {
-  const group = readGroup('40e46a64bcf0441bae36eba820884704', 2);
+  const group = readGroup(factoringPdfId, 2);
   const manifest = readManifest(group.source.pdfId);
   const harness = new Function('group', 'manifest', `
     let SOURCE = { pdfId: 'unrelated-print-source' };
