@@ -113,6 +113,17 @@ it('bowling comparison retains only the selected group count and average', () =>
   f.part.text = 'חשבו בתחרות השנייה לפי הנתונים האחרים.'; assert.equal(resolve(f), null);
 });
 
+it('bowling data remain tied to the stated competition and the printed total in either wording', () => {
+  const f = fixture(cases[3]);
+  const current = f.question.text;
+  f.question.text = 'בתחרות באולינג השתתפו שתי קבוצות. בקבוצה א׳ $5$ שחקנים, שהפילו בממוצע $6$ פינים כל אחד.';
+  assert.deepEqual(JSON.parse(JSON.stringify(resolve(f).groups)), [{ count: 5, average: 6 }, { count: 5, average: 12 }]);
+  f.question.text = current.replace('בכל התחרויות', 'בתחרות השנייה');
+  assert.equal(resolve(f), null);
+  f.question.text = current.replace('אותם $5$', 'אותם $6$');
+  assert.equal(resolve(f), null);
+});
+
 it('symbolic rectangle shows n and the given extra strips, not the requested area expression', () => {
   const f = fixture(cases[4]), scene = resolve(f), text = render(f).textContent;
   assert.equal(scene.variable, 'n'); assert.equal(scene.extra, 3); assert.match(text, /3 נוספים/);

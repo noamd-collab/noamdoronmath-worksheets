@@ -190,7 +190,15 @@
     return out;
   }
   function authoredRule(context) {
-    var part = formulas(context.partText), question = formulas(context.questionText);
+    // A named reflection is not an explicit expression in x. Keep the
+    // original declaration only when this part explicitly asks about f.
+    // Parts about g must not borrow a plot of f or infer a new formula.
+    var stem = clean(context.questionText);
+    if (/^מצאו תחילה אפסים, קודקוד ומונוטוניות של \$f\$\.$/.test(clean(context.partText)) &&
+        /^הפונקציה \$f\(x\)=[^$]+\$ נבחנת לאחר שינוי סימן הפלט\. נסמן \$g\(x\)=-f\(x\)\$\.$/.test(stem)) {
+      stem = stem.slice(0, stem.indexOf(' נסמן '));
+    }
+    var part = formulas(context.partText), question = formulas(stem);
     if(part.invalid||question.invalid)return null;
     if(selectsStemSubset(context, question, part))return null;
     // A constant cannot redefine a label the stem already declares with x

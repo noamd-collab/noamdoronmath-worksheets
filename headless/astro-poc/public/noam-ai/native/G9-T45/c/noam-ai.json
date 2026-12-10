@@ -1,0 +1,3042 @@
+{
+ "schema_version": "noam-ai/v1",
+ "package": "G9-T45",
+ "level": "c",
+ "curriculum": {
+  "grade": "9",
+  "track": "ט_רגילה",
+  "topic": "alg_technique",
+  "unit": "טכניקה אלגברית",
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "q1",
+   "label": 1,
+   "text": "בסעיפים א–ג פתחו סוגריים בעזרת הנוסחה.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "(2p^{3} + 5q)(2p^{3} − 5q)"
+    },
+    {
+     "text": "(\\f{3}{4}u^{2} − v^{2})(\\f{3}{4}u^{2} + v^{2})"
+    },
+    {
+     "text": "(−2y + 7)(−2y − 7)"
+    },
+    {
+     "text": "(___ + 3d^{2})(___ − 3d^{2}) = 121c^{6} − 9d^{4}"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "$(2p^{3} + 5q)(2p^{3} − 5q)$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "$(\\f{3}{4}u^{2} − v^{2})(\\f{3}{4}u^{2} + v^{2})$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "$(−2y + 7)(−2y − 7)$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q1d",
+     "label": "ד",
+     "text": "בשני המקומות הריקים חסר אותו ביטוי. מצאו אותו: $(___ + 3d^{2})(___ − 3d^{2}) = 121c^{6} − 9d^{4}$. האם יש יותר מביטוי אחד מתאים?",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הביטוי החסר",
+       "text": "הערך הביטוי החסר"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "label": 2,
+   "text": "בכל המכפלות שבשאלה זו מופיעים אותם שלושה איברים: $x$, $y$ ו־$5$. בסעיפים א–ג קבעו מיהו $a$ ומיהו $b$, ופתחו את כל הסוגריים.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "x"
+    },
+    {
+     "text": "y"
+    },
+    {
+     "text": "5"
+    },
+    {
+     "text": "a"
+    },
+    {
+     "text": "b"
+    },
+    {
+     "text": "(x + y + 5)(x + y − 5)"
+    },
+    {
+     "text": "(x + y + 5)(x − y − 5)"
+    },
+    {
+     "text": "(x + y + 5)(x − y + 5)"
+    },
+    {
+     "text": "(x + y + 5)(−x − y − 5)"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "$(x + y + 5)(x + y − 5)$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האיברים והתוצאה",
+       "text": "הערך האיברים והתוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "$(x + y + 5)(x − y − 5)$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האיברים והתוצאה",
+       "text": "הערך האיברים והתוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "$(x + y + 5)(x − y + 5)$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האיברים והתוצאה",
+       "text": "הערך האיברים והתוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q2d",
+     "label": "ד",
+     "text": "במכפלה $(x + y + 5)(−x − y − 5)$ מתחלפים כל הסימנים. כתבו אותה בעזרת ריבוע של ביטוי אחד, ופתחו את כל הסוגריים.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "label": 3,
+   "text": "בסעיפים א–ד פתרו את המשוואה. שימו לב: ייתכן שלמשוואה אין פתרון, וייתכן שכל מספר הוא פתרון שלה.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "(x + 4)(x − 4) − (x + 1)(x − 1) = 3x"
+    },
+    {
+     "text": "(2y + 3)(2y − 3) = (y + 6)(y − 6) + 3y^{2} + 9y"
+    },
+    {
+     "text": "w(w + 3)(w − 3) = w^{3} − 9w"
+    },
+    {
+     "text": "(z + 5)(z − 5) = z^{2} + 25"
+    },
+    {
+     "text": "k"
+    },
+    {
+     "text": "(x + k)(x − k) − (x + 2)(x − 2) = −5"
+    },
+    {
+     "text": "x"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "$(x + 4)(x − 4) − (x + 1)(x − 1) = 3x$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "x",
+       "text": "הערך x"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "$(2y + 3)(2y − 3) = (y + 6)(y − 6) + 3y^{2} + 9y$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "y",
+       "text": "הערך y"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q3c",
+     "label": "ג",
+     "text": "$w(w + 3)(w − 3) = w^{3} − 9w$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרון",
+       "text": "הערך הפתרון"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q3d",
+     "label": "ד",
+     "text": "$(z + 5)(z − 5) = z^{2} + 25$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרון",
+       "text": "הערך הפתרון"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q3e",
+     "label": "ה",
+     "text": "לאילו ערכים של $k$ השוויון $(x + k)(x − k) − (x + 2)(x − 2) = −5$ מתקיים לכל ערך של $x$?",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "k",
+       "text": "הערך k"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "label": 4,
+   "text": "חשבו בלי מחשבון, בעזרת הנוסחה.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "0.86 ^{2} − 0.14 ^{2}"
+    },
+    {
+     "text": "\\f{37 ^{2} − 13 ^{2}}{31 ^{2} − 19 ^{2}}"
+    },
+    {
+     "text": "10 ^{2} − 9 ^{2} + 8 ^{2} − 7 ^{2} + 6 ^{2} − 5 ^{2} + 4 ^{2} − 3 ^{2} + 2 ^{2} − 1 ^{2}"
+    },
+    {
+     "text": "65"
+    },
+    {
+     "text": "16"
+    },
+    {
+     "text": "65 ^{2}"
+    },
+    {
+     "text": "16 ^{2}"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "$0.86 ^{2} − 0.14 ^{2}$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההפרש",
+       "text": "הערך ההפרש"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "$\\f{37 ^{2} − 13 ^{2}}{31 ^{2} − 19 ^{2}}$",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המנה",
+       "text": "הערך המנה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "$10 ^{2} − 9 ^{2} + 8 ^{2} − 7 ^{2} + 6 ^{2} − 5 ^{2} + 4 ^{2} − 3 ^{2} + 2 ^{2} − 1 ^{2}$. הסבירו מדוע התוצאה שווה לסכום כל המספרים הטבעיים מ־$1$ עד $10$.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q4d",
+     "label": "ד",
+     "text": "במשולש ישר־זווית אורך היתר הוא $65$ ס״מ, ואורך אחד הניצבים הוא $16$ ס״מ. חשבו את אורך הניצב השני בלי לחשב את $65 ^{2}$ ואת $16 ^{2}$.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "אורך הניצב השני",
+       "text": "הערך אורך הניצב השני"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "label": 5,
+   "text": "$x$ ו־$y$ הם מספרים טבעיים, ו־$x > y$.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "x"
+    },
+    {
+     "text": "y"
+    },
+    {
+     "text": "x > y"
+    },
+    {
+     "text": "x − y = 3"
+    },
+    {
+     "text": "x^{2} − y^{2} = 51"
+    },
+    {
+     "text": "x + y"
+    },
+    {
+     "text": "x^{2} − y^{2} = 45"
+    },
+    {
+     "text": "x − y"
+    },
+    {
+     "text": "45"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "נתון: $x − y = 3$, $x^{2} − y^{2} = 51$. מצאו את $x + y$, ואחר כך את $x$ ואת $y$.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "x + y",
+       "text": "הערך x + y"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "x",
+       "text": "הערך x"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "y",
+       "text": "הערך y"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "מכאן נתון רק: $x^{2} − y^{2} = 45$. הסבירו מדוע $x + y$ ו־$x − y$ הם שני מספרים טבעיים שמכפלתם $45$, ומדוע $x + y$ הוא הגדול מביניהם.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההסבר",
+       "text": "הערך ההסבר"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "מצאו את כל הזוגות של $x$ ו־$y$ שמתאימים לנתון של סעיף ב.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הזוגות",
+       "text": "הערך הזוגות"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "label": 6,
+   "text": "בשאלה זו $n$ הוא מספר שלם.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "n"
+    },
+    {
+     "text": "(n + 1)^{2} − n^{2}"
+    },
+    {
+     "text": "(2n + 1)^{2} − (2n − 1)^{2}"
+    },
+    {
+     "text": "8"
+    },
+    {
+     "text": "2027"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "הוכיחו כי לכל $n$ שלם, ההפרש $(n + 1)^{2} − n^{2}$ הוא מספר אי־זוגי.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההוכחה",
+       "text": "הערך ההוכחה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "הוכיחו כי לכל $n$ שלם, ההפרש $(2n + 1)^{2} − (2n − 1)^{2}$ מתחלק ב־$8$.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההוכחה",
+       "text": "הערך ההוכחה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "היעזרו בסעיף א וכתבו את המספר $2027$ כהפרש הריבועים של שני מספרים עוקבים.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההצגה",
+       "text": "הערך ההצגה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "label": 7,
+   "text": "מריבוע שאורך צלעו $x$ ס״מ גזרו באחת הפינות ריבוע שאורך צלעו $6$ ס״מ ($x > 6$). את הצורה שנשארה חילקו בקטע לשני מלבנים, כמו בסרטוט שלפניכם.",
+   "figure_id": "q7_head",
+   "given": [
+    {
+     "text": "צלע הריבוע הגדול, שמידתה המסומנת היא $x$",
+     "type": "segment",
+     "of": "AB"
+    },
+    {
+     "text": "CD = 6",
+     "type": "length",
+     "of": "CD",
+     "value": 6
+    },
+    {
+     "text": "DE = 6",
+     "type": "length",
+     "of": "DE",
+     "value": 6
+    },
+    {
+     "text": "הקטע שמחלק את הצורה לשני מלבנים",
+     "type": "segment",
+     "of": "GD"
+    },
+    {
+     "text": "x"
+    },
+    {
+     "text": "6"
+    },
+    {
+     "text": "x > 6"
+    },
+    {
+     "text": "189"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q7a",
+     "label": "א",
+     "text": "כתבו ביטוי לשטח הצורה שנשארה, כהפרש של שני שטחים.",
+     "figure_id": "q7_head",
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "סמ״ר",
+       "what": "שטח הצורה",
+       "text": "הערך שטח הצורה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q7b",
+     "label": "ב",
+     "text": "כתבו ביטויים לאורכי הצלעות של כל אחד משני המלבנים.",
+     "figure_id": "q7_head",
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "צלעות המלבן הגדול",
+       "text": "הערך צלעות המלבן הגדול"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "צלעות המלבן הקטן",
+       "text": "הערך צלעות המלבן הקטן"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q7c",
+     "label": "ג",
+     "text": "לשני המלבנים יש צלע באותו אורך. מסובבים את המלבן הקטן ומצמידים אותו למלבן הגדול לאורך הצלע הזאת, כך שמתקבל מלבן אחד. כתבו ביטויים לאורכי הצלעות של המלבן החדש, וכתבו את שטחו כמכפלה. הסבירו מדוע שטחו שווה לשטח שכתבתם בסעיף א.",
+     "figure_id": "q7_head",
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "צלעות המלבן החדש",
+       "text": "הערך צלעות המלבן החדש"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "סמ״ר",
+       "what": "שטח המלבן החדש",
+       "text": "הערך שטח המלבן החדש"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q7d",
+     "label": "ד",
+     "text": "נתון כי שטח הצורה שנשארה הוא $189$ סמ״ר. מצאו את $x$.",
+     "figure_id": "q7_head",
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "x",
+       "text": "הערך x"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "label": 8,
+   "text": "נתונה המכפלה $(x − 1)(x + 1)(x^{2} + 1)(x^{4} + 1)$.",
+   "figure_id": null,
+   "given": [
+    {
+     "text": "(x − 1)(x + 1)(x^{2} + 1)(x^{4} + 1)"
+    },
+    {
+     "text": "x = 2"
+    },
+    {
+     "text": "(2 + 1)(2 ^{2} + 1)(2 ^{4} + 1)"
+    },
+    {
+     "text": "(3 + 1)(3 ^{2} + 1)(3 ^{4} + 1)"
+    },
+    {
+     "text": "(x^{8} + 1)"
+    },
+    {
+     "text": "(x^{16} + 1)"
+    }
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q8a",
+     "label": "א",
+     "text": "פתחו את כל הסוגריים, משמאל לימין.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q8b",
+     "label": "ב",
+     "text": "הציבו $x = 2$ בשוויון שקיבלתם בסעיף א, וחשבו בעזרתו את המכפלה $(2 + 1)(2 ^{2} + 1)(2 ^{4} + 1)$ בלי לכפול את שלושת הגורמים.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המכפלה",
+       "text": "הערך המכפלה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q8c",
+     "label": "ג",
+     "text": "חשבו באותה דרך את המכפלה $(3 + 1)(3 ^{2} + 1)(3 ^{4} + 1)$.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המכפלה",
+       "text": "הערך המכפלה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    },
+    {
+     "id": "q8d",
+     "label": "ד",
+     "text": "מוסיפים למכפלה הנתונה את הגורמים $(x^{8} + 1)$ ו־$(x^{16} + 1)$. מהי התוצאה אחרי פתיחת כל הסוגריים? נמקו.",
+     "figure_id": null,
+     "given": [],
+     "to_prove": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התוצאה",
+       "text": "הערך התוצאה"
+      }
+     ],
+     "to_construct": [],
+     "hint_mode": "guiding_question"
+    }
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "id": "q7_head",
+   "svg": "figures/q7_head.svg",
+   "question": "q7",
+   "view": {
+    "width_px": 188.0,
+    "height_px": 209.6,
+    "unit_px": 1.0,
+    "viewbox": [
+     188.0,
+     209.6
+    ],
+    "data_to_svg": [
+     12.333333,
+     0.0,
+     0.0,
+     -12.333333,
+     9.0,
+     30.6
+    ],
+    "data_unit_px": [
+     12.333333,
+     12.333333
+    ],
+    "sketch": true
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       9.0,
+       30.6
+      ]
+     },
+     {
+      "svg_id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       13.783784,
+       0.0
+      ],
+      "svg_xy": [
+       179.0,
+       30.6
+      ]
+     },
+     {
+      "svg_id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       13.783784,
+       -7.783784
+      ],
+      "svg_xy": [
+       179.0,
+       126.6
+      ]
+     },
+     {
+      "svg_id": "pt-D",
+      "kind": "point",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       7.783784,
+       -7.783784
+      ],
+      "svg_xy": [
+       105.0,
+       126.6
+      ]
+     },
+     {
+      "svg_id": "pt-E",
+      "kind": "point",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       7.783784,
+       -13.783784
+      ],
+      "svg_xy": [
+       105.0,
+       200.6
+      ]
+     },
+     {
+      "svg_id": "pt-F",
+      "kind": "point",
+      "role": "vertex",
+      "name": "F",
+      "xy": [
+       0.0,
+       -13.783784
+      ],
+      "svg_xy": [
+       9.0,
+       200.6
+      ]
+     },
+     {
+      "svg_id": "pt-G",
+      "kind": "point",
+      "role": "vertex",
+      "name": "G",
+      "xy": [
+       0.0,
+       -7.783784
+      ],
+      "svg_xy": [
+       9.0,
+       126.6
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        13.783784,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        30.6
+       ],
+       [
+        179.0,
+        30.6
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCDEF"
+      ]
+     },
+     {
+      "svg_id": "seg-AF",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AF",
+      "xy": [
+       [
+        0.0,
+        -13.783784
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        200.6
+       ],
+       [
+        9.0,
+        30.6
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCDEF"
+      ]
+     },
+     {
+      "svg_id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        13.783784,
+        0.0
+       ],
+       [
+        13.783784,
+        -7.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        179.0,
+        30.6
+       ],
+       [
+        179.0,
+        126.6
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCDEF"
+      ]
+     },
+     {
+      "svg_id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        13.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -7.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        179.0,
+        126.6
+       ],
+       [
+        105.0,
+        126.6
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCDEF"
+      ]
+     },
+     {
+      "svg_id": "seg-DE",
+      "kind": "segment",
+      "role": "edge",
+      "name": "DE",
+      "xy": [
+       [
+        7.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -13.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        105.0,
+        126.6
+       ],
+       [
+        105.0,
+        200.6
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCDEF"
+      ]
+     },
+     {
+      "svg_id": "seg-DG",
+      "kind": "segment",
+      "role": "data",
+      "name": "DG",
+      "xy": [
+       [
+        0.0,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -7.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        126.6
+       ],
+       [
+        105.0,
+        126.6
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-EF",
+      "kind": "segment",
+      "role": "edge",
+      "name": "EF",
+      "xy": [
+       [
+        7.783784,
+        -13.783784
+       ],
+       [
+        0.0,
+        -13.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        105.0,
+        200.6
+       ],
+       [
+        9.0,
+        200.6
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCDEF"
+      ]
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCDEF",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCDEF",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        13.783784,
+        0.0
+       ],
+       [
+        13.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -13.783784
+       ],
+       [
+        0.0,
+        -13.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        30.6
+       ],
+       [
+        179.0,
+        30.6
+       ],
+       [
+        179.0,
+        126.6
+       ],
+       [
+        105.0,
+        126.6
+       ],
+       [
+        105.0,
+        200.6
+       ],
+       [
+        9.0,
+        200.6
+       ]
+      ]
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-AB",
+      "kind": "label",
+      "role": "value",
+      "name": "AB",
+      "text": "x",
+      "for": "AB",
+      "xy": [
+       6.891892,
+       0.865946
+      ],
+      "svg_xy": [
+       94.0,
+       19.92
+      ],
+      "ink_box": [
+       89.94,
+       9.0,
+       98.06,
+       23.28
+      ]
+     },
+     {
+      "svg_id": "lbl-CD",
+      "kind": "label",
+      "role": "value",
+      "name": "CD",
+      "text": "6",
+      "for": "CD",
+      "xy": [
+       10.783784,
+       -9.217297
+      ],
+      "svg_xy": [
+       142.0,
+       144.28
+      ],
+      "ink_box": [
+       137.94,
+       133.36,
+       146.06,
+       147.64
+      ]
+     },
+     {
+      "svg_id": "lbl-DE",
+      "kind": "label",
+      "role": "value",
+      "name": "DE",
+      "text": "6",
+      "for": "DE",
+      "xy": [
+       8.64973,
+       -10.783784
+      ],
+      "svg_xy": [
+       115.68,
+       163.6
+      ],
+      "ink_box": [
+       111.62,
+       152.68,
+       119.74,
+       166.96
+      ]
+     }
+    ]
+   },
+   "constraints": [
+    {
+     "type": "collinear",
+     "points": [
+      "F",
+      "G",
+      "A"
+     ],
+     "status": "derived"
+    },
+    {
+     "type": "on_segment",
+     "point": "G",
+     "of": [
+      "F",
+      "A"
+     ],
+     "t": 0.4353,
+     "status": "derived"
+    },
+    {
+     "type": "length",
+     "of": "CD",
+     "value": 6,
+     "status": "given"
+    },
+    {
+     "type": "length",
+     "of": "DE",
+     "value": 6,
+     "status": "given"
+    }
+   ],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q7_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q7",
+    "svg": "figures/q7_head.svg",
+    "view": {
+     "viewbox": [
+      188.0,
+      209.6
+     ],
+     "data_to_svg": [
+      12.333333,
+      0.0,
+      0.0,
+      -12.333333,
+      9.0,
+      30.6
+     ],
+     "data_unit_px": [
+      12.333333,
+      12.333333
+     ],
+     "sketch": true
+    },
+    "objects": [
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       9.0,
+       30.6
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       13.783784,
+       0.0
+      ],
+      "svg_xy": [
+       179.0,
+       30.6
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       13.783784,
+       -7.783784
+      ],
+      "svg_xy": [
+       179.0,
+       126.6
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "vertex",
+      "name": "D",
+      "xy": [
+       7.783784,
+       -7.783784
+      ],
+      "svg_xy": [
+       105.0,
+       126.6
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "pt-E",
+      "svg_id": "pt-E",
+      "type": "point",
+      "part": "vertex",
+      "name": "E",
+      "xy": [
+       7.783784,
+       -13.783784
+      ],
+      "svg_xy": [
+       105.0,
+       200.6
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "pt-F",
+      "svg_id": "pt-F",
+      "type": "point",
+      "part": "vertex",
+      "name": "F",
+      "xy": [
+       0.0,
+       -13.783784
+      ],
+      "svg_xy": [
+       9.0,
+       200.6
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-G",
+      "svg_id": "pt-G",
+      "type": "point",
+      "part": "vertex",
+      "name": "G",
+      "xy": [
+       0.0,
+       -7.783784
+      ],
+      "svg_xy": [
+       9.0,
+       126.6
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "poly-ABCDEF",
+      "svg_id": "poly-ABCDEF",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCDEF",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        13.783784,
+        0.0
+       ],
+       [
+        13.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -13.783784
+       ],
+       [
+        0.0,
+        -13.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        30.6
+       ],
+       [
+        179.0,
+        30.6
+       ],
+       [
+        179.0,
+        126.6
+       ],
+       [
+        105.0,
+        126.6
+       ],
+       [
+        105.0,
+        200.6
+       ],
+       [
+        9.0,
+        200.6
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        13.783784,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        30.6
+       ],
+       [
+        179.0,
+        30.6
+       ]
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "seg-AF",
+      "svg_id": "seg-AF",
+      "type": "segment",
+      "part": "edge",
+      "name": "AF",
+      "xy": [
+       [
+        0.0,
+        -13.783784
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        200.6
+       ],
+       [
+        9.0,
+        30.6
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        13.783784,
+        0.0
+       ],
+       [
+        13.783784,
+        -7.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        179.0,
+        30.6
+       ],
+       [
+        179.0,
+        126.6
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        13.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -7.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        179.0,
+        126.6
+       ],
+       [
+        105.0,
+        126.6
+       ]
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "seg-DE",
+      "svg_id": "seg-DE",
+      "type": "segment",
+      "part": "edge",
+      "name": "DE",
+      "xy": [
+       [
+        7.783784,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -13.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        105.0,
+        126.6
+       ],
+       [
+        105.0,
+        200.6
+       ]
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "seg-DG",
+      "svg_id": "seg-DG",
+      "type": "segment",
+      "part": "data",
+      "name": "DG",
+      "xy": [
+       [
+        0.0,
+        -7.783784
+       ],
+       [
+        7.783784,
+        -7.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        126.6
+       ],
+       [
+        105.0,
+        126.6
+       ]
+      ],
+      "role": "given",
+      "display": "initial"
+     },
+     {
+      "id": "seg-EF",
+      "svg_id": "seg-EF",
+      "type": "segment",
+      "part": "edge",
+      "name": "EF",
+      "xy": [
+       [
+        7.783784,
+        -13.783784
+       ],
+       [
+        0.0,
+        -13.783784
+       ]
+      ],
+      "svg_xy": [
+       [
+        105.0,
+        200.6
+       ],
+       [
+        9.0,
+        200.6
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-AB",
+      "svg_id": "lbl-AB",
+      "type": "label",
+      "part": "value",
+      "name": "AB",
+      "text": "x",
+      "xy": [
+       6.891892,
+       0.865946
+      ],
+      "svg_xy": [
+       94.0,
+       19.92
+      ],
+      "bbox": [
+       89.94,
+       9.0,
+       98.06,
+       23.28
+      ],
+      "for": "AB",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-CD",
+      "svg_id": "lbl-CD",
+      "type": "label",
+      "part": "value",
+      "name": "CD",
+      "text": "6",
+      "xy": [
+       10.783784,
+       -9.217297
+      ],
+      "svg_xy": [
+       142.0,
+       144.28
+      ],
+      "bbox": [
+       137.94,
+       133.36,
+       146.06,
+       147.64
+      ],
+      "for": "CD",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-DE",
+      "svg_id": "lbl-DE",
+      "type": "label",
+      "part": "value",
+      "name": "DE",
+      "text": "6",
+      "xy": [
+       8.64973,
+       -10.783784
+      ],
+      "svg_xy": [
+       115.68,
+       163.6
+      ],
+      "bbox": [
+       111.62,
+       152.68,
+       119.74,
+       166.96
+      ],
+      "for": "DE",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "hl-length-C-D-6",
+      "type": "overlay_mark",
+      "for": "r-length-C-D-6",
+      "value": 6,
+      "mark": "length",
+      "on": [
+       "seg-CD"
+      ],
+      "role": "given",
+      "display": "given_highlight",
+      "svg_id": null
+     },
+     {
+      "id": "hl-length-D-E-6",
+      "type": "overlay_mark",
+      "for": "r-length-D-E-6",
+      "value": 6,
+      "mark": "length",
+      "on": [
+       "seg-DE"
+      ],
+      "role": "given",
+      "display": "given_highlight",
+      "svg_id": null
+     }
+    ],
+    "relations": [
+     {
+      "id": "r-segment-A-B",
+      "type": "segment",
+      "role": "given",
+      "of": "AB",
+      "text": "צלע הריבוע הגדול, שמידתה המסומנת היא $x$",
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "seg-AB"
+      ]
+     },
+     {
+      "id": "r-length-C-D-6",
+      "type": "length",
+      "role": "given",
+      "of": "CD",
+      "value": 6,
+      "text": "CD = 6",
+      "objects": [
+       "pt-C",
+       "pt-D",
+       "seg-CD"
+      ],
+      "measured": true,
+      "highlight": "hl-length-C-D-6"
+     },
+     {
+      "id": "r-length-D-E-6",
+      "type": "length",
+      "role": "given",
+      "of": "DE",
+      "value": 6,
+      "text": "DE = 6",
+      "objects": [
+       "pt-D",
+       "pt-E",
+       "seg-DE"
+      ],
+      "measured": true,
+      "highlight": "hl-length-D-E-6"
+     },
+     {
+      "id": "r-segment-D-G",
+      "type": "segment",
+      "role": "given",
+      "of": "GD",
+      "text": "הקטע שמחלק את הצורה לשני מלבנים",
+      "objects": [
+       "pt-D",
+       "pt-G",
+       "seg-DG"
+      ]
+     },
+     {
+      "id": "r-statement-x",
+      "type": "statement",
+      "role": "given",
+      "text": "x",
+      "objects": []
+     },
+     {
+      "id": "r-statement-6",
+      "type": "statement",
+      "role": "given",
+      "text": "6",
+      "objects": []
+     },
+     {
+      "id": "r-statement-x6",
+      "type": "statement",
+      "role": "given",
+      "text": "x > 6",
+      "objects": []
+     },
+     {
+      "id": "r-statement-189",
+      "type": "statement",
+      "role": "given",
+      "text": "189",
+      "objects": []
+     },
+     {
+      "id": "r-find",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q7a",
+      "unit": "סמ״ר",
+      "quantity": "value",
+      "what": "שטח הצורה",
+      "text": "הערך שטח הצורה",
+      "objects": []
+     },
+     {
+      "id": "r-find-2",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q7b",
+      "unit": "ס״מ",
+      "quantity": "value",
+      "what": "צלעות המלבן הגדול",
+      "text": "הערך צלעות המלבן הגדול",
+      "objects": []
+     },
+     {
+      "id": "r-find-3",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q7b",
+      "unit": "ס״מ",
+      "quantity": "value",
+      "what": "צלעות המלבן הקטן",
+      "text": "הערך צלעות המלבן הקטן",
+      "objects": []
+     },
+     {
+      "id": "r-find-4",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q7c",
+      "unit": "ס״מ",
+      "quantity": "value",
+      "what": "צלעות המלבן החדש",
+      "text": "הערך צלעות המלבן החדש",
+      "objects": []
+     },
+     {
+      "id": "r-find-5",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q7c",
+      "unit": "סמ״ר",
+      "quantity": "value",
+      "what": "שטח המלבן החדש",
+      "text": "הערך שטח המלבן החדש",
+      "objects": []
+     },
+     {
+      "id": "r-find-x",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q7d",
+      "quantity": "value",
+      "what": "x",
+      "text": "הערך x",
+      "objects": []
+     },
+     {
+      "id": "r-collinear-A-F-G",
+      "type": "collinear",
+      "role": "context",
+      "points": [
+       "F",
+       "G",
+       "A"
+      ],
+      "objects": [
+       "pt-A",
+       "pt-F",
+       "pt-G"
+      ],
+      "measured": true
+     },
+     {
+      "id": "r-on_segment-A-F-G",
+      "type": "on_segment",
+      "role": "context",
+      "point": "G",
+      "of": [
+       "F",
+       "A"
+      ],
+      "t": 0.4353,
+      "objects": [
+       "pt-A",
+       "pt-F",
+       "pt-G"
+      ],
+      "measured": true
+     }
+    ],
+    "highlight_given": [
+     "r-length-C-D-6",
+     "r-length-D-E-6"
+    ],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q7_head"
+     ],
+     "highlight": [
+      "r-length-C-D-6",
+      "r-length-D-E-6"
+     ],
+     "show_aux": []
+    }
+   }
+  }
+ ]
+}
