@@ -103,6 +103,22 @@
   height: 9px;
   border-radius: 9px 9px 3px 3px;
 }
+.nd-account__icon[hidden],
+.nd-account__google[hidden] { display: none !important; }
+.nd-account__google {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.nd-account__google svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+/* Trigger gap is 7px, and 5px under 640px. Finish the G-to-text space at 8px. */
+[data-site-account] .nd-account__google { margin-inline-start: 1px; }
+[data-site-account] .nd-account__google--replaces { margin-inline-start: 0; margin-inline-end: 1px; }
 
 [data-site-account] .nd-account__trigger:is(:hover, [aria-expanded="true"]),
 .nd-account__panel .nd-account__action:hover {
@@ -177,6 +193,8 @@
 @media (max-width: 640px) {
   .exact-header > [data-site-account] { left: 8px; }
   [data-site-account] .nd-account__trigger { gap: 5px; padding-inline: 8px; }
+  [data-site-account] .nd-account__google { margin-inline-start: 3px; }
+  [data-site-account] .nd-account__google--replaces { margin-inline-start: 0; margin-inline-end: 3px; }
 }
 
 @media screen and (max-width: 430px) {

@@ -163,6 +163,53 @@ test('the teachers header shows the verified account without opening the menu an
   const signIn = action('login');
   await page.waitForSelector(signIn + ':not(:disabled)', { visible: true });
   assert.equal(await visibleText(page, signIn), googleLoginLabel);
+  const mark = await page.$eval(signIn, (el) => {
+    const label = el.querySelector('.nd-account__label');
+    const person = el.querySelector('.nd-account__icon');
+    const google = el.querySelector('.nd-account__google');
+    const svg = google.querySelector('svg');
+    const labelBox = label.getBoundingClientRect();
+    const personBox = person.getBoundingClientRect();
+    const googleBox = google.getBoundingClientRect();
+    const svgHtml = svg.innerHTML;
+    return {
+      aria: el.getAttribute('aria-label'),
+      label: label.textContent,
+      personHidden: person.getAttribute('aria-hidden'),
+      googleHidden: google.getAttribute('aria-hidden'),
+      svgHidden: svg.getAttribute('aria-hidden') || '',
+      svgFocusable: svg.getAttribute('focusable') || '',
+      official: svgHtml.includes('M29.3987 18.1814') && svgHtml.includes('#3186FF') && svgHtml.includes('#FF4641') && svgHtml.includes('conic-gradient'),
+      personLeft: personBox.left,
+      labelLeft: labelBox.left,
+      googleLeft: googleBox.left,
+      googleWidth: googleBox.width,
+      googleHeight: googleBox.height,
+      textToG: labelBox.left - googleBox.right,
+      nowrap: getComputedStyle(el).whiteSpace,
+      aligned: Math.abs((personBox.top + personBox.height / 2) - (googleBox.top + googleBox.height / 2)),
+    };
+  });
+  assert.equal(mark.aria, googleLoginLabel);
+  assert.equal(mark.label, googleLoginLabel);
+  assert.equal(mark.personHidden, 'true');
+  assert.equal(mark.googleHidden, 'true');
+  assert.equal(mark.svgHidden, 'true');
+  assert.equal(mark.svgFocusable, 'false');
+  assert.equal(mark.official, true);
+  assert.ok(mark.personLeft > mark.labelLeft && mark.labelLeft > mark.googleLeft, JSON.stringify(mark));
+  assert.ok(Math.abs(mark.googleWidth - 20) < 0.6 && Math.abs(mark.googleHeight - 20) < 0.6, JSON.stringify(mark));
+  assert.ok(Math.abs(mark.textToG - 8) < 0.6, JSON.stringify(mark));
+  assert.equal(mark.nowrap, 'nowrap');
+  assert.ok(mark.aligned < 1.5, JSON.stringify(mark));
+  await page.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true });
+  const narrow = await page.$eval(signIn, (el) => {
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, height: rect.height, whiteSpace: getComputedStyle(el).whiteSpace };
+  });
+  assert.ok(narrow.left >= 0 && narrow.right <= 390 && narrow.height >= 44, JSON.stringify(narrow));
+  assert.equal(narrow.whiteSpace, 'nowrap');
+  await page.setViewport({ width: 1280, height: 800 });
   await page.click(signIn);
   await choose(page, 'paid');
   assert.equal(page.url(), origin + '/teachers');
