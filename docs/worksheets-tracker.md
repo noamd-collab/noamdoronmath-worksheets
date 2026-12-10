@@ -1,3 +1,11 @@
+## 2026-12-10 — medium audit and question 7, submitted for review (310 sheets)
+
+The release candidate uses the 309 staged question and figure corrections and the separate G9-T15 level b answer addition. It maps 21 historical IDs to the current catalog. The original 12 question pages, native export and all 56 hint ladders for G9-T15 level b are unchanged. G7-T35 excellence still uses a separate teacher answer document. The other 309 sheets have answers in the corrected PDF.
+
+All 711 parts of the 12 rewritten sheets have new three-step hints. Another 582 ladders were revised, including the follow-up to the earlier answer-only release. The review ledger and reproducible seed reflect 31,759 current rows. No database or deployment operation is included in this review step. The new bindings need a coordinated rollout before the revised sheets go live.
+
+The supplied PDFs retain two closing pages with only a good-luck message in the body (G9-T13 level a page 18 and G9-T35 level b page 12). Seven excellence PDFs also print the historic level label. See the review notes for those source details.
+
 ## 2026-12-08 — medium audit findings, answers only (10 sheets)
 
 This entry follows the 7 December corrections. It carries the medium-severity audit fixes that change only final answers, in 10 sheets: G7-T04 excellence 4ג (the story now fits the division shown), G7-T22 level b 10ג (the example no longer describes a candle that grows), G7-T49 level a 6ג, G8-T03 level a 9ב (when a fraction may be reduced), G8-T08 level b 12א, G8-T16 level a 4א, G8-T31 excellence 12ד (the range is 17<w<27; this sheet was already corrected on 6 December), G8-T32 excellence 8ג, G8-T45 level a 14ד and G9-T38 excellence 5ב.
