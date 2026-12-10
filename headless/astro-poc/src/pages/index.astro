@@ -47,6 +47,13 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
           <p class="exact-hero__lede" data-pop="240" style="font-size:20px;line-height:1.55;color:#3d4870;max-width:32ch;">מתרגלים עכשיו ומשפרים את הישגי המתמטיקה בקלות ובצורה חופשית</p>
           <HomeTeachersCard />
           <div data-pop="360" style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="home-noam-ai" data-noam-ai-open aria-expanded="false" aria-controls="noam-site-companion-panel">
+              <img src="/design-exact/assets/avatar/ramzi-A-idle.svg" alt="" width="32" height="32">
+              <span class="home-noam-ai__copy">
+                <span class="home-noam-ai__name"><bdi dir="ltr" lang="en">Noam AI</bdi></span>
+                <span class="home-noam-ai__hint">חיפוש בתוכן האתר — דפי עבודה, משחקים וכלים</span>
+              </span>
+            </button>
             <a data-home-search-cta href={home.hero.searchCta.href} data-peek="ws"  style="padding:14px 26px;background:#22305a;color:#fbfaf5;font-weight:700;font-size:17px;border:2px solid #22305a;border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;box-shadow:4px 4px 0 #e6a534;" data-exact-hover="exact-hover-2">למציאת משימת תרגול</a>
             <a href="/worksheets?grade=1" data-peek="elem"  style="padding:14px 22px;background:#fff;color:#22305a;font-weight:700;font-size:17px;border:2px solid #22305a;border-radius:6px 18px 8px 20px / 20px 8px 18px 6px;" data-exact-hover="exact-hover-3">יסודי א׳–ו׳</a>
             <a href="/worksheets?grade=7" data-peek="mid"  style="padding:14px 22px;background:#fff;color:#22305a;font-weight:700;font-size:17px;border:2px solid #22305a;border-radius:6px 18px 8px 20px / 20px 8px 18px 6px;" data-exact-hover="exact-hover-4">חטיבה ז׳–ט׳</a>

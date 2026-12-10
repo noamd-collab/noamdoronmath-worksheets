@@ -38,8 +38,12 @@
     }
     return Number(value);
   }
+  // Public pages keep the same launcher in the menu. Teacher pages and the
+  // worksheet viewer still wait for a real grade 7–9. Not a prompt change.
+  var siteShell = !teacherPage && !viewerPage;
   var activeGrade = scopedGrade();
-  if (!activeGrade) {
+  var mirrors = [];
+  if (!activeGrade && !siteShell) {
     if (teacherPage || (viewerPage && new URLSearchParams(location.search).has("edition"))) {
       var onGradeChosen = function () {
         if (!scopedGrade()) return;
@@ -645,14 +649,23 @@
     panel.dataset.mode = "engaged";
   }
 
+  function syncMirrors() {
+    var open = !slot.hidden && launch.getAttribute("aria-expanded") === "true";
+    for (var i = 0; i < mirrors.length; i++) {
+      mirrors[i].hidden = !!slot.hidden;
+      mirrors[i].setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }
+
   function paintChrome(force) {
     if (!force && (panelFocused() || streaming)) return;
-    var covered = !activeGrade || ramziCoversPage();
+    var covered = ramziCoversPage() || (!siteShell && !activeGrade);
     root.hidden = covered || mode === "closed";
     slot.hidden = covered;
     panel.hidden = covered || mode === "closed";
     if (covered || mode !== "closed") tip.hidden = true;
     launch.setAttribute("aria-expanded", mode === "closed" ? "false" : "true");
+    syncMirrors();
     document.documentElement.dataset.noamAiMode = covered ? "suspended" : mode;
     if (covered) {
       document.documentElement.classList.remove("noam-ai-engaged");
@@ -692,7 +705,7 @@
   }
 
   function openCompact() {
-    if (!scopedGrade()) return;
+    if (!scopedGrade() && !siteShell) return;
     if (!hasAnswer) showIdle();
     setMode("compact");
     if (expandEl.offsetWidth > 0) expandEl.focus();
@@ -735,6 +748,14 @@
     tip.hidden = true;
     if (mode === "closed") openCompact();
     else setMode("closed");
+  });
+  mirrors = Array.prototype.slice.call(document.querySelectorAll("[data-noam-ai-open]"));
+  mirrors.forEach(function (button) {
+    button.addEventListener("click", function () {
+      tip.hidden = true;
+      if (mode === "closed") openCompact();
+      else setMode("closed");
+    });
   });
   expandEl.addEventListener("click", function () { engage("expand"); });
   collapseEl.addEventListener("click", compact);
@@ -817,7 +838,8 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var message = input.value.trim();
-    if (!message || streaming || !activeGrade || activeGrade !== scopedGrade()) return;
+    var siteSearch = !activeGrade && siteShell;
+    if (!message || streaming || (!siteSearch && (!activeGrade || activeGrade !== scopedGrade()))) return;
     var revision = scopeRevision;
     function currentScope() { return revision === scopeRevision && activeGrade === scopedGrade(); }
     input.value = "";
@@ -833,9 +855,11 @@
       if (match) return match;
       var client = await ensureBotClient();
       if (!currentScope()) return;
+      var page = { kind: pageKind(), path: location.pathname + location.search, title: document.title };
+      if (activeGrade) page.grade = activeGrade;
       return client.postJson(API, {
         message: message.slice(0, 700),
-        page: { kind: pageKind(), path: location.pathname + location.search, title: document.title, grade: activeGrade },
+        page: page,
         teacher: teacherContext(),
       });
     }).then(function (result) {

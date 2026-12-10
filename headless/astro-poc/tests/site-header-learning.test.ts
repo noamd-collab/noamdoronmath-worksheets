@@ -44,6 +44,9 @@ describe('site header learning link (HEADLESS-MIGRATION-15)', () => {
       const header = readFileSync(shell, 'utf8').match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
       assert.equal(header.match(/data-noam-ai-launch-slot/g)?.length, 1, shell);
       assert.match(header, /<\/button>\s*<span data-noam-ai-launch-slot><\/span>\s*<nav\b/, shell);
+      if (!shell.endsWith('wizard.html')) {
+        assert.match(header, /class="exact-nav-noam-ai"[^>]*data-noam-ai-open[\s\S]*<bdi dir="ltr" lang="en">Noam AI<\/bdi>/, shell);
+      }
     }
   });
 
