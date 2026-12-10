@@ -173,6 +173,7 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.match(card, /למורים • למורים פרטיים • להורים/);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*align-self:\s*start/);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*--hero-panel-shift:/);
+    assert.doesNotMatch(css, /\.exact-hero-teachers\s*\{[^}]*position:\s*absolute/, 'teachers card stays in the hero flow');
   });
 
   it('required href set is complete for gate scripts', () => {

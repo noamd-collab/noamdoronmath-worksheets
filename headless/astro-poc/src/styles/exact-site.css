@@ -268,19 +268,26 @@ html.noam-a11y-motion .exact-home h1[data-lcp] {
   scroll-margin-top: 140px;
 }
 @media (min-width: 981px) {
+  /* The teachers card is in the copy column, in normal flow, so the hero
+     row grows with it. The old absolute slot covered the banner below. */
+  .exact-hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+  .exact-hero__copy { grid-column: 1; }
   .exact-hero__panel {
     --hero-panel-shift: clamp(0px, calc((100vw - 1264px) / 2), 180px);
     align-self: start;
-    margin-inline-start: min(112px, var(--hero-panel-shift));
-    margin-inline-end: calc(-1 * var(--hero-panel-shift));
+    grid-column: 2;
+    margin-inline: 0;
   }
   .exact-hero-teachers {
-    position: absolute;
-    z-index: 3;
-    inset-inline-start: calc(100% + var(--hero-gap));
-    inset-block-start: 108px;
-    /* Use the extra room left by the illustration on wide desktops. */
-    width: min(360px, calc(var(--hero-teachers) + clamp(0px, (100vw - 1264px) / 2, 108px)));
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: min(100%, 360px);
+    margin-inline: auto;
+    margin-block-end: 28px;
   }
 }
 @media (max-width: 980px) {
