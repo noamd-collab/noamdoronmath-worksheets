@@ -492,6 +492,123 @@ class ZaiAndParabolaGraphTests(unittest.TestCase):
             self.assertTrue((artifact_dir / "deliverables/sheet.pdf").is_file())
             self.assertTrue((artifact_dir / "deliverables/sheet.docx").is_file())
 
+    def test_function_properties_prompt_repair_prose_and_no_duplicate_coordinate_prompt(self):
+        import printed_parts
+        from compact_authoring import spans as ca_spans
+        from general_geometry import solve_figure_task
+
+        lesson = {
+            "gradeNumber": 9,
+            "topicId": "g9r:function_properties",
+            "level": "e",
+            "questionCount": 20,
+            "lessonGoal": "practice",
+        }
+        rules = {
+            "domain": "algebra",
+            "allowedConcepts": [
+                "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה",
+                "הקשר בין משוואות לגרף של פונקציה",
+                "הזזה אנכית, הזזה אופקית",
+                "שיקוף ביחס לציר ה-x",
+            ],
+            "forbiddenConcepts": [],
+            "figurePolicy": {"geometryFiguresAllowed": True, "coordinatePlaneOnly": True},
+        }
+        cfg = caa.ProviderConfig(
+            provider="openai",
+            model="gpt-6.1-terra",
+            base_url="https://api.openai.com/v1",
+        )
+        req = caa.build_cloud_request_body(config=cfg, lesson=lesson, extracted_rules=rules)
+        sys_msg = req["messages"][0]["content"]
+        user_obj = json.loads(req["messages"][1]["content"])
+
+        # Analytic system prompt must NOT contradict [[f(x) = ...]] or emit Grade-7 y=mx+b ban!
+        self.assertIn("[[f(x) = x^2 - 4x + 3]]", sys_msg)
+        self.assertIn("solve_quadratic", sys_msg)
+        self.assertNotIn("סרטוטים בגיאומטריה בלבד", sys_msg)
+        geo_contract = user_obj["topicRules"]["notationContract"]["geometryContract"]
+        self.assertNotIn("כרונולוגיית ז׳", geo_contract)
+        self.assertIn("solve_quadratic", geo_contract)
+
+        # Dedicated g9r:function_properties slot plan covers shifts + reflection with 2-curve graphs.
+        slot_plan = user_obj["topicRules"]["analyticGraphSlotPlan"]
+        joined_slots = "\n".join(slot_plan["slots"])
+        self.assertIn("הזזה אנכית", joined_slots)
+        self.assertIn("שיקוף ביחס לציר ה־x", joined_slots)
+        self.assertIn("curves=[{f}, {g}]", joined_slots)
+
+        # Targeted repair request for analytic graph preserves curves + solve_quadratic in schema.
+        rep = caa.build_targeted_repair_request_body(
+            config=cfg,
+            lesson=lesson,
+            empty_slots=[5, 9],
+            refusals=[{"slot": 5, "codes": ["ITEM_1_MATH_UNSOLVABLE"]}],
+            allow_figures=True,
+            extracted_rules=rules,
+        )
+        rep_schema = rep["response_format"]["json_schema"]["schema"]
+        q_props = rep_schema["properties"]["questions"]["items"]["properties"]
+        fig_props = q_props["figure"]["anyOf"][0]["properties"]
+        self.assertIn("curves", fig_props)
+        self.assertIn("dashed_segments", fig_props)
+        task_kinds = q_props["items"]["items"]["properties"]["task"]["properties"]["kind"]["enum"]
+        self.assertIn("solve_quadratic", task_kinds)
+        self.assertIn("solve_quadratic", rep["messages"][0]["content"])
+
+        # _prepare_analytic_prose wraps bare f(x)=..., g(x)=-f(x), f(3), inequalities, keeping trailing period outside.
+        wrapped, scrubbed = caa._prepare_analytic_prose(
+            "בסרטוט מתוארת הפרבולה f(x) = x^2 - 4x + 3 והשיקוף g(x) = -f(x). חשבו את f(3) בתחום -2 < x < 3.",
+            9,
+        )
+        self.assertIn("[[f(x) = x^2 - 4x + 3]]", wrapped)
+        self.assertIn("[[g(x) = -f(x)]].", wrapped)
+        self.assertIn("[[f(3)]]", wrapped)
+        self.assertIn("[[-2 < x < 3]].", wrapped)
+        self.assertEqual(caa._check_prose_clean(scrubbed), [])
+
+        # Coordinate x/y figure_measure must not duplicate "קראו את שיעור..." when prompt already names axis + point.
+        fig = {"kind": "coordinate_plane", "xr": [-4, 4], "yr": [-4, 4], "points": [{"name": "C", "x": 0, "y": 3}], "segments": []}
+        solved = solve_figure_task(fig, "y_coordinate", "C")
+        named_item = {"prompt": ca_spans("מצאו את שיעור ה־[[y]] של נקודת החיתוך [[C]] עם ציר ה־[[y]].", 9)}
+        unnamed_item = {"prompt": ca_spans("מצאו את שיעור ה־[[y]] של נקודת החיתוך עם ציר ה־[[y]].", 9)}
+        self.assertFalse(printed_parts.shows_task({"figure": fig}, named_item, solved))
+        self.assertTrue(printed_parts.shows_task({"figure": fig}, unnamed_item, solved))
+
+        # Safety-net bank for g9r:function_properties includes 2-curve shift & reflection items.
+        bank = caa._analytic_graph_bank("g9r:function_properties")
+        self.assertGreaterEqual(len(bank), 6)
+        self.assertTrue(any(len(q["figure"].get("curves") or []) == 2 for q in bank))
+        self.assertTrue(any("שיקוף" in q["intro"] for q in bank))
+        self.assertTrue(any("הזזה" in q["intro"] for q in bank))
+
+        # Off-curve floating point (e.g. A(0,4) on g(x)=-x^2+2x+3 where g(0)=3) must be rejected fail-closed!
+        bad_fig = {
+            "kind": "coordinate_plane",
+            "xr": [-4, 4],
+            "yr": [-6, 6],
+            "points": [{"name": "A", "x": 0, "y": 4}, {"name": "W", "x": 1, "y": 4}],
+            "segments": [],
+            "curves": [{"a": -1, "b": 2, "c": 3, "label": "g"}],
+            "placement": "wide",
+        }
+        compiled_fig, fig_errs = caa._normalize_and_validate_figure(bad_fig)
+        self.assertIsNone(compiled_fig)
+        self.assertIn("INVALID_COORD_POINT_NOT_ON_CURVE:A", fig_errs)
+
+        # drawingFromWords shift calculation with negated constant (-4 + 3) must NOT print arithmetic spoiler.
+        from math_tasks import validate_and_solve_task
+        from compact_authoring import expression as ca_expr
+
+        dw_q = {
+            "intro": ca_spans("סרטטו את [[f(x) = x^2 - 4]] ואת הפרבולה המוזזת 3 יחידות למעלה.", 9),
+            "drawingFromWords": True,
+            "items": [{"prompt": ca_spans("חשבו את שיעור ה־[[y]] של קדקוד הפרבולה המוזזת.", 9)}],
+        }
+        dw_solved = validate_and_solve_task({"kind": "evaluate", "expression": ca_expr("-4 + 3", 9)})
+        self.assertFalse(printed_parts.shows_task(dw_q, dw_q["items"][0], dw_solved, middle_geometry=True))
+
 
 if __name__ == "__main__":
     unittest.main()
