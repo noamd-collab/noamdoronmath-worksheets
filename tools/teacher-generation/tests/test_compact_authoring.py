@@ -94,6 +94,46 @@ class CompactAuthoringTests(unittest.TestCase):
             with self.assertRaises(GeneralSourceError):
                 spans("[[" + invalid + "]]", 5)
 
+    def test_middle_school_function_notation_renders_cleanly_and_stays_fail_closed(self):
+        from general_adapters import _formula
+
+        cases = [
+            ("f(x) = x^2 - 4x + 3", "$f(x) = x^{2} − 4x + 3$"),
+            ("g(x) = -f(x)", "$g(x) = −f(x)$"),
+            ("g(x) = f(x - 2) + 3", "$g(x) = f(x − 2) + 3$"),
+            ("f(3)", "$f(3)$"),
+            ("f(-2)", "$f(−2)$"),
+            ("f(1) ___ f(3)", "$f(1) ___ f(3)$"),
+            ("f(2) ___ g(2)", "$f(2) ___ g(2)$"),
+            ("f(-1) ___ 0", "$f(−1) ___ 0$"),
+            ("f(x) > 0", "$f(x) > 0$"),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(_formula(raw, 9, None), expected)
+                parsed = spans(f"נתון [[{raw}]].", 9)
+                self.assertTrue(any(s.get("kind") == "formula" and s.get("notation") == raw for s in parsed))
+
+        # Standalone single-letter function names in Hebrew prose promote cleanly.
+        prose_fn = spans("הפונקציה g מתקבלת מהזזת הפונקציה f.", 9)
+        self.assertEqual(
+            [s["notation"] for s in prose_fn if s.get("kind") == "formula"],
+            ["g", "f"],
+        )
+
+        # Elementary grades and multi-letter / malformed calls stay fail-closed.
+        for bad, gr in [
+            ("f(x)", 5),
+            ("func(2)", 9),
+            ("f()", 9),
+            ("f(x = 2)", 9),
+            ("f(x, y)", 9),
+            ("f(g(x))", 9),
+            ("f(<script>)", 9),
+        ]:
+            with self.subTest(bad=bad, grade=gr), self.assertRaises(GeneralSourceError):
+                spans(f"[[{bad}]]", gr)
+
     def test_common_divisors_and_multiples_match_the_printed_positive_pair(self):
         for source, kind, expected in [
             ("gcd(21,14)", "gcd", 7),

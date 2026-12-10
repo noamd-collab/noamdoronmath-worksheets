@@ -35,19 +35,13 @@ describe('junior-high launch banner', () => {
 });
 
 describe('homepage teacher advertisement', () => {
-  it('presents the worksheet tools and links to the teacher area above the seasonal greeting', () => {
+  it('no longer shows the worksheet-builder promo above the seasonal greeting', () => {
     const index = readFileSync(join(root, 'src/pages/index.astro'), 'utf8');
-    const ad = readFileSync(join(root, 'src/components/TeachersAdvertisement.astro'), 'utf8');
+    const teachers = readFileSync(join(root, 'src/pages/teachers.astro'), 'utf8');
     assert.doesNotMatch(index, /<JuniorHighLaunchBanner/);
-    assert.equal((index.match(/<TeachersAdvertisement \/>/g) || []).length, 1);
-    assert.match(index, /<TeachersAdvertisement \/>[\s\S]*?<KislevGreeting \/>[\s\S]*?<h1/);
+    assert.doesNotMatch(index, /TeachersAdvertisement|teachers-launch-promo|חדש באזור המורים/);
+    assert.doesNotMatch(teachers, /TeachersAdvertisement|teachers-launch-promo|חדש באזור המורים/);
     assert.equal((index.match(/<h1\b/g) || []).length, 1);
-    assert.match(ad, /href="\/teachers#pricing"/);
-    assert.match(ad, /חדש באזור המורים!/);
-    assert.match(ad, /דף עבודה/);
-    assert.match(ad, /תשובות לבחירה/);
-    assert.match(ad, /Word/);
-    assert.match(ad, /aria-label="סגירת הפרסומת לאזור המורים"/);
-    assert.doesNotMatch(ad.split('<style>')[0], /href="\/payment/);
+    assert.throws(() => readFileSync(join(root, 'src/components/TeachersAdvertisement.astro'), 'utf8'));
   });
 });

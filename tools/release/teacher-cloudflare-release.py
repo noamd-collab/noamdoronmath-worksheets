@@ -416,7 +416,13 @@ PROVIDER_RUNTIME_SECRET_RULES = {
     'gemini': ({'TEACHER_AUTHOR_PROVIDER', 'GEMINI_API_KEY'},
                {'GEMINI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
     'openai': ({'TEACHER_AUTHOR_PROVIDER', 'OPENAI_API_KEY'},
-               {'OPENAI_MODEL', 'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+               {'OPENAI_MODEL', 'TEACHER_PARALLEL_AUTHOR', 'TEACHER_DISABLE_FAST_COORDINATE',
+                'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
+    'zai': ({'TEACHER_AUTHOR_PROVIDER'},
+            {'ZAI_OAUTH_TOKEN', 'ZAI_REFRESH_TOKEN', 'ZAI_API_KEY', 'ZAI_MODEL', 'ZAI_BASE_URL', 'ZAI_REASONING_EFFORT',
+             'TEACHER_FALLBACK_PROVIDER', 'OPENAI_API_KEY', 'OPENAI_MODEL',
+             'TEACHER_PARALLEL_AUTHOR', 'TEACHER_DISABLE_FAST_COORDINATE',
+             'QWEN_API_KEY', 'QWEN_BASE_URL', 'QWEN_MODEL'}),
 }
 
 
@@ -441,6 +447,8 @@ def runtime_secrets(path, repo, operator_key):
     allowed_keys = required_keys | optional_provider_keys
     keys = set(values)
     require(required_keys <= keys <= allowed_keys, 'RUNTIME_SECRET_NAMES_MISMATCH')
+    if provider == 'zai':
+        require(bool({'ZAI_OAUTH_TOKEN', 'ZAI_API_KEY'} & keys), 'RUNTIME_SECRET_NAMES_MISMATCH')
     require(all(isinstance(v, str) and 0 < len(v) <= 8192 and not any(ord(c) < 32 for c in v)
                 for v in values.values()), 'RUNTIME_SECRET_VALUE_INVALID')
     require(re.fullmatch(r'[a-f0-9]{64}', values['TEACHER_CLOUD_OPERATOR_KEY'])

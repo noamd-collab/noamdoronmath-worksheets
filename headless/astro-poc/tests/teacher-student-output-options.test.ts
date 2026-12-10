@@ -112,6 +112,7 @@ test('rapid option changes commit only the latest captured choices, even when an
     const app = new Function('document', 'pending', `
       const $ = id => document.getElementById(id);
       let printGeneration = 0, printMode = 'short';
+      const checkWordSelection = () => {};
       const state = { blocks: [], sectionKind: 'review', scenario: 'first', style: 'scaffold', wizard: 'result' };
       const SCENARIOS = { first: { label: 'מפגש ראשון' } }, STYLES = { scaffold: { label: 'מדורגת' } };
       const PRINT_UNPREPARED = '<p class="print-unprepared">מכינים</p>';

@@ -90,7 +90,19 @@ def _extract_skill_frontmatter_version(skill_md_path: Path) -> tuple[str, str, b
     return version, _sha256_bytes(raw), has_734_chart_rule
 
 
-COORDINATE_PLANE_TOPIC_IDS = frozenset({"g7:coordinate_system", "g7:points_on_graph"})
+COORDINATE_PLANE_TOPIC_IDS = frozenset({
+    "g7:coordinate_system",
+    "g7:points_on_graph",
+    "g8:functions_intro",
+    "g8:slope_linear",
+    "g8:systems_basic",
+    "g9r:quad_func_and_eq",
+    "g9r:quad_inequalities",
+    "g9r:system_degree_2",
+    "g9r:function_properties",
+    "g9m:linear_function",
+    "g9m:quad_partial",
+})
 
 
 def extract_relevant_rules(

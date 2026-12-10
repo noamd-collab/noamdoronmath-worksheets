@@ -429,7 +429,20 @@ def _recorded_figure(spec):
         from figkit_plus import plane, wide
         points = {p["name"]: (p["x"], p["y"]) for p in spec["points"]}
         builder = wide if spec.get("placement") == "wide" else plane
-        return builder(tuple(spec["xr"]), tuple(spec["yr"]), points=[(xy, name) for name, xy in points.items()], solid=[(points[a], points[b]) for a, b in spec["segments"]])
+        curves = [
+            (lambda x, a=float(c["a"]), b=float(c["b"]), cc=float(c["c"]): a * x * x + b * x + cc, (c.get("label") or None))
+            for c in spec.get("curves") or ()
+        ]
+        dashed = [((d[0][0], d[0][1]), (d[1][0], d[1][1])) for d in spec.get("dashed_segments") or ()]
+        kwargs = {
+            "points": [(xy, name) for name, xy in points.items()],
+            "solid": [(points[a], points[b]) for a, b in spec["segments"]],
+        }
+        if curves:
+            kwargs["curves"] = curves
+        if dashed:
+            kwargs["dashed"] = dashed
+        return builder(tuple(spec["xr"]), tuple(spec["yr"]), **kwargs)
     if spec["kind"] == "describe":
         desc = re.sub(r"\\(\\s*לא\\s+בסרטוט\\s*\\)", "(לא בשרטוט)", spec["description"])
         size = 230.0 if spec.get("placement") == "wide" else None
@@ -898,22 +911,44 @@ def _figure(fig, elementary, index, work):
     elif kind=="coordinate_plane":
         from figkit_plus import plane, wide
         points={p["name"]:(p["x"],p["y"]) for p in fig["points"]}
-        # Coordinate object identity is measured from actual point sets by
+        curves=[
+            (lambda x, a=float(c["a"]), b=float(c["b"]), cc=float(c["c"]): a * x * x + b * x + cc, (c.get("label") or None))
+            for c in fig.get("curves") or ()
+        ]
+        dashed=[((d[0][0],d[0][1]),(d[1][0],d[1][1])) for d in fig.get("dashed_segments") or ()]
+        limit=12 if curves else 10
+        pts_arg=[(xy,name) for name,xy in points.items()]
+        solid_arg=[(points[a],points[b]) for a,b in fig["segments"]]
+        # Coordinate object identity is measured from actual point sets / curves by
         # figkit.figure_family. A Euclidean fam tag would incorrectly collapse
         # distinct coordinate graphs into one declared shape (G76 contract).
-        builder=wide if fig.get("placement")=="wide" else plane
-        draw=lambda xr, yr: builder(tuple(xr),tuple(yr),points=[(xy,name) for name,xy in points.items()],solid=[(points[a],points[b]) for a,b in fig["segments"]])
-        try:
-            svg=draw(fig["xr"], fig["yr"])
-        except Exception as exc:  # noqa: BLE001 - only the skill's layout refusal is retried
-            if type(exc).__name__ != "LayoutError":
-                raise
-            # A letter that falls on an axis number: the same points in a window
-            # two units wider move the ticks. A second refusal stands. The wider
-            # window is what was drawn, so it is what gets recorded: the render
-            # stage draws the figure again from the record and must match it.
-            fig={**fig, "xr": _wider(fig["xr"]), "yr": _wider(fig["yr"])}
-            svg=draw(fig["xr"], fig["yr"])
+        def _draw_cp(xr_v, yr_v, place):
+            fn=wide if place=="wide" else plane
+            kw={"points":pts_arg,"solid":solid_arg}
+            if curves:
+                kw["curves"]=curves
+            if dashed:
+                kw["dashed"]=dashed
+            return fn(tuple(xr_v),tuple(yr_v),**kw)
+        place0="wide" if fig.get("placement")=="wide" else "side"
+        candidates=[(fig["xr"],fig["yr"],place0),(_wider(fig["xr"],limit),_wider(fig["yr"],limit),place0)]
+        if place0!="wide":
+            candidates.append((fig["xr"],fig["yr"],"wide"))
+            candidates.append((_wider(fig["xr"],limit),_wider(fig["yr"],limit),"wide"))
+        svg=None
+        last_exc=None
+        for xr_v,yr_v,pl_v in candidates:
+            try:
+                svg=_draw_cp(xr_v,yr_v,pl_v)
+                if [xr_v,yr_v]!=[fig["xr"],fig["yr"]] or (fig.get("placement") and pl_v!=fig.get("placement")) or (not fig.get("placement") and pl_v=="wide"):
+                    fig={**fig,"xr":xr_v,"yr":yr_v,"placement":pl_v}
+                break
+            except Exception as exc:  # noqa: BLE001 - only the skill's layout refusal is retried
+                if type(exc).__name__!="LayoutError":
+                    raise
+                last_exc=exc
+        if svg is None:
+            raise last_exc
     elif kind == "describe":
         desc = re.sub(r"\(\s*לא\s+בסרטוט\s*\)", "(לא בשרטוט)", fig["description"])
         size = 230.0 if fig.get("placement") == "wide" else None
@@ -1150,8 +1185,10 @@ def _compile_elementary(lesson, source, evidence, scope, skill, work, *, printed
 
 def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None):
     cursor = {} if cursor is None else cursor  # compile_source reads the question being compiled
-    from general_source import geometry_topic
-    is_geo_topic = bool(geometry_topic(scope)) if scope.get("topic", {}).get("domain") else None
+    from general_source import ANALYTIC_GRAPH_TOPIC_IDS, geometry_topic
+    has_any_fig = any("figure" in q or q.get("drawingFromWords") for s in source["sections"] for q in s["questions"])
+    analytic_algebra_only = scope["topic"].get("topicId") in ANALYTIC_GRAPH_TOPIC_IDS and not has_any_fig
+    is_geo_topic = bool(geometry_topic(scope) and not analytic_algebra_only) if scope.get("topic", {}).get("domain") else None
     solved = {row["itemId"]: row["computed"] for row in evidence["computations"]}
     qs, answers, canon, n = [], [], [], 0
     words_share={}
@@ -1256,8 +1293,12 @@ def _compile_middle(lesson, source, evidence, scope, skill, work, *, cursor=None
             qs.append(q); answers.append([n, answer_items, question["star"]])
             canon.append({"id":f"q{n}", "n":n, "intro":intro, "section":section["title"], "conceptIds":section["conceptIds"], "items":source_items, "table":question.get("table"), "figure":question.get("figure")})
     cursor["question"] = None
-    from general_source import geometry_topic
-    figure_topic = True if geometry_topic(scope) else [False, "הנושא אינו גיאומטריה; הוראת נועם אוסרת שרטוטים בנושא זה"]
+    if geometry_topic(scope) and not analytic_algebra_only:
+        figure_topic = True
+    elif analytic_algebra_only:
+        figure_topic = [False, "דף משוואות אלגברי ללא סרטוטי גרפים"]
+    else:
+        figure_topic = [False, "הנושא אינו גיאומטריה; הוראת נועם אוסרת שרטוטים בנושא זה"]
     level = {"level": LEVELS[lesson["level"]], "key": {"a":"a", "b":"b", "e":"c"}[lesson["level"]], "grade": str(lesson["gradeNumber"]), "keep_questions": True, "figure_topic": figure_topic, "title": source["title"], "rule": rich_text(source["rule"], lesson["gradeNumber"]), "questions": qs, "answers": answers, "curriculum": {"topic":scope["topic"]["sourceTopicId"], "track":scope["topic"]["sourceTrack"]}}
     if words_share:
         # JSON object keys are strings; trusted bridge restores integer ids
