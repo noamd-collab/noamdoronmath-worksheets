@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "bef13f6b2568a36d380c027781f6f9a1162223ea613dc3fb02568b413f861641",
-  "answerSourceSha256": "630fb547cb8560acf888547e4f3e00f3ef73746a825a3b66be021568efaf0169",
-  "nativeSha256": "b2ea5b6f147d219d8218ecf8ecfb9dd1f24a4a157a2abf933a541d9c2baca8fc",
+  "sourceSha256": "3c9707b967575821feb4817dcc4beca0fea9efb633b138fdbd4f72353e45aa88",
+  "answerSourceSha256": "3c9707b967575821feb4817dcc4beca0fea9efb633b138fdbd4f72353e45aa88",
+  "nativeSha256": "f23f4c086cef36b46b76d1f16a30e6177afae79790446eb5a27624573eb2a0e6",
   "questions": {
     "1": {
       "id": "41d812848a9b439c8c4c330a838e6616:1",
@@ -194,7 +194,7 @@
         },
         {
           "label": "ד",
-          "text": "איזו תוספת עצמאית של זווית הייתה מספיקה לטענת צ.צ.ז כללית? הסבירו מדוע היא פועלת בכל זוג משולשים.",
+          "text": "איזה זוג נוסף של זוויות שוות, מלבד $∡BAC=∡BAD$, היה מבטיח דמיון בכל זוג משולשים? הסבירו.",
           "figure": {
             "url": "/noam-ai/native/G9-T32/c/figures/q4_head.svg",
             "sha256": "8c880cb10ce465b962c6e174798f2bf511ef989d961f65ad9ad9e1687cda2e93"
@@ -383,7 +383,7 @@
         },
         {
           "label": "ד",
-          "text": "תלמיד מצא את שטח המרובע באמצעות $1−\\f{3}{5}$. הסבירו מדוע השגיאה אינה תלויה בערך $112$.",
+          "text": "תלמיד חישב שהמרובע הוא $1−\\f{3}{5}$ מן השלם, ומכאן מצא את שטח $△ABC$. הסבירו את הטעות ומדוע היא אינה תלויה בערך $112$.",
           "figure": {
             "url": "/noam-ai/native/G9-T32/c/figures/q8_head.svg",
             "sha256": "2af880da30ebbe1fbd948ccd531411b5a6aab9d49b82b1d913b7687b14093bcd"

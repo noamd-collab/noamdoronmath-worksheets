@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "e7fbff1895fc0948cf0d9d79a0747dd35cfb1bde5bf530bd090318bac121ee68",
-  "answerSourceSha256": "bb5a4c8c4d84962a61d97f3a76cffdcef07025fe7a00b5919bc213e3c1e37be6",
-  "nativeSha256": "3a4a3e0168a17f6a9e8dacd1584e79f205a59a43c302e2b67d066a62b7bd3338",
+  "sourceSha256": "c7ac326e1fb502fbdf5bd7494f7419d96c5e8da7e1b71548c9771fa01af70b87",
+  "answerSourceSha256": "c7ac326e1fb502fbdf5bd7494f7419d96c5e8da7e1b71548c9771fa01af70b87",
+  "nativeSha256": "5d66c3db1373ab97b5572271bde6a6df59ff4dff690683d30c5e2961ecf3bbf1",
   "questions": {
     "1": {
       "id": "73d8fa5657d64c55be52820cda5c0841:1",
@@ -623,7 +623,7 @@
         },
         {
           "label": "ג",
-          "text": "ביום מסוים היו בקו $160$ נסיעות. לפי ההודעה, כמה מהן הגיעו בזמן?",
+          "text": "ביום מסוים היו בקו $160$ נסיעות. נניח שגם באותו יום הגיעו בזמן $90$ אחוזים מן הנסיעות. כמה נסיעות הגיעו בזמן?",
           "answer": "$\\f{90}{100} · 160 = 144$ נסיעות."
         },
         {

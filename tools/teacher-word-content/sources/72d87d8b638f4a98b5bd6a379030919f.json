@@ -1,7 +1,7 @@
 {
   "sourceSha256": "bffffc2c19134514e423ab46d4df0fdc0a7e10314cd6a16bf1c0fb71990a084f",
-  "answerSourceSha256": "9fdff4b26e886f1e0453af40f53dd9a11d133dc1996e0fe24750ad62edc75822",
-  "nativeSha256": "dfe12f2f4d04db48859a21bbf8fb547755fc76ef53ee4e5dda99d954c1cf709c",
+  "answerSourceSha256": "3826b4e3dc5128ed32ba7fb05699221302d84c634a30a646d6f5ad068b75fea7",
+  "nativeSha256": "a43b758cbc2bf14ff4d141b04f856eceb9ed2edd26d952dc7e6f4d0ab1ae4a18",
   "questions": {
     "1": {
       "id": "72d87d8b638f4a98b5bd6a379030919f:1",
@@ -76,7 +76,7 @@
       "items": [
         {
           "label": "א",
-          "text": "הוכיחו ש־△FLK דומה ל־△LGM, וכתבו את הצהרת הדמיון בסדר אותיות נכון.",
+          "text": "הוכיחו שהמשולשים $FLK$ ו־$LGM$ דומים, וכתבו את הצהרת הדמיון בסדר אותיות נכון.",
           "figure": {
             "url": "/noam-ai/native/G9-T40/c/figures/q2_head.svg",
             "sha256": "231b917e4cc067c5ab70ad627fd60b3487c09a08421bb01e2458229a68d91a46"

@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "9afbb9ac4b1339a52ae9932c27a87252fd19f307296185121c3157cbd2584e16",
-  "answerSourceSha256": "cfab2d09980cc97698d272d87b66434f9e9f4facd371840739b1ce5573aca5f1",
-  "nativeSha256": "46cf98232a05039f9ea1e84be227df5ce361f26655d3a981c112bcf6e2ad37fa",
+  "sourceSha256": "c03400226fcab4592b45f90349f1b4e898dd7b1cfd27a98758fa2848df3f8d0a",
+  "answerSourceSha256": "c03400226fcab4592b45f90349f1b4e898dd7b1cfd27a98758fa2848df3f8d0a",
+  "nativeSha256": "268bd90c624aed17f6ac1bd532d6704b569f7974bb993743a10acd040377dedf",
   "questions": {
     "1": {
       "id": "6dbfa3fd61df4ba9ac85b4a877daea2d:1",
@@ -253,7 +253,7 @@
         },
         {
           "label": "ד",
-          "text": "לאחר שמצאתם גובה, אילו גדלים מספיקים לשטח גם בלי הנחת שוויון השוקיים? הבדילו בין חוסר נתון לבין חוסר בפירוק גאומטרי.",
+          "text": "לאחר שמצאתם גובה, אילו גדלים מספיקים לשטח גם בלי הנחת שוויון השוקיים? האם בתחילת המשימה היה חסר נתון, או שהיה צריך רק להוסיף קווי עזר כדי לחשב את הגובה? הסבירו.",
           "figure": {
             "url": "/noam-ai/native/G8-T50/a/figures/q5_head.svg",
             "sha256": "6fdf15ea689464cf1d5c0985165381c6d0ae1880a6bf6a9ec760e786985abf39"

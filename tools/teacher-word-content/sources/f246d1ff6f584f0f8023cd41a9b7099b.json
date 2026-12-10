@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "2d820cd9a6ee11db36082af50f0835fdd19381242a269e76422b1b29d29f978b",
-  "answerSourceSha256": "d5cbfd6c510d95dceadb85920b99c007521ef41d4b05d1e7cc2b6c7098bf9f92",
-  "nativeSha256": "b32e642016691ca7f8108ba8f58c8069ffa189a76cad66e15e21e95047ef5e5e",
+  "sourceSha256": "07b5943a87968e56638ff7d890bda8b8915db0d4c6f49714c5552c2c704a30f4",
+  "answerSourceSha256": "07b5943a87968e56638ff7d890bda8b8915db0d4c6f49714c5552c2c704a30f4",
+  "nativeSha256": "8dfb62ab4a9e9d1f8be6113c639a02d487917fab445fbb0127a787462ad51769",
   "questions": {
     "1": {
       "id": "f246d1ff6f584f0f8023cd41a9b7099b:1",
@@ -140,7 +140,7 @@
       "text": "שני חרוטים מתקבלים מהחלפת הרדיוס והגובה: משמאל המידות $r,h$, ומימין $h,r$. שניהם חיוביים. יחס נפח הימני לשמאלי הוא $\\f{3}{2}$, וריבוע היוצר המשותף הוא $52$. יש לשחזר את שתי התוכניות.",
       "figure": {
         "url": "/noam-ai/native/G8-T54/c/figures/q3_head.svg",
-        "sha256": "4ee9bc6110c55df270ffce546b534b449fba566c5f09fe6bb80e99291a07b726"
+        "sha256": "d85426419c25d7a7a74dfaa421a913a1e7af7a19d9630005ccd903c49b99bc5b"
       },
       "items": [
         {
@@ -148,7 +148,7 @@
           "text": "גזרו מן הנפחים יחס בין $h$ ל־$r$, ואז שחזרו את שתי המידות.",
           "figure": {
             "url": "/noam-ai/native/G8-T54/c/figures/q3_head.svg",
-            "sha256": "4ee9bc6110c55df270ffce546b534b449fba566c5f09fe6bb80e99291a07b726"
+            "sha256": "d85426419c25d7a7a74dfaa421a913a1e7af7a19d9630005ccd903c49b99bc5b"
           },
           "answer": "יחס הנפחים הוא $\\f{h}{r}$, ולכן $h=\\f{3r}{2}$. מפיתגורס $r^2+\\f{9r^2}{4}=52$, ולכן $r=4,h=6$."
         },
@@ -157,7 +157,7 @@
           "text": "חשבו את שני הנפחים ואת ההפרש, ובדקו את היחס הנתון.",
           "figure": {
             "url": "/noam-ai/native/G8-T54/c/figures/q3_head.svg",
-            "sha256": "4ee9bc6110c55df270ffce546b534b449fba566c5f09fe6bb80e99291a07b726"
+            "sha256": "d85426419c25d7a7a74dfaa421a913a1e7af7a19d9630005ccd903c49b99bc5b"
           },
           "answer": "שמאל $32π$, ימין $48π$, הפרש $16π$; היחס $\\f{48}{32}=\\f{3}{2}$."
         },
@@ -166,7 +166,7 @@
           "text": "מצאו את היוצרים ואת שטחי החתכים. הסבירו אילו שוויונות מובטחים גם בלי הנתונים המספריים.",
           "figure": {
             "url": "/noam-ai/native/G8-T54/c/figures/q3_head.svg",
-            "sha256": "4ee9bc6110c55df270ffce546b534b449fba566c5f09fe6bb80e99291a07b726"
+            "sha256": "d85426419c25d7a7a74dfaa421a913a1e7af7a19d9630005ccd903c49b99bc5b"
           },
           "answer": "שני היוצרים $\\sqrt{52}$ ושני שטחי החתכים $24$. סכום הריבועים ומכפלת המידות נשמרים בהחלפה."
         },
@@ -175,7 +175,7 @@
           "text": "מתי החלפה כזאת תשמור גם על הנפח? הוכיחו עבור מידות חיוביות.",
           "figure": {
             "url": "/noam-ai/native/G8-T54/c/figures/q3_head.svg",
-            "sha256": "4ee9bc6110c55df270ffce546b534b449fba566c5f09fe6bb80e99291a07b726"
+            "sha256": "d85426419c25d7a7a74dfaa421a913a1e7af7a19d9630005ccd903c49b99bc5b"
           },
           "answer": "$r^2h=h^2r$ אם ורק אם $r=h$, אחרי חלוקה בגורם החיובי $rh$."
         }

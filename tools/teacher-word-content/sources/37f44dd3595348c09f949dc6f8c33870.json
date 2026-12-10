@@ -1,7 +1,7 @@
 {
   "sourceSha256": "deb0bb89df3ce64d9ffb7c1f2099770cb77e3e3a88ac7b3b59f61ff514bfecd4",
-  "answerSourceSha256": "f77617c9091baca030d2fc733e5cd90b3305190e4accf414213c2d98473173c9",
-  "nativeSha256": "776474839feb621aa95fafa85e44414e4e0d85abca222446502b161efc0bb8a8",
+  "answerSourceSha256": "dcb89da692f137d3729996abcf80b4a0774d72433045a5222106c703b9cbe95a",
+  "nativeSha256": "b6fb7383fafbff85f35db49d3805a97f91a8780c8d50062175cb9dfe10d0f565",
   "questions": {
     "1": {
       "id": "37f44dd3595348c09f949dc6f8c33870:1",
@@ -42,7 +42,7 @@
         },
         {
           "label": "ג",
-          "text": "אדם כתב ש־BC הוא היתר מפני שהוא נראה כמעט אנכי. מדוע הנימוק אינו מתאים להגדרה?",
+          "text": "אדם כתב ש־BC הוא היתר מפני שהוא הצלע התחתונה באיור. מדוע הנימוק אינו מתאים להגדרה?",
           "figure": {
             "url": "/noam-ai/native/G8-T49/b/figures/q1_head.svg",
             "sha256": "f6647eb171b12fee92405233e017dab09590f85c917fcc7ae51247cc0ab9460f"
@@ -509,7 +509,7 @@
         },
         {
           "label": "ב",
-          "text": "איזו מההצעות 8, 10, 14 ס״מ נדחית על פי התחום בלבד, ואיזו מחייבת בדיקה נוספת?",
+          "text": "אילו מן ההצעות 8, 10, 14 ס״מ נדחות על פי התחום בלבד, ואיזו מחייבת בדיקה נוספת?",
           "figure": {
             "url": "/noam-ai/native/G8-T49/b/figures/q11_head.svg",
             "sha256": "6ed89c38bcd66272df6b7aae51caf7a3e0ce18e27793a46e520afff561bd2010"

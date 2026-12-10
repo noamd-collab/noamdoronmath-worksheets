@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "dabfe07649930b6570f3eb71361089b88b460688ecafb5d4c0626641c3dbfe41",
-  "answerSourceSha256": "5b74c815d68a2a541f6fd9154d8bc063fd29277259eb08704edaec44e8a822c3",
-  "nativeSha256": "811153573d9074ef920da79f0071871180c93de7e482243c77aba52db27c59c1",
+  "sourceSha256": "03c4a8034ee442554369f16b93778bc4c7e60c5d6846fe444bf99383efeff49e",
+  "answerSourceSha256": "03c4a8034ee442554369f16b93778bc4c7e60c5d6846fe444bf99383efeff49e",
+  "nativeSha256": "c32dfb7345f45cb7eeb9c2cf769b7fa10f27f7d0f1d4a8887d1929d9bb2031b4",
   "questions": {
     "1": {
       "id": "77a5d6f0999c497f8439ccbbf0036ac3:1",
@@ -412,7 +412,7 @@
         },
         {
           "label": "ב",
-          "text": "לשם בדיקה מצאו ישירות את החיתוכים עם $y=3$ ואת המרחק ביניהם.",
+          "text": "מצאו ישירות גם את החיתוכים עם $y=3$ ואת המרחק ביניהם.",
           "figure": {
             "url": "/noam-ai/native/G9-T12/b/figures/q10_head.svg",
             "sha256": "fb26eb048a811743228256b613658277bd153ea682472bf93cb73cce5650f75d"
@@ -871,7 +871,7 @@
       "grade": 9,
       "topic": "קדם אנליזה — מפונקציות לגרפים ובחזרה",
       "levelLabel": "רמה ב׳",
-      "text": "מזיזים את $y=x ^2$ שלוש יחידות ימינה ושתי יחידות למעלה. באיור מופיעה הפונקציה המקורית לפני ההזזה.",
+      "text": "מזיזים את $y=x ^2$ שלוש יחידות ימינה ושתי יחידות למעלה, ומקבלים את הפונקציה $g$. באיור מופיעה הפונקציה המקורית לפני ההזזה.",
       "figure": {
         "url": "/noam-ai/native/G9-T12/b/figures/q22_head.svg",
         "sha256": "3bd5c1f1f5f050b710df08849ce218371ea483d13d86c305aa3c16ad77227b9a"

@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "2a950f79d4dc37b71490bee97eccbce365ae10aa523db291e2fa71067ba658ae",
-  "answerSourceSha256": "0957d12d45b14bf6b99decc065b2720762e96f91cf9a0edb0d248b1276bdf75e",
-  "nativeSha256": "bb920fad42ade3922fa43a654ff631ffbc80a7016e691619c4b07765501a651c",
+  "sourceSha256": "d916e389ed13774a79a276ffcf4bfd1816802af8d42ac2fd74f7e31c69d3f112",
+  "answerSourceSha256": "d916e389ed13774a79a276ffcf4bfd1816802af8d42ac2fd74f7e31c69d3f112",
+  "nativeSha256": "cd29d968da14c9c87d0c968fe2b48b8b097bcd5fcafe0a0356c7c0e85a91c1f5",
   "questions": {
     "1": {
       "id": "790bb79fa0e140469d97e14635f9de7c:1",
@@ -410,7 +410,7 @@
       "text": "נתון $△ABC≅△ABD$. לשני המשולשים צלע משותפת.",
       "figure": {
         "url": "/noam-ai/native/G8-T38/a/figures/q10_head.svg",
-        "sha256": "2e55b61c28cc99085660941544e0761844b722f707d309a199c478e9fc2ff06c"
+        "sha256": "5ee4c7e3c1b9432b112b1c0c3bbeae4a8cf741afb1bbbbee86d6bfc11075565e"
       },
       "items": [
         {
@@ -418,7 +418,7 @@
           "text": "איזה קו משמש כציר שיקוף מתאים לאיור? הסבירו באמצעות ההתאמה.",
           "figure": {
             "url": "/noam-ai/native/G8-T38/a/figures/q10_head.svg",
-            "sha256": "2e55b61c28cc99085660941544e0761844b722f707d309a199c478e9fc2ff06c"
+            "sha256": "5ee4c7e3c1b9432b112b1c0c3bbeae4a8cf741afb1bbbbee86d6bfc11075565e"
           },
           "answer": "$AB$ נשאר במקומו, ו־$C$ מוחלף ב־$D$. לכן אפשר לשקף סביב הישר $AB$."
         },
@@ -427,16 +427,16 @@
           "text": "האם הצלע המשותפת נספרת פעם אחת או פעמיים בחיבור היקפי שני המשולשים? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G8-T38/a/figures/q10_head.svg",
-            "sha256": "2e55b61c28cc99085660941544e0761844b722f707d309a199c478e9fc2ff06c"
+            "sha256": "5ee4c7e3c1b9432b112b1c0c3bbeae4a8cf741afb1bbbbee86d6bfc11075565e"
           },
           "answer": "פעמיים, כי היא חלק מהיקפו של כל משולש."
         },
         {
           "label": "ג",
-          "text": "נתון $AB=7$ ס״מ וכל אחד מההיקפים הוא 22 ס״מ. מצאו את היקף המרובע החיצוני.",
+          "text": "נתון $AB=7$ ס״מ וכל אחד מההיקפים הוא 22 ס״מ. מצאו את היקף המרובע $ACBD$.",
           "figure": {
             "url": "/noam-ai/native/G8-T38/a/figures/q10_head.svg",
-            "sha256": "2e55b61c28cc99085660941544e0761844b722f707d309a199c478e9fc2ff06c"
+            "sha256": "5ee4c7e3c1b9432b112b1c0c3bbeae4a8cf741afb1bbbbee86d6bfc11075565e"
           },
           "answer": "מחיבור ההיקפים מחסירים פעמיים את הצלע הפנימית: $44−14=30$ ס״מ."
         },
@@ -445,7 +445,7 @@
           "text": "מדוע השיקוף אינו אומר שכל שני משולשים עם צלע משותפת חופפים?",
           "figure": {
             "url": "/noam-ai/native/G8-T38/a/figures/q10_head.svg",
-            "sha256": "2e55b61c28cc99085660941544e0761844b722f707d309a199c478e9fc2ff06c"
+            "sha256": "5ee4c7e3c1b9432b112b1c0c3bbeae4a8cf741afb1bbbbee86d6bfc11075565e"
           },
           "answer": "צלע משותפת היא רק שוויון אחד; כאן נתונה חפיפה, ובאופן כללי שאר המידות יכולות להיות שונות."
         }

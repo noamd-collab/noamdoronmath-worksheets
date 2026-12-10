@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "7909ae6d52612cc45792fff1423790ee5d35aee2ec273cfdc7c1a94f05a56451",
-  "answerSourceSha256": "d73725e839ad56f2921195ab6a354497afe3c7f26992ddf566acd60775db82cf",
-  "nativeSha256": "f16dcf01d93d85d2f8b3efb11aa52ad94f56e473d6ff85443483188a21afae25",
+  "sourceSha256": "3f02402abbb6aab1a9ae89e9149439ed044085c5651c0f5723ebf7480586d0fa",
+  "answerSourceSha256": "3f02402abbb6aab1a9ae89e9149439ed044085c5651c0f5723ebf7480586d0fa",
+  "nativeSha256": "571e74659b39d0fefc8caa738b1728140466022d9ba4089e0cd3dc8433bd1e12",
   "questions": {
     "1": {
       "id": "d6ad7e5a5f6b4eb0b6e10d318243d5df:1",
@@ -67,12 +67,12 @@
         },
         {
           "label": "ב",
-          "text": "הפס נמכר בחבילות באורך $10$ ס״מ. כמה חבילות צריך ומהו אורך השארית?",
+          "text": "הפס נמכר בחבילות באורך $10$ ס״מ. כמה חבילות צריך לקנות, וכמה סנטימטרים של פס יישארו בלי שימוש?",
           "figure": {
             "url": "/noam-ai/native/G7-T44/a/figures/q2_head.svg",
             "sha256": "17521c9889ceb584552892a329d9614285f35e014ab2ce536b206dc1ca62b82c"
           },
-          "answer": "$4$ חבילות; שארית $9$ ס״מ."
+          "answer": "$4$ חבילות; יישארו $9$ ס״מ בלי שימוש."
         },
         {
           "label": "ג",

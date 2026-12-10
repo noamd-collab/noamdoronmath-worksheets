@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "d874767c26ab34f3a726d89735f11a4dc0904023a3943b0df43102050edde39b",
-  "answerSourceSha256": "8576abc55bb94b094b6cbb418e233b467d977ef8c5b5609f9dec3d90712d32cf",
-  "nativeSha256": "d6903e156180020638ae54d9bd7a838a42bf3f13adbbea2372a67564a3690a6a",
+  "sourceSha256": "94f46f4ff9640b0a6e0e296c224fdc3f579e1cd8d07bf96a6e67a5c603927e30",
+  "answerSourceSha256": "94f46f4ff9640b0a6e0e296c224fdc3f579e1cd8d07bf96a6e67a5c603927e30",
+  "nativeSha256": "65c1ce090e5edf4f852c78961f127e2df33be8b6becb129527e45890fca9f3a5",
   "questions": {
     "1": {
       "id": "b26d49817e034ce0a07a79c2e28bbdd5:1",
@@ -694,7 +694,7 @@
         },
         {
           "label": "ב",
-          "text": "כתבו שוויון צלעות בין המשולש הראשון והאחרון.",
+          "text": "כתבו שוויון צלעות בין $△ABC$ ל־$△DFG$.",
           "figure": {
             "url": "/noam-ai/native/G8-T38/b/figures/q16_head.svg",
             "sha256": "946e8d55a9508544f1a3ec894b29fb84c8bc776ad053a6341def615777386d51"

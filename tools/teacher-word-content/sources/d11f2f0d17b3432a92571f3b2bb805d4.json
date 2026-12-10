@@ -1,6 +1,6 @@
 {
   "sourceSha256": "865b534dac8da0513d798cfc4a180ba833edd465f52ced23d32ee12112486bab",
-  "answerSourceSha256": "e90947b9a97f5e294484d0b1d5c74f66cb27cf9ab1652d4be52ea408527b640d",
+  "answerSourceSha256": "bb991d93bbf32c9895756dd4f940a0eb4d9a736699bcc6a1e472a40fba9b96cb",
   "nativeSha256": "0e4e43ca71eedf0daf91788f48ea717c7d14f0ba449127aee5975974dbb3bd59",
   "questions": {
     "1": {
@@ -31,7 +31,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q1_head.svg",
             "sha256": "6f5f1320c4a45b0bfc7e214cb62fe4842e72bcf9c3fdd4743a742f5db9721eff"
           },
-          "answer": "$\\angle{EFH}=58°$; אלה זוויות מתחלפות."
+          "answer": "$\\angle{EFH} = 58°$; זוויות מתחלפות"
         },
         {
           "label": "ב",
@@ -40,7 +40,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q1_head.svg",
             "sha256": "6f5f1320c4a45b0bfc7e214cb62fe4842e72bcf9c3fdd4743a742f5db9721eff"
           },
-          "answer": "$\\angle{EFW}=122°$."
+          "answer": "$\\angle{EFW} = 122°$"
         },
         {
           "label": "ג",
@@ -49,7 +49,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q1_head.svg",
             "sha256": "6f5f1320c4a45b0bfc7e214cb62fe4842e72bcf9c3fdd4743a742f5db9721eff"
           },
-          "answer": "$y=59$."
+          "answer": "$y = 59$"
         }
       ]
     },
@@ -79,7 +79,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q2_head.svg",
             "sha256": "4a8580f23edb1686ea52897a5ec3534d6a917873c39395f998c5bcb96fed0070"
           },
-          "answer": "$\\angle{RST}=\\angle{RTS}=71°$."
+          "answer": "$\\angle{RST} = 71°$, $\\angle{RTS} = 71°$"
         },
         {
           "label": "ב",
@@ -88,7 +88,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q2_head.svg",
             "sha256": "4a8580f23edb1686ea52897a5ec3534d6a917873c39395f998c5bcb96fed0070"
           },
-          "answer": "$\\angle{RSU}=109°$."
+          "answer": "$\\angle{RSU} = 109°$"
         }
       ]
     },
@@ -111,7 +111,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q3_head.svg",
             "sha256": "43d1749c3de2c04ea85e91f4c485870742699d40033520f53816e4736339e13e"
           },
-          "answer": "$\\angle{PQT}=118°$, כי היא מתחלפת עם $\\angle{RPQ}$ בין המקבילים."
+          "answer": "$\\angle{PQT} = 118°$; זוויות מתחלפות עם $\\angle{RPQ}$, כי $RK ∥ ST$"
         },
         {
           "label": "ב",
@@ -120,7 +120,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q3_head.svg",
             "sha256": "43d1749c3de2c04ea85e91f4c485870742699d40033520f53816e4736339e13e"
           },
-          "answer": "$\\angle{PQS}=62°$."
+          "answer": "$\\angle{PQS} = 62°$"
         },
         {
           "label": "ג",
@@ -129,7 +129,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q3_head.svg",
             "sha256": "43d1749c3de2c04ea85e91f4c485870742699d40033520f53816e4736339e13e"
           },
-          "answer": "$x=12$."
+          "answer": "$x = 12$"
         }
       ]
     },
@@ -152,7 +152,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q4_head.svg",
             "sha256": "37e5f54dee59fe3c00e9e65bffe40199b8f4b65a129811de73daab15ca613774"
           },
-          "answer": "$\\angle{DFE}=73°$: זוויות הבסיס במשולש שווה־שוקיים שוות."
+          "answer": "$\\angle{DFE} = 73°$; $DE = DF$, ובמשולש שווה־שוקיים זוויות הבסיס שוות: $\\angle{DFE} = \\angle{DEF}$"
         },
         {
           "label": "ב",
@@ -161,7 +161,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q4_head.svg",
             "sha256": "37e5f54dee59fe3c00e9e65bffe40199b8f4b65a129811de73daab15ca613774"
           },
-          "answer": "$\\angle{EDF}=34°$."
+          "answer": "$\\angle{EDF} = 34°$"
         },
         {
           "label": "ג",
@@ -170,7 +170,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q4_head.svg",
             "sha256": "37e5f54dee59fe3c00e9e65bffe40199b8f4b65a129811de73daab15ca613774"
           },
-          "answer": "$\\angle{EDG}=17°$."
+          "answer": "$\\angle{EDG} = 17°$"
         }
       ]
     },
@@ -193,7 +193,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q5_head.svg",
             "sha256": "36cdcdeced4bd05081d550a7f9600c283304375edbf971b4939193eab8ab5cce"
           },
-          "answer": "$2x+11=x+30$; $x=19$."
+          "answer": "$x = 19$"
         },
         {
           "label": "ב",
@@ -202,7 +202,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q5_head.svg",
             "sha256": "36cdcdeced4bd05081d550a7f9600c283304375edbf971b4939193eab8ab5cce"
           },
-          "answer": "$\\angle{KLM}=\\angle{KML}=49°$, $\\angle{LKM}=82°$."
+          "answer": "$\\angle{KLM} = 49°$, $\\angle{KML} = 49°$, $\\angle{LKM} = 82°$"
         }
       ]
     },
@@ -225,7 +225,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q6_head.svg",
             "sha256": "bcc8eb2428ff78bfd6f9cf0638b537ee952c65d7eb275c6555501fbfcdec49b8"
           },
-          "answer": "$\\angle{QPR}=58°$."
+          "answer": "$\\angle{QPR} = 58°$"
         },
         {
           "label": "ב",
@@ -234,7 +234,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q6_head.svg",
             "sha256": "bcc8eb2428ff78bfd6f9cf0638b537ee952c65d7eb275c6555501fbfcdec49b8"
           },
-          "answer": "$\\angle{PQR}=\\angle{PRQ}=61°$."
+          "answer": "$\\angle{PQR} = 61°$, $\\angle{PRQ} = 61°$"
         }
       ]
     },
@@ -257,7 +257,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q7_head.svg",
             "sha256": "40c2ce9fe09877ba5e553a88c69f3245ca2186c91e6ca4f93f7c3c73a4cd563d"
           },
-          "answer": "$\\angle{CPG}=29°$."
+          "answer": "$\\angle{CPG} = 29°$"
         },
         {
           "label": "ב",
@@ -266,7 +266,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q7_head.svg",
             "sha256": "40c2ce9fe09877ba5e553a88c69f3245ca2186c91e6ca4f93f7c3c73a4cd563d"
           },
-          "answer": "$\\angle{EPG}=44°$."
+          "answer": "$\\angle{EPG} = 44°$"
         },
         {
           "label": "ג",
@@ -275,7 +275,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q7_head.svg",
             "sha256": "40c2ce9fe09877ba5e553a88c69f3245ca2186c91e6ca4f93f7c3c73a4cd563d"
           },
-          "answer": "$\\angle{CPE}=73°$."
+          "answer": "$\\angle{CPE} = 73°$"
         }
       ]
     },
@@ -298,7 +298,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q8_head.svg",
             "sha256": "36f3026fc508bc7fc77d6b2d08bacc2387a0e08bc88dc0da3ebafd3d1f3694d4"
           },
-          "answer": "$\\angle{YXZ}=66°$."
+          "answer": "$\\angle{YXZ} = 66°$"
         },
         {
           "label": "ב",
@@ -307,7 +307,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q8_head.svg",
             "sha256": "36f3026fc508bc7fc77d6b2d08bacc2387a0e08bc88dc0da3ebafd3d1f3694d4"
           },
-          "answer": "$\\angle{YXW}=33°$."
+          "answer": "$\\angle{YXW} = 33°$"
         },
         {
           "label": "ג",
@@ -316,7 +316,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q8_head.svg",
             "sha256": "36f3026fc508bc7fc77d6b2d08bacc2387a0e08bc88dc0da3ebafd3d1f3694d4"
           },
-          "answer": "$\\angle{XWY}=90°$."
+          "answer": "$\\angle{XWY} = 90°$"
         }
       ]
     },
@@ -339,7 +339,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q9_head.svg",
             "sha256": "856a2babcf5ca1fe9c990ae70a3b426c9f0751454ecc2113a7bbe40f91dfc120"
           },
-          "answer": "$\\angle{ABC}=71°$, מתאימה ל־$\\angle{ADE}$ בין המקבילים."
+          "answer": "$\\angle{ABC} = 71°$; זוויות מתאימות עם $\\angle{ADE}$, כי $DE ∥ BC$"
         },
         {
           "label": "ב",
@@ -348,7 +348,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q9_head.svg",
             "sha256": "856a2babcf5ca1fe9c990ae70a3b426c9f0751454ecc2113a7bbe40f91dfc120"
           },
-          "answer": "$\\angle{ACB}=47°$, כי היא ו־$\\angle{DEC}=133°$ חד־צדדיות ומשלימות ל־$180°$."
+          "answer": "$\\angle{ACB} = 47°$; זוויות חד־צדדיות עם $\\angle{DEC}$, כי $DE ∥ BC$: $180° − 133° = 47°$"
         },
         {
           "label": "ג",
@@ -357,7 +357,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q9_head.svg",
             "sha256": "856a2babcf5ca1fe9c990ae70a3b426c9f0751454ecc2113a7bbe40f91dfc120"
           },
-          "answer": "$\\angle{BAC}=62°$."
+          "answer": "$\\angle{BAC} = 62°$"
         }
       ]
     },
@@ -380,7 +380,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q10_head.svg",
             "sha256": "9273841e4815092abe5063b5831b87d6d5dd9dfbd1e2f2b26b6503314198888b"
           },
-          "answer": "$\\angle{KLM}=66°$."
+          "answer": "$\\angle{KLM} = 66°$"
         },
         {
           "label": "ב",
@@ -389,7 +389,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q10_head.svg",
             "sha256": "9273841e4815092abe5063b5831b87d6d5dd9dfbd1e2f2b26b6503314198888b"
           },
-          "answer": "$\\angle{LKM}=48°$."
+          "answer": "$\\angle{LKM} = 48°$"
         },
         {
           "label": "ג",
@@ -398,7 +398,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q10_head.svg",
             "sha256": "9273841e4815092abe5063b5831b87d6d5dd9dfbd1e2f2b26b6503314198888b"
           },
-          "answer": "$\\angle{PRM}=114°$."
+          "answer": "$\\angle{PRM} = 114°$"
         }
       ]
     },
@@ -421,7 +421,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q11_head.svg",
             "sha256": "22274e5a35140a06d3a60535d2de27fb0315f71152747e0226b2f47d19253210"
           },
-          "answer": "$\\angle{BAC}=54°$."
+          "answer": "$\\angle{BAC} = 54°$"
         },
         {
           "label": "ב",
@@ -430,7 +430,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q11_head.svg",
             "sha256": "22274e5a35140a06d3a60535d2de27fb0315f71152747e0226b2f47d19253210"
           },
-          "answer": "$\\angle{BAD}=27°$."
+          "answer": "$\\angle{BAD} = 27°$"
         }
       ]
     },
@@ -453,7 +453,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q12_head.svg",
             "sha256": "dc835996792aa40dc3a253e3e798ec4d04a0f9caac238e01064b170e6e84c343"
           },
-          "answer": "זוויות מתאימות; $4x+3=2x+37$, ולכן $x=17$."
+          "answer": "זוויות מתאימות; $x = 17$"
         },
         {
           "label": "ב",
@@ -462,7 +462,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q12_head.svg",
             "sha256": "dc835996792aa40dc3a253e3e798ec4d04a0f9caac238e01064b170e6e84c343"
           },
-          "answer": "$\\angle{BEF}=109°$."
+          "answer": "$\\angle{BEF} = 109°$"
         }
       ]
     },
@@ -485,7 +485,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q13_head.svg",
             "sha256": "a8ba21cbeaa84da344c7ad8b85714689bd55d0819f2fa0bd610cd812b1b01829"
           },
-          "answer": "$\\angle{DAC}=38°$."
+          "answer": "$\\angle{DAC} = 38°$"
         },
         {
           "label": "ב",
@@ -494,7 +494,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q13_head.svg",
             "sha256": "a8ba21cbeaa84da344c7ad8b85714689bd55d0819f2fa0bd610cd812b1b01829"
           },
-          "answer": "$\\angle{ADB}=76°$."
+          "answer": "$\\angle{ADB} = 76°$"
         },
         {
           "label": "ג",
@@ -503,7 +503,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q13_head.svg",
             "sha256": "a8ba21cbeaa84da344c7ad8b85714689bd55d0819f2fa0bd610cd812b1b01829"
           },
-          "answer": "$\\angle{BAD}=66°$."
+          "answer": "$\\angle{BAD} = 66°$"
         }
       ]
     },
@@ -526,7 +526,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q14_head.svg",
             "sha256": "ca81b5a9c5d1d5f571175b32d814cd3dcaccc99fad89459e47f11f5b57b234b7"
           },
-          "answer": "$\\angle{ACB}=42°$."
+          "answer": "$\\angle{ACB} = 42°$"
         },
         {
           "label": "ב",
@@ -535,7 +535,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q14_head.svg",
             "sha256": "ca81b5a9c5d1d5f571175b32d814cd3dcaccc99fad89459e47f11f5b57b234b7"
           },
-          "answer": "$\\angle{ABC}=96°$."
+          "answer": "$\\angle{ABC} = 96°$"
         },
         {
           "label": "ג",
@@ -544,7 +544,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q14_head.svg",
             "sha256": "ca81b5a9c5d1d5f571175b32d814cd3dcaccc99fad89459e47f11f5b57b234b7"
           },
-          "answer": "$\\angle{BAC}=\\angle{ACB}=42°$, ולכן הצלעות שמולן שוות: $BA=BC$."
+          "answer": "$\\angle{BAC} = \\angle{UAC}$ ($AC$ חוצה זווית), ו־$\\angle{UAC} = \\angle{ACB}$ (מתחלפות, $UA ∥ BZ$). לכן $\\angle{BAC} = \\angle{ACB}$, ומול זוויות שוות ב־$\\tri ABC$ צלעות שוות: $BA = BC$."
         }
       ]
     },
@@ -567,7 +567,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q15_head.svg",
             "sha256": "09a61eedfc72886e83c62326fd0374a76608b6d4eeb6416bf2e957ae8136edce"
           },
-          "answer": "$\\angle{PNM}=29°$: היא מתחלפת עם $\\angle{NML}$, שהיא מחצית $58°$."
+          "answer": "$\\angle{PNM} = 29°$; $MN$ חוצה את $\\angle{KML}$, ולכן $\\angle{NML} = 58° : 2 = 29°$, ו־$\\angle{PNM}$ מתחלפת לה כי $NP ∥ LM$"
         },
         {
           "label": "ב",
@@ -576,7 +576,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q15_head.svg",
             "sha256": "09a61eedfc72886e83c62326fd0374a76608b6d4eeb6416bf2e957ae8136edce"
           },
-          "answer": "$\\angle{PNM}=\\angle{PMN}=29°$; מול הזוויות השוות נמצאות $PM=PN$."
+          "answer": "$\\angle{PNM} = \\angle{NML}$ (מתחלפות, $NP ∥ LM$), ו־$\\angle{NML} = \\angle{PMN}$ ($MN$ חוצה זווית). לכן $\\angle{PNM} = \\angle{PMN}$, ומול זוויות שוות ב־$\\tri PNM$ צלעות שוות: $PN = PM$."
         }
       ]
     },
@@ -599,7 +599,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q16_head.svg",
             "sha256": "80e619b835ae242a031b2debbf10fbdf33ae817c4d8dc8d10a65a26609f9e481"
           },
-          "answer": "$\\angle{TPQ}=\\angle{TSR}=69°$."
+          "answer": "$\\angle{TPQ} = 69°$, $\\angle{TSR} = 69°$"
         },
         {
           "label": "ב",
@@ -608,7 +608,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q16_head.svg",
             "sha256": "80e619b835ae242a031b2debbf10fbdf33ae817c4d8dc8d10a65a26609f9e481"
           },
-          "answer": "$\\angle{TPQ}=\\angle{TSR}=69°$ הן זוויות מתחלפות שוות, ולכן $PQ\\para RS$."
+          "answer": "$\\angle{TPQ} = \\angle{TSR} = 69°$, ואלה זוויות מתחלפות שוות (החותך $PS$); לכן $PQ ∥ RS$."
         }
       ]
     },
@@ -631,7 +631,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q17_head.svg",
             "sha256": "8fcdfd753a3a8ad2a17845c2c69403de091d1230087e65ce34baf07c7c36ff23"
           },
-          "answer": "$\\angle{MNL}=23°$."
+          "answer": "$\\angle{MNL} = 23°$"
         },
         {
           "label": "ב",
@@ -640,7 +640,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q17_head.svg",
             "sha256": "8fcdfd753a3a8ad2a17845c2c69403de091d1230087e65ce34baf07c7c36ff23"
           },
-          "answer": "$\\angle{MNK}=67°$."
+          "answer": "$\\angle{MNK} = 67°$"
         },
         {
           "label": "ג",
@@ -649,7 +649,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q17_head.svg",
             "sha256": "8fcdfd753a3a8ad2a17845c2c69403de091d1230087e65ce34baf07c7c36ff23"
           },
-          "answer": "$\\angle{KNL}=90°$."
+          "answer": "$\\angle{KNL} = 90°$"
         }
       ]
     },
@@ -664,12 +664,12 @@
         {
           "label": "א",
           "text": "האם זה בהכרח כך? מצאו את כל האפשרויות לזוויות המשולש, וסרטטו סקיצה לכל אפשרות.",
-          "answer": "לא בהכרח. כל האפשרויות הן $40°,70°,70°$ או $40°,40°,100°$. אפשר לצייר בכל גודל השומר על אחת מרשימות הזוויות האלה."
+          "answer": "לא בהכרח: $40°$, $70°$, $70°$ (כשהזווית הנתונה היא זווית הראש) או $40°$, $40°$, $100°$ (כשהיא זווית בסיס)"
         },
         {
           "label": "ב",
           "text": "ואם אחת הזוויות של משולש שווה־שוקיים היא $100°$? כמה אפשרויות יש עכשיו? נמקו.",
-          "answer": "אפשרות אחת: $100°,40°,40°$; שתי זוויות של $100°$ היו חורגות מסכום של $180°$."
+          "answer": "אפשרות אחת: $100°$, $40°$, $40°$ (שתי זוויות של $100°$ הן יותר מ־$180°$)"
         }
       ]
     },
@@ -684,17 +684,17 @@
         {
           "label": "א",
           "text": "סרטטו סקיצה של השלט. מה אורך היתר?",
-          "answer": "היתר $25$ ס״מ. בסקיצה: ניצבים $15$ ו־$20$ ס״מ וזווית ישרה ביניהם."
+          "answer": "היתר: $25$ ס״מ"
         },
         {
           "label": "ב",
           "text": "מהו שטח השלט?",
-          "answer": "$150$ סמ״ר."
+          "answer": "שטח השלט: $150$ סמ״ר"
         },
         {
           "label": "ג",
           "text": "מה אורך הגובה ליתר? היעזרו בשטח.",
-          "answer": "$12$ ס״מ; $\\f{25\\cdot12}{2}=150$."
+          "answer": "הגובה ליתר: $12$ ס״מ"
         }
       ]
     },
@@ -717,7 +717,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q20_head.svg",
             "sha256": "a1d258e26fbb92a9ba8d4f2e230a64122ac476f29a8acc52ad5e8d724b89be93"
           },
-          "answer": "$AD=12$ ס״מ. הגובה חוצה את הבסיס לשני קטעים של $9$ ס״מ; לפי פיתגורס, $AD=\\sqrt{15 ^2−9 ^2}=12$."
+          "answer": "$AD = 12$ ס״מ"
         },
         {
           "label": "ב",
@@ -726,7 +726,7 @@
             "url": "/noam-ai/native/G9-T15/b/figures/q20_head.svg",
             "sha256": "a1d258e26fbb92a9ba8d4f2e230a64122ac476f29a8acc52ad5e8d724b89be93"
           },
-          "answer": "$108$ סמ״ר."
+          "answer": "שטח $\\tri ABC$ הוא $108$ סמ״ר"
         }
       ]
     },
@@ -741,17 +741,17 @@
         {
           "label": "א",
           "text": "דגם 1: זווית הראש $96°$, וכל זווית בסיס $42°$. האם הדגם אפשרי? נמקו.",
-          "answer": "כן: שתי זוויות הבסיס שוות ו־$96°+42°+42°=180°$."
+          "answer": "אפשרי: $96° + 42° + 42° = 180°$"
         },
         {
           "label": "ב",
           "text": "דגם 2: זווית הראש $84°$, וכל זווית בסיס $47°$. האם הדגם אפשרי? נמקו.",
-          "answer": "לא: $84°+47°+47°=178°$, במקום $180°$."
+          "answer": "לא אפשרי: $84° + 47° + 47° = 178°$, ולא $180°$"
         },
         {
           "label": "ג",
           "text": "בדגם 3 כל זווית בסיס $57°$. מה צריכה להיות זווית הראש? סרטטו סקיצה של הדגם.",
-          "answer": "זווית הראש $66°$. בסקיצה: זוויות בסיס $57°$ כל אחת וראש $66°$; הגודל לבחירתכם."
+          "answer": "זווית הראש: $66°$"
         }
       ]
     },
@@ -766,12 +766,12 @@
         {
           "label": "א",
           "text": "מה הטעות של נועה? הסבירו בעזרת משפט זוויות הבסיס.",
-          "answer": "נועה התייחסה ל־$52°$ כזווית ראש. זו זווית בסיס, ולכן גם זווית הבסיס האחרת היא $52°$ ויש לחסר את שתיהן מ־$180°$."
+          "answer": "היא חישבה כאילו $52°$ היא זווית הראש; זוויות הבסיס שוות, ולכן יש לחסר פעמיים $52°$"
         },
         {
           "label": "ב",
           "text": "חשבו נכון את זווית הראש.",
-          "answer": "$76°$."
+          "answer": "זווית הראש: $76°$"
         }
       ]
     }

@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "b32ac933a60f554326334e5414eece438009b9a2ad26138a7a9c896c6c9db0f4",
-  "answerSourceSha256": "cabf71cbd9695c12ae094442515a47796482f2291b1fc2e920d4433da55dd46d",
-  "nativeSha256": "de25ee4c0821d7fb46ae91ad1c70c4ba01804993dbee3aca78332ab99b08e657",
+  "sourceSha256": "fd8f13676ce9effd3cecc640ba47eea3bb067d48918bc72b9cba26c19c0aafff",
+  "answerSourceSha256": "fd8f13676ce9effd3cecc640ba47eea3bb067d48918bc72b9cba26c19c0aafff",
+  "nativeSha256": "c69b4d711e8abe021e345412728133e07ff8daf6a0e3f75f732c660b062ac7cc",
   "questions": {
     "1": {
       "id": "67caa6e8341841f7acaaf83107e85f75:1",
@@ -19,7 +19,7 @@
       },
       "figure": {
         "url": "/noam-ai/native/G7-T46/b/figures/q1_head.svg",
-        "sha256": "3332b877d39e9b1c3cebb77e1a36a4b7d7ced513b751970a455d19d2c2a9c355"
+        "sha256": "87ba049b381a83788557e4e07859b6610c6c9d236b512968f4171aba340d86f8"
       },
       "items": [
         {
@@ -27,7 +27,7 @@
           "text": "בחרו את שני הממדים של המלבן התחתון.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q1_head.svg",
-            "sha256": "3332b877d39e9b1c3cebb77e1a36a4b7d7ced513b751970a455d19d2c2a9c355"
+            "sha256": "87ba049b381a83788557e4e07859b6610c6c9d236b512968f4171aba340d86f8"
           },
           "answer": "$AB=8$, $BC=2$ ס״מ."
         },
@@ -36,7 +36,7 @@
           "text": "מצאו את גובה המלבן העליון.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q1_head.svg",
-            "sha256": "3332b877d39e9b1c3cebb77e1a36a4b7d7ced513b751970a455d19d2c2a9c355"
+            "sha256": "87ba049b381a83788557e4e07859b6610c6c9d236b512968f4171aba340d86f8"
           },
           "answer": "$6−2=4$ ס״מ."
         },
@@ -45,7 +45,7 @@
           "text": "השלימו חישוב שטח בעזרת חיבור שני המלבנים.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q1_head.svg",
-            "sha256": "3332b877d39e9b1c3cebb77e1a36a4b7d7ced513b751970a455d19d2c2a9c355"
+            "sha256": "87ba049b381a83788557e4e07859b6610c6c9d236b512968f4171aba340d86f8"
           },
           "answer": "$8·2+3·4=28$ סמ״ר."
         },
@@ -54,7 +54,7 @@
           "text": "מדוע אי אפשר לחבר את שני הגבהים ואת שני הרוחבים ולכפול?",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q1_head.svg",
-            "sha256": "3332b877d39e9b1c3cebb77e1a36a4b7d7ced513b751970a455d19d2c2a9c355"
+            "sha256": "87ba049b381a83788557e4e07859b6610c6c9d236b512968f4171aba340d86f8"
           },
           "answer": "הרצפה אינה מלבן אחד: $(2+4)·(8+3)=66$ כולל גם שטח שאינו שייך לצורה, והשטח הנכון $28$ סמ״ר. כל מלבן מוכפל במידותיו שלו."
         }
@@ -184,7 +184,7 @@
         },
         {
           "label": "ב",
-          "text": "הציעו מלבן שני והסבירו כיצד להצמידו בלי חפיפה.",
+          "text": "הציעו מלבן שני והסבירו כיצד להצמידו כך שלא יהיה להם שטח משותף.",
           "answer": "גם $2$ על $6$; מצמידים לאורך הצלע הקצרה משני צדי הקטע. דוגמה אחת; כל מלבן נוסף בשטח $12$ עם צלע של $2$ לפחות, המוצמד בפנים זרים לקטע באורך $2$, מתאים."
         },
         {
@@ -263,12 +263,12 @@
         },
         {
           "label": "ג",
-          "text": "הבחינו בין נתון למסקנה: בכל שורה שטח המלבן זהה; לכל מלבן ממדים זהים.",
+          "text": "לכל טענה קבעו: נתון, מסקנה או טענה שגויה. (1) בכל השורות שטח המלבן זהה. (2) לכל המלבנים אותם ממדים.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q5_head.svg",
             "sha256": "a01f04abc21e5866dd33e552921464bda930735b1e1759113a4af3358fc8f388"
           },
-          "answer": "שטח זהה הוא מסקנה מכפל המידות; ממדים זהים היא טענה שגויה."
+          "answer": "(1) מסקנה מכפל המידות; (2) טענה שגויה."
         },
         {
           "label": "ד",
@@ -290,7 +290,7 @@
       "text": "למצולע המאונך שבאיור שטח $35$ סמ״ר. אורך הצלע העליונה $EF$ אינו נתון. המידות המסומנות באיור הן $3, 5, 9$; התאימו כל מידה לקטע שעליו היא מסומנת.",
       "figure": {
         "url": "/noam-ai/native/G7-T46/b/figures/q6_head.svg",
-        "sha256": "1c8090cda613a77f866b112275ff8aae7f965f9e401bdd6149debcfb2f636dbf"
+        "sha256": "6c5f676afd2341cbacfeeb69b28c388b45d3be2880c430d7db44dd091c65148c"
       },
       "items": [
         {
@@ -298,7 +298,7 @@
           "text": "מצאו את שטח המלבן התחתון.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q6_head.svg",
-            "sha256": "1c8090cda613a77f866b112275ff8aae7f965f9e401bdd6149debcfb2f636dbf"
+            "sha256": "6c5f676afd2341cbacfeeb69b28c388b45d3be2880c430d7db44dd091c65148c"
           },
           "answer": "$9·3=27$ סמ״ר."
         },
@@ -307,7 +307,7 @@
           "text": "כמה שטח נשאר למלבן העליון?",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q6_head.svg",
-            "sha256": "1c8090cda613a77f866b112275ff8aae7f965f9e401bdd6149debcfb2f636dbf"
+            "sha256": "6c5f676afd2341cbacfeeb69b28c388b45d3be2880c430d7db44dd091c65148c"
           },
           "answer": "$35−27=8$ סמ״ר."
         },
@@ -316,7 +316,7 @@
           "text": "מצאו את $EF$.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q6_head.svg",
-            "sha256": "1c8090cda613a77f866b112275ff8aae7f965f9e401bdd6149debcfb2f636dbf"
+            "sha256": "6c5f676afd2341cbacfeeb69b28c388b45d3be2880c430d7db44dd091c65148c"
           },
           "answer": "גובה החלק העליון $5−3=2$, לכן $EF=\\f{8}{2}=4$ ס״מ."
         },
@@ -325,7 +325,7 @@
           "text": "אמתו בחיבור שטחים.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q6_head.svg",
-            "sha256": "1c8090cda613a77f866b112275ff8aae7f965f9e401bdd6149debcfb2f636dbf"
+            "sha256": "6c5f676afd2341cbacfeeb69b28c388b45d3be2880c430d7db44dd091c65148c"
           },
           "answer": "$9·3+4·2=35$ סמ״ר."
         }
@@ -340,7 +340,7 @@
       "text": "המצולע המאונך התקבל מגריעת שתי פינות מלבניות ממלבן חוסם. אורך המלבן $10$ ס״מ וגובהו $6$ ס״מ. המידות המסומנות באיור הן $10, 2, 3, 6$; התאימו כל מידה לקטע שעליו היא מסומנת.",
       "figure": {
         "url": "/noam-ai/native/G7-T46/b/figures/q7_head.svg",
-        "sha256": "83d248dca3ccb25578279347cf959bdcdc766f59414fcb9cdd75a1a932dd3c39"
+        "sha256": "9860dc32c0e29362dc5084b3ba448db871f22746aeb098c77e0e383ec6cf5e38"
       },
       "items": [
         {
@@ -348,7 +348,7 @@
           "text": "מצאו את שטח הפינה החסרה השמאלית.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q7_head.svg",
-            "sha256": "83d248dca3ccb25578279347cf959bdcdc766f59414fcb9cdd75a1a932dd3c39"
+            "sha256": "9860dc32c0e29362dc5084b3ba448db871f22746aeb098c77e0e383ec6cf5e38"
           },
           "answer": "$2·2=4$ סמ״ר."
         },
@@ -357,7 +357,7 @@
           "text": "מצאו את שטח הפינה החסרה הימנית.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q7_head.svg",
-            "sha256": "83d248dca3ccb25578279347cf959bdcdc766f59414fcb9cdd75a1a932dd3c39"
+            "sha256": "9860dc32c0e29362dc5084b3ba448db871f22746aeb098c77e0e383ec6cf5e38"
           },
           "answer": "$3·2=6$ סמ״ר."
         },
@@ -366,7 +366,7 @@
           "text": "חשבו את השטח שנותר.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q7_head.svg",
-            "sha256": "83d248dca3ccb25578279347cf959bdcdc766f59414fcb9cdd75a1a932dd3c39"
+            "sha256": "9860dc32c0e29362dc5084b3ba448db871f22746aeb098c77e0e383ec6cf5e38"
           },
           "answer": "$10·6−4−6=50$ סמ״ר."
         },
@@ -375,7 +375,7 @@
           "text": "מדוע אין לגרוע את השטח שבין שתי הפינות?",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q7_head.svg",
-            "sha256": "83d248dca3ccb25578279347cf959bdcdc766f59414fcb9cdd75a1a932dd3c39"
+            "sha256": "9860dc32c0e29362dc5084b3ba448db871f22746aeb098c77e0e383ec6cf5e38"
           },
           "answer": "הוא נמצא בתוך גבול המצולע ושייך לצורה."
         }
@@ -460,7 +460,7 @@
         },
         {
           "label": "ג",
-          "text": "בדקו שהחלקים אינם חופפים מבפנים.",
+          "text": "בדקו שלחלקים אין שטח משותף.",
           "answer": "מציבים אותם משני צדי קטע המגע; המשותף הוא קטע בלבד."
         },
         {
@@ -656,7 +656,7 @@
       "grade": 7,
       "topic": "שטחים ב׳ חלק 2 — מצולעים מורכבים",
       "levelLabel": "רמה ב׳",
-      "text": "במצב המסומן $A$ עד $F$ הוסר משולש מן המלבן; $CF,FD$ ניצבי הפינה שהוסרה. המצב המסומן $G$ עד $L$ מיועד לסעיף ה. המידות המסומנות באיור הן $2, 3, 4, 9$; התאימו כל מידה לקטע שעליו היא מסומנת.",
+      "text": "במצב המסומן $A$ עד $F$ הוסר משולש מן המלבן; $CF,FD$ הן הצלעות של הזווית הישרה בפינה שהוסרה. המצב המסומן $G$ עד $L$ מיועד לסעיף ה. המידות המסומנות באיור הן $2, 3, 4, 9$; התאימו כל מידה לקטע שעליו היא מסומנת.",
       "example": {
         "title": "דוגמה מודרכת",
         "lines": [
@@ -666,7 +666,7 @@
       },
       "figure": {
         "url": "/noam-ai/native/G7-T46/b/figures/q14_head.svg",
-        "sha256": "635d2189c3cfaa75d50f537aefcabd09cbaebf1946551965b0e65976e19e7cc8"
+        "sha256": "b615c999f2047f812e557bfc31929759d5332ac60c10c816628ebdc0e898b909"
       },
       "items": [
         {
@@ -674,7 +674,7 @@
           "text": "האם השטח יכול להיות גדול מ־$36$ סמ״ר? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q14_head.svg",
-            "sha256": "635d2189c3cfaa75d50f537aefcabd09cbaebf1946551965b0e65976e19e7cc8"
+            "sha256": "b615c999f2047f812e557bfc31929759d5332ac60c10c816628ebdc0e898b909"
           },
           "answer": "לא. שטח המלבן החוסם הוא $9·4=36$ סמ״ר."
         },
@@ -683,7 +683,7 @@
           "text": "מצאו את שטח המשולש החסר.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q14_head.svg",
-            "sha256": "635d2189c3cfaa75d50f537aefcabd09cbaebf1946551965b0e65976e19e7cc8"
+            "sha256": "b615c999f2047f812e557bfc31929759d5332ac60c10c816628ebdc0e898b909"
           },
           "answer": "$\\f{2·3}{2}=3$ סמ״ר."
         },
@@ -692,7 +692,7 @@
           "text": "מצאו את השטח שנותר.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q14_head.svg",
-            "sha256": "635d2189c3cfaa75d50f537aefcabd09cbaebf1946551965b0e65976e19e7cc8"
+            "sha256": "b615c999f2047f812e557bfc31929759d5332ac60c10c816628ebdc0e898b909"
           },
           "answer": "$36−3=33$ סמ״ר."
         },
@@ -701,7 +701,7 @@
           "text": "מדוע גם תוצאה שלילית הייתה בלתי אפשרית?",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q14_head.svg",
-            "sha256": "635d2189c3cfaa75d50f537aefcabd09cbaebf1946551965b0e65976e19e7cc8"
+            "sha256": "b615c999f2047f812e557bfc31929759d5332ac60c10c816628ebdc0e898b909"
           },
           "answer": "הצורה מכילה חלק מלבני בעל שטח חיובי; שטח אינו שלילי."
         },
@@ -710,7 +710,7 @@
           "text": "במצב המסומן $G$ עד $L$ אותו משולש הוצמד מבחוץ למלבן חופף. חשבו את השטח החדש ואת ההפרש בינו לבין השטח שנותר לאחר החיתוך.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q14_head.svg",
-            "sha256": "635d2189c3cfaa75d50f537aefcabd09cbaebf1946551965b0e65976e19e7cc8"
+            "sha256": "b615c999f2047f812e557bfc31929759d5332ac60c10c816628ebdc0e898b909"
           },
           "answer": "$36+3=39$ סמ״ר; ההפרש $39−33=6$ סמ״ר."
         }
@@ -804,7 +804,7 @@
       "text": "כל הזוויות של החלקים המלבניים באיור ישרות. הקטעים $FI,EJ$ מחלקים את הצורה לפסים. המידות המסומנות באיור הן $10, 2, 3, 6$; התאימו כל מידה לקטע שעליו היא מסומנת.",
       "figure": {
         "url": "/noam-ai/native/G7-T46/b/figures/q16_head.svg",
-        "sha256": "e08b4ae5ef193cb611624b4ccb859294d6613bf97832fad3b8644685310a070a"
+        "sha256": "deba95f8e378d0944b151dee09ea2efd46a463a3f60a1e055f142432ab6261db"
       },
       "items": [
         {
@@ -812,7 +812,7 @@
           "text": "בחרו שלושה מלבנים זרים המכסים את הצורה.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q16_head.svg",
-            "sha256": "e08b4ae5ef193cb611624b4ccb859294d6613bf97832fad3b8644685310a070a"
+            "sha256": "deba95f8e378d0944b151dee09ea2efd46a463a3f60a1e055f142432ab6261db"
           },
           "answer": "הפס השמאלי, הפס האמצעי שמתחת לשקע והפס הימני."
         },
@@ -821,7 +821,7 @@
           "text": "מצאו את שטח הפס האמצעי.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q16_head.svg",
-            "sha256": "e08b4ae5ef193cb611624b4ccb859294d6613bf97832fad3b8644685310a070a"
+            "sha256": "deba95f8e378d0944b151dee09ea2efd46a463a3f60a1e055f142432ab6261db"
           },
           "answer": "רוחבו $10−2−3=5$ וגובהו $6−2=4$, לכן $20$ סמ״ר."
         },
@@ -830,7 +830,7 @@
           "text": "מצאו את השטח הכולל.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q16_head.svg",
-            "sha256": "e08b4ae5ef193cb611624b4ccb859294d6613bf97832fad3b8644685310a070a"
+            "sha256": "deba95f8e378d0944b151dee09ea2efd46a463a3f60a1e055f142432ab6261db"
           },
           "answer": "$2·6+20+3·6=50$ סמ״ר."
         },
@@ -839,7 +839,7 @@
           "text": "מדוע חיבור שטח המלבן החוסם לשלושת הפסים סופר פעמיים?",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q16_head.svg",
-            "sha256": "e08b4ae5ef193cb611624b4ccb859294d6613bf97832fad3b8644685310a070a"
+            "sha256": "deba95f8e378d0944b151dee09ea2efd46a463a3f60a1e055f142432ab6261db"
           },
           "answer": "הפסים כבר כלולים במלבן החוסם; יש גם אזור שקע שאינו שייך לצורה."
         }
@@ -934,7 +934,7 @@
       "text": "המצולע המאונך שבאיור הוא רצפה. רוצים לבדוק אם תקציב של $150$ שקלים מספיק לכיסוי במחיר $3$ שקלים לסמ״ר. המידות המסומנות באיור הן $4, 6, 7, 8$; התאימו כל מידה לקטע שעליו היא מסומנת.",
       "figure": {
         "url": "/noam-ai/native/G7-T46/b/figures/q19_head.svg",
-        "sha256": "0d43368fe9cbcb81e0d1df17d792f8e129db22a14e1167bff89f239cbbe5d27d"
+        "sha256": "99c1f86f5349822860f5fc4cf9df25ff20e14176dfe273594e24a7897f0b5a97"
       },
       "items": [
         {
@@ -942,7 +942,7 @@
           "text": "מצאו את שטח הרצפה.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q19_head.svg",
-            "sha256": "0d43368fe9cbcb81e0d1df17d792f8e129db22a14e1167bff89f239cbbe5d27d"
+            "sha256": "99c1f86f5349822860f5fc4cf9df25ff20e14176dfe273594e24a7897f0b5a97"
           },
           "answer": "$7·6+4·2=50$ סמ״ר."
         },
@@ -951,7 +951,7 @@
           "text": "הכריעו אם התקציב מספיק, ומה נשאר.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q19_head.svg",
-            "sha256": "0d43368fe9cbcb81e0d1df17d792f8e129db22a14e1167bff89f239cbbe5d27d"
+            "sha256": "99c1f86f5349822860f5fc4cf9df25ff20e14176dfe273594e24a7897f0b5a97"
           },
           "answer": "המחיר $150$ שקלים; הוא מספיק בדיוק, ללא עודף."
         },
@@ -960,7 +960,7 @@
           "text": "האם צריך לקנות חומר נוסף בגלל הקטע הפנימי $HD$? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q19_head.svg",
-            "sha256": "0d43368fe9cbcb81e0d1df17d792f8e129db22a14e1167bff89f239cbbe5d27d"
+            "sha256": "99c1f86f5349822860f5fc4cf9df25ff20e14176dfe273594e24a7897f0b5a97"
           },
           "answer": "לא. קטע החלוקה אינו מוסיף שטח, ומניחים שאין פחת."
         },
@@ -969,7 +969,7 @@
           "text": "לבדיקה אחרת הוצע חישוב $7·8−3·2$. הסבירו את משמעותו.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q19_head.svg",
-            "sha256": "0d43368fe9cbcb81e0d1df17d792f8e129db22a14e1167bff89f239cbbe5d27d"
+            "sha256": "99c1f86f5349822860f5fc4cf9df25ff20e14176dfe273594e24a7897f0b5a97"
           },
           "answer": "מלבן חוסם פחות הפינה החסרה; זו דרך חלופית לאותו שטח."
         }
@@ -1016,7 +1016,7 @@
         },
         {
           "label": "ד",
-          "text": "בחרו בדיקה נוספת לשטח שאינה מסתמכת על חפיפה.",
+          "text": "בחרו דרך נוספת לחישוב שטח הסמל.",
           "figure": {
             "url": "/noam-ai/native/G7-T46/b/figures/q20_head.svg",
             "sha256": "66ef3b4fc3b9e4aa8a32a98b2ba5e35cdea08a001dfc1994318d1804b38e0c51"

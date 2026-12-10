@@ -1,7 +1,7 @@
 {
   "sourceSha256": "98445db7c66bcc15046720b9ca27727f15a273440ce90e209de2b11902a8ffb6",
-  "answerSourceSha256": "d02ad5bcdbb5a41379a1945590bc2efb25c09f87c1c8059eb0a37e3dded49327",
-  "nativeSha256": "e7d701db9a47220d15e1ea95cb5c4e6cea92cfe60f842ed45fd4c0e17992d75f",
+  "answerSourceSha256": "78cccc408b35f88b6db00bb59b15f5bfc3dfb2886c63a7c122a29e0892ba4259",
+  "nativeSha256": "f9337069f70e7c93159106be0df81df6bb414d0c1bce7a72be82ce6a25e52c4b",
   "questions": {
     "1": {
       "id": "4714a6557ba249eb94bf23658ff2a239:1",
@@ -184,7 +184,7 @@
       "grade": 7,
       "topic": "חזרה שנתית",
       "levelLabel": "רמה ב׳",
-      "text": "שיעור ה־y של הנקודה S הוא ערכו של x. בנו תחילה ביטוי פשוט, ורק לאחר מכן הציבו את הערך הנקרא מהגרף.",
+      "text": "ערכו של x הוא שיעור ה־y של הנקודה S (ולא שיעור ה־x שלה). בנו תחילה ביטוי פשוט, ורק לאחר מכן הציבו את הערך הנקרא מהגרף.",
       "figure": {
         "url": "/noam-ai/native/G7-T49/b/figures/q5_head.svg",
         "sha256": "5be454735e83a589c24e2ae71e738391f80d382d276d2d36a36fe5e8b95add33"

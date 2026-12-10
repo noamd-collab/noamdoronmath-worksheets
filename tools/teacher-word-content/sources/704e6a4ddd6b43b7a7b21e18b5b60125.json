@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "554617b03fe335435657f83f7dcd05a2233aac1fc143ecb30286a1f139d154db",
-  "answerSourceSha256": "c2f768b4a1385fe1fa32d0f20c086b4c827a277bb4cc612f1a9e5f89e5660a2a",
-  "nativeSha256": "b520cf64fcf6693ffa493146fe3ed0dd7c4e9b6db47d74d1a08453a42d9e9abb",
+  "sourceSha256": "8599e553ef7521291f990db56adb279a5c6a3de410c4ae4cd3a43c729814a3cb",
+  "answerSourceSha256": "8599e553ef7521291f990db56adb279a5c6a3de410c4ae4cd3a43c729814a3cb",
+  "nativeSha256": "91e9e4368ad06bb37e1ea305811b9ba9cdc3c639cef9cf51f6eb32aea3351c0f",
   "questions": {
     "1": {
       "id": "704e6a4ddd6b43b7a7b21e18b5b60125:1",
@@ -501,7 +501,7 @@
       "items": [
         {
           "label": "א",
-          "text": "נרמלו את שתי המשוואות והכריעו אם החפיפה מדויקת.",
+          "text": "כתבו את שתי המשוואות בצורה $y=mx+b$ והכריעו אם החפיפה מדויקת.",
           "figure": {
             "url": "/noam-ai/native/G8-T06/c/figures/q11_head.svg",
             "sha256": "d9f3bd79ee14a2533e2d0031d3bd25864cba8f5670e17a6c400dde2a71d89a98"
@@ -701,7 +701,7 @@
       "items": [
         {
           "label": "א",
-          "text": "מצאו את השיפוע והקבוע בכל משוואה אחרי נרמול.",
+          "text": "מצאו את השיפוע והקבוע בכל משוואה אחרי שכותבים אותה בצורה $y=mx+b$.",
           "figure": {
             "url": "/noam-ai/native/G8-T06/c/figures/q15_head.svg",
             "sha256": "ef11eb9be6ff461778e565fdbe5fd6f3de2e6a8043caebad68300aaf21952dfc"
@@ -715,7 +715,7 @@
             "url": "/noam-ai/native/G8-T06/c/figures/q15_head.svg",
             "sha256": "ef11eb9be6ff461778e565fdbe5fd6f3de2e6a8043caebad68300aaf21952dfc"
           },
-          "answer": "יש לחלק גם במקדמי $y$; השיפועים אינם מקדמי $x$ הכתובים לפני הנרמול."
+          "answer": "יש לחלק גם במקדמי $y$; השיפועים אינם מקדמי $x$ הכתובים לפני בידוד $y$."
         },
         {
           "label": "ג",

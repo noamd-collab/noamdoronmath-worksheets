@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "5ff53876d62b45ef9c9a245be29b8250cb16e63d373f8e658feea4dad1dd8a17",
-  "answerSourceSha256": "9a5f24b9e4f5daaa7437951d974f038a4cf2d4149c949265c711d9f03db95bce",
-  "nativeSha256": "a17242973da9305de3c90d8ed63bc807cda8d58fd329bb22299b99269cd5224e",
+  "sourceSha256": "d98a85f54154055fdb8edb322c4172e9a07c5a5718be08c11980727e33ed7ec4",
+  "answerSourceSha256": "d98a85f54154055fdb8edb322c4172e9a07c5a5718be08c11980727e33ed7ec4",
+  "nativeSha256": "a10f6859034173a77aeeb8d7e8834ff2fc157bc3322fa2cc78c376aa6ef1d755",
   "questions": {
     "1": {
       "id": "c4255df370d54f40b9d2e8caaf5cf471:1",
@@ -362,7 +362,7 @@
       "items": [
         {
           "label": "א",
-          "text": "בדקו את הדוח בקלט שהוא מציע כאפס. מצאו את האפס האמיתי וכתבו את הנקודה השלמה.",
+          "text": "בדקו את הדוח בקלט שהוא מציע כאפס. מצאו את האפס האמיתי וכתבו אותו כזוג סדור.",
           "figure": {
             "url": "/noam-ai/native/G8-T05/b/figures/q8_head.svg",
             "sha256": "3f6f5855326af3544c7926e140facac815db7cb3d8d4f3859fe840b3c3de98aa"
@@ -684,7 +684,7 @@
         },
         {
           "label": "ג",
-          "text": "כתבו את תחום הפלטים שאינם שליליים בתוך אותו חלון.",
+          "text": "כתבו את הקלטים בחלון שבהם הפלט אינו שלילי.",
           "figure": {
             "url": "/noam-ai/native/G8-T05/b/figures/q14_head.svg",
             "sha256": "d86cbb3d0b8648ed306e33b051de5830bb8ad722efe32e62df803a4e00b8a86b"
