@@ -9,7 +9,8 @@ import {
   featuredReelUrl,
 } from '../lib/instagramReel';
 
-const reelUrl = featuredReelUrl();
+// Request time. The page is server-rendered, so this is the visitor's request, not the build.
+const reelUrl = featuredReelUrl(new Date());
 ---
 <section
   class="ig-feature"
