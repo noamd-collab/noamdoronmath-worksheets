@@ -23,14 +23,16 @@ import {
 
 const root = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const componentFile = new URL('../src/components/WebinarBanner.astro', import.meta.url);
-const source = readFileSync(componentFile, 'utf8');
+const markup = readFileSync(componentFile, 'utf8');
+const css = readFileSync(new URL('../public/webinar-banner.css', import.meta.url), 'utf8');
+const source = `${markup}\n${css}`;
 const day = 24 * 60 * 60 * 1000;
 
 let render: (now: number) => Promise<string>;
 
 before(async () => {
   const filename = fileURLToPath(componentFile);
-  const compiled = await compileAstro(source, {
+  const compiled = await compileAstro(markup, {
     filename, internalURL: import.meta.resolve('astro/compiler-runtime'), resolvePath: async path => path,
   });
   const bundle = await build({
@@ -46,7 +48,7 @@ before(async () => {
     const original = Date.now;
     Date.now = () => now;
     try {
-      return await container.renderToString(component, { props: { surface: 'home' } });
+      return await container.renderToString(component, { props: { surface: 'site' } });
     } finally {
       Date.now = original;
     }
@@ -90,25 +92,26 @@ function runScripts(html: string, options: { now?: number; storage?: ReturnType<
 }
 
 describe('webinar banner placement', () => {
-  it('sits under the homepage hero, above the reel and the grade grid', () => {
+  it('is the shared strip directly under the main nav, not a per-page copy', () => {
+    const header = readFileSync(join(root, 'src/components/SiteHeader.astro'), 'utf8');
+    const layout = readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8');
+    const nav = header.indexOf('id="primary-nav"');
+    const close = header.indexOf('</header>');
+    const banner = header.indexOf('<WebinarBanner surface="site" />');
+    assert.ok(nav > 0 && close > nav && banner > close);
+    assert.equal((header.match(/<WebinarBanner\b/g) || []).length, 1);
+    assert.ok(layout.indexOf('<SiteHeader') < layout.indexOf('<slot />'));
+    for (const file of [
+      'src/pages/index.astro',
+      'src/pages/teachers.astro',
+      'src/pages/teachers/login.astro',
+      'src/pages/webinar.astro',
+    ]) {
+      assert.equal(readFileSync(join(root, file), 'utf8').includes('WebinarBanner'), false, file);
+    }
     const index = readFileSync(join(root, 'src/pages/index.astro'), 'utf8');
-    const hero = index.indexOf('<section class="exact-hero">');
-    const banner = index.indexOf('<WebinarBanner surface="home" />');
-    const reel = index.indexOf('<InstagramFeaturedReel />');
-    const grades = index.indexOf('id="choose-grade"');
-    assert.ok(hero > 0 && banner > hero && reel > banner && grades > reel);
-    assert.equal((index.match(/<WebinarBanner\b/g) || []).length, 1);
-    assert.equal((index.match(/<h1\b/g) || []).length, 1);
-  });
-
-  it('is at the top of the teachers area and the login page, and nowhere else', () => {
-    const teachers = readFileSync(join(root, 'src/pages/teachers.astro'), 'utf8');
     const login = readFileSync(join(root, 'src/pages/teachers/login.astro'), 'utf8');
-    assert.match(teachers, /<WebinarBanner surface="teachers" \/>/);
-    assert.ok(teachers.indexOf('<WebinarBanner surface="teachers" />') < teachers.indexOf('<TeacherComingSoon'));
-    assert.ok(teachers.indexOf('<WebinarBanner surface="teachers" />') < teachers.indexOf('<TeacherSignIn'));
-    assert.match(login, /<WebinarBanner surface="login" \/>/);
-    assert.ok(login.indexOf('<WebinarBanner surface="login" />') < login.indexOf('<TeacherSignIn'));
+    assert.equal((index.match(/<h1\b/g) || []).length, 1);
     assert.equal((login.match(/<h1\b/g) || []).length, 0);
   });
 });
@@ -117,22 +120,19 @@ describe('webinar banner visibility rules', () => {
   const wide = 1200;
   const phone = 390;
 
-  it('shows until 21:15 Israel time on 23 Dec, on the homepage and login at every width, and on teachers only above 700px', () => {
+  it('shows on every public surface at every width until 21:15 Israel time on 23 Dec', () => {
     const before = WEBINAR_HIDE_AFTER_MS - 1;
     assert.equal(WEBINAR_HIDE_AFTER, '2026-12-23T21:15:00+02:00');
     assert.equal(WEBINAR_DISMISS_KEY, 'webinar-2026-12-23-dismissed');
+    assert.equal(WEBINAR_MOBILE_MAX_PX, 1023.98);
     assert.equal(webinarExpired(Date.parse('2026-12-23T21:14:59+02:00')), false);
     assert.equal(webinarExpired(WEBINAR_HIDE_AFTER_MS), true);
-    for (const surface of ['home', 'login'] as const) {
+    for (const surface of ['site', 'home', 'teachers', 'login'] as const) {
       assert.equal(webinarVisibleOnSurface(surface, wide, before), true, surface);
       assert.equal(webinarVisibleOnSurface(surface, phone, before), true, surface + ' phone');
+      assert.equal(webinarVisibleOnSurface(surface, WEBINAR_MOBILE_MAX_PX, before), true, surface + ' breakpoint');
       assert.equal(webinarVisibleOnSurface(surface, wide, WEBINAR_HIDE_AFTER_MS), false, surface + ' expired');
     }
-    assert.equal(webinarVisibleOnSurface('teachers', wide, before), true);
-    assert.equal(webinarVisibleOnSurface('teachers', WEBINAR_MOBILE_MAX_PX + 0.02, before), true);
-    assert.equal(webinarVisibleOnSurface('teachers', WEBINAR_MOBILE_MAX_PX, before), false);
-    assert.equal(webinarVisibleOnSurface('teachers', phone, before), false);
-    assert.equal(webinarVisibleOnSurface('teachers', wide, WEBINAR_HIDE_AFTER_MS), false);
   });
 
   it('keeps a dismiss for 7 days and then shows the banner again', () => {
@@ -170,9 +170,19 @@ describe('webinar banner markup', () => {
     assert.match(source, /@media \(prefers-reduced-motion: reduce\)/);
     assert.match(source, /html\.nd-motion-off[\s\S]*animation:none/);
     assert.match(source, /html\.noam-a11y-motion[\s\S]*animation:none/);
-    assert.match(source, /min-height:160px/);
-    assert.match(source, /@media \(max-width: 699\.98px\)\{[\s\S]*min-height:240px/);
-    assert.match(source, /@media \(max-width: 699\.98px\)\{[\s\S]*\.nd-webinar-slot\[data-surface="teachers"\]\{display:none!important\}/);
+    assert.match(source, /class="ai-badge"/);
+    assert.match(source, /class="ai-spark" aria-hidden="true"/);
+    assert.match(source, /#FFC43C/);
+    assert.match(source, /@keyframes ai-shimmer/);
+    assert.match(source, /@media \(prefers-reduced-motion: reduce\)\{[\s\S]*\.ai-badge::after\{animation:none\}/);
+    assert.match(source, /html\.nd-motion-off[\s\S]*\.ai-badge::after/);
+    assert.match(source, /html\.noam-a11y-motion[\s\S]*\.ai-badge::after[\s\S]*animation:none/);
+    assert.match(source, /min-height:132px/);
+    assert.match(source, /@media \(max-width: 1023\.98px\)\{[\s\S]*min-height:0/);
+    assert.doesNotMatch(source, /min-height:240px/);
+    assert.doesNotMatch(source, /data-surface="teachers"\]\{display:none/);
+    assert.doesNotMatch(source, /₪/);
+    assert.match(markup, /href="\/webinar-banner\.css\?v=20261211-ai"/);
     assert.doesNotMatch(source, /position:\s*fixed|position:\s*sticky/);
     assert.match(source, /src="\/brand\/meet_2026_official\.svg"/);
     assert.equal(source.includes('href="#' + '"'), false);
@@ -184,7 +194,7 @@ describe('webinar banner markup', () => {
   it('renders the designed strip and the form link before 21:15, and omits it after', async () => {
     const open = await render(WEBINAR_HIDE_AFTER_MS - 1);
     const { document } = parseHTML(open);
-    const banner = document.querySelector('[data-webinar-banner="home"]');
+    const banner = document.querySelector('[data-webinar-banner="site"]');
     assert.ok(banner);
     assert.equal(banner.getAttribute('data-hide-after'), WEBINAR_HIDE_AFTER);
     assert.equal(banner.getAttribute('dir'), 'rtl');
@@ -200,6 +210,8 @@ describe('webinar banner markup', () => {
     assert.match(banner.textContent || '', /20:30/);
     assert.match(banner.textContent || '', /Google Meet/);
     assert.match(banner.textContent || '', /מספר המקומות מוגבל/);
+    assert.equal(banner.textContent?.includes('מקומות אחרונים'), false);
+    assert.ok(banner.querySelector('.ai-badge'));
     assert.equal(document.querySelectorAll('h1').length, 0);
     const closed = await render(WEBINAR_HIDE_AFTER_MS);
     assert.equal(parseHTML(closed).document.querySelector('[data-webinar-banner]'), null);
