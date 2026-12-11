@@ -1,6 +1,7 @@
 /**
  * /webinar landing: approved copy, set date, registration form, sitemap.
- * Does not render the webinar banner and does not change its CTA.
+ * Does not embed a second WebinarBanner; the shared header supplies the strip.
+ * Does not change the banner CTA.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
