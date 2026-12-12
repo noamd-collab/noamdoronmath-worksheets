@@ -305,8 +305,14 @@ function beforeWhatsappRemoval(file: string, content: string): string {
       assert.equal(content.split(current).length, 2, 'one exact direct tools nav hunk');
       content = content.replace(current, previous);
     }
-    // Only undo the header mount and the two cache keys before applying the historical checks.
+    // Only undo the header mount, the public-menu button, and the two cache keys
+    // before applying the historical checks. The button landed with the live
+    // Noam AI release and is not part of the older WhatsApp candidate bytes.
     const headerChanges = [
+      [
+        '      <button type="button" class="exact-nav-noam-ai" data-noam-ai-open aria-expanded="false" aria-controls="noam-site-companion-panel">\n        <img src="/design-exact/assets/avatar/ramzi-A-idle.svg" alt="" width="22" height="22">\n        <bdi dir="ltr" lang="en">Noam AI</bdi>\n      </button>\n',
+        '',
+      ],
       ['    <span data-noam-ai-launch-slot></span>\n', ''],
       ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
       ['noam-site-companion.js?v=20261130-middle-grades', 'noam-site-companion.js'],
@@ -402,6 +408,20 @@ function beforeReportObserverFix(content: string): string {
 
 // Reverse this exact optional additional-package projection before every prior fence.
 function beforeAdditionalProjection(file: string, content: string): string {
+  if (file === 'src/lib/worksheetLinks.ts') {
+    // Live e2477f3e extracted the direct PDF href. Reverse only that helper
+    // so the historical worksheetLinks hash still describes the same bytes.
+    const helper = 'export function worksheetPdfHref(catalog: CatalogV1, pdfId: string): string {\n  return catalog.config.pdfBase + pdfId + \'.pdf\';\n}\n\n';
+    assert.equal(content.split(helper).length, 2, 'one exact worksheet PDF helper');
+    content = content.replace(helper, '');
+    const direct = '  const pdfDirect = catalog.config.pdfBase + level.pdfId + \'.pdf\';\n';
+    const viewerEnabled = '  const viewerEnabled = !!catalog.config.viewer.enabled;\n';
+    assert.equal(content.split(viewerEnabled).length, 2, 'one exact viewer-enabled line');
+    content = content.replace(viewerEnabled, direct + viewerEnabled);
+    const pdfReturn = '  if (!usesViewer) return worksheetPdfHref(catalog, level.pdfId);\n';
+    assert.equal(content.split(pdfReturn).length, 2, 'one exact PDF return');
+    content = content.replace(pdfReturn, '  if (!usesViewer) return pdfDirect;\n');
+  }
   const hunks: Record<string, [string, string][]> = {
     'src/lib/catalog/loadCatalog.ts': [
       ["import { mergeReviewedCatalog } from '../../../../../scripts/lib/reviewed-ramzi-activation.mjs';\nimport additionalTrust from '../../../../catalog/ramzi-additional-trust.v1.json';\n", ''],
