@@ -56,10 +56,13 @@ export function worksheetTopicHintLabel(topic: CatalogTopic): string | null {
 /** Public catalog badge after old junior-high sheets are hidden. */
 export function studentWorksheetHintLabel(topic: CatalogTopic, grade: number): string | null {
   const editions = studentFacingEditions(topic, grade);
-  if (grade >= 7 && grade <= 9 && editions.some(e => e.levels.some(level => hasSectionChat(e, level)))) {
-    const everySheetHasRamzi = editions.every(e => (e.routing.usesViewer && e.routing.aiHintShown) ||
-      (e.levels.length > 0 && e.levels.every(level => hasSectionChat(e, level) || partialHintCount(e, level, {grade,topic}) > 0)));
-    return everySheetHasRamzi ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
+  if (grade >= 7 && grade <= 9) {
+    const coverage = editions.flatMap(edition => edition.levels.map(level =>
+      (edition.routing.usesViewer && edition.routing.aiHintShown) ||
+      hasSectionChat(edition, level) || partialHintCount(edition, level, { grade, topic }) > 0
+    ));
+    if (!coverage.some(Boolean)) return null;
+    return coverage.every(Boolean) ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
   }
   return hintLabelForEditions(editions[0], editions, {grade,topic});
 }
