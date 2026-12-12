@@ -408,6 +408,20 @@ function beforeReportObserverFix(content: string): string {
 
 // Reverse this exact optional additional-package projection before every prior fence.
 function beforeAdditionalProjection(file: string, content: string): string {
+  if (file === 'src/lib/worksheetLinks.ts') {
+    // Live e2477f3e extracted the direct PDF href. Reverse only that helper
+    // so the historical worksheetLinks hash still describes the same bytes.
+    const helper = 'export function worksheetPdfHref(catalog: CatalogV1, pdfId: string): string {\n  return catalog.config.pdfBase + pdfId + \'.pdf\';\n}\n\n';
+    assert.equal(content.split(helper).length, 2, 'one exact worksheet PDF helper');
+    content = content.replace(helper, '');
+    const direct = '  const pdfDirect = catalog.config.pdfBase + level.pdfId + \'.pdf\';\n';
+    const viewerEnabled = '  const viewerEnabled = !!catalog.config.viewer.enabled;\n';
+    assert.equal(content.split(viewerEnabled).length, 2, 'one exact viewer-enabled line');
+    content = content.replace(viewerEnabled, direct + viewerEnabled);
+    const pdfReturn = '  if (!usesViewer) return worksheetPdfHref(catalog, level.pdfId);\n';
+    assert.equal(content.split(pdfReturn).length, 2, 'one exact PDF return');
+    content = content.replace(pdfReturn, '  if (!usesViewer) return pdfDirect;\n');
+  }
   const hunks: Record<string, [string, string][]> = {
     'src/lib/catalog/loadCatalog.ts': [
       ["import { mergeReviewedCatalog } from '../../../../../scripts/lib/reviewed-ramzi-activation.mjs';\nimport additionalTrust from '../../../../catalog/ramzi-additional-trust.v1.json';\n", ''],
