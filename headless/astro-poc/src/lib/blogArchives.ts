@@ -59,7 +59,7 @@ export const BLOG_ARCHIVE_M26_PATHS = [
  * Update the affected archives when adding an article.
  */
 export const BLOG_ARCHIVE_SITEMAP_LASTMOD: Record<(typeof BLOG_ARCHIVE_M26_PATHS)[number], string> = {
-  '/blog': '2026-12-03',
+  '/blog': '2026-12-11',
   '/blog/categories/elementary-math': '2026-12-03',
   '/blog/categories/middle-school-math': '2026-09-19',
   '/blog/categories/teachers-and-parents': '2026-09-08',
