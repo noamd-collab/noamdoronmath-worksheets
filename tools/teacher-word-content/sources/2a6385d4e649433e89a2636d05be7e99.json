@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "1578165cdc15c7eab75842e9b64c8d7b220e48708ff967d30621604dc8d4833e",
-  "answerSourceSha256": "9c03dcddb347a299e89f7dc6ccd3600fb451f644abe219f15cf8e3408d8cf643",
-  "nativeSha256": "edf81643007555a3b586246109efb0288fb99de7a130d8b84a83bf0f91507abf",
+  "sourceSha256": "5ef0319de8714a8ff6789ec35c95ee42c9a98ea6653df537f6d2fcbd8e69f79b",
+  "answerSourceSha256": "5ef0319de8714a8ff6789ec35c95ee42c9a98ea6653df537f6d2fcbd8e69f79b",
+  "nativeSha256": "a0cfba7f7dd5c271f152ee6939a703255a12ed71aa544cd89f0f47443fbdee2d",
   "questions": {
     "1": {
       "id": "2a6385d4e649433e89a2636d05be7e99:1",
@@ -588,7 +588,7 @@
         },
         {
           "label": "ב",
-          "text": "פתרו את המשוואה. איזה מספר מתאים לתיאור?",
+          "text": "פתרו את המשוואה. אילו מספרים מתאימים לתיאור?",
           "answer": "$(n + 12)(n − 6) = 0$ ; $n = 6$ או $n = −12$ (שניהם מתאימים)"
         },
         {

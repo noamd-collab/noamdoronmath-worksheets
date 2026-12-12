@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "62b70cd46a2103f44a0fa3b99d7e469b9ae511673506b2259d1a7257f8f3466f",
-  "answerSourceSha256": "be7b0b52a9dfe0e2d958871d2b303fb3941db545d75aeaba323281848d13b17a",
-  "nativeSha256": "b5d0b9712f2bddd5347bfbc7630376e5800abc3281e20e99e6ecbc9b71f23845",
+  "sourceSha256": "4df9eb7a811d1f5883fe1128ef40b505d1525abb27ea49f17c07a889f87ef4f4",
+  "answerSourceSha256": "4df9eb7a811d1f5883fe1128ef40b505d1525abb27ea49f17c07a889f87ef4f4",
+  "nativeSha256": "34972aeba17c5a7d2d99acaac494eb9a1449ad874a6070b7da03466d2ac6b77d",
   "questions": {
     "1": {
       "id": "a4bfca6ec5f74e638595ba8964e92354:1",
@@ -841,12 +841,12 @@
       "items": [
         {
           "label": "א",
-          "text": "האם שוויון שוקיים מופיע כאן? בדקו שני ריבועי אורכים.",
+          "text": "האם המשולש שווה־שוקיים? בדקו את ריבועי האורכים של שלוש הצלעות.",
           "figure": {
             "url": "/noam-ai/native/G8-T55/b/figures/q18_head.svg",
             "sha256": "7dfc93f36300417eea19d55385a5b534953e324894a435f4d200d2044ad2240b"
           },
-          "answer": "$AC^2=40$ ו־$BC^2=72$ אינם שווים, ולכן שוויון שוקיים אינו מופיע כאן."
+          "answer": "$AC^2=40$, $BC^2=72$ ו־$AB^2=64$ שונים זה מזה, ולכן המשולש אינו שווה־שוקיים."
         },
         {
           "label": "ב",

@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "e1cf1ef0b72ef2537c6a4a2f0f78d3b7bb9e32d925d2587ac3b52c3a87401dd3",
-  "answerSourceSha256": "cec98decf5d70bf2af2f03102b17f7913b97f3b9e8493a01bf890c1115afed74",
-  "nativeSha256": "e713c54e2ba288d2f61e9b98562b76a7bf2265c85f42b30485fe35bee407fc5e",
+  "sourceSha256": "9d3d18ff1c5f9f11fda7360e5af104f4b2ac3fe55db1ff7ac1f6cf088eed61fc",
+  "answerSourceSha256": "9d3d18ff1c5f9f11fda7360e5af104f4b2ac3fe55db1ff7ac1f6cf088eed61fc",
+  "nativeSha256": "79da92fe884e94e3782cff3809b08ab23ef8de7fa701440a2cf0bb72d41a3988",
   "questions": {
     "1": {
       "id": "5d08961c3e254034ae218fb538d92efd:1",
@@ -204,7 +204,7 @@
             "url": "/noam-ai/native/G7-T15/b/figures/q4_head.svg",
             "sha256": "b56eead0d484c8f8f8b07c259aa78685f403cfd5f7374b0274afcbadd0936198"
           },
-          "answer": "כ־$77°$; חדה. שתי זוויות הבסיס כ־$51°$ כל אחת, שוות עד כדי שגיאת מדידה."
+          "answer": "כ־$77°$; חדה. $∠BAC$ ו־$∠ABC$ כ־$51°$ כל אחת, שוות עד כדי שגיאת מדידה."
         },
         {
           "label": "ד",
@@ -240,12 +240,12 @@
         },
         {
           "label": "ב",
-          "text": "מהו היתר? ומהם שני הניצבים?",
+          "text": "איזו צלע נמצאת מול הזווית הישרה? ואילו שתי צלעות מאונכות זו לזו?",
           "figure": {
             "url": "/noam-ai/native/G7-T15/b/figures/q5_head.svg",
             "sha256": "30cd54ce7fbd439899ed29c23e76a2a106191ae0eb8f971dc3356a76605ac038"
           },
-          "answer": "היתר $AC$ והניצבים $AB,BC$."
+          "answer": "מול הזווית הישרה: $AC$. מאונכות זו לזו: $AB$ ו־$BC$."
         },
         {
           "label": "ג",
@@ -258,12 +258,12 @@
         },
         {
           "label": "ד",
-          "text": "אילו מסובבים את הדף, האם צלע אחרת נעשית היתר? נמקו.",
+          "text": "אילו מסובבים את הדף, האם צלע אחרת נמצאת מול הזווית הישרה? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G7-T15/b/figures/q5_head.svg",
             "sha256": "30cd54ce7fbd439899ed29c23e76a2a106191ae0eb8f971dc3356a76605ac038"
           },
-          "answer": "לא; היתר נשאר מול הזווית הישרה."
+          "answer": "לא; סיבוב הדף אינו משנה את המשולש, ו־$AC$ נשארת מול הזווית הישרה."
         }
       ]
     },
@@ -534,7 +534,7 @@
             "url": "/noam-ai/native/G7-T15/b/figures/q11_head.svg",
             "sha256": "76c3fb17c1beb1300ba572c274e57bd664d7dfbfd883d5ff8e0035a1cbda830c"
           },
-          "answer": "$10+10>8$ וכל יתר הבדיקות מתקיימות."
+          "answer": "$10+10>8$ וכל שאר הבדיקות מתקיימות."
         },
         {
           "label": "ד",
@@ -809,12 +809,12 @@
         },
         {
           "label": "ג",
-          "text": "האם היתר נכלל בזוג השווה? נמקו.",
+          "text": "האם הצלע $AC$ נכללת בזוג השווה? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G7-T15/b/figures/q17_head.svg",
             "sha256": "b76ce0f12d448488d239667d146d859beaed35608cc8d7e3a4b2be792544cc70"
           },
-          "answer": "לא; הוא מול הזווית הגדולה ביותר ולכן ארוך משני הניצבים."
+          "answer": "לא; היא מול הזווית הגדולה ביותר ולכן ארוכה משתי הצלעות האחרות."
         },
         {
           "label": "ד",
@@ -921,7 +921,7 @@
       "items": [
         {
           "label": "א",
-          "text": "מהו סכום זוויות הבסיס?",
+          "text": "מהו הסכום של $∠ABC$ ושל $∠ACB$?",
           "figure": {
             "url": "/noam-ai/native/G7-T15/b/figures/q20_head.svg",
             "sha256": "6a3e8b8f47256a8b4646447a6c645ba95435d05287684d3c8b2befa06fab6ffb"
@@ -930,12 +930,12 @@
         },
         {
           "label": "ב",
-          "text": "מצאו כל זווית בסיס.",
+          "text": "מצאו את $∠ABC$ ואת $∠ACB$.",
           "figure": {
             "url": "/noam-ai/native/G7-T15/b/figures/q20_head.svg",
             "sha256": "6a3e8b8f47256a8b4646447a6c645ba95435d05287684d3c8b2befa06fab6ffb"
           },
-          "answer": "$50°$"
+          "answer": "$50°$ כל אחת."
         },
         {
           "label": "ג",
@@ -944,7 +944,7 @@
             "url": "/noam-ai/native/G7-T15/b/figures/q20_head.svg",
             "sha256": "6a3e8b8f47256a8b4646447a6c645ba95435d05287684d3c8b2befa06fab6ffb"
           },
-          "answer": "כן; זווית הראש גדולה מזוויות הבסיס, ולכן הצלע שמולה ארוכה יותר."
+          "answer": "כן; זווית הראש גדולה משתי הזוויות האחרות, ולכן הצלע שמולה ארוכה יותר."
         },
         {
           "label": "ד",
@@ -953,7 +953,7 @@
             "url": "/noam-ai/native/G7-T15/b/figures/q20_head.svg",
             "sha256": "6a3e8b8f47256a8b4646447a6c645ba95435d05287684d3c8b2befa06fab6ffb"
           },
-          "answer": "לא; זווית הראש יכולה להיות קטנה מזוויות הבסיס במשולש אחר."
+          "answer": "לא; זווית הראש יכולה להיות קטנה משתי הזוויות האחרות במשולש אחר."
         }
       ]
     }

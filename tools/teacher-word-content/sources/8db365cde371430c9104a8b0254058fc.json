@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "7442cbd7702235b696cd21e4f4b9ad6b0a442e273dc45fc8d3710bb57616fad4",
-  "answerSourceSha256": "92016d5fa2a0657183af8a0044743cc56d13c7aa297435bf5be01b176239399f",
-  "nativeSha256": "079952e6b13bfa1edbf06a06eaef0cb9932045b491ad3bd3008e3b09e4669914",
+  "sourceSha256": "ed2407e21a6c912500c449f38ed62ee0fe439b4fc78a6ed7c7fbec6a244b1395",
+  "answerSourceSha256": "ed2407e21a6c912500c449f38ed62ee0fe439b4fc78a6ed7c7fbec6a244b1395",
+  "nativeSha256": "f9d61d97c1d5d1db750569d9453d2837e958f2c5a66d9b629d9e8d8dee91c1ae",
   "questions": {
     "1": {
       "id": "8db365cde371430c9104a8b0254058fc:1",
@@ -23,7 +23,7 @@
         },
         {
           "label": "ג",
-          "text": "אם הפרמטר גדל פי שלושה, פי כמה גדל השטח? נמקו בלי לבחור ערך לפרמטר.",
+          "text": "אם $t$ גדל פי שלושה, פי כמה גדל השטח? נמקו בלי לבחור ערך ל־$t$.",
           "answer": "פי 9, כי שני האלכסונים גדלים פי 3 ולכן מכפלתם גדלה פי 9."
         }
       ]
@@ -135,7 +135,7 @@
       "items": [
         {
           "label": "א",
-          "text": "הוכיחו מתוך חפיפה ומקבילית, ללא משפט קטע אמצעים, שהקטע $EF$ מקביל ל־$AC$ ושווה למחציתו.",
+          "text": "הוכיחו מתוך חפיפה ומקבילית שהקטע $EF$ מקביל ל־$AC$ ושווה למחציתו.",
           "figure": {
             "url": "/noam-ai/native/G9-T19/c/figures/q5_head.svg",
             "sha256": "e421b7d59a11cd2d055127049c4eb5c2e56ce66f567258ad68b314d5b932fa99"

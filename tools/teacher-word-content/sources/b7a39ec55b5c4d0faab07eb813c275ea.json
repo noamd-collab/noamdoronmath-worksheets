@@ -1,7 +1,7 @@
 {
   "sourceSha256": "a2545b5f892a36130898a598d6a1e5aafd982d71d738311f4e0c2a11e6d541f8",
-  "answerSourceSha256": "2d6d6c8bd35a9d9c15f1205a07d9bef6b61e076d6913122e9378ae1fccb435ed",
-  "nativeSha256": "198162ffcbdc0610e2bc1822d751b31ead80392b01bd47f4dc0b25e0e4b4ac86",
+  "answerSourceSha256": "484e69794c345d3d4bedf961c9ccf6ceb815e0b76e47e02a10a1948f300302d7",
+  "nativeSha256": "cf13b48b5f4e1e5d032e51632fd139627ec4b5166d2c7461851b61d578977ee6",
   "questions": {
     "1": {
       "id": "b7a39ec55b5c4d0faab07eb813c275ea:1",
@@ -276,7 +276,7 @@
       "items": [
         {
           "label": "א",
-          "text": "בדקו את תנאי הנפח בכל שלוש התעודות בלי להניח שהתווית ״נפח שווה״ נכונה.",
+          "text": "בדקו את תנאי הנפח בכל שלוש התעודות.",
           "answer": "המכפלות $2·3·6$, $1·4·9$, $3·3·4$ כולן $36$ סמ״ק."
         },
         {

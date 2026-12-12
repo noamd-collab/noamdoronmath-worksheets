@@ -9,7 +9,7 @@
   "level": "b",
   "levelCode": "B",
   "pageCount": 12,
-  "exercisePageCount": 9,
+  "exercisePageCount": 10,
   "questionCount": 18,
   "exerciseCount": 51,
   "parserConfidence": 0.99,
@@ -395,8 +395,8 @@
         }
       ],
       "context": "במעוין $ABCD$ נתון $∠ADB=3x+4$ ו־$∠BDC=5x−12$, במעלות.",
-      "text": "חשבו את הזווית השלמה $∠ADC$.",
-      "prompt": "שאלה 2, סעיף ב.\nבמעוין $ABCD$ נתון $∠ADB=3x+4$ ו־$∠BDC=5x−12$, במעלות.\nהסעיף הנבחר: חשבו את הזווית השלמה $∠ADC$.\nהתייחסו רק לסעיף הנבחר. השרטוט ונתוניו מופיעים בתמונת השאלה. אין לנחש נתונים חסרים.",
+      "text": "חשבו את $∠ADC$.",
+      "prompt": "שאלה 2, סעיף ב.\nבמעוין $ABCD$ נתון $∠ADB=3x+4$ ו־$∠BDC=5x−12$, במעלות.\nהסעיף הנבחר: חשבו את $∠ADC$.\nהתייחסו רק לסעיף הנבחר. השרטוט ונתוניו מופיעים בתמונת השאלה. אין לנחש נתונים חסרים.",
       "needsVision": true,
       "requiresVision": true,
       "nativeQuestionId": "q2",
@@ -2027,7 +2027,7 @@
   ],
   "nativeExportUrl": "/noam-ai/native/G9-T19/b/noam-ai.json",
   "nativeLevel": "b",
-  "nativeExportSha256": "452f723cd3db7cbe9e119278870a9a8b741eb1e31dc79c393a7a9f281ff75f1d",
+  "nativeExportSha256": "726c91cb7aafa9d327570173f9064acb1f7fbd3e5de8f2476b68462c6954957e",
   "questionPagesIdenticalTo": [
     "3151dae0d8864f9fb3271e1a3fb3b87b"
   ]

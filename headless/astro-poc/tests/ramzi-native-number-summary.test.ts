@@ -46,7 +46,7 @@ for(const name of ['worksheet-viewer-noam.html','headless/astro-poc/public/works
     for(const id of [...c.NOAM_NUMBER_SUMMARY_PDFS,'ddfdb423c2dc4e9d925ee5be56971195']){const ctx:any={pdf:id,HEADLESS_MANIFEST_BASE:'/noam-ai/manifests/'};runInNewContext(block,ctx);assert.equal(ctx.ANALYSIS_STORAGE_KEY.endsWith(':number-summary-v1'),c.NOAM_NUMBER_SUMMARY_PDFS.includes(id));assert.equal(ctx.THREAD_STORAGE_KEY,'noam-static-threads-v1:'+id);assert.match(ctx.MANIFEST_PATH,/20261028-item-figure-scope-number-summary/);}
   });
 }
-it('412 legacy manifests retain all762 summaries; the12 measured additions stay evidence-gated and source-bound',()=>{
+it('421 canonical manifests retain all 762 summaries and the 12 measured additions stay evidence-gated and source-bound',()=>{
   // Explicit first-batch allowlist, not a blanket exclusion of disabled/new manifests.
   const batches=[['G7-T86','ms-20261113-trn-r1'],['G8-T84','ms-20261113-cyl-r1'],['G8-T87','ms-20261113-con-r1'],['G9-T85','ms-20261113-par-r1']];
   const expected=new Map(batches.flatMap(([prefix,editionId])=>['a','b','c'].map(level=>[
@@ -71,11 +71,11 @@ it('412 legacy manifests retain all762 summaries; the12 measured additions stay 
   }
   assert.deepEqual(seen.sort(),[...expected.keys()].sort());assert.equal(seen.length,12);
   assert.equal(addedQuestions,135);assert.equal(addedParts,567);assert.equal(addedSummaries,0);
-  // scan still visits ALL424, checking native hashes, both mirrors and regeneration safety.
-  const r=scan(fileURLToPath(root));assert.equal(r.nativeManifests,412+seen.length);assert.equal(r.nativeManifests-seen.length,412);
+  // The 412 registry sources and 9 newly authored exports add up to 421 canonical sources.
+  const r=scan(fileURLToPath(root));assert.equal(r.nativeManifests,421+seen.length);assert.equal(r.nativeManifests-seen.length,421);
   // The corrected scale revision is scanned as a replacement, not as a new sheet.
   assert.equal(r.revisionManifests,1);assert.equal(r.revisionQuestions,20);assert.equal(r.revisionSummaryEntries,20);
-  assert.equal(r.mainQuestions-addedQuestions,8178);assert.equal(r.strictSummaryEntries-addedSummaries,762);
+  assert.equal(r.mainQuestions-addedQuestions,8178+126);assert.equal(r.strictSummaryEntries-addedSummaries,762);
   assert.equal(r.strictSummaryEntries,762);assert.equal(r.affectedManifests,0);assert.equal(r.removedLineOccurrences,0);
 });
 it('typed native context still uses exact printed introduction/item/table and ignores generic given arrays',()=>{

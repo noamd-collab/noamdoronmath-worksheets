@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "c79f2a633bb9605af3d62fddc4bbb0727d16b997be9b80154af1b2b4795f130e",
-  "answerSourceSha256": "da36051c272fb909fa4f4bc2eaf63429bf113b8421cb2dcf3d5c798dc6e0ac69",
-  "nativeSha256": "be351c842ad51b5fe204e1d6ffa27fad0d24ddc87e35afe1d3e0d6430d2e6d63",
+  "sourceSha256": "7a2ca1df36264fd2a67f4dabe06755b8d54e1f62869c04e69e28aab7997b0291",
+  "answerSourceSha256": "7a2ca1df36264fd2a67f4dabe06755b8d54e1f62869c04e69e28aab7997b0291",
+  "nativeSha256": "f81e61a02132d38f90ec6745bbe2eac92a5291058e0c54d2ec3e070f7a556a4a",
   "questions": {
     "1": {
       "id": "6f0f427e9c5646bba9ae56a0d00aa3d2:1",
@@ -373,7 +373,7 @@
         },
         {
           "label": "ג",
-          "text": "האם ההפרש בין שני הביטויים המקוריים הוא חיובי? הוכיחו ללא קירוב.",
+          "text": "האם $(2\\sqrt{7}+\\sqrt{3})^2−(3\\sqrt{5}−2\\sqrt{2})^2$ הוא מספר חיובי? הוכיחו ללא קירוב.",
           "answer": "כן; הראשון גדול מ־$31$ והשני קטן מ־$17$, כי $\\sqrt{10}>3$"
         }
       ]

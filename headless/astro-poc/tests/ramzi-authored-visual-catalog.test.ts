@@ -66,7 +66,7 @@ for (const f of fixtures.cases) {
   });
 }
 
-it('every no-SVG selected subsection in all412 canonical PDFs has a safe exact context', () => {
+it('every no-SVG selected subsection in the 412 registry PDFs has a safe exact context', () => {
   let sheets = 0, sections = 0, arrays = 0;
   const failures: string[] = [];
   for (const registry of ['pilot', 'next-ten', 'second-ten', 'third-ten', 'fourth-ten', 'remaining-101']) {
@@ -89,8 +89,8 @@ it('every no-SVG selected subsection in all412 canonical PDFs has a safe exact c
       }
     }
   }
-  assert.equal(sheets, 412); assert.equal(sections, 16290); // Includes fifteen parts explicitly outside their question figure scope.
-  assert.ok(arrays > 0, 'actual array-valued question text must be exercised');
+  assert.equal(sheets, 412); assert.equal(sections, 16284); // Includes parts explicitly outside their question figure scope.
+  assert.equal(arrays, 1579, 'exact coverage of array-valued question text');
   assert.deepEqual(failures, [], 'valid historical IDs must not disable entire released sheets');
 });
 

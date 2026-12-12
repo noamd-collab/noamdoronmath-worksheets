@@ -1,7 +1,7 @@
 {
   "sourceSha256": "e6e9c6adf6680b7494fa83f0432e6a87f8816db62639449c74fb5c0ac68a2308",
-  "answerSourceSha256": "ad76860fae13dbed09974639729737ebb4b382c534ebfcabfefad500f59ebad4",
-  "nativeSha256": "9d3667491a031aa2c702b82c7f96e476b2cf603b7c4ee0c1da52d320de94622a",
+  "answerSourceSha256": "cece1704a1a5da9ce47fddf682dd2a6e3dd05f1dc42397ac84a7a588f755ed0d",
+  "nativeSha256": "c6dd50fccee41f92c6c5c72e87104118f289ac8cb83532c32ad4a8491f4094f9",
   "questions": {
     "1": {
       "id": "e5aa2598a88943bab04b2947ff067db4:1",
@@ -306,7 +306,7 @@
         },
         {
           "label": "ג",
-          "text": "חשבו את שטח משטח הנייר שצורתו $△ABC$. צרפו יחידה מתאימה והבחינו בינה לבין היחס חסר הממד של האלכסון לצלע.",
+          "text": "חשבו את שטח משטח הנייר שצורתו $△ABC$ וכתבו את יחידתו. האם ליחס בין האלכסון לצלע שמצאתם בסעיף א יש יחידה? הסבירו.",
           "figure": {
             "url": "/noam-ai/native/G9-T35/a/figures/q8_head.svg",
             "sha256": "a95b1601d85813a21734801e7ddbbfac5fe7c77136699ad911e2d46d8f5f1b98"

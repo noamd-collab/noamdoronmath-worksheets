@@ -54,7 +54,7 @@ for(const name of ['worksheet-viewer-noam.html','headless/astro-poc/public/works
  const visual=await s.noamPrepareSourceVisual(f.exercise,options);assert.equal(visual.presentation,'typed-operations');assert.equal(visual.options.drawCurrentStep,true);assert.ok(s.noamRenderSourceVisual(JSON.parse(JSON.stringify(visual))));const saved=JSON.parse(JSON.stringify(visual));cache=null;assert.equal(s.noamRenderSourceVisual(saved),null);await Promise.resolve();assert.equal(refresh,1);assert.ok(s.noamRenderSourceVisual(saved));identity='another-source';assert.equal(s.noamRenderSourceVisual(saved),null);identity='sha-exact';saved.options.drawCurrentStep=false;assert.equal(s.noamRenderSourceVisual(saved),null);
  const t=worked('ג'),table=s.noamSourcePresentation({data:t.data,svgText:''},t.exercise,options);assert.equal(table.kind,'source-context');assert.match(table.figure.textContent,/טבלת השלבים המקורית/);const row=rowTable('ג'),rowView=s.noamSourcePresentation({data:row.data,svgText:''},row.exercise,options);assert.equal(rowView.kind,'source-context');assert.match(rowView.figure.textContent,/השורה הראשונה נשמרה כדוגמה המקורית/);assert.equal(s.noamSourcePresentation({data:f.data,svgText:''},f.exercise,{...options,drawCurrentStep:false}),null);s.NoamSourceDataVisual=undefined;assert.equal(s.noamSourcePresentation({data:f.data,svgText:''},f.exercise,options),null);
 });
-it('whole corpus preserves412 legacy,12 evidence-gated measured and42 explicitly disabled source additions',()=>{
+it('whole corpus covers 421 canonical, 12 measured and 42 receipt-backed sources',()=>{
  const phase=readFirst567Activation();
  const measuredPaths=new Set(['G7-T86','G8-T84','G8-T87','G9-T85'].flatMap(prefix=>['a','b','c'].map(level=>`/noam-ai/native/${prefix}/${level}/noam-ai.json`)));
  // An explicit scoped inventory, never a blanket exclusion of inactive manifests.
@@ -90,19 +90,19 @@ it('whole corpus preserves412 legacy,12 evidence-gated measured and42 explicitly
    // a renderable source table alone does NOT authorize an edition; receipts do.
    for(const e of m.exercises){group.parts++;if(e.nativeFigureId)continue;const ctx=c.NoamNativeVisual.authoredContext(d,e,'');const scene=ctx&&resolve(ctx);if(scene){group.affected.push(e.id);group.kinds[scene.kind]=(group.kinds[scene.kind]||0)+1;}}
  }
- // The approved T40 manifest ID correction renames four affected entries from
- // T32 to T40; all3,977 legacy scenes, their kinds and printed source remain unchanged.
- assert.equal(legacy.manifests,412);assert.equal(legacy.parts,30972);assert.deepEqual(legacy.kinds,{'typed-table':3582,'typed-operations':395});
- for(const id of ['G7-T04-B-Q02א','G7-T04-B-Q02ב','G7-T04-B-Q02ג','G7-T36-B-Q13ג','G9-T02-B-Q17א','G9-T02-B-Q17ב','G9-T02-B-Q21ג'])assert.ok(legacy.affected.includes(id),id);
- assert.equal(createHash('sha256').update(legacy.affected.sort().join('\n')).digest('hex'),'0908c186f5a4d477ae5147326d2ce661e3befc9c0ab65e27d2fb6a50cf2e9964');
+ // The 412 registry sources now include split parts and the G7-T14 rewrite.
+ // Nine previously PDF-only sheets contribute another 467 typed parts.
+ assert.equal(legacy.manifests,421);assert.equal(legacy.parts,31480);assert.deepEqual(legacy.kinds,{'typed-table':3645,'typed-operations':454});
+ for(const id of ['G7-T04-B-Q02א','G7-T04-B-Q02ב','G7-T04-B-Q02ג','G7-T36-B-Q13ג','G9-T02-B-Q17א','G9-T02-B-Q17ב','G9-T02-B-Q21ג','G9-T41-A-Q02א','G9-T42-A-Q01א','G9-T43-E-Q08א','G9-T45-A-Q01א'])assert.ok(legacy.affected.includes(id),id);
+ assert.equal(createHash('sha256').update(legacy.affected.sort().join('\n')).digest('hex'),'a67a2d60d9d257d12cbb1d0f47b66a23ea7631123edeba00b3afd3d0b7e27149');
  assert.deepEqual(seen.sort(),[...measuredPaths].sort());assert.equal(measured.manifests,12);assert.equal(measured.parts,567);assert.deepEqual(measured.kinds,{'typed-table':37});
  // These eight printed tables produce37 selected-item source views; no new operation scene.
  const tableParts=[['G7-T86-A-Q08','אבגד'],['G7-T86-B-Q05','אבגדהו'],['G7-T86-E-Q09','אבגדה'],['G8-T84-A-Q10','אבגד'],['G8-T84-B-Q02','אבגד'],['G8-T84-E-Q02','אבגד'],['G8-T84-E-Q06','אבגדהו'],['G9-T85-E-Q06','אבגד']];
  assert.deepEqual(measured.affected.sort(),tableParts.flatMap(([question,parts])=>[...parts].map(part=>question+part)).sort());
- assert.equal(legacy.manifests+measured.manifests,424);assert.equal(legacy.parts+measured.parts,31539);
+ assert.equal(legacy.manifests+measured.manifests,433);assert.equal(legacy.parts+measured.parts,32047);
  assert.equal(revision.manifests,1);assert.equal(revision.parts,80);assert.deepEqual(revision.kinds,{'typed-table':8});
  assert.deepEqual(passiveSeen.sort(),[...passivePaths.keys()].sort());assert.equal(passive.manifests,42);assert.equal(passive.parts,1066);
  assert.equal(createHash('sha256').update(passivePins.sort().join('\n')).digest('hex'),'7d754c932071385aae894029f5c9a7239821e03bb4bbe5f5e4dcb6f05d71bcf8');
- assert.equal(legacy.manifests+measured.manifests+passive.manifests,466);assert.equal(legacy.parts+measured.parts+passive.parts,32605);
+ assert.equal(legacy.manifests+measured.manifests+passive.manifests,475);assert.equal(legacy.parts+measured.parts+passive.parts,33113);
  assert.equal(readFileSync(new URL('noam-source-data-visual.js',root),'utf8'),readFileSync(new URL('noam-source-data-visual.js',pub),'utf8'));
 });

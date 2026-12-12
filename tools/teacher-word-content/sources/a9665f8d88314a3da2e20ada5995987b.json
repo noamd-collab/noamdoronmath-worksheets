@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "a26f0359bfca1f911a99959d4213d76f08b01cbdf89937b9f87470e12bb1dd8a",
-  "answerSourceSha256": "c9c7525d84d94b15392ceb07e3c739caeb6510e14fa36c68abc6c0b815e48a3e",
-  "nativeSha256": "01936bd862ebee04bb258632ea7bbf542a4bea268591a55fb5279aba45b03534",
+  "sourceSha256": "566d96fbe696c3a2b0e54ac4d5661c9c51cdd7511661aaff593b0313b41bfe7b",
+  "answerSourceSha256": "566d96fbe696c3a2b0e54ac4d5661c9c51cdd7511661aaff593b0313b41bfe7b",
+  "nativeSha256": "fe1c8b4232ab383a259082469e008c2abf970883e51569689eb97983f62d48c4",
   "questions": {
     "1": {
       "id": "a9665f8d88314a3da2e20ada5995987b:1",
@@ -275,8 +275,8 @@
       "items": [
         {
           "label": "א",
-          "text": "$\\sqrt{7 ^2+24}$",
-          "answer": "$\\sqrt{73}$"
+          "text": "$\\sqrt{7 ^2+24 ^2}$",
+          "answer": "$25$"
         },
         {
           "label": "ב",

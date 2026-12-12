@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "8d34bb391a9c49a29db90f748c1e5aa5466c6b245c927c593fc5f5247a620cb0",
-  "answerSourceSha256": "56cb02249ed802344eb7d81577bbde994ca67c34158517053781ee9c8f1362c3",
-  "nativeSha256": "9fd18db3561b972d61e0e1f13e45418c7e39d20243c47d199ffb99a4ad4dcd69",
+  "sourceSha256": "379435d929633085b7a5ee5b489d0a6f8945c3d097c66e5081239da7c8d2d70c",
+  "answerSourceSha256": "379435d929633085b7a5ee5b489d0a6f8945c3d097c66e5081239da7c8d2d70c",
+  "nativeSha256": "8878a56a1cd8216f2785993cc8fcf7ee4ddeb9fcc4ad8e0ba74eff1515641804",
   "questions": {
     "1": {
       "id": "07a64e423dc04a5e8c1afca0e5fd2378:1",
@@ -672,7 +672,7 @@
       "items": [
         {
           "label": "א",
-          "text": "הוכיחו ש־△PMQ דומה ל־△KNP, וכתבו את הצהרת הדמיון בסדר אותיות המתאים לזוויות.",
+          "text": "הוכיחו שהמשולשים $PMQ$ ו־$KNP$ דומים, וכתבו את הצהרת הדמיון בסדר אותיות המתאים לזוויות.",
           "figure": {
             "url": "/noam-ai/native/G9-T40/a/figures/q15_head.svg",
             "sha256": "101c4d213f7931d109b29decc9ebd67ad5c9fb2ab7ab8294152c44eee80f0ced"

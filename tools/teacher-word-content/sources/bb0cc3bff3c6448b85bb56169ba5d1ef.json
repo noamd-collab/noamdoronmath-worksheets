@@ -1,7 +1,7 @@
 {
   "sourceSha256": "1a93c49750a61987b6afa61fbd9731fd717d622d150291fcd07e66547dd3d3c7",
-  "answerSourceSha256": "36bd65a46d5ca5e32f2df339e1c53ea0942e4b34affd5529fbca49e86d1cfc91",
-  "nativeSha256": "16623558bba0a8c7c0a3892b117590a32c42d1623a6b62de94873bbca86e7922",
+  "answerSourceSha256": "b98b624ac8bb5a5d384682efeba84abcf115775f243cef847feb60667170e466",
+  "nativeSha256": "69c8377756949a50129305c82534fc2ea54a47c2164fe5a0887254368ae72f1a",
   "questions": {
     "1": {
       "id": "bb0cc3bff3c6448b85bb56169ba5d1ef:1",
@@ -676,7 +676,7 @@
       "grade": 7,
       "topic": "פיתגורס חלק 2 — שימושים",
       "levelLabel": "רמה ב׳",
-      "text": "מן הנקודה $A$ נמתחים קטעים ל־$B$ ול־$C$. $AB=7$ אופקי; מן $B$ עולים אנכית חמש יחידות עד $C$.",
+      "text": "מן הנקודה $A$ נמתחים קטעים ל־$B$ ול־$C$. $AB=7$ אופקי; מן $B$ יורדים אנכית חמש יחידות עד $C$.",
       "figure": {
         "url": "/noam-ai/native/G7-T43/b/figures/q14_head.svg",
         "sha256": "e8d1c61745cf4e4cb2ef5c7ea5ebd2acef4dec4d5c7bbf460f433688d99538af"
@@ -716,7 +716,7 @@
             "url": "/noam-ai/native/G7-T43/b/figures/q14_head.svg",
             "sha256": "e8d1c61745cf4e4cb2ef5c7ea5ebd2acef4dec4d5c7bbf460f433688d99538af"
           },
-          "answer": "לא; $(-7) ^2+(-5) ^2=74$ כמו קודם."
+          "answer": "לא; $(-7) ^2+5 ^2=74$ כמו קודם."
         }
       ]
     },

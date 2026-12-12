@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "6c7b3a8e9f185acf410d26513eca91e791340bd12975c981c74c58eaa27d133a",
-  "answerSourceSha256": "02206924b71331dc9b8e49449c7979ebc1960eb1ac2584405b9513f529082975",
-  "nativeSha256": "c019b64b6fc7b4c325486d11d7827acca01e927aea7f6d6561f65546d98ead2e",
+  "sourceSha256": "fca7501639c55a9e096f521513a18877cfa87b1d02d0353f61601bd1fb0f20c1",
+  "answerSourceSha256": "fca7501639c55a9e096f521513a18877cfa87b1d02d0353f61601bd1fb0f20c1",
+  "nativeSha256": "ddff4f28897502611d84877f119c137a39185644e3332d3660240528113d1b07",
   "questions": {
     "1": {
       "id": "1cb98617c4cd472785bc6a28c35d3dec:1",
@@ -358,7 +358,7 @@
       "items": [
         {
           "label": "א",
-          "text": "מצאו את שיפוע הישר היחיד שיש לו רק נקודה משותפת אחת עם הפרבולה. הציגו הוכחה באמצעות שורש כפול, ללא נגזרת.",
+          "text": "מצאו את השיפוע של הישר היחיד שאינו אנכי ושיש לו רק נקודה משותפת אחת עם הפרבולה. הציגו הוכחה באמצעות שורש כפול.",
           "figure": {
             "url": "/noam-ai/native/G9-T12/c/figures/q16_head.svg",
             "sha256": "01f4ccd48e073b21d19d648ea0158c4cbd5e2227f8f736bafe3e3d5a0e85b782"

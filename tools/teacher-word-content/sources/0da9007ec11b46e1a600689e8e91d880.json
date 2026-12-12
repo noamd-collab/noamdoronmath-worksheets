@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "ac8ba2d3d983f445f50b2de53b153b558068694066cef4ecbd60387b3fd8d6f9",
-  "answerSourceSha256": "8c0d4ccf51fa22db322862fe5a5b5192cc9744babdba34fae0a65e98f78c7083",
-  "nativeSha256": "9d1d90f8e675a729dc9c564aa9449d65a88066fc0e50b6ca598607b83a724dc1",
+  "sourceSha256": "9559d1c5a444428c17224d7ce108336f76a40d86cffc64c38cdff173b36afa69",
+  "answerSourceSha256": "9559d1c5a444428c17224d7ce108336f76a40d86cffc64c38cdff173b36afa69",
+  "nativeSha256": "bd723f58e7b7600506bccf7d364837e41a52b5baf14a2525515d4efe94d96c8b",
   "questions": {
     "1": {
       "id": "0da9007ec11b46e1a600689e8e91d880:1",
@@ -453,7 +453,7 @@
       "grade": 8,
       "topic": "יחס שטחים",
       "levelLabel": "רמה ב׳",
-      "text": "$△DEF$ ו־$△GHI$ הם העתקים דומים של $△ABC$. שטחי שלושת המשולשים הם $5$, $20$, $80$, בהתאמה. תווית גורם האורך מן המקור לכל העתק נמחקה.",
+      "text": "$△DEF$ ו־$△GHI$ הם העתקים דומים של $△ABC$. שטח $△ABC$ הוא $5$, שטח $△DEF$ הוא $20$ ושטח $△GHI$ הוא $80$. תווית גורם האורך מן המקור לכל העתק נמחקה.",
       "figure": {
         "url": "/noam-ai/native/G8-T47/b/figures/q10_head.svg",
         "sha256": "04565fc5b0a605a398af907803eea69a9ae160fc22b544454042ebbde3d41eb4"
@@ -484,7 +484,7 @@
             "url": "/noam-ai/native/G8-T47/b/figures/q10_head.svg",
             "sha256": "04565fc5b0a605a398af907803eea69a9ae160fc22b544454042ebbde3d41eb4"
           },
-          "answer": "מנת שטח השלישי לשני ארבע, כמו ריבוע שתיים."
+          "answer": "מנת שטח $△GHI$ לשטח $△DEF$ ארבע, כמו ריבוע שתיים."
         },
         {
           "label": "ד",

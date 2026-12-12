@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "080961b8ce6ff11e0509860cd960a172eba2045fdbd461479d5d67dd471fc29b",
-  "answerSourceSha256": "1aef703ee6682d403c23884c4a13d5438d5fabc7795698e3a00cb41b462bd71a",
-  "nativeSha256": "be0d8f5a75fc04afe1ad1fb90dceb5ac9f28f843f07b1bd07537656f1b26b531",
+  "sourceSha256": "c5e85a46c0c1794c11a24f918ebedf46365d4c5ebb8aad6d5cb227587b3fc177",
+  "answerSourceSha256": "c5e85a46c0c1794c11a24f918ebedf46365d4c5ebb8aad6d5cb227587b3fc177",
+  "nativeSha256": "3b615d9feda02fc5af24970549df02b14e18912e2521dc34414b3a1e048daaa2",
   "questions": {
     "1": {
       "id": "acca66d18cdd4a66b48272218673c7b9:1",
@@ -905,7 +905,7 @@
       "grade": 8,
       "topic": "זווית חיצונית",
       "levelLabel": "רמה ב׳",
-      "text": "באיור מסומנת זווית על הישר דרך $C$ וזווית בסיס. נתון $GH∥AB$. ערכי הזוויות המסומנים באיור הם $20°, 65°$; זהו באיור לאיזו זווית שייך כל ערך.",
+      "text": "באיור מסומנות $∠GCA$ ו־$∠ABC$. נתון $GH∥AB$. ערכי הזוויות המסומנים באיור הם $20°, 65°$; זהו באיור לאיזו זווית שייך כל ערך.",
       "figure": {
         "url": "/noam-ai/native/G8-T41/b/figures/q20_head.svg",
         "sha256": "f6142cdddfd866aa45d7a1db359f8ad69680248627163412cfbf76b22c199a33"
@@ -913,7 +913,7 @@
       "items": [
         {
           "label": "א",
-          "text": "בחרו את הקשר המתאים להעברת זווית הבסיס לזווית המתאימה לה על הישר העליון.",
+          "text": "איזה קשר (מתאימות, מתחלפות או חד־צדדיות) מאפשר להעביר את $∠ABC$ לזווית השווה לה על הישר $GH$?",
           "figure": {
             "url": "/noam-ai/native/G8-T41/b/figures/q20_head.svg",
             "sha256": "f6142cdddfd866aa45d7a1db359f8ad69680248627163412cfbf76b22c199a33"
@@ -931,12 +931,12 @@
         },
         {
           "label": "ג",
-          "text": "חשבו את $∠BCH$ ואז את זווית הראש.",
+          "text": "חשבו את $∠BCH$ ואז את $∠ACB$.",
           "figure": {
             "url": "/noam-ai/native/G8-T41/b/figures/q20_head.svg",
             "sha256": "f6142cdddfd866aa45d7a1db359f8ad69680248627163412cfbf76b22c199a33"
           },
-          "answer": "$∠BCH=65°$; הראש $95°$."
+          "answer": "$∠BCH=65°$; $∠ACB=95°$."
         },
         {
           "label": "ד",

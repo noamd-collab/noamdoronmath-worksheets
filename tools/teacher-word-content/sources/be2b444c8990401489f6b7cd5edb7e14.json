@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "ec179c5f87d20892c3dd74bc9fce0237326792656057a9b35a4d7b5c20f8a1f5",
-  "answerSourceSha256": "7fc49da98cde01299cc1970b6c9b1a2f93f3d27db5970fb71232791b681380a7",
-  "nativeSha256": "3bcb3df53bca5f0655cd0a2fd65cfc564daa004d81bc8542c3411260d6121539",
+  "sourceSha256": "50a79753b5cb97402cf862145c92d6a00b13b4266297d8a70559935c48e6e16a",
+  "answerSourceSha256": "50a79753b5cb97402cf862145c92d6a00b13b4266297d8a70559935c48e6e16a",
+  "nativeSha256": "2e7ad24da3e210cd71f81a1148a5c28868692d504e83a689a533b3661ad94513",
   "questions": {
     "1": {
       "id": "be2b444c8990401489f6b7cd5edb7e14:1",
@@ -9,38 +9,38 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "בשרטוט $\\tri DEF$. נתון: $\\angle{EDF} = 38°$, $\\angle{DEF} = 29°$.",
+      "text": "ב־$△KLM$ נתון: $∠LKM=47°$, $∠KLM=68°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q1_head.svg",
-        "sha256": "1cdb4eef026633e26059a6a14b00fef176c615029e58721d71ab5d68037829ba"
+        "sha256": "9777cfd546a615645bba14c63e11bc3e53105e507c8b3f985620d0485e3b9cad"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{DFE}$.",
+          "text": "חשבו את $∠KML$.",
+          "answer": "$∠KML=65°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q1_head.svg",
-            "sha256": "1cdb4eef026633e26059a6a14b00fef176c615029e58721d71ab5d68037829ba"
-          },
-          "answer": "$\\angle{DFE}=113°$."
+            "sha256": "9777cfd546a615645bba14c63e11bc3e53105e507c8b3f985620d0485e3b9cad"
+          }
         },
         {
           "label": "ב",
-          "text": "לאיזה סוג שייך $\\tri DEF$ לפי זוויותיו? נמקו.",
+          "text": "קבעו האם המשולש חד־זווית, ישר־זווית או קהה־זווית. נמקו.",
+          "answer": "חד־זווית: שלוש הזוויות קטנות מ־$90°$.",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q1_head.svg",
-            "sha256": "1cdb4eef026633e26059a6a14b00fef176c615029e58721d71ab5d68037829ba"
-          },
-          "answer": "משולש קהה־זוויות, כי $\\angle{DFE}=113°>90°$."
+            "sha256": "9777cfd546a615645bba14c63e11bc3e53105e507c8b3f985620d0485e3b9cad"
+          }
         },
         {
           "label": "ג",
-          "text": "הוכיחו כי $DE$ ארוכה יותר מכל אחת משתי הצלעות האחרות ($DE > DF$ ו־$DE > EF$).",
+          "text": "מגדילים את $∠LKM$ ב־$10°$ בלי לשנות את $∠KLM$. בכמה מעלות משתנה הזווית השלישית? הסבירו.",
+          "answer": "קטנה ב־$10°$, כי סכום שלוש הזוויות נשאר $180°$.",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q1_head.svg",
-            "sha256": "1cdb4eef026633e26059a6a14b00fef176c615029e58721d71ab5d68037829ba"
-          },
-          "answer": "$DE>DF$ וגם $DE>EF$: מול $\\angle{DFE}=113°$, הגדולה בזוויות המשולש, נמצאת הצלע הארוכה ביותר."
+            "sha256": "9777cfd546a615645bba14c63e11bc3e53105e507c8b3f985620d0485e3b9cad"
+          }
         }
       ]
     },
@@ -50,37 +50,27 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "בסדנת שרטוט מכינים כרטיס הוראות לכל צורה. בדקו אילו הוראות אפשר לבצע; אם אפשר, רשמו מידות מתאימות, ואם לא — הסבירו את החסם.",
+      "text": "בכל אחד מהסעיפים א–ג רשומות זוויות. קבעו האם קיים משולש (או מרובע) שאלה כל זוויותיו, ונמקו בחישוב.",
       "items": [
         {
           "label": "א",
-          "text": "בנו משולש ובו זווית קהה. האם ניתן לבחור לזווית נוספת מידה שאינה חדה?",
-          "answer": "לא. זווית קהה וזווית נוספת שאינה חדה מסתכמות ביותר מ־$180°$. דוגמה למשולש מתאים: $100°,40°,40°$; יש דוגמאות נוספות שסכומן $180°$ ובהן בדיוק זווית קהה אחת."
+          "text": "משולש: $35°$, $65°$, $80°$.",
+          "answer": "קיים: $35°+65°+80°=180°$."
         },
         {
           "label": "ב",
-          "text": "בכרטיס אחר שתי זוויות המשולש הן $83°$ ו־$97°$. חשבו את המידה שהייתה נשארת לזווית החסרה וקבעו אם הכרטיס מתאר משולש.",
-          "answer": "נותרת זווית של $0°$; אין משולש תקין, כי כל זווית בו חיובית."
+          "text": "משולש: $90°$, $45°$, $55°$.",
+          "answer": "לא קיים: הסכום $190°$, ולא $180°$."
         },
         {
           "label": "ג",
-          "text": "בחרו משולש שבו שתי זוויות שוות והשלישית שונה. הסבירו איזו מסקנה על הצלעות מוצדקת ואיזו אינה מוצדקת.",
-          "answer": "דוגמה: $50°,50°,80°$. הצלעות שמול שתי הזוויות השוות שוות; אין להסיק שכל הצלעות שוות. יש דוגמאות נוספות עם שתי זוויות שוות, שלישית שונה וסכום של $180°$."
+          "text": "מרובע: $90°$, $90°$, $110°$, $80°$.",
+          "answer": "לא קיים: הסכום $370°$, ולא $360°$."
         },
         {
           "label": "ד",
-          "text": "במשולש חדש מגדילים זווית אחת ב־$14°$ ואת השנייה ב־$7°$. איזה שינוי דרוש בשלישית כדי שסכום הזוויות יישמר?",
-          "answer": "יש להקטין את הזווית השלישית ב־$21°$. כדי שיישאר משולש תקין, מידתה המקורית צריכה להיות גדולה מ־$21°$."
-        },
-        {
-          "label": "ה",
-          "text": "לכרטיס של מרובע נרשמו שלוש זוויות: $101°$, $108°$, $114°$. השלימו אותו. האם שינוי רק בזווית החסרה יכול להפוך את כל הזוויות לקהות?",
-          "answer": "הזווית הרביעית היא $37°$. לא: ארבע זוויות קהות מסתכמות ביותר מ־$360°$, ושינוי רק בזווית הרביעית מפר את הסכום הדרוש."
-        },
-        {
-          "label": "ו",
-          "text": "תכננו מרובע שבו שלוש זוויות חדות שונות זו מזו. רשמו גם את הרביעית וסרטטו סקיצה מתאימה.",
-          "answer": "דוגמה: מרובע קמור שזוויותיו $60°,70°,80°,150°$. יש תשובות נוספות: שלוש זוויות חדות שונות, רביעית חיובית קטנה מ־$180°$, וסכום של $360°$."
+          "text": "סרטטו סקיצה של משולש קהה־זווית שזוויותיו $120°$, $40°$ ו־$20°$, וכתבו ליד כל זווית את גודלה.",
+          "answer": "סקיצה של משולש שבו זווית קהה של $120°$ ושתי זוויות חדות, $40°$ ו־$20°$, וליד כל זווית רשום גודלה. כל סקיצה כזו מתקבלת."
         }
       ]
     },
@@ -90,44 +80,38 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "בשרטוט שני משולשים שווי־שוקיים. ב־$\\tri ABC$ נתון $AB = AC$ ו־$\\angle{BAC} = 46°$. ב־$\\tri DEF$ נתון $DE = DF$ ו־$\\angle{DEF} = 31°$.",
-      "example": {
-        "title": "דוגמה מודרכת",
-        "lines": [
-          "זווית הראש של משולש שווה־שוקיים היא $24°$. לשתי זוויות הבסיס נשארות $180° − 24° = 156°$, ולכן כל זווית בסיס היא $156° : 2 = 78°$."
-        ]
-      },
+      "text": "ב־$△PQR$ נתון: $PQ=PR$, $∠QPR=40°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q3_head.svg",
-        "sha256": "d86569e52f46408939f18cc9f63df3e352ef47b6772adcea433cd9bf3b074a81"
+        "sha256": "9ac733a01b1b815ce4516e4a2b70fec99b5f31a40a29537dc47b669d4c4cd638"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{ABC}$.",
+          "text": "חשבו את $∠PQR$ ואת $∠PRQ$.",
+          "answer": "$∠PQR=∠PRQ=70°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q3_head.svg",
-            "sha256": "d86569e52f46408939f18cc9f63df3e352ef47b6772adcea433cd9bf3b074a81"
-          },
-          "answer": "$\\angle{ABC}=67°$."
+            "sha256": "9ac733a01b1b815ce4516e4a2b70fec99b5f31a40a29537dc47b669d4c4cd638"
+          }
         },
         {
           "label": "ב",
-          "text": "מה גודלה של $\\angle{EDF}$?",
+          "text": "במשולש שווה־שוקיים אחר, כל אחת משתי הזוויות השוות היא $71°$. חשבו את הזווית השלישית.",
+          "answer": "$38°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q3_head.svg",
-            "sha256": "d86569e52f46408939f18cc9f63df3e352ef47b6772adcea433cd9bf3b074a81"
-          },
-          "answer": "$\\angle{EDF}=118°$."
+            "sha256": "9ac733a01b1b815ce4516e4a2b70fec99b5f31a40a29537dc47b669d4c4cd638"
+          }
         },
         {
           "label": "ג",
-          "text": "לאיזה סוג שייך $\\tri DEF$ לפי זוויותיו?",
+          "text": "האם במשולש שווה־שוקיים שתי הזוויות השוות יכולות להיות קהות? הסבירו.",
+          "answer": "לא: סכום שתי זוויות קהות גדול מ־$180°$.",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q3_head.svg",
-            "sha256": "d86569e52f46408939f18cc9f63df3e352ef47b6772adcea433cd9bf3b074a81"
-          },
-          "answer": "משולש קהה־זוויות."
+            "sha256": "9ac733a01b1b815ce4516e4a2b70fec99b5f31a40a29537dc47b669d4c4cd638"
+          }
         }
       ]
     },
@@ -137,38 +121,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "הנקודה $D$ נמצאת על הצלע $BC$ של $\\tri ABC$, והקטע $AD$ מחלק אותו לשני משולשים. נתון: $\\angle{ABC} = 52°$, $\\angle{BAD} = 58°$, $\\angle{DAC} = 32°$.",
+      "text": "במערכת הצירים מסורטט $△ABC$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q4_head.svg",
-        "sha256": "917f6daa70de609079e909ff8f8a725dbd2c893fa0469738c5442056c0955836"
+        "sha256": "942d744405ec95cdced1f5705da96b87990ed4832624e0d9dd8d8661ff1c8c4d"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{ADB}$, וקבעו את סוג $\\tri ABD$ לפי זוויותיו.",
+          "text": "רשמו את שיעורי הקודקודים $A$, $B$ ו־$C$.",
+          "answer": "$A(1,1)$, $B(6,1)$, $C(1,6)$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q4_head.svg",
-            "sha256": "917f6daa70de609079e909ff8f8a725dbd2c893fa0469738c5442056c0955836"
-          },
-          "answer": "$\\angle{ADB}=70°$; המשולש $\\tri ABD$ חד־זוויות."
+            "sha256": "942d744405ec95cdced1f5705da96b87990ed4832624e0d9dd8d8661ff1c8c4d"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{ACB}$, וקבעו את סוג $\\tri ADC$ לפי זוויותיו.",
+          "text": "חשבו את אורכי הצלעות $AB$ ו־$AC$.",
+          "answer": "$AB=5$ יחידות אורך, $AC=5$ יחידות אורך",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q4_head.svg",
-            "sha256": "917f6daa70de609079e909ff8f8a725dbd2c893fa0469738c5442056c0955836"
-          },
-          "answer": "$\\angle{ACB}=38°$; המשולש $\\tri ADC$ קהה־זוויות."
+            "sha256": "942d744405ec95cdced1f5705da96b87990ed4832624e0d9dd8d8661ff1c8c4d"
+          }
         },
         {
           "label": "ג",
-          "text": "קבעו את סוג $\\tri ABC$ לפי זוויותיו, ונמקו.",
+          "text": "הסבירו מדוע $∠BAC=90°$.",
+          "answer": "$AB$ מקבילה לציר ה־$x$ ו־$AC$ מקבילה לציר ה־$y$, והצירים מאונכים זה לזה.",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q4_head.svg",
-            "sha256": "917f6daa70de609079e909ff8f8a725dbd2c893fa0469738c5442056c0955836"
-          },
-          "answer": "משולש ישר־זווית, כי $\\angle{BAC}=90°$."
+            "sha256": "942d744405ec95cdced1f5705da96b87990ed4832624e0d9dd8d8661ff1c8c4d"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "חשבו את $∠ABC$ ואת $∠ACB$.",
+          "answer": "$∠ABC=∠ACB=45°$",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q4_head.svg",
+            "sha256": "942d744405ec95cdced1f5705da96b87990ed4832624e0d9dd8d8661ff1c8c4d"
+          }
         }
       ]
     },
@@ -178,47 +171,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "$\\tri EFG$ הוא משולש שווה־שוקיים שבו $EF = EG$. ממשיכים את הבסיס $FG$ מעבר ל־$G$ עד הנקודה $H$. נתון: $\\angle{EGH} = 127°$.",
+      "text": "ב־$△ABC$ הנקודה $D$ נמצאת על הצלע $BC$. נתון: $∠ABC=48°$, $∠BAD=37°$, $∠ACB=54°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q5_head.svg",
-        "sha256": "27c16b16e819231073182fba8c6513c714a9026f4fc85e4190e8e1726d03da64"
+        "sha256": "fd747f0b24e109d917f751dd5ee5ce3c53a4c28c246c8534f41d50e44dd2d24c"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את זווית הבסיס $\\angle{EGF}$.",
+          "text": "חשבו את $∠ADB$.",
+          "answer": "$∠ADB=95°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q5_head.svg",
-            "sha256": "27c16b16e819231073182fba8c6513c714a9026f4fc85e4190e8e1726d03da64"
-          },
-          "answer": "$\\angle{EGF}=53°$."
+            "sha256": "fd747f0b24e109d917f751dd5ee5ce3c53a4c28c246c8534f41d50e44dd2d24c"
+          }
         },
         {
           "label": "ב",
-          "text": "מה גודלה של $\\angle{FEG}$?",
+          "text": "חשבו את $∠ADC$.",
+          "answer": "$∠ADC=85°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q5_head.svg",
-            "sha256": "27c16b16e819231073182fba8c6513c714a9026f4fc85e4190e8e1726d03da64"
-          },
-          "answer": "$\\angle{FEG}=74°$."
+            "sha256": "fd747f0b24e109d917f751dd5ee5ce3c53a4c28c246c8534f41d50e44dd2d24c"
+          }
         },
         {
           "label": "ג",
-          "text": "לאיזה סוג שייך $\\tri EFG$ לפי זוויותיו?",
+          "text": "חשבו את $∠DAC$.",
+          "answer": "$∠DAC=41°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q5_head.svg",
-            "sha256": "27c16b16e819231073182fba8c6513c714a9026f4fc85e4190e8e1726d03da64"
-          },
-          "answer": "משולש חד־זוויות."
+            "sha256": "fd747f0b24e109d917f751dd5ee5ce3c53a4c28c246c8534f41d50e44dd2d24c"
+          }
         },
         {
           "label": "ד",
-          "text": "יש הטוענים שבמשולש שווה־שוקיים זווית הראש קטנה תמיד מזווית הבסיס. הוכיחו כי ב־$\\tri EFG$ דווקא $\\angle{FEG} > \\angle{EFG}$.",
+          "text": "חשבו את $∠BAC$, ובדקו את תשובותיכם בעזרת סכום הזוויות של $△ABC$.",
+          "answer": "$∠BAC=78°$; $48°+78°+54°=180°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q5_head.svg",
-            "sha256": "27c16b16e819231073182fba8c6513c714a9026f4fc85e4190e8e1726d03da64"
-          },
-          "answer": "$\\angle{FEG}=74°>53°=\\angle{EFG}$; לכן הטענה אינה נכונה תמיד."
+            "sha256": "fd747f0b24e109d917f751dd5ee5ce3c53a4c28c246c8534f41d50e44dd2d24c"
+          }
         }
       ]
     },
@@ -228,38 +221,27 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "ב־$\\tri ABC$ שתי זוויות הבסיס $\\angle{ABC}$ ו־$\\angle{ACB}$ שוות. זווית הראש מקיימת $\\angle{BAC}=2\\angle{ABC}+12°$.",
-      "figure": {
-        "url": "/noam-ai/native/G7-T14/a/figures/q6_head.svg",
-        "sha256": "7136ce52a0d1ae42c108c287ae25b8756a87a6d9af3a95b9a5e25da0258897bd"
-      },
+      "text": "במשולש אחת הזוויות היא $90°$, ואחת משתי הזוויות האחרות גדולה פי $2$ מהשנייה.",
       "items": [
         {
           "label": "א",
-          "text": "כתבו משוואה וחשבו את $\\angle{ABC}$.",
-          "figure": {
-            "url": "/noam-ai/native/G7-T14/a/figures/q6_head.svg",
-            "sha256": "7136ce52a0d1ae42c108c287ae25b8756a87a6d9af3a95b9a5e25da0258897bd"
-          },
-          "answer": "נסמן $x=\\angle{ABC}$ במעלות. המשוואה: $x+x+(2x+12)=180$; מתקבל $\\angle{ABC}=42°$."
+          "text": "חשבו את סכום שתי הזוויות האחרות.",
+          "answer": "$90°$"
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{BAC}$.",
-          "figure": {
-            "url": "/noam-ai/native/G7-T14/a/figures/q6_head.svg",
-            "sha256": "7136ce52a0d1ae42c108c287ae25b8756a87a6d9af3a95b9a5e25da0258897bd"
-          },
-          "answer": "$\\angle{BAC}=96°$."
+          "text": "חשבו את שתי הזוויות האלה.",
+          "answer": "$30°$ ו־$60°$"
         },
         {
           "label": "ג",
-          "text": "לאיזה סוג שייך $\\tri ABC$ לפי זוויותיו?",
-          "figure": {
-            "url": "/noam-ai/native/G7-T14/a/figures/q6_head.svg",
-            "sha256": "7136ce52a0d1ae42c108c287ae25b8756a87a6d9af3a95b9a5e25da0258897bd"
-          },
-          "answer": "משולש קהה־זוויות."
+          "text": "במשולש אחר אחת הזוויות היא $100°$, והפרש שתי הזוויות האחרות הוא $20°$. חשבו את שתי הזוויות האלה.",
+          "answer": "$30°$ ו־$50°$"
+        },
+        {
+          "label": "ד",
+          "text": "סרטטו סקיצה של המשולש הראשון (זה שבו זווית של $90°$), וכתבו ליד כל זווית את גודלה.",
+          "answer": "סקיצה של משולש ישר־זווית שבו רשומות הזוויות $90°$, $60°$ ו־$30°$. כל סקיצה כזו מתקבלת."
         }
       ]
     },
@@ -269,38 +251,38 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "ב־$\\tri MNK$ נתון: $\\angle{MNK} = 90°$, $\\angle{NKM} = 34°$. הנקודה $L$ נמצאת על הצלע $MK$, כך ש־$NL ⊥ MK$.",
+      "text": "ב־$△EFG$ נתון: $EF=EG$. הנקודה $H$ נמצאת על המשך הצלע $FG$, מעבר לקודקוד $G$. נתון גם: $∠EGH=124°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q7_head.svg",
-        "sha256": "8c6382282b13d0789f5c8fd6da87e8c265ac237a3d94d1de9ef6b232ba420c9a"
+        "sha256": "3864b3ac0b3ff6005ca8a3681d67e17662d983d3157ace36842b1bbcad06511b"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{NMK}$.",
+          "text": "חשבו את $∠EGF$.",
+          "answer": "$∠EGF=56°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q7_head.svg",
-            "sha256": "8c6382282b13d0789f5c8fd6da87e8c265ac237a3d94d1de9ef6b232ba420c9a"
-          },
-          "answer": "$\\angle{NMK}=56°$."
+            "sha256": "3864b3ac0b3ff6005ca8a3681d67e17662d983d3157ace36842b1bbcad06511b"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{MNL}$ בתוך $\\tri MNL$.",
+          "text": "חשבו את $∠EFG$.",
+          "answer": "$∠EFG=56°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q7_head.svg",
-            "sha256": "8c6382282b13d0789f5c8fd6da87e8c265ac237a3d94d1de9ef6b232ba420c9a"
-          },
-          "answer": "$\\angle{MNL}=34°$."
+            "sha256": "3864b3ac0b3ff6005ca8a3681d67e17662d983d3157ace36842b1bbcad06511b"
+          }
         },
         {
           "label": "ג",
-          "text": "חשבו את $\\angle{LNK}$, ונמקו בעזרת משולש ישר־זווית אחר מזה של סעיף ב.",
+          "text": "חשבו את $∠FEG$.",
+          "answer": "$∠FEG=68°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q7_head.svg",
-            "sha256": "8c6382282b13d0789f5c8fd6da87e8c265ac237a3d94d1de9ef6b232ba420c9a"
-          },
-          "answer": "$\\angle{LNK}=56°$: במשולש $\\tri NLK$ הזווית ב־$L$ ישרה, ו־$\\angle{NKL}=34°$."
+            "sha256": "3864b3ac0b3ff6005ca8a3681d67e17662d983d3157ace36842b1bbcad06511b"
+          }
         }
       ]
     },
@@ -310,38 +292,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "ב־$\\tri ABC$ נתון: $\\angle{BAC} = 36°$, $\\angle{ABC} = 82°$. ממשיכים את הצלע $BC$ מעבר ל־$C$ עד הנקודה $D$; הזווית $\\angle{ACD}$ היא זווית חיצונית של המשולש.",
+      "text": "ב־$△ABC$ הנקודה $D$ נמצאת על המשך הצלע $BC$, מעבר לקודקוד $C$. נתון: $∠BAC=64°$, $∠ABC=43°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q8_head.svg",
-        "sha256": "3365681aba64c384727df106287932255b8ec83595b137f72d151ccaa8ac2149"
+        "sha256": "60ec44f1e19152608982348143f88d80f1dc46acba42e9017f90a767c2ebfb0c"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{ACB}$.",
+          "text": "חשבו את $∠ACB$.",
+          "answer": "$∠ACB=73°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q8_head.svg",
-            "sha256": "3365681aba64c384727df106287932255b8ec83595b137f72d151ccaa8ac2149"
-          },
-          "answer": "$\\angle{ACB}=62°$."
+            "sha256": "60ec44f1e19152608982348143f88d80f1dc46acba42e9017f90a767c2ebfb0c"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את הזווית החיצונית $\\angle{ACD}$.",
+          "text": "חשבו את הזווית הצמודה לה, $∠ACD$.",
+          "answer": "$∠ACD=107°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q8_head.svg",
-            "sha256": "3365681aba64c384727df106287932255b8ec83595b137f72d151ccaa8ac2149"
-          },
-          "answer": "$\\angle{ACD}=118°$."
+            "sha256": "60ec44f1e19152608982348143f88d80f1dc46acba42e9017f90a767c2ebfb0c"
+          }
         },
         {
           "label": "ג",
-          "text": "השוו את הזווית החיצונית $\\angle{ACD}$ לסכום $\\angle{BAC}+\\angle{ABC}$. נסחו קשר, ואז הצדיקו מדוע הוא יתקיים גם אם משנים את מידות המשולש.",
+          "text": "חשבו את הסכום $∠BAC+∠ABC$, והשוו אותו ל־$∠ACD$. מה מגלים?",
+          "answer": "$∠BAC+∠ABC=107°$; הסכום שווה ל־$∠ACD$.",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q8_head.svg",
-            "sha256": "3365681aba64c384727df106287932255b8ec83595b137f72d151ccaa8ac2149"
-          },
-          "answer": "$\\angle{ACD}=\\angle{BAC}+\\angle{ABC}$. הן הזווית החיצונית והן סכום שתי הפנימיות הרחוקות משלימים את $\\angle{ACB}$ ל־$180°$; לכן הקשר תקף בכל משולש."
+            "sha256": "60ec44f1e19152608982348143f88d80f1dc46acba42e9017f90a767c2ebfb0c"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "במשולש אחר שתיים מהזוויות הן $50°$ ו־$70°$. חשבו את הזווית הצמודה לזווית השלישית, ובדקו האם מה שגיליתם בסעיף ג מתקיים גם כאן.",
+          "answer": "$120°$; מתקיים: $50°+70°=120°$.",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q8_head.svg",
+            "sha256": "60ec44f1e19152608982348143f88d80f1dc46acba42e9017f90a767c2ebfb0c"
+          }
         }
       ]
     },
@@ -351,47 +342,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "במרובע $ABCD$ משורטט האלכסון $BD$. נתון: $\\angle{DAB} = 108°$, $\\angle{ABC} = 71°$, $\\angle{BCD} = 98°$, $\\angle{ADB} = 39°$.",
+      "text": "במערכת הצירים מסורטט $△ABC$. הנקודה $D$ נמצאת על הצלע $AB$, והקטע $CD$ מקביל לציר ה־$y$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q9_head.svg",
-        "sha256": "db3700999f785d560885b305e031db05cc36f3e9400928c3167349b81abfec2e"
+        "sha256": "1b0fb4cf78843a25386834dcb024a0c894df046d8abe63b65519e16dba1615b4"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{CDA}$.",
+          "text": "חשבו את אורכי הקטעים $AD$, $DB$ ו־$CD$.",
+          "answer": "$AD=4$, $DB=4$, $CD=4$ יחידות אורך",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q9_head.svg",
-            "sha256": "db3700999f785d560885b305e031db05cc36f3e9400928c3167349b81abfec2e"
-          },
-          "answer": "$\\angle{CDA}=83°$."
+            "sha256": "1b0fb4cf78843a25386834dcb024a0c894df046d8abe63b65519e16dba1615b4"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{ABD}$.",
+          "text": "חשבו את $∠CAD$ ואת $∠ACD$.",
+          "answer": "$∠CAD=∠ACD=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q9_head.svg",
-            "sha256": "db3700999f785d560885b305e031db05cc36f3e9400928c3167349b81abfec2e"
-          },
-          "answer": "$\\angle{ABD}=33°$."
+            "sha256": "1b0fb4cf78843a25386834dcb024a0c894df046d8abe63b65519e16dba1615b4"
+          }
         },
         {
           "label": "ג",
-          "text": "חשבו את $\\angle{BDC}$.",
+          "text": "חשבו את $∠CBD$.",
+          "answer": "$∠CBD=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q9_head.svg",
-            "sha256": "db3700999f785d560885b305e031db05cc36f3e9400928c3167349b81abfec2e"
-          },
-          "answer": "$\\angle{BDC}=44°$."
+            "sha256": "1b0fb4cf78843a25386834dcb024a0c894df046d8abe63b65519e16dba1615b4"
+          }
         },
         {
           "label": "ד",
-          "text": "לאיזה סוג שייך $\\tri BCD$ לפי זוויותיו?",
+          "text": "חשבו את $∠ACB$.",
+          "answer": "$∠ACB=90°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q9_head.svg",
-            "sha256": "db3700999f785d560885b305e031db05cc36f3e9400928c3167349b81abfec2e"
-          },
-          "answer": "משולש קהה־זוויות."
+            "sha256": "1b0fb4cf78843a25386834dcb024a0c894df046d8abe63b65519e16dba1615b4"
+          }
         }
       ]
     },
@@ -401,47 +392,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "במרובע $ABCD$ נתון $\\angle{DAB}=\\angle{ABC}$, ואילו $\\angle{BCD}$ גדולה מזווית זו ב־$20°$. נתון גם $\\angle{CDA}=100°$ ו־$AB=BC$. האלכסון $AC$ משורטט.",
+      "text": "במרובע $ABCD$ מסורטט האלכסון $BD$. נתון: $∠DAB=104°$, $∠ABD=41°$, $∠BCD=90°$, $BC=CD$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q10_head.svg",
-        "sha256": "e41098cbd1210f57de66e6e21cabb337e3b2967d3b63f5af2f935c53e9334bb8"
+        "sha256": "241001bccfb42c6f0b26c43c50929f875d9152aa040a6f0bd05c8e0b7d5f6d90"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{ABC}$.",
+          "text": "חשבו את $∠ADB$.",
+          "answer": "$∠ADB=35°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q10_head.svg",
-            "sha256": "e41098cbd1210f57de66e6e21cabb337e3b2967d3b63f5af2f935c53e9334bb8"
-          },
-          "answer": "$\\angle{ABC}=80°$."
+            "sha256": "241001bccfb42c6f0b26c43c50929f875d9152aa040a6f0bd05c8e0b7d5f6d90"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{BAC}$.",
+          "text": "חשבו את $∠DBC$ ואת $∠BDC$.",
+          "answer": "$∠DBC=∠BDC=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q10_head.svg",
-            "sha256": "e41098cbd1210f57de66e6e21cabb337e3b2967d3b63f5af2f935c53e9334bb8"
-          },
-          "answer": "$\\angle{BAC}=50°$."
+            "sha256": "241001bccfb42c6f0b26c43c50929f875d9152aa040a6f0bd05c8e0b7d5f6d90"
+          }
         },
         {
           "label": "ג",
-          "text": "חשבו את $\\angle{CAD}$.",
+          "text": "חשבו את $∠ADC$ ואת $∠ABC$.",
+          "answer": "$∠ADC=80°$, $∠ABC=86°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q10_head.svg",
-            "sha256": "e41098cbd1210f57de66e6e21cabb337e3b2967d3b63f5af2f935c53e9334bb8"
-          },
-          "answer": "$\\angle{CAD}=30°$."
+            "sha256": "241001bccfb42c6f0b26c43c50929f875d9152aa040a6f0bd05c8e0b7d5f6d90"
+          }
         },
         {
           "label": "ד",
-          "text": "לאיזה סוג שייך $\\tri ACD$ לפי זוויותיו?",
+          "text": "הסבירו, בעזרת האלכסון $BD$, מדוע סכום הזוויות של המרובע $ABCD$ הוא $360°$.",
+          "answer": "האלכסון מחלק את המרובע לשני משולשים, וסכום הזוויות בכל אחד מהם $180°$: $2·180°=360°$.",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q10_head.svg",
-            "sha256": "e41098cbd1210f57de66e6e21cabb337e3b2967d3b63f5af2f935c53e9334bb8"
-          },
-          "answer": "משולש קהה־זוויות."
+            "sha256": "241001bccfb42c6f0b26c43c50929f875d9152aa040a6f0bd05c8e0b7d5f6d90"
+          }
         }
       ]
     },
@@ -451,22 +442,27 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "מתווית של משולש שווה־שוקיים נשאר קריא רק הנתון $58°$.",
+      "text": "במשולש שווה־שוקיים אחת הזוויות היא $50°$.",
       "items": [
         {
           "label": "א",
-          "text": "האם הנתון מספיק לשחזור כל הזוויות? רשמו כל שחזור תקין וסרטטו סקיצות.",
-          "answer": "לא. שני השחזורים: $58°,61°,61°$ או $58°,58°,64°$. לכל שחזור אפשר לצייר משולשים בגדלים שונים, בתנאי שהזוויות נשמרות."
+          "text": "מצאו את שתי האפשרויות לשלוש זוויות המשולש.",
+          "answer": "$50°$, $50°$, $80°$ או $50°$, $65°$, $65°$"
         },
         {
           "label": "ב",
-          "text": "בתווית שנייה מופיע $118°$. מנהל הארכיון מצפה לאותו מספר שחזורים. בדקו את ציפייתו ונמקו.",
-          "answer": "שחזור אחד בלבד: $118°,31°,31°$; שתי זוויות של $118°$ היו חורגות מסכום של $180°$."
+          "text": "במשולש שווה־שוקיים אחר אחת הזוויות היא $110°$. חשבו את שתי הזוויות האחרות.",
+          "answer": "$35°$ ו־$35°$"
         },
         {
           "label": "ג",
-          "text": "התווית השלישית מציינת זווית ישרה. שחזרו את המשולש, ואז האריכו שוק דרך קודקוד בסיס. סמנו בסקיצה את הזווית החיצונית וחשבו אותה.",
-          "answer": "זוויות המשולש: $90°,45°,45°$; הזווית החיצונית בקודקוד בסיס היא $135°$. אפשר לבחור כל גודל של משולש בעל זוויות אלה."
+          "text": "הסבירו מדוע בסעיף ב יש אפשרות אחת בלבד.",
+          "answer": "שתי זוויות של $110°$ סכומן $220°$, יותר מ־$180°$."
+        },
+        {
+          "label": "ד",
+          "text": "סרטטו סקיצה לכל אחת משתי האפשרויות שמצאתם בסעיף א. בכל סקיצה סמנו את שתי הצלעות השוות, וכתבו ליד כל זווית את גודלה.",
+          "answer": "שתי סקיצות של משולשים שווי־שוקיים: באחת הזוויות $50°$, $50°$, $80°$, ובשנייה $50°$, $65°$, $65°$; הצלעות השוות מסומנות מול הזוויות השוות. כל סקיצה כזו מתקבלת."
         }
       ]
     },
@@ -476,38 +472,38 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "$\\tri ABC$ הוא משולש שווה־צלעות ($AB = BC = CA$). הנקודה $D$ נמצאת על הצלע $BC$, ונתון $\\angle{BAD} = 37°$.",
+      "text": "המשולש $ABC$ הוא שווה־צלעות ($AB=BC=CA$). הנקודה $D$ נמצאת על הצלע $BC$. נתון: $∠BAD=22°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q12_head.svg",
-        "sha256": "2ad12fb4352ac8a818b04771b2a4d6c70da4a5c01fe59ae88c32f4b55ae27eda"
+        "sha256": "1362c5aeca757931f28c7260593295d6b07d421d4815c0577939cb16e9efb4ab"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{ABC}$, ונמקו.",
+          "text": "רשמו את גודלה של כל אחת משלוש הזוויות של $△ABC$.",
+          "answer": "כל זווית $60°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q12_head.svg",
-            "sha256": "2ad12fb4352ac8a818b04771b2a4d6c70da4a5c01fe59ae88c32f4b55ae27eda"
-          },
-          "answer": "$\\angle{ABC}=60°$: מול הצלעות השוות נמצאות שלוש זוויות שוות שסכומן $180°$."
+            "sha256": "1362c5aeca757931f28c7260593295d6b07d421d4815c0577939cb16e9efb4ab"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{ADB}$.",
+          "text": "חשבו את $∠DAC$.",
+          "answer": "$∠DAC=38°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q12_head.svg",
-            "sha256": "2ad12fb4352ac8a818b04771b2a4d6c70da4a5c01fe59ae88c32f4b55ae27eda"
-          },
-          "answer": "$\\angle{ADB}=83°$."
+            "sha256": "1362c5aeca757931f28c7260593295d6b07d421d4815c0577939cb16e9efb4ab"
+          }
         },
         {
           "label": "ג",
-          "text": "לאיזה סוג שייך $\\tri ADC$ לפי זוויותיו? נמקו.",
+          "text": "חשבו את $∠ADB$ ואת $∠ADC$.",
+          "answer": "$∠ADB=98°$, $∠ADC=82°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q12_head.svg",
-            "sha256": "2ad12fb4352ac8a818b04771b2a4d6c70da4a5c01fe59ae88c32f4b55ae27eda"
-          },
-          "answer": "משולש קהה־זוויות, כי $\\angle{ADC}=97°>90°$."
+            "sha256": "1362c5aeca757931f28c7260593295d6b07d421d4815c0577939cb16e9efb4ab"
+          }
         }
       ]
     },
@@ -517,47 +513,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "הנקודה $D$ נמצאת על הצלע $BC$ של $\\tri ABC$, כך ש־$AD = BD$. נתון: $\\angle{ABC} = 34°$, $\\angle{ACB} = 49°$.",
+      "text": "במערכת הצירים מסורטט המרובע $ABCD$. הנקודה $E$ נמצאת על הצלע $AB$, והקטע $CE$ מקביל לציר ה־$y$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q13_head.svg",
-        "sha256": "9a91550e867304085cc3018a63a5d2aebfb5b4aa151a12f8efe45405c5f71e3e"
+        "sha256": "7b3a9996d10d133e4b190e527a851bcbddabaf02eda56ee5e8ffdfa57ae4be64"
       },
       "items": [
         {
           "label": "א",
-          "text": "$\\tri ABD$ הוא משולש שווה־שוקיים. אילו שתיים מזוויותיו שוות? חשבו את $\\angle{BAD}$.",
+          "text": "חשבו את אורכי הקטעים $CE$ ו־$EB$.",
+          "answer": "$CE=3$ יחידות אורך, $EB=3$ יחידות אורך",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q13_head.svg",
-            "sha256": "9a91550e867304085cc3018a63a5d2aebfb5b4aa151a12f8efe45405c5f71e3e"
-          },
-          "answer": "$\\angle{BAD}=\\angle{ABD}=34°$; אלה הזוויות שמול הצלעות השוות $BD$ ו־$AD$."
+            "sha256": "7b3a9996d10d133e4b190e527a851bcbddabaf02eda56ee5e8ffdfa57ae4be64"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{ADC}$.",
+          "text": "חשבו את $∠CBE$.",
+          "answer": "$∠CBE=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q13_head.svg",
-            "sha256": "9a91550e867304085cc3018a63a5d2aebfb5b4aa151a12f8efe45405c5f71e3e"
-          },
-          "answer": "$\\angle{ADC}=68°$."
+            "sha256": "7b3a9996d10d133e4b190e527a851bcbddabaf02eda56ee5e8ffdfa57ae4be64"
+          }
         },
         {
           "label": "ג",
-          "text": "חשבו את $\\angle{DAC}$.",
+          "text": "רשמו את גודלן של הזוויות $∠DAB$ ו־$∠ADC$.",
+          "answer": "$∠DAB=90°$, $∠ADC=90°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q13_head.svg",
-            "sha256": "9a91550e867304085cc3018a63a5d2aebfb5b4aa151a12f8efe45405c5f71e3e"
-          },
-          "answer": "$\\angle{DAC}=63°$."
+            "sha256": "7b3a9996d10d133e4b190e527a851bcbddabaf02eda56ee5e8ffdfa57ae4be64"
+          }
         },
         {
           "label": "ד",
-          "text": "לאיזה סוג שייך $\\tri ADC$ לפי זוויותיו?",
+          "text": "חשבו את $∠BCD$ בעזרת סכום הזוויות במרובע.",
+          "answer": "$∠BCD=135°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q13_head.svg",
-            "sha256": "9a91550e867304085cc3018a63a5d2aebfb5b4aa151a12f8efe45405c5f71e3e"
-          },
-          "answer": "משולש חד־זוויות."
+            "sha256": "7b3a9996d10d133e4b190e527a851bcbddabaf02eda56ee5e8ffdfa57ae4be64"
+          }
         }
       ]
     },
@@ -567,38 +563,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "במרובע $ABCD$ נתון $\\angle{DAB}=96°$, $\\angle{ABC}=67°$, $\\angle{BCD}=104°$, וגם $\\angle{BAC}=58°$. בדקו אילו נתונים דרושים לבקרה בשתי דרכים של $\\angle{CDA}$.",
+      "text": "ב־$△ABC$ הנקודה $D$ נמצאת על הצלע $BC$. נתון: $AD=BD$, $∠ABC=34°$, $∠ACB=58°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q14_head.svg",
-        "sha256": "1415f0659c840db4338fdea94dc53ca4076ed5796323b835a7607e3c70a110bb"
+        "sha256": "6e229ac2bdbd63fcfd9f95b809dd02cd706bbda2b311b76f69bd02b40bf9b1b3"
       },
       "items": [
         {
           "label": "א",
-          "text": "התעלמו מן האלכסון. חשבו את $\\angle{CDA}$ וציינו איזה נתון לא שימש בחישוב.",
+          "text": "חשבו את $∠BAD$.",
+          "answer": "$∠BAD=34°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q14_head.svg",
-            "sha256": "1415f0659c840db4338fdea94dc53ca4076ed5796323b835a7607e3c70a110bb"
-          },
-          "answer": "$\\angle{CDA}=93°$; הנתון $\\angle{BAC}=58°$ לא שימש בחישוב."
+            "sha256": "6e229ac2bdbd63fcfd9f95b809dd02cd706bbda2b311b76f69bd02b40bf9b1b3"
+          }
         },
         {
           "label": "ב",
-          "text": "כעת מחקו את תוצאת סעיף א מן הדף. חשבו את $\\angle{BCA}$ ואת $\\angle{CAD}$.",
+          "text": "חשבו את $∠ADC$.",
+          "answer": "$∠ADC=68°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q14_head.svg",
-            "sha256": "1415f0659c840db4338fdea94dc53ca4076ed5796323b835a7607e3c70a110bb"
-          },
-          "answer": "$\\angle{BCA}=55°$, $\\angle{CAD}=38°$."
+            "sha256": "6e229ac2bdbd63fcfd9f95b809dd02cd706bbda2b311b76f69bd02b40bf9b1b3"
+          }
         },
         {
           "label": "ג",
-          "text": "השלימו את הבקרה דרך $\\tri ACD$: חשבו את $\\angle{ACD}$ ואת $\\angle{CDA}$, ובדקו אם שתי התוצאות מתיישבות.",
+          "text": "חשבו את $∠DAC$.",
+          "answer": "$∠DAC=54°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q14_head.svg",
-            "sha256": "1415f0659c840db4338fdea94dc53ca4076ed5796323b835a7607e3c70a110bb"
-          },
-          "answer": "$\\angle{ACD}=49°$, $\\angle{CDA}=93°$. התוצאה מתאימה לזו שהתקבלה בסעיף א."
+            "sha256": "6e229ac2bdbd63fcfd9f95b809dd02cd706bbda2b311b76f69bd02b40bf9b1b3"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "קבעו האם ב־$△ADC$ יש שתי זוויות שוות.",
+          "answer": "לא: זוויותיו $68°$, $58°$ ו־$54°$.",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q14_head.svg",
+            "sha256": "6e229ac2bdbd63fcfd9f95b809dd02cd706bbda2b311b76f69bd02b40bf9b1b3"
+          }
         }
       ]
     },
@@ -608,38 +613,38 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "בודקים תבנית חיתוך מרובעת $ABCD$: $\\angle{DAB}=74°$, $\\angle{ABC}=113°$, $\\angle{BCD}=86°$. קו הבקרה $BE$ יורד מהקודקוד $B$ אל $AD$ בניצב, כלומר $BE\\perp AD$.",
+      "text": "במערכת הצירים מסומנות הנקודות $A$, $B$ ו־$C$, שהן שלושה מקודקודי ריבוע. נסמן ב־$D$ את הקודקוד הרביעי של הריבוע.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q15_head.svg",
-        "sha256": "83632276eaad12230eca438595935a4a61cdb1ace21e14bcf1c50e0c2ba0e3a4"
+        "sha256": "a1668877f85afd814084abae4f62cf95220ec59f9a302f5668b64eabacd26918"
       },
       "items": [
         {
           "label": "א",
-          "text": "מה גודל הזווית בפינה $D$, $\\angle{CDA}$?",
+          "text": "מצאו את שיעורי הקודקוד $D$.",
+          "answer": "$D(2,5)$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q15_head.svg",
-            "sha256": "83632276eaad12230eca438595935a4a61cdb1ace21e14bcf1c50e0c2ba0e3a4"
-          },
-          "answer": "$\\angle{CDA}=87°$."
+            "sha256": "a1668877f85afd814084abae4f62cf95220ec59f9a302f5668b64eabacd26918"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{ABE}$.",
+          "text": "מסרטטים את האלכסון $AC$. חשבו את $∠BAC$ ואת $∠BCA$.",
+          "answer": "$∠BAC=∠BCA=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q15_head.svg",
-            "sha256": "83632276eaad12230eca438595935a4a61cdb1ace21e14bcf1c50e0c2ba0e3a4"
-          },
-          "answer": "$\\angle{ABE}=16°$."
+            "sha256": "a1668877f85afd814084abae4f62cf95220ec59f9a302f5668b64eabacd26918"
+          }
         },
         {
           "label": "ג",
-          "text": "להב חיתוך מסובב מן הכיוון $BE$ אל הכיוון $BC$. חשבו את זווית הסיבוב $\\angle{EBC}$.",
+          "text": "חשבו את שלוש הזוויות של $△ACD$.",
+          "answer": "$∠ADC=90°$, $∠DAC=45°$, $∠DCA=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q15_head.svg",
-            "sha256": "83632276eaad12230eca438595935a4a61cdb1ace21e14bcf1c50e0c2ba0e3a4"
-          },
-          "answer": "$\\angle{EBC}=97°$."
+            "sha256": "a1668877f85afd814084abae4f62cf95220ec59f9a302f5668b64eabacd26918"
+          }
         }
       ]
     },
@@ -649,32 +654,51 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "ארבע מעטפות מכילות זוג מידות ממשולש: א׳ $39°,102°$; ב׳ $46°,59°$; ג׳ $72°,54°$; ד׳ $28°,62°$.",
+      "text": "בטבלה רשומות שתיים מהזוויות של כל אחד מארבעה משולשים.",
+      "table": {
+        "head": [
+          "משולש",
+          "זווית ראשונה",
+          "זווית שנייה"
+        ],
+        "rows": [
+          [
+            "1",
+            "$25°$",
+            "$65°$"
+          ],
+          [
+            "2",
+            "$60°$",
+            "$60°$"
+          ],
+          [
+            "3",
+            "$18°$",
+            "$44°$"
+          ],
+          [
+            "4",
+            "$72°$",
+            "$36°$"
+          ]
+        ]
+      },
       "items": [
         {
           "label": "א",
-          "text": "השלימו את המידה החסרה בכל מעטפה.",
-          "answer": "מעטפה א׳: $39°$; ב׳: $75°$; ג׳: $54°$; ד׳: $90°$."
+          "text": "חשבו את הזווית השלישית של כל משולש.",
+          "answer": "משולש 1: $90°$; משולש 2: $60°$; משולש 3: $118°$; משולש 4: $72°$"
         },
         {
           "label": "ב",
-          "text": "מיינו את המעטפות לפי חד־זוויות, ישר־זווית או קהה־זוויות. ציינו גם היכן נובעות שתי צלעות שוות.",
-          "answer": "א׳: קהה־זוויות ושווה־שוקיים; ב׳: חד־זוויות; ג׳: חד־זוויות ושווה־שוקיים; ד׳: ישר־זווית."
+          "text": "קבעו לכל משולש האם הוא חד־זווית, ישר־זווית או קהה־זווית.",
+          "answer": "משולש 1 ישר־זווית; משולש 2 חד־זווית; משולש 3 קהה־זווית; משולש 4 חד־זווית"
         },
         {
           "label": "ג",
-          "text": "האם אחת המעטפות יכולה לתאר משולש שווה־צלעות? הסבירו.",
-          "answer": "לא: בכל מעטפה יש זווית נתונה שאינה $60°$."
-        },
-        {
-          "label": "ד",
-          "text": "כתבו שלוש רשומות במחברת: נתון שהועתק ממעטפה, מסקנה המחייבת חישוב, ותכונה של המשולש שאין דרך לקבוע מן המידות. הסבירו את ההבדל ביניהן.",
-          "answer": "דוגמה ממעטפה א׳: נתון — $39°$; מסקנה — הזווית החסרה היא $39°$; אין לקבוע — אורך הצלע הגדולה בסנטימטרים. הנתון נמסר, המסקנה חושבה, ואורך אינו נקבע מזוויות בלבד. יש דוגמאות נוספות המקיימות הבחנה זו."
-        },
-        {
-          "label": "ה",
-          "text": "בחרו את המעטפה שמתארת משולש קהה־זוויות ושווה־שוקיים. סרטטו אותו וסמנו את כל המידות.",
-          "answer": "מעטפה א׳: $39°,102°,39°$; הצלעות שמול שתי הזוויות של $39°$ שוות. אפשר לצייר בגדלים שונים, תוך שמירת הזוויות."
+          "text": "באילו מהמשולשים יש לפחות שתי זוויות שוות?",
+          "answer": "משולשים 2 ו־4"
         }
       ]
     },
@@ -684,38 +708,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "בתרשים הבא $A,C,E$ נמצאות על ישר אחד, $AB=BC=CD=DE$, ו־$\\angle{ABC}=38°$, $\\angle{CDE}=38°$. בודקים אם הקטע $BD$ יוצר משולש שווה־שוקיים נוסף בלי להוסיף נתון אורך.",
+      "text": "במערכת הצירים מסורטטת המקבילית $ABCD$. הנקודה $E$ נמצאת על הצלע $AB$, והקטע $DE$ מקביל לציר ה־$y$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q17_head.svg",
-        "sha256": "d6208780a7effe0e489d5e1f9614566d7657275f6ecc66cfedd656a1856dbc03"
+        "sha256": "db68b680377c5b703ee6c082ff9244bd03edb201c3c3abf2c76fe958b82e6dc9"
       },
       "items": [
         {
           "label": "א",
-          "text": "חשבו את $\\angle{BCA}$.",
+          "text": "חשבו את אורכי הקטעים $AE$ ו־$DE$.",
+          "answer": "$AE=3$ יחידות אורך, $DE=3$ יחידות אורך",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q17_head.svg",
-            "sha256": "d6208780a7effe0e489d5e1f9614566d7657275f6ecc66cfedd656a1856dbc03"
-          },
-          "answer": "$\\angle{BCA}=71°$."
+            "sha256": "db68b680377c5b703ee6c082ff9244bd03edb201c3c3abf2c76fe958b82e6dc9"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{BCD}$ בעזרת העובדה שהנקודות $A,C,E$ נמצאות על ישר אחד.",
+          "text": "חשבו את $∠DAE$ ואת $∠ADE$.",
+          "answer": "$∠DAE=∠ADE=45°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q17_head.svg",
-            "sha256": "d6208780a7effe0e489d5e1f9614566d7657275f6ecc66cfedd656a1856dbc03"
-          },
-          "answer": "$\\angle{BCD}=38°$."
+            "sha256": "db68b680377c5b703ee6c082ff9244bd03edb201c3c3abf2c76fe958b82e6dc9"
+          }
         },
         {
           "label": "ג",
-          "text": "גם $\\tri BCD$ הוא משולש שווה־שוקיים. חשבו את $\\angle{CBD}$.",
+          "text": "חשבו את $∠ADC$.",
+          "answer": "$∠ADC=135°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q17_head.svg",
-            "sha256": "d6208780a7effe0e489d5e1f9614566d7657275f6ecc66cfedd656a1856dbc03"
-          },
-          "answer": "$\\angle{CBD}=71°$."
+            "sha256": "db68b680377c5b703ee6c082ff9244bd03edb201c3c3abf2c76fe958b82e6dc9"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "נתון גם: $∠BCD=45°$. חשבו את $∠ABC$ בעזרת סכום הזוויות במרובע.",
+          "answer": "$∠ABC=135°$",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q17_head.svg",
+            "sha256": "db68b680377c5b703ee6c082ff9244bd03edb201c3c3abf2c76fe958b82e6dc9"
+          }
         }
       ]
     },
@@ -725,38 +758,38 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "ב־$\\tri ABC$ הזווית $\\angle{ABC}$ גדולה מהזווית $\\angle{BAC}$ ב־$33°$, ו־$\\angle{ACB}=81°$. הנקודה $D$ על $AB$ נבחרה כך ש־$\\angle{ACD}=\\angle{BAC}$.",
+      "text": "הנקודות $A$, $C$ ו־$E$ נמצאות על ישר אחד. נתון: $AB=BC$, $CD=DE$, $∠BAC=40°$, $∠DEC=65°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q18_head.svg",
-        "sha256": "9fb3811efd5c13794d91e43e0cde70fbc90bac2fb9fc114eb8a916e0b095884f"
+        "sha256": "1966a590f850828e7f127a47cbcad405865bb6fa970d5788babdebd57fcbb66e"
       },
       "items": [
         {
           "label": "א",
-          "text": "כתבו משוואה וחשבו את $\\angle{BAC}$.",
+          "text": "חשבו את $∠ACB$ ואת $∠ABC$.",
+          "answer": "$∠ACB=40°$, $∠ABC=100°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q18_head.svg",
-            "sha256": "9fb3811efd5c13794d91e43e0cde70fbc90bac2fb9fc114eb8a916e0b095884f"
-          },
-          "answer": "נסמן $x=\\angle{BAC}$ במעלות. המשוואה: $x+(x+33)+81=180$; מתקבל $\\angle{BAC}=33°$."
+            "sha256": "1966a590f850828e7f127a47cbcad405865bb6fa970d5788babdebd57fcbb66e"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את $\\angle{ABC}$. בדקו אם היא גדולה פי $2$ מהזווית שמצאתם בסעיף א.",
+          "text": "חשבו את $∠DCE$ ואת $∠CDE$.",
+          "answer": "$∠DCE=65°$, $∠CDE=50°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q18_head.svg",
-            "sha256": "9fb3811efd5c13794d91e43e0cde70fbc90bac2fb9fc114eb8a916e0b095884f"
-          },
-          "answer": "$\\angle{ABC}=66°$; כן, $66°=2\\cdot33°$."
+            "sha256": "1966a590f850828e7f127a47cbcad405865bb6fa970d5788babdebd57fcbb66e"
+          }
         },
         {
           "label": "ג",
-          "text": "חשבו את $\\angle{BDC}$. מה אפשר לומר על $\\tri BCD$?",
+          "text": "חשבו את $∠BCD$.",
+          "answer": "$∠BCD=75°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q18_head.svg",
-            "sha256": "9fb3811efd5c13794d91e43e0cde70fbc90bac2fb9fc114eb8a916e0b095884f"
-          },
-          "answer": "$\\angle{BDC}=66°$; המשולש $\\tri BCD$ שווה־שוקיים, $BC=CD$."
+            "sha256": "1966a590f850828e7f127a47cbcad405865bb6fa970d5788babdebd57fcbb66e"
+          }
         }
       ]
     },
@@ -766,38 +799,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "ב־$\\tri ABC$ נתון: $\\angle{BAC} = 54°$, $\\angle{ABC} = 77°$. כל צלע הוארכה מעבר לאחד מקצותיה: $BC$ מעבר ל־$C$ עד $D$, $CA$ מעבר ל־$A$ עד $E$, ו־$AB$ מעבר ל־$B$ עד $F$.",
+      "text": "ב־$△ABC$ מאריכים כל צלע מעבר לקודקוד אחד: הנקודה $D$ נמצאת על המשך $AB$ מעבר ל־$B$, הנקודה $E$ על המשך $BC$ מעבר ל־$C$, והנקודה $F$ על המשך $CA$ מעבר ל־$A$. נתון: $∠BAC=55°$, $∠ABC=65°$.",
       "figure": {
         "url": "/noam-ai/native/G7-T14/a/figures/q19_head.svg",
-        "sha256": "cfb072386d7ff4a66ad65149e508facf67c8d72899984ddf98038075095ba76b"
+        "sha256": "5eb8417e212352cc1c84632cb4400bc611a1e70f8bdb5e08b2d25b2c7ee2cb6a"
       },
       "items": [
         {
           "label": "א",
-          "text": "מצאו את גודלן של $\\angle{ACD}$, $\\angle{BAE}$ ו־$\\angle{CBF}$.",
+          "text": "חשבו את $∠ACB$.",
+          "answer": "$∠ACB=60°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q19_head.svg",
-            "sha256": "cfb072386d7ff4a66ad65149e508facf67c8d72899984ddf98038075095ba76b"
-          },
-          "answer": "$\\angle{ACD}=131°$, $\\angle{BAE}=126°$, $\\angle{CBF}=103°$."
+            "sha256": "5eb8417e212352cc1c84632cb4400bc611a1e70f8bdb5e08b2d25b2c7ee2cb6a"
+          }
         },
         {
           "label": "ב",
-          "text": "איזו מן הזוויות החיצוניות היא הגדולה ביותר, ואיזו הקטנה ביותר? נמקו את ההשוואה $\\angle{ACD}>\\angle{CBF}$ באמצעות הזוויות הפנימיות הסמוכות להן.",
+          "text": "חשבו את שלוש הזוויות הצמודות: $∠CBD$, $∠ACE$ ו־$∠BAF$.",
+          "answer": "$∠CBD=115°$, $∠ACE=120°$, $∠BAF=125°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q19_head.svg",
-            "sha256": "cfb072386d7ff4a66ad65149e508facf67c8d72899984ddf98038075095ba76b"
-          },
-          "answer": "הגדולה ביותר היא $\\angle{ACD}$, והקטנה ביותר היא $\\angle{CBF}$. מאחר ש־$\\angle{ACB}=49°<77°=\\angle{ABC}$, הזווית המשלימה לה ל־$180°$ גדולה יותר."
+            "sha256": "5eb8417e212352cc1c84632cb4400bc611a1e70f8bdb5e08b2d25b2c7ee2cb6a"
+          }
         },
         {
           "label": "ג",
-          "text": "הוכיחו כי $\\angle{ACD} + \\angle{BAE} + \\angle{CBF} = 360°$.",
+          "text": "חשבו את סכום שלוש הזוויות שמצאתם בסעיף ב.",
+          "answer": "$360°$",
           "figure": {
             "url": "/noam-ai/native/G7-T14/a/figures/q19_head.svg",
-            "sha256": "cfb072386d7ff4a66ad65149e508facf67c8d72899984ddf98038075095ba76b"
-          },
-          "answer": "כל חיצונית משלימה את הפנימית הסמוכה ל־$180°$. לכן סכום שלוש החיצוניות הוא $3\\cdot180°-180°=360°$."
+            "sha256": "5eb8417e212352cc1c84632cb4400bc611a1e70f8bdb5e08b2d25b2c7ee2cb6a"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "במשולש אחר שלוש הזוויות הן $70°$, $80°$ ו־$30°$. חשבו את סכום שלוש הזוויות הצמודות להן. מה מגלים?",
+          "answer": "$110°+100°+150°=360°$; אותו סכום.",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q19_head.svg",
+            "sha256": "5eb8417e212352cc1c84632cb4400bc611a1e70f8bdb5e08b2d25b2c7ee2cb6a"
+          }
         }
       ]
     },
@@ -807,27 +849,47 @@
       "grade": 7,
       "topic": "סכום הזוויות במשולש ובמרובע",
       "levelLabel": "רמה א׳",
-      "text": "תוכנה מחשבת סכום זוויות על ידי צביעת משולשים בתוך מצולע קמור. היא מתחילה מקודקוד שנבחר.",
+      "text": "המחומש $ABCDE$ מחולק למשולשים על ידי האלכסונים $AC$ ו־$AD$, היוצאים מהקודקוד $A$.",
+      "figure": {
+        "url": "/noam-ai/native/G7-T14/a/figures/q20_head.svg",
+        "sha256": "a5b58a6e85a51049616c4bf68da0da4dfeccc2a37bd41b4ce737f6a764bdea43"
+      },
       "items": [
         {
           "label": "א",
-          "text": "סרטטו מצולע בן $9$ צלעות וחברו את הקודקוד שנבחר לכל קודקוד שאינו סמוך לו. כמה משולשים יצבעו? האם המספר שווה למספר הצלעות?",
-          "answer": "$7$ משולשים, ולא $9$. דוגמה: מחברים קודקוד של מצולע משוכלל בן $9$ צלעות לכל קודקוד שאינו סמוך לו. גם כל מצולע קמור אחר בן $9$ צלעות מתאים."
+          "text": "לכמה משולשים מחולק המחומש?",
+          "answer": "$3$ משולשים",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q20_head.svg",
+            "sha256": "a5b58a6e85a51049616c4bf68da0da4dfeccc2a37bd41b4ce737f6a764bdea43"
+          }
         },
         {
           "label": "ב",
-          "text": "חשבו את סכום הזוויות של המצולע בעזרת הצביעה.",
-          "answer": "$1260°$."
+          "text": "חשבו את סכום הזוויות של המחומש.",
+          "answer": "$540°$",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q20_head.svg",
+            "sha256": "a5b58a6e85a51049616c4bf68da0da4dfeccc2a37bd41b4ce737f6a764bdea43"
+          }
         },
         {
           "label": "ג",
-          "text": "הוסיפו בדמיון שתי צלעות למצולע. בכמה ישתנה מספר המשולשים ובכמה ישתנה סכום הזוויות? הכלילו למצולע בן מספר כלשהו של צלעות.",
-          "answer": "נוספים $2$ משולשים, והסכום גדל ב־$360°$. במצולע קמור בן $n$ צלעות, $n\\geq3$, הסכום הוא $180°(n-2)$."
+          "text": "במחומש אחר כל חמש הזוויות שוות זו לזו. חשבו את גודלה של כל זווית.",
+          "answer": "$108°$",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q20_head.svg",
+            "sha256": "a5b58a6e85a51049616c4bf68da0da4dfeccc2a37bd41b4ce737f6a764bdea43"
+          }
         },
         {
           "label": "ד",
-          "text": "השתמשו בכלל למצולע בן $11$ צלעות וסרטטו בו חלוקה המצדיקה את החישוב.",
-          "answer": "$1620°$; מחיבור קודקוד אחד לכל הקודקודים שאינם סמוכים לו מתקבלים $9$ משולשים. דוגמה: מצולע משוכלל בן $11$ צלעות; גם מצולעים קמורים אחרים בני $11$ צלעות מתאימים."
+          "text": "משושה מחולק באותה דרך, על ידי האלכסונים היוצאים מקודקוד אחד. לכמה משולשים הוא מחולק, ומהו סכום זוויותיו?",
+          "answer": "$4$ משולשים; $720°$",
+          "figure": {
+            "url": "/noam-ai/native/G7-T14/a/figures/q20_head.svg",
+            "sha256": "a5b58a6e85a51049616c4bf68da0da4dfeccc2a37bd41b4ce737f6a764bdea43"
+          }
         }
       ]
     }

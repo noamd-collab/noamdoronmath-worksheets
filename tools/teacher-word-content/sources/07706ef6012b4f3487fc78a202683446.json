@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "d1199f11ba016979511ddaa0eaa005f861c51893cb196fb0aead77c12f6fced2",
-  "answerSourceSha256": "bdf1b722701cc9245cd093f66f75202e70dc7da8637f2af0459e48126ed30b83",
-  "nativeSha256": "a7564b9dd2ca6da9eabb972fde86955c8eaefc6e84a5a5d9c63cf55f5be359d8",
+  "sourceSha256": "3ee00df160666eded6306c4be6bd748879b3611c972bfc0cf53202cbcd08ceae",
+  "answerSourceSha256": "3ee00df160666eded6306c4be6bd748879b3611c972bfc0cf53202cbcd08ceae",
+  "nativeSha256": "ca7d3c82f8b036e9b00842d1c5e955c11f2eba98e7b90c58849e015f3c27aa6f",
   "questions": {
     "1": {
       "id": "07706ef6012b4f3487fc78a202683446:1",
@@ -237,7 +237,7 @@
         },
         {
           "label": "ג",
-          "text": "כתבו את השבר כסכום של מספר ושל שבר, וכתבו גם את ההגבלה.",
+          "text": "כתבו את השבר כסכום של המספר 2 ושל שבר, וכתבו גם את ההגבלה.",
           "answer": "$\\f{2(x − 1) + x}{x − 1} = \\f{2(x − 1)}{x − 1} + \\f{x}{x − 1} = 2 + \\f{x}{x − 1}$, $x \\neq 1$"
         }
       ]

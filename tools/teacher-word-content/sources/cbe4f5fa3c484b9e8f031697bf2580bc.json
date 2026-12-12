@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "a0713d609e953c0dcb363c7015121000ceebead9eb04798704ec82f2029c75cd",
-  "answerSourceSha256": "d68c62de72e2a2adb0fd42f3d3cc57b5f56744421503466f4c3073ccc17e6501",
-  "nativeSha256": "799217841bbbc4a02417b3da37ca914e114d42a1bbbfa484bfdd29f80bdbd978",
+  "sourceSha256": "5007d8132832ffb44531e2a713329b51dbe36de9320b17e6deee3b51fb6ee35c",
+  "answerSourceSha256": "5007d8132832ffb44531e2a713329b51dbe36de9320b17e6deee3b51fb6ee35c",
+  "nativeSha256": "daa0e260d17d2d7ca87155c560b390ea312a487eff686f42a3ae180f2c9a2d1e",
   "questions": {
     "1": {
       "id": "cbe4f5fa3c484b9e8f031697bf2580bc:1",
@@ -468,7 +468,7 @@
         },
         {
           "label": "ב",
-          "text": "לאילו שתי פרבולות יש אותו ציר סימטריה? כתבו את משוואות הצירים.",
+          "text": "אילו פרבולות חולקות ציר סימטריה? מצאו את שני הזוגות וכתבו את משוואות הצירים.",
           "answer": "(1) ו־(3): $x = 7$; (2) ו־(4): $x = −7$"
         },
         {

@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "b916c4e3e22f6fd94bb55bdb231dd8f257bb63f2accd67845168879d339e3e86",
-  "answerSourceSha256": "4a4d2c5cc8ee9eeb3cd7ef620a30b9c5ccf3df1a3a463f6eac566f6be295177e",
-  "nativeSha256": "bdbc8bd8da85dbb73aede11e485b5895869d768e7dea29ea8f818fba8c2e064b",
+  "sourceSha256": "90103b321686b779bdfe7fdae0bf73ba19f5a381b859e6c2d272b0c5034724ab",
+  "answerSourceSha256": "90103b321686b779bdfe7fdae0bf73ba19f5a381b859e6c2d272b0c5034724ab",
+  "nativeSha256": "e8423f72a913a6eb165120d936bcb4aeee3203e57960d032b6d6551060ec81f9",
   "questions": {
     "1": {
       "id": "d7871990b85b4f24b3d033d19f4de35d:1",
@@ -57,7 +57,7 @@
       "grade": 9,
       "topic": "חוקי חזקות",
       "levelLabel": "רמה א׳",
-      "text": "במעבדת חישובים הוחלף סימן פעולה בשורה אחת. בכל סעיף בדקו את הטענה במדויק.",
+      "text": "במעבדת חישובים נרשמו טענות. בכל סעיף בדקו את הטענה במדויק.",
       "items": [
         {
           "label": "א",
@@ -341,8 +341,8 @@
         },
         {
           "label": "ג",
-          "text": "פתרו $(\\f{1}{16}) ^x=8$.",
-          "answer": "$x=−\\f{3}{4}$; $−4x=3$"
+          "text": "פתרו $(\\f{1}{16}) ^x=256$.",
+          "answer": "$x=−2$"
         },
         {
           "label": "ד",

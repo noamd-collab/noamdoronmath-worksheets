@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "fab5dce5f54ba0992e247ae4cf2a750971b5046df8cea899439bf34c93f19fe4",
-  "answerSourceSha256": "b00e1be80bdc040cade2af5a781a75c6cef65f8917960ab92ca6e26af152bfc5",
-  "nativeSha256": "6d1633864633a86370f66860a19300bb914b559d3c026f4a37912a225c9fd629",
+  "sourceSha256": "00727efe43fa37f29ac3deeb7c0daa91bdf8ddb8131fbaf2bc552ee4d8208959",
+  "answerSourceSha256": "00727efe43fa37f29ac3deeb7c0daa91bdf8ddb8131fbaf2bc552ee4d8208959",
+  "nativeSha256": "920f125156247812f6df8eeb3757ad580ed5ef16282b69889abb24ba38728d78",
   "questions": {
     "1": {
       "id": "af83bcf8e5dd4f349651356079af0a62:1",
@@ -704,7 +704,7 @@
         },
         {
           "label": "ד",
-          "text": "תלמיד טוען ששוויון שטחים לבדו מוכיח דמיון בגורם אחד. איזה נתון הוא הוסיף ללא הצדקה?",
+          "text": "תלמיד טוען שלכל שני משולשים, שטחים שווים לבדם מוכיחים שהם דומים (בגורם $1$). איזו הנחה הוא הוסיף ללא הצדקה?",
           "figure": {
             "url": "/noam-ai/native/G8-T47/c/figures/q15_head.svg",
             "sha256": "a296cbd36c506760ec4a8477895b8b14ac50f440215b5b46b593d5e9a5c97755"

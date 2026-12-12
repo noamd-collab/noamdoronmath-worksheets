@@ -1,7 +1,7 @@
 {
   "sourceSha256": "71e5c73a6385f86f4167e003ef004394d400a20fabb71041ba0c538181de7170",
-  "answerSourceSha256": "6b7d636ab450388e0fe3ee31f5d3b7f4973c9cd54beb90b1dd67eef3a3aebdd7",
-  "nativeSha256": "fbe58330a0a451286293d4af7e3fd1b29fdef34af22fb5fc6e5722a8cdeab548",
+  "answerSourceSha256": "829b0e679dfed3527f84c61e2395e805ea1d4883e221cad8d4d6e268986f7f9c",
+  "nativeSha256": "17c5a7cf1b9a6a141844b0f251c9312073bcb867de93103f44dd13ea6a72e58d",
   "questions": {
     "1": {
       "id": "3c7379ea9ff84bdd81be78dfb86e1ff3:1",
@@ -217,7 +217,7 @@
       "grade": 8,
       "topic": "חיתוך צירים",
       "levelLabel": "רמה ב׳",
-      "text": "שני לוחות מציגים חוקים קבועים. רוצים לבדוק את ההוראה ״מצאו את נקודת החיתוך עם הציר האופקי״.",
+      "text": "שני לוחות מציגים חוקים קבועים. רוצים לבדוק את ההוראה ״מצאו את נקודת החיתוך עם הציר האופקי״. בלוח $g$ הקו מצויר על הציר האופקי עצמו.",
       "figure": {
         "url": "/noam-ai/native/G8-T17/b/figures/q5_head.svg",
         "sha256": "7ff25bd3ea0eb61e70ac22cc465069e5fc13f49ce1f94d0dc693af2c0ca17a16"

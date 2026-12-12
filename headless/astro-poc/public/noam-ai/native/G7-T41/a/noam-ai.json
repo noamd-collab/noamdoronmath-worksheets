@@ -1242,8 +1242,8 @@
   {
    "id": "q3",
    "label": 3,
-   "text": "בטבלה שני סרגלים באותו אורך. בסרגל העליון $3$ חלקים של $x$ וחלק של $23$; בסרגל התחתון חלק אחד של $x$ וחלק של $61$.",
-   "figure_id": null,
+   "text": "באיור שני סרגלים באותו אורך. בסרגל העליון $3$ חלקים של $x$ וחלק של $23$; בסרגל התחתון חלק אחד של $x$ וחלק של $61$.",
+   "figure_id": "q3_head",
    "given": [
     {
      "text": "הנתונים שבשאלה: $3$, $x$, $23$, $61$"
@@ -1251,28 +1251,12 @@
    ],
    "to_prove": [],
    "to_construct": [],
-   "table": {
-    "rows": [
-     [
-      "עליון",
-      "$x$",
-      "$x$",
-      "$x$",
-      "$23$"
-     ],
-     [
-      "תחתון",
-      "$x$",
-      "$61$"
-     ]
-    ]
-   },
    "items": [
     {
      "id": "q3a",
      "label": "א",
      "text": "רשמו משוואה שאומרת שאורכי הסרגלים שווים.",
-     "figure_id": null,
+     "figure_id": "q3_head",
      "given": [],
      "to_prove": [
       {
@@ -1289,7 +1273,7 @@
      "id": "q3b",
      "label": "ב",
      "text": "אם מורידים משני הסרגלים חלק אחד של $x$, מה נשאר בכל סרגל? רשמו את המשוואה החדשה.",
-     "figure_id": null,
+     "figure_id": "q3_head",
      "given": [],
      "to_prove": [
       {
@@ -1306,7 +1290,7 @@
      "id": "q3c",
      "label": "ג",
      "text": "פתרו, ובדקו שאורכי שני הסרגלים יוצאים שווים.",
-     "figure_id": null,
+     "figure_id": "q3_head",
      "given": [],
      "to_prove": [
       {
@@ -1326,7 +1310,7 @@
      "id": "q3d",
      "label": "ד",
      "text": "כתבו סיפור על החיסכון של שני ילדים שמתאים למודל.",
-     "figure_id": null,
+     "figure_id": "q3_head",
      "given": [],
      "to_prove": [
       {
@@ -3082,7 +3066,2236 @@
    ]
   }
  ],
- "figures": [],
+ "figures": [
+  {
+   "id": "q3_head",
+   "svg": "figures/q3_head.svg",
+   "question": "q3",
+   "view": {
+    "width_px": 348.0,
+    "height_px": 80.0,
+    "unit_px": 1.0,
+    "viewbox": [
+     348.0,
+     80.0
+    ]
+   },
+   "objects": {
+    "segments": [
+     {
+      "svg_id": "seg-24d90c",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        173.25,
+        0.0
+       ],
+       [
+        251.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        9.0
+       ],
+       [
+        260.62,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-4a1f4c"
+      ]
+     },
+     {
+      "svg_id": "seg-27b988",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        0.0,
+        26.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        35.0
+       ],
+       [
+        9.0,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-551a8e"
+      ]
+     },
+     {
+      "svg_id": "seg-29a335",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        36.0
+       ],
+       [
+        251.625,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        45.0
+       ],
+       [
+        260.62,
+        71.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-0b51e3"
+      ]
+     },
+     {
+      "svg_id": "seg-2bf07b",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        173.25,
+        0.0
+       ],
+       [
+        173.25,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        9.0
+       ],
+       [
+        182.25,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-5c75f8"
+      ]
+     },
+     {
+      "svg_id": "seg-30699c",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        26.0
+       ],
+       [
+        251.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        35.0
+       ],
+       [
+        260.62,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-3af608"
+      ]
+     },
+     {
+      "svg_id": "seg-3c1525",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        0.0,
+        62.0
+       ],
+       [
+        0.0,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        71.0
+       ],
+       [
+        9.0,
+        45.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-0b51e3"
+      ]
+     },
+     {
+      "svg_id": "seg-3c7dad",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        62.0
+       ],
+       [
+        251.625,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        71.0
+       ],
+       [
+        260.62,
+        45.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-bc1f60"
+      ]
+     },
+     {
+      "svg_id": "seg-433483",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        330.0,
+        62.0
+       ],
+       [
+        251.625,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        71.0
+       ],
+       [
+        260.62,
+        71.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-bc1f60"
+      ]
+     },
+     {
+      "svg_id": "seg-4e3f39",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        36.0
+       ],
+       [
+        330.0,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        45.0
+       ],
+       [
+        339.0,
+        45.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-bc1f60"
+      ]
+     },
+     {
+      "svg_id": "seg-65fea5",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        94.875,
+        26.0
+       ],
+       [
+        0.0,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        35.0
+       ],
+       [
+        9.0,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-551a8e"
+      ]
+     },
+     {
+      "svg_id": "seg-6ab4bd",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        26.0
+       ],
+       [
+        173.25,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        35.0
+       ],
+       [
+        182.25,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-4a1f4c"
+      ]
+     },
+     {
+      "svg_id": "seg-6c792a",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        0.0
+       ],
+       [
+        251.625,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        9.0
+       ],
+       [
+        260.62,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-4a1f4c"
+      ]
+     },
+     {
+      "svg_id": "seg-6dad3a",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        94.875,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        9.0
+       ],
+       [
+        103.88,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-551a8e"
+      ]
+     },
+     {
+      "svg_id": "seg-81316d",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        330.0,
+        26.0
+       ],
+       [
+        251.625,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        35.0
+       ],
+       [
+        260.62,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-3af608"
+      ]
+     },
+     {
+      "svg_id": "seg-a5ebb7",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        94.875,
+        0.0
+       ],
+       [
+        94.875,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        9.0
+       ],
+       [
+        103.88,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-551a8e"
+      ]
+     },
+     {
+      "svg_id": "seg-aabe43",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        173.25,
+        26.0
+       ],
+       [
+        173.25,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        35.0
+       ],
+       [
+        182.25,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-4a1f4c"
+      ]
+     },
+     {
+      "svg_id": "seg-ac3d4d",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        62.0
+       ],
+       [
+        0.0,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        71.0
+       ],
+       [
+        9.0,
+        71.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-0b51e3"
+      ]
+     },
+     {
+      "svg_id": "seg-b294db",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        0.0,
+        36.0
+       ],
+       [
+        251.625,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        45.0
+       ],
+       [
+        260.62,
+        45.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-0b51e3"
+      ]
+     },
+     {
+      "svg_id": "seg-c3020d",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        330.0,
+        0.0
+       ],
+       [
+        330.0,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        9.0
+       ],
+       [
+        339.0,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-3af608"
+      ]
+     },
+     {
+      "svg_id": "seg-cfe3d6",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        94.875,
+        26.0
+       ],
+       [
+        94.875,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        35.0
+       ],
+       [
+        103.88,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-5c75f8"
+      ]
+     },
+     {
+      "svg_id": "seg-d98784",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        94.875,
+        0.0
+       ],
+       [
+        173.25,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        9.0
+       ],
+       [
+        182.25,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-5c75f8"
+      ]
+     },
+     {
+      "svg_id": "seg-dd6570",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        330.0,
+        36.0
+       ],
+       [
+        330.0,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        45.0
+       ],
+       [
+        339.0,
+        71.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-bc1f60"
+      ]
+     },
+     {
+      "svg_id": "seg-e47675",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        251.625,
+        0.0
+       ],
+       [
+        330.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        9.0
+       ],
+       [
+        339.0,
+        9.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-3af608"
+      ]
+     },
+     {
+      "svg_id": "seg-e47a3b",
+      "kind": "segment",
+      "role": "edge",
+      "xy": [
+       [
+        173.25,
+        26.0
+       ],
+       [
+        94.875,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        35.0
+       ],
+       [
+        103.88,
+        35.0
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-5c75f8"
+      ]
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-0b51e3",
+      "kind": "polygon",
+      "role": "data",
+      "xy": [
+       [
+        0.0,
+        36.0
+       ],
+       [
+        251.625,
+        36.0
+       ],
+       [
+        251.625,
+        62.0
+       ],
+       [
+        0.0,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        45.0
+       ],
+       [
+        260.62,
+        45.0
+       ],
+       [
+        260.62,
+        71.0
+       ],
+       [
+        9.0,
+        71.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "poly-3af608",
+      "kind": "polygon",
+      "role": "data",
+      "xy": [
+       [
+        251.625,
+        0.0
+       ],
+       [
+        330.0,
+        0.0
+       ],
+       [
+        330.0,
+        26.0
+       ],
+       [
+        251.625,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        9.0
+       ],
+       [
+        339.0,
+        9.0
+       ],
+       [
+        339.0,
+        35.0
+       ],
+       [
+        260.62,
+        35.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "poly-4a1f4c",
+      "kind": "polygon",
+      "role": "data",
+      "xy": [
+       [
+        173.25,
+        0.0
+       ],
+       [
+        251.625,
+        0.0
+       ],
+       [
+        251.625,
+        26.0
+       ],
+       [
+        173.25,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        9.0
+       ],
+       [
+        260.62,
+        9.0
+       ],
+       [
+        260.62,
+        35.0
+       ],
+       [
+        182.25,
+        35.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "poly-551a8e",
+      "kind": "polygon",
+      "role": "data",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        94.875,
+        0.0
+       ],
+       [
+        94.875,
+        26.0
+       ],
+       [
+        0.0,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        9.0
+       ],
+       [
+        103.88,
+        9.0
+       ],
+       [
+        103.88,
+        35.0
+       ],
+       [
+        9.0,
+        35.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "poly-5c75f8",
+      "kind": "polygon",
+      "role": "data",
+      "xy": [
+       [
+        94.875,
+        0.0
+       ],
+       [
+        173.25,
+        0.0
+       ],
+       [
+        173.25,
+        26.0
+       ],
+       [
+        94.875,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        9.0
+       ],
+       [
+        182.25,
+        9.0
+       ],
+       [
+        182.25,
+        35.0
+       ],
+       [
+        103.88,
+        35.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "poly-bc1f60",
+      "kind": "polygon",
+      "role": "data",
+      "xy": [
+       [
+        251.625,
+        36.0
+       ],
+       [
+        330.0,
+        36.0
+       ],
+       [
+        330.0,
+        62.0
+       ],
+       [
+        251.625,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        45.0
+       ],
+       [
+        339.0,
+        45.0
+       ],
+       [
+        339.0,
+        71.0
+       ],
+       [
+        260.62,
+        71.0
+       ]
+      ]
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-poly-0b51e3",
+      "kind": "label",
+      "role": "value",
+      "name": "poly-0b51e3",
+      "text": "61",
+      "for": "poly-0b51e3",
+      "xy": [
+       125.8125,
+       52.24
+      ],
+      "svg_xy": [
+       134.81,
+       61.24
+      ],
+      "ink_box": [
+       127.85,
+       51.88,
+       141.77,
+       64.12
+      ]
+     },
+     {
+      "svg_id": "lbl-poly-3af608",
+      "kind": "label",
+      "role": "value",
+      "name": "poly-3af608",
+      "text": "x",
+      "for": "poly-3af608",
+      "xy": [
+       290.8125,
+       16.78
+      ],
+      "svg_xy": [
+       299.81,
+       25.78
+      ],
+      "ink_box": [
+       295.75,
+       14.86,
+       303.87,
+       29.14
+      ]
+     },
+     {
+      "svg_id": "lbl-poly-4a1f4c",
+      "kind": "label",
+      "role": "value",
+      "name": "poly-4a1f4c",
+      "text": "x",
+      "for": "poly-4a1f4c",
+      "xy": [
+       212.4375,
+       16.78
+      ],
+      "svg_xy": [
+       221.44,
+       25.78
+      ],
+      "ink_box": [
+       217.38,
+       14.86,
+       225.5,
+       29.14
+      ]
+     },
+     {
+      "svg_id": "lbl-poly-551a8e",
+      "kind": "label",
+      "role": "value",
+      "name": "poly-551a8e",
+      "text": "23",
+      "for": "poly-551a8e",
+      "xy": [
+       47.4375,
+       16.24
+      ],
+      "svg_xy": [
+       56.44,
+       25.24
+      ],
+      "ink_box": [
+       49.48,
+       15.88,
+       63.4,
+       28.12
+      ]
+     },
+     {
+      "svg_id": "lbl-poly-5c75f8",
+      "kind": "label",
+      "role": "value",
+      "name": "poly-5c75f8",
+      "text": "x",
+      "for": "poly-5c75f8",
+      "xy": [
+       134.0625,
+       16.78
+      ],
+      "svg_xy": [
+       143.06,
+       25.78
+      ],
+      "ink_box": [
+       139.0,
+       14.86,
+       147.12,
+       29.14
+      ]
+     },
+     {
+      "svg_id": "lbl-poly-bc1f60",
+      "kind": "label",
+      "role": "value",
+      "name": "poly-bc1f60",
+      "text": "x",
+      "for": "poly-bc1f60",
+      "xy": [
+       290.8125,
+       52.78
+      ],
+      "svg_xy": [
+       299.81,
+       61.78
+      ],
+      "ink_box": [
+       295.75,
+       50.86,
+       303.87,
+       65.14
+      ]
+     }
+    ]
+   },
+   "constraints": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q3_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q3",
+    "svg": "figures/q3_head.svg",
+    "view": {
+     "viewbox": [
+      348.0,
+      80.0
+     ]
+    },
+    "objects": [
+     {
+      "id": "poly-0b51e3",
+      "svg_id": "poly-0b51e3",
+      "type": "polygon",
+      "part": "data",
+      "xy": [
+       [
+        0.0,
+        36.0
+       ],
+       [
+        251.625,
+        36.0
+       ],
+       [
+        251.625,
+        62.0
+       ],
+       [
+        0.0,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        45.0
+       ],
+       [
+        260.62,
+        45.0
+       ],
+       [
+        260.62,
+        71.0
+       ],
+       [
+        9.0,
+        71.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "poly-3af608",
+      "svg_id": "poly-3af608",
+      "type": "polygon",
+      "part": "data",
+      "xy": [
+       [
+        251.625,
+        0.0
+       ],
+       [
+        330.0,
+        0.0
+       ],
+       [
+        330.0,
+        26.0
+       ],
+       [
+        251.625,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        9.0
+       ],
+       [
+        339.0,
+        9.0
+       ],
+       [
+        339.0,
+        35.0
+       ],
+       [
+        260.62,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "poly-4a1f4c",
+      "svg_id": "poly-4a1f4c",
+      "type": "polygon",
+      "part": "data",
+      "xy": [
+       [
+        173.25,
+        0.0
+       ],
+       [
+        251.625,
+        0.0
+       ],
+       [
+        251.625,
+        26.0
+       ],
+       [
+        173.25,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        9.0
+       ],
+       [
+        260.62,
+        9.0
+       ],
+       [
+        260.62,
+        35.0
+       ],
+       [
+        182.25,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "poly-551a8e",
+      "svg_id": "poly-551a8e",
+      "type": "polygon",
+      "part": "data",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        94.875,
+        0.0
+       ],
+       [
+        94.875,
+        26.0
+       ],
+       [
+        0.0,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        9.0
+       ],
+       [
+        103.88,
+        9.0
+       ],
+       [
+        103.88,
+        35.0
+       ],
+       [
+        9.0,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "poly-5c75f8",
+      "svg_id": "poly-5c75f8",
+      "type": "polygon",
+      "part": "data",
+      "xy": [
+       [
+        94.875,
+        0.0
+       ],
+       [
+        173.25,
+        0.0
+       ],
+       [
+        173.25,
+        26.0
+       ],
+       [
+        94.875,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        9.0
+       ],
+       [
+        182.25,
+        9.0
+       ],
+       [
+        182.25,
+        35.0
+       ],
+       [
+        103.88,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "poly-bc1f60",
+      "svg_id": "poly-bc1f60",
+      "type": "polygon",
+      "part": "data",
+      "xy": [
+       [
+        251.625,
+        36.0
+       ],
+       [
+        330.0,
+        36.0
+       ],
+       [
+        330.0,
+        62.0
+       ],
+       [
+        251.625,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        45.0
+       ],
+       [
+        339.0,
+        45.0
+       ],
+       [
+        339.0,
+        71.0
+       ],
+       [
+        260.62,
+        71.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-24d90c",
+      "svg_id": "seg-24d90c",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        173.25,
+        0.0
+       ],
+       [
+        251.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        9.0
+       ],
+       [
+        260.62,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-27b988",
+      "svg_id": "seg-27b988",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        0.0,
+        26.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        35.0
+       ],
+       [
+        9.0,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-29a335",
+      "svg_id": "seg-29a335",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        36.0
+       ],
+       [
+        251.625,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        45.0
+       ],
+       [
+        260.62,
+        71.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-2bf07b",
+      "svg_id": "seg-2bf07b",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        173.25,
+        0.0
+       ],
+       [
+        173.25,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        9.0
+       ],
+       [
+        182.25,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-30699c",
+      "svg_id": "seg-30699c",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        26.0
+       ],
+       [
+        251.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        35.0
+       ],
+       [
+        260.62,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-3c1525",
+      "svg_id": "seg-3c1525",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        0.0,
+        62.0
+       ],
+       [
+        0.0,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        71.0
+       ],
+       [
+        9.0,
+        45.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-3c7dad",
+      "svg_id": "seg-3c7dad",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        62.0
+       ],
+       [
+        251.625,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        71.0
+       ],
+       [
+        260.62,
+        45.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-433483",
+      "svg_id": "seg-433483",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        330.0,
+        62.0
+       ],
+       [
+        251.625,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        71.0
+       ],
+       [
+        260.62,
+        71.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-4e3f39",
+      "svg_id": "seg-4e3f39",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        36.0
+       ],
+       [
+        330.0,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        45.0
+       ],
+       [
+        339.0,
+        45.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-65fea5",
+      "svg_id": "seg-65fea5",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        94.875,
+        26.0
+       ],
+       [
+        0.0,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        35.0
+       ],
+       [
+        9.0,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-6ab4bd",
+      "svg_id": "seg-6ab4bd",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        26.0
+       ],
+       [
+        173.25,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        35.0
+       ],
+       [
+        182.25,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-6c792a",
+      "svg_id": "seg-6c792a",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        0.0
+       ],
+       [
+        251.625,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        9.0
+       ],
+       [
+        260.62,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-6dad3a",
+      "svg_id": "seg-6dad3a",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        94.875,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        9.0
+       ],
+       [
+        103.88,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-81316d",
+      "svg_id": "seg-81316d",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        330.0,
+        26.0
+       ],
+       [
+        251.625,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        35.0
+       ],
+       [
+        260.62,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-a5ebb7",
+      "svg_id": "seg-a5ebb7",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        94.875,
+        0.0
+       ],
+       [
+        94.875,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        9.0
+       ],
+       [
+        103.88,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-aabe43",
+      "svg_id": "seg-aabe43",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        173.25,
+        26.0
+       ],
+       [
+        173.25,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        35.0
+       ],
+       [
+        182.25,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-ac3d4d",
+      "svg_id": "seg-ac3d4d",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        62.0
+       ],
+       [
+        0.0,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        71.0
+       ],
+       [
+        9.0,
+        71.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-b294db",
+      "svg_id": "seg-b294db",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        0.0,
+        36.0
+       ],
+       [
+        251.625,
+        36.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        45.0
+       ],
+       [
+        260.62,
+        45.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-c3020d",
+      "svg_id": "seg-c3020d",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        330.0,
+        0.0
+       ],
+       [
+        330.0,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        9.0
+       ],
+       [
+        339.0,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-cfe3d6",
+      "svg_id": "seg-cfe3d6",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        94.875,
+        26.0
+       ],
+       [
+        94.875,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        35.0
+       ],
+       [
+        103.88,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-d98784",
+      "svg_id": "seg-d98784",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        94.875,
+        0.0
+       ],
+       [
+        173.25,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        103.88,
+        9.0
+       ],
+       [
+        182.25,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-dd6570",
+      "svg_id": "seg-dd6570",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        330.0,
+        36.0
+       ],
+       [
+        330.0,
+        62.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        339.0,
+        45.0
+       ],
+       [
+        339.0,
+        71.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-e47675",
+      "svg_id": "seg-e47675",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        251.625,
+        0.0
+       ],
+       [
+        330.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        260.62,
+        9.0
+       ],
+       [
+        339.0,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-e47a3b",
+      "svg_id": "seg-e47a3b",
+      "type": "segment",
+      "part": "edge",
+      "xy": [
+       [
+        173.25,
+        26.0
+       ],
+       [
+        94.875,
+        26.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        182.25,
+        35.0
+       ],
+       [
+        103.88,
+        35.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-poly-0b51e3",
+      "svg_id": "lbl-poly-0b51e3",
+      "type": "label",
+      "part": "value",
+      "name": "poly-0b51e3",
+      "text": "61",
+      "xy": [
+       125.8125,
+       52.24
+      ],
+      "svg_xy": [
+       134.81,
+       61.24
+      ],
+      "bbox": [
+       127.85,
+       51.88,
+       141.77,
+       64.12
+      ],
+      "for": "poly-0b51e3",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-poly-3af608",
+      "svg_id": "lbl-poly-3af608",
+      "type": "label",
+      "part": "value",
+      "name": "poly-3af608",
+      "text": "x",
+      "xy": [
+       290.8125,
+       16.78
+      ],
+      "svg_xy": [
+       299.81,
+       25.78
+      ],
+      "bbox": [
+       295.75,
+       14.86,
+       303.87,
+       29.14
+      ],
+      "for": "poly-3af608",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-poly-4a1f4c",
+      "svg_id": "lbl-poly-4a1f4c",
+      "type": "label",
+      "part": "value",
+      "name": "poly-4a1f4c",
+      "text": "x",
+      "xy": [
+       212.4375,
+       16.78
+      ],
+      "svg_xy": [
+       221.44,
+       25.78
+      ],
+      "bbox": [
+       217.38,
+       14.86,
+       225.5,
+       29.14
+      ],
+      "for": "poly-4a1f4c",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-poly-551a8e",
+      "svg_id": "lbl-poly-551a8e",
+      "type": "label",
+      "part": "value",
+      "name": "poly-551a8e",
+      "text": "23",
+      "xy": [
+       47.4375,
+       16.24
+      ],
+      "svg_xy": [
+       56.44,
+       25.24
+      ],
+      "bbox": [
+       49.48,
+       15.88,
+       63.4,
+       28.12
+      ],
+      "for": "poly-551a8e",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-poly-5c75f8",
+      "svg_id": "lbl-poly-5c75f8",
+      "type": "label",
+      "part": "value",
+      "name": "poly-5c75f8",
+      "text": "x",
+      "xy": [
+       134.0625,
+       16.78
+      ],
+      "svg_xy": [
+       143.06,
+       25.78
+      ],
+      "bbox": [
+       139.0,
+       14.86,
+       147.12,
+       29.14
+      ],
+      "for": "poly-5c75f8",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-poly-bc1f60",
+      "svg_id": "lbl-poly-bc1f60",
+      "type": "label",
+      "part": "value",
+      "name": "poly-bc1f60",
+      "text": "x",
+      "xy": [
+       290.8125,
+       52.78
+      ],
+      "svg_xy": [
+       299.81,
+       61.78
+      ],
+      "bbox": [
+       295.75,
+       50.86,
+       303.87,
+       65.14
+      ],
+      "for": "poly-bc1f60",
+      "role": "context",
+      "display": "initial"
+     }
+    ],
+    "relations": [
+     {
+      "id": "r-statement-3x2361",
+      "type": "statement",
+      "role": "given",
+      "text": "הנתונים שבשאלה: $3$, $x$, $23$, $61$",
+      "objects": []
+     },
+     {
+      "id": "r-find",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q3a",
+      "quantity": "value",
+      "what": "המשוואה",
+      "text": "הערך המשוואה",
+      "objects": []
+     },
+     {
+      "id": "r-find-x",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q3c",
+      "of": "x",
+      "quantity": "variable",
+      "text": "ערך x",
+      "objects": []
+     },
+     {
+      "id": "r-find-2",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q3d",
+      "quantity": "value",
+      "what": "הסיפור",
+      "text": "הערך הסיפור",
+      "objects": []
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q3_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   }
+  }
+ ],
  "visuals": [
   {
    "schema_version": "visual-model/v1",
@@ -3368,111 +5581,6 @@
     ],
     "show": [
      "q2_table"
-    ],
-    "highlight": [],
-    "show_aux": []
-   },
-   "svg": null
-  },
-  {
-   "schema_version": "visual-model/v1",
-   "id": "q3_table",
-   "kind": "table",
-   "visual_support": "partial",
-   "question": "q3",
-   "objects": [
-    {
-     "id": "q3_table-r1c1",
-     "type": "cell",
-     "row": 1,
-     "col": 1,
-     "value": "עליון",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r1c2",
-     "type": "cell",
-     "row": 1,
-     "col": 2,
-     "value": "$x$",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r1c3",
-     "type": "cell",
-     "row": 1,
-     "col": 3,
-     "value": "$x$",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r1c4",
-     "type": "cell",
-     "row": 1,
-     "col": 4,
-     "value": "$x$",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r1c5",
-     "type": "cell",
-     "row": 1,
-     "col": 5,
-     "value": "$23$",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r2c1",
-     "type": "cell",
-     "row": 2,
-     "col": 1,
-     "value": "תחתון",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r2c2",
-     "type": "cell",
-     "row": 2,
-     "col": 2,
-     "value": "$x$",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q3_table-r2c3",
-     "type": "cell",
-     "row": 2,
-     "col": 3,
-     "value": "$61$",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    }
-   ],
-   "relations": [],
-   "highlight_given": [],
-   "aux": [],
-   "actions": {
-    "allowed": [
-     "show",
-     "highlight",
-     "show_aux"
-    ],
-    "show": [
-     "q3_table"
     ],
     "highlight": [],
     "show_aux": []

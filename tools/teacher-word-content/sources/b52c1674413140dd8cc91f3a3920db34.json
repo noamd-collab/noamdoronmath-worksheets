@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "de45dadddc07509af112038bd9186e86ef507837213c25d70c202cc8eb85e686",
-  "answerSourceSha256": "f7b3fdec5ebb55b172937d9bc9b19294627831c4bea6b25afda50bda47831d5c",
-  "nativeSha256": "a16993b3c2246a7bfbad14e3b485663ad8f7f61e7a42411630631e2028b8482c",
+  "sourceSha256": "d9a51b0f4b124c1fff153849f31a7b0f55fbefc72b68c8dc4cfb56bb732abbcf",
+  "answerSourceSha256": "d9a51b0f4b124c1fff153849f31a7b0f55fbefc72b68c8dc4cfb56bb732abbcf",
+  "nativeSha256": "f76ba34b8d07fc685bd93c86c20e67b15a069215e62503f5b413574cd1fbab4a",
   "questions": {
     "1": {
       "id": "b52c1674413140dd8cc91f3a3920db34:1",
@@ -309,7 +309,7 @@
       "grade": 8,
       "topic": "דיאגרמת עוגה",
       "levelLabel": "רמת מצוינות",
-      "text": "רוצים לבנות דיאגרמת עוגה של שלוש קבוצות, כך שהזווית של כל קבוצה תהיה גדולה ב־42 מעלות מזו של הקבוצה הקטנה ממנה.",
+      "text": "רוצים לבנות דיאגרמת עוגה של שלוש קבוצות, כך שכל זווית תהיה גדולה ב־42 מעלות מן הזווית הקודמת לה בגודלה.",
       "figure": {
         "url": "/noam-ai/native/G8-T30/c/figures/q7_head.svg",
         "sha256": "fdc294f9a050f096f6b2944bd30194eb0b65f0628f77401d8bb5ecae007fa573"

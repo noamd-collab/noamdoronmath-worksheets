@@ -1140,9 +1140,9 @@
      ]
     },
     {
-     "text": "AB = 10",
+     "text": "AC = 10",
      "type": "length",
-     "of": "AB",
+     "of": "AC",
      "value": 10,
      "unit": "ס״מ"
     },
@@ -1250,7 +1250,7 @@
   {
    "id": "q3",
    "label": 3,
-   "text": "המשולשים שסביב $O$ שווי־צלעות, אינם חופפים בפנים ומכסים בדיוק את הסיבוב. $OA=4$ ס״מ. כל שתי אותיות רצופות על הגבול מחוברות ל־$O$.",
+   "text": "המשולשים שסביב $O$ שווי־צלעות, אין להם חלק פנימי משותף, והם מכסים בדיוק את כל הזווית סביב $O$ ($360°$). $OA=4$ ס״מ. כל שתי אותיות רצופות על הגבול מחוברות ל־$O$.",
    "figure_id": "q3_head",
    "given": [
     {
@@ -1911,7 +1911,7 @@
     {
      "id": "q7d",
      "label": "ד",
-     "text": "בסיס באורך $l$ ס״מ מחולק למספר כלשהו של חלקים חיוביים, ועליהם בנויים משולשים שווי־צלעות באותו צד. הביעו את אורך המסלול העובר בשתי הצלעות שמחוץ לבסיס של כל חלק. הוכיחו שאין תלות במספר החלקים או בגודלם.",
+     "text": "בסיס באורך $a$ ס״מ מחולק למספר כלשהו של חלקים חיוביים, ועליהם בנויים משולשים שווי־צלעות באותו צד. הביעו את אורך המסלול העובר בשתי הצלעות שמחוץ לבסיס של כל חלק. הוכיחו שאין תלות במספר החלקים או בגודלם.",
      "figure_id": "q7_head",
      "given": [],
      "to_prove": [
@@ -2039,7 +2039,7 @@
   {
    "id": "q9",
    "label": 9,
-   "text": "ב־$△ABC$ נתון $AB=AC$ וכן $∠BAC=60°$. אפשר להשתמש בעובדה: במשולש שווה־שוקיים זוויות הבסיס שוות; ולהפך, מול זוויות שוות מונחות צלעות שוות.",
+   "text": "ב־$△ABC$ נתון $AB=AC$ וכן $∠BAC=60°$. אפשר להשתמש בעובדה: במשולש שווה־שוקיים שתי הזוויות שמול השוקיים שוות; ולהפך, מול זוויות שוות מונחות צלעות שוות.",
    "figure_id": "q9_head",
    "given": [
     {
@@ -2210,9 +2210,9 @@
      ]
     },
     {
-     "text": "AB = 9",
+     "text": "AC = 9",
      "type": "length",
-     "of": "AB",
+     "of": "AC",
      "value": 9,
      "unit": "ס״מ"
     },
@@ -2486,7 +2486,7 @@
     {
      "id": "q12a",
      "label": "א",
-     "text": "הציעו לשלול את הבנייה בטענה שחוצה זווית חייב להיות ניצב. בדקו את ההצעה: בחרו $∠BAD=25°$ ושחזרו את זוויות הבסיס כדי לבסס הכרעה.",
+     "text": "תלמיד טען שהבנייה בלתי אפשרית, כי חוצה זווית חייב להיות מאונך לצלע שמולו. בדקו את טענתו: בחרו $∠BAD=25°$ ומצאו את $∠ABC$ ואת $∠ACB$ כדי לבסס הכרעה.",
      "figure_id": null,
      "given": [],
      "to_prove": [
@@ -2503,7 +2503,7 @@
     {
      "id": "q12b",
      "label": "ב",
-     "text": "במקום הבחירה המספרית, סמנו $∠BAD=t°$. הביעו את זוויות הבסיס ומצאו אילו ערכי $t$ מאפשרים משולש לא מנוון.",
+     "text": "במקום הבחירה המספרית, סמנו $∠BAD=t°$. הביעו את $∠ABC$ ואת $∠ACB$ ומצאו אילו ערכי $t$ מאפשרים משולש לא מנוון.",
      "figure_id": null,
      "given": [],
      "to_prove": [
@@ -2520,7 +2520,7 @@
     {
      "id": "q12c",
      "label": "ג",
-     "text": "כעת מותר לשנות את תנאי הזווית בנקודה $D$. איזו מידה דרושה כדי שהחוצה יהיה ניצב? הראו שבמקרה זה זוויות הבסיס שוות; מדוע הדבר מתאים למשולש שווה־צלעות?",
+     "text": "כעת מותר לשנות את תנאי הזווית בנקודה $D$. איזו מידה דרושה כדי שהחוצה יהיה ניצב? הראו שבמקרה זה $∠ABC=∠ACB$; מדוע הדבר מתאים למשולש שווה־צלעות?",
      "figure_id": null,
      "given": [],
      "to_prove": [
@@ -2569,7 +2569,7 @@
   {
    "id": "q13",
    "label": 13,
-   "text": "המשולשים $△ABC$ ו־$△ADE$ שווי־צלעות. הנקודות $D,E$ נמצאות בפנים הצלעות $AB,AC$ בהתאמה. הקטע $DE$ מחלק את הגדול למשולש ולמרובע. נתון $AB=15$ ס״מ ו־$AD=6$ ס״מ.",
+   "text": "המשולשים $△ABC$ ו־$△ADE$ שווי־צלעות. הנקודות $D,E$ נמצאות בפנים הצלעות $AB,AC$ בהתאמה. הקטע $DE$ מחלק את הגדול למשולש ולמרובע. נתון $BC=15$ ס״מ ו־$AD=6$ ס״מ.",
    "figure_id": "q13_head",
    "given": [
     {
@@ -2591,9 +2591,9 @@
      ]
     },
     {
-     "text": "AB = 15",
+     "text": "BC = 15",
      "type": "length",
-     "of": "AB",
+     "of": "BC",
      "value": 15,
      "unit": "ס״מ"
     },
@@ -4333,25 +4333,25 @@
       ]
      },
      {
-      "svg_id": "lbl-AB",
+      "svg_id": "lbl-AC",
       "kind": "label",
       "role": "value",
-      "name": "AB",
+      "name": "AC",
       "text": "10",
-      "for": "AB",
+      "for": "AC",
       "xy": [
-       3.92,
-       0.623538
+       1.876462,
+       5.410127
       ],
       "svg_xy": [
-       62.53,
-       121.08
+       39.53,
+       67.19
       ],
       "ink_box": [
-       54.41,
-       110.16,
-       70.65,
-       124.44
+       31.41,
+       56.27,
+       47.65,
+       70.55
       ]
      },
      {
@@ -4491,7 +4491,7 @@
    "constraints": [
     {
      "type": "length",
-     "of": "AB",
+     "of": "AC",
      "value": 10,
      "status": "given"
     },
@@ -4521,7 +4521,7 @@
     },
     {
      "type": "length",
-     "of": "AB",
+     "of": "AC",
      "value": 10,
      "unit": "ס״מ",
      "status": "given"
@@ -4969,27 +4969,27 @@
       "display": "initial"
      },
      {
-      "id": "lbl-AB",
-      "svg_id": "lbl-AB",
+      "id": "lbl-AC",
+      "svg_id": "lbl-AC",
       "type": "label",
       "part": "value",
-      "name": "AB",
+      "name": "AC",
       "text": "10",
       "xy": [
-       3.92,
-       0.623538
+       1.876462,
+       5.410127
       ],
       "svg_xy": [
-       62.53,
-       121.08
+       39.53,
+       67.19
       ],
       "bbox": [
-       54.41,
-       110.16,
-       70.65,
-       124.44
+       31.41,
+       56.27,
+       47.65,
+       70.55
       ],
-      "for": "AB",
+      "for": "AC",
       "role": "context",
       "display": "initial"
      },
@@ -5176,14 +5176,13 @@
       "svg_id": null
      },
      {
-      "id": "hl-length-A-B-10",
+      "id": "hl-length-A-C-10",
       "type": "overlay_mark",
-      "for": "r-length-A-B-10",
+      "for": "r-length-A-C-10",
       "value": 10,
       "mark": "length",
       "on": [
-       "pt-A",
-       "pt-B"
+       "seg-AC"
       ],
       "role": "given",
       "display": "given_highlight",
@@ -5259,19 +5258,20 @@
       "highlight": "hl-equal_length-D-E-F"
      },
      {
-      "id": "r-length-A-B-10",
+      "id": "r-length-A-C-10",
       "type": "length",
       "role": "given",
-      "of": "AB",
+      "of": "AC",
       "value": 10,
       "unit": "ס״מ",
-      "text": "AB = 10",
+      "text": "AC = 10",
       "objects": [
        "pt-A",
-       "pt-B"
+       "pt-C",
+       "seg-AC"
       ],
       "measured": true,
-      "highlight": "hl-length-A-B-10"
+      "highlight": "hl-length-A-C-10"
      },
      {
       "id": "r-length-D-E-10",
@@ -5377,7 +5377,7 @@
     "highlight_given": [
      "r-equal_length-A-B-C",
      "r-equal_length-D-E-F",
-     "r-length-A-B-10",
+     "r-length-A-C-10",
      "r-length-D-E-10",
      "r-length-B-D-4"
     ],
@@ -5394,7 +5394,7 @@
      "highlight": [
       "r-equal_length-A-B-C",
       "r-equal_length-D-E-F",
-      "r-length-A-B-10",
+      "r-length-A-C-10",
       "r-length-D-E-10",
       "r-length-B-D-4"
      ],
@@ -13299,25 +13299,25 @@
       ]
      },
      {
-      "svg_id": "lbl-AB",
+      "svg_id": "lbl-AC",
       "kind": "label",
       "role": "value",
-      "name": "AB",
+      "name": "AC",
       "text": "9",
-      "for": "AB",
+      "for": "AC",
       "xy": [
-       4.073116,
-       0.739385
+       1.823116,
+       4.636499
       ],
       "svg_xy": [
-       69.35,
-       118.85
+       41.21,
+       70.1
       ],
       "ink_box": [
-       65.29,
-       107.93,
-       73.41,
-       122.21
+       37.15,
+       59.18,
+       45.27,
+       73.46
       ]
      },
      {
@@ -13457,7 +13457,7 @@
    "constraints": [
     {
      "type": "length",
-     "of": "AB",
+     "of": "AC",
      "value": 9,
      "status": "given"
     },
@@ -13487,7 +13487,7 @@
     },
     {
      "type": "length",
-     "of": "AB",
+     "of": "AC",
      "value": 9,
      "unit": "ס״מ",
      "status": "given"
@@ -13983,27 +13983,27 @@
       "display": "initial"
      },
      {
-      "id": "lbl-AB",
-      "svg_id": "lbl-AB",
+      "id": "lbl-AC",
+      "svg_id": "lbl-AC",
       "type": "label",
       "part": "value",
-      "name": "AB",
+      "name": "AC",
       "text": "9",
       "xy": [
-       4.073116,
-       0.739385
+       1.823116,
+       4.636499
       ],
       "svg_xy": [
-       69.35,
-       118.85
+       41.21,
+       70.1
       ],
       "bbox": [
-       65.29,
-       107.93,
-       73.41,
-       122.21
+       37.15,
+       59.18,
+       45.27,
+       73.46
       ],
-      "for": "AB",
+      "for": "AC",
       "role": "context",
       "display": "initial"
      },
@@ -14190,14 +14190,13 @@
       "svg_id": null
      },
      {
-      "id": "hl-length-A-B-9",
+      "id": "hl-length-A-C-9",
       "type": "overlay_mark",
-      "for": "r-length-A-B-9",
+      "for": "r-length-A-C-9",
       "value": 9,
       "mark": "length",
       "on": [
-       "pt-A",
-       "pt-B"
+       "seg-AC"
       ],
       "role": "given",
       "display": "given_highlight",
@@ -14273,19 +14272,20 @@
       "highlight": "hl-equal_length-D-E-F"
      },
      {
-      "id": "r-length-A-B-9",
+      "id": "r-length-A-C-9",
       "type": "length",
       "role": "given",
-      "of": "AB",
+      "of": "AC",
       "value": 9,
       "unit": "ס״מ",
-      "text": "AB = 9",
+      "text": "AC = 9",
       "objects": [
        "pt-A",
-       "pt-B"
+       "pt-C",
+       "seg-AC"
       ],
       "measured": true,
-      "highlight": "hl-length-A-B-9"
+      "highlight": "hl-length-A-C-9"
      },
      {
       "id": "r-length-D-E-9",
@@ -14365,7 +14365,7 @@
     "highlight_given": [
      "r-equal_length-A-B-C",
      "r-equal_length-D-E-F",
-     "r-length-A-B-9",
+     "r-length-A-C-9",
      "r-length-D-E-9",
      "r-length-B-D-3"
     ],
@@ -14382,7 +14382,7 @@
      "highlight": [
       "r-equal_length-A-B-C",
       "r-equal_length-D-E-F",
-      "r-length-A-B-9",
+      "r-length-A-C-9",
       "r-length-D-E-9",
       "r-length-B-D-3"
      ],
@@ -18292,28 +18292,6 @@
       ]
      },
      {
-      "svg_id": "lbl-AB",
-      "kind": "label",
-      "role": "value",
-      "name": "AB",
-      "text": "15",
-      "for": "AB",
-      "xy": [
-       2.814693,
-       7.035191
-      ],
-      "svg_xy": [
-       54.99,
-       108.02
-      ],
-      "ink_box": [
-       46.87,
-       97.1,
-       63.11,
-       111.38
-      ]
-     },
-     {
       "svg_id": "lbl-AD",
       "kind": "label",
       "role": "value",
@@ -18355,6 +18333,28 @@
        179.31,
        17.12,
        193.59
+      ]
+     },
+     {
+      "svg_id": "lbl-BC",
+      "kind": "label",
+      "role": "value",
+      "name": "BC",
+      "text": "15",
+      "for": "BC",
+      "xy": [
+       7.5,
+       0.821538
+      ],
+      "svg_xy": [
+       115.9,
+       188.79
+      ],
+      "ink_box": [
+       107.78,
+       177.87,
+       124.02,
+       192.15
       ]
      },
      {
@@ -18446,14 +18446,14 @@
     },
     {
      "type": "length",
-     "of": "AB",
-     "value": 15,
+     "of": "AD",
+     "value": 6,
      "status": "given"
     },
     {
      "type": "length",
-     "of": "AD",
-     "value": 6,
+     "of": "BC",
+     "value": 15,
      "status": "given"
     },
     {
@@ -18496,7 +18496,7 @@
     },
     {
      "type": "length",
-     "of": "AB",
+     "of": "BC",
      "value": 15,
      "unit": "ס״מ",
      "status": "given"
@@ -18799,31 +18799,6 @@
       "display": "initial"
      },
      {
-      "id": "lbl-AB",
-      "svg_id": "lbl-AB",
-      "type": "label",
-      "part": "value",
-      "name": "AB",
-      "text": "15",
-      "xy": [
-       2.814693,
-       7.035191
-      ],
-      "svg_xy": [
-       54.99,
-       108.02
-      ],
-      "bbox": [
-       46.87,
-       97.1,
-       63.11,
-       111.38
-      ],
-      "for": "AB",
-      "role": "context",
-      "display": "initial"
-     },
-     {
       "id": "lbl-AD",
       "svg_id": "lbl-AD",
       "type": "label",
@@ -18870,6 +18845,31 @@
        193.59
       ],
       "for": "B",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-BC",
+      "svg_id": "lbl-BC",
+      "type": "label",
+      "part": "value",
+      "name": "BC",
+      "text": "15",
+      "xy": [
+       7.5,
+       0.821538
+      ],
+      "svg_xy": [
+       115.9,
+       188.79
+      ],
+      "bbox": [
+       107.78,
+       177.87,
+       124.02,
+       192.15
+      ],
+      "for": "BC",
       "role": "context",
       "display": "initial"
      },
@@ -18981,13 +18981,13 @@
       "svg_id": null
      },
      {
-      "id": "hl-length-A-B-15",
+      "id": "hl-length-B-C-15",
       "type": "overlay_mark",
-      "for": "r-length-A-B-15",
+      "for": "r-length-B-C-15",
       "value": 15,
       "mark": "length",
       "on": [
-       "seg-AB"
+       "seg-BC"
       ],
       "role": "given",
       "display": "given_highlight",
@@ -19050,20 +19050,20 @@
       "highlight": "hl-equal_length-A-D-E"
      },
      {
-      "id": "r-length-A-B-15",
+      "id": "r-length-B-C-15",
       "type": "length",
       "role": "given",
-      "of": "AB",
+      "of": "BC",
       "value": 15,
       "unit": "ס״מ",
-      "text": "AB = 15",
+      "text": "BC = 15",
       "objects": [
-       "pt-A",
        "pt-B",
-       "seg-AB"
+       "pt-C",
+       "seg-BC"
       ],
       "measured": true,
-      "highlight": "hl-length-A-B-15"
+      "highlight": "hl-length-B-C-15"
      },
      {
       "id": "r-length-A-D-6",
@@ -19171,7 +19171,7 @@
     "highlight_given": [
      "r-equal_length-A-B-C",
      "r-equal_length-A-D-E",
-     "r-length-A-B-15",
+     "r-length-B-C-15",
      "r-length-A-D-6"
     ],
     "aux": [],
@@ -19187,7 +19187,7 @@
      "highlight": [
       "r-equal_length-A-B-C",
       "r-equal_length-A-D-E",
-      "r-length-A-B-15",
+      "r-length-B-C-15",
       "r-length-A-D-6"
      ],
      "show_aux": []
