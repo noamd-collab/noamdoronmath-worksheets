@@ -14,7 +14,7 @@ const pageUrl = new URL('../src/pages/webinar.astro', import.meta.url);
 const page = readFileSync(pageUrl, 'utf8');
 const banner = readFileSync(new URL('../src/components/WebinarBanner.astro', import.meta.url), 'utf8');
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScRWIxicTIaUHAX70vbe3rgO374O3MBzvaWk0Q-nqFwhsymdw/viewform';
-const WHEN = 'יום רביעי 23.12 · 20:30 · Google Meet · חינם';
+const WHEN = 'יום רביעי 23.12 · 20:15 · Google Meet · חינם';
 
 function pageGlobKeysFromDisk(): string[] {
   const dir = fileURLToPath(new URL('../src/pages', import.meta.url));
