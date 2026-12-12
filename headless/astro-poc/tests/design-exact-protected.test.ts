@@ -305,8 +305,14 @@ function beforeWhatsappRemoval(file: string, content: string): string {
       assert.equal(content.split(current).length, 2, 'one exact direct tools nav hunk');
       content = content.replace(current, previous);
     }
-    // Only undo the header mount and the two cache keys before applying the historical checks.
+    // Only undo the header mount, the public-menu button, and the two cache keys
+    // before applying the historical checks. The button landed with the live
+    // Noam AI release and is not part of the older WhatsApp candidate bytes.
     const headerChanges = [
+      [
+        '      <button type="button" class="exact-nav-noam-ai" data-noam-ai-open aria-expanded="false" aria-controls="noam-site-companion-panel">\n        <img src="/design-exact/assets/avatar/ramzi-A-idle.svg" alt="" width="22" height="22">\n        <bdi dir="ltr" lang="en">Noam AI</bdi>\n      </button>\n',
+        '',
+      ],
       ['    <span data-noam-ai-launch-slot></span>\n', ''],
       ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
       ['noam-site-companion.js?v=20261130-middle-grades', 'noam-site-companion.js'],
