@@ -1,4 +1,4 @@
-/** AI webinar strip, Wednesday 23 Dec 2026, 20:30 Israel. Hides at 21:15. */
+/** AI webinar strip, Wednesday 23 Dec 2026, 20:15 Israel. Hides at 21:15. */
 export const WEBINAR_REGISTER_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScRWIxicTIaUHAX70vbe3rgO374O3MBzvaWk0Q-nqFwhsymdw/viewform';
 export const WEBINAR_HIDE_AFTER = '2026-12-23T21:15:00+02:00';
 export const WEBINAR_HIDE_AFTER_MS = Date.parse(WEBINAR_HIDE_AFTER);

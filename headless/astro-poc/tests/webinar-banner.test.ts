@@ -151,7 +151,7 @@ describe('webinar banner markup', () => {
     assert.match(source, /וובינר חינמי בלייב:/);
     assert.match(source, /למורים למתמטיקה — ישר מהשטח/);
     assert.match(source, /יום רביעי <bdi dir="ltr">23\.12<\/bdi>/);
-    assert.match(source, /<bdi dir="ltr">20:30<\/bdi>/);
+    assert.match(source, /<bdi dir="ltr">20:15<\/bdi>/);
     assert.match(source, /class="meet">Google Meet<\/bdi>/);
     assert.match(source, /לשמירת מקום בחינם/);
     assert.match(source, /מספר המקומות מוגבל/);
@@ -159,7 +159,7 @@ describe('webinar banner markup', () => {
     assert.match(source, /target="_blank"/);
     assert.match(source, /rel="noopener"/);
     assert.match(source, /data-hide-after=\{WEBINAR_HIDE_AFTER\}/);
-    assert.doesNotMatch(source, /15\.12|20:15|בלי פאניקה|הרשמה בקרוב|#webinar-register/);
+    assert.doesNotMatch(source, /15\.12|20:30|בלי פאניקה|הרשמה בקרוב|#webinar-register/);
     assert.match(source, /בס\u05F4ד/);
     assert.match(source, /aria-label="סגירת הבאנר"/);
     assert.match(source, /\.dismiss\{[^}]*width:44px;height:44px/);
@@ -207,7 +207,7 @@ describe('webinar banner markup', () => {
     assert.match(banner.textContent || '', /וובינר חינמי בלייב:/);
     assert.match(banner.textContent || '', /יום רביעי/);
     assert.match(banner.textContent || '', /23\.12/);
-    assert.match(banner.textContent || '', /20:30/);
+    assert.match(banner.textContent || '', /20:15/);
     assert.match(banner.textContent || '', /Google Meet/);
     assert.match(banner.textContent || '', /מספר המקומות מוגבל/);
     assert.equal(banner.textContent?.includes('מקומות אחרונים'), false);
