@@ -428,6 +428,7 @@ def _notation_contract_for_grade(
     require_integer_answers: bool = False,
     is_pythagoras_20: bool = False,
     coordinate_plane_only: bool = False,
+    analytic_graphs: bool = False,
 ) -> dict:
     band_contract = {
         "addressing": "פנייה ברבים בלבד (חשבו:, פתרו:, מצאו:, השוו:).",
@@ -463,7 +464,29 @@ def _notation_contract_for_grade(
             if grade >= 7
             else ""
         )
-        if grade >= 7 and coordinate_plane_only:
+        if grade >= 8 and analytic_graphs:
+            sketch_cnt = max(1, (question_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
+            quad_clause = (
+                "לפתרון משוואה ריבועית (חיתוך עם ציר x או חיתוך פרבולה וישר) השתמשו ב־task.kind='solve_quadratic' "
+                "(ולמשוואה ממעלה ראשונה ב־'solve_linear'). "
+                if grade >= 9
+                else "לפתרון משוואה ממעלה ראשונה השתמשו ב־task.kind='solve_linear'. "
+            )
+            band_contract["geometryContract"] = (
+                f"גרפים של פונקציות במערכת צירים (חוקי G83+G76): חובה שבכל {question_count} השאלות יהיה figure מסוג coordinate_plane עם curves "
+                f"(לפחות {min_figs} שאלות כאלה וכן בכל שאלות הרזרבה), או משימת סרטוט מילולי (drawing_from_words=true, בדיוק {sketch_cnt} שאלות בדף), "
+                "או טבלת ערכים (table, 1–2 שאלות) — לעולם לא שאלת טקסט ריקה! "
+                "כתבו תמיד 'סרטוט'/'סרטטו' (לעולם לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים'/'קדקוד הפרבולה'/'ציר סימטריה' "
+                "(לעולם לא 'קואורדינטה', 'אבסציסה', 'אורדינטה', 'מישור קרטזי'). "
+                "חובה: בכל שאלה עם גרף עקומה שבו נדרש חישוב אלגברי, הזזה, שיקוף או חיתוך — כתבו את משוואות הפונקציות במפורש בתוך hebrew_intro "
+                "בתוך סוגריים כפולים, למשל [[f(x) = x^2 - 4x + 3]], [[g(x) = -x^2 + 4]] או [[y = x - 1]]. "
+                "גוונו placement בין 'side' ל־'wide' (לפחות 2 'side' ולפחות 2 'wide'), והשתמשו ב־dashed_segments לציר סימטריה או הטלות. "
+                + quad_clause
+                + "ב־figure_measure (כגון coordinates, x_coordinate, y_coordinate) ציינו תמיד את אות הנקודה המסומנת ב־hebrew_prompt (למשל 'מצאו את שיעור ה־y של נקודת החיתוך C עם ציר ה־y.'). "
+                "ב־compare על גרף פונקציה הציגו math_display נקי כגון 'f(1) ___ f(3)', 'f(2) ___ g(2)' או 'f(-1) ___ 0' (והציבו את הערכים לחישוב ב־task.expression ו־task.rhs_expression); "
+                "לעולם אל תנפחו מספרים קבועים עם '+ 0', '- 0', '* 1', '0 * ...' או '0 - x^2' (כתבו '0', '3', '-1' ו־'-(-3)^2' ישירות!)."
+            )
+        elif grade >= 7 and coordinate_plane_only:
             sketch_cnt = max(1, (question_count * (20 if level == "b" else (15 if level == "a" else 10)) + 50) // 100)
             band_contract["geometryContract"] = (
                 f"מערכת צירים (חוקי G83): חובה שבכל {question_count} השאלות יהיה סרטוט coordinate_plane תקין, או משימת סרטוט מילולי (drawing_from_words=true), או טבלה — לעולם לא שאלת טקסט ריקה בלי figure, בלי table ובלי drawing_from_words! "
@@ -581,7 +604,16 @@ def _build_analytic_graph_slot_plan(lesson: dict, reserve_count: int = 4) -> dic
             f"Q16–Q17 (משימות סרטוט במילים, figure=null, drawing_from_words=true): כללו בדף בדיוק {sketch_cnt} שאלות סרטוט במילים ('סרטטו באותה מערכת צירים את הפרבולה... ואת הישר...') — וכל שאלה אחרת שאינה טבלה חייבת coordinate_plane תקין.",
             f"Q18–Q{q_count} (אתגר, is_challenge=true): בעיות פרבולה עם ישר הכוללות מציאת משולש/שטח בין נקודות חיתוך ונקודות צירים, ופתרון מערכות ממעלה שנייה (solve_quadratic).",
         ]
-    elif tid in ("g9r:quad_func_and_eq", "g9m:quad_partial", "g9r:quad_inequalities", "g9r:function_properties"):
+    elif tid == "g9r:function_properties":
+        slots = [
+            "Q1–Q4 (תכונות של גרף פונקציה — חיתוך עם הצירים, קדקוד/קיצון, ציר סימטריה, חיוביות ושליליות, עלייה וירידה, is_challenge=false): coordinate_plane עם curves=[{a,b,c,label:'f'}], ציר סימטריה ב־dashed_segments, נקודות A,B,C,V שלמות, ומשוואת הפרבולה ב־hebrew_intro בצורת [[f(x) = ...]]. שלבו figure_measure (עם שם הנקודה בפרומפט), solve_quadratic, evaluate ו־compare נקי (כגון math_display='f(1) ___ f(3)' או 'f(2) ___ 0').",
+            "Q5–Q8 (הזזה אנכית והזזה אופקית, placement='wide'/'side'): חובה לכלול לפחות 3 גרפים עם 2 עקומות באותה מערכת צירים curves=[{f}, {g}] המציגים את הפרבולה המקורית f ואת המוזזת g (למשל [[f(x) = x^2 - 4]] ו־[[g(x) = x^2 - 1]] להזזה אנכית, ו־[[f(x) = x^2]] ו־[[g(x) = x^2 - 4x + 4]] להזזה אופקית), עם קדקודים V,W ונקודות חיתוך שלמות, שאלות על שיעור הקדקוד החדש, חישוב ערכים והשוואה 'f(2) ___ g(2)'.",
+            "Q9–Q12 (שיקוף ביחס לציר ה־x וטרנספורמציות משולבות, placement='wide'/'side'): חובה לכלול לפחות 3 גרפים עם 2 עקומות curves=[{f}, {g}] שבהם g מתקבלת משיקוף של f ביחס לציר ה־x (כגון [[f(x) = x^2 - 4]] ו־[[g(x) = -x^2 + 4]], או [[f(x) = x^2 - 2x - 3]] ו־[[g(x) = -x^2 + 2x + 3]]), בדיקת נקודות משותפות על ציר ה־x, השוואת ערכי קיצון ושינוי תחומי עלייה/ירידה וחיוביות/שליליות.",
+            "Q13–Q15 (הקשר בין משוואות לגרף של פונקציה + טבלת ערכים): שאלה אחת עם table של ערכי f(x) ו־g(x) (כולל חישוב הפרשים/סכומים/ערכים מוזזים) ו־2 שאלות coordinate_plane עם curves (כולל פרבולה+ישר או שתי פרבולות ופתרון משוואה ב־solve_quadratic).",
+            f"Q16–Q17 (משימות סרטוט במילים, figure=null, drawing_from_words=true): בדיוק {sketch_cnt} שאלות סרטוט במילים ('סרטטו באותה מערכת צירים את הפרבולה [[f(x) = ...]] ואת הפרבולה המתקבלת מהזזה/שיקוף...') עם שאלות חישוב נלוות על קדקוד וחיתוכים.",
+            f"Q18–Q{q_count} (אתגר רב־שלבי, is_challenge=true): שילוב הזזה אנכית+אופקית ושיקוף על 2 עקומות curves=[f, g], מציאת נקודות חיתוך בין פרבולה לישר או שתי פרבולות (solve_quadratic עם פתרונות שלמים או חצאים יפים ללא שורשים אי־רציונליים מיותרים), וחישוב מרחקים ושטח משולש שקדקודיו קדקודי הפרבולות או נקודות החיתוך. הקפידו לחשב נכון את נוסחת ההזזה (למשל שיקוף של x^2-4 ואז הזזה p ימינה ו־k מעלה נותן -(x-p)^2+4+k) ולוודא שכל נקודה מסומנת (A,B,C,V,W) נמצאת במדויק על אחת העקומות!",
+        ]
+    elif tid in ("g9r:quad_func_and_eq", "g9m:quad_partial", "g9r:quad_inequalities"):
         slots = [
             "Q1–Q4 (פרבולה קדקודית וסטנדרטית — קדקוד, ציר סימטריה ונקודות חיתוך עם הצירים, is_challenge=false): coordinate_plane עם curves=[{a,b,c,label:'f'}], ציר סימטריה ב-dashed_segments, נקודות A,B,V,C — מציאת אפסים (solve_quadratic) וערך ב-evaluate.",
             "Q5–Q8 (פרבולה כלפי מעלה ומטה, שיפועים שונים ומרווחים שונים): a שונה (1, -1, 0.5, 2, -0.5), הצבה והשוואת ערכים, שטח משולש הנוצר מנקודות החיתוך עם הצירים.",
@@ -604,7 +636,9 @@ def _build_analytic_graph_slot_plan(lesson: dict, reserve_count: int = 4) -> dic
             f"בנו את {q_count} השאלות לפי המשפחות המדורגות עם גרפים אמיתיים ב-coordinate_plane ו-curves! "
             f"חוקי G83+G76+G77: חובה שבכל {q_count} השאלות יהיה coordinate_plane עם curves, או table (1–2 שאלות), או drawing_from_words=true (בדיוק {sketch_cnt} שאלות סרטוט). "
             "בחרו מקדמי פרבולה וישר כך שנקודות הקדקוד ונקודות החיתוך יהיו מספרים שלמים בתוך xr,yr (למשל xr=[-5,5], yr=[-6,6]) וגוונו מקדמים, צירים ונקודות בכל שאלה כדי לעבור את G76. "
-            "בכל משבצת עם figure, כתבו את משוואות העקומות בתוך hebrew_intro בצורת [[y = x^2 - 4x + 3]] / [[y = x - 1]]. "
+            "בכל משבצת עם figure, כתבו את משוואות העקומות במפורש בתוך hebrew_intro בצורת [[f(x) = x^2 - 4x + 3]] / [[g(x) = -x^2 + 4]] / [[y = x - 1]]. "
+            "בכל סעיף figure_measure ציינו את אות הנקודה המסומנת ב־hebrew_prompt (למשל 'מצאו את שיעור ה־y של נקודת החיתוך C עם ציר ה־y.'). "
+            "בסעיפי compare על פונקציה כתבו math_display נקי כגון 'f(1) ___ f(3)', 'f(2) ___ g(2)' או 'f(-1) ___ 0' (לעולם אל תוסיפו '+ 0', '* 1', '0 * ...' או '0 - x^2'). "
             "חובה לשלב לפחות 2 סרטוטים ב-placement='side' (למשל ישר או פרבולה פשוטה בחלון קומפקטי) ולפחות 2 ב-placement='wide'. "
             "מינוח תקני: 'מערכת צירים', 'שיעורי הנקודה', 'קדקוד הפרבולה', 'ציר סימטריה', 'סרטוט'/'סרטטו' (לעולם לא 'שרטוט', 'אבסציסה', 'אורדינטה'). "
             f"ב-reserves החזירו {reserve_count} שאלות עצמאיות עם coordinate_plane + curves (1 is_challenge=true ו-{reg_res} is_challenge=false)."
@@ -896,6 +930,22 @@ def build_cloud_request_body(
             "מספרים רגילים בסיפור בספרות בלבד ('12 יחידות', לא 'שתים עשרה'). "
             "אסור לשים בעברית ביטוי עם פעולה/יחס (24 : 6, 30%, 7^2, x+2=5), [[...]], HTML או LaTeX, ואסור פנייה ביחיד, מספור ('1.', 'א.') או תוויות ('שאלת רזרבה').\n"
         )
+    elif is_analytic_lesson and allow_figures and grade >= 8:
+        line1 = (
+            f"1. כמות ומבנה: החזר בדיוק {lesson['questionCount']} שאלות ב־questions לפי סדר המשפחות ב־analyticGraphSlotPlan "
+            f"(מהן 3 שאלות אתגר עם is_challenge=true בסוף ברמה גבוהה יותר), "
+            f"ועוד {reserve_count} שאלות רזרבה עצמאיות עם figure תקין מסוג coordinate_plane + curves "
+            f"(מהן שאלת אתגר אחת עם is_challenge=true ו־{max(0, reserve_count - 1)} רגילות עם is_challenge=false). "
+            f"בכל שאלה לפחות {min_items} סעיפים. כל סעיף חייב להשתייך לנושא.\n"
+        )
+        line2 = (
+            "2. עברית, משוואות ומינוח: בשדות hebrew_intro ו־hebrew_prompt כתוב עברית טבעית נקייה "
+            "(כתוב 'מערכת צירים', 'שיעורי הנקודה', 'קדקוד הפרבולה', 'ציר סימטריה', 'סרטוט'/'סרטטו' — לעולם לא 'שרטוט', 'קואורדינטה', 'אבסציסה', 'אורדינטה', 'מישור קרטזי'). "
+            "מספרים רגילים בסיפור בספרות בלבד. "
+            "בכל שאלה עם גרף עקומה שבו שואלים על חישוב ערכים, הזזות, שיקוף או חיתוכים, חובה לכתוב את משוואות העקומות במפורש בתוך hebrew_intro בתוך סוגריים כפולים, "
+            "למשל [[f(x) = x^2 - 4x + 3]], [[g(x) = -x^2 + 4]], [[y = x - 1]] או [[x = 2]]. "
+            "אסור HTML, אסור LaTeX, אסור פנייה ביחיד, אסור מספור ('1.', 'א.') ואסור תוויות ('שאלת רזרבה').\n"
+        )
     else:
         line1 = (
             f"1. כמות ומבנה: החזר בדיוק {lesson['questionCount']} שאלות ב־questions (מהן 3 שאלות אתגר עם is_challenge=true בסוף ברמה גבוהה יותר), "
@@ -905,18 +955,46 @@ def build_cloud_request_body(
             "2. עברית ומספרים: בשדות hebrew_intro ו־hebrew_prompt כתוב עברית טבעית נקייה. מספרים רגילים בסיפור בספרות בלבד ('45 מדבקות', לא 'ארבעים וחמש'). "
             "אסור לשים בעברית ביטוי עם פעולה/יחס (24 : 6, 30%, 7^2, x+2=5), [[...]], HTML או LaTeX, ואסור פנייה ביחיד, מספור ('1.', 'א.') או תוויות ('שאלת רזרבה').\n"
         )
+    if is_analytic_lesson and allow_figures and grade >= 8:
+        line4 = (
+            "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); "
+            "השוואה -> kind='compare' עם rhs_expression (למשל math_display='f(1) ___ f(3)' או 'f(-1) ___ 0' וערכי החישוב ב־expression ו־rhs_expression; "
+            "לעולם אל תכתבו '+ 0', '- 0', '* 1', '0 * ...' או '0 - x^2' — כתבו קבוע ישירות כמו '0' או '3' ומינוס אונארי כמו '-(-3)^2'); "
+            + ("משוואה ריבועית / חיתוך פרבולה -> kind='solve_quadratic', משוואה ליניארית -> kind='solve_linear'; " if grade >= 9 else "משוואה ליניארית -> kind='solve_linear'; ")
+            + "קריאה מגרף -> kind='figure_measure' עם figure תקין וציון אות הנקודה (A/B/C/V) ב־hebrew_prompt. "
+            "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל 'x^2 - 4*x + 3', '2*x - 1', לעולם לא '2x' ולא f(x)).\n"
+        )
+        line5 = (
+            "5. טבלאות וגרפים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ערך מוזז — לא שליפת תא בודד). "
+            "לגרפי פונקציות השתמשו ב־figure.kind='coordinate_plane' עם curves (1 או 2 עקומות f, g), dashed_segments לציר סימטריה ונקודות שלמות A,B,C,V,W.\n"
+        )
+    else:
+        line4 = (
+            "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); השוואה -> kind='compare' עם rhs_expression; "
+            "משוואה בחטיבה -> kind='solve_linear' (ביסודי נעלם חסר עם evaluate הפוך!); סרטוט -> kind='figure_measure' עם figure תקין. "
+            "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל '2*x = 14', '2*(x + 3) = 16', לעולם לא '2x').\n"
+        )
+        line5 = (
+            "5. טבלאות וסרטוטים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ממוצע — לא שליפת תא בודד). סרטוטים בגיאומטריה בלבד ('סרטוט', לא 'שרטוט') עם כל המידות כתובות בספרות בשאלה.\n"
+        )
+    line3 = (
+        "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2' או 'f(1) ___ f(3)'). "
+        "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
+        if (is_analytic_lesson and allow_figures and grade >= 8)
+        else (
+            "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2'). "
+            "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
+        )
+    )
     system_msg = (
         "אתה מחבר דפי עבודה במתמטיקה בעברית לפי תוכנית הלימודים הישראלית.\n"
         "החזר JSON תקני בלבד לפי הסכמה worksheet-cloud-pdf/v2.3 והקפד על כל הכללים:\n"
         + line1
         + line2
-        + "3. אפס הדלפת פתרון: בבעיה מילולית השאר math_display=\"\". מלא math_display רק בתרגיל/משוואה מפורשים או בהשוואה דו־אגפית ('18 : 3 ___ 12 : 2'). "
-        "אל תדפיס בתוך סעיף ערך שכבר התקבל כתשובה בסעיף קודם של אותה שאלה, ואין לכתוב שאלות של איתור טעות או תיקון תשובה נתונה.\n"
-        "4. משימה (task): חישוב -> kind='evaluate' (+ - * / ^ ו־sqrt(...), לעולם לא ^(1/2)); השוואה -> kind='compare' עם rhs_expression; "
-        "משוואה בחטיבה -> kind='solve_linear' (ביסודי נעלם חסר עם evaluate הפוך!); סרטוט -> kind='figure_measure' עם figure תקין. "
-        "בשדות task.expression ו־task.rhs_expression כתבו כפל במפורש עם '*' (למשל '2*x = 14', '2*(x + 3) = 16', לעולם לא '2x').\n"
-        "5. טבלאות וסרטוטים: בהפניה לטבלה ספק table מלבני שכל סעיף בו מחשב (סכום/הפרש/ממוצע — לא שליפת תא בודד). סרטוטים בגיאומטריה בלבד ('סרטוט', לא 'שרטוט') עם כל המידות כתובות בספרות בשאלה.\n"
-        "6. ניקוד: א׳–ב׳ ניקוד מלא; ג׳–ט׳ בלי ניקוד כלל. א׳–ו׳ תשובות >= 0, נעלם '___' וחילוק ':'. rule_hebrew הוא כלל פדגוגי לתלמיד."
+        + line3
+        + line4
+        + line5
+        + "6. ניקוד: א׳–ב׳ ניקוד מלא; ג׳–ט׳ בלי ניקוד כלל. א׳–ו׳ תשובות >= 0, נעלם '___' וחילוק ':'. rule_hebrew הוא כלל פדגוגי לתלמיד."
     )
     meta = _topic_meta_for_lesson(lesson)
     concepts_txt = " ".join(str(c) for c in extracted_rules.get("allowedConcepts", []))
@@ -938,6 +1016,7 @@ def build_cloud_request_body(
             require_integer_answers=require_int,
             is_pythagoras_20=is_pythagoras_20,
             coordinate_plane_only=bool(coord_only and grade >= 7),
+            analytic_graphs=bool(is_analytic_lesson and allow_figures and grade >= 8),
         ),
         "levelRules": extracted_rules.get("levelProfile", extracted_rules.get("levelRules", {})),
         "goalRules": extracted_rules.get("goalProfile", {}),
@@ -1488,13 +1567,19 @@ def build_targeted_repair_request_body(
         else ""
     )
     is_coord_lesson = _is_coordinate_system_lesson(lesson)
+    is_analytic_lesson = _is_analytic_graph_lesson(lesson)
     is_geo = bool(allow_figures) if allow_figures is not None else bool(meta["allow_figures"])
     if g75_note or has_variety_refusal:
         is_geo = True
     coord_only = bool(meta.get("coordinatePlaneOnly")) or (
-        is_coord_lesson and is_geo and str(meta.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
+        (is_coord_lesson or is_analytic_lesson) and is_geo and str(meta.get("domain") or "") not in ("geometry", "analytic_geometry", "גיאומטרי", "גאומטרי")
     )
-    if coord_only and has_variety_refusal:
+    if is_analytic_lesson and is_geo and grade >= 8 and has_variety_refusal:
+        variety_note = (
+            " בתיקון גיוון גרפי פונקציות (G75/G76): גוונו מקדמי העקומות (a,b,c), חלונות xr/yr (בטווח -10..10), "
+            "נקודות חיתוך וקדקודים שלמים, וקיבעו figure מסוג coordinate_plane עם curves (תמהיל 'side' ו־'wide') בכל משבצת ב־figureRequiredSlots."
+        )
+    elif coord_only and has_variety_refusal:
         variety_note = (
             " בתיקון גיוון מערכת צירים (G75/G76): גוונו חלונות xr/yr (בטווח -10..10), סטים חדשים של נקודות וקטעים, "
             "וקיבעו figure מסוג coordinate_plane (תמהיל 'side' ו־'wide') בכל משבצת ב־figureRequiredSlots."
@@ -1531,8 +1616,18 @@ def build_targeted_repair_request_body(
         reserve_count=0,
         allow_figures=bool(is_geo and grade >= 7),
         coordinate_plane_only=bool(coord_only and grade >= 7),
+        analytic_graphs=bool(is_analytic_lesson and is_geo and grade >= 8),
     )
-    if is_geo and coord_only and grade >= 7:
+    if is_geo and is_analytic_lesson and grade >= 8:
+        geo_repair_note = (
+            f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים'/'קדקוד הפרבולה' (לא 'קואורדינטה'). "
+            f"בגרפי פונקציות חייבים לפחות {min_figs} מתוך {q_count} סרטוטי coordinate_plane עם curves (ערבבו placement='side' ו־'wide', והוסיפו dashed_segments לציר סימטריה). "
+            "כתבו את משוואות העקומות במפורש בתוך hebrew_intro בצורת [[f(x) = ...]] / [[g(x) = ...]] / [[y = ...]]. "
+            + ("למשוואה ריבועית/חיתוך פרבולה השתמשו ב־solve_quadratic ולמשוואה ליניארית ב־solve_linear. " if grade >= 9 else "למשוואה ליניארית השתמשו ב־solve_linear. ")
+            + "ב־figure_measure ציינו את אות הנקודה (A/B/C/V) ב־hebrew_prompt. "
+            "ב־compare השתמשו ב־math_display נקי כגון 'f(1) ___ f(3)' ואל תנפחו קבועים עם '+ 0', '* 1' או '0 * ...'. "
+        )
+    elif is_geo and coord_only and grade >= 7:
         geo_repair_note = (
             f"כתבו 'סרטוט'/'סרטטו' (לא 'שרטוט') ו'שיעורי הנקודה'/'מערכת צירים' (לא 'קואורדינטה'). "
             f"במערכת צירים חייבים לפחות {min_figs} מתוך {q_count} סרטוטי coordinate_plane (ללא shape וללא describe; ערבבו placement='side' ו־'wide'). "
@@ -1728,7 +1823,7 @@ def _norm_math_sig(text: str) -> str:
 
 
 def _prepare_analytic_prose(text: str, grade: int) -> tuple[str, str]:
-    """For analytic-graph topics, validate/preserve [[...]] and bare function equations y=... / x=... for LTR math islands."""
+    """For analytic-graph topics, validate/preserve [[...]] and bare function equations/calls/inequalities for LTR math islands."""
     import compact_authoring as ca
 
     src = str(text or "")
@@ -1743,17 +1838,31 @@ def _prepare_analytic_prose(text: str, grade: int) -> tuple[str, str]:
 
     masked = re.sub(r"\[\[[^\]]+\]\]", _mask, src)
     bare_eq_re = re.compile(
-        r"(?<![A-Za-z0-9_])(?:y\s*=\s*[-−]?\s*[0-9A-Za-z_^*+\-−/(). ]{1,48}(?=[.,;:\s\u0590-\u05ff]|$)"
-        r"|x\s*=\s*[-−]?\d+(?:/\d+|\.\d+)?)"
+        r"(?<![A-Za-z0-9_])(?:"
+        r"(?:[fgh]\s*\([^()]{1,24}\)|y)\s*(?:=|<=|>=|!=|[<>≤≥≠])\s*[-−]?\s*[0-9A-Za-z_^*+\-−/(). ]{1,48}"
+        r"|[-−]?\d+(?:\.\d+)?\s*(?:<=|>=|[<>≤≥])\s*x\s*(?:<=|>=|[<>≤≥])\s*[-−]?\d+(?:\.\d+)?"
+        r"|x\s*(?:=|<=|>=|!=|[<>≤≥≠])\s*[-−]?\d+(?:/\d+|\.\d+)?"
+        r"|[-−]?[fgh]\s*\([^()]{1,24}\)(?:\s*[+\-−]\s*\d+(?:\.\d+)?)?"
+        r")"
     )
 
     def _wrap_bare(m: re.Match) -> str:
-        cand = m.group(0).strip()
+        raw = m.group(0)
+        trimmed = raw.rstrip()
+        lead_ws = raw[: len(raw) - len(raw.lstrip())]
+        trail_ws = raw[len(trimmed):]
+        core = trimmed.lstrip()
+        trail_punct = ""
+        while core and (core[-1] in ".,;:?!" or (core[-1] == "(" and core.count("(") > core.count(")"))):
+            trail_punct = core[-1] + trail_punct
+            core = core[:-1].rstrip()
+        if not core:
+            return raw
         try:
-            ca.display_parts(cand, grade)
-            return f"[[{cand}]]"
+            ca.display_parts(core, grade)
+            return f"{lead_ws}[[{core}]]{trail_punct}{trail_ws}"
         except Exception:
-            return m.group(0)
+            return raw
 
     wrapped = bare_eq_re.sub(_wrap_bare, masked)
     for idx_m, orig in enumerate(existing):
@@ -2668,6 +2777,16 @@ def _normalize_and_validate_figure(raw_fig: dict) -> tuple[dict | None, list[str
                 if lbl:
                     c_out["label"] = lbl
                 norm_curves.append(c_out)
+            # Every marked point on a curve graph (except origin O(0,0)) must lie accurately on at least one drawn curve.
+            for pt in norm_pts:
+                if pt["name"] == "O" and pt["x"] == 0 and pt["y"] == 0:
+                    continue
+                px, py = float(pt["x"]), float(pt["y"])
+                if not any(
+                    abs(float(c["a"]) * px * px + float(c["b"]) * px + float(c["c"]) - py) < 1e-6
+                    for c in norm_curves
+                ):
+                    return None, [f"INVALID_COORD_POINT_NOT_ON_CURVE:{pt['name']}"]
         norm_dashed: list[list[list[int]]] = []
         raw_dashed = raw_fig.get("dashed_segments")
         if raw_dashed is not None:
@@ -3473,7 +3592,8 @@ def _analytic_graph_bank(tid: str) -> list[dict]:
         return []
     _ensure_middle_skill_on_path()
     is_parab_line = tid == "g9r:system_degree_2"
-    is_parab_only = tid in ("g9r:quad_func_and_eq", "g9m:quad_partial", "g9r:quad_inequalities", "g9r:function_properties")
+    is_func_props = tid == "g9r:function_properties"
+    is_parab_only = tid in ("g9r:quad_func_and_eq", "g9m:quad_partial", "g9r:quad_inequalities")
     specs_pl = [
         ((-2, 6), (-2, 6), 1, -4, 3, 0, 1, -1, [(1, 0, "A"), (4, 3, "B"), (2, -1, "V")], "y = x^2 - 4x + 3", "y = x - 1", [[2, -2], [2, 6]]),
         ((-4, 4), (-5, 6), -1, 0, 4, 0, 1, 2, [(-2, 0, "A"), (1, 3, "B"), (0, 4, "V")], "y = -x^2 + 4", "y = x + 2", None),
@@ -3531,6 +3651,86 @@ def _analytic_graph_bank(tid: str) -> list[dict]:
                     {"prompt": f"חשבו את שיעור ה־[[y]] של הנקודה [[{p0[2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": _insert_implicit_multiplication(expr2.replace("x", f"({p0[0]})"))}, "unit": ""}},
                     {"prompt": f"חשבו את שיעור ה־[[y]] של הנקודה [[{p1[2]}]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": _insert_implicit_multiplication(expr2.replace("x", f"({p1[0]})"))}, "unit": ""}},
                 ],
+            })
+    elif is_func_props:
+        specs_fp = [
+            ((-2, 6), (-3, 5), [{"a": 1, "b": -4, "c": 3, "label": "f"}], [(1, 0, "A"), (3, 0, "B"), (0, 3, "C"), (2, -1, "V")], [[2, -3], [2, 5]],
+             "בסרטוט מתוארת הפרבולה [[f(x) = x^2 - 4x + 3]], החותכת את ציר ה־[[x]] בנקודות [[A]] ו־[[B]], את ציר ה־[[y]] בנקודה [[C]], וקדקודה הוא [[V]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 4*x + 3", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "מהו שיעור ה־[[y]] של נקודת החיתוך [[C]] עם ציר ה־[[y]]?", "answer": {"kind": "figure", "operation": "y_coordinate", "point": "C", "unit": ""}},
+                 {"prompt": "השוו בין ערכי הפונקציה: [[f(1) ___ f(2)]]", "answer": {"kind": "computed", "task": {"kind": "compare", "left": "1^2 - 4*1 + 3", "right": "2^2 - 4*2 + 3"}, "unit": ""}},
+             ], False),
+            ((-4, 4), (-5, 5), [{"a": 1, "b": 0, "c": -4, "label": "f"}, {"a": 1, "b": 0, "c": -1, "label": "g"}], [(0, -4, "V"), (0, -1, "W"), (2, 0, "A")], None,
+             "בסרטוט מתוארת הפרבולה [[f(x) = x^2 - 4]] והפרבולה [[g(x) = x^2 - 1]] המתקבלת מהזזה אנכית של [[f]].",
+             [
+                 {"prompt": "מהו שיעור ה־[[y]] של קדקוד הפרבולה [[V]]?", "answer": {"kind": "figure", "operation": "y_coordinate", "point": "V", "unit": ""}},
+                 {"prompt": "בכמה יחידות הוזזה הפרבולה [[f]] כלפי מעלה כדי לקבל את [[g]]?", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "(-1) - (-4)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את [[g(2)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "2^2 - 1"}, "unit": ""}},
+             ], False),
+            ((-3, 5), (-2, 6), [{"a": 1, "b": 0, "c": 0, "label": "f"}, {"a": 1, "b": -4, "c": 4, "label": "g"}], [(0, 0, "V"), (2, 0, "W"), (0, 4, "C")], None,
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2]] והפרבולה [[g(x) = x^2 - 4x + 4]] המתקבלת מהזזה אופקית של [[f]].",
+             [
+                 {"prompt": "מצאו את שיעור ה־[[x]] של קדקוד הפרבולה המוזזת [[W]].", "answer": {"kind": "figure", "operation": "x_coordinate", "point": "W", "unit": ""}},
+                 {"prompt": "חשבו את [[g(3)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "3^2 - 4*3 + 4"}, "unit": ""}},
+                 {"prompt": "השוו בין ערכי שתי הפונקציות: [[f(2) ___ g(2)]]", "answer": {"kind": "computed", "task": {"kind": "compare", "left": "2^2", "right": "2^2 - 4*2 + 4"}, "unit": ""}},
+             ], False),
+            ((-4, 4), (-5, 5), [{"a": 1, "b": 0, "c": -4, "label": "f"}, {"a": -1, "b": 0, "c": 4, "label": "g"}], [(-2, 0, "A"), (2, 0, "B"), (0, -4, "V"), (0, 4, "W")], None,
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2 - 4]] והפרבולה [[g(x) = -x^2 + 4]] המתקבלת משיקוף של [[f]] ביחס לציר ה־[[x]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך המשותפות [[A]] ו־[[B]] על ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 4", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "חשבו את המרחק בין קדקוד המינימום [[V]] לקדקוד המקסימום [[W]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "4 - (-4)"}, "unit": "יחידות"}},
+                 {"prompt": "השוו בין ערכי הפונקציות: [[f(1) ___ g(1)]]", "answer": {"kind": "computed", "task": {"kind": "compare", "left": "1^2 - 4", "right": "-1^2 + 4"}, "unit": ""}},
+             ], False),
+            ((-3, 5), (-3, 7), [{"a": 1, "b": 0, "c": -1, "label": "f"}, {"a": 1, "b": -4, "c": 5, "label": "g"}], [(0, -1, "V"), (2, 1, "W"), (0, 5, "C")], None,
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2 - 1]] והפרבולה [[g(x) = x^2 - 4x + 5]] המתקבלת מהזזה אופקית ואנכית של [[f]].",
+             [
+                 {"prompt": "מצאו את שיעורי הקדקוד [[W]] של הפרבולה [[g]].", "answer": {"kind": "figure", "operation": "coordinates", "point": "W", "unit": ""}},
+                 {"prompt": "בכמה יחידות הוזז הקדקוד כלפי מעלה מ־[[V]] אל [[W]]?", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "1 - (-1)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את [[g(3)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "3^2 - 4*3 + 5"}, "unit": ""}},
+             ], False),
+            ((-3, 5), (-5, 5), [{"a": 1, "b": -2, "c": -3, "label": "f"}, {"a": -1, "b": 2, "c": 3, "label": "g"}], [(-1, 0, "A"), (3, 0, "B"), (1, -4, "V"), (1, 4, "W")], [[1, -5], [1, 5]],
+             "בסרטוט מתוארות הפרבולה [[f(x) = x^2 - 2x - 3]] והפרבולה [[g(x) = -x^2 + 2x + 3]] המשוקפת ביחס לציר ה־[[x]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך [[A]] ו־[[B]] עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 2*x - 3", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "חשבו את אורך הקטע [[AB]] בין נקודות החיתוך עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "3 - (-1)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את [[g(2)]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "-2^2 + 2*2 + 3"}, "unit": ""}},
+             ], False),
+            ((-2, 6), (-5, 5), [{"a": -1, "b": 4, "c": 0, "label": "f"}, {"a": 1, "b": -4, "c": 0, "label": "g"}], [(0, 0, "A"), (4, 0, "B"), (2, 4, "V"), (2, -4, "W")], [[2, -5], [2, 5]],
+             "בסרטוט מתוארות הפרבולה [[f(x) = -x^2 + 4x]] והפרבולה [[g(x) = x^2 - 4x]] המתקבלת משיקוף של [[f]] ביחס לציר ה־[[x]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך [[A]] ו־[[B]] עם ציר ה־[[x]].", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "-x^2 + 4*x", "rhs": "0"}, "unit": ""}},
+                 {"prompt": "חשבו את אורך האלכסון האנכי [[VW]] בין שני הקדקודים.", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "4 - (-4)"}, "unit": "יחידות"}},
+                 {"prompt": "חשבו את שטח המעוין [[AVBW]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "(4 * (4 - (-4))) / 2"}, "unit": "יחידות שטח"}},
+             ], True),
+            ((-3, 6), (-5, 6), [{"a": 1, "b": -2, "c": -3, "label": "f"}, {"a": 0, "b": 1, "c": 1, "label": "g"}], [(-1, 0, "A"), (4, 5, "B"), (1, -4, "V")], [[1, -5], [1, 6]],
+             "בסרטוט מתוארים גרף הפרבולה [[f(x) = x^2 - 2x - 3]] והישר [[g(x) = x + 1]], הנחתכים בנקודות [[A]] ו־[[B]]. קדקוד הפרבולה הוא [[V]].",
+             [
+                 {"prompt": "מצאו את שיעורי ה־[[x]] של נקודות החיתוך [[A]] ו־[[B]] בין הפרבולה לישר.", "answer": {"kind": "computed", "task": {"kind": "solve", "variable": "x", "lhs": "x^2 - 2*x - 3", "rhs": "x + 1"}, "unit": ""}},
+                 {"prompt": "חשבו את שיעור ה־[[y]] של הנקודה [[B]].", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "4 + 1"}, "unit": ""}},
+                 {"prompt": "חשבו את ההפרש [[g(1) - f(1)]] בקו ציר הסימטריה.", "answer": {"kind": "computed", "task": {"kind": "evaluate", "expression": "(1 + 1) - (1^2 - 2*1 - 3)"}, "unit": ""}},
+             ], True),
+        ]
+        for idx, (xr, yr, curves, pts, dseg, intro_txt, items_spec, is_star) in enumerate(specs_fp):
+            fig = {
+                "kind": "coordinate_plane",
+                "xr": list(xr),
+                "yr": list(yr),
+                "points": [{"name": nm, "x": px, "y": py} for px, py, nm in pts],
+                "segments": [],
+                "curves": curves,
+                "placement": "wide" if idx % 3 != 0 else "side",
+            }
+            if dseg:
+                fig["dashed_segments"] = [dseg]
+            svg, resolved_fig = _render_middle_coordinate_plane_with_meta(fig)
+            if not svg:
+                continue
+            out.append({
+                "intro": intro_txt,
+                "star": is_star,
+                "figure": resolved_fig,
+                "items": items_spec,
             })
     elif is_parab_only:
         for idx, (xr, yr, a, b, c, pts, eq1, dseg) in enumerate(specs_p):
