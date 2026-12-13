@@ -839,13 +839,17 @@ export function findBuiltSlashFractions(source) {
     const line = stripLineComment(raw);
     if (!line.includes('/')) return;
     if (sideIsNonText(line)) return;
-    const builtSide = String.raw`(?:String\s*\(\s*[A-Za-z_$][\w$]*\s*\)|[A-Za-z_$][\w$]*)`;
-    const concat = new RegExp(`(${builtSide})\\s*\\+\\s*(['"])\\/\\2\\s*\\+\\s*(${builtSide})`, 'g');
-    for (const match of line.matchAll(concat)) {
-      const left = match[1].replace(/\s+/g, '');
-      const right = match[3].replace(/\s+/g, '');
-      if (sideIsNonText(left) || sideIsNonText(right)) continue;
-      hits.push({ line: idx + 1, text: `${left} + "/" + ${right}` });
+    // The concat pattern needs a quoted slash. Most lines with a slash are
+    // paths and urls, and the pattern backtracks for a long time on those.
+    if (line.includes('"/') || line.includes("'/")) {
+      const builtSide = String.raw`(?:String\s*\(\s*[A-Za-z_$][\w$]*\s*\)|[A-Za-z_$][\w$]*)`;
+      const concat = new RegExp(`(${builtSide})\\s*\\+\\s*(['"])\\/\\2\\s*\\+\\s*(${builtSide})`, 'g');
+      for (const match of line.matchAll(concat)) {
+        const left = match[1].replace(/\s+/g, '');
+        const right = match[3].replace(/\s+/g, '');
+        if (sideIsNonText(left) || sideIsNonText(right)) continue;
+        hits.push({ line: idx + 1, text: `${left} + "/" + ${right}` });
+      }
     }
     const templ = /\$\{([^{}]{1,80})\}\s*\/\s*\$\{([^{}]{1,80})\}/g;
     for (const match of line.matchAll(templ)) {

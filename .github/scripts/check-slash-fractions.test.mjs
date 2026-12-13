@@ -231,6 +231,18 @@ describe('review gaps', () => {
       ['4: {num}/{den}'],
     );
   });
+
+  it('finds a fraction built with single quotes, and keeps a path join quiet', () => {
+    const source = [
+      "const label = n + '/' + d;",
+      "const file = dir + '/' + name;",
+      '',
+    ].join('\n');
+    assert.deepEqual(
+      findBuiltSlashFractions(source).map((hit) => `${hit.line}: ${hit.text}`),
+      ['1: n + "/" + d'],
+    );
+  });
 });
 
 describe('repository', () => {
