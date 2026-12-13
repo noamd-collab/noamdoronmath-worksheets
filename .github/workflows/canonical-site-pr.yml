@@ -114,11 +114,13 @@ jobs:
   unit-shards:
     name: canonical-unit-tests-shard ${{ matrix.shard }} of ${{ needs.unit-plan.outputs.shard_count }}
     needs: unit-plan
-    # Only with the full-ci label (see the header), or on manual dispatch.
+    # Only with the full-ci label (see the header), or on manual dispatch, and
+    # only after a sound plan: without one the matrix has nothing to expand.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (contains(github.event.pull_request.labels.*.name, 'full-ci') &&
-       (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
+      needs.unit-plan.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (contains(github.event.pull_request.labels.*.name, 'full-ci') &&
+        (github.event.action != 'labeled' || github.event.label.name == 'full-ci')))
     runs-on: ${{ fromJSON(github.event.repository.private && vars.CI_HEAVY_RUNS_ON || '"ubuntu-latest"') }}
     # One shard is a single ~10 minute browser audit, or a balanced share of
     # the other files (~2 minutes of tests). The in-process cap in

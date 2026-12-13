@@ -200,19 +200,16 @@ function usage() {
   process.exit(2);
 }
 
-function parseShardSpec(spec, shardCount) {
+/** `1/8` is { index: 1, total: 8 }. Anything else is null. */
+export function parseShardSpec(spec) {
   const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(spec || '');
-  if (!match) usage();
+  if (!match) return null;
   const index = Number(match[1]);
   const total = Number(match[2]);
-  if (total !== shardCount || index > total) {
-    console.error(`--shard must be from 1/${shardCount} through ${shardCount}/${shardCount}, the shard count in scripts/test-timings.json.`);
-    process.exit(2);
-  }
-  return index;
+  return index > total ? null : { index, total };
 }
 
-function parseArgs(argv, shardCount) {
+function parseArgs(argv) {
   const opts = { mode: 'all', shard: null, checkShards: false, plan: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -226,11 +223,11 @@ function parseArgs(argv, shardCount) {
       opts.checkShards = true;
     } else if (arg === '--plan') {
       opts.plan = true;
-    } else if (arg === '--shard') {
-      opts.shard = parseShardSpec(argv[i + 1], shardCount);
-      i += 1;
-    } else if (arg.startsWith('--shard=')) {
-      opts.shard = parseShardSpec(arg.slice('--shard='.length), shardCount);
+    } else if (arg === '--shard' || arg.startsWith('--shard=')) {
+      const value = arg === '--shard' ? argv[i + 1] : arg.slice('--shard='.length);
+      if (arg === '--shard') i += 1;
+      opts.shard = parseShardSpec(value);
+      if (!opts.shard) usage();
     } else {
       usage();
     }
@@ -308,7 +305,7 @@ function noteSummary(shard, shardCount, plannedMs, suites) {
 
 function main() {
   const table = loadTimings();
-  const opts = parseArgs(process.argv.slice(2), countForPlan(table));
+  const opts = parseArgs(process.argv.slice(2));
   if (opts.checkShards || opts.plan) {
     const coverage = verifyShardCoverage(listTestFiles(), table);
     if (opts.plan) printPlan(coverage);
@@ -320,13 +317,25 @@ function main() {
   mkdirSync(outDir, { recursive: true });
 
   // A shard job recomputes the plan the workflow's plan job made: same checkout,
-  // same file list, same table.
-  const plan = opts.shard ? verifyShardCoverage(listTestFiles(), table) : null;
-  const plannedMs = plan ? plan.plannedMs[opts.shard - 1] : null;
+  // same file list, same table. The total it was given is the plan's shard
+  // count, which is below the table's when there are fewer files than shards.
+  let plan = null;
+  let plannedMs = null;
+  const shardIndex = opts.shard ? opts.shard.index : null;
+  if (opts.shard) {
+    plan = verifyShardCoverage(listTestFiles(), table);
+    if (opts.shard.total !== plan.shardCount) {
+      console.error(
+        `--shard ${shardIndex}/${opts.shard.total}: the plan has ${plan.shardCount} shards (shardCount ${JSON.stringify(table.shardCount)} in scripts/test-timings.json, ${plan.canonical.length} unit files).`,
+      );
+      process.exit(2);
+    }
+    plannedMs = plan.plannedMs[shardIndex - 1];
+  }
 
   const report = {
     startedAt: new Date().toISOString(),
-    shard: plan ? `${opts.shard}/${plan.shardCount}` : null,
+    shard: plan ? `${shardIndex}/${plan.shardCount}` : null,
     plannedMs,
     suites: [],
     ok: true,
@@ -352,24 +361,24 @@ function main() {
         report.ok = false;
         report.shardCoverage = plan.problems;
       } else {
-        const selected = plan.buckets[opts.shard - 1];
-        console.log(`\nrunning shard ${opts.shard}/${plan.shardCount}`);
+        const selected = plan.buckets[shardIndex - 1];
+        console.log(`\nrunning shard ${shardIndex}/${plan.shardCount}`);
         for (const file of selected) console.log(`  ${file}`);
         const unitFiles = selected.filter((file) => file !== DRAWING_HINT_FILE);
         const drawingFiles = selected.filter((file) => file === DRAWING_HINT_FILE);
         if (!unitFiles.length && !drawingFiles.length) {
           report.ok = false;
-          console.error(`shard ${opts.shard}/${plan.shardCount} selected no files`);
+          console.error(`shard ${shardIndex}/${plan.shardCount} selected no files`);
         }
         if (unitFiles.length) {
-          runRecorded('DETERMINISTIC UNIT', runSuite(`deterministic-unit-shard-${opts.shard}`, unitFiles, outDir));
+          runRecorded('DETERMINISTIC UNIT', runSuite(`deterministic-unit-shard-${shardIndex}`, unitFiles, outDir));
         }
         if (drawingFiles.length) {
           runRecorded('DRAWING HINTS (ISOLATED, 2 GiB HEAP)', runSuite('drawing-hint-isolated', drawingFiles, outDir));
         }
       }
     }
-    noteSummary(opts.shard, plan ? plan.shardCount : 0, plannedMs, report.suites);
+    noteSummary(shardIndex, plan ? plan.shardCount : 0, plannedMs, report.suites);
   }
 
   if (opts.mode !== 'unit') {

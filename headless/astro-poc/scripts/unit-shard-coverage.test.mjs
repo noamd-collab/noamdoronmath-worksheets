@@ -11,6 +11,7 @@ import {
   fileCostMs,
   listTestFiles,
   loadTimings,
+  parseShardSpec,
   planShards,
   verifyShardCoverage,
 } from './run-tests.mjs';
@@ -136,6 +137,14 @@ test('a missing or unreadable table falls back to the default count and keeps th
       assert.equal(coverage.ok, true, coverage.problems.join('\n'));
       assert.equal(coverage.shardCount, DEFAULT_SHARD_COUNT, name);
     }
+  }
+});
+
+test('--shard takes index/total from 1/N up to N/N and nothing else', () => {
+  assert.deepEqual(parseShardSpec('1/8'), { index: 1, total: 8 });
+  assert.deepEqual(parseShardSpec('8/8'), { index: 8, total: 8 });
+  for (const bad of ['9/8', '0/8', '8/0', '1', '1/', '/8', '1/8/2', 'x/8', '-1/8', '', undefined]) {
+    assert.equal(parseShardSpec(bad), null, String(bad));
   }
 });
 
