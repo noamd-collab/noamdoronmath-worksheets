@@ -32,6 +32,9 @@ const WORD_PAIRS = new Set(['and/or', 'w/o', 'n/a', 'yes/no', 'on/off']);
 const DATE_WORD = /תאריך|ביום|עודכן|בחודש|לוח/;
 const NON_TEXT_SIDE = /\b(?:path|url|href|src|slug|file|dir|base|origin|import|join|pathname)\b/i;
 const PATH_JOIN_NAME = /^(?:folder|name|prefix|id|lang|page)$/i;
+const BUILT_SIDE = String.raw`(?:String\s*\(\s*[A-Za-z_$][\w$]*\s*\)|[A-Za-z_$][\w$]*)`;
+const BUILT_CONCAT = new RegExp(`(${BUILT_SIDE})\\s*\\+\\s*(['"])\\/\\2\\s*\\+\\s*(${BUILT_SIDE})`, 'g');
+const BUILT_TEMPL = /\$\{([^{}]{1,80})\}\s*\/\s*\$\{([^{}]{1,80})\}/g;
 
 const SKIP_DIR = new Set(['node_modules', 'dist', 'sheets', '.git']);
 const SCAN_EXT = new Set(['.astro', '.ts', '.tsx', '.js', '.mjs', '.html', '.json']);
@@ -839,20 +842,20 @@ export function findBuiltSlashFractions(source) {
     const line = stripLineComment(raw);
     if (!line.includes('/')) return;
     if (sideIsNonText(line)) return;
-    // The concat pattern needs a quoted slash. Most lines with a slash are
-    // paths and urls, and the pattern backtracks for a long time on those.
+    // The concat pattern can only match a quote directly followed by a slash:
+    // `"/"` or `'/'`, with nothing between them. Most lines with a slash are
+    // paths and urls, and the pattern backtracks for a long time on those, so
+    // it runs only on lines that hold that pair. A pattern that allows a space
+    // there has to loosen this condition with it, or it starts hiding hits.
     if (line.includes('"/') || line.includes("'/")) {
-      const builtSide = String.raw`(?:String\s*\(\s*[A-Za-z_$][\w$]*\s*\)|[A-Za-z_$][\w$]*)`;
-      const concat = new RegExp(`(${builtSide})\\s*\\+\\s*(['"])\\/\\2\\s*\\+\\s*(${builtSide})`, 'g');
-      for (const match of line.matchAll(concat)) {
+      for (const match of line.matchAll(BUILT_CONCAT)) {
         const left = match[1].replace(/\s+/g, '');
         const right = match[3].replace(/\s+/g, '');
         if (sideIsNonText(left) || sideIsNonText(right)) continue;
         hits.push({ line: idx + 1, text: `${left} + "/" + ${right}` });
       }
     }
-    const templ = /\$\{([^{}]{1,80})\}\s*\/\s*\$\{([^{}]{1,80})\}/g;
-    for (const match of line.matchAll(templ)) {
+    for (const match of line.matchAll(BUILT_TEMPL)) {
       const left = match[1].trim();
       const right = match[2].trim();
       if (sideIsNonText(left) || sideIsNonText(right) || bothSidesArePathJoin(left, right)) continue;

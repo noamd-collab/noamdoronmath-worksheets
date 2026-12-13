@@ -232,15 +232,18 @@ describe('review gaps', () => {
     );
   });
 
-  it('finds a fraction built with single quotes, and keeps a path join quiet', () => {
+  it('finds a fraction built with single quotes, String sides and templates, next to a url', () => {
     const source = [
+      'const url = "https://example.com/a/b";',
+      "const built = String(n) + '/' + d;",
       "const label = n + '/' + d;",
-      "const file = dir + '/' + name;",
+      'const shown = `${n}/${d}`;',
+      "const joined = dir + '/' + name;",
       '',
     ].join('\n');
     assert.deepEqual(
       findBuiltSlashFractions(source).map((hit) => `${hit.line}: ${hit.text}`),
-      ['1: n + "/" + d'],
+      ['2: String(n) + "/" + d', '3: n + "/" + d', '4: ${n}/${d}'],
     );
   });
 });
