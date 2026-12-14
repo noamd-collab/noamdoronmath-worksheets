@@ -1,6 +1,6 @@
 import type { BaseHintContext } from '../partialBaseHints';
 import type { CatalogEdition, CatalogTopic } from './types';
-import { hasSectionChat, partialHintCount } from './partialHints';
+import { partialHintCount } from './partialHints';
 
 /** The old fields remain authoritative for all pre-edition links. */
 export function topicEditions(topic: CatalogTopic): CatalogEdition[] {
@@ -50,41 +50,23 @@ export function worksheetEditionNote(edition: CatalogEdition): string | null {
 
 /** Keep the legacy badge precise when additional editions also supply hints. */
 export function worksheetTopicHintLabel(topic: CatalogTopic): string | null {
-  return hintLabelForEditions(resolveEdition(topic), topicEditions(topic));
+  return hintLabelForEditions(topicEditions(topic));
 }
 
 /** Public catalog badge after old junior-high sheets are hidden. */
 export function studentWorksheetHintLabel(topic: CatalogTopic, grade: number): string | null {
-  const editions = studentFacingEditions(topic, grade);
-  if (grade >= 7 && grade <= 9) {
-    const coverage = editions.flatMap(edition => edition.levels.map(level =>
-      (edition.routing.usesViewer && edition.routing.aiHintShown) ||
-      hasSectionChat(edition, level) || partialHintCount(edition, level, { grade, topic }) > 0
-    ));
-    if (!coverage.some(Boolean)) return null;
-    return coverage.every(Boolean) ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
-  }
-  return hintLabelForEditions(editions[0], editions, {grade,topic});
+  return hintLabelForEditions(studentFacingEditions(topic, grade), { grade, topic });
 }
 
-function hintLabelForEditions(
-  selected: CatalogEdition | undefined,
-  editions: CatalogEdition[],
-  context?: BaseHintContext,
-): string | null {
-  if (!selected) return null;
-  if (editions.some(edition => edition.levels.some(level => partialHintCount(edition, level, context) > 0))) {
-    const everySheetHasHints = editions.every(edition => edition.levels.length > 0 && (
-      (edition.routing.usesViewer && edition.routing.aiHintShown) ||
-      edition.levels.every(level => partialHintCount(edition, level, context) > 0)
-    ));
-    return everySheetHasHints ? '✦ רמזי זמין בכל הדפים' : '✦ רמזי זמין בחלק מהדפים';
-  }
-  if (!selected.routing.aiHintShown) return null;
-  if (editions.length === 1) return '✦ רמזי AI זמין בדף הזה';
-  if (selected.editionId !== 'legacy') return `✦ רמזי AI · ${selected.label}`;
-  const ready = editions.filter(edition => edition.routing.aiHintShown);
-  if (ready.length === editions.length) return '✦ רמזי AI';
-  if (ready.some(edition => edition.editionId !== 'legacy')) return '✦ רמזי AI בחלק מהדפים';
-  return '✦ רמזי AI בדפים קודמים';
+function hintLabelForEditions(editions: CatalogEdition[], context?: BaseHintContext): string | null {
+  const levels = editions.flatMap(edition => edition.levels.map(level => ({
+    legacy: edition.editionId === 'legacy',
+    hints: (edition.routing.usesViewer && edition.routing.aiHintShown) ||
+      partialHintCount(edition, level, context) > 0,
+  })));
+  const supported = levels.filter(level => level.hints);
+  if (!supported.length) return null;
+  if (supported.length === levels.length) return 'רמזים בכל הדפים';
+  if (editions.length > 1 && supported.every(level => level.legacy)) return 'רמזים בדפים קודמים';
+  return 'רמזים בחלק מהדפים';
 }

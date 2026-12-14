@@ -265,13 +265,13 @@ test('catalog badges describe available tutors and PDF-only levels keep their pr
   const render = await renderer();
   const card = (catalog: CatalogV1) => parseHTML(render(catalog, 7)).document.querySelector('[data-topic-id="17"]')!;
   const current = card(committed);
-  assert.equal(current.querySelector('.aihint')?.textContent, activation.ready ? '✦ רמזי זמין בכל הדפים' : null);
+  assert.equal(current.querySelector('.aihint')?.textContent, activation.ready ? 'רמזים בכל הדפים' : null);
   assert.equal(current.querySelector('.worksheet-editions details'), null);
   assert.equal(current.querySelectorAll('a.lvl--pdf').length, 3);
   const tutors = [...current.querySelectorAll('.level-with-ramzi a.partial-ramzi-link')];
   assert.equal(tutors.length, activation.ready ? 3 : 0);
   for (const link of tutors) assert.match(link.getAttribute('href') || '', /edition=ms-20261113-trn-r1/);
-  assert.equal(card(base).querySelector('.aihint')?.textContent, '✦ רמזי זמין בכל הדפים');
+  assert.equal(card(base).querySelector('.aihint')?.textContent, 'רמזים בכל הדפים');
 
   // An unready PDF-only set still must not inherit legacy AI badges.
   const pdfDefault = mergeWorksheetEditions(committed, JSON.parse(readFileSync(new URL('../../catalog/worksheet-editions.v1.json', import.meta.url), 'utf8')));
@@ -287,7 +287,7 @@ test('catalog badges describe available tutors and PDF-only levels keep their pr
   otherTopic.defaultEditionId = selected.editionId;
   // Give only the selected edition a tutor to exercise mixed availability.
   selected.routing = { ...selected.routing, usesViewer: true, aiHintShown: true };
-  assert.equal(card(other).querySelector('.aihint')?.textContent, '✦ רמזי זמין בחלק מהדפים');
+  assert.equal(card(other).querySelector('.aihint')?.textContent, 'רמזים בחלק מהדפים');
 });
 
 test('catalog pairs each printable level with its own Ramzi destination in every edition of the two grade-seven cards', async () => {
@@ -297,7 +297,7 @@ test('catalog pairs each printable level with its own Ramzi destination in every
   for (const topicId of [2, 9]) {
     const t = topic(catalog, 7, topicId);
     const card = document.querySelector(`article[data-topic-id="${topicId}"]`)!;
-    assert.equal(card.querySelector('.aihint')?.textContent, '✦ רמזי זמין בכל הדפים');
+    assert.equal(card.querySelector('.aihint')?.textContent, 'רמזים בכל הדפים');
     const levels = studentFacingEditions(t, 7).flatMap(edition => edition.levels.map(level => ({ edition, level })));
     const rows = [...card.querySelectorAll('.level-with-ramzi')];
     assert.equal(rows.length, levels.length);
@@ -305,7 +305,7 @@ test('catalog pairs each printable level with its own Ramzi destination in every
       const [pdf, tutor] = rows[index].querySelectorAll('a');
       assert.equal(pdf.textContent, level.label + ' · פתיחת PDF');
       assert.equal(pdf.getAttribute('href'), catalog.config.pdfBase + level.pdfId + '.pdf');
-      assert.equal(tutor.textContent, 'רמזי');
+      assert.equal(tutor.textContent, 'רמזים');
       const href = buildWorksheetHref({
         catalog, grade: 7, topic: t, levelKey: level.key, editionId: edition.editionId,
         backPath: '/worksheets?grade=7&group=m10',

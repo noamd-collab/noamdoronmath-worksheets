@@ -1,45 +1,22 @@
 import { matchesHintSource } from '../lib/partialBaseHints';
 import { fetchVerifiedRows, parsePartialHintIndex, sha256Hex, validPdfId, type PartialHintIndex, type PartialPin, type VerifiedHints } from '../lib/partialWorksheetHints';
-import { fetchSectionIndex, type SectionIndex, type SectionItem, type SectionQuestion } from '../lib/partialRamziSource';
+import sourceRegistry from '../data/ramzi-section-index.v1.json';
 import { createRamziReaderSession, type HintOrdinal } from '../lib/partialRamziSession';
 import { mountSectionGlossary } from './partialWorksheetGlossary';
-import { askPartialRamzi } from '../lib/partialRamziTutor';
-import { openSectionChat, type AskSection } from './partialWorksheetSectionChat';
 import partialRegistry from '../data/partial-worksheet-hints.v1.json';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 
-interface SelectableSection {
-  exerciseId: string;
-  q: number;
-  part: string;
-  pin: PartialPin['pin'];
-  listOnly?: boolean;
-  hints?: VerifiedHints;
-  source?: {question:SectionQuestion; item:SectionItem};
-}
+type SectionPin = Pick<PartialPin, 'exerciseId' | 'q' | 'part' | 'pin'> & {listOnly?: boolean};
+type SelectableSection = SectionPin & {hints: VerifiedHints};
 
-export function availableSections(hintIndex: PartialHintIndex | null, verified: ReadonlyMap<string,VerifiedHints>, source: SectionIndex | null): SelectableSection[] {
-  const sections = new Map<string,SelectableSection>();
-  for (const question of source?.questions ?? []) {
-    for (const item of question.items) {
-      // Unmeasured parts get a labelled page control; their positions are never guessed.
-      const firstCrop = (item.crops ?? question.crops)[0];
-      sections.set(item.id,{exerciseId:item.id,q:question.q,part:item.part,pin:item.pin ?? firstCrop,
-        listOnly:!item.pin,source:{question,item}});
-    }
+// A pin only identifies a printed exercise. It cannot provide a hint on its own.
+export function availableSections(hintIndex: PartialHintIndex | null, verified: ReadonlyMap<string,VerifiedHints>): SelectableSection[] {
+  const sections: SelectableSection[] = [];
+  for (const {exerciseId,q,part,pin} of hintIndex?.items ?? []) {
+    const hints = verified.get(exerciseId);
+    if (hints) sections.push({exerciseId,q,part,pin,hints});
   }
-  for (const pin of hintIndex?.items ?? []) {
-    const hints = verified.get(pin.exerciseId);
-    const section = sections.get(pin.exerciseId);
-    if (section) {
-      section.pin = pin.pin;
-      section.listOnly = false;
-      section.hints = hints;
-    } else if (hints) {
-      sections.set(pin.exerciseId,{exerciseId:pin.exerciseId,q:pin.q,part:pin.part,pin:pin.pin,hints});
-    }
-  }
-  return [...sections.values()];
+  return sections;
 }
 
 interface ReaderWindow extends Window {
@@ -56,7 +33,7 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
-function label(item: SelectableSection): string {
+function label(item: SectionPin): string {
   return 'שאלה '+item.q+(item.part ? ' · סעיף '+item.part+'׳' : '');
 }
 
@@ -79,10 +56,9 @@ export function appendHintText(target: HTMLElement, text: string): void {
 
 type ReaderSession = ReturnType<typeof createRamziReaderSession>;
 
-function showHintPanel(item: SelectableSection, ask: AskSection | null, session: ReaderSession,
+function showHintPanel(item: SelectableSection, session: ReaderSession,
   grade: number, onClose: () => void, focus: boolean): () => void {
   const hints = item.hints;
-  const chat = element('section-chat');
   const panel = element('hints');
   const list = element<HTMLOListElement>('hint-list');
   const choices = element('hint-choices');
@@ -92,14 +68,10 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
   const more = element<HTMLButtonElement>('not-understood');
   panel.hidden = false;
   list.replaceChildren();
-  choices.hidden = !hints;
-  list.hidden = !hints;
-  feedback.hidden = !hints;
-  last.hidden = true;
+  choices.hidden = false;
 
   let ordinal: HintOrdinal = session.getHint(item.exerciseId) ?? 1;
   function showHint(next: HintOrdinal) {
-    if (!hints) return;
     ordinal = next;
     const li = document.createElement('li');
     li.value = next;
@@ -112,11 +84,10 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
     more.onclick = advanceHint;
   }
   function advanceHint() {
-    if (hints && ordinal < 3) showHint(ordinal === 1 ? 2 : 3);
+    if (ordinal < 3) showHint(ordinal === 1 ? 2 : 3);
     else {
       feedback.hidden = true;
       last.hidden = false;
-      if (ask) element('chat-question').focus();
     }
   }
   for (const button of buttons) {
@@ -125,16 +96,7 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
     button.onclick = (n === 1 || n === 2 || n === 3) ? () => showHint(n) : null;
   }
   showHint(ordinal);
-  const resetChat = ask ? openSectionChat(chat,ask,feedback,() => {
-    feedback.hidden = false;
-    last.hidden = true;
-    more.onclick = () => {
-      if (hints && ordinal < 3) advanceHint();
-      else element('chat-question').focus();
-    };
-  },session.chat(item.exerciseId)) : () => {};
-  chat.hidden = !ask;
-  const resetGlossary = mountSectionGlossary(element('section-glossary'),grade,[list,element('chat-exchange')]);
+  const resetGlossary = mountSectionGlossary(element('section-glossary'),grade,[list],{localOnly:true});
   element('understood').onclick = onClose;
   element('close-hints').onclick = onClose;
   if (focus) {
@@ -143,7 +105,6 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
   }
   return () => {
     resetGlossary();
-    resetChat();
     panel.hidden = true;
     list.replaceChildren();
     for (const button of buttons) button.onclick = null;
@@ -172,8 +133,8 @@ function helpPin(className: string, name: string, controls: string): HTMLButtonE
   return pin;
 }
 
-export function displayPins(sections: SelectableSection[], page: number,
-  open: (item: SelectableSection, origin: HTMLButtonElement) => void): void {
+export function displayPins<T extends SectionPin>(sections: T[], page: number,
+  open: (item: T, origin: HTMLButtonElement) => void): void {
   const layer = element('pins');
   const list = element('pin-list');
   layer.replaceChildren();
@@ -187,14 +148,14 @@ export function displayPins(sections: SelectableSection[], page: number,
   const crowded = candidates.some(item => item.listOnly) || spaced.some((center,i) => Math.abs(center-natural[i])>15);
   list.hidden = !crowded;
 
-  function place(pin: HTMLButtonElement, item: SelectableSection, center: number) {
+  function place(pin: HTMLButtonElement, item: T, center: number) {
     // The mark stays in the outer margin beside the measured line of print.
     pin.style.left = Math.min(Math.max(0,(item.pin.x+.038)*width),width-44)+'px';
     pin.style.top = center+'px';
     layer.append(pin);
   }
-  function partButton(item: SelectableSection) {
-    const pin = helpPin('hint-pin','פתיחת רמזי · '+label(item),'hints');
+  function partButton(item: T) {
+    const pin = helpPin('hint-pin','פתיחת רמזים · '+label(item),'hints');
     pin.dataset.exerciseId = item.exerciseId;
     pin.setAttribute('aria-pressed','false');
     pin.onclick = () => open(item,pin);
@@ -207,7 +168,7 @@ export function displayPins(sections: SelectableSection[], page: number,
 
   // A dense question has one mark beside its first measured part. Its part
   // controls remain grouped in the list; an unmeasured crop is never a pin.
-  const groups = new Map<number,SelectableSection[]>();
+  const groups = new Map<number,T[]>();
   for (const item of candidates) {
     if (!groups.has(item.q)) groups.set(item.q,[]);
     groups.get(item.q)!.push(item);
@@ -232,7 +193,7 @@ export function displayPins(sections: SelectableSection[], page: number,
     if (anchorIndex < 0) continue;
     const anchor = anchors[anchorIndex];
     const single = parts.length === 1;
-    const mark = helpPin('question-pin',single ? 'פתיחת רמזי · '+label(anchor) : name,single ? 'hints' : group.id);
+    const mark = helpPin('question-pin',single ? 'פתיחת רמזים · '+label(anchor) : name,single ? 'hints' : group.id);
     mark.dataset.question = String(q);
     mark.onclick = single ? () => open(anchor,mark) : () => {
       group.querySelector('button')!.focus({preventScroll:true});
@@ -268,16 +229,20 @@ export async function openPartialReader(): Promise<void> {
 
   try {
     const id = pdfId[0];
-    const hintIndexPromise = Object.hasOwn(partialRegistry,id)
-      ? fetch('/noam-ai/partial-hints/'+id+'.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
-          .then(async r => r.ok ? parsePartialHintIndex(await r.json(),id) : null).catch(() => null)
-      : Promise.resolve(null);
-    const [hintIndex,source] = await Promise.all([hintIndexPromise,fetchSectionIndex(id).catch(() => null)]);
-    const index = source ?? hintIndex;
+    const binding = partialRegistry[id as keyof typeof partialRegistry];
+    const source = sourceRegistry[id as keyof typeof sourceRegistry];
+    const index = source ?? binding;
     if (!index) throw new Error('Unregistered worksheet');
-    // Keep independently verified hints usable when the optional chat source cannot load.
-    const matchingHints = hintIndex && matchesHintSource(hintIndex,index) ? hintIndex : null;
-    element('sheet-title').textContent = index.title;
+    // Use the bundled PDF identity even when the pin file or Supabase is unavailable.
+    // The section chat source, replies and tutoring client are never fetched.
+    const hintIndex = binding
+      ? await fetch('/noam-ai/partial-hints/'+id+'.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+          .then(async r => r.ok ? parsePartialHintIndex(await r.json(),id) : null).catch(() => null)
+      : null;
+    const matchingHints = hintIndex && hintIndex.editionId === binding.editionId &&
+      hintIndex.pdfSha256 === binding.pdfSha256 && hintIndex.items.length === binding.items &&
+      matchesHintSource(hintIndex,{...index,pdfId:id,level:hintIndex.level}) ? hintIndex : null;
+    if (matchingHints) element('sheet-title').textContent = matchingHints.title;
     const pdfUrl = 'https://static.wixstatic.com/ugd/d8e7ad_'+id+'.pdf';
     const readerWindow = window as ReaderWindow;
     const verifiedPromise = matchingHints
@@ -300,7 +265,7 @@ export async function openPartialReader(): Promise<void> {
     let sequence = 0;
     status.textContent = 'טוען את הרמזים הזמינים…';
     const verified = await verifiedPromise;
-    const sections = availableSections(matchingHints,verified,source);
+    const sections = availableSections(matchingHints,verified);
     if (sections.some(item => item.pin.page > pdf.numPages)) throw new Error('Pin outside PDF');
     const byId = new Map(sections.map(item => [item.exerciseId,item]));
     const reviewedPages = [...new Set(sections.map(item => item.pin.page))].sort((a,b) => a-b);
@@ -310,11 +275,10 @@ export async function openPartialReader(): Promise<void> {
     }
     const fallback = element<HTMLDetailsElement>('section-picker');
     fallback.hidden = !sections.length;
-    element('reader-portrait').hidden = !sections.length;
     let active: string | null = null;
     let dismissPanel: (() => void) | undefined;
-    const returnToRamzi = element<HTMLButtonElement>('return-to-ramzi');
-    returnToRamzi.onclick = () => {
+    const returnToHints = element<HTMLButtonElement>('return-to-hints');
+    returnToHints.onclick = () => {
       const panel = element('hints');
       panel.focus({preventScroll:true});
       panel.scrollIntoView({block:'nearest'});
@@ -323,11 +287,11 @@ export async function openPartialReader(): Promise<void> {
     function updatePanelLocation() {
       const section = active ? byId.get(active) : undefined;
       const onAnotherPage = !!section && section.pin.page !== page;
-      returnToRamzi.hidden = !onAnotherPage;
+      returnToHints.hidden = !onAnotherPage;
       if (!section) return;
       const name = label(section);
-      element('hint-title').textContent = 'רמזי · '+name+(onAnotherPage ? ' · עמוד '+section.pin.page : '');
-      if (onAnotherPage) returnToRamzi.textContent = 'לשיחה עם רמזי על '+name;
+      element('hint-title').textContent = 'רמזים · '+name+(onAnotherPage ? ' · עמוד '+section.pin.page : '');
+      if (onAnotherPage) returnToHints.textContent = 'חזרה לרמזים · '+name;
     }
 
     function markPins() {
@@ -359,11 +323,8 @@ export async function openPartialReader(): Promise<void> {
       updatePanelLocation();
       markPins();
       remember();
-      const selected = section.source;
-      const grade = source?.grade ?? Number(/^G([789])-/.exec(section.exerciseId)?.[1]);
-      const ask: AskSection | null = source && selected ? (message,history,signal,challengeHost) =>
-        askPartialRamzi({index:source, item:{...selected.item,q:selected.question.q}, message,history,signal,challengeHost}) : null;
-      dismissPanel = showHintPanel(section,ask,session,grade,() => {
+      const grade = Number(/^G([789])-/.exec(section.exerciseId)?.[1]);
+      dismissPanel = showHintPanel(section,session,grade,() => {
         dismiss();
         remember();
         const fallbackControl = fallback.open ? picker : element('section-picker-toggle');
@@ -386,7 +347,7 @@ export async function openPartialReader(): Promise<void> {
       page = to;
       const generation = ++sequence;
       rendered = 0;
-      // Browsing the PDF leaves the chosen exercise and any pending answer mounted.
+      // Browsing the PDF leaves the chosen exercise and hint mounted.
       updatePanelLocation();
       remember();
       element('pins').replaceChildren();
@@ -414,7 +375,7 @@ export async function openPartialReader(): Promise<void> {
         scroll.setAttribute('aria-busy','false');
         fallback.open = sections.length > 0;
         status.textContent = sections.length
-          ? 'העמוד לא נטען. אפשר לבחור סעיף ברשימה כדי לקבל עזרה מרמזי, או לפתוח את ה־PDF.'
+          ? 'העמוד לא נטען. אפשר לבחור סעיף ברשימה כדי לקרוא רמזים, או לפתוח את ה־PDF.'
           : 'העמוד לא נטען. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
       }
     }
@@ -424,10 +385,10 @@ export async function openPartialReader(): Promise<void> {
       displayPins(sections,rendered,(item,origin) => selectSection(item,'pin',origin));
       markPins();
       status.textContent = !sections.some(item => item.pin.page === rendered)
-        ? 'בעמוד הזה אין סעיפים עם רמזי.'
+        ? 'בעמוד הזה אין רמזים זמינים.'
         : element('pin-list').hidden
-          ? 'ליד כל סעיף מופיע סימן שאלה. לחצו עליו כדי לפתוח את רמזי.'
-          : 'לעזרה מרמזי, לחצו על סימן השאלה ליד השאלה ובחרו סעיף.';
+          ? 'לחצו על סימן השאלה ליד הסעיף כדי לקרוא רמז.'
+          : 'כדי לקרוא רמז, לחצו על סימן השאלה ובחרו סעיף.';
     }
     new ResizeObserver(refreshPins).observe(paper);
     picker.onchange = () => {
@@ -461,7 +422,7 @@ export async function openPartialReader(): Promise<void> {
       const rendering = rendered !== target ? navigate(target) : undefined;
       if (selected) {
         const currentHint = Number(element('hint-choices').querySelector('[aria-pressed="true"]')?.getAttribute('data-hint'));
-        if (active !== selected.exerciseId || (selected.hints && currentHint !== session.getHint(selected.exerciseId))) {
+        if (active !== selected.exerciseId || currentHint !== session.getHint(selected.exerciseId)) {
           selectSection(selected,'restore');
         }
       } else if (active) {
@@ -470,8 +431,7 @@ export async function openPartialReader(): Promise<void> {
       }
       await rendering;
     }
-    // The chat restores its current snapshot on pageshow. Restore the reader afterwards so
-    // switching cached sections cannot save a stale draft over a newer visit in the same tab.
+    // Restore only a selection that still has a verified set of hints.
     window.addEventListener('pageshow',e => { if (e.persisted) setTimeout(() => { void restoreView(); },0); });
     controls.hidden = false;
     await restoreView();

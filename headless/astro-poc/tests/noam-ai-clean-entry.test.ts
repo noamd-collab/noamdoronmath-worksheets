@@ -1,6 +1,6 @@
 /**
  * Worksheet viewer opens on the clean printable page. The side panel stays off
- * until "פתרו באמצעות Noam AI". Question pins stay visible in that clean view.
+ * until "רמזים לדף". Question pins stay visible in that clean view.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,10 +37,10 @@ describe('clean worksheet before Noam AI', () => {
     assert.ok(toggle);
     assert.match(toggle, /aria-controls="panel"/);
     assert.match(toggle, /aria-pressed="false"/);
-    assert.match(toggle, /פתרו באמצעות Noam AI/);
+    assert.match(toggle, /רמזים לדף/);
   });
 
-  it('shows Ramzi and report pins in the clean view and keeps the side panel closed', () => {
+  it('shows saved-hint and report pins in the clean view and keeps the side panel closed', () => {
     const pinRule = viewer.match(
       /\.exact-viewer:not\(\.noam-ai-on\) \.pdf-page \.noam-exercise-pin,\s*\.exact-viewer:not\(\.noam-ai-on\) \.pdf-page \.noam-report-pin\{[^}]+\}/
     );
@@ -72,9 +72,9 @@ describe('clean worksheet before Noam AI', () => {
       context
     );
     assert.deepEqual(JSON.parse(JSON.stringify(context.result)), [
-      'פתיחת רמזי לשאלות 1, 2',
-      'פתיחת רמזי לשאלה 1 סעיף א',
-      'פתיחת רמזי לשאלה 3',
+      'פתיחת רמז לשאלות 1, 2',
+      'פתיחת רמז לשאלה 1 סעיף א',
+      'פתיחת רמז לשאלה 3',
     ]);
     assert.match(adapter, /var hidden=!document\.querySelector\('\.noam-exercise-pin\.is-active'\)/);
     assert.match(adapter, /if\(button\.hidden!==hidden\)\{button\.hidden=hidden;\}/);
@@ -86,7 +86,7 @@ describe('clean worksheet before Noam AI', () => {
 
   it('uses one named question stop, a dark focus ring, and no page-wide touch-action lock', () => {
     assert.ok(adapter);
-    assert.match(adapter, /פתיחת רמזי לשאלה/);
+    assert.match(adapter, /פתיחת רמז לשאלה/);
     assert.match(adapter, /pin\.tabIndex=-1/);
     assert.match(adapter, /event\.detail!==0/);
     assert.match(adapter, /pointerType==='mouse'&&!event\.buttons/);

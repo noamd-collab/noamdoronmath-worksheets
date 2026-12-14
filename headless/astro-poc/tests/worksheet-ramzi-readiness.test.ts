@@ -73,11 +73,11 @@ test('static sync includes exactly the twelve ready PDFs and excludes six PDF-on
  const denied=new Set(collectViewerPdfIds(incomplete));for(const level of first.levels)assert(!denied.has(level.pdfId),'partial readiness cannot enter static sync');
 });
 
-test('AI badge distinguishes all-ready, partial and legacy-only edition availability',()=>{
+test('Stored-hint badge distinguishes all-ready, partial and legacy-only edition availability',()=>{
  const catalog=active();
  const topic=(grade:number,id:number)=>catalog.grades.find(g=>g.grade===grade)!.topics.find(t=>t.id===id)!;
- assert.equal(worksheetTopicHintLabel(topic(7,17)),'✦ רמזי AI');
- assert.equal(worksheetTopicHintLabel(topic(9,7)),'✦ רמזי זמין בחלק מהדפים');
+ assert.equal(worksheetTopicHintLabel(topic(7,17)),'רמזים בכל הדפים');
+ assert.equal(worksheetTopicHintLabel(topic(9,7)),'רמזים בחלק מהדפים');
  const legacyOnly=base.grades.find(g=>g.grade===7)!.topics.find(t=>t.id===17)!;
- assert.equal(worksheetTopicHintLabel(legacyOnly),'✦ רמזי AI בדפים קודמים');
+ assert.equal(worksheetTopicHintLabel(legacyOnly),'רמזים בדפים קודמים');
 });

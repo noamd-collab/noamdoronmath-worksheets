@@ -2,7 +2,7 @@ import type { CatalogEdition, CatalogTopic, CatalogV1 } from './catalog/types';
 import { resolveEdition, studentFacingEditions, topicEditions, worksheetEditionNote } from './catalog/editions';
 import { buildWorksheetHref, worksheetPdfHref } from './worksheetLinks';
 import { isDirectWorksheetPdf } from './worksheetActions';
-import { hasSectionChat, partialHintCount } from './catalog/partialHints';
+import { partialHintCount } from './catalog/partialHints';
 
 export interface TopicWorksheetEditionLinks {
   editionId: string;
@@ -14,7 +14,6 @@ export interface TopicWorksheetEditionLinks {
     /** Separate print action when the level href opens the full Ramzi viewer. */
     printHref?: string;
     partialHints?: { href: string; label: string };
-    sectionChat?: { href: string; label: string };
   }>;
 }
 
@@ -76,9 +75,10 @@ export function topicWorksheetEditionLinks(
       if (grade >= 7 && grade <= 9 && edition.routing.aiHintShown && !isDirectWorksheetPdf(link.href)) {
         return { ...link, printHref: worksheetPdfHref(catalog, level.pdfId) };
       }
-      const ramzi = { href: '/ramzi-partial?pdf=' + level.pdfId, label: 'רמזי' };
-      if (partialHintCount(edition, level, {grade,topic})) return { ...link, partialHints: ramzi };
-      if (grade >= 7 && grade <= 9 && hasSectionChat(edition, level)) return { ...link, sectionChat: ramzi };
+      // A section index alone only enables live chat. Link to stored hints only.
+      if (partialHintCount(edition, level, { grade, topic }) > 0) {
+        return { ...link, partialHints: { href: '/ramzi-partial?pdf=' + level.pdfId, label: 'רמזים' } };
+      }
       return link;
     }),
   }));

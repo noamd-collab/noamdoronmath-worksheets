@@ -130,9 +130,10 @@ test('both viewer and client copies contain the edition gates and preserve level
  }
 });
 
-test('elementary editions block freeform, overview, mistakes and every old network gateway before side effects',async()=>{
+test('all grades block freeform, overview, mistakes and every old network gateway before side effects',async()=>{
  for(const source of [viewer,readFileSync(new URL('../../../worksheet-viewer-noam.html',import.meta.url),'utf8')]){
-  const c:any={elementaryPreparedHintsOnly:true,Promise,Error};
+  assert.match(source,/var preparedHintsOnly = true;/);
+  const c:any={preparedHintsOnly:true,Promise,Error};
   const extract=(name:string)=>{const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);return source.slice(start,end);};
   for(const name of ['askNoam','postJson','ensureNoamBotClient','postNoamDiagramStatus','noamPageAllowsDrawingHint'])runInNewContext(extract(name),c);
   // No selected exercise, thread, token, fetch, diagram runtime or DOM was
@@ -143,7 +144,7 @@ test('elementary editions block freeform, overview, mistakes and every old netwo
  }
 });
 test('prepared-only state gets its own namespace and UI omits legacy model/attachment controls',()=>{
- const {c,m,storageKeys}=viewerSetup(async()=>({ok:true,json:async()=>manifest()}));c.elementaryPreparedHintsOnly=true;c.hydrateEditionState(m);
+ const {c,m,storageKeys}=viewerSetup(async()=>({ok:true,json:async()=>manifest()}));c.preparedHintsOnly=true;c.hydrateEditionState(m);
  assert.ok(storageKeys.every(k=>k.includes('prepared-only-v1')));
  const body=viewerFunction('renderPreparedEditionChat','\nfunction renderNoamChat');
  assert.doesNotMatch(body,/id="(?:noamQuestion|noamSend|noamDraw|noamOverview|noamAttachInput)"/);
@@ -164,7 +165,7 @@ test('canonical answer blanks render as lines without altering ordinary subscrip
 test('edition missing/offline errors return to the worksheet, never offer or focus an absent composer',()=>{
  for(const source of [viewer,readFileSync(new URL('../../../worksheet-viewer-noam.html',import.meta.url),'utf8')])for(const code of ['PREPARED_HINT_MISSING','PREPARED_HINT_UNAVAILABLE']){
   const {document}=parseHTML('<html><body><div id="test"></div></body></html>');let located=0;
-  const c:any={document,elementaryPreparedHintsOnly:true,selectedExercise:{id:'test'},noamStripMarkdownEmphasis:(x:string)=>x,noamCanOfferDrawing:()=>false,locateSelectedExercise:()=>located++,window:{},retryLastNoamHelp:()=>{throw Error('legacy retry forbidden');}};
+  const c:any={document,preparedHintsOnly:true,selectedExercise:{id:'test'},noamStripMarkdownEmphasis:(x:string)=>x,noamCanOfferDrawing:()=>false,locateSelectedExercise:()=>located++,window:{},retryLastNoamHelp:()=>{throw Error('legacy retry forbidden');}};
   for(const name of ['noamRetryActionLabel','addTranscriptBubble']){const a=source.indexOf('function '+name+'('),b=source.indexOf('\nfunction ',a+1);runInNewContext(source.slice(a,b),c);}
   c.addTranscriptBubble(document.getElementById('test'),'assistant','אין רמז זמין','',null,{answerError:true,answerErrorCode:code},{});
   const button=document.querySelector('button')!;assert.equal(button.textContent,'חזרה לדף');button.click();assert.equal(located,1);
@@ -175,7 +176,7 @@ test('edition missing/offline errors return to the worksheet, never offer or foc
 test('full viewer URL gate already rejects cross-grade prefixes before manifest loading',async()=>{
  for(const source of [viewer,readFileSync(new URL('../../../worksheet-viewer-noam.html',import.meta.url),'utf8')]){
   const start=source.indexOf('var editionRequested ='),end=source.indexOf('/* INVALID PDF */',start);
-  const c:any={q:new URLSearchParams('edition=fixture-v1'),g:9,x:'G1-T05',lv:'b',okPdf:true,LEVEL:{b:'B'}};
+  const c:any={document:parseHTML('<html><body></body></html>').document,q:new URLSearchParams('edition=fixture-v1'),g:9,x:'G1-T05',lv:'b',okPdf:true,LEVEL:{b:'B'}};
   runInNewContext(source.slice(start,end),c);assert.equal(c.okX,false);assert.equal(c.aiReady,false);
   let fetched=0;const f=viewerSetup(async()=>{fetched++;throw Error('must not fetch');});f.c.aiReady=c.aiReady;f.c.g=9;
   await f.c.loadStaticManifest();assert.equal(fetched,0);assert.equal(f.counts.prefetch,0);assert.equal(f.storageKeys.length,0);

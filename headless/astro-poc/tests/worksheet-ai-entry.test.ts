@@ -13,7 +13,13 @@ const viewer = readFileSync(join(pub, 'worksheet-viewer-noam.html'), 'utf8');
 const url = 'http://worksheet.test/worksheet-viewer-noam.html?g=9&x=G9-T41&lv=a&pdf=' + pdf;
 const choices = '#panel:not(.hidden) button[data-exact-choice^="q:"]';
 
-async function fixture(browser: Browser, width: number, worksheetUrl = url) {
+const sheet = JSON.parse(manifest);
+const exerciseId = sheet.exercises[0].id;
+const row = { exercise_id: exerciseId, hint_1: 'ראשון מהמאגר', hint_2: 'שני מהמאגר', hint_3: 'שלישי מהמאגר',
+  source_pdf_hash: pdf, source_native_sha256: sheet.nativeExportSha256 };
+async function fixture(browser: Browser, width: number, worksheetUrl = url, rows: unknown[] | null = [row]) {
+  const paid: string[] = [];
+  const reads: string[] = [];
   const page = await browser.newPage();
   await page.setViewport({ width, height: 844, hasTouch: width < 500, isMobile: width < 500 });
   page.setDefaultTimeout(7000);
@@ -25,7 +31,16 @@ async function fixture(browser: Browser, width: number, worksheetUrl = url) {
   let mapRequest = waitForMapRequest();
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
-    if (request.url() === worksheetUrl) {
+    if (/_functions|noamImage|noamDiagram|noam-bot-client|recaptcha|ramzi-avatar|ramzi-A-/.test(request.url())) paid.push(request.url());
+    if (path === '/noam-curated-hints.js') {
+      void request.respond({ status: 200, contentType: 'application/javascript', body: readFileSync(join(pub, 'noam-curated-hints.js'), 'utf8') });
+    } else if (path === '/noam-learning-config.js') {
+      void request.respond({ status: 200, contentType: 'application/javascript', body: "window.NOAM_LEARNING_CONFIG={url:'https://fixture.supabase.co',key:'sb_publishable_test'}" });
+    } else if (path === '/rest/v1/noam_ramzi_hints') {
+      reads.push(request.method());
+      if (!rows) void request.abort();
+      else void request.respond({status:200, contentType:'application/json', headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'},body:JSON.stringify(rows)});
+    } else if (request.url() === worksheetUrl) {
       void request.respond({ status: 200, contentType: 'text/html', body: viewer });
     } else if (path === '/noam-ai/manifests/' + pdf + '.json') {
       receiveRequest(request);
@@ -34,11 +49,19 @@ async function fixture(browser: Browser, width: number, worksheetUrl = url) {
       void request.abort();
     }
   });
+  await page.evaluateOnNewDocument((pdf, exerciseId) => {
+    sessionStorage.setItem('noam-static-threads-v1:' + pdf, JSON.stringify({
+      [exerciseId]: {hintIndex: 3, history: [], messages: [{role:'assistant', text:'OLD_GENERATED_ANSWER'}]},
+    }));
+  }, pdf, exerciseId);
   await page.goto(worksheetUrl, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#exactHelpTab');
   // Model one painted PDF page; the released renderer creates the actual pins and their click handlers.
   await page.$eval('#pdfPages', container => {
+    // PDF.js is offline in this fixture. Supply the measured height that phone
+    // group placement normally reads from its painted canvas.
     container.innerHTML = '<div class="pdf-page" data-page="1" style="height:840px;width:590px"></div>';
+    Object.defineProperty(container.firstElementChild!, 'clientHeight', {value:840});
   });
   async function releaseMap(status = 200) {
     const request = await mapRequest;
@@ -46,7 +69,7 @@ async function fixture(browser: Browser, width: number, worksheetUrl = url) {
     await request.respond({ status, contentType: 'application/json', body: status === 200 ? manifest : '{}' });
     await page.waitForNetworkIdle({ idleTime: 50 });
   }
-  return { page, releaseMap };
+  return { page, releaseMap, paid, reads };
 }
 
 async function pressEntry(page: Page) {
@@ -91,13 +114,13 @@ describe('opening the worksheet tutor', { timeout: 30_000 }, () => {
             pdf: printable.href,
           };
         });
-        assert.equal(entry.label, 'פתרו באמצעות Noam AI');
-        assert.equal(entry.description, 'נתקעתם בתרגיל בבית? רמזי, העוזר האישי שלכם, יעזור לכם למצוא את הצעד הבא.');
-        assert.ok(entry.visible, 'AI entry, its explanation and PDF are all visible before scrolling');
-        assert.notEqual(entry.buttonColor, entry.printColor, 'AI and PDF actions remain visually distinct');
+        assert.equal(entry.label, 'רמזים לדף');
+        assert.equal(entry.description, 'לחצו על ״רמזים לדף״ כדי לראות לאילו סעיפים יש רמזים.');
+        assert.ok(entry.visible, 'Hint entry, its explanation and PDF are all visible before scrolling');
+        assert.notEqual(entry.buttonColor, entry.printColor, 'Hints and PDF actions remain visually distinct');
         if (width < 500) {
           assert.ok(entry.height >= 44, 'phone tap target');
-          assert.ok(entry.toolbarRowOverlap >= 40, 'AI, PDF, and More share the first toolbar row');
+          assert.ok(entry.toolbarRowOverlap >= 40, 'Hints, PDF, and More share the first toolbar row');
         }
         if (width <= 600) assert.ok(entry.helpBelowControls, 'help wraps onto its own row below the actions');
         assert.ok(entry.pdf.endsWith(pdf + '.pdf'));
@@ -141,48 +164,47 @@ describe('opening the worksheet tutor', { timeout: 30_000 }, () => {
     }
   });
 
-  it('opens during loading, and replaces the loading state with selectable exercises', async () => {
-    const { page, releaseMap } = await fixture(browser, 390);
-    try {
-      await pressEntry(page);
-      await page.waitForSelector('#panel:not(.hidden) [role="status"]', { visible: true });
-      await releaseMap();
-      await page.waitForSelector(choices, { visible: true });
-    } finally {
-      await page.close();
-    }
-  });
+  for (const [label, rows, status] of [
+    ['no verified hints', [], 200], ['catalog offline', null, 200],
+    ['wrong source', [{...row,source_pdf_hash:'0'.repeat(32)}], 200], ['map missing', [row], 404],
+  ] as const) {
+    it('keeps only the PDF while loading and with ' + label, async () => {
+      const { page, releaseMap, paid } = await fixture(browser, 390, url, rows ? [...rows] : null);
+      try {
+        assert.equal(await page.$eval('#noamAiToggle', el => el.checkVisibility()), false);
+        await releaseMap(status);
+        await page.evaluate(() => document.getElementById('fab')!.click());
+        assert.equal(await page.$eval('#noamAiToggle', el => el.checkVisibility()), false);
+        assert.equal(await page.$eval('#pdfOpenFull', el => el.checkVisibility()), true);
+        assert.equal(await page.evaluate(() => !!document.querySelector('.noam-exercise-pin,#noamHint,#panel:not(.hidden)')), false);
+        if (status === 200) assert.equal(await page.evaluate(() => !!document.querySelector('.noam-report-pin[data-report-only]')), true, 'reporting remains available without hints');
+        assert.deepEqual(paid, []);
+      } finally { await page.close(); }
+    });
+  }
 
-  it('keeps a cancelled request closed when the map arrives and supports reopening', async () => {
-    const { page, releaseMap } = await fixture(browser, 1440);
-    try {
-      await pressEntry(page);
-      await page.waitForSelector('#panel:not(.hidden)', { visible: true });
-      await pressEntry(page);
-      await releaseMap();
-      assert.equal(await page.$eval('#noamAiToggle', el => el.getAttribute('aria-pressed')), 'false');
-      assert.equal(await page.$eval('#panel', el => el.classList.contains('hidden')), true);
-      await pressEntry(page);
-      await page.waitForSelector(choices, { visible: true });
-    } finally {
-      await page.close();
-    }
-  });
-
-  it('retries a failed map in the open panel', async () => {
-    const { page, releaseMap } = await fixture(browser, 390);
-    try {
-      await pressEntry(page);
-      await releaseMap(404);
-      await page.waitForSelector('#panel:not(.hidden) #noamRetryQuestions', { visible: true });
-      await page.tap('#noamRetryQuestions');
-      await page.waitForSelector('#panel:not(.hidden) [role="status"]', { visible: true });
-      await releaseMap();
-      await page.waitForSelector(choices, { visible: true });
-    } finally {
-      await page.close();
-    }
-  });
+  for (const width of [1440,390]) {
+    it('reads only source-bound stored hints once, ignores old chats and never asks a model at ' + width, async () => {
+      const {page, releaseMap, paid, reads} = await fixture(browser, width);
+      try {
+        await releaseMap();
+        await pressEntry(page);
+        await page.waitForSelector(choices, {visible:true});
+        assert.deepEqual(await page.$$eval('.noam-question-list button', els => els.map(el => el.getAttribute('data-exercise-id'))), [exerciseId]);
+        await page.$eval('.noam-question-list button', el => (el as HTMLButtonElement).click());
+        for (const hint of [row.hint_1,row.hint_2,row.hint_3]) {
+          await page.waitForSelector('#noamHint', {visible:true});
+          await page.click('#noamHint');
+          await page.waitForFunction(hint => document.body.innerText.includes(hint), {}, hint);
+        }
+        assert.equal(await page.$eval('#noamHint', el => (el as HTMLButtonElement).disabled), true);
+        assert.equal(await page.$('#noamQuestion,#noamOverview,#noamDraw,#noamSend,ramzi-avatar'), null);
+        assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /רמזי(?!ם)|OLD_GENERATED_ANSWER/);
+        assert.deepEqual(reads.filter(method => method === 'GET'), ['GET']);
+        assert.deepEqual(paid, []);
+      } finally { await page.close(); }
+    });
+  }
 
   it('keeps a direct question-pin selection in the chat without replacing it with the picker', async () => {
     const { page, releaseMap } = await fixture(browser, 1440);

@@ -1,0 +1,587 @@
+{
+  "public/worksheet-viewer-noam.html": {
+    "previous": "4cebd3df3db2d8c92cff5b32a89ef4ddf0cf21763e3da1bf961b28ede058c702",
+    "edits": [
+      {
+        "at": 3090,
+        "after": "  <button type=\"button\" id=\"noamAiToggle\" class=\"noam-ai-toggle\" aria-controls=\"panel\" aria-pressed=\"false\" aria-describedby=\"noamAiHelp\" hidden>רמזים לדף</button>\n  <p class=\"noam-ai-help\" id=\"noamAiHelp\" hidden>לחצו על ״רמזים לדף״ כדי לראות לאילו סעיפים יש רמזים.</p>\n",
+        "before": "  <button type=\"button\" id=\"noamAiToggle\" class=\"noam-ai-toggle\" aria-controls=\"panel\" aria-pressed=\"false\" aria-describedby=\"noamAiHelp\" hidden>פתרו באמצעות Noam AI</button>\n  <p class=\"noam-ai-help\" id=\"noamAiHelp\" hidden>נתקעתם בתרגיל בבית? רמזי, העוזר האישי שלכם, יעזור לכם למצוא את הצעד הבא.</p>\n"
+      },
+      {
+        "at": 3113,
+        "after": "    <p class=\"mobile-hint\">לחצו על סימן השאלה ליד שאלה כדי לקבל רמז</p>\n",
+        "before": "    <p class=\"mobile-hint\">לחצו על 🤖 ליד שאלה כדי לקבל רמז</p>\n"
+      },
+      {
+        "at": 3157,
+        "after": "    aria-label=\"רמזים לדף העבודה\"\n",
+        "before": "    aria-label=\"רמזי, עזרה בדף העבודה\"\n"
+      },
+      {
+        "at": 3164,
+        "after": "",
+        "before": "        <img class=\"exact-ramzi-avatar\" src=\"design-exact/assets/avatar/ramzi-A-idle.svg\" alt=\"\" width=\"44\" height=\"44\" decoding=\"async\">\n"
+      },
+      {
+        "at": 3165,
+        "after": "          <div class=\"exact-ramzi-name\"><b id=\"noamPanelTitle\">רמזים</b><span class=\"panel-badge\">AI</span></div>\n          <span class=\"exact-ramzi-status\">רמזים מוכנים שנבדקו</span>\n",
+        "before": "          <div class=\"exact-ramzi-name\"><b id=\"noamPanelTitle\">רמזי</b><span class=\"panel-badge\">AI</span></div>\n          <span class=\"exact-ramzi-status\">רמזים והסברים במתמטיקה</span>\n"
+      },
+      {
+        "at": 3204,
+        "after": "  class=\"fab hidden\"\n",
+        "before": "  class=\"fab\"\n"
+      },
+      {
+        "at": 3210,
+        "after": "  <span>רמזים לדף</span>\n",
+        "before": "  <img src=\"design-exact/assets/avatar/ramzi-A-idle.svg\" alt=\"\" width=\"36\" height=\"36\" decoding=\"async\"><span>עזרה מרמזי</span>\n"
+      },
+      {
+        "at": 3523,
+        "after": "// Temporarily use the existing prepared-only path for every grade and edition.\n// Never derive this policy from a URL, saved conversation or browser setting.\nvar preparedHintsOnly = true;\nif(preparedHintsOnly){\n",
+        "before": "// First elementary-edition release exposes only reviewed catalog hints.\nvar elementaryPreparedHintsOnly = editionRequested && g >= 1 && g <= 6;\nif(elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 3528,
+        "after": "",
+        "before": "  var preparedToggle=document.getElementById(\"noamAiToggle\");if(preparedToggle){preparedToggle.textContent=\"רמזים לדף\";}\n"
+      },
+      {
+        "at": 3529,
+        "after": "",
+        "before": "  var preparedStatus=document.querySelector(\".exact-ramzi-status\");if(preparedStatus){preparedStatus.textContent=\"רמזים מוכנים שנבדקו\";}\n"
+      },
+      {
+        "at": 5194,
+        "after": "  panel.setAttribute(\"aria-label\",\"רמזים לדף העבודה\");\n",
+        "before": "  panel.setAttribute(\"aria-label\",\"רמזי, עזרה בדף העבודה\");\n"
+      },
+      {
+        "at": 5289,
+        "after": "// agree. Keep former free-form conversations out of the stored-hint reader.\n",
+        "before": "// agree. Legacy keys remain byte-for-byte unchanged.\n"
+      },
+      {
+        "at": 5291,
+        "after": "  if(preparedHintsOnly){THREAD_STORAGE_KEY+=\":prepared-only-v1\";}\n",
+        "before": ""
+      },
+      {
+        "at": 5297,
+        "after": "    (typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly)?\"prepared-only-v1\":\"standard\"]);\n",
+        "before": "    (typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly)?\"prepared-only-v1\":\"standard\"]);\n"
+      },
+      {
+        "at": 5407,
+        "after": "  fab.classList.toggle(\"hidden\",!manifestReady||!hintExercises.length);\n",
+        "before": "  fab.classList.toggle(\"hidden\",!manifestReady);\n"
+      },
+      {
+        "at": 5416,
+        "after": "  if (!manifestReady || !hintExercises.length){return;}\n",
+        "before": ""
+      },
+      {
+        "at": 5435,
+        "after": "var hintExercises=[];\n",
+        "before": ""
+      },
+      {
+        "at": 5505,
+        "after": "      // Keep the entire manifest intact for the binding and printed markers.\n      // Only expose exercises after their Supabase rows have passed validation.\n      var bank=window.NoamCuratedHints;\n      if(!bank||typeof bank.prefetch!==\"function\"||typeof bank.get!==\"function\"){return null;}\n      return bank.prefetch(data).then(function(){\n        if(!isCurrentLoad()){return null;}\n        manifest=data;\n        manifestReady=true;\n        hintExercises=data.exercises.filter(function(exercise){return !!bank.get(data,exercise.id);});\n        if(typeof noamReconcilePreparedHints===\"function\"){\n",
+        "before": "      manifest = data;\n      manifestReady = true;\n      fab.classList.remove(\"hidden\");\n      renderManifestPins();\n      // Start the public, source-bound three-hint catalog read before a click.\n      if (window.NoamCuratedHints&&typeof window.NoamCuratedHints.prefetch===\"function\"){\n        window.NoamCuratedHints.prefetch(data).then(function(){\n          if(manifest!==data||typeof noamReconcilePreparedHints!==\"function\"){return;}\n"
+      },
+      {
+        "at": 5520,
+        "after": "        }\n        if(hintExercises.length){\n          fab.classList.remove(\"hidden\");\n          var toggle=document.getElementById(\"noamAiToggle\"),help=document.getElementById(\"noamAiHelp\");\n          if(toggle){toggle.hidden=false;}\n          if(help){help.hidden=false;}\n        }\n        renderManifestPins();\n        return data;\n      });\n",
+        "before": "        });\n      }\n      return data;\n"
+      },
+      {
+        "at": 5708,
+        "after": "  // A missing hint must never remove the independent worksheet report action.\n",
+        "before": ""
+      },
+      {
+        "at": 5759,
+        "after": "    var offered = group.exercises.filter(function(item){return hintExercises.indexOf(item)!==-1;});\n    var exercise = offered[0] || group.exercises[0];\n",
+        "before": "    var exercise = group.exercises[0];\n"
+      },
+      {
+        "at": 5780,
+        "after": "    var pinTop = narrow ? group.top + \"px\" : (Math.max(.02,Math.min(.98,Number(pin.y)||.2))*100) + \"%\";\n    if (offered.length){\n      var button = document.createElement(\"button\");\n      button.type = \"button\";\n      button.className = \"noam-exercise-pin\" + (narrow ? \" noam-question-pin\" : \"\");\n      button.textContent = \"?\";\n      button.style.left = pinLeft;\n      button.style.top = pinTop;\n      button.dataset.exerciseId = exercise.id;\n      button.dataset.questionKey = group.questionKey;\n      button.dataset.questionKeys = (group.questionKeys || [group.questionKey]).join(\" \");\n      button.dataset.exerciseIds = offered.map(function(item){ return item.id; }).join(\" \");\n      button.dataset.label = narrow && offered.length > 1\n        ? manifestPinQuestionLabel(offered) + \" · בחירת שאלה וסעיף לרמז\"\n        : exerciseLabel(exercise) + \" · פתיחת רמז\";\n      button.setAttribute(\"aria-label\", button.dataset.label);\n      var active = selectedExercise\n        ? offered.some(function(item){ return item.id === selectedExercise.id; })\n        : !selectedPin && (group.questionKeys || [group.questionKey]).some(function(key){ return activeQuestionKeys.indexOf(key) !== -1; });\n      if (active){ button.classList.add(\"is-active\"); selectedPin = button; }\n      button.addEventListener(\"click\", function(event){\n        event.preventDefault();\n        event.stopPropagation();\n        if (narrow && offered.length > 1){\n          renderNoamQuestionParts(offered, button);\n        }else{\n          selectManifestExercise(exercise, button);\n        }\n      });\n      pageElement.appendChild(button);\n    }\n",
+        "before": "    var button = document.createElement(\"button\");\n    button.type = \"button\";\n    button.className = \"noam-exercise-pin\" + (narrow ? \" noam-question-pin\" : \"\");\n    button.textContent = \"🤖\";\n    button.style.left = pinLeft;\n    button.style.top = narrow ? group.top + \"px\" : (Math.max(.02,Math.min(.98,Number(pin.y)||.2))*100) + \"%\";\n    button.dataset.exerciseId = exercise.id;\n    button.dataset.questionKey = group.questionKey;\n    button.dataset.questionKeys = (group.questionKeys || [group.questionKey]).join(\" \");\n    button.dataset.exerciseIds = group.exercises.map(function(item){ return item.id; }).join(\" \");\n    button.dataset.label = narrow && group.exercises.length > 1\n      ? manifestPinQuestionLabel(group.exercises) + \" · בחירת שאלה וסעיף · רמזי\"\n      : exerciseLabel(exercise) + \" · העזר ברמזי\";\n    button.setAttribute(\"aria-label\", button.dataset.label);\n    var active = selectedExercise\n      ? group.exercises.some(function(item){ return item.id === selectedExercise.id; })\n      : !selectedPin && (group.questionKeys || [group.questionKey]).some(function(key){ return activeQuestionKeys.indexOf(key) !== -1; });\n    if (active){ button.classList.add(\"is-active\"); selectedPin = button; }\n    button.addEventListener(\"click\", function(event){\n      event.preventDefault();\n      event.stopPropagation();\n      if (narrow && group.exercises.length > 1){\n        renderNoamQuestionParts(group.exercises, button);\n      }else{\n        selectManifestExercise(exercise, button);\n      }\n    });\n    pageElement.appendChild(button);\n"
+      },
+      {
+        "at": 5815,
+        "after": "",
+        "before": "    var ramziMark = document.createElement(\"img\");\n    ramziMark.className = \"exact-ramzi-pin\";\n    ramziMark.src = \"design-exact/assets/avatar/ramzi-A-idle.svg\";\n    ramziMark.alt = \"\";\n    ramziMark.setAttribute(\"aria-hidden\", \"true\");\n    ramziMark.draggable = false;\n    report.appendChild(ramziMark);\n"
+      },
+      {
+        "at": 5818,
+        "after": "    report.style.top = narrow && offered.length ? (group.top + 48) + \"px\" : pinTop;\n",
+        "before": "    report.style.top = narrow ? (group.top + 48) + \"px\" : button.style.top;\n"
+      },
+      {
+        "at": 5820,
+        "after": "    report.dataset.exerciseIds = group.exercises.map(function(item){return item.id;}).join(\" \");\n    if (!offered.length){report.dataset.reportOnly=\"true\";}\n",
+        "before": "    report.dataset.exerciseIds = button.dataset.exerciseIds;\n"
+      },
+      {
+        "at": 5832,
+        "after": "    if (focusedPinId && report.dataset.exerciseIds.split(\" \").indexOf(focusedPinId)!==-1){\n      (focusedReport || !offered.length ? report : button).focus({preventScroll:true});\n",
+        "before": "    if (focusedPinId && button.dataset.exerciseIds.split(\" \").indexOf(focusedPinId)!==-1){\n      (focusedReport ? report : button).focus({preventScroll:true});\n"
+      },
+      {
+        "at": 5857,
+        "after": "  if(!manifestReady||hintExercises.indexOf(exercise)===-1){return;}\n",
+        "before": ""
+      },
+      {
+        "at": 5902,
+        "after": "  var buttons = hintExercises.map(function(exercise){\n",
+        "before": "  var buttons = manifest.exercises.map(function(exercise){\n"
+      },
+      {
+        "at": 5909,
+        "after": "    '<p class=\"step-title\">בחרו שאלה או לחצו על סימן השאלה ליד הסעיף בדף</p>' +\n",
+        "before": "    '<p class=\"step-title\">בחרו שאלה או לחצו על 🤖 ליד הסעיף בדף</p>' +\n"
+      },
+      {
+        "at": 5915,
+        "after": "      var exercise = hintExercises.find(function(item){ return item.id===id; });\n",
+        "before": "      var exercise = manifest.exercises.find(function(item){ return item.id===id; });\n"
+      },
+      {
+        "at": 5967,
+        "after": "  speaker.textContent = role === \"user\" ? \"השאלה שלך: \" : \"רמז: \";\n",
+        "before": "  speaker.textContent = role === \"user\" ? \"השאלה שלך: \" : \"רמזי: \";\n"
+      },
+      {
+        "at": 5977,
+        "after": "      if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){locateSelectedExercise();return;}\n",
+        "before": "      if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){locateSelectedExercise();return;}\n"
+      },
+      {
+        "at": 6427,
+        "after": "    '<div class=\"noam-transcript\" id=\"noamTranscript\" role=\"log\" aria-label=\"רמזים לסעיף\" tabindex=\"-1\"></div>';\n",
+        "before": "    '<div class=\"noam-transcript\" id=\"noamTranscript\" role=\"log\" aria-label=\"הרמזים של רמזי\" tabindex=\"-1\"></div>';\n"
+      },
+      {
+        "at": 6444,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){return renderPreparedEditionChat();}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){return renderPreparedEditionChat();}\n"
+      },
+      {
+        "at": 6556,
+        "after": "      ? \"טוענים רמז…\"\n",
+        "before": "      ? \"רמזי חושב…\"\n"
+      },
+      {
+        "at": 9534,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){return false;}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){return false;}\n"
+      },
+      {
+        "at": 10039,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 10230,
+        "after": "  announceNoam(exerciseLabel(selectedExercise) + \". רמז: \" + text);\n",
+        "before": "  announceNoam(exerciseLabel(selectedExercise) + \". רמזי: \" + text);\n"
+      },
+      {
+        "at": 10293,
+        "after": "        var missing=new Error((typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly)\n",
+        "before": "        var missing=new Error((typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly)\n"
+      },
+      {
+        "at": 10310,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly&&helpKind!==\"hint\"){return;}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly&&helpKind!==\"hint\"){return;}\n"
+      },
+      {
+        "at": 10397,
+        "after": "  announceNoam(\"טוענים רמז עבור \" + exerciseLabel(exercise) + \".\");\n",
+        "before": "  announceNoam(\"רמזי מכין תשובה עבור \" + exerciseLabel(exercise) + \".\");\n"
+      },
+      {
+        "at": 10413,
+        "after": "      if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+\". רמז: \"+answer);}\n",
+        "before": "      if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+\". רמזי: \"+answer);}\n"
+      },
+      {
+        "at": 10497,
+        "after": "      if (selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise) + \". רמז: \" + answer);}\n",
+        "before": "      if (selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise) + \". רמזי: \" + answer);}\n"
+      },
+      {
+        "at": 10504,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){return \"חזרה לדף\";}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){return \"חזרה לדף\";}\n"
+      },
+      {
+        "at": 10541,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 10552,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 10652,
+        "after": "",
+        "before": "  document.getElementById(\"noamAiToggle\").hidden = false;\n  document.getElementById(\"noamAiHelp\").hidden = elementaryPreparedHintsOnly;\n  fab.classList.remove(\"hidden\");\n"
+      },
+      {
+        "at": 10653,
+        "after": "",
+        "before": "  loadNoamGlossaryFeed();\n"
+      },
+      {
+        "at": 10693,
+        "after": "",
+        "before": "<script src=\"ramzi/ramzi-avatar.js\"></script>\n"
+      },
+      {
+        "at": 10719,
+        "after": "    '<button type=\"button\" role=\"tab\" id=\"exactHelpTab\" aria-controls=\"exactHelpPane\" aria-selected=\"false\" tabindex=\"-1\">רמזים</button>';\n",
+        "before": "    '<button type=\"button\" role=\"tab\" id=\"exactHelpTab\" aria-controls=\"exactHelpPane\" aria-selected=\"false\" tabindex=\"-1\">עזרה מרמזי</button>';\n"
+      },
+      {
+        "at": 10733,
+        "after": "      aiToggle.textContent=next?'חזרה לדף הנקי':'רמזים לדף';\n",
+        "before": "      aiToggle.textContent=next?'חזרה לדף הנקי':'פתרו באמצעות Noam AI';\n"
+      },
+      {
+        "at": 10746,
+        "after": "      if(aiToggle.hidden){return;}\n",
+        "before": ""
+      },
+      {
+        "at": 11052,
+        "after": "    group.setAttribute('aria-label','משוב על הרמז');\n",
+        "before": "    group.setAttribute('aria-label','אחרי ההסבר של רמזי');\n"
+      },
+      {
+        "at": 11195,
+        "after": "        speaker.textContent=role==='user'?'השאלה שלך: ':'רמז: ';\n",
+        "before": "        speaker.textContent=role==='user'?'השאלה שלך: ':'רמזי: ';\n"
+      },
+      {
+        "at": 11284,
+        "after": "      if(content&&content.textContent==='נועם AI חושב…'){content.textContent='טוענים רמז…';}\n",
+        "before": "      if(content&&content.textContent==='נועם AI חושב…'){content.textContent='רמזי חושב…';}\n"
+      },
+      {
+        "at": 11348,
+        "after": "    note.textContent='לחצו על ״רמז״ כדי להתחיל.';\n",
+        "before": "    note.textContent='אפשר להתחיל ברמז, או לכתוב מה ניסיתם.';\n"
+      },
+      {
+        "at": 11523,
+        "after": "      if(pin.dataset.reportOnly){return;}\n",
+        "before": ""
+      },
+      {
+        "at": 11533,
+        "after": "    if(!match){return 'פתיחת רמז לשאלה';}\n    var name='פתיחת רמז ל'+match[1]+' '+match[2].replace(/[\\s,]+$/,'').trim();\n",
+        "before": "    if(!match){return 'פתיחת רמזי לשאלה';}\n    var name='פתיחת רמזי ל'+match[1]+' '+match[2].replace(/[\\s,]+$/,'').trim();\n"
+      },
+      {
+        "at": 11807,
+        "after": "      setAttr(panel,'aria-label','רמזים לדף העבודה');\n",
+        "before": "      setAttr(panel,'aria-label','רמזי, עזרה בדף העבודה');\n"
+      },
+      {
+        "at": 11812,
+        "after": "      setAttr(panel,'aria-label','רמזים לדף העבודה');\n",
+        "before": "      setAttr(panel,'aria-label','רמזי, עזרה בדף העבודה');\n"
+      },
+      {
+        "at": 11837,
+        "after": "    text(status,mood==='thinking'?'טוענים רמז…':mood==='error'?'לא הצלחתי לקבל תשובה':mood==='hint'?'יש רמז חדש':mood==='success'?'התשובה נכונה':'רמזים מוכנים שנבדקו');\n",
+        "before": "    text(status,mood==='thinking'?'רמזי חושב…':mood==='error'?'לא הצלחתי לקבל תשובה':mood==='hint'?'יש רמז חדש':mood==='success'?'התשובה נכונה':'רמזים והסברים במתמטיקה');\n"
+      },
+      {
+        "at": 12050,
+        "after": "<script src=\"noam-site-companion.js?v=20261214-stored-hints\" defer></script>\n",
+        "before": "<script src=\"noam-site-companion.js?v=20261130-middle-grades\" defer></script>\n"
+      }
+    ]
+  },
+  "../../worksheet-viewer-noam.html": {
+    "previous": "4242234fc5432198d7acd5bc12ea51763a03e7c81f36b62004d45e11fab67a3d",
+    "edits": [
+      {
+        "at": 2388,
+        "after": ".exact-viewer.exact-narrow .exact-mobile-tabs:has(#exactHelpTab:disabled),.exact-viewer:has(.fab.hidden):has(.panel.hidden) :is(.mobile-hint,.pdf-phone-hint){display:none}\n",
+        "before": ""
+      },
+      {
+        "at": 2595,
+        "after": "    <p class=\"mobile-hint\">לחצו על סימן השאלה ליד שאלה כדי לקבל רמז</p>\n",
+        "before": "    <p class=\"mobile-hint\">לחצו על 🤖 ליד שאלה כדי לקבל רמז</p>\n"
+      },
+      {
+        "at": 2648,
+        "after": "    aria-label=\"רמזים לדף העבודה\"\n",
+        "before": "    aria-label=\"רמזי, עזרה בדף העבודה\"\n"
+      },
+      {
+        "at": 2655,
+        "after": "",
+        "before": "        <img class=\"exact-ramzi-avatar\" src=\"design-exact/assets/avatar/ramzi-A-idle.svg\" alt=\"\">\n"
+      },
+      {
+        "at": 2656,
+        "after": "          <div class=\"exact-ramzi-name\"><b id=\"noamPanelTitle\">רמזים</b><span class=\"panel-badge\">נועם AI</span></div>\n          <span class=\"exact-ramzi-status\">רמזים מוכנים שנבדקו</span>\n",
+        "before": "          <div class=\"exact-ramzi-name\"><b id=\"noamPanelTitle\">רמזי</b><span class=\"panel-badge\">נועם AI</span></div>\n          <span class=\"exact-ramzi-status\">רמזים והסברים במתמטיקה</span>\n"
+      },
+      {
+        "at": 2695,
+        "after": "  class=\"fab hidden\"\n",
+        "before": "  class=\"fab\"\n"
+      },
+      {
+        "at": 2701,
+        "after": "  <span>רמזים לדף</span>\n",
+        "before": "  <img src=\"design-exact/assets/avatar/ramzi-A-idle.svg\" alt=\"\"><span>עזרה מרמזי</span>\n"
+      },
+      {
+        "at": 3014,
+        "after": "// Temporarily use the existing prepared-only path for every grade and edition.\n// Never derive this policy from a URL, saved conversation or browser setting.\nvar preparedHintsOnly = true;\nif(preparedHintsOnly){\n",
+        "before": "// First elementary-edition release exposes only reviewed catalog hints.\nvar elementaryPreparedHintsOnly = editionRequested && g >= 1 && g <= 6;\nif(elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 3019,
+        "after": "",
+        "before": "  var preparedToggle=document.getElementById(\"noamAiToggle\");if(preparedToggle){preparedToggle.textContent=\"רמזים לדף\";}\n"
+      },
+      {
+        "at": 3020,
+        "after": "",
+        "before": "  var preparedStatus=document.querySelector(\".exact-ramzi-status\");if(preparedStatus){preparedStatus.textContent=\"רמזים מוכנים שנבדקו\";}\n"
+      },
+      {
+        "at": 4667,
+        "after": "  panel.setAttribute(\"aria-label\",\"רמזים לדף העבודה\");\n",
+        "before": "  panel.setAttribute(\"aria-label\",\"רמזי, עזרה בדף העבודה\");\n"
+      },
+      {
+        "at": 4761,
+        "after": "// agree. Keep former free-form conversations out of the stored-hint reader.\n",
+        "before": "// agree. Legacy keys remain byte-for-byte unchanged.\n"
+      },
+      {
+        "at": 4763,
+        "after": "  if(preparedHintsOnly){THREAD_STORAGE_KEY+=\":prepared-only-v1\";}\n",
+        "before": ""
+      },
+      {
+        "at": 4769,
+        "after": "    (typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly)?\"prepared-only-v1\":\"standard\"]);\n",
+        "before": "    (typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly)?\"prepared-only-v1\":\"standard\"]);\n"
+      },
+      {
+        "at": 4879,
+        "after": "  fab.classList.toggle(\"hidden\",!manifestReady||!hintExercises.length);\n",
+        "before": "  fab.classList.toggle(\"hidden\",!manifestReady);\n"
+      },
+      {
+        "at": 4888,
+        "after": "  if (!manifestReady || !hintExercises.length){return;}\n",
+        "before": ""
+      },
+      {
+        "at": 4906,
+        "after": "var hintExercises=[];\n",
+        "before": ""
+      },
+      {
+        "at": 4976,
+        "after": "      // Keep the entire manifest intact for the binding and printed markers.\n      // Only expose exercises after their Supabase rows have passed validation.\n      var bank=window.NoamCuratedHints;\n      if(!bank||typeof bank.prefetch!==\"function\"||typeof bank.get!==\"function\"){return null;}\n      return bank.prefetch(data).then(function(){\n        if(!isCurrentLoad()){return null;}\n        manifest=data;\n        manifestReady=true;\n        hintExercises=data.exercises.filter(function(exercise){return !!bank.get(data,exercise.id);});\n        if(typeof noamReconcilePreparedHints===\"function\"){\n",
+        "before": "      manifest = data;\n      manifestReady = true;\n      fab.classList.remove(\"hidden\");\n      renderManifestPins();\n      if (window.NoamCuratedHints&&typeof window.NoamCuratedHints.prefetch===\"function\"){\n        window.NoamCuratedHints.prefetch(data).then(function(){\n          if(manifest!==data||typeof noamReconcilePreparedHints!==\"function\"){return;}\n"
+      },
+      {
+        "at": 4991,
+        "after": "        }\n        if(hintExercises.length){\n          fab.classList.remove(\"hidden\");\n          var toggle=document.getElementById(\"noamAiToggle\"),help=document.getElementById(\"noamAiHelp\");\n          if(toggle){toggle.hidden=false;}\n          if(help){help.hidden=false;}\n        }\n        renderManifestPins();\n        return data;\n      });\n",
+        "before": "        });\n      }\n      return data;\n"
+      },
+      {
+        "at": 5178,
+        "after": "  // A missing hint must never remove the independent worksheet report action.\n",
+        "before": ""
+      },
+      {
+        "at": 5229,
+        "after": "    var offered = group.exercises.filter(function(item){return hintExercises.indexOf(item)!==-1;});\n    var exercise = offered[0] || group.exercises[0];\n",
+        "before": "    var exercise = group.exercises[0];\n"
+      },
+      {
+        "at": 5250,
+        "after": "    var pinTop = narrow ? group.top + \"px\" : (Math.max(.02,Math.min(.98,Number(pin.y)||.2))*100) + \"%\";\n    if (offered.length){\n      var button = document.createElement(\"button\");\n      button.type = \"button\";\n      button.className = \"noam-exercise-pin\" + (narrow ? \" noam-question-pin\" : \"\");\n      button.textContent = \"?\";\n      button.style.left = pinLeft;\n      button.style.top = pinTop;\n      button.dataset.exerciseId = exercise.id;\n      button.dataset.questionKey = group.questionKey;\n      button.dataset.questionKeys = (group.questionKeys || [group.questionKey]).join(\" \");\n      button.dataset.exerciseIds = offered.map(function(item){ return item.id; }).join(\" \");\n      button.dataset.label = narrow && offered.length > 1\n        ? manifestPinQuestionLabel(offered) + \" · בחירת שאלה וסעיף לרמז\"\n        : exerciseLabel(exercise) + \" · פתיחת רמז\";\n      button.setAttribute(\"aria-label\", button.dataset.label);\n      var active = selectedExercise\n        ? offered.some(function(item){ return item.id === selectedExercise.id; })\n        : !selectedPin && (group.questionKeys || [group.questionKey]).some(function(key){ return activeQuestionKeys.indexOf(key) !== -1; });\n      if (active){ button.classList.add(\"is-active\"); selectedPin = button; }\n      button.addEventListener(\"click\", function(event){\n        event.preventDefault();\n        event.stopPropagation();\n        if (narrow && offered.length > 1){\n          renderNoamQuestionParts(offered, button);\n        }else{\n          selectManifestExercise(exercise, button);\n        }\n      });\n      pageElement.appendChild(button);\n    }\n",
+        "before": "    var button = document.createElement(\"button\");\n    button.type = \"button\";\n    button.className = \"noam-exercise-pin\" + (narrow ? \" noam-question-pin\" : \"\");\n    button.textContent = \"🤖\";\n    button.style.left = pinLeft;\n    button.style.top = narrow ? group.top + \"px\" : (Math.max(.02,Math.min(.98,Number(pin.y)||.2))*100) + \"%\";\n    button.dataset.exerciseId = exercise.id;\n    button.dataset.questionKey = group.questionKey;\n    button.dataset.questionKeys = (group.questionKeys || [group.questionKey]).join(\" \");\n    button.dataset.exerciseIds = group.exercises.map(function(item){ return item.id; }).join(\" \");\n    button.dataset.label = narrow && group.exercises.length > 1\n      ? manifestPinQuestionLabel(group.exercises) + \" · בחירת שאלה וסעיף · נועם AI\"\n      : exerciseLabel(exercise) + \" · העזר בנועם AI\";\n    button.setAttribute(\"aria-label\", button.dataset.label);\n    var active = selectedExercise\n      ? group.exercises.some(function(item){ return item.id === selectedExercise.id; })\n      : !selectedPin && (group.questionKeys || [group.questionKey]).some(function(key){ return activeQuestionKeys.indexOf(key) !== -1; });\n    if (active){ button.classList.add(\"is-active\"); selectedPin = button; }\n    button.addEventListener(\"click\", function(event){\n      event.preventDefault();\n      event.stopPropagation();\n      if (narrow && group.exercises.length > 1){\n        renderNoamQuestionParts(group.exercises, button);\n      }else{\n        selectManifestExercise(exercise, button);\n      }\n    });\n    pageElement.appendChild(button);\n"
+      },
+      {
+        "at": 5295,
+        "after": "    report.style.top = narrow && offered.length ? (group.top + 48) + \"px\" : pinTop;\n",
+        "before": "    report.style.top = narrow ? (group.top + 48) + \"px\" : button.style.top;\n"
+      },
+      {
+        "at": 5297,
+        "after": "    report.dataset.exerciseIds = group.exercises.map(function(item){return item.id;}).join(\" \");\n    if (!offered.length){report.dataset.reportOnly=\"true\";}\n",
+        "before": "    report.dataset.exerciseIds = button.dataset.exerciseIds;\n"
+      },
+      {
+        "at": 5309,
+        "after": "    if (focusedPinId && report.dataset.exerciseIds.split(\" \").indexOf(focusedPinId)!==-1){\n      (focusedReport || !offered.length ? report : button).focus({preventScroll:true});\n",
+        "before": "    if (focusedPinId && button.dataset.exerciseIds.split(\" \").indexOf(focusedPinId)!==-1){\n      (focusedReport ? report : button).focus({preventScroll:true});\n"
+      },
+      {
+        "at": 5334,
+        "after": "  if(!manifestReady||hintExercises.indexOf(exercise)===-1){return;}\n",
+        "before": ""
+      },
+      {
+        "at": 5351,
+        "after": "    panelBody.innerHTML = '<div class=\"note\">אין כרגע רמזים זמינים בדף הזה.</div>';\n",
+        "before": "    panelBody.innerHTML = '<div class=\"note\">נועם AI עדיין אינו זמין לדף הזה.</div>';\n"
+      },
+      {
+        "at": 5355,
+        "after": "  var buttons = hintExercises.map(function(exercise){\n",
+        "before": "  var buttons = manifest.exercises.map(function(exercise){\n"
+      },
+      {
+        "at": 5362,
+        "after": "    '<p class=\"step-title\">בחרו שאלה או לחצו על סימן השאלה ליד הסעיף בדף</p>' +\n",
+        "before": "    '<p class=\"step-title\">בחרו שאלה או לחצו על 🤖 ליד הסעיף בדף</p>' +\n"
+      },
+      {
+        "at": 5368,
+        "after": "      var exercise = hintExercises.find(function(item){ return item.id===id; });\n",
+        "before": "      var exercise = manifest.exercises.find(function(item){ return item.id===id; });\n"
+      },
+      {
+        "at": 5420,
+        "after": "  speaker.textContent = role === \"user\" ? \"השאלה שלך: \" : \"רמז: \";\n",
+        "before": "  speaker.textContent = role === \"user\" ? \"השאלה שלך: \" : \"נועם AI: \";\n"
+      },
+      {
+        "at": 5430,
+        "after": "      if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){locateSelectedExercise();return;}\n",
+        "before": "      if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){locateSelectedExercise();return;}\n"
+      },
+      {
+        "at": 5865,
+        "after": "    '<div class=\"noam-transcript\" id=\"noamTranscript\" role=\"log\" aria-label=\"רמזים לסעיף\" tabindex=\"-1\"></div>';\n",
+        "before": "    '<div class=\"noam-transcript\" id=\"noamTranscript\" role=\"log\" aria-label=\"הרמזים של רמזי\" tabindex=\"-1\"></div>';\n"
+      },
+      {
+        "at": 5882,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){return renderPreparedEditionChat();}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){return renderPreparedEditionChat();}\n"
+      },
+      {
+        "at": 5995,
+        "after": "      ? \"טוענים רמז…\"\n",
+        "before": "      ? \"רמזי חושב…\"\n"
+      },
+      {
+        "at": 8694,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){return false;}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){return false;}\n"
+      },
+      {
+        "at": 9061,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 9287,
+        "after": "        var missing=new Error((typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly)\n",
+        "before": "        var missing=new Error((typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly)\n"
+      },
+      {
+        "at": 9304,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly&&helpKind!==\"hint\"){return;}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly&&helpKind!==\"hint\"){return;}\n"
+      },
+      {
+        "at": 9391,
+        "after": "  announceNoam(\"טוענים רמז עבור \" + exerciseLabel(exercise) + \".\");\n",
+        "before": "  announceNoam(\"נועם AI מכין תשובה עבור \" + exerciseLabel(exercise) + \".\");\n"
+      },
+      {
+        "at": 9407,
+        "after": "      if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+\". רמז: \"+answer);}\n",
+        "before": "      if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+\". רמזי: \"+answer);}\n"
+      },
+      {
+        "at": 9498,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){return \"חזרה לדף\";}\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){return \"חזרה לדף\";}\n"
+      },
+      {
+        "at": 9535,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 9546,
+        "after": "  if(typeof preparedHintsOnly!==\"undefined\"&&preparedHintsOnly){\n",
+        "before": "  if(typeof elementaryPreparedHintsOnly!==\"undefined\"&&elementaryPreparedHintsOnly){\n"
+      },
+      {
+        "at": 9646,
+        "after": "",
+        "before": "  fab.classList.remove(\"hidden\");\n"
+      },
+      {
+        "at": 9647,
+        "after": "",
+        "before": "  loadNoamGlossaryFeed();\n"
+      },
+      {
+        "at": 9687,
+        "after": "",
+        "before": "<script src=\"ramzi/ramzi-avatar.js\"></script>\n"
+      },
+      {
+        "at": 9707,
+        "after": "    '<button type=\"button\" role=\"tab\" id=\"exactHelpTab\" aria-controls=\"exactHelpPane\" aria-selected=\"false\" tabindex=\"-1\">רמזים</button>';\n",
+        "before": "    '<button type=\"button\" role=\"tab\" id=\"exactHelpTab\" aria-controls=\"exactHelpPane\" aria-selected=\"false\" tabindex=\"-1\">עזרה מרמזי</button>';\n"
+      },
+      {
+        "at": 9947,
+        "after": "      if(content&&content.textContent==='נועם AI חושב…'){content.textContent='טוענים רמז…';}\n",
+        "before": "      if(content&&content.textContent==='נועם AI חושב…'){content.textContent='רמזי חושב…';}\n"
+      },
+      {
+        "at": 10181,
+        "after": "      setAttr(panel,'aria-label','רמזים לדף העבודה');\n",
+        "before": "      setAttr(panel,'aria-label','רמזי, עזרה בדף העבודה');\n"
+      },
+      {
+        "at": 10186,
+        "after": "      setAttr(panel,'aria-label','רמזים לדף העבודה');\n",
+        "before": "      setAttr(panel,'aria-label','רמזי, עזרה בדף העבודה');\n"
+      },
+      {
+        "at": 10208,
+        "after": "    text(status,mood==='thinking'?'טוענים רמז…':mood==='error'?'לא הצלחתי לקבל תשובה':mood==='hint'?'יש רמז חדש':mood==='success'?'התשובה נכונה':'רמזים מוכנים שנבדקו');\n",
+        "before": "    text(status,mood==='thinking'?'רמזי חושב…':mood==='error'?'לא הצלחתי לקבל תשובה':mood==='hint'?'יש רמז חדש':mood==='success'?'התשובה נכונה':'רמזים והסברים במתמטיקה');\n"
+      },
+      {
+        "at": 10249,
+        "after": "<script src=\"noam-site-companion.js?v=20261214-stored-hints\" defer></script>\n",
+        "before": "<script src=\"noam-site-companion.js?v=20261130-middle-grades\" defer></script>\n"
+      }
+    ]
+  }
+}

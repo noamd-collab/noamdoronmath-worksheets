@@ -164,6 +164,11 @@ test('the launcher is in the public menu, and still follows a middle grade on th
         document.dispatchEvent(new Event('noam-companion-gradechange'));
       });
       assert.ok(await page.$(launcher), 'the live viewer can establish a newly bound edition');
+      await page.click(launcher);
+      assert.equal(await page.$('#noam-site-companion-ramzi'), null);
+      await submit(page, 'אפשר רמז?', 'בדף העבודה אפשר לקרוא רמז שמור ליד סעיף שמסומן בכפתור רמז. נועם AI עוזר למצוא דפים באתר.');
+      assert.deepEqual(await page.evaluate(() => (window as any).calls), [], 'hint requests stay local');
+      assert.equal(await page.$('#noam-site-companion-ramzi'), null);
       await goto('/teachers/app', 'data-noam-companion="teacher"');
       assert.equal(await page.$(launcher), null);
       const changeGrade = async (value: string) => page.evaluate(grade => {

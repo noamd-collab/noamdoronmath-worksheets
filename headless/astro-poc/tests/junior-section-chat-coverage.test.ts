@@ -11,7 +11,7 @@ import { topicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
 const publicAssets = new URL('../public/noam-ai/', import.meta.url);
 const bindings: Record<string, { sections: number; editionId: string; pdfSha256: string; sha256: string }> = registry;
 
-test('each student-facing junior PDF has either a full tutor or a grounded section panel beside the direct PDF', () => {
+test('junior PDFs keep their full viewer or a stored-hint link without exposing section chat', () => {
   const catalog = loadCatalog();
   const panelPdfs = new Set<string>();
   const checkedFigures = new Set<string>();
@@ -31,7 +31,9 @@ test('each student-facing junior PDF has either a full tutor or a grounded secti
             continue;
           }
           assert.equal(link.href, catalog.config.pdfBase + id + '.pdf');
-          assert.equal((link.partialHints ?? link.sectionChat)?.href, '/ramzi-partial?pdf=' + id);
+          assert.equal('sectionChat' in link, false);
+          assert.equal(link.partialHints?.href, '/ramzi-partial?pdf=' + id);
+          assert.equal(link.partialHints?.label, 'רמזים');
           const binding = bindings[id];
           assert(binding, 'no tutor source for ' + id);
           assert.equal(binding.editionId, edition.editionId);

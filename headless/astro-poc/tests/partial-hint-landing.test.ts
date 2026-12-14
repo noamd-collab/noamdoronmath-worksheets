@@ -12,8 +12,8 @@ test('the catalog counts only displayed sheets when describing hint coverage', (
   const topic = catalog.grades.find(g => g.grade === 8)!.topics.find(t => t.id === 6)!;
   const covered = topic.editions!.find(e => e.editionId === 'ms-20261119-prp-01-r1')!;
   const uncovered = { ...covered, editionId: 'unbound-edition' };
-  assert.equal(studentWorksheetHintLabel({ ...topic, editions: [covered] }, 8), '✦ רמזי זמין בכל הדפים');
-  assert.equal(studentWorksheetHintLabel({ ...topic, editions: [covered, uncovered] }, 8), '✦ רמזי זמין בחלק מהדפים');
+  assert.equal(studentWorksheetHintLabel({ ...topic, editions: [covered] }, 8), 'רמזים בכל הדפים');
+  assert.equal(studentWorksheetHintLabel({ ...topic, editions: [covered, uncovered] }, 8), 'רמזים בחלק מהדפים');
 });
 
 test('every partial link matches the published edition, PDF bytes and indexed exercises', () => {

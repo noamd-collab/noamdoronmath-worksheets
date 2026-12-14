@@ -63,15 +63,16 @@ test('switching parts cancels the old queued announcement and announces only the
   const { document } = parseHTML('<html><body><div id="noamAnnouncements">שאלה 1 סעיף א: שגיאה</div><div id="panel"></div></body></html>');
   const pending = new Map<number, () => void>();
   let nextTimer = 0;
+  const available = { id: 'q1b', q: 1, part: 'ב' };
   const api = runInNewContext(section('exerciseLabel', 'feedbackLocation') + section('clearNoamAnnouncement', 'restoreNoamChatFocus') + section('selectManifestExercise', 'renderExercisePicker') + '\n({announceNoam,selectManifestExercise})', {
-    document, noamAnnouncementTimer: null, selectedExercise: { id: 'q1a' }, selectedPin: null,
+    document, manifestReady:true, hintExercises:[available], noamAnnouncementTimer: null, selectedExercise: { id: 'q1a' }, selectedPin: null,
     panelBody: document.getElementById('panel'), exerciseThread() {}, openNoamPanel() {}, renderNoamChat() {},
     setTimeout(fn: () => void) { const id = ++nextTimer; pending.set(id, fn); return id; },
     clearTimeout(id: number) { pending.delete(id); },
   });
   api.announceNoam('שאלה 1 סעיף א: הבקשה נכשלה');
   assert.equal(pending.size, 1);
-  api.selectManifestExercise({ id: 'q1b', q: 1, part: 'ב' }, null);
+  api.selectManifestExercise(available, null);
   assert.equal(pending.size, 1, 'only the new selection has a queued live update');
   assert.equal(document.getElementById('noamAnnouncements')!.textContent, '');
   for (const callback of pending.values()) callback();

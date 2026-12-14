@@ -24,7 +24,7 @@ export function renderPublicLesson(lessonHtml: string): string {
   const grade = middleSchoolGameGrade(LEGACY_GAMES.find(game => game.playPath === PUBLIC_LESSON_PATH));
   const withCompanion = !grade || withAccessibility.includes('noam-site-companion.js')
     ? withAccessibility
-    : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js?v=20261130-middle-grades" data-noam-ai-grade="' + grade + '" defer></script>\n</body>');
+    : withAccessibility.replace('</body>', '<script src="/noam-site-companion.js?v=20261214-stored-hints" data-noam-ai-grade="' + grade + '" defer></script>\n</body>');
   return withCompanion
     .replace(
       `<title>${LESSON_TITLE}</title>`,

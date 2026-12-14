@@ -35,6 +35,25 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sha256 = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
 
+// Undo the stored-hint reader changes before applying the historical fences.
+// Verify every edited line and the full previous file, including both mirrors.
+const storedDelta = read('tests/fixtures/worksheet-stored-hints-delta.json');
+assert.equal(sha256(storedDelta), '3ff863fb44d9f58b8c7b1559ea28e56a2f7601b79d0e645911a6d4831c72109d');
+function beforeStoredHints(file: string, content: string): string {
+  const delta = JSON.parse(storedDelta)[file] as {
+    previous: string; edits: {at: number; before: string; after: string}[];
+  };
+  const lines = content.split('\n');
+  for (const {at, before, after} of delta.edits.reverse()) {
+    const count = after.split('\n').length - 1;
+    assert.equal(lines.slice(at, at + count).join('\n') + (count ? '\n' : ''), after, file + ' stored hint change');
+    lines.splice(at, count, ...before.split('\n').slice(0, -1));
+  }
+  const prior = lines.join('\n');
+  assert.equal(sha256(prior), delta.previous, file + ' unchanged outside stored hints');
+  return prior;
+}
+
 // The activation changes only reviewed exact hunks. Reversing them restores the
 // already protected baseline; no historical whole-file hash is replaced.
 const activationDeltaText = read('tests/fixtures/ramzi-activation-reviewed-delta.json');
@@ -78,6 +97,7 @@ function beforeSiteAccountShell(file: string, source: string): string {
 }
 
 function beforeWorksheetAiEntry(file: string, content: string): string {
+  content = beforeStoredHints(file, content);
   if (file !== aiEntryDelta.file) return content;
   // The headless viewer serves the reviewed reprints (G7-T15 and the December audit fixes) from the site.
   const correction = '  if (["020e644457d94727938bbfddfc9ac7a7","07a64e423dc04a5e8c1afca0e5fd2378","13d2014e544a48fd9fb7301ee8b446e2","1890a0b2a77a48188a9a006af51d4ea6","1c0d862537914450946324c8a145af04","1c552950aa7043ff8c3f108798173c46","252d99e8b51d45e58a42714dd0e90fd4","2a6385d4e649433e89a2636d05be7e99","2b1d3056caa1496b863765c957d2f942","34fc04b2cbaa43d1ab142bf0a7f3eb3b","3cdf0cf512904354ba68a36728f246b7","41840861c0a4494f94f3a54fbd4d9943","41d812848a9b439c8c4c330a838e6616","4732bc82d5cb4976b0413b8ac1524595","4776eb8d58fd4a75b66820018b897e17","5e2500ea4a014e849977fc098ea9a835","60f35183946a43b4b718b6863df0eb9a","6b56a4db3e244387b12d7cf0bed3b55c","6b881f71dde74793a25ae8568c8aeeb2","70d353417c37451f8742b12fa3502850","7ce31c71cf7740d2b1b9452592eed853","863ebe2f492444358f2c9de7562084b2","86643d62d70443f6bef326fcbb673ab0","8970e00541ec4234bed08535fa14f392","90d77da84da74766aa7d844e5fd3faaa","9b91eb7cc20b4ad9bc48ac99c4ac87cc","af4c2da1ae18423087edf01b8e1f36d6","bf0b89ae4eb8453e9291d2834ab3c3f3","cecd744033ff487bbca173c75c8d9948","d5d8a3ba151d47ef8e9159956ecb5263","d80559e91b1e45848a6421eceb6bd24c","d86464b69435428dbd1666876f284fd1","dbfe708e32bb40579124db1987eed6eb","e1b7865746774b6a9a8293985626c15d","e67e7e378ebd44af9750988b85d1295e","ec2be9496a7d44c98e9ad618639b38d6","eeb2abc7a2074cd1901c2c800cd305bb","f2d78978ee4b4674868c14eca5f8e535"].includes(v)) return "/worksheet-pdfs/corrections/" + v + ".pdf";\n';
@@ -315,7 +335,7 @@ function beforeWhatsappRemoval(file: string, content: string): string {
       ],
       ['    <span data-noam-ai-launch-slot></span>\n', ''],
       ['noam-learning.css?v=20261129-header-launch', 'noam-learning.css?v=20261125-addons-1'],
-      ['noam-site-companion.js?v=20261130-middle-grades', 'noam-site-companion.js'],
+      ['noam-site-companion.js?v=20261214-stored-hints', 'noam-site-companion.js'],
     ];
     for (const [current, previous] of headerChanges) {
       assert.equal(content.split(current).length, 2, 'one exact Noam AI header change');
@@ -384,7 +404,7 @@ function beforeDrawingControlPause(content: string): string {
 }
 
 it('first567 drawing policy changes only the reviewed line in the root mirror', () => {
-  const current = beforeDrawingControlPause(beforeThreeDigitEditions(beforeManifestRecovery(read('../../worksheet-viewer-noam.html'))));
+  const current = beforeDrawingControlPause(beforeThreeDigitEditions(beforeManifestRecovery(beforeStoredHints('../../worksheet-viewer-noam.html', read('../../worksheet-viewer-noam.html')))));
   assert.equal(sha256(current), '232f80e06dea7d7f410c2a03ad0c09ffbd6bfb9721bd5542e2a98260d7d2d6a9', 'exact root drawing policy candidate');
   assert.equal(sha256(beforeDrawingPolicy(current)), '91433585be9d6d4ec2bf3887bbafecec5b310f235382f56ebfcbe23de645e05c');
   assert.throws(() => beforeDrawingPolicy(current.replace('G7-T86', 'G7-T99')));

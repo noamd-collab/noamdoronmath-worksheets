@@ -39,6 +39,8 @@ test('split worksheets nav previews reuse the exact live rows, filtered to their
 
 test('actual grade counts survive and unknown keys do not reuse a previous tooltip', () => {
   assert.match(resolveExactPeek('g:7',live)!.tag,/43 נושאים/);
+  assert.match(renderExactPeek('g:7',live)!,/עוזר למצוא דפי עבודה/);
+  assert.doesNotMatch(renderExactPeek('g:7',live)!,/זמין בכל דף|מסביר צעד אחר צעד/);
   assert.equal(resolveExactPeek('g:42',live),null);
   assert.equal(renderExactPeek('nonexistent',live),null);
   assert.equal(resolveExactPeek('google',live)!.title,'התחברות עם Google');

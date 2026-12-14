@@ -237,12 +237,15 @@ describe('Grow readiness — required legal sections', () => {
     const purchase = loadSitePage('privacy').blocks.find((block) => block.type === 'p' && block.text.startsWith('נאספים שם פרטי, שם משפחה, מספר טלפון'));
     assert.ok(purchase && purchase.type === 'p');
     assert.ok(purchase.text.endsWith('כשמבטלים מנוי בכפתור שבאזור המורים, נשמר מועד הביטול, והודעה על הביטול — כתובת הדוא״ל של החשבון, המסלול ומועד סיום הגישה — נשלחת לנועם באמצעות שירות הדוא״ל Inkbox.'));
-    // The price change of 4 Dec 2026 (December offer cancelled, yearly 390) updated these three.
-    for (const slug of ['terms', 'purchase-terms', 'cancellation']) {
+    // Terms and privacy also reflect the switch to stored hints on 14 Dec.
+    for (const slug of ['purchase-terms', 'cancellation']) {
       assert.ok(pageText(slug).includes('עודכן לאחרונה: 4 בדצמבר 2026'), slug);
     }
-    assert.ok(html.includes('עודכן לאחרונה: 4 בדצמבר 2026'));
-    assert.ok(pageText('privacy').includes('עודכן לאחרונה: 2 בדצמבר 2026'));
+    for (const text of [html, pageText('terms'), pageText('privacy')]) {
+      assert.ok(text.includes('עודכן לאחרונה: 14 בדצמבר 2026'));
+      assert.match(text, /רמזים שמורים/);
+      assert.doesNotMatch(text, /רמזי(?!ם)/);
+    }
   });
 
   it('delivery page explains that the service is digital and when access opens', () => {
