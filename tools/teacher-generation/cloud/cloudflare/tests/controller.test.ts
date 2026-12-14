@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
-import { INACTIVITY_MS, Supervisor, type ContainerPort, type Identity,
+import { cycleBackoffMs, INACTIVITY_MS, observableFailure, Supervisor, type ContainerPort, type Identity,
   type RuntimeEnv, type StateStore } from '../src/controller.ts';
 
 const IMAGE = `registry.cloudflare.com/test/worker@sha256:${'a'.repeat(64)}`;
@@ -331,6 +331,21 @@ test('monitor failures back off without immediate process or paid-call retry', a
   f.container.stop(false); await flush();
   assert.equal((await f.supervisor.status()).nextAttemptAt, f.now() + 120000);
   assert.equal(f.container.execs.length, 1);
+  f.advance(120000); await f.supervisor.tick();
+  assert.equal(f.container.starts.length, 4);
+  f.container.stop(false); await flush();
+  assert.equal((await f.supervisor.status()).nextAttemptAt, f.now() + 120000);
+});
+
+test('cycle backoff stays at two minutes and logs omit credentials', () => {
+  assert.equal(cycleBackoffMs(1), 60000);
+  assert.equal(cycleBackoffMs(2), 120000);
+  assert.equal(cycleBackoffMs(5), 120000);
+  assert.deepEqual(observableFailure(new Error('REMOTE_HTTP_503')), { code: 'REMOTE_HTTP_503', message: 'REMOTE_HTTP_503' });
+  assert.deepEqual(observableFailure(new Error('connect ECONNREFUSED 10.0.0.1:443')),
+    { code: 'CLOUD_OPERATION_FAILED', message: 'connect ECONNREFUSED 10.0.0.1:443' });
+  assert.deepEqual(observableFailure(new Error('bearer PRIVATE_SERVICE_SECRET'), ['PRIVATE_SERVICE_SECRET']),
+    { code: 'CLOUD_OPERATION_FAILED', message: 'CLOUD_OPERATION_FAILED' });
 });
 
 test('start failure does not retry inline and respects persisted backoff', async () => {

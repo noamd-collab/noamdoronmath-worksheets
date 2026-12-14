@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 import signal
 import ssl
@@ -94,9 +95,78 @@ def check_transport(remote):
     rows = remote.call('/rest/v1/noam_teacher_generation_jobs?select=id,owner_id,lesson,status,phase,result,error_code,lease_token,lease_until,updated_at&limit=0')
     if rows != []: raise RuntimeError('QUEUE_NOT_READY')
 
-def heartbeat(remote):
+# A blip must not kill the minute. Three tries share about twenty seconds.
+TRANSPORT_TRIES = 3
+TRANSPORT_BUDGET_SECONDS = 20.0
+SAFE_ERROR_CODE = re.compile(
+    r'^(?:PRIVATE_BUCKET_NOT_READY|QUEUE_NOT_READY|REMOTE_RESPONSE_TOO_LARGE|REMOTE_REDIRECT_DENIED|'
+    r'REMOTE_PATH_DENIED|WORKER_KEY_NOT_CONFIGURED|WORKER_FAILED|REMOTE_HTTP_[1-5][0-9]{2})$'
+)
+
+def transport_failure(error):
+    """Code and message safe for Cloudflare logs. Never the response body or a key."""
+    text = str(error).strip()
+    if SAFE_ERROR_CODE.fullmatch(text):
+        return text, text
+    return 'WORKER_FAILED', 'WORKER_FAILED'
+
+def log_event(event, code, message, attempt=None):
+    payload = {'event': event, 'code': code, 'message': message}
+    if type(attempt) is int:
+        payload['attempt'] = attempt
+    print(json.dumps(payload, ensure_ascii=False), flush=True)
+
+def pause_before_retry(shutdown, delay):
+    """True when another try should run. False on shutdown or when the budget is spent."""
+    if delay <= 0 or shutdown.is_set():
+        return False
+    return not shutdown.wait(delay)
+
+def retry_delay(started, attempt):
+    elapsed = time.monotonic() - started
+    remaining = TRANSPORT_BUDGET_SECONDS - elapsed
+    gaps = TRANSPORT_TRIES - attempt
+    if remaining <= 0 or gaps <= 0:
+        return 0.0
+    slot = remaining / gaps
+    return max(0.0, min(slot * random.uniform(0.5, 1.0), remaining))
+
+def call_with_retries(shutdown, operation, *, log_attempts=True):
+    started = time.monotonic()
+    last = None
+    for attempt in range(1, TRANSPORT_TRIES + 1):
+        if shutdown.is_set():
+            break
+        try:
+            return operation()
+        except Exception as error:
+            last = error
+            code, message = transport_failure(error)
+            if log_attempts:
+                log_event('worker_transport_retry', code, message, attempt)
+            if attempt >= TRANSPORT_TRIES or not pause_before_retry(shutdown, retry_delay(started, attempt)):
+                break
+    if last is None:
+        raise RuntimeError('WORKER_FAILED')
+    raise last
+
+def heartbeat(remote, *, status='ok', error_code=None):
+    if status not in ('ok', 'degraded'):
+        status = 'ok'
+    caps = {**capabilities(), 'trialActorIsolation': 1, 'workerStatus': status}
+    if status == 'degraded':
+        caps['lastError'] = error_code if isinstance(error_code, str) and SAFE_ERROR_CODE.fullmatch(error_code) else 'WORKER_FAILED'
     remote.call('/rest/v1/noam_teacher_generation_workers?on_conflict=id','POST',
-                {'id':'primary','updated_at':utc().isoformat(),'capabilities':{**capabilities(),'trialActorIsolation':1}},prefer='resolution=merge-duplicates')
+                {'id':'primary','updated_at':utc().isoformat(),'capabilities':caps},prefer='resolution=merge-duplicates')
+
+def write_heartbeat(remote, **kwargs):
+    try:
+        heartbeat(remote, **kwargs)
+        return True
+    except Exception as error:
+        code, message = transport_failure(error)
+        log_event('heartbeat_failed', code, message)
+        return False
 
 def update_job(remote, job, values):
     for key in ('id','owner_id','lease_token'):
@@ -661,13 +731,20 @@ def run_worker(args, shutdown):
     if shutdown.is_set():return
     try:
         remote=Remote(os.environ.get('TEACHER_GENERATION_SERVICE_KEY'))
-        if args.check_only:
-            check_transport(remote)
-            print(json.dumps({'event':'worker_preflight_pass','claimVerified':False,'providerCalled':False,'heartbeatWritten':False}),flush=True)
-            return
-    except Exception:
-        print(json.dumps({'event':'worker_not_ready'}),flush=True)
+    except Exception as error:
+        code, message = transport_failure(error)
+        log_event('worker_not_ready', code, message)
         raise SystemExit(1)
+    if args.check_only:
+        # Success must stay the single preflight line. Retries stay quiet.
+        try:
+            call_with_retries(shutdown, lambda: check_transport(remote), log_attempts=False)
+        except Exception as error:
+            code, message = transport_failure(error)
+            log_event('worker_not_ready', code, message)
+            raise SystemExit(1)
+        print(json.dumps({'event':'worker_preflight_pass','claimVerified':False,'providerCalled':False,'heartbeatWritten':False}),flush=True)
+        return
     root=Path(args.work_dir).resolve();root.mkdir(parents=True,exist_ok=True);root.chmod(0o700)
     idle_seconds=max(0.0,min(300.0,float(getattr(args,'idle_seconds',0.0) or 0.0)))
     poll_seconds=max(0.5,min(60.0,float(getattr(args,'poll_seconds',5.0) or 5.0)))
@@ -678,13 +755,13 @@ def run_worker(args, shutdown):
             now_mono=time.monotonic()
             need_hb=(last_heartbeat==0.0) or (now_mono-last_heartbeat>=20.0)
             if need_hb:
-                check_transport(remote)
+                call_with_retries(shutdown, lambda: check_transport(remote))
             if shutdown.is_set():return
-            rows=remote.call('/rest/v1/rpc/claim_teacher_generation_job','POST',{})
+            rows=call_with_retries(shutdown, lambda: remote.call('/rest/v1/rpc/claim_teacher_generation_job','POST',{}))
             if not isinstance(rows,list) or len(rows)>1 or (rows and not isinstance(rows[0],dict)):
                 raise RuntimeError('QUEUE_NOT_READY')
-            # A recurring claim failure must never keep the UI "online".
-            # Existing heartbeats expire after 90 seconds on the website.
+            # A healthy claim refreshes an ok heartbeat. A failed check below
+            # still writes one, marked degraded, so the alert can name the break.
             if need_hb or rows:
                 heartbeat(remote)
                 last_heartbeat=time.monotonic()
@@ -708,9 +785,14 @@ def run_worker(args, shutdown):
                 if rem<=0:return
                 shutdown.wait(min(poll_seconds,max(0.1,rem)))
                 continue
-        except Exception:
-            print(json.dumps({'event':'worker_unavailable'}),flush=True)
-            if args.once:raise SystemExit(1)
+        except Exception as error:
+            # Stay up. The next minute starts clean instead of a long back-off.
+            code, message = transport_failure(error)
+            log_event('worker_degraded', code, message)
+            if write_heartbeat(remote, status='degraded', error_code=code):
+                last_heartbeat=time.monotonic()
+            if args.once:
+                return
         shutdown.wait(poll_seconds)
 
 

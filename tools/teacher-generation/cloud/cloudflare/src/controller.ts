@@ -65,6 +65,22 @@ const EMPTY = (): SavedState => ({ mode: 'disabled', preflight: null, approved: 
   lastCycle: null, failures: 0, nextAttemptAt: 0, lastStartMinute: -1 });
 export const INACTIVITY_MS = 30 * 60 * 1000;
 const PROOF_AGE_MS = 15 * 60 * 1000;
+/** One minute, then two. Never the old sixteen-minute pause. */
+export function cycleBackoffMs(failures: number): number {
+  const step = Math.min(2, 2 ** Math.max(0, failures - 1));
+  return step * 60_000;
+}
+const SECRET_TEXT = /bearer|api[_-]?key|authorization|token|secret/i;
+/** A short console line for Workers observability. Drops credentials and response bodies. */
+export function observableFailure(error: unknown, secrets: readonly string[] = []): { code: string; message: string } {
+  const raw = error instanceof Error ? error.message : '';
+  const message = raw.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 180);
+  if (!message || SECRET_TEXT.test(message) || secrets.some(secret => secret && message.includes(secret))) {
+    return { code: 'CLOUD_OPERATION_FAILED', message: 'CLOUD_OPERATION_FAILED' };
+  }
+  const code = /^[A-Z][A-Z0-9_]{0,79}$/.test(message) ? message : 'CLOUD_OPERATION_FAILED';
+  return { code, message };
+}
 
 function same(a: Identity | null, b: Identity): boolean {
   return !!a && a.sourceSha === b.sourceSha && a.imageRef === b.imageRef && a.versionId === b.versionId;
@@ -105,6 +121,11 @@ export class Supervisor {
     return result;
   }
   private async state(): Promise<SavedState> { return await this.store.get<SavedState>('state') ?? EMPTY(); }
+  private secretValues(): string[] {
+    return [this.env.TEACHER_GENERATION_SERVICE_KEY, this.env.QWEN_API_KEY, this.env.GEMINI_API_KEY,
+      this.env.OPENAI_API_KEY, this.env.ZAI_API_KEY, this.env.ZAI_OAUTH_TOKEN, this.env.ZAI_REFRESH_TOKEN]
+      .filter((value): value is string => typeof value === 'string' && value.length > 0);
+  }
   private identity(): Identity {
     const result = { sourceSha: this.env.SOURCE_SHA, versionId: this.env.CF_VERSION_METADATA?.id,
       imageRef: this.container.images.worker };
@@ -257,11 +278,14 @@ export class Supervisor {
       if (state.lastCycle?.runId !== cycle.runId) return;
       state.lastCycle = { ...cycle, status: ok ? 'exited' : 'failed', completedAt: new Date(this.now()).toISOString() };
       state.failures = ok ? 0 : Math.min(state.failures + 1, 5);
-      state.nextAttemptAt = ok ? 0 : this.now() + Math.min(15, 2 ** (state.failures - 1)) * 60000;
+      state.nextAttemptAt = ok ? 0 : this.now() + cycleBackoffMs(state.failures);
       await this.store.put('state', state);
     });
     // A successful cycle is not a successful worksheet: only the existing DB result says that.
-    this.waitUntil(this.container.monitor().then(() => finish(true), () => finish(false)).catch(() => undefined));
+    this.waitUntil(this.container.monitor().then(() => finish(true), (error: unknown) => {
+      console.error(JSON.stringify({ event: 'teacher_cloud_cycle_failed', ...observableFailure(error, this.secretValues()) }));
+      return finish(false);
+    }).catch(() => undefined));
   }
   tick() {
     return this.locked(async () => {
@@ -296,11 +320,12 @@ export class Supervisor {
           env: this.runtimeEnv(), labels: { run: cycle.runId, source: identity.sourceSha, mode: 'cycle' } });
         await this.container.setInactivityTimeout(INACTIVITY_MS);
         this.watch(cycle);
-      } catch {
+      } catch (error) {
         // Never start another process here. A subsequent minute uses backoff/DB lease rules.
+        console.error(JSON.stringify({ event: 'teacher_cloud_start_failed', ...observableFailure(error, this.secretValues()) }));
         state.lastCycle = { ...cycle, status: 'failed', completedAt: new Date(this.now()).toISOString() };
         state.failures = Math.min(state.failures + 1, 5);
-        state.nextAttemptAt = this.now() + Math.min(15, 2 ** (state.failures - 1)) * 60000;
+        state.nextAttemptAt = this.now() + cycleBackoffMs(state.failures);
         await this.store.put('state', state);
         throw failure();
       }
