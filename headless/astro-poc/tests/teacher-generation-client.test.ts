@@ -29,7 +29,7 @@ function trialQuota(remainingTotal:number, endsAt:string, active=true): Quota {
 }
 type Reply = { ok?: boolean; status?: number; body?: any; error?: Error };
 
-function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; jobs?: any[]; history?: any[]; timingStats?: any; jobDetails?: Record<string,Reply>; captcha?: boolean; emptyCapabilities?: boolean; general?: boolean; catalogMismatch?: boolean; firstHealth?: Promise<Reply>; storage?: Map<string,string>; owner?: string } = {}) {
+function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; jobs?: any[]; history?: any[]; timingStats?: any; jobDetails?: Record<string,Reply>; captcha?: boolean; emptyCapabilities?: boolean; general?: boolean; catalogMismatch?: boolean; firstHealth?: Promise<Reply>; storage?: Map<string,string>; owner?: string; workerStatus?: string; sheetCatalog?: any } = {}) {
   const { document, window } = parseHTML(`<!doctype html><html><head></head><body>${markup}</body></html>`);
   const form = document.getElementById('generation-form') as any;
   form.dataset.draftOwner=options.owner ?? '00000000-0000-4000-8000-000000000001';
@@ -97,6 +97,10 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
   const fetchLocal = async (url: string, init: any = {}) => {
     calls.push({ url, init });
     if(url==='/teachers/generation-curriculum.json')return {ok:true,arrayBuffer:async()=>Uint8Array.from(options.catalogMismatch?Buffer.from('{}'):catalogBytes).buffer};
+    if(url==='/teachers/teacher-catalog.json'){
+      const raw=Buffer.from(JSON.stringify(options.sheetCatalog ?? {grades:[]}));
+      return {ok:true,arrayBuffer:async()=>Uint8Array.from(raw).buffer};
+    }
     if (url === '/api/noamBotConfig') return { ok: true, json: async () => ({ ok: true, active: true, siteKey: 'K'.repeat(40) }) };
     if(url.startsWith('/api/teacherGeneration?id=')) {
       const id=new URL(url,'https://teachers.example').searchParams.get('id')!;
@@ -128,7 +132,8 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
         }),
       }
       : rawCaps;
-    return { ok: reply.ok ?? true, status:reply.status, json: async () => reply.body || ({ ok: true, online, waking, quota, history: structuredClone(history), jobs: structuredClone(jobs), capabilities: scopedCaps, ...(timingStats ? { timingStats: structuredClone(timingStats) } : {}) }) };
+    const capabilities = options.workerStatus ? { ...scopedCaps, workerStatus: options.workerStatus, ...(options.workerStatus === 'degraded' ? { lastError: 'REMOTE_HTTP_503' } : {}) } : scopedCaps;
+    return { ok: reply.ok ?? true, status:reply.status, json: async () => reply.body || ({ ok: true, online, waking, quota, history: structuredClone(history), jobs: structuredClone(jobs), capabilities, ...(timingStats ? { timingStats: structuredClone(timingStats) } : {}) }) };
   };
   vm.runInNewContext(shipped, {
     document, window:browserWindow, URL, TextDecoder, fetch: fetchLocal, crypto: { subtle:webcrypto.subtle,randomUUID: () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, '0')}` },
@@ -310,6 +315,8 @@ test('offline state permits planning but emits no creation or verification reque
   assert.equal(app.form.hidden, true);
   assert.equal(app.posts.length, 0);
   assert.equal(app.calls.some(c => c.url === '/api/noamBotConfig'), false);
+  assert.match(app.element('generation-fallback').textContent, /הנה תרגול קצר בינתיים/);
+  assert.match(app.element('generation-fallback').textContent, /בס״ד/);
 });
 
 test('a slow or failing first health request never blocks topic selection or loses a catalog plan', async () => {
@@ -495,7 +502,9 @@ test('poll failures stop after three automatic retries and visible manual refres
   assert.equal(app.timers.size, 0, 'automatic retries are bounded');
   assert.equal(app.element('refresh-generation').hidden, false); assert.equal(app.element('refresh-generation').disabled, false);
   assert.equal(app.element('create-button').disabled, true, 'unknown running state must not permit a fresh task');
-  assert.match(app.element('generation-status').textContent, /רענון מצב היצירה/);
+  assert.match(app.element('generation-status').textContent, /בינתיים/);
+  assert.match(app.element('generation-fallback').textContent, /בס״ד/);
+  assert.doesNotMatch(app.element('generation-status').textContent, /Offline|לא הצלחנו/);
   app.setJobs([{ ...active, status: 'failed', phase: 'failed' }]); await app.click('refresh-generation');
   assert.equal(app.element('edit-plan').disabled, false); assert.equal(app.posts.length, 0);
 });
@@ -697,13 +706,13 @@ test('failed current requests show their reason outside the download history wit
   ['WORKER_INTERRUPTED','עיבוד הדף בשרת נפסק'],
   ['unexpected private detail','הטיוטה לא הושלמה']
  ];
- for(const [error_code,reason] of cases){
+ for(const [error_code] of cases){
   const job={id:'10000000-0000-4000-8000-000000000001',status:'running',phase:'authoring',created_at:'2026-11-22T05:00:00Z',lesson:{}};
   const app=harness({jobs:[job]});await app.flush();
   app.setJobs([{...job,status:'failed',error_code}]);await app.poll();
-  assert.ok(app.element('generation-status').textContent.includes(reason));
+  assert.match(app.element('generation-status').textContent,/בינתיים/);
+  assert.match(app.element('generation-fallback').textContent,/בס״ד/);
   assert.ok(!app.element('generation-status').textContent.includes(error_code));
-  if(error_code.startsWith('SOURCE_'))assert.match(app.element('generation-status').textContent,/אפשר לשלוח בקשה חדשה לאותו שיעור/);
   assert.equal(app.element('generation-jobs').children.length,0);
   assert.equal(app.element('history-empty').hidden,false);
   assert.equal(Boolean(app.element('generation-history').open),false);
@@ -730,8 +739,8 @@ test('a saved job outside recent activity recovers by its owner-scoped ID; 404 a
  const storage=new Map<string,string>(),prior=harness({jobs:[job],storage});await prior.flush();
  const outside=Array.from({length:20},(_,i)=>({...job,id:'other-'+i,request_key:'other-key-'+i,status:'failed'}));
  const cases=[
-  {detail:{body:{ok:true,job:{...job,status:'failed',error_code:'PROVIDER_UNAVAILABLE'}}},message:/שירות הכנת השאלות/},
-  {detail:{ok:false,status:404,body:{ok:false,code:'JOB_NOT_FOUND'}},message:/השמורה אינה זמינה/},
+  {detail:{body:{ok:true,job:{...job,status:'failed',error_code:'PROVIDER_UNAVAILABLE'}}},message:/בינתיים/},
+  {detail:{ok:false,status:404,body:{ok:false,code:'JOB_NOT_FOUND'}},message:/בינתיים/},
   {detail:{ok:false,status:403,body:{ok:false,code:'TEACHER_ACCESS_DENIED'}},message:/חשבון Google מאומת/},
   {detail:{ok:false,status:401,body:{ok:false,error:'Unauthorized'}},message:/להתחבר שוב/}
  ];
@@ -792,7 +801,9 @@ test('paid subscriber sees only 4 measured launch topics, locked minimum questio
  ]);
  await app.click('create-button');
  assert.equal(app.posts.length, 1);
- assert.match(app.element('generation-status').textContent, /התוכן שנוצר לא עבר את בדיקות הדף.*ניסיון שלא הושלם אינו גורע מ־3 הדפים היומיים \(נותרו 5 מתוך 6 ניסיונות להיום\)/);
+ assert.match(app.element('generation-status').textContent, /בינתיים/);
+ assert.match(app.element('generation-fallback').textContent, /בס״ד/);
+ assert.doesNotMatch(app.element('generation-status').textContent, /QUALITY_GATE_FAILED/);
  assert.equal(app.element('retry-generation').hidden, false);
  assert.equal(app.element('retry-generation').disabled, false);
  assert.equal(app.element('retry-generation').textContent, 'נסו שוב');
@@ -977,4 +988,32 @@ test('in-flight pre-POST visibility refresh cannot strand status without timer o
  assert.match(app.element('generation-status').textContent, /מכינים את השאלות… עברו \d+ שניות · נותרו כ־\d+ שניות \(סה״כ משוער: כ־\d+ שניות\)/);
  assert.equal(app.intervals.size, 1);
  assert.ok([...app.timers.values()].some(t => t.delay === 4000), '4s poll remains scheduled after concurrent refresh');
+});
+
+test('a degraded worker serves the matching catalog sheet instead of an error', async () => {
+  const sheetCatalog = { grades: [{ grade: 3, topics: [{ title: 'חילוק והקשר ההפוך לכפל', sheets: [
+    { level: 'b', title: 'חילוק · רמה ב׳', pdfUrl: 'https://static.wixstatic.com/ugd/d8e7ad_ready.pdf' },
+    { level: 'a', title: 'חילוק · רמה א׳', pdfUrl: 'https://static.wixstatic.com/ugd/d8e7ad_other.pdf' },
+  ] }] }] };
+  const app = harness({ workerStatus: 'degraded', sheetCatalog });
+  await app.flush();
+  await app.choose();
+  await app.submit();
+  assert.match(app.element('generation-fallback').textContent, /הנה דף מוכן מהמאגר בינתיים/);
+  assert.match(app.element('generation-fallback').textContent, /בס״ד/);
+  assert.equal(app.element('generation-fallback').querySelector('a')?.getAttribute('href'), 'https://static.wixstatic.com/ugd/d8e7ad_ready.pdf');
+  assert.doesNotMatch(app.element('generation-status').textContent, /שגיאה|לא הצלחנו|אינו מחובר/);
+});
+
+test('ninety seconds without a result still yields a local sheet', async () => {
+  const created = new Date().toISOString();
+  const job = { id: '10000000-0000-4000-8000-000000000090', status: 'running', phase: 'authoring', created_at: created, lesson: { gradeNumber: 2, topicId: 'no-such-topic', level: 'b' } };
+  const app = harness({ jobs: [job], sheetCatalog: { grades: [] } });
+  await app.flush();
+  app.tickClock(95);
+  await app.flush();
+  assert.match(app.element('generation-fallback').textContent, /הנה תרגול קצר בינתיים/);
+  assert.match(app.element('generation-fallback').textContent, /8 ועוד 5/);
+  assert.match(app.element('generation-fallback').textContent, /בס״ד/);
+  assert.doesNotMatch(app.element('generation-status').textContent, /לא הצלחנו|שגיאה/);
 });
