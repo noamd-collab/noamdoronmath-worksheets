@@ -38,7 +38,7 @@ const read = (file: string) => readFileSync(join(root, file), 'utf8');
 // Undo the stored-hint reader changes before applying the historical fences.
 // Verify every edited line and the full previous file, including both mirrors.
 const storedDelta = read('tests/fixtures/worksheet-stored-hints-delta.json');
-assert.equal(sha256(storedDelta), '3ff863fb44d9f58b8c7b1559ea28e56a2f7601b79d0e645911a6d4831c72109d');
+assert.equal(sha256(storedDelta), 'd2e950fc1be0fd6147e26a12313d947079ffb974942e8ac1a72dc56a9b7ece14');
 function beforeStoredHints(file: string, content: string): string {
   const delta = JSON.parse(storedDelta)[file] as {
     previous: string; edits: {at: number; before: string; after: string}[];

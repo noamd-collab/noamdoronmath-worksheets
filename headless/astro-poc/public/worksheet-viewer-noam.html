@@ -25,12 +25,7 @@
     }
     return;
   }
-  // Preview hosts cannot call Ramzi's production API. Keep the exact worksheet
-  // URL, and replace this history entry so Back cannot return to a broken copy.
-  if (/^[a-z0-9]{6}-noam-math-astro-poc-amiramnoam-130a\.wix-site-host\.com$/i.test(page.hostname) &&
-      page.pathname === "/worksheet-viewer-noam.html") {
-    page.replace("https://www.noamdoronmath.co.il" + page.pathname + page.search + page.hash);
-  }
+  // Stored hints work on preview hosts. Stay here so review never opens the live tutor.
 }());
 </script>
 <script src="/noam-ai/catalog-migrations.js?v=20261124-scale-feedback"></script>

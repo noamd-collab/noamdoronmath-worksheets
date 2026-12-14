@@ -121,14 +121,14 @@ test('malformed elementary grade cannot bypass PDF-only via the later parseInt p
   }
 });
 
-test('grades 7–9 retain their production viewer and existing preview-to-production redirect', () => {
+test('grades 7–9 stay on their own host so a stored-hint preview never opens the live tutor', () => {
   for (const copy of copies) for (const grade of [7, 8, 9]) {
     const params = new URLSearchParams({ g: String(grade), x: `G${grade}-T10`, lv: 'b', pdf: 'a'.repeat(32) });
     const prod = context(params.toString()); runInNewContext(copy.early, prod.c);
     assert.equal(prod.c.NOAM_ELEMENTARY_PDF_ONLY, undefined); assert.deepEqual(prod.replacements, []);
     const preview = context(params.toString(), previewOrigin); runInNewContext(copy.early, preview.c);
     assert.equal(preview.c.NOAM_ELEMENTARY_PDF_ONLY, undefined);
-    assert.deepEqual(preview.replacements, [productionOrigin + viewerPath + '?' + params + '#kept']);
+    assert.deepEqual(preview.replacements, []);
     // Prove the new main guard does not swallow the middle-school path: the
     // first legacy initialization is still reached, and deliberately trapped.
     assert.throws(() => runInNewContext(copy.main, prod.c), /unexpected access: matchMedia/);
