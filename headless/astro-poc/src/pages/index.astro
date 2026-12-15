@@ -21,7 +21,7 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
       <!-- HERO -->
       <section class="exact-hero">
 
-        <div data-doodle="kite" style="position:absolute;top:18px;left:47%;width:120px;pointer-events:none;z-index:1;"><button type="button" class="exact-doodle-btn" aria-label="הנפשת השרבוט"><img src="/design-exact/assets/doodles/kite.webp" alt="" width="400" height="400" loading="eager" fetchpriority="low" decoding="async" style="width:100%;height:auto;display:block;mix-blend-mode:multiply;pointer-events:auto;cursor:pointer;"></button></div>
+        <div data-doodle="kite" style="position:absolute;pointer-events:none;z-index:1;"><button type="button" class="exact-doodle-btn" aria-label="הנפשת השרבוט"><img src="/design-exact/assets/doodles/kite.webp" alt="" width="400" height="400" loading="eager" fetchpriority="low" decoding="async" style="width:100%;height:auto;display:block;mix-blend-mode:multiply;pointer-events:auto;cursor:pointer;"></button></div>
         <div data-trail="snail" aria-hidden="true" style="position:absolute;bottom:14px;right:calc(30% - 4px);width:98px;height:7px;z-index:0;pointer-events:none;transform-origin:left center;transform:scaleX(0);border-radius:6px 999px 999px 6px;background:linear-gradient(180deg,rgba(255,255,255,.75) 0 25%,rgba(168,214,140,.55) 45%,rgba(112,178,98,.45) 100%);box-shadow:0 0 0 1px rgba(112,178,98,.25),0 1px 3px rgba(112,178,98,.35);filter:blur(.3px);"></div>
         <div data-doodle="snail" style="position:absolute;bottom:8px;right:30%;width:110px;z-index:1;"><button type="button" class="exact-doodle-btn" aria-label="הנפשת השרבוט"><img src="/design-exact/assets/doodles/snail.webp" alt="" width="400" height="400" loading="eager" decoding="async" style="width:100%;height:auto;display:block;mix-blend-mode:multiply;cursor:pointer;"></button></div>
 
@@ -199,17 +199,40 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
       }
     }
     /*
-     * One column (panel on top, copy under it): the panel and copy sit above
-     * the hero doodles (z-index 2), so the kite hid behind the panel and the
-     * snail's eyes behind the last button. Give each its own strip.
+     * Desktop kite: physical right gutter, beside the hero kicker.
+     * --kite-gap leaves room for the idle wobble (8px toward the text).
+     * Extra page margin (viewport wider than the 1200px hero) lets it grow
+     * without crossing the title. One column keeps a small kite in the
+     * side padding and does not add a top strip, so the heading stays up.
+     * The bottom strip still keeps the snail clear of the last button.
      */
+    [data-doodle='kite'] {
+      top: 28px;
+      left: auto;
+      --kite-gutter: 24px;
+      --kite-gap: 24px;
+      /* 100vw includes the scrollbar, so keep a 24px reserve or the kite clips. */
+      --kite-outer: max(0px, calc((100vw - 1200px) / 2 - 24px));
+      --kite-size: min(108px, calc(var(--kite-gutter) - var(--kite-gap) + var(--kite-outer)));
+      width: var(--kite-size);
+      right: calc(var(--kite-gutter) - var(--kite-gap) - var(--kite-size));
+    }
+    @media (max-width: 1360px) {
+      [data-doodle='kite'] { --kite-gutter: 72px; }
+    }
+    @media (max-width: 767px) {
+      [data-doodle='kite'] { --kite-gutter: 60px; }
+    }
     @media (max-width: 980px) {
       .exact-hero {
-        padding-block: 116px 132px;
+        padding-block: 64px 132px;
       }
       [data-doodle='kite'] {
-        inset-block-start: 8px !important; /* inline style: top:18px */
-        width: 100px !important; /* inline style: width:120px */
+        top: 8px;
+        --kite-outer: 0px;
+        --kite-size: 48px;
+        width: 48px;
+        right: 6px;
       }
     }
     [data-home-grades][data-grade-prompt-active='1'] a[data-tl] {
