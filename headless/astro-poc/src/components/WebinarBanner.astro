@@ -2,7 +2,9 @@
 import {
   WEBINAR_DISMISS_KEY,
   WEBINAR_HIDE_AFTER,
+  WEBINAR_LIVE_UNTIL,
   WEBINAR_REGISTER_URL,
+  WEBINAR_START,
   type WebinarSurface,
   webinarExpired,
 } from '../lib/webinarBanner';
@@ -16,7 +18,7 @@ const show = !webinarExpired();
 ---
 {show && (
 <>
-<link rel="stylesheet" href="/webinar-banner.css?v=20261211-ai">
+<link rel="stylesheet" href="/webinar-banner.css?v=20261215-count">
 <script is:inline define:vars={{ WEBINAR_DISMISS_KEY, WEBINAR_HIDE_AFTER }}>
 (function(){
   var KEY = WEBINAR_DISMISS_KEY;
@@ -53,6 +55,69 @@ const show = !webinarExpired();
           <span class="l2" dir="rtl"><span class="ai-badge" dir="ltr"><span class="ai-spark" aria-hidden="true"></span><bdi dir="ltr">AI</bdi></span><span class="rest">למורים למתמטיקה — ישר מהשטח</span></span>
         </h2>
       </div>
+      <div class="count cell-k" data-webinar-count data-at={WEBINAR_START} data-live-until={WEBINAR_LIVE_UNTIL}>
+        <p class="count-urge">אל תאחרו את המועד!</p>
+        <div class="count-row" role="timer" aria-label="הזמן שנותר עד הוובינר">
+          <span class="unit"><b class="num" data-u="d">00</b><span class="lbl">ימים</span></span>
+          <span class="sep" aria-hidden="true">:</span>
+          <span class="unit"><b class="num" data-u="h">00</b><span class="lbl">שעות</span></span>
+          <span class="sep" aria-hidden="true">:</span>
+          <span class="unit"><b class="num" data-u="m">00</b><span class="lbl">דקות</span></span>
+          <span class="sep" aria-hidden="true">:</span>
+          <span class="unit"><b class="num" data-u="s">00</b><span class="lbl">שניות</span></span>
+        </div>
+        <p class="count-now" hidden>עכשיו בלייב!</p>
+      </div>
+      <script is:inline define:vars={{ WEBINAR_START, WEBINAR_LIVE_UNTIL }}>
+      (function(){
+        var count = document.querySelector('[data-webinar-count]');
+        if (!count) return;
+        var startAt = Date.parse(count.getAttribute('data-at') || WEBINAR_START);
+        var liveUntil = Date.parse(count.getAttribute('data-live-until') || WEBINAR_LIVE_UNTIL);
+        var row = count.querySelector('.count-row');
+        var urge = count.querySelector('.count-urge');
+        var nowLine = count.querySelector('.count-now');
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function paintCount() {
+          var now = Date.now();
+          if (!Number.isFinite(startAt) || !Number.isFinite(liveUntil) || now >= liveUntil) {
+            count.setAttribute('hidden', '');
+            return 'stop';
+          }
+          count.removeAttribute('hidden');
+          if (now >= startAt) {
+            count.classList.add('is-live');
+            if (row) row.setAttribute('hidden', '');
+            if (urge) urge.setAttribute('hidden', '');
+            if (nowLine) nowLine.removeAttribute('hidden');
+            if (row) row.setAttribute('aria-label', 'הוובינר בלייב עכשיו');
+            return 'live';
+          }
+          count.classList.remove('is-live');
+          if (row) row.removeAttribute('hidden');
+          if (urge) urge.removeAttribute('hidden');
+          if (nowLine) nowLine.setAttribute('hidden', '');
+          var total = Math.floor(Math.max(0, startAt - now) / 1000);
+          var parts = {
+            d: Math.floor(total / 86400),
+            h: Math.floor((total % 86400) / 3600),
+            m: Math.floor((total % 3600) / 60),
+            s: total % 60
+          };
+          ['d', 'h', 'm', 's'].forEach(function (key) {
+            var el = count.querySelector('[data-u="' + key + '"]');
+            if (el) el.textContent = pad(parts[key]);
+          });
+          if (row) row.setAttribute('aria-label', 'נותרו ' + parts.d + ' ימים, ' + parts.h + ' שעות, ' + parts.m + ' דקות ו-' + parts.s + ' שניות');
+          return 'count';
+        }
+        if (paintCount() !== 'stop' && typeof setInterval === 'function') {
+          var ticks = setInterval(function () {
+            if (paintCount() === 'stop') clearInterval(ticks);
+          }, 1000);
+        }
+      })();
+      </script>
       <div class="date cell-d" dir="rtl">
         <div class="date-row">
           <span class="when">יום רביעי <bdi dir="ltr">23.12</bdi></span>

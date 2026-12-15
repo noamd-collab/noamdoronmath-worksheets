@@ -14,8 +14,12 @@ import {
   WEBINAR_DISMISS_TTL_MS,
   WEBINAR_HIDE_AFTER,
   WEBINAR_HIDE_AFTER_MS,
+  WEBINAR_LIVE_UNTIL_MS,
   WEBINAR_MOBILE_MAX_PX,
   WEBINAR_REGISTER_URL,
+  WEBINAR_START_MS,
+  webinarCountdownParts,
+  webinarCountdownPhase,
   webinarDismissActive,
   webinarExpired,
   webinarVisibleOnSurface,
@@ -135,6 +139,19 @@ describe('webinar banner visibility rules', () => {
     }
   });
 
+  it('counts down to 20:15, says the session is live until 21:00, then hides the timer', () => {
+    assert.equal(WEBINAR_START_MS, Date.parse('2026-12-23T18:15:00Z'));
+    assert.equal(WEBINAR_LIVE_UNTIL_MS, Date.parse('2026-12-23T19:00:00Z'));
+    const before = WEBINAR_START_MS - 1000;
+    assert.equal(webinarCountdownPhase(before), 'count');
+    assert.deepEqual(webinarCountdownParts(before), { d: 0, h: 0, m: 0, s: 1 });
+    assert.equal(webinarCountdownPhase(WEBINAR_START_MS), 'live');
+    assert.equal(webinarCountdownPhase(WEBINAR_LIVE_UNTIL_MS - 1), 'live');
+    assert.equal(webinarCountdownPhase(WEBINAR_LIVE_UNTIL_MS), 'hidden');
+    const week = WEBINAR_START_MS - (8 * 86400 + 3 * 3600 + 2 * 60 + 1) * 1000;
+    assert.deepEqual(webinarCountdownParts(week), { d: 8, h: 3, m: 2, s: 1 });
+  });
+
   it('keeps a dismiss for 7 days and then shows the banner again', () => {
     const at = Date.parse('2026-12-05T12:00:00+02:00');
     assert.equal(WEBINAR_DISMISS_TTL_MS, 7 * day);
@@ -182,7 +199,14 @@ describe('webinar banner markup', () => {
     assert.doesNotMatch(source, /min-height:240px/);
     assert.doesNotMatch(source, /data-surface="teachers"\]\{display:none/);
     assert.doesNotMatch(source, /₪/);
-    assert.match(markup, /href="\/webinar-banner\.css\?v=20261211-ai"/);
+    assert.match(markup, /href="\/webinar-banner\.css\?v=20261215-count"/);
+    assert.match(source, /אל תאחרו את המועד!/);
+    assert.match(source, /עכשיו בלייב!/);
+    assert.match(source, /data-u="d"/);
+    assert.match(source, /ימים/);
+    assert.match(source, /שניות/);
+    assert.match(source, /@keyframes count-tick/);
+    assert.match(source, /font-variant-numeric:tabular-nums/);
     assert.doesNotMatch(source, /position:\s*fixed|position:\s*sticky/);
     assert.match(source, /src="\/brand\/meet_2026_official\.svg"/);
     assert.equal(source.includes('href="#' + '"'), false);
