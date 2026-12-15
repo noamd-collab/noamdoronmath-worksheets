@@ -9,7 +9,7 @@ import {
 export const prerender = false;
 
 /** Approved date line. The dashed slot and the “date still open” notes are gone. */
-const whenLabel = 'יום רביעי 23.12 · 20:30 · Google Meet · חינם';
+const whenLabel = 'יום רביעי 23.12 · 20:15 · Google Meet · חינם';
 const whenParts = whenLabel.split(' · ');
 const ended = webinarExpired();
 const title = 'וובינר חינמי: איך עובדים עם AI כמו מקצוענים? | נועם דורון';
@@ -135,7 +135,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
         </details>
         <details open>
           <summary>תהיה הקלטה?</summary>
-          <p><span class="wb-tbd">טרם נקבע</span> נעדכן ברגע שיוחלט.</p>
+          <p>הוובינר יוקלט, וההקלטה תישלח לנרשמים.</p>
         </details>
       </div>
     </section>
@@ -496,16 +496,6 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
   .wb-page details p {
     padding: 0 0 18px;
     color: var(--muted);
-  }
-  .wb-tbd {
-    display: inline-block;
-    border: 2px dashed var(--coral);
-    color: var(--coral-d);
-    border-radius: 8px;
-    padding: 0 10px;
-    font-weight: 700;
-    font-size: 16px;
-    background: #fff;
   }
   .wb-final {
     background: var(--navy);

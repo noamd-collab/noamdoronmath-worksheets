@@ -1,6 +1,7 @@
 /**
  * /webinar landing: approved copy, set date, registration form, sitemap.
- * Does not render the webinar banner and does not change its CTA.
+ * Does not embed a second WebinarBanner; the shared header supplies the strip.
+ * Does not change the banner CTA.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ const pageUrl = new URL('../src/pages/webinar.astro', import.meta.url);
 const page = readFileSync(pageUrl, 'utf8');
 const banner = readFileSync(new URL('../src/components/WebinarBanner.astro', import.meta.url), 'utf8');
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScRWIxicTIaUHAX70vbe3rgO374O3MBzvaWk0Q-nqFwhsymdw/viewform';
-const WHEN = 'יום רביעי 23.12 · 20:30 · Google Meet · חינם';
+const WHEN = 'יום רביעי 23.12 · 20:15 · Google Meet · חינם';
 
 function pageGlobKeysFromDisk(): string[] {
   const dir = fileURLToPath(new URL('../src/pages', import.meta.url));
@@ -37,7 +38,9 @@ describe('/webinar landing', () => {
     assert.match(page, /src="\/brand\/meet_2026_official\.svg"/);
     assert.match(page, /להרשמה/);
     assert.match(page, /שריינו לי מקום בחינם/);
-    assert.match(page, /טרם נקבע/);
+    assert.match(page, /הוובינר יוקלט, וההקלטה תישלח לנרשמים/);
+    assert.equal(page.includes('טרם נקבע'), false);
+    assert.equal(page.includes('נעדכן ברגע שיוחלט'), false);
     assert.match(page, /הוובינר הסתיים/);
     assert.match(page, /data-hide-after=\{WEBINAR_HIDE_AFTER\}/);
     assert.equal(WEBINAR_HIDE_AFTER, '2026-12-23T21:15:00+02:00');
