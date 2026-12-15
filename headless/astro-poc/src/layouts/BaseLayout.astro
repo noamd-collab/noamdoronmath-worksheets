@@ -110,10 +110,12 @@ const breadcrumbLd = breadcrumbList(crumbItems);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {Astro.url.pathname === '/' && (
+      <link rel="preload" as="image" href="/design-exact/assets/logo.webp" type="image/webp" fetchpriority="high" />
+    )}
     {showAnalytics && (
       <>
-        {/* Google Analytics 4 (gtag.js) */}
-        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-6NF6B915E2"></script>
+        {/* GA4 stays queued, then the library loads after the page is painted. */}
         <script is:inline>
           window.dataLayer = window.dataLayer || [];
           function gtag() {
@@ -121,6 +123,18 @@ const breadcrumbLd = breadcrumbList(crumbItems);
           }
           gtag('js', new Date());
           gtag('config', 'G-6NF6B915E2');
+          function loadNoamAnalytics() {
+            if (window.__noamGtag) return;
+            window.__noamGtag = true;
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=G-6NF6B915E2';
+            document.head.appendChild(script);
+          }
+          window.addEventListener('load', function () {
+            if ('requestIdleCallback' in window) requestIdleCallback(loadNoamAnalytics, { timeout: 2500 });
+            else setTimeout(loadNoamAnalytics, 1);
+          }, { once: true });
         </script>
       </>
     )}
@@ -168,7 +182,7 @@ const breadcrumbLd = breadcrumbList(crumbItems);
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
     <div class="exact-frame">
     <a class="skip-link" href={skipHref}>דילוג לתוכן</a>
-    <SiteHeader active={resolvedNav} compactBrand={useCompactBrand} />
+    <SiteHeader active={resolvedNav} compactBrand={useCompactBrand} prioritizeLogo={Astro.url.pathname === '/'} />
     <SiteDevelopmentNotice />
     <slot />
     <SiteFooter footer={footer} showPreviewNote={showPreviewNote} />

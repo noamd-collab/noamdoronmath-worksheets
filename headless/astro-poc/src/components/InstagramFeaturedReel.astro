@@ -32,7 +32,11 @@ const reelUrl = featuredReelUrl(new Date());
           data-instgrm-version="14"
         >
           <a href={reelUrl} target="_blank" rel="noopener">
-            <img class="cat-film__poster" src={CAT_FILM_POSTER} alt="" width="1080" height="1920" loading="lazy" decoding="async">
+            <picture>
+              <source type="image/avif" srcset="/films/cat-recognition/poster-360.avif 360w, /films/cat-recognition/poster-720.avif 720w" sizes="340px" />
+              <source type="image/webp" srcset="/films/cat-recognition/poster-360.webp 360w, /films/cat-recognition/poster-720.webp 720w" sizes="340px" />
+              <img class="cat-film__poster" src={CAT_FILM_POSTER} alt="" width="720" height="1280" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
             <span class="cat-film__watch">צפייה בסרטון באינסטגרם<span class="ig-feature__sr"> (נפתח בחלון חדש)</span></span>
           </a>
         </blockquote>
@@ -90,7 +94,7 @@ const reelUrl = featuredReelUrl(new Date());
             return;
           }
         }
-      }, { rootMargin: '240px 0px' });
+      }, { rootMargin: '0px' });
       watcher.observe(root);
     })();
   </script>
@@ -198,6 +202,9 @@ const reelUrl = featuredReelUrl(new Date());
     max-width: 340px !important;
     margin: 0 auto !important;
     background: #fff;
+  }
+  .ig-feature__embed picture {
+    display: block;
   }
   .cat-film__poster {
     display: block;

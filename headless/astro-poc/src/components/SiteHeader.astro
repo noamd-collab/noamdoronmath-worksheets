@@ -6,8 +6,9 @@ import {
   type WorksheetsNavBand,
 } from '../lib/activeNav';
 import WebinarBanner from './WebinarBanner.astro';
-interface Props { active?: ActiveNavKey | null; compactBrand?: boolean; }
+interface Props { active?: ActiveNavKey | null; compactBrand?: boolean; prioritizeLogo?: boolean; }
 const active=Astro.props.active !== undefined ? Astro.props.active : resolveActiveNav(Astro.url.pathname);
+const prioritizeLogo = Astro.props.prioritizeLogo === true;
 const worksheetsBand: WorksheetsNavBand | null =
   active === 'worksheets' ? resolveWorksheetsNavBand(Astro.url.pathname, Astro.url.searchParams) : null;
 ---
@@ -16,7 +17,7 @@ const worksheetsBand: WorksheetsNavBand | null =
     <span data-site-account></span>
     <div class="exact-header__row" style="max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
       <a class="exact-header__brand" href="/" style="display:flex;align-items:center;gap:10px;">
-        <img data-exact-logo src="/design-exact/assets/logo.webp" alt="נועם דורון מתמטיקה" width="320" height="136" decoding="async" style="height:68px;width:auto;display:block;transform-origin:30% 80%;">
+        <img data-exact-logo src="/design-exact/assets/logo.webp" alt="נועם דורון מתמטיקה" width="320" height="136" decoding={prioritizeLogo ? 'sync' : 'async'} fetchpriority={prioritizeLogo ? 'high' : undefined} style="height:68px;width:auto;display:block;transform-origin:30% 80%;">
       </a>
       <button class="exact-nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
         <span class="exact-nav-toggle__bars" aria-hidden="true"></span>
