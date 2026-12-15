@@ -181,8 +181,9 @@
 @media screen {
   /* Keep horizontal clipping without making the frame the sticky header's scroll container. */
   .exact-frame:has(> .exact-header > [data-site-account]) { overflow-x: clip; }
-  .exact-header:has(> [data-site-account]:not(:empty)),
-  body.nl-page header.nl-header.exact-header:has(> [data-site-account]:not(:empty)) { padding-top: 50px !important; }
+  /* Reserve the signed-out chip before its script runs, so the header does not grow. */
+  .exact-header:has(> [data-site-account]),
+  body.nl-page header.nl-header.exact-header:has(> [data-site-account]) { padding-top: 50px !important; }
   .exact-header > [data-site-account] {
     position: absolute;
     top: 3px;

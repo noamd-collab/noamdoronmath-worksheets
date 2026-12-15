@@ -29,6 +29,8 @@ export default defineConfig({
   image: {
     domains: ['static.wixstatic.com'],
   },
+  // One stylesheet per document. The homepage logo was waiting on several CSS files.
+  vite: { build: { cssCodeSplit: false } },
 
   // OPEN-07: optional override for the classic site's http-functions base (narration).
   // Unset = https://amiramnoam.wixsite.com/my-site/_functions. Set with

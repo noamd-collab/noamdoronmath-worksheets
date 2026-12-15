@@ -6,18 +6,19 @@ import {
   type WorksheetsNavBand,
 } from '../lib/activeNav';
 import WebinarBanner from './WebinarBanner.astro';
-interface Props { active?: ActiveNavKey | null; compactBrand?: boolean; prioritizeLogo?: boolean; }
+interface Props { active?: ActiveNavKey | null; compactBrand?: boolean; prioritizeLogo?: boolean; logoSrc?: string; }
 const active=Astro.props.active !== undefined ? Astro.props.active : resolveActiveNav(Astro.url.pathname);
 const prioritizeLogo = Astro.props.prioritizeLogo === true;
+const logoSrc = Astro.props.logoSrc || '/design-exact/assets/logo.webp';
 const worksheetsBand: WorksheetsNavBand | null =
   active === 'worksheets' ? resolveWorksheetsNavBand(Astro.url.pathname, Astro.url.searchParams) : null;
 ---
-  <header class="exact-header" style="position:sticky;top:0;z-index:20;background:rgba(251,250,245,.92);backdrop-filter:blur(6px);border-bottom:2px solid #22305a;padding-top:28px;">
+  <header class="exact-header" style="position:sticky;top:0;z-index:20;background:rgba(251,250,245,.92);backdrop-filter:blur(6px);border-bottom:2px solid #22305a;padding-top:50px;">
     <span class="basad" data-basad lang="he">בס״ד</span>
     <span data-site-account></span>
     <div class="exact-header__row" style="max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
       <a class="exact-header__brand" href="/" style="display:flex;align-items:center;gap:10px;">
-        <img data-exact-logo src="/design-exact/assets/logo.webp" alt="נועם דורון מתמטיקה" width="320" height="136" decoding={prioritizeLogo ? 'sync' : 'async'} fetchpriority={prioritizeLogo ? 'high' : undefined} style="height:68px;width:auto;display:block;transform-origin:30% 80%;">
+        <img data-exact-logo src={logoSrc} alt="נועם דורון מתמטיקה" width={prioritizeLogo ? 240 : 320} height={prioritizeLogo ? 102 : 136} decoding={prioritizeLogo ? 'sync' : 'async'} fetchpriority={prioritizeLogo ? 'high' : undefined} style="height:68px;width:auto;aspect-ratio:240 / 102;display:block;transform-origin:30% 80%;">
       </a>
       <button class="exact-nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
         <span class="exact-nav-toggle__bars" aria-hidden="true"></span>
