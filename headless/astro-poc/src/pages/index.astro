@@ -211,8 +211,8 @@ const midGrades = home.grades.slice(6).map((grade,i)=>({...grade,l:letters[i+6],
       left: auto;
       --kite-gutter: 24px;
       --kite-gap: 24px;
-      /* 100vw includes the scrollbar, so keep a 24px reserve or the kite clips. */
-      --kite-outer: max(0px, calc((100vw - 1200px) / 2 - 24px));
+      /* Half the viewport, minus half the 1200px hero and a 24px scrollbar reserve. */
+      --kite-outer: max(0px, calc(50vw - 624px));
       --kite-size: min(108px, calc(var(--kite-gutter) - var(--kite-gap) + var(--kite-outer)));
       width: var(--kite-size);
       right: calc(var(--kite-gutter) - var(--kite-gap) - var(--kite-size));
