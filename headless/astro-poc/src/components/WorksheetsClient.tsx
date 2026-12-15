@@ -337,7 +337,8 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
 
   function renderLevelButtons(topic: CatalogTopic, edition: TopicWorksheetEditionLinks) {
     return edition.levels.map((level) => {
-      const href = level.href;
+      const href = level.printHref ?? level.href;
+      const actionLabel = worksheetActionLabel(level.label, href);
       const pdfButton = (
         <a
           key={topic.id + '-' + level.key + '-' + edition.editionId}
@@ -345,18 +346,18 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${topic.title} — ${worksheetActionLabel(level.label, href)}`}
+          aria-label={`${topic.title} — ${actionLabel}`}
         >
-          {worksheetActionLabel(level.label, href)}
+          {actionLabel}
         </a>
       );
-      const ramzi = level.partialHints ?? level.sectionChat;
-      if (!ramzi) return pdfButton;
+      const ramziHref = level.printHref ? level.href : (level.partialHints ?? level.sectionChat)?.href;
+      if (!ramziHref) return pdfButton;
       return <span className="level-with-ramzi" key={level.key + edition.editionId}>
         {pdfButton}
-        <a className="partial-ramzi-link" href={ramzi.href}
-          aria-label={`${topic.title} · ${level.label} · ${ramzi.label}`}>
-          {ramzi.label}
+        <a className="partial-ramzi-link" href={ramziHref}
+          aria-label={`${topic.title} · ${level.label} · רמזי`}>
+          רמזי
         </a>
       </span>;
     });
@@ -384,6 +385,7 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
     const childrenMap = childrenByParentByGrade.get(gEntry.grade) || new Map<number, CatalogTopic[]>();
     const children: CatalogTopic[] = childrenMap.get(topic.id) || [];
     const pageHref = topicPageHrefs[`${gEntry.grade}:${topic.id}`];
+    const hintLabel = studentWorksheetHintLabel(topic, gEntry.grade);
     return (
       <article
         key={`${gEntry.grade}-${topic.id}`}
@@ -398,8 +400,8 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
         </div>
         {topic.description ? <p className="exact-card-description">{topic.description}</p> : null}
         {topic.note ? <p className="note">{topic.note}</p> : null}
-        {studentWorksheetHintLabel(topic, gEntry.grade) ? (
-          <span className="aihint">{studentWorksheetHintLabel(topic, gEntry.grade)}</span>
+        {hintLabel ? (
+          <span className="aihint">{hintLabel}</span>
         ) : null}
         <div className={`levels${children.length ? ' levels--bundle' : ''}`}>
           {children.length ? (

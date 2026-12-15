@@ -43,6 +43,7 @@ const NON_LANDING_PAGES = new Set([
   'teachers/generate.astro', // Authenticated owner form; not a topic landing.
   'teachers/subscription.astro', // Signed-in account page: where the subscription stands and how to cancel it.
   'payment.astro', // Grow checkout form at /payment (Wix owns /checkout): one plan, one button, no marketing hero.
+  'webinar.astro', // Teacher webinar registration page, not a topic landing.
   'private-lesson.astro', // Checkout form of the private lesson: customer details and terms consent, no marketing hero.
   'hero-loops/[variant].astro',
   'blog/index.astro',

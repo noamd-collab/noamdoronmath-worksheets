@@ -11,7 +11,7 @@ import { parseHTML } from 'linkedom';
 import puppeteer from 'puppeteer-core';
 import { resolveTestBrowser } from './helpers/chromium';
 import type { CatalogTopic, CatalogV1 } from '../src/lib/catalog/types';
-import { resolveEdition, topicEditions } from '../src/lib/catalog/editions';
+import { resolveEdition, studentFacingEditions, topicEditions } from '../src/lib/catalog/editions';
 import { buildWorksheetHref } from '../src/lib/worksheetLinks';
 import { buildIndex } from '../src/lib/siteSearch/buildIndex';
 import { prepareIndex, search } from '../src/lib/siteSearch/engine';
@@ -261,18 +261,17 @@ test('catalog UI renders new and previous links, and no technical metadata or un
   for (const level of registry().editions[1].levels) assert.ok(!grade2.includes(level.pdfId));
 });
 
-test('catalog AI badge names only the selected edition and PDF-only additions state their print action', async () => {
+test('catalog badges describe available tutors and PDF-only levels keep their print action', async () => {
   const render = await renderer();
   const card = (catalog: CatalogV1) => parseHTML(render(catalog, 7)).document.querySelector('[data-topic-id="17"]')!;
   const current = card(committed);
-  assert.equal(current.querySelector('.aihint')?.textContent, activation.ready ? '✦ רמזי AI זמין בדף הזה' : null);
+  assert.equal(current.querySelector('.aihint')?.textContent, activation.ready ? '✦ רמזי זמין בכל הדפים' : null);
   assert.equal(current.querySelector('.worksheet-editions details'), null);
-  const links = [...current.querySelectorAll('a.lvl')];
-  assert.equal(links.filter(link => link.classList.contains('lvl--pdf')).length, activation.ready ? 0 : 3);
-  if (activation.ready) for (const link of links) {
-    assert.match(link.getAttribute('href') || '', /edition=ms-20261113-trn-r1/);
-  }
-  assert.equal(card(base).querySelector('.aihint')?.textContent, '✦ רמזי AI זמין בדף הזה');
+  assert.equal(current.querySelectorAll('a.lvl--pdf').length, 3);
+  const tutors = [...current.querySelectorAll('.level-with-ramzi a.partial-ramzi-link')];
+  assert.equal(tutors.length, activation.ready ? 3 : 0);
+  for (const link of tutors) assert.match(link.getAttribute('href') || '', /edition=ms-20261113-trn-r1/);
+  assert.equal(card(base).querySelector('.aihint')?.textContent, '✦ רמזי זמין בכל הדפים');
 
   // An unready PDF-only set still must not inherit legacy AI badges.
   const pdfDefault = mergeWorksheetEditions(committed, JSON.parse(readFileSync(new URL('../../catalog/worksheet-editions.v1.json', import.meta.url), 'utf8')));
@@ -280,13 +279,43 @@ test('catalog AI badge names only the selected edition and PDF-only additions st
   pdfTopic.defaultEditionId = pdfTopic.editions!.find(e => e.publicationMode === 'pdf-only')!.editionId;
   assert.equal(card(pdfDefault).querySelector('.aihint'), null, 'legacy AI must not label a selected PDF-only set');
   assert.equal(card(pdfDefault).querySelectorAll('a.lvl--pdf').length, 3);
+  assert.equal(card(pdfDefault).querySelector('.partial-ramzi-link'), null);
 
   const other = mergeWorksheetEditions(base, middleEditionFixture());
   const otherTopic = topic(other, 7, 17), selected = otherTopic.editions![0];
   otherTopic.editions = [...otherTopic.editions!, { ...selected, editionId: 'test-renewal-r2', label: 'עוד סדרה' }];
   otherTopic.defaultEditionId = selected.editionId;
-  selected.routing.aiHintShown = true; // Synthetic future edition to check badge scoping, not a publication.
-  assert.equal(card(other).querySelector('.aihint')?.textContent, `✦ רמזי AI · ${selected.label}`);
+  // Give only the selected edition a tutor to exercise mixed availability.
+  selected.routing = { ...selected.routing, usesViewer: true, aiHintShown: true };
+  assert.equal(card(other).querySelector('.aihint')?.textContent, '✦ רמזי זמין בחלק מהדפים');
+});
+
+test('catalog pairs each printable level with its own Ramzi destination in every edition of the two grade-seven cards', async () => {
+  const catalog: CatalogV1 = JSON.parse(readFileSync(new URL('../src/data/catalog.v1.json', import.meta.url), 'utf8'));
+  const render = await renderer();
+  const { document } = parseHTML(render(catalog, 7, { initialUrlState: { group: 'm10' } }));
+  for (const topicId of [2, 9]) {
+    const t = topic(catalog, 7, topicId);
+    const card = document.querySelector(`article[data-topic-id="${topicId}"]`)!;
+    assert.equal(card.querySelector('.aihint')?.textContent, '✦ רמזי זמין בכל הדפים');
+    const levels = studentFacingEditions(t, 7).flatMap(edition => edition.levels.map(level => ({ edition, level })));
+    const rows = [...card.querySelectorAll('.level-with-ramzi')];
+    assert.equal(rows.length, levels.length);
+    for (const [index, { edition, level }] of levels.entries()) {
+      const [pdf, tutor] = rows[index].querySelectorAll('a');
+      assert.equal(pdf.textContent, level.label + ' · פתיחת PDF');
+      assert.equal(pdf.getAttribute('href'), catalog.config.pdfBase + level.pdfId + '.pdf');
+      assert.equal(tutor.textContent, 'רמזי');
+      const href = buildWorksheetHref({
+        catalog, grade: 7, topic: t, levelKey: level.key, editionId: edition.editionId,
+        backPath: '/worksheets?grade=7&group=m10',
+      });
+      assert.equal(tutor.getAttribute('href'), edition.routing.usesViewer ? href : '/ramzi-partial?pdf=' + level.pdfId);
+    }
+  }
+  const elementaryCard = parseHTML(render(catalog, 1)).document.querySelector('article[data-topic-id="5"]')!;
+  assert.ok(elementaryCard.querySelector('a.lvl--pdf'));
+  assert.equal(elementaryCard.querySelector('.partial-ramzi-link'), null);
 });
 
 test('desktop and phone let pupils expand previous worksheets without overflow or mixing links', async () => {

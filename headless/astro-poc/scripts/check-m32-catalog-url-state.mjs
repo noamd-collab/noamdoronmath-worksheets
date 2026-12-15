@@ -81,7 +81,7 @@ try {
   );
 
   // Viewer level link back= should include q
-  const backSample = await page.$$eval('a.lvl', (as) => {
+  const backSample = await page.$$eval('.levels a[href*="back="]', (as) => {
     for (const a of as) {
       const href = a.getAttribute('href') || '';
       if (href.includes('back=')) {

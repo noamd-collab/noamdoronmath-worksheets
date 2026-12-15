@@ -60,6 +60,10 @@ function defaultBackPath(grade: number): string {
   return `/noamdoronmath-worksheets/?grade=${encodeURIComponent(String(grade))}`;
 }
 
+export function worksheetPdfHref(catalog: CatalogV1, pdfId: string): string {
+  return catalog.config.pdfBase + pdfId + '.pdf';
+}
+
 /**
  * Build an absolute href that opens the EXISTING worksheet experience
  * (viewer or direct PDF on GitHub Pages / Wix media) — never the prototype route.
@@ -78,7 +82,6 @@ export function buildWorksheetHref(input: WorksheetLinkInput): string {
     throw new Error(`Missing level ${input.levelKey} on topic ${topic.id}`);
   }
 
-  const pdfDirect = catalog.config.pdfBase + level.pdfId + '.pdf';
   const viewerEnabled = !!catalog.config.viewer.enabled;
   const middle = (catalog.config.middleGrades || []).map(Number);
   const prefix = routing.resolvedNoamPrefix;
@@ -88,7 +91,7 @@ export function buildWorksheetHref(input: WorksheetLinkInput): string {
     (isNewEdition || middle.includes(Number(grade))) &&
     !!routing.usesViewer;
 
-  if (!usesViewer) return pdfDirect;
+  if (!usesViewer) return worksheetPdfHref(catalog, level.pdfId);
 
   const declaredLevel = level.viewerLevel || (level.key === 'one' ? 'b' : level.key);
   const viewerLevel = ({ A: 'a', B: 'b', E: 'c' } as Record<string, string>)[declaredLevel] || declaredLevel;
