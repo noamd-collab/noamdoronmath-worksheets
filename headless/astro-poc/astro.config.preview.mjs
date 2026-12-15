@@ -49,6 +49,8 @@ export default defineConfig({
   security: { checkOrigin: false },
   server: { host: '127.0.0.1', port: 4337 },
   image: { domains: ['static.wixstatic.com'] },
+  // One stylesheet for the document, so the logo is not waiting on several CSS round trips.
+  vite: { build: { cssCodeSplit: false } },
 
   // OPEN-07: optional override for the classic site's http-functions base (narration).
   // Unset = https://amiramnoam.wixsite.com/my-site/_functions. Set with

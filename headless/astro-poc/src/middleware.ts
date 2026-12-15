@@ -42,6 +42,7 @@ import { purchaseLocalsFrom } from './lib/paymentAccess';
 import { createTeacherFileOpener, TEACHER_FILES_KEY_NAME, type TeacherFileOpener } from './lib/teacherSealedFiles';
 import { createTeacherCancelNoticeSender } from './lib/teacherCancelNotice';
 import { crossSiteFormRefusal } from './lib/originCheck';
+import { relaxHomepageHtml } from './lib/homeDelivery';
 
 // One opener per worker instance, remade only if the secret value changes, so
 // the private key is imported once and not on every request.
@@ -144,7 +145,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
       },
     });
   }
-  const response = await next();
+  let response = await next();
+  if (path === '/' && response.ok && /^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) {
+    const html = await response.text();
+    const headers = new Headers(response.headers);
+    headers.delete('content-length');
+    headers.delete('etag');
+    response = new Response(relaxHomepageHtml(html), {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
   // Hashed Astro bundles and self-hosted font files. Wix may serve public
   // files at the edge before this middleware; the header still applies when
   // Astro handles the request (local preview and any pass-through).

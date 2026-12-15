@@ -221,7 +221,8 @@ button.exact-doodle-btn--fill {
   width: 100%;
   height: 100%;
 }
-.exact-home .hero-loop {width:100%;}
+.exact-home .hero-loop {width:100%;min-height:220px;}
+.exact-home .hero-loop .concept-loop__svg {aspect-ratio:560 / 340;height:auto;}
 .exact-site .exact-footer {max-width:none;margin:24px 0 0;padding:0;}
 .exact-footer h3 {font-family:Heebo,'Heebo Fallback',sans-serif;font-weight:700;}
 /* Hero LCP stays painted without waiting for the motion module.
