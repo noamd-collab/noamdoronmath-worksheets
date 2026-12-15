@@ -173,6 +173,8 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.equal(JSON.parse(readFileSync(join(root, 'src', 'data', 'business.json'), 'utf8')).email, home.footer.email);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*align-self:\s*start/);
     assert.match(css, /\.exact-hero__panel\s*\{[^}]*--hero-panel-shift:/);
+    assert.match(css, /\.exact-hero-teachers\s*\{[^}]*inset-block-start:\s*0;/);
+    assert.doesNotMatch(index, /data-doodle="kite"[^>]*\bleft:\s*47%/);
   });
 
   it('required href set is complete for gate scripts', () => {

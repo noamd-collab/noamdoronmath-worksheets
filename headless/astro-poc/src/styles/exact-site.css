@@ -305,7 +305,8 @@ html.noam-a11y-motion .exact-home h1[data-lcp] {
     position: absolute;
     z-index: 3;
     inset-inline-start: calc(100% + var(--hero-gap));
-    inset-block-start: 108px;
+    /* Same top as the hero kicker. The kite no longer occupies this gap. */
+    inset-block-start: 0;
     /* Use the extra room left by the illustration on wide desktops. */
     width: min(360px, calc(var(--hero-teachers) + clamp(0px, (100vw - 1264px) / 2, 108px)));
   }
