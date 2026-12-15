@@ -41,6 +41,10 @@
 .live-stages li[data-state="done"]::before { content: '✓ '; }
 .live-reassure { margin: 0; font-size: .92rem; line-height: 1.55; color: #3b4466; font-weight: 600; }
 .generation #generation-status:not(:empty) { box-sizing: border-box; max-width: 760px; margin: 16px auto 0; padding: 16px 20px; background: #fdf6e7; border: 2px solid #d8bb73; border-inline-start: 6px solid #b37616; border-radius: 12px; line-height: 1.65; font-weight: 600; color: #252b4b; }
+.generation #generation-fallback { box-sizing: border-box; max-width: 760px; margin: 16px auto 0; padding: 16px 20px; background: #fffefa; border: 2px solid #d6dbd6; border-radius: 18px 6px 20px 8px / 8px 20px 6px 18px; }
+.generation #generation-fallback h3 { margin: 8px 0; font-size: 1.2rem; }
+.generation #generation-fallback ol { margin: 8px 0 0; padding-inline-start: 1.2rem; line-height: 1.7; }
+.generation #generation-fallback a { font-weight: 700; }
 .generation #refresh-generation { display: block; margin: 12px auto 0; }
 @keyframes livePulse { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(2.1); opacity: 0; } }
 @keyframes liveSheen { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
