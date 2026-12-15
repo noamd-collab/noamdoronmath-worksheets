@@ -86,32 +86,73 @@ html.nd-webinar-hide .nd-webinar-slot{display:none!important}
 .nd-webinar-banner .inner{
   position:relative;z-index:2;
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-columns:minmax(220px,380px) minmax(0,1fr) auto auto;
   grid-template-rows:auto auto;
   grid-template-areas:
-    "head date icon"
-    "head cta  icon";
+    "head count date icon"
+    "head count cta  icon";
   align-items:center;
   column-gap:14px;
   row-gap:8px;
   min-height:132px;
   padding:16px 36px 14px;
 }
-.nd-webinar-banner .cell-h{grid-area:head;min-width:0}
+.nd-webinar-banner .cell-h{grid-area:head;min-width:0;max-width:380px}
+.nd-webinar-banner .cell-k{grid-area:count;justify-self:stretch}
 .nd-webinar-banner .cell-d{grid-area:date}
 .nd-webinar-banner .cell-i{grid-area:icon;align-self:center}
 .nd-webinar-banner .cell-c{grid-area:cta}
+.nd-webinar-banner .count{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:108px;
+}
+.nd-webinar-banner .count[hidden]{display:none!important}
+.nd-webinar-banner .count-urge{
+  margin:0;font-weight:800;font-size:22px;line-height:1.15;color:var(--navy);white-space:nowrap;
+}
+.nd-webinar-banner .count-urge[hidden],
+.nd-webinar-banner .count-row[hidden],
+.nd-webinar-banner .count-now[hidden]{display:none!important}
+.nd-webinar-banner .count-row{
+  display:flex;align-items:flex-start;justify-content:center;gap:10px;width:100%;
+}
+.nd-webinar-banner .unit{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:0;max-width:88px}
+.nd-webinar-banner .num{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:58px;border-radius:14px;
+  background:var(--navy);color:#FFC43C;
+  font-family:Heebo,"Heebo Fallback",Arial,sans-serif;
+  font-weight:800;font-size:30px;line-height:1;font-style:normal;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  box-shadow:0 0 0 2px rgba(255,196,60,.9);
+}
+.nd-webinar-banner .lbl{
+  font-size:16px;font-weight:700;line-height:1;color:var(--navy);font-style:normal;
+}
+.nd-webinar-banner .sep{
+  font-weight:800;font-size:28px;line-height:58px;color:var(--navy);
+  animation:count-tick 1s steps(2,end) infinite;
+}
+.nd-webinar-banner .count-now{
+  margin:0;font-family:"Secular One","Secular One Fallback",serif;
+  font-size:26px;line-height:1.1;color:var(--navy);
+}
+.nd-webinar-banner .count.is-live{min-height:108px}
+@keyframes count-tick{
+  50%{opacity:.35}
+}
 .nd-webinar-banner h2{
   display:flex;flex-direction:row;flex-wrap:wrap;
   align-items:center;justify-content:flex-start;gap:.28em .35em;
   margin:0;min-width:0;
   font-family:"Secular One","Secular One Fallback",serif;
   font-weight:400;font-size:22px;line-height:1.2;
-  color:var(--navy);
+  color:var(--navy);width:auto;max-width:380px;
 }
 .nd-webinar-banner h2 .lead{white-space:nowrap}
-.nd-webinar-banner h2 .l2{display:contents}
-.nd-webinar-banner h2 .rest{white-space:nowrap}
+.nd-webinar-banner h2 .l2{display:flex;flex-wrap:wrap;align-items:center;gap:.28em;max-width:100%}
+.nd-webinar-banner h2 .rest{white-space:normal}
 .nd-webinar-banner .ai-badge{
   display:inline-flex;align-items:center;gap:4px;flex:none;
   padding:1px 9px 2px;border-radius:999px;
@@ -212,15 +253,19 @@ html.nd-webinar-hide .nd-webinar-slot{display:none!important}
     grid-template-rows:auto auto auto;
     grid-template-areas:
       "head head"
+      "count count"
       "date icon"
       "cta  cta";
     align-items:center;
     column-gap:8px;
-    row-gap:8px;
+    row-gap:6px;
     min-height:0;
-    padding:30px 12px 12px;
+    padding:22px 12px 10px;
+    padding-inline-end:58px;
   }
+  .nd-webinar-banner .cell-h{max-width:none}
   .nd-webinar-banner h2{
+    width:auto;max-width:100%;
     flex-direction:column;align-items:flex-start;gap:2px;
     font-size:17px;line-height:1.25;
   }
@@ -240,6 +285,19 @@ html.nd-webinar-hide .nd-webinar-slot{display:none!important}
   .nd-webinar-banner .cta{
     width:100%;min-height:44px;font-size:15px;padding:10px 14px;
   }
+  .nd-webinar-banner .count{
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:4px 8px;min-width:0;min-height:36px;width:100%;
+  }
+  .nd-webinar-banner .count.is-live{min-height:32px}
+  .nd-webinar-banner .count-urge{flex:1 0 100%;font-size:13px}
+  .nd-webinar-banner .count-row{gap:2px}
+  .nd-webinar-banner .unit{flex-direction:row;align-items:baseline;gap:2px;min-width:0}
+  .nd-webinar-banner .count-row{width:100%;max-width:420px;gap:4px}
+  .nd-webinar-banner .num{width:34px;max-width:34px;height:30px;border-radius:8px;font-size:16px}
+  .nd-webinar-banner .lbl{font-size:11px}
+  .nd-webinar-banner .sep{font-size:15px;line-height:30px;animation:none}
+  .nd-webinar-banner .count-now{font-size:20px}
   .nd-webinar-banner .meet-sign .logo,
   .nd-webinar-banner .meet-sign .pulse-ring{animation:none}
 }
@@ -247,10 +305,13 @@ html.nd-webinar-hide .nd-webinar-slot{display:none!important}
   .nd-webinar-banner .meet-sign .logo,
   .nd-webinar-banner .meet-sign .pulse-ring,
   .nd-webinar-banner .ai-badge::after{animation:none}
+  .nd-webinar-banner .sep{animation:none}
 }
 html.nd-motion-off .nd-webinar-banner .meet-sign .logo,
 html.nd-motion-off .nd-webinar-banner .meet-sign .pulse-ring,
 html.nd-motion-off .nd-webinar-banner .ai-badge::after,
+html.nd-motion-off .nd-webinar-banner .sep,
 html.noam-a11y-motion .nd-webinar-banner .meet-sign .logo,
 html.noam-a11y-motion .nd-webinar-banner .meet-sign .pulse-ring,
-html.noam-a11y-motion .nd-webinar-banner .ai-badge::after{animation:none}
+html.noam-a11y-motion .nd-webinar-banner .ai-badge::after,
+html.noam-a11y-motion .nd-webinar-banner .sep{animation:none}
