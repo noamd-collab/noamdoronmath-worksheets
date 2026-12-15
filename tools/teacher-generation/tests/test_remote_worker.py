@@ -34,6 +34,7 @@ class FakeRemote:
         self.job_owners = {JOB_ID:TEACHER_A}
         self.fail_upload = False
         self.fail_claim = False
+        self.transport_failures = 0
         self.bucket = {'id': worker.BUCKET, 'public': False, 'file_size_limit': worker.ARTIFACT_LIMIT,
                        'allowed_mime_types': sorted(worker.ARTIFACT_MIMES)}
 
@@ -43,6 +44,9 @@ class FakeRemote:
             if self.fail_claim: raise RuntimeError('private SQL details')
             return self.claims
         if path == '/storage/v1/bucket/' + worker.BUCKET:
+            if self.transport_failures:
+                self.transport_failures -= 1
+                raise RuntimeError('REMOTE_HTTP_503')
             return self.bucket
         if method == 'GET' and 'limit=0' in path:
             return []
@@ -211,7 +215,10 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()), {'event': 'worker_preflight_pass', 'claimVerified': False,
                                                        'providerCalled': False, 'heartbeatWritten': False})
 
-    def test_missing_or_public_or_misconfigured_bucket_never_advertises_or_claims(self):
+    def _fast_retries(self):
+        return patch.object(worker, 'pause_before_retry', return_value=True)
+
+    def test_missing_or_public_or_misconfigured_bucket_never_claims_and_marks_degraded(self):
         for bucket in (None, {}, dict(self.remote.bucket, public=True),
                        dict(self.remote.bucket, file_size_limit=1),
                        dict(self.remote.bucket, allowed_mime_types=['application/pdf'])):
@@ -219,21 +226,62 @@ class WorkerTests(unittest.TestCase):
                  patch.object(sys, 'argv', ['worker', '--once', '--work-dir', str(self.root)]), \
                  patch.object(worker, 'check_readiness', return_value={'ready': True}), \
                  patch.object(worker, 'Remote', return_value=self.remote), \
-                 patch.object(worker, 'author_lesson') as author, redirect_stdout(io.StringIO()) as output:
+                 patch.object(worker, 'author_lesson') as author, self._fast_retries(), \
+                 redirect_stdout(io.StringIO()) as output:
                 self.remote.calls.clear(); self.remote.bucket = bucket
-                with self.assertRaises(SystemExit): worker.main()
-                self.assertEqual(json.loads(output.getvalue()), {'event': 'worker_unavailable'})
-                self.assertTrue(all(c[1] == 'GET' for c in self.remote.calls)); author.assert_not_called()
+                worker.main()
+                lines = [json.loads(line) for line in output.getvalue().splitlines() if line.strip()]
+                self.assertIn({'event': 'worker_degraded', 'code': 'PRIVATE_BUCKET_NOT_READY', 'message': 'PRIVATE_BUCKET_NOT_READY'}, lines)
+                heartbeats = [c for c in self.remote.calls if 'noam_teacher_generation_workers' in c[0]]
+                self.assertEqual(len(heartbeats), 1)
+                self.assertEqual(heartbeats[0][2]['capabilities']['workerStatus'], 'degraded')
+                self.assertEqual(heartbeats[0][2]['capabilities']['lastError'], 'PRIVATE_BUCKET_NOT_READY')
+                self.assertFalse(any('/rpc/claim_' in c[0] for c in self.remote.calls))
+                self.assertNotIn('unit-service-secret', output.getvalue())
+                author.assert_not_called()
 
-    def test_failed_claim_never_refreshes_online_heartbeat_or_calls_model(self):
+    def test_failed_claim_writes_degraded_heartbeat_without_private_text_or_model(self):
         self.remote.fail_claim = True
         with patch.object(sys, 'argv', ['worker', '--once', '--work-dir', str(self.root)]), \
              patch.object(worker, 'check_readiness', return_value={'ready': True}), \
              patch.object(worker, 'Remote', return_value=self.remote), \
-             patch.object(worker, 'author_lesson') as author, redirect_stdout(io.StringIO()) as output:
-            with self.assertRaises(SystemExit): worker.main()
-        self.assertEqual(json.loads(output.getvalue()), {'event': 'worker_unavailable'})
-        self.assertFalse(any('noam_teacher_generation_workers' in c[0] for c in self.remote.calls))
+             patch.object(worker, 'author_lesson') as author, self._fast_retries(), \
+             redirect_stdout(io.StringIO()) as output:
+            worker.main()
+        text = output.getvalue()
+        self.assertNotIn('private SQL', text)
+        self.assertNotIn('unit-service-secret', text)
+        lines = [json.loads(line) for line in text.splitlines() if line.strip()]
+        self.assertTrue(any(line['event'] == 'worker_degraded' and line['code'] == 'WORKER_FAILED' and line['message'] == 'WORKER_FAILED' for line in lines))
+        heartbeats = [c for c in self.remote.calls if 'noam_teacher_generation_workers' in c[0]]
+        self.assertEqual(heartbeats[-1][2]['capabilities']['workerStatus'], 'degraded')
+        self.assertEqual(heartbeats[-1][2]['capabilities']['lastError'], 'WORKER_FAILED')
+        self.assertNotIn('ok', [heartbeats[-1][2]['capabilities']['workerStatus']])
+        author.assert_not_called()
+
+    def test_transient_transport_failure_retries_then_claims(self):
+        self.remote.transport_failures = 2
+        delays = []
+        def pause(shutdown, delay):
+            delays.append(delay)
+            return True
+        with patch.object(sys, 'argv', ['worker', '--once', '--work-dir', str(self.root)]), \
+             patch.object(worker, 'check_readiness', return_value={'ready': True}), \
+             patch.object(worker, 'Remote', return_value=self.remote), \
+             patch.object(worker, 'author_lesson') as author, \
+             patch.object(worker, 'pause_before_retry', side_effect=pause), \
+             patch.object(worker.random, 'uniform', return_value=0.75), \
+             redirect_stdout(io.StringIO()) as output:
+            worker.main()
+        self.assertEqual(len(delays), 2)
+        self.assertTrue(all(0 < delay <= worker.TRANSPORT_BUDGET_SECONDS for delay in delays))
+        self.assertTrue(any('/rpc/claim_' in c[0] for c in self.remote.calls))
+        heartbeats = [c for c in self.remote.calls if 'noam_teacher_generation_workers' in c[0]]
+        self.assertEqual(heartbeats[-1][2]['capabilities']['workerStatus'], 'ok')
+        self.assertNotIn('lastError', heartbeats[-1][2]['capabilities'])
+        lines = [json.loads(line) for line in output.getvalue().splitlines() if line.strip()]
+        self.assertEqual([line['code'] for line in lines if line['event'] == 'worker_transport_retry'], ['REMOTE_HTTP_503', 'REMOTE_HTTP_503'])
+        self.assertNotIn('unit-service-secret', output.getvalue())
         author.assert_not_called()
 
     def test_bucket_becoming_public_during_render_blocks_upload(self):

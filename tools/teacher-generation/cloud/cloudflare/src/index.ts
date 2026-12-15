@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { Supervisor, INACTIVITY_MS, type ContainerPort, type Identity, type RuntimeEnv } from './controller.ts';
+import { Supervisor, INACTIVITY_MS, observableFailure, type ContainerPort, type Identity, type RuntimeEnv } from './controller.ts';
 import { route } from './router.ts';
 
 interface Env extends RuntimeEnv {
@@ -36,6 +36,9 @@ export default {
   fetch(request: Request, env: Env) { return route(request, env); },
   async scheduled(_controller: ScheduledController, env: Env) {
     try { await env.GENERATOR.getByName('primary').tick(); }
-    catch { console.error(JSON.stringify({ event: 'teacher_cloud_cycle_unavailable' })); }
+    catch (error) {
+      const detail = observableFailure(error);
+      console.error(JSON.stringify({ event: 'teacher_cloud_cycle_unavailable', code: detail.code, message: detail.message }));
+    }
   },
 } satisfies ExportedHandler<Env>;
