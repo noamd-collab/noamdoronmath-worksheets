@@ -38,7 +38,9 @@ describe('/webinar landing', () => {
     assert.match(page, /src="\/brand\/meet_2026_official\.svg"/);
     assert.match(page, /להרשמה/);
     assert.match(page, /שריינו לי מקום בחינם/);
-    assert.match(page, /טרם נקבע/);
+    assert.match(page, /הוובינר יוקלט, וההקלטה תישלח לנרשמים/);
+    assert.equal(page.includes('טרם נקבע'), false);
+    assert.equal(page.includes('נעדכן ברגע שיוחלט'), false);
     assert.match(page, /הוובינר הסתיים/);
     assert.match(page, /data-hide-after=\{WEBINAR_HIDE_AFTER\}/);
     assert.equal(WEBINAR_HIDE_AFTER, '2026-12-23T21:15:00+02:00');
