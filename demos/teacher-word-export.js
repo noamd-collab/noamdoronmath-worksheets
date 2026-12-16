@@ -1,9 +1,8 @@
-// Native Word text and Office Math for transcribed sources. PDF-only junior
-// editions use a separate page-image export of the verified printed selection.
+// Native Word text and Office Math. No HTML import, equation images or macros.
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 const xml = (s) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + s;
 const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-const symbols = { tri: '△', angle: '∠', leq: '≤', geq: '≥', neq: '≠', pm: '±', cdot: '·', times: '×', div: '÷', perp: '⊥', parallel: '∥', pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', degree: '°', circ: '°', infty: '∞', approx: '≈', sim: '∼', cong: '≅', to: '→', in: '∈', cup: '∪', emptyset: '∅' };
+const symbols = { tri: '△', angle: '∠', leq: '≤', geq: '≥', neq: '≠', pm: '±', cdot: '·', times: '×', div: '÷', perp: '⊥', parallel: '∥', npara: '∦', pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', degree: '°', circ: '°', infty: '∞', approx: '≈', sim: '∼', cong: '≅', to: '→', in: '∈', cup: '∪', emptyset: '∅' };
 const mathRun = (s, plain = false, size) => `<m:r>${plain ? '<m:rPr><m:nor/></m:rPr>' : ''}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${size === undefined ? '' : `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`}<w:rtl w:val="0"/></w:rPr><m:t xml:space="preserve">${esc(s)}</m:t></m:r>`;
 
 export function mathXml(input, { size } = {}) {
@@ -106,13 +105,11 @@ export function tableXml(table, { size, keepAfter = true } = {}) {
   return `<w:tbl><w:tblPr><w:bidiVisual w:val="${direction === 'rtl' ? 1 : 0}"/><w:tblW w:w="9780" w:type="dxa"/><w:jc w:val="left"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map((s) => `<w:${s} w:val="single" w:sz="4" w:color="999999"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((row, index) => `<w:tr><w:trPr><w:cantSplit/>${!index ? '<w:tblHeader/>' : ''}</w:trPr>${row.map((cell, i) => `<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/></w:tcPr>${cellXml(cell)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>${para('', { keep: keepAfter })}`;
 }
 
-function imageXml(index, image, label, keepAfter = true, printedPage) {
-  // Keep each printed page inside the A4 body, leaving room for the footer.
-  const limit = printedPage ? Math.min(635, (printedPage.note ? 690 : 920) * image.width / image.height) : 480;
-  const width = Math.min(limit, image.width), height = image.height * width / image.width;
-  if (!(width > 0 && height > 0 && height < (printedPage ? 921 : 700))) throw new Error('WORD_FIGURE_SIZE');
+function imageXml(index, image, label, keepAfter = true) {
+  const width = Math.min(480, image.width), height = image.height * width / image.width;
+  if (!(width > 0 && height > 0 && height < 700)) throw new Error('WORD_FIGURE_SIZE');
   const cx = Math.round(width * 9525), cy = Math.round(height * 9525);
-  return `<w:p><w:pPr>${keepAfter ? '<w:keepNext/>' : ''}<w:keepLines/>${printedPage?.pageBreak ? '<w:pageBreakBefore/>' : ''}<w:bidi/><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${index}" name="Figure ${index}" descr="${esc(label)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${index}" name="figure.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="image${index}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  return `<w:p><w:pPr>${keepAfter ? '<w:keepNext/>' : ''}<w:keepLines/><w:bidi/><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${index}" name="Figure ${index}" descr="${esc(label)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${index}" name="figure.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="image${index}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 
 // Keep stored ZIP entries deterministic. Yield at block boundaries so the
@@ -194,6 +191,9 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     }
     const figures = new Map();
     for (const part of [question, ...(question.items || [])]) {
+      if (part.figures && (source || part.figure || !Array.isArray(part.figures) || part.figures.some(f => f.binding))) {
+        throw new Error('WORD_FIGURE_BINDING');
+      }
       if (!part.figure?.binding) {
         if (source && part.figure) throw new Error('WORD_FIGURE_BINDING');
         continue;
@@ -218,11 +218,20 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
   questions = questions.map(q => {
     const pdfId = String(q.id).split(':')[0];
     if ((q.requiredQuestions || []).some(n => !numbered.has(pdfId + ':' + n))) throw new Error('WORD_CONTEXT_REQUIRED');
-    const renumber = part => ({ ...part, text: String(part.text || '').replace(/((?:ב|מ|ל)?שאלה\s+)(\d+)/g,
-      (whole, prefix, n) => numbered.has(pdfId + ':' + n) ? prefix + numbered.get(pdfId + ':' + n) : whole) });
-    return { ...renumber(q), items: q.items?.map(renumber) };
+    const references = Object.entries(q.referenceNotes || {}).filter(([n]) => !numbered.has(pdfId + ':' + n));
+    const renumber = (text, answer = false) => String(text || '').replace(/((?:ב|מ|ל)?שאלה\s+)(\d+)/g, (whole, prefix, n) => {
+      const target = numbered.get(pdfId + ':' + n);
+      if (target) return prefix + target;
+      return answer || q.referenceNotes?.[n] ? whole + ' בדף המקור' : whole;
+    });
+    return {
+      ...q, text: renumber(q.text).replace(/שאלות (\d+–\d+)/g, 'שאלות $1 בדף המקור'), references,
+      example: q.example && { ...q.example, title: renumber(q.example.title) },
+      table: q.table && { ...q.table, rows: q.table.rows.map(row => row.map(cell => renumber(cell))) },
+      items: q.items?.map(part => ({ ...part, text: renumber(part.text), answer: renumber(part.answer, true) })),
+    };
   });
-  const ids = new Set(), images = [], body = [];
+  const ids = new Set(), files = {}, images = [], body = [];
   body.push(para(title, { title: true }), para('שם התלמיד או התלמידה ____________________    תאריך ______________', { literal: true }));
   if (note) body.push(para(note, { literal: true }));
   const appendContent = (part, seen, size, keepAfter = true) => {
@@ -230,13 +239,16 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
       if (part.example.title) body.push(para(part.example.title, { keep: true, size }));
       for (const line of part.example.lines || []) body.push(para(line, { keep: true, size }));
     }
-    const figureKey = part.figure?.binding?.figureId || part.figure?.url;
-    const hasFigure = part.figure && !seen.has(figureKey);
-    if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || !!hasFigure, size }));
-    if (part.table) body.push(tableXml(part.table, { size, keepAfter: keepAfter || !!hasFigure }));
-    if (hasFigure) {
-      seen.add(figureKey);
-      images.push({ figure: part.figure, position: body.length, keepAfter });
+    const figures = (part.figure ? [part.figure] : part.figures || []).filter(figure => {
+      const key = figure.binding?.figureId || figure.url;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || figures.length > 0, size }));
+    if (part.table) body.push(tableXml(part.table, { size, keepAfter: keepAfter || figures.length > 0 }));
+    for (const [i, figure] of figures.entries()) {
+      images.push({ figure, position: body.length, keepAfter: keepAfter || i < figures.length - 1 });
       body.push('');
     }
   };
@@ -256,6 +268,9 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
       body.push(para(instructions, { keep: true, size }));
     }
     body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true, size }));
+    for (const [n, note] of q.references) {
+      body.push(para('משאלה ' + n + ' בדף המקור — ' + note, { keep: true, size }));
+    }
     const seen = new Set(); appendContent(q, seen, size);
     const figureQuestion = canonical && [q, ...q.items].some(part => part.figure);
     for (const [partIndex, part] of q.items.entries()) {
@@ -300,28 +315,6 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     }
   }
   await Promise.all(Array.from({ length: Math.min(4, images.length) }, fillImages));
-  return packageDocx(body, images, pause);
-}
-
-export async function createPrintedTeacherDocx(pages, { note = '', signal, includeAnswers = true } = {}) {
-  checkAbort(signal);
-  const firstAnswer = pages.findIndex(page => page.answers);
-  if (!pages.length || firstAnswer === 0 || (firstAnswer > 0) !== includeAnswers ||
-      pages.some((page, i) => page.answers !== (firstAnswer > 0 && i >= firstAnswer))) {
-    throw new Error('WORD_PRINTED_PAGE_ORDER');
-  }
-  const body = [];
-  if (note) body.push(para(note, { literal: true, keep: true }));
-  pages.forEach((page, i) => {
-    if (!page.bytes?.length) throw new Error('WORD_PRINTED_PAGE_EMPTY');
-    const title = (page.answers ? 'תשובות' : 'דף תרגול') + ' · עמוד ' + (i + 1);
-    body.push(imageXml(i + 1, page, title, false, { pageBreak: i > 0, note: i === 0 && note }));
-  });
-  return packageDocx(body, pages, timeSlice(signal), true);
-}
-
-async function packageDocx(body, images, pause, printed = false) {
-  const files = {};
   images.forEach((image, index) => { files[`word/media/figure${index + 1}.png`] = image.bytes; });
   const rel = (id, type, target) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`;
   files['[Content_Types].xml'] = xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' + ['document','styles','settings','header1','footer1'].map((name) => `<Override PartName="/word/${name}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${{document:'document.main',styles:'styles',settings:'settings',header1:'header',footer1:'footer'}[name]}+xml"/>`).join('') + '</Types>');
@@ -330,8 +323,7 @@ async function packageDocx(body, images, pause, printed = false) {
   files['word/document.xml'] = xml(`<w:document ${ns}><w:body>${body.join('')}<w:sectPr><w:headerReference w:type="default" r:id="header"/><w:footerReference w:type="default" r:id="footer"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="907" w:right="1020" w:bottom="907" w:left="1020" w:header="400" w:footer="400"/><w:bidi/></w:sectPr></w:body></w:document>`);
   files['word/styles.xml'] = xml(`<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:rtl/><w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:bidi/><w:jc w:val="left"/></w:pPr></w:pPrDefault></w:docDefaults>${[['Normal','Normal'],['Title','Title'],['Heading1','heading 1']].map(([id,name]) => `<w:style w:type="paragraph" w:styleId="${id}"${id === 'Normal' ? ' w:default="1"' : ''}><w:name w:val="${name}"/>${id !== 'Normal' ? '<w:basedOn w:val="Normal"/>' : ''}<w:qFormat/><w:pPr><w:bidi/><w:jc w:val="left"/></w:pPr></w:style>`).join('')}</w:styles>`);
   files['word/settings.xml'] = xml(`<w:settings ${ns}><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><m:mathPr><m:mathFont m:val="Cambria Math"/></m:mathPr><w:themeFontLang w:val="he-IL" w:bidi="he-IL"/></w:settings>`);
-  // Printed pages already carry בס״ד in the page image.
-  files['word/header1.xml'] = xml(`<w:hdr ${ns}>${printed ? '<w:p/>' : para('בס״ד   מתמטיקה · נועם דורון', { literal: true })}</w:hdr>`);
+  files['word/header1.xml'] = xml(`<w:hdr ${ns}>${para('בס״ד   מתמטיקה · נועם דורון', { literal: true })}</w:hdr>`);
   files['word/footer1.xml'] = xml(`<w:ftr ${ns}><w:p><w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>${textRun('נועם דורון · מתמטיקה  |  ')}<w:fldSimple w:instr="PAGE">${textRun('1')}</w:fldSimple></w:p></w:ftr>`);
   if (!pause) return zipFiles(files);
   const steps = zipSteps(files);
@@ -445,8 +437,9 @@ let cacheBytes = 0;
 export async function loadWordFigure(figure, signal = pageSignal) {
   checkAbort(signal);
   const png = /^\/teachers\/word-figures\/([a-f0-9]{64})\.png$/.exec(figure.url);
+  const jpeg = /^\/noam-ai\/section-figures\/([a-f0-9]{64})\.jpg$/.exec(figure.url);
   const svg = /^\/noam-ai\/native\/[A-Za-z0-9_-]+\/[abc]\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.svg$/.test(figure.url);
-  if ((!svg && (!png || png[1] !== figure.sha256)) || !/^[a-f0-9]{64}$/.test(figure.sha256)) throw new Error('WORD_FIGURE_SOURCE');
+  if ((!svg && (png || jpeg)?.[1] !== figure.sha256) || !/^[a-f0-9]{64}$/.test(figure.sha256)) throw new Error('WORD_FIGURE_SOURCE');
   const width = Math.min(480, Number(figure.displayWidthPx) || 480);
   if (!(width > 0)) throw new Error('WORD_FIGURE_SIZE');
   const key = figure.sha256 + ':' + width;
@@ -458,7 +451,7 @@ export async function loadWordFigure(figure, signal = pageSignal) {
     let pending = pendingByJob.get(signal);
     if (!pending) pendingByJob.set(signal, pending = new Map());
     if (!pending.has(key)) {
-      const task = rasterFigure(figure, Boolean(png), width, signal).then(result => {
+      const task = rasterFigure(figure, png ? 'image/png' : jpeg ? 'image/jpeg' : 'image/svg+xml', width, signal).then(result => {
         if (!figureCache.has(key) && result.blob.size <= cacheLimit) {
           figureCache.set(key, result);
           cacheBytes += result.blob.size;
@@ -480,7 +473,7 @@ export async function loadWordFigure(figure, signal = pageSignal) {
   return { bytes, width: image.width, height: image.height };
 }
 
-async function rasterFigure(figure, png, requestedWidth, job) {
+async function rasterFigure(figure, type, requestedWidth, job) {
   const controller = new AbortController();
   const signal = controller.signal;
   const stop = () => controller.abort(job.reason);
@@ -494,15 +487,21 @@ async function rasterFigure(figure, png, requestedWidth, job) {
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2, '0')).join('');
     checkAbort(signal);
     if (digest !== figure.sha256) throw new Error('WORD_FIGURE_CHANGED');
-    let blob = new Blob([bytes], { type: png ? 'image/png' : 'image/svg+xml' });
+    let blob = new Blob([bytes], { type });
     url = URL.createObjectURL(blob);
     const image = new Image();
-    image.src = url;
-    await abortable(image.decode(), signal);
-    const width = Math.min(image.naturalWidth, requestedWidth);
+    // Browsers can defer decode() until the tab is visible again. A loaded
+    // local blob can be drawn directly even if the teacher switched tabs.
+    await abortable(new Promise((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('WORD_FIGURE_DECODE'));
+      image.src = url;
+    }), signal);
+    const width = Math.min(image.naturalWidth, requestedWidth,
+      type === 'image/jpeg' ? 660 * image.naturalWidth / image.naturalHeight : Infinity);
     const height = image.naturalHeight * width / image.naturalWidth;
     if (!(width > 0 && height > 0 && height < 700) || image.naturalWidth * image.naturalHeight > 4000000) throw new Error('WORD_FIGURE_SIZE');
-    if (!png || image.naturalWidth > width * 2) {
+    if (type !== 'image/png' || image.naturalWidth > width * 2) {
       canvas = document.createElement('canvas');
       canvas.width = Math.ceil(width * 2);
       canvas.height = Math.ceil(height * 2);

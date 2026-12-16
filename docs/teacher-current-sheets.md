@@ -13,9 +13,13 @@ The [ID mapping](teacher-current-sheets-mapping.csv) records every retired ID by
 
 ## What teachers can select
 
-All 332 original teacher topics remain available. The picker offers 1,107 sheet placements, 1,104 distinct PDFs and 1,598 grade, topic, edition and level combinations. Each new sheet provides one selectable entry per whole question with all printed parts. The teacher can select up to the available count. A selection containing junior replacements uses page images for Word export, including the answer pages when requested. The original text sources remain archived outside the active Word bank.
+All 332 original teacher topics remain available. The picker offers 1,107 sheet placements, 1,104 distinct PDFs and 1,598 grade, topic, edition and level combinations. Each new sheet provides one selectable entry per whole question with all printed parts. The teacher can select up to the available count. All 576 replacement sheets support editable Word export. Questions and optional answers use Hebrew text and native Office Math. The 468 tables use editable Word cells. Only original illustrations remain images. The retired sources remain archived outside the active bank.
 
 For the 51 PDFs with measured manifests, the existing answer maps were reused. The other 525 maps were measured from the matching student PDFs. The generator checks the catalog SHA-256, printed question labels, answer rows and Hebrew part labels. It retains the original diagrams and continuations. Student and hint files are unchanged.
+
+## Editable Word coverage
+
+The [Word source notes](../tools/teacher-word-content/README.md) describe the verified source files and the answer supplements. The browser check exported all 576 sheets across the 158 topics. The documents contained 71,462 native math expressions, including 3,633 fractions, 3,151 powers and 878 radicals. All 5,268 questions can also be selected individually. When the chosen exercise cites an unselected prerequisite, a short statement of the cited result or method supplies the context. When both are selected, the reference follows the new numbering.
 
 ## Reproduction
 

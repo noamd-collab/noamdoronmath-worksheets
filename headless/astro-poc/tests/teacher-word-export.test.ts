@@ -111,6 +111,7 @@ test('missing answer, duplicate question, malformed math and unsupported convers
 
 test('every included source has every question and subpart and all public text/formulas convert without fallback', () => {
   let count = 0;
+  const juniors = { sheets: 0, questions: 0, parts: 0, examples: 0, tables: 0, diagrams: 0 };
   const approved = JSON.parse(readFileSync(new URL('../src/data/teacher-word-approved-g6.json', import.meta.url), 'utf8'));
   const partial = new Set(approved.questions.map((q:any) => q.pdfId));
   const retired = JSON.parse(readFileSync(new URL('../src/data/retired-junior-worksheet-redirects.json', import.meta.url), 'utf8'));
@@ -118,10 +119,26 @@ test('every included source has every question and subpart and all public text/f
   for (const [pdfId, sheet] of Object.entries(bank.sheets) as [string, any][]) {
     const source = JSON.parse(readFileSync(new URL(`../public/teachers/sheets/${pdfId}.json`, import.meta.url), 'utf8'));
     assert.equal(sheet.sourceSha256, source.sourceSha256);
+    if (source.juniorEdition) {
+      juniors.sheets++;
+      assert.equal(sheet.answerSourceSha256, source.answerSourceSha256);
+    }
     if (!partial.has(pdfId)) assert.deepEqual(Object.keys(sheet.questions).map(Number).sort((a,b)=>a-b), [...new Set(source.questions.map((q:any)=>q.q))].sort((a:any,b:any)=>a-b));
     for (const question of Object.values(sheet.questions) as any[]) {
-      const originalParts = [...new Set(source.questions.filter((q:any)=>q.q===question.q).map((q:any)=>q.part).filter(Boolean))];
-      assert.deepEqual(new Set(question.items.map((p:any)=>p.label).filter(Boolean)), new Set(originalParts));
+      if (source.juniorEdition) {
+        const parts = source.answerMap.questions.find((p:any) => p.q === question.q).parts;
+        assert.deepEqual(question.items.map((p:any) => p.label), parts);
+        const alone = selectWordQuestions(bank, [{ pdfId, sourceSha256: source.sourceSha256, q: question.q }]);
+        assert.equal(alone.questions.length, 1, question.id);
+        juniors.questions++;
+        juniors.parts += parts.length;
+        juniors.examples += Number(!!question.example);
+        juniors.tables += Number(!!question.table);
+        juniors.diagrams += question.figure ? 1 : question.figures?.length || 0;
+      } else {
+        const originalParts = source.questions.filter((q:any)=>q.q===question.q).map((q:any)=>q.part).filter(Boolean);
+        assert.deepEqual(new Set(question.items.map((p:any)=>p.label).filter(Boolean)), new Set(originalParts));
+      }
       for (const part of [question, ...question.items]) {
         if (part !== question) assert.ok(part.answer.trim());
         for (const text of [part.text,part.answer,part.example?.title,...(part.example?.lines||[]),...(part.table?.head||[]),...(part.table?.rows?.flat()||[])].filter(Boolean)) assert.doesNotThrow(()=>richXml(text), question.id);
@@ -129,6 +146,7 @@ test('every included source has every question and subpart and all public text/f
       count++;
     }
   }
+  assert.deepEqual(juniors, { sheets: 576, questions: 5268, parts: 17904, examples: 1072, tables: 468, diagrams: 2480 });
   assert.equal(count, encoded.questions); assert.equal(Object.keys(bank.sheets).length, encoded.sheets);
 });
 
@@ -203,4 +221,57 @@ test('cancelling the document stops a pending figure load without producing a pa
   abort.abort(new Error('WORD_TIMEOUT'));
   await assert.rejects(build, /WORD_TIMEOUT/);
   assert.equal(figureSignal?.aborted, true);
+});
+
+test('current student sheets use Word math, text and tables, with media only for diagrams', async () => {
+  const questions = [
+    bank.sheets.f83235f7496948fdb9c010dcffd2df7c.questions[2],
+    bank.sheets['88be7002006f45e885e400988b092e7b'].questions[2],
+    bank.sheets.b0a9541df5394b109da6b0129ad1a1f5.questions[3],
+    bank.sheets['6f8b8cb06307457d8441232220d39e82'].questions[8],
+  ];
+  const urls: string[] = [];
+  const image = async ({ url }: { url: string }) => {
+    urls.push(url);
+    return { bytes: new Uint8Array([1]), width: 240, height: 120 };
+  };
+  const files = unzipStored(await createTeacherDocx({ questions }, image));
+  const xml = files['word/document.xml'];
+  for (const tag of ['<m:oMath>', '<m:rad>', '<m:sSup>', '<m:f>', '<w:tbl>', '<w:bidiVisual w:val="1"/>']) {
+    assert.ok(xml.includes(tag), tag);
+  }
+  assert.match(xml, /בתצוגת המכ״ם/);
+  assert.match(xml, /תשובות סופיות/);
+  assert.ok(!files['word/settings.xml'].includes('documentProtection'));
+  assert.equal(urls.length, 6);
+  assert.equal(urls.filter(url => url.endsWith('.svg')).length, 4);
+  assert.equal(urls.filter(url => url.endsWith('.jpg')).length, 1);
+  assert.equal(urls.filter(url => url.endsWith('.png')).length, 1);
+  assert.equal((xml.match(/<w:drawing>/g) || []).length, 6);
+  assert.match(mathXml('AB\\npara CD'), /∦/);
+  const student = unzipStored(await createTeacherDocx({ questions: [questions[0]], includeAnswers: false }, image));
+  assert.doesNotMatch(student['word/document.xml'], /תשובות סופיות|w:drawing/);
+  assert.ok(!Object.keys(student).some(name => name.startsWith('word/media/')));
+  assert.match(student['word/document.xml'], /<m:rad>/);
+});
+
+test('a junior reference uses the cited fact alone or the new number of a selected question', async () => {
+  const source = bank.sheets['75d689c5b5a349e694c2e4f63978daac'].questions;
+  const image = async () => ({ bytes: new Uint8Array([1]), width: 240, height: 120 });
+  const alone = unzipStored(await createTeacherDocx({ questions: [source[4]], includeAnswers: false }, image));
+  assert.match(alone['word/document.xml'], /משאלה 3 בדף המקור/);
+  assert.match(alone['word/document.xml'], /נחצה בנקודה זו/);
+  assert.doesNotMatch(alone['word/document.xml'], /שאלה 2|תשובות סופיות/);
+  const both = unzipStored(await createTeacherDocx({ questions: [source[3], source[4]] }, image));
+  assert.doesNotMatch(both['word/document.xml'], /בדף המקור/);
+  assert.match(both['word/document.xml'], /המסקנה של שאלה 1/);
+});
+
+test('a citation found only in an answer cannot point to an unrelated question in the new worksheet', async () => {
+  const q = bank.sheets.b1e2fc9246c24ab5a2893fb47edab594.questions[3];
+  const image = async () => ({ bytes: new Uint8Array([1]), width: 240, height: 120 });
+  const xml = unzipStored(await createTeacherDocx({ questions: [q, fixture()] }, image))['word/document.xml'];
+  const [body, answers] = xml.split('תשובות סופיות');
+  assert.doesNotMatch(body, /בדף המקור/);
+  assert.match(answers, /שאלה 2 בדף המקור/);
 });

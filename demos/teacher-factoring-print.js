@@ -1330,10 +1330,6 @@ function render() {
   const chosenQuestions = blockQuestionCount(pageKeys);
   $('selection-count').textContent = chosenQuestions + ' שאלות';
   const pdfs = new Set(pageKeys.map((key) => key.split(':')[1]).filter(Boolean));
-  const printInWord = [...pdfs].some(id => byPdf.get(id)?.juniorEdition);
-  document.querySelectorAll('.word-download-label').forEach(label => {
-    label.textContent = printInWord ? 'הורדה ל־Word כתמונות' : 'הורדה ל־Word לעריכה';
-  });
   $('selection-composition').textContent = pdfs.size ? 'מתוך ' + pdfs.size + (pdfs.size === 1 ? ' דף מקור' : ' דפי מקור') : '';
   $('undo').disabled = history.length === 0;
   paintQuestionCountButtons();
@@ -2879,7 +2875,7 @@ async function paintPacked(root, exerciseMeasured, answerMeasured, title, option
     `<figure class="crop-sheet" data-sheet-page="${index + 1}" data-answers="${index >= answerStart ? '1' : '0'}" data-answer-questions="${escapeHTML(JSON.stringify([...new Set(items.map((item) => item.slice.answerKey).filter(Boolean))]))}">${surface}<figcaption>${index >= answerStart ? 'תשובות' : 'דף תרגול'} ${index + 1} מתוך ${packs.length}</figcaption></figure>`
   )).join('');
   const surfaces = root.querySelectorAll(useImages ? 'img' : 'canvas');
-  const scratch = useImages || options.capturePage ? document.createElement('canvas') : null;
+  const scratch = useImages ? document.createElement('canvas') : null;
   if (useImages) installPrintImageStyles();
   if (document.fonts && document.fonts.load) {
     try { await document.fonts.load('28px Heebo'); } catch (error) {}
@@ -2905,8 +2901,7 @@ async function paintPacked(root, exerciseMeasured, answerMeasured, title, option
       ctx.fillRect(0, 0, OUT_W, canvas.height);
       const usedChrome = paintPageChrome(ctx, OUT_W, answers ? 1 : index, packs.length, answers ? 'תשובות' : title);
       paintMeasuredPage(ctx, pageItems, usedChrome, scale);
-      if (options.capturePage) await options.capturePage(canvas, index + 1, packs.length, answers);
-      else if (useImages) await storePrintImage(surfaces[index], canvas);
+      if (useImages) await storePrintImage(surfaces[index], canvas);
       else if (options.deferBitmaps && index + 1 < packs.length) await new Promise(resolve => setTimeout(resolve, 0));
     }
   } finally {
@@ -3263,7 +3258,8 @@ async function resolveChosen() {
 function wordFigureCount(questions) {
   // Same key as appendContent in teacher-word-export.js: one image per figure per question.
   return questions.reduce((sum, question) => sum + new Set([question, ...(question.items || [])]
-    .filter((part) => part.figure).map((part) => part.figure.binding?.figureId || part.figure.url)).size, 0);
+    .flatMap(part => [part.figure, ...(part.figures || [])])
+    .filter(Boolean).map(figure => figure.binding?.figureId || figure.url)).size, 0);
 }
 function wordElapsedLabel(seconds) {
   if (seconds < 2) return '';
@@ -3372,27 +3368,6 @@ async function downloadTeacherWord() {
   await job.done;
 }
 
-// Junior editions have verified print geometry but no editable transcription.
-// Reuse the print renderer, preserving order, scoring, figures and optional
-// answers, and never ask the text bank for a different worksheet.
-async function buildPrintedWord(all, blocks, options, note, step, signal) {
-  const { createPrintedTeacherDocx } = await import('./teacher-word-export.js?v=20261216-junior');
-  const pages = [];
-  await paintAllShort(document.createElement('div'), all, blocks, {
-    ...options, deferBitmaps: true,
-    waitForWord: () => signal.throwIfAborted(),
-    async capturePage(canvas, number, count, answers) {
-      signal.throwIfAborted();
-      step(`מכינים עמוד ${number} מתוך ${count} כתמונה…`, 15 + 75 * number / count);
-      const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      pages.push({ bytes: new Uint8Array(await png.arrayBuffer()), width: canvas.width, height: canvas.height, answers });
-    },
-  });
-  step('בונים את קובץ ה־Word…', 92);
-  const bytes = await createPrintedTeacherDocx(pages, { note, includeAnswers: options.includeAnswers, signal });
-  return { printed: true, blob: new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) };
-}
-
 async function prepareWordDownload(job) {
   const { signal } = job.controller;
   const options = wordOutputOptions();
@@ -3422,10 +3397,8 @@ async function prepareWordDownload(job) {
     signal.addEventListener('abort', onAbort, { once: true });
   });
   const build = async () => {
-    const blocks = pageBlocks();
-    const carried = blocks.flatMap((block) => orderPrintQuestions(block.questions));
-    const current = orderPrintQuestions(await resolveChosen());
-    const all = carried.concat(current);
+    const carried = pageBlocks().flatMap((block) => orderPrintQuestions(block.questions));
+    const all = carried.concat(orderPrintQuestions(await resolveChosen()));
     const seen = new Set();
     const selection = all.flatMap((question) => {
       const source = question.source, key = source.pdfId + ':' + question.q;
@@ -3436,10 +3409,6 @@ async function prepareWordDownload(job) {
     if (!selection.length) return { text: 'בחרו לפחות שאלה אחת להורדה ל־Word.', error: true };
     if (selection.length > 100) return { text: 'אפשר להוריד עד 100 שאלות בקובץ Word אחד. פצלו את הבחירה לשני קבצים.', error: true };
     step(`אוספים את השאלות שנבחרו (${selection.length})…`, 12);
-    if (all.some(question => question.source.juniorEdition)) {
-      if (current.length) blocks.push({ kind: sectionKind(state.sectionKind), title: currentTopic()?.title, questions: current });
-      return buildPrintedWord(all, blocks, options, note, step, signal);
-    }
     const response = await fetch('/api/teacherWordQuestions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ selection }), signal,
@@ -3454,11 +3423,12 @@ async function prepareWordDownload(job) {
       }
       throw new Error('WORD_REQUEST');
     }
-    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261216-junior');
+    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261216-junior-editable');
     if (signal.aborted) throw signal.reason;
     const questions = result.questions.map((question) => {
       const meta = byPdf.get(String(question.id).split(':')[0]);
-      return meta?.editionLabel ? { ...question, editionLabel: meta.editionLabel } : question;
+      // Junior bank labels already omit redundant titles and the PDF suffix.
+      return meta?.editionLabel && !meta.juniorEdition ? { ...question, editionLabel: meta.editionLabel } : question;
     });
     const figureTotal = wordFigureCount(questions);
     let figuresReady = 0;
@@ -3480,7 +3450,7 @@ async function prepareWordDownload(job) {
     if (output.blob) {
       wordResult = { key: job.key, url: URL.createObjectURL(output.blob),
         text: 'קובץ ה־Word מוכן. אם ההורדה לא התחילה, אפשר לשמור אותו כאן.',
-        details: output.printed ? 'עמודי הדף נשמרו כתמונות. אי אפשר לערוך את הטקסט והנוסחאות שבתמונות.' : options.includeAnswers
+        details: options.includeAnswers
           ? 'הטקסט והנוסחאות ניתנים לעריכה. התשובות בסוף הקובץ. עריכת שאלה ב־Word אינה מעדכנת את התשובה.'
           : 'הקובץ לתלמיד כולל את השאלות בלבד. הטקסט והנוסחאות ניתנים לעריכה.' };
     } else {
@@ -4190,7 +4160,7 @@ async function start() {
     appBound = true;
   }
   try {
-    const response = await fetch(CATALOG_URL);
+    const response = await fetch(CATALOG_URL, { cache: 'no-cache' });
     if (!response.ok) throw new Error('CATALOG');
     CATALOG = await response.json();
     indexCatalog();

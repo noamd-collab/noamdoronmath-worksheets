@@ -1,5 +1,5 @@
 /**
- * Two guards for the paid teacher files, in plain Node so the Astro build
+ * Guards for teacher files, in plain Node so the Astro build
  * integration can use them without a TypeScript loader.
  *
  * removePlainCopies: delete plain copies an older build left in public/.
@@ -8,8 +8,10 @@
  * that skipped the seal step (for example `npx wix build`, which does not run
  * the npm prebuild hook) fails here instead of publishing a plain file or a
  * site whose paid files cannot be opened.
+ * pruneInactiveTeacherSheets: keep all active picker sources and leave
+ * archived geometry in the source tree only.
  */
-import { existsSync, openSync, readSync, closeSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, openSync, readSync, closeSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { teacherGameFiles, gameDescriptor } from './teacher-game-files.mjs';
@@ -37,6 +39,41 @@ function firstBytes(file, count) {
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]);
+}
+
+// Historical question geometry stays in public/ for source checks. Only the
+// current picker needs to fit the static file budget of the compiled site.
+export function pruneInactiveTeacherSheets({ appRoot, clientDir }) {
+  const root = realpathSync(appRoot);
+  const out = realpathSync(clientDir);
+  const sheets = join(out, 'teachers/sheets');
+  if (![join(root, 'dist'), join(root, 'dist/client')].includes(out) || realpathSync(sheets) !== sheets) {
+    throw new Error('Teacher sheets must be filtered only in the build output');
+  }
+  const catalog = readFileSync(join(out, 'teachers/teacher-catalog.json'));
+  if (!catalog.equals(readFileSync(join(root, 'public/teachers/teacher-catalog.json')))) {
+    throw new Error('Built teacher catalog differs from the current catalog');
+  }
+  const active = new Set(JSON.parse(catalog.toString('utf8')).grades.flatMap(grade =>
+    grade.topics.flatMap(topic => topic.sheets.map(sheet => sheet.pdfId + '.json'))));
+  const files = readdirSync(sheets, { withFileTypes: true })
+    .filter(entry => entry.isFile() && /^[a-f0-9]{32}\.json$/.test(entry.name))
+    .map(entry => entry.name);
+  const present = new Set(files);
+  if (!active.size) throw new Error('Empty teacher catalog');
+  for (const name of active) {
+    if (!present.has(name)) throw new Error('Missing active teacher sheet in the build output: ' + name);
+  }
+  // Check all copies before removing any. Never remove a source or another
+  // asset that happens to share the directory.
+  const archived = files.filter(name => !active.has(name));
+  for (const name of archived) {
+    if (!readFileSync(join(sheets, name)).equals(readFileSync(join(root, 'public/teachers/sheets', name)))) {
+      throw new Error('Archived teacher sheet changed in the build output: ' + name);
+    }
+  }
+  for (const name of archived) unlinkSync(join(sheets, name));
+  return { kept: active.size, removed: archived.length };
 }
 
 /** Throws with every problem found. `clientDir` is the folder Wix publishes as static files. */

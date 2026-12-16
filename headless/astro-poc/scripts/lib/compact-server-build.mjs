@@ -4,7 +4,7 @@ import { retiredJuniorWorkerPlugin } from '../retired-junior-worker-plugin.mjs';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertTeacherFilesOutput, removePlainCopies } from './teacher-files-output.mjs';
+import { assertTeacherFilesOutput, pruneInactiveTeacherSheets, removePlainCopies } from './teacher-files-output.mjs';
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -32,7 +32,8 @@ export default function compactServerBuild() {
       // Paid teacher files. Registered here, like the plugins above, so every
       // build path runs it, including `wix build` called without the npm hooks.
       // Before the build: no plain copy may sit in public/. After it: the
-      // published folder holds every sealed file and no plain one, or the build fails.
+      // output must include every sealed file and every active teacher sheet.
+      // Plain copies and historical sheet JSON stay out of the output.
       'astro:build:start': () => { removePlainCopies(appRoot); },
       'astro:build:done': ({ dir, logger }) => {
         const out = fileURLToPath(dir);
@@ -42,6 +43,8 @@ export default function compactServerBuild() {
         // it must never block a publish on a guess.
         if (!clientDir) { logger.warn('teacher files check skipped: no teachers folder found in the build output'); return; }
         const { sealed } = assertTeacherFilesOutput({ appRoot, clientDir });
+        const { kept, removed } = pruneInactiveTeacherSheets({ appRoot, clientDir });
+        logger.info(`teacher sheets: ${kept} active, ${removed} archived copies excluded from the build`);
         logger.info(`teacher files check: ${sealed} sealed files, no plain copy in ${clientDir}`);
       },
       'astro:build:setup': ({ target, updateConfig }) => {
