@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import { DOMParser } from 'linkedom';
+import { createTeacherDocx, mathXml } from '../public/teachers/teacher-word-export.js';
+import { unzipStored } from './helpers/teacherWordZip';
+
+type Part = {
+  text?: string;
+  example?: { title?: string; lines: string[] };
+  table?: { head: string[]; rows: string[][] };
+};
+type Question = Part & { topic: string; items: (Part & { answer: string })[] };
+type Sheet = { questions: Record<string, Question> };
+
+const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const ids = Object.keys(read('../../../worksheet-sources/manifest.json').sheets);
+const encoded = read('../src/data/teacher-word-content.json');
+const sheets: Record<string, Sheet> = JSON.parse(gunzipSync(Buffer.from(encoded.gzipBase64, 'base64')).toString()).sheets;
+
+async function documentXml(questions: Question[]) {
+  // Exercise the public DOCX path without fetching or rasterizing diagrams.
+  const image = async () => ({ bytes: new Uint8Array([1]), width: 240, height: 120 });
+  const bytes = await createTeacherDocx({ questions, title: questions[0].topic, includeAnswers: true }, image);
+  return unzipStored(bytes)['word/document.xml'];
+}
+
+function sourceFields(part: Part) {
+  const { example, table } = part;
+  return [example?.title || '', ...(example?.lines || []), part.text || '',
+    ...(table ? [table.head, ...table.rows].flat() : [])];
+}
+
+// Compare numbered content per paragraph, including each table cell. Keeping the
+// boundaries catches numbers moved between rows, examples or answer items.
+function digits(text: string) {
+  return text.normalize('NFKC').replace(/\D/g, '');
+}
+
+test('all 576 junior sheets keep every digit in order in editable math, including all 42 Unicode powers', async () => {
+  assert.equal(ids.length, 576);
+  const totals = { originalFormulas: 0, questions: 0, answers: 0, unicodePowers: 0, powers: 0, fractions: 0, radicals: 0 };
+  for (const id of ids) {
+    const questions = Object.values(sheets[id].questions);
+    const answers = questions.flatMap(q => q.items.map(item => item.answer));
+    const source = [...questions.flatMap(q => [q, ...q.items].flatMap(sourceFields)), ...answers];
+    const xml = await documentXml(questions);
+    // Scan just the body of each generated DOCX. Automatic question numbers
+    // in headings and page numbers in the separate footer are ordinary text.
+    const actual: string[] = [];
+    for (const [paragraph] of xml.matchAll(/<w:p>[\s\S]*?<\/w:p>/g)) {
+      if (/<w:pStyle w:val="(?:Title|Heading1)"/.test(paragraph)) continue;
+      const plain = [...paragraph.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map(m => m[1]).join('').replace(/&(?:quot|amp|lt|gt|apos|#39);/g, " ");
+      assert.doesNotMatch(plain, /[\d%°=×←□△A-Za-z]/u, id + ' plain text: ' + plain.slice(0, 100));
+      const math = [...paragraph.matchAll(/<m:t\b[^>]*>([^<]*)<\/m:t>/g)].map(m => m[1]).join('').replace(/&(?:quot|amp|lt|gt|apos|#39);/g, " ");
+      const value = digits(math);
+      if (value) actual.push(value);
+    }
+    assert.deepEqual(actual, source.map(digits).filter(Boolean), id + ' ordered content and answers');
+    assert.doesNotMatch(xml, /[⁰¹²³⁴⁵⁶⁷⁸⁹]/u, id);
+    // Inference may add equations but must preserve the original tagged math in
+    // source order. A numeric run such as $360$ can be part of a verbal equation.
+    let cursor = 0;
+    for (const text of source) {
+      for (const [, expression, unit] of text.matchAll(/\$([^$]+)\$([%°]?)/g)) {
+        const runs = mathXml(expression + unit).slice('<m:oMath>'.length, -'</m:oMath>'.length);
+        const at = xml.indexOf(runs, cursor);
+        assert.ok(at >= 0, id + ' changed or reordered formula ' + expression);
+        cursor = at + runs.length;
+        totals.originalFormulas++;
+      }
+    }
+    const expected = source.flatMap(text => [...text.matchAll(/([a-zA-Z]+|\d+|\([^()]+\))([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/gu)]
+      .map(m => [m[1], m[2].normalize('NFKC')]));
+    if (expected.length) {
+      // These source sheets use Unicode powers exclusively. Verify the actual
+      // base field, including CH, 25 and the full (x−3).
+      const dom = new DOMParser().parseFromString(xml, 'text/xml');
+      const powers = [...dom.getElementsByTagName('m:sSup')].map(power => [
+        power.getElementsByTagName('m:e')[0].textContent,
+        power.getElementsByTagName('m:sup')[0].textContent,
+      ]);
+      assert.deepEqual(powers, expected, id + ' power bases and exponents');
+    }
+    totals.questions += questions.length;
+    totals.answers += answers.length;
+    totals.unicodePowers += expected.length;
+    totals.powers += (xml.match(/<m:sSup>/g) || []).length;
+    totals.fractions += (xml.match(/<m:f>/g) || []).length;
+    totals.radicals += (xml.match(/<m:rad>/g) || []).length;
+  }
+  assert.deepEqual(totals, { originalFormulas: 71462, questions: 5268, answers: 17904, unicodePowers: 42, powers: 3193, fractions: 3633, radicals: 878 });
+});
+
+async function sample(id: string, number: number) {
+  const xml = await documentXml([sheets[id].questions[number]]);
+  return new DOMParser().parseFromString(xml, 'text/xml');
+}
+function equations(node: ParentNode) {
+  return [...node.querySelectorAll('m\\:oMath')].map(el => el.textContent);
+}
+
+test('linear equations in the title and both question headings remain editable', async () => {
+  const doc = await sample('6290d714f59943bfbfa4bb66afe7d110', 1);
+  const titles = [...doc.getElementsByTagName('w:p')].filter(p => p.textContent?.includes('שיפוע וישר'));
+  assert.equal(titles.length, 3);
+  for (const p of titles) assert.deepEqual(equations(p), ['y=mx']);
+});
+
+test('Hebrew verbal equations preserve their words and mathematical operators together in Office Math', async () => {
+  const cases = [
+    ['118a99e943454534aad8a32f3a7daad3', 2, 'מרחק=מהירות×זמן'],
+    ['67785355a263444f831fbce6431ef939', 2, 'שכיחות יחסית = שכיחות חלקי מספר הנתונים הכולל'],
+    ['67785355a263444f831fbce6431ef939', 2, 'הזווית המרכזית = השכיחות היחסית כפול 360 מעלות'],
+    ['67785355a263444f831fbce6431ef939', 13, 'שכיחות יחסית = מספר ההצלחות חלקי מספר הניסיונות'],
+  ] as const;
+  for (const [id, number, text] of cases) {
+    const doc = await sample(id, number);
+    const formula = [...doc.getElementsByTagName('m:oMath')].find(eq => eq.textContent === text);
+    assert.ok(formula, text);
+    for (const run of formula.getElementsByTagName('m:r')) {
+      assert.equal(!!run.getElementsByTagName('m:nor').length, /[א-ת]/u.test(run.textContent || ''), text);
+    }
+  }
+});
+
+test('numeric answers, percentages, table cells and inline fractions keep their math boundaries', async () => {
+  const numeric = await sample('770cbafac9ae4a4f8238b779f8f6eb6f', 1);
+  const answer = [...numeric.getElementsByTagName('w:p')].find(p => p.textContent === 'ב. 85');
+  assert.ok(answer);
+  assert.deepEqual(equations(answer), ['85']);
+  const percent = await sample('25ac5e70e90641f68cc0ca93530d6b46', 5);
+  const key = [...percent.getElementsByTagName('w:p')].filter(p => /^[אב]\. \d+%/.test(p.textContent || ''));
+  assert.deepEqual(key.map(equations), [['40%'], ['30%']]);
+  const table = await sample('02768a8216e04f3cb2ef06e168d2fb3d', 5);
+  assert.deepEqual(equations(table.getElementsByTagName('w:tbl')[0]), ['1', '3', '2', '6', '3', '−5']);
+  const mixed = await sample('034912232f7f4b61a14e237c76ae8268', 1);
+  const stem = [...mixed.getElementsByTagName('w:p')].find(p => p.textContent?.startsWith('בשלוש קבוצות'));
+  assert.ok(stem);
+  assert.deepEqual(equations(stem), ['92', 'x', '32', '4']);
+  assert.equal(stem.getElementsByTagName('m:num')[0].textContent, '3');
+  assert.equal(stem.getElementsByTagName('m:den')[0].textContent, '2');
+});
+
+test('a bracketed expression forms the entire base and a marked percentage keeps its unit', async () => {
+  const xml = mathXml('[(−3) \\cdot 2]^4');
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  assert.equal(doc.getElementsByTagName('m:e')[0].textContent, '[(−3) · 2]');
+  assert.equal(doc.getElementsByTagName('m:sup')[0].textContent, '4');
+  const percentages = await sample('b9b1db69377a4d88a09b5e007e437313', 3);
+  const stem = [...percentages.getElementsByTagName('w:p')].find(p => p.textContent?.startsWith('במאפייה'));
+  assert.ok(stem);
+  assert.deepEqual(equations(stem), ['50%', '30%', '20%', '60']);
+});

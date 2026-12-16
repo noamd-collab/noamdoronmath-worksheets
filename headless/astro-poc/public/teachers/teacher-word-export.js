@@ -3,12 +3,21 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const xml = (s) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + s;
 const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 const symbols = { tri: '△', angle: '∠', leq: '≤', geq: '≥', neq: '≠', pm: '±', cdot: '·', times: '×', div: '÷', perp: '⊥', parallel: '∥', npara: '∦', pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', degree: '°', circ: '°', infty: '∞', approx: '≈', sim: '∼', cong: '≅', to: '→', in: '∈', cup: '∪', emptyset: '∅' };
-const mathRun = (s, plain = false, size) => `<m:r>${plain ? '<m:rPr><m:nor/></m:rPr>' : ''}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${size === undefined ? '' : `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`}<w:rtl w:val="0"/></w:rPr><m:t xml:space="preserve">${esc(s)}</m:t></m:r>`;
+function mathRun(s, plain = false, size) {
+  const normal = plain ? '<m:rPr><m:nor/></m:rPr>' : '';
+  const direction = plain && /[א-ת]/u.test(s) ? '<w:rtl/><w:lang w:bidi="he-IL"/>' : '<w:rtl w:val="0"/>';
+  const fontSize = size === undefined ? '' : `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`;
+  return `<m:r>${normal}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${fontSize}${direction}</w:rPr><m:t xml:space="preserve">${esc(s)}</m:t></m:r>`;
+}
 
 export function mathXml(input, { size } = {}) {
   const mr = (s, plain = false) => mathRun(s, plain, size);
   let s = String(input), i = 0;
   if (s.length > 12000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s)) throw new Error('WORD_MATH_INVALID');
+  // Source packages also use Unicode exponents. Feed them through the same
+  // script parser so that Word provides a distinct base and exponent field.
+  const digits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/gu, power => '^{' + [...power].map(c => digits.indexOf(c)).join('') + '}');
   const group = () => {
     while (s[i] === ' ') i++;
     if (s[i] !== '{') return atom();
@@ -49,7 +58,7 @@ export function mathXml(input, { size } = {}) {
     return mr(c);
   };
   const sequence = (end = '') => {
-    const out = [];
+    const out = [], brackets = [];
     while (i < s.length && (!end || s[i] !== end)) {
       if (s.startsWith('__', i)) {
         const blank = /^_+/.exec(s.slice(i))[0]; i += blank.length; out.push(mr(blank)); continue;
@@ -60,7 +69,21 @@ export function mathXml(input, { size } = {}) {
         const base = out.pop(); if (!base) throw new Error('WORD_MATH_SCRIPT');
         const part = group();
         out.push(op === '^' ? `<m:sSup><m:e>${base}</m:e><m:sup>${part}</m:sup></m:sSup>` : `<m:sSub><m:e>${base}</m:e><m:sub>${part}</m:sub></m:sSub>`);
-      } else out.push(atom());
+      } else {
+        // A power applies to the full number, segment or parenthesized group,
+        // including nested fractions, rather than to just its last character.
+        if (s[i] === '(' || s[i] === '[') {
+          brackets.push({ start: out.length, end: s[i] === '(' ? ')' : ']' });
+        }
+        const close = brackets.at(-1)?.end === s[i] ? brackets.pop().start : undefined;
+        const token = /^(?:\d+(?:\.\d+)?|[A-Z]+)(?= *\^)/.exec(s.slice(i))?.[0];
+        if (token) { i += token.length; out.push(mr(token)); }
+        else out.push(atom());
+        if (close !== undefined && /^ *\^/.test(s.slice(i))) {
+          const groupBase = out.splice(close).join('');
+          out.push(groupBase);
+        }
+      }
     }
     return out.join('').replaceAll('</m:t></m:r>' + mr('').slice(0, -'</m:t></m:r>'.length), '');
   };
@@ -71,20 +94,77 @@ function textRun(text, { bold = false, size = 24, direction = 'rtl' } = {}) {
   return `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="000000"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${direction === 'ltr' ? '<w:rtl w:val="0"/>' : '<w:rtl/>'}<w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr>${String(text).split('\n').map((s) => `<w:t xml:space="preserve">${esc(s)}</w:t>`).join('<w:br/>')}</w:r>`;
 }
 
+// Only infer tokens in worksheet content, after renumbering references. Keep
+// teacher notes, automatic heading numbers and existing $...$ math untouched.
+// Preserve list separators and units, including nonbreaking spaces in Hebrew.
+const titleEquation = /\b[A-Za-z]+ *= *[A-Za-z]+\b/g;
+const worksheetToken = /\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?[%°]?(?:[,;] *\d+(?:\.\d+)?[%°]?)*|\b[A-Z]+\b|[×+←□△]/gu;
+
+// In worked examples a clause can be a verbal equality, possibly introduced
+// by "לפי". Keep the operands, operations and any marked value in one equation.
+const wordEquality = /(?:^|[;:]\s+)(?:לפי )?([א-ת]+(?: [א-ת]+)* *= *[א-ת]+(?:[ ×](?:[א-ת]+|\$\d+(?:\.\d+)?\$))*)/gu;
+function exampleXml(text, options) {
+  const out = [];
+  let start = 0;
+  for (const match of text.matchAll(wordEquality)) {
+    const end = match.index + match[0].length;
+    out.push(richXml(text.slice(start, end - match[1].length), options));
+    const formula = match[1].split(/([=×]|\$[\d.]+\$)/u).map(part => {
+      if (part.startsWith('$')) return mathRun(part.slice(1, -1), false, options.mathSize);
+      return mathRun(part, /[א-ת]/u.test(part), options.mathSize);
+    }).join('');
+    out.push('<m:oMath>' + formula + '</m:oMath>');
+    start = end;
+  }
+  out.push(richXml(text.slice(start), options));
+  return out.join('');
+}
+
+function inlineText(text, options, afterMath) {
+  const run = (s, follows) => textRun(follows && /^[.,;:!?]/.test(s) ? '\u2060' + s : s, options);
+  const tokens = options.worksheetMath ? worksheetToken : options.headingMath ? titleEquation : null;
+  if (!tokens) return run(text, afterMath);
+  const out = [];
+  let start = 0;
+  for (const { 0: token, index } of text.matchAll(tokens)) {
+    if (index > start) out.push(run(text.slice(start, index), afterMath));
+    out.push(mathXml(token, { size: options.mathSize }));
+    afterMath = true;
+    start = index + token.length;
+  }
+  if (!start || start < text.length) out.push(run(text.slice(start), afterMath));
+  return out.join('');
+}
+
 export function richXml(text, options = {}) {
   const chunks = String(text).replace(/\$\.\s*$/, '$').split('$');
   if (chunks.length % 2 === 0) throw new Error('WORD_UNBALANCED_MATH');
-  return chunks.map((s, i) => i % 2 ? mathXml(s, { size: options.mathSize }) : textRun(i && /^[.,;:!?]/.test(s) ? '\u2060' + s : s, options)).join('');
+  // A unit can immediately follow a marked value, for example $50$%.
+  if (options.worksheetMath) {
+    for (let i = 1; i < chunks.length; i += 2) {
+      if (/^[%°]/.test(chunks[i + 1])) {
+        chunks[i] += chunks[i + 1][0];
+        chunks[i + 1] = chunks[i + 1].slice(1);
+      }
+    }
+  }
+  return chunks.map((s, i) => i % 2 ? mathXml(s, { size: options.mathSize }) : inlineText(s, options, i > 0)).join('');
 }
 
-function para(text, { heading = false, title = false, keep = false, pageBreak = false, literal = false, direction = 'rtl', size } = {}) {
+function para(text, { heading = false, title = false, keep = false, pageBreak = false, literal = false, worksheetMath = false, example = false, direction = 'rtl', size } = {}) {
+  const render = worksheetMath && example ? exampleXml : richXml;
+  const fontSize = size ?? (title ? 36 : heading ? 28 : 24);
+  const content = literal
+    ? textRun(text, { direction, ...(size === undefined ? {} : { size }) })
+    : render(text, { worksheetMath, headingMath: heading || title, bold: heading || title,
+      size: fontSize, mathSize: title || heading ? fontSize : size, direction });
   // Word interprets left/right relative to bidi. Logical left is the RTL start.
   // Avoid "start", whose compatibility behavior differs in older readers.
   // pPr children follow the OOXML sequence: keep, page-break, bidi, spacing, jc.
-  return `<w:p><w:pPr>${title ? '<w:pStyle w:val="Title"/>' : heading ? '<w:pStyle w:val="Heading1"/>' : ''}${keep || heading ? '<w:keepNext/>' : ''}<w:keepLines/>${pageBreak ? '<w:pageBreakBefore/>' : ''}${direction === 'ltr' ? '<w:bidi w:val="0"/>' : '<w:bidi/>'}<w:spacing w:before="${heading ? 180 : 0}" w:after="120" w:line="300" w:lineRule="auto"/><w:jc w:val="left"/>${size === undefined ? '' : `<w:rPr><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr>`}</w:pPr>${literal ? textRun(text, { direction, ...(size === undefined ? {} : { size }) }) : richXml(text, { bold: heading || title, size: size ?? (title ? 36 : heading ? 28 : 24), mathSize: size, direction })}</w:p>`;
+  return `<w:p><w:pPr>${title ? '<w:pStyle w:val="Title"/>' : heading ? '<w:pStyle w:val="Heading1"/>' : ''}${keep || heading ? '<w:keepNext/>' : ''}<w:keepLines/>${pageBreak ? '<w:pageBreakBefore/>' : ''}${direction === 'ltr' ? '<w:bidi w:val="0"/>' : '<w:bidi/>'}<w:spacing w:before="${heading ? 180 : 0}" w:after="120" w:line="300" w:lineRule="auto"/><w:jc w:val="left"/>${size === undefined ? '' : `<w:rPr><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr>`}</w:pPr>${content}</w:p>`;
 }
 
-export function tableXml(table, { size, keepAfter = true } = {}) {
+export function tableXml(table, { size, keepAfter = true, worksheetMath = false } = {}) {
   if (!table || !Array.isArray(table.head) || !Array.isArray(table.rows) || !table.head.length || table.head.length > 10) throw new Error('WORD_TABLE');
   const kind = table.kind === undefined ? 'data' : table.kind;
   if (!['data', 'vertical-arithmetic'].includes(kind)) throw new Error('WORD_TABLE_KIND');
@@ -98,7 +178,7 @@ export function tableXml(table, { size, keepAfter = true } = {}) {
   const weights = table.head.map((_, i) => Math.max(4, ...rows.map(row => String(row[i]).replace(/\\[A-Za-z]+|[${}\s]/g, '').length)));
   const total = weights.reduce((a,b) => a+b, 0), widths = weights.map(w => Math.floor(9780*w/total));
   const cellXml = (cell) => para(String(cell), {
-    keep: true, size,
+    keep: true, size, worksheetMath,
     // A Hebrew heading still reads RTL inside an LTR arithmetic/data table.
     direction: /[\u0590-\u05ff]/.test(String(cell)) ? 'rtl' : direction,
   });
@@ -234,10 +314,11 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
   const ids = new Set(), files = {}, images = [], body = [];
   body.push(para(title, { title: true }), para('שם התלמיד או התלמידה ____________________    תאריך ______________', { literal: true }));
   if (note) body.push(para(note, { literal: true }));
-  const appendContent = (part, seen, size, keepAfter = true) => {
+  const isJunior = q => q.grade >= 7 && q.grade <= 9;
+  const appendContent = (part, seen, size, worksheetMath, keepAfter = true) => {
     if (part.example) {
-      if (part.example.title) body.push(para(part.example.title, { keep: true, size }));
-      for (const line of part.example.lines || []) body.push(para(line, { keep: true, size }));
+      if (part.example.title) body.push(para(part.example.title, { keep: true, size, worksheetMath }));
+      for (const line of part.example.lines || []) body.push(para(line, { keep: true, size, worksheetMath, example: true }));
     }
     const figures = (part.figure ? [part.figure] : part.figures || []).filter(figure => {
       const key = figure.binding?.figureId || figure.url;
@@ -245,8 +326,8 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
       seen.add(key);
       return true;
     });
-    if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || figures.length > 0, size }));
-    if (part.table) body.push(tableXml(part.table, { size, keepAfter: keepAfter || figures.length > 0 }));
+    if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || figures.length > 0, size, worksheetMath }));
+    if (part.table) body.push(tableXml(part.table, { size, worksheetMath, keepAfter: keepAfter || figures.length > 0 }));
     for (const [i, figure] of figures.entries()) {
       images.push({ figure, position: body.length, keepAfter: keepAfter || i < figures.length - 1 });
       body.push('');
@@ -259,6 +340,7 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     ids.add(q.id);
     const pdfId = String(q.id).split(':')[0];
     const canonical = sourceContexts.has(pdfId);
+    const worksheetMath = isJunior(q);
     const size = canonical && q.grade <= 2 ? 32 : undefined;
     if (sourceContexts.has(pdfId) && !instructedSources.has(pdfId)) {
       instructedSources.add(pdfId);
@@ -269,15 +351,15 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     }
     body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true, size }));
     for (const [n, note] of q.references) {
-      body.push(para('משאלה ' + n + ' בדף המקור — ' + note, { keep: true, size }));
+      body.push(para('משאלה ' + n + ' בדף המקור — ' + note, { keep: true, size, worksheetMath }));
     }
-    const seen = new Set(); appendContent(q, seen, size);
+    const seen = new Set(); appendContent(q, seen, size, worksheetMath);
     const figureQuestion = canonical && [q, ...q.items].some(part => part.figure);
     for (const [partIndex, part] of q.items.entries()) {
       const lines = canonical ? (part.answerLines ?? 0) : 0;
       const moreFigureItems = figureQuestion && partIndex < q.items.length - 1;
       if (pause) await pause();
-      appendContent({ ...part, text: part.label ? part.label + '. ' + part.text : part.text }, seen, size,
+      appendContent({ ...part, text: part.label ? part.label + '. ' + part.text : part.text }, seen, size, worksheetMath,
         !canonical || lines > 0 || moreFigureItems);
       if (canonical) for (let line = 0; line < lines; line++) {
         // Keep every declared writing line with this item, including text/table items.
@@ -294,7 +376,7 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     for (let i = 0; i < questions.length; i++) {
       if (pause) await pause();
       const q = questions[i]; body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true }));
-      for (const [index, part] of q.items.entries()) body.push(para((part.label ? part.label + '. ' : '') + part.answer, { keep: index < q.items.length - 1 }));
+      for (const [index, part] of q.items.entries()) body.push(para((part.label ? part.label + '. ' : '') + part.answer, { keep: index < q.items.length - 1, worksheetMath: isJunior(q) }));
     }
   }
   // Reserve positions and relationships in worksheet order; figure downloads

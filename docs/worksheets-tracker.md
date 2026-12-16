@@ -1,3 +1,7 @@
+## 2026-12-16 — Editable Word math for junior worksheets
+
+The [Word exporter](../headless/astro-poc/public/teachers/teacher-word-export.js) converts numbers and expressions from all 576 junior worksheets to Office Math. This includes numeric answers, lists, percentages, table values, verbal equations and algebra in headings. The [coverage test](../headless/astro-poc/tests/teacher-word-math-coverage.test.ts) checks the original order of the digits in every exercise and answer. The PDF files, source packages, answer maps and diagrams are unchanged.
+
 ## 2026-12-16 — Current junior worksheets in the teacher picker
 
 [All 158 affected topics](teacher-current-sheets.md) now use 576 current student PDFs. The teacher index and print previews expose 5,268 whole questions. Their answer maps cover all 17,904 parts. The [mapping by grade, topic and level](teacher-current-sheets-mapping.csv) accounts for all 423 retired IDs. All 576 current sheets export editable Word text, formulas and tables, with optional answers. Only diagrams use image files. All 576 PDF rebuilds matched the published bytes. The [source archive and Word checks](../worksheet-sources/README.md) cover 192 editions and 4,797 pages. No student PDF was changed or removed.
