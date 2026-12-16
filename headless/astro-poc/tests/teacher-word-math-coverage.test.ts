@@ -153,3 +153,15 @@ test('a bracketed expression forms the entire base and a marked percentage keeps
   assert.ok(stem);
   assert.deepEqual(equations(stem), ['50%', '30%', '20%', '60']);
 });
+
+test('short Hebrew headers and proof equations retain space beside long explanations', async () => {
+  const doc = await sample('b1e2fc9246c24ab5a2893fb47edab594', 2);
+  const table = doc.getElementsByTagName('w:tbl')[0];
+  const widths = [...table.getElementsByTagName('w:gridCol')].map(c => Number(c.getAttribute('w:w')));
+  assert.equal(widths.length, 3);
+  assert.equal(widths.reduce((a, b) => a + b, 0), 9780);
+  assert.ok(widths[0] >= 960 && widths[1] >= 3000 && widths[2] >= 2100);
+  for (const row of table.getElementsByTagName('w:tr')) {
+    assert.deepEqual([...row.getElementsByTagName('w:tcW')].map(c => Number(c.getAttribute('w:w'))), widths);
+  }
+});

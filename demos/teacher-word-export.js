@@ -177,6 +177,21 @@ export function tableXml(table, { size, keepAfter = true, worksheetMath = false 
   if (rows.some((row) => !Array.isArray(row) || row.length !== table.head.length)) throw new Error('WORD_TABLE_COLUMNS');
   const weights = table.head.map((_, i) => Math.max(4, ...rows.map(row => String(row[i]).replace(/\\[A-Za-z]+|[${}\s]/g, '').length)));
   const total = weights.reduce((a,b) => a+b, 0), widths = weights.map(w => Math.floor(9780*w/total));
+  if (worksheetMath && kind === 'data') {
+    // Fixed-width tables need room for a short Hebrew header plus cell margins.
+    // In proofs a long explanation must not squeeze the statement's equation.
+    const proof = table.head.length === 3 && table.head[1] === 'טענה' && table.head[2] === 'נימוק';
+    const minimum = proof ? [960, 3000, 2100] : table.head.map(() => 960);
+    if (widths.some((width, i) => width < minimum[i])) {
+      const spare = widths.map((width, i) => Math.max(0, width - minimum[i]));
+      const totalSpare = spare.reduce((a, b) => a + b, 0);
+      const budget = 9780 - minimum.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < widths.length; i++) {
+        widths[i] = minimum[i] + Math.floor(budget * spare[i] / totalSpare);
+      }
+      widths[spare.indexOf(Math.max(...spare))] += 9780 - widths.reduce((a, b) => a + b, 0);
+    }
+  }
   const cellXml = (cell) => para(String(cell), {
     keep: true, size, worksheetMath,
     // A Hebrew heading still reads RTL inside an LTR arithmetic/data table.
