@@ -1,6 +1,7 @@
 import { loadCatalog } from './catalog/loadCatalog';
 import type { CatalogLevel, CatalogV1 } from './catalog/types';
 import { isPdfOnlyTopic } from '../../../../scripts/lib/base-worksheet-publication.mjs';
+import retiredTeacherLevels from '../data/retired-teacher-landing-levels.json';
 
 export type TeacherLandingLevel = 'a' | 'b' | 'c' | 'all';
 export interface TeacherLandingScope {
@@ -52,6 +53,15 @@ function teacherPath(scope: TeacherLandingScope): string {
   return '/teachers/app?' + params;
 }
 
+function legacyLevels(grade: number, topic: { id: number; levels: CatalogLevel[] }): CatalogLevel[] {
+  if (topic.levels.length) return topic.levels;
+  // Student catalogs no longer list these PDFs. The teacher tool still uses them
+  // until a topic has a full new replacement. See docs/retired-sheets-teacher-gap.md.
+  const rows = (retiredTeacherLevels as Record<string, Array<{ key: CatalogLevel['key']; label: string; pdfId: string }>>)[`${grade}:${topic.id}`];
+  if (!rows?.length) return [];
+  return rows.map(row => ({ key: row.key, label: row.label, pdfId: row.pdfId, labelSource: 'teacher-catalog' }));
+}
+
 function levelChoices(grade: number, topic: number, edition: string, source: CatalogLevel[]): TeacherLandingLevelChoice[] {
   const families = (['a', 'b', 'c'] as const).filter(value =>
     source.some(level => level.key === value || (value === 'c' && level.key === 'c2')));
@@ -80,10 +90,9 @@ export function buildTeacherLandingCatalog(catalog: Pick<CatalogV1, 'grades'>): 
     grade: grade.grade,
     label: grade.label,
     topics: grade.topics.flatMap(topic => {
+      const levels = legacyLevels(grade.grade, topic);
       const sources = [
-        // Retired junior rows leave topic.levels empty. Those topics stay on the
-        // teacher-catalog snapshot; they are not a selectable landing source.
-        ...(isPdfOnlyTopic(topic) || !topic.levels.length ? [] : [{ id: 'legacy', label: 'דפים קודמים', levels: topic.levels }]),
+        ...(isPdfOnlyTopic(topic) || !levels.length ? [] : [{ id: 'legacy', label: 'דפים קודמים', levels }]),
         ...(topic.editions || []).filter(edition =>
           edition.status === 'published' && edition.publicationMode !== 'pdf-only').map(edition => ({
           id: edition.editionId, label: edition.label, levels: edition.levels,
