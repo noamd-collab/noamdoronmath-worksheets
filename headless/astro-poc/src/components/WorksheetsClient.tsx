@@ -351,13 +351,13 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
           {actionLabel}
         </a>
       );
-      const ramziHref = level.printHref ? level.href : (level.partialHints ?? level.sectionChat)?.href;
-      if (!ramziHref) return pdfButton;
+      const hintsHref = level.printHref ? level.href : level.partialHints?.href;
+      if (!hintsHref) return pdfButton;
       return <span className="level-with-ramzi" key={level.key + edition.editionId}>
         {pdfButton}
-        <a className="partial-ramzi-link" href={ramziHref}
-          aria-label={`${topic.title} · ${level.label} · רמזי`}>
-          רמזי
+        <a className="partial-ramzi-link" href={hintsHref}
+          aria-label={`${topic.title} · ${level.label} · רמזים`}>
+          רמזים
         </a>
       </span>;
     });
@@ -499,7 +499,7 @@ export function WorksheetsClient(props: WorksheetsClientProps) {
           <p className="proto-note" data-pop="160">
             {family === 'elementary'
               ? 'יסודי — דפי עבודה, תרגול והסברים בדרך מהנה וברורה.'
-              : 'חטיבה — דפי עבודה וצופה (כולל רמזי AI) במראה רגוע וברור.'}
+              : 'חטיבה — דפי עבודה להדפסה ולתרגול באתר.'}
           </p>
         ) : null}
       </header>

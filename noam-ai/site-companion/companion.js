@@ -178,8 +178,8 @@ export const FALLBACK_TEXT =
   "נועם AI לא זמין כרגע. לא הצגתי הצעה מומצאת. נסו שוב בעוד רגע.";
 export const MISSING_TEXT =
   "לא מצאתי דף תואם. באיזו כיתה ובאיזה נושא לחפש?";
-export const RAMZI_TEXT =
-  "עזרה בפתרון השאלה שייכת לרמזי, עוזר הלמידה בדף העבודה. לחצו על «עזרה מרמזי». נועם AI מכוון באתר ולא נותן רמז לפתרון.";
+export const STORED_HINTS_TEXT =
+  "בדף העבודה אפשר לקרוא רמז שמור ליד סעיף שמסומן בכפתור רמז. נועם AI עוזר למצוא דפים באתר.";
 export const EXPORT_NOTE =
   "במקרה פירוק לגורמים לכיתה ט׳ רמה א׳, אפשר לסמן את השאלות שנבחרו על דף המקור המלא, או להדפיס דף מצומצם שנחתך מאותו מקור עם ההוראה והנוסח המקוריים.";
 export const QUESTION_GAP =
@@ -188,8 +188,8 @@ export const ROLE_TEXT =
   "נועם AI מוצא דפי עבודה ודפי נושא שכבר קיימים באתר, ונותן קישור אליהם. למורים הוא עוזר לבחור תרגילים שכבר כתובים בדפים.";
 
 export const SYSTEM_PROMPT = [
-  "אתה נועם AI, המלווה של חטיבת הביניים בכיתות ז׳–ט׳. אתה לא רמזי.",
-  "רמזי נותן רמזים ושרטוט לשאלה בדף עבודה. אסור לך לתת רמז, פתרון, תשובה סופית או שרטוט.",
+  "אתה נועם AI, המלווה של חטיבת הביניים בכיתות ז׳–ט׳.",
+  "בדפי העבודה יש רק רמזים שמורים ליד סעיפים מסומנים. אין להפנות לצ׳אט פתרון. אסור לך לתת רמז, פתרון, תשובה סופית או שרטוט.",
   "התפקיד שלך: להבין צורך, לבחור רק מתוך הרשומות שסופקו, להסביר איפה ללחוץ, ולכוון לדפים קיימים.",
   "כל רשומה מציינת מה יש בה, למי היא, ואיך משתמשים. הסבר רק מתוך השדות האלה.",
   "אסור להמציא דף, שאלה, מספר סעיף, מספר שאלות, תשובה, משחק או כתובת. אם אין רשומה מתאימה, אמור שהנתון חסר.",
@@ -295,7 +295,7 @@ function emptyResult(source, text, input, extra) {
       answer: text,
       text,
       details,
-      primary: source === "ramzi-redirect" ? { label: "עזרה מרמזי", action: "ramzi" } : null,
+      primary: null,
       chips: [],
       options: [],
       links: [],
@@ -495,7 +495,7 @@ export async function handleCompanionTurn(input, options) {
   const pageKind = safe.page && safe.page.kind;
   const message = String((input && input.message) || "");
   if (isWorksheetSolveRequest(pageKind, message)) {
-    return emptyResult("ramzi-redirect", RAMZI_TEXT, safe);
+    return emptyResult("stored-hints", STORED_HINTS_TEXT, safe);
   }
   if (isRoleQuestion(message)) return roleAnswer(safe);
   const suggested = safe.history.length ? null : suggestTopicGroup(safe, settings.catalog, settings.guide);

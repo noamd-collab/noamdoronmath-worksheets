@@ -80,7 +80,7 @@ for (const file of ["demos/teacher-practice-picker-site-style.html", "headless/a
     for (const [asset, expectedVersion] of [
       // Page assets have advanced independently of the shared SDK version.
       ["teacher-factoring-print.js", "20261204-word-progress"],
-      ["noam-site-companion.js", "20261130-middle-grades"]
+      ["noam-site-companion.js", "20261214-stored-hints"]
     ]) {
       const escaped = asset.replaceAll(".", "\\.");
       assert.match(html, new RegExp('src="[^"]*' + escaped + '\\?v=' + expectedVersion + '"'));
@@ -97,7 +97,7 @@ for (const file of ["worksheet-viewer-noam.html", "headless/astro-poc/public/wor
     assert.equal(urls[0][1], "./noam-bot-client.js?v=" + version);
     const companionUrls = [...source.matchAll(/<script src="(noam-site-companion\.js[^\"]*)" defer><\/script>/g)];
     assert.equal(companionUrls.length, 1);
-    assert.equal(companionUrls[0][1], "noam-site-companion.js?v=20261130-middle-grades",
+    assert.equal(companionUrls[0][1], "noam-site-companion.js?v=20261214-stored-hints",
       "a stale companion must not inject an older SDK before the viewer loader");
   });
 }
@@ -106,5 +106,5 @@ test("the shared site layout invalidates cached companion loaders", () => {
   const source = read("headless/astro-poc/src/layouts/BaseLayout.astro");
   const urls = [...source.matchAll(/<script (?:is:inline )?src="(\/noam-site-companion\.js[^\"]*)" defer><\/script>/g)];
   assert.equal(urls.length, 1);
-  assert.equal(urls[0][1], "/noam-site-companion.js?v=20261130-middle-grades");
+  assert.equal(urls[0][1], "/noam-site-companion.js?v=20261214-stored-hints");
 });

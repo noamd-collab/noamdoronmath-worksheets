@@ -3,7 +3,7 @@
  * page, then a link. Exercise picking is the intake. Topic order stays in
  * the catalog, including kite = grade 9.
  */
-import { isRoleQuestion, isWorksheetSolveRequest, RAMZI_TEXT, roleAnswer } from "./companion.js";
+import { isRoleQuestion, isWorksheetSolveRequest, STORED_HINTS_TEXT, roleAnswer } from "./companion.js";
 import { advanceExerciseIntake, continuesIntake } from "./exercise-intake.js";
 import { suggestTopicGroup } from "./topic-order.js";
 
@@ -65,12 +65,12 @@ export function resolveDeterministicTurn(payload, deps) {
     return {
       ok: true,
       active: true,
-      source: "ramzi-redirect",
+      source: "stored-hints",
       model: null,
-      answer: RAMZI_TEXT,
-      text: RAMZI_TEXT,
-      details: RAMZI_TEXT,
-      primary: { label: "עזרה מרמזי", action: "ramzi" },
+      answer: STORED_HINTS_TEXT,
+      text: STORED_HINTS_TEXT,
+      details: STORED_HINTS_TEXT,
+      primary: null,
       chips: [],
       options: [],
       links: [],

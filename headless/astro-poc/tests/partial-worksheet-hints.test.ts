@@ -63,7 +63,7 @@ describe('partial worksheet pin bindings',() => {
         assert.equal(marks[0]!.textContent,'?');
         assert.equal(button.querySelector('img'),null);
         assert.equal(button.textContent,crowded ? '?'+labels[i] : '?');
-        assert.equal(button.getAttribute('aria-label'),'פתיחת רמזי · '+labels[i]);
+        assert.equal(button.getAttribute('aria-label'),'פתיחת רמזים · '+labels[i]);
         assert.equal(button.getAttribute('aria-controls'),'hints');
         button.click();
       }

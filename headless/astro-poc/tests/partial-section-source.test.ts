@@ -20,24 +20,23 @@ test('every allowlisted PDF has a byte-pinned, valid source map of the registere
   }
 });
 
-test('sections remain available with an empty hint bank and use existing printed pin positions when present', () => {
+test('only verified rows expose a printed hint pin, even for a sheet with a full section map', () => {
   const binding = registry[id];
   const raw = JSON.parse(readFileSync(new URL(id+'.json',sourceBase),'utf8'));
   const source = parseSectionIndex(raw,id,binding)!;
   assert.ok(source);
   const old = JSON.parse(readFileSync(new URL('../public/noam-ai/partial-hints/'+id+'.json',import.meta.url),'utf8')) as PartialHintIndex;
-  const sections = availableSections(old,new Map(),source);
-  assert.equal(sections.length,binding.sections);
-  assert.ok(sections.every(s=>s.source && !s.hints));
+  assert.ok(binding.sections > 0);
+  assert.deepEqual(availableSections(old,new Map()),[]);
   const pin = old.items[0];
   const shifted = {...pin, pin:{...pin.pin, y:0.1234}};
   const hints: VerifiedHints = ['ראשון','שני','שלישי'];
-  const withHints = availableSections({...old,items:[shifted]},new Map([[pin.exerciseId,hints]]),source);
+  const withHints = availableSections({...old,items:[shifted]},new Map([[pin.exerciseId,hints]]));
   const exact = withHints.find(s=>s.exerciseId===pin.exerciseId)!;
   assert.equal(exact.pin.y,shifted.pin.y);
   assert.deepEqual(exact.hints,hints);
-  assert.deepEqual(availableSections(old,new Map(),null),[]);
-  assert.equal(availableSections(old,new Map([[pin.exerciseId,hints]]),null).length,1);
+  assert.deepEqual(availableSections(null,new Map([[pin.exerciseId,hints]])),[]);
+  assert.equal(availableSections(old,new Map([[pin.exerciseId,hints]])).length,1);
   assert.equal(parseSectionIndex({...raw,pdfSha256:'0'.repeat(64)},id,binding),null);
   const changed=structuredClone(raw);
   changed.questions[0].items[0].id = changed.questions[1].items[0].id;

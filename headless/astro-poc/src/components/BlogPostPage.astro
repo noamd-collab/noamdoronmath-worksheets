@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { storedHintCopy } from '../lib/storedHintCopy';
 import BlogSeoTags from './BlogSeoTags.astro';
 import ResponsiveImg from './ResponsiveImg.astro';
 import { wixPicture } from '../lib/wixResponsiveImage';
@@ -202,7 +203,7 @@ const hasRecent = !!(post.recentPosts?.items && post.recentPosts.items.length > 
                 </p>
               );
             }
-            return <p>{block.text}</p>;
+            return <p>{storedHintCopy(block.text)}</p>;
           }
           if (block.type === 'ul' || block.type === 'ol') {
             const Tag = block.type;

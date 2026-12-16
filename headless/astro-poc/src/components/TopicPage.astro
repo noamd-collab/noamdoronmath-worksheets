@@ -9,6 +9,7 @@ import TriangleAngleSumLoop from './TriangleAngleSumLoop.astro';
 import ParallelCointeriorLoop from './ParallelCointeriorLoop.astro';
 import StatisticsFrequencyLoop from './StatisticsFrequencyLoop.astro';
 import KiteInteractive from './KiteInteractive.astro';
+import { withStoredHintCopy } from '../lib/storedHintCopy';
 import { loadCatalog } from '../lib/catalog/loadCatalog';
 import { worksheetActionLabel } from '../lib/worksheetActions';
 import TopicShareLink from './TopicShareLink.astro';
@@ -37,7 +38,7 @@ interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
-const page = loadTopicPage(slug);
+const page = withStoredHintCopy(loadTopicPage(slug));
 const contentImages = (page.images || []).filter((i) => i.role === 'content-candidate');
 const about = page.author.links.find((l) => l.href.includes('aboutus'));
 const authorParts = about && page.author.text.includes(about.label)

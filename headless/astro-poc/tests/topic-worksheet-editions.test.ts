@@ -23,7 +23,8 @@ import { parseHTML } from 'linkedom';
 import type { CatalogEdition, CatalogV1 } from '../src/lib/catalog/types';
 import { topicWorksheetEditionLinks, type TopicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
-import { loadTopicPage } from '../src/lib/topicPages';
+import { loadTopicPage, loadAllTopicPages } from '../src/lib/topicPages';
+import { storedHintCopy, withStoredHintCopy } from '../src/lib/storedHintCopy';
 import { reviewedEqnSgnFac } from './fixtures/eqn-sgn-fac-pdf';
 import { reviewedBatch07 } from './fixtures/batch07-pdf';
 import { reviewedBatch08 } from './fixtures/batch08-pdf';
@@ -36,6 +37,17 @@ import { reviewedBatch13 } from './fixtures/batch13-pdf';
 import { reviewedPcm53 } from './fixtures/pcm53-pdf';
 import { afterLandingCorrections } from './fixtures/landing-corrections-20261118';
 import { afterRamziActivationCopy } from './fixtures/ramzi-activation-copy-20261119';
+
+test('topic pages and structured data refer only to saved hints', () => {
+  for (const page of loadAllTopicPages()) {
+    const shown = withStoredHintCopy(page);
+    assert.doesNotMatch(JSON.stringify(shown), /רמזי(?!ם)|רמזיםם|רמז(?:ים)? (?:מ|של )נועם AI/, page.slug);
+    assert.deepEqual(shown.catalogCtas, page.catalogCtas);
+    assert.deepEqual(withStoredHintCopy(shown), shown, page.slug);
+  }
+  assert.equal(storedHintCopy('בדפים הקודמים שנפתחים עם רמזי אפשר לקבל רמזים.'),
+    'הרמזים זמינים לצד הסעיפים המסומנים באתר.');
+});
 
 const standardLevelLabels = ['רמה א׳', 'רמה ב׳', 'מצוינות'];
 
@@ -177,13 +189,14 @@ test('the real Astro control renders visible edition labels and every level link
   assert.equal(one.querySelectorAll('strong').length, 0);
   assert.equal(one.querySelectorAll('.topic-worksheet-edition-note').length, groups[0].note ? 1 : 0);
 
-  // Two editions support different levels. Readers with and without authored hints share one group.
+  // Only levels with indexed hints appear, even if an old chat link is present.
   const mixed: TopicWorksheetEditionLinks[] = groups.map((edition, ei) => ({
     ...edition,
     levels: edition.levels.map((level, li) => {
       const reader = { href: '/ramzi-partial?pdf='+(ei * 3 + li + 1).toString(16).padStart(32,'0'), label: 'רמזי' };
       if (ei === 0 && li === 0) return {...level, partialHints:reader};
-      if (ei === 1 && li !== 0) return {...level, sectionChat:reader};
+      if (ei === 1 && li !== 0) return {...level, partialHints:reader};
+      if (li === 0) return {...level, sectionChat:reader};
       return level;
     }),
   }));
@@ -201,14 +214,14 @@ test('the real Astro control renders visible edition labels and every level link
     headingIds.add(headingId);
     const heading = mixedDoc.getElementById(headingId)!;
     assert.ok(assistant.contains(heading));
-    assert.equal(heading.textContent?.trim(),'עם רמזי עוזר ה-AI שלנו');
-    assert.equal(assistant.querySelectorAll('img').length,1);
-    assert.equal(assistant.querySelector('img')!.getAttribute('alt'),'');
+    assert.equal(heading.textContent?.trim(),'דפי עבודה עם רמזים');
+    assert.equal(assistant.querySelector('img'),null);
+    assert.doesNotMatch(assistant.textContent!, /רמזי(?!ם)/);
     const readers = [...assistant.querySelectorAll('a.partial-ramzi-link')];
     assert.deepEqual([...assistant.querySelectorAll('[data-ramzi-edition]')].map(node => node.getAttribute('data-ramzi-edition')),
       groups.map(edition => edition.editionId), 'each supported edition has exactly one subgroup');
     const supported = mixed.flatMap(edition => edition.levels.flatMap(level => {
-      const reader = level.partialHints ?? level.sectionChat;
+      const reader = level.partialHints;
       return reader ? [{edition, level, href:reader.href}] : [];
     }));
     assert.deepEqual(readers.map(link => [
@@ -533,7 +546,7 @@ test('actual SAO/WPC pages expose six PDFs while preserving legacy 38 and 41/40/
     const section = (source: typeof page) => source.sections.find(row => row.heading === reviewedSection.heading)!;
     const plain = (value: string) => value.replace(/[\u2066-\u2069]/g, '');
     assert.equal(plain(section(prior).blocks[0].text!), reviewedSection.blocks[0].text);
-    assert.ok(text.includes(plain(section(page).blocks[0].text!)), addition.slug);
+    assert.ok(text.includes(storedHintCopy(plain(section(page).blocks[0].text!))), addition.slug);
   }
 });
 
@@ -894,7 +907,7 @@ test('real batch-09 pages expose all 18 direct PDFs in their mapped edition grou
     }
     const delta = reviewedBatch09.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(storedHintCopy(afterRamziActivationCopy(slug, block.text))), `${slug}: reviewed landing section`);
     assert.equal(hero.querySelectorAll('a[data-edition-id="legacy"]').length, 0, `${slug}: old downloads removed`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);
@@ -924,7 +937,7 @@ test('real batch-10 pages expose all 18 direct PDFs in their mapped edition grou
     }
     const delta = reviewedBatch10.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(storedHintCopy(afterRamziActivationCopy(slug, block.text))), `${slug}: reviewed landing section`);
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     assert.equal(hero.querySelectorAll('a[data-edition-id="legacy"]').length, 0, `${slug}: old downloads removed`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
@@ -956,7 +969,7 @@ test('real batch-11 pages expose all 12 direct PDFs after the earlier editions o
     }
     const delta = reviewedBatch11.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(storedHintCopy(afterRamziActivationCopy(slug, block.text))), `${slug}: reviewed landing section`);
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);
@@ -982,7 +995,7 @@ test('the real batch-12 page exposes the three ANG-02 PDFs after the earlier edi
     }
     const delta = reviewedBatch12.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(storedHintCopy(afterRamziActivationCopy(slug, block.text))), `${slug}: reviewed landing section`);
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);
@@ -1010,7 +1023,7 @@ test('real batch-13 pages expose all 30 direct PDFs as the first edition after t
     const delta = reviewedBatch13.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
     assert.ok(mainText.includes(delta.appendedSection.heading), `${slug}: reviewed landing heading`);
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(block.text), `${slug}: reviewed landing section`);
+    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(storedHintCopy(block.text)), `${slug}: reviewed landing section`);
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);

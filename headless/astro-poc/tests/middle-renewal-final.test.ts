@@ -113,7 +113,7 @@ test('twelve reviewed topics retain their previous catalog and offer all 36 stud
       if (Object.hasOwn(partialHintsIndex, activeLevel.pdfId)) {
         assert.deepEqual(added.levels[i].partialHints, {
           href: '/ramzi-partial?pdf=' + activeLevel.pdfId,
-          label: 'רמזי',
+          label: 'רמזים',
         });
       } else {
         assert.equal(added.levels[i].partialHints, undefined);

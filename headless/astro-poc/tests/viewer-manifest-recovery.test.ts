@@ -20,11 +20,13 @@ function openViewer(t: TestContext, source: string, fetchResponse: ManifestReque
   const context = createContext({
     location: { search: '?g=7&x=G7-T15&lv=c&topic=21' },
     MANIFEST_PATH: 'excellence.json', aiReady: true, editionRequested: false,
+    document: {getElementById(){return null;}}, hintExercises: [],
     manifest: null, manifestReady: false, g: 7, x: 'G7-T15', lv: 'c', LEVEL: { b: 'B', c: 'E' },
     editionId: 'example', pdf: '1'.repeat(32),
     fab: { classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) } },
     renderManifestPins() { effects.push('pins'); },
     NoamCuratedHints: {
+      get() { return { hints: ["a","b","c"] }; },
       async prefetch() { effects.push('hints'); },
       async validateViewerBinding() { effects.push('validate'); return false; },
     },
@@ -69,7 +71,7 @@ for (const [name, path] of viewers) {
     assert.deepEqual(view.requests, Array(3).fill('excellence.json'));
     assert.equal(view.context.manifestReady, true);
     assert.equal(view.classes.has('hidden'), false);
-    assert.deepEqual(view.effects, ['pins', 'hints']);
+    assert.deepEqual(view.effects, ['hints', 'pins']);
   });
 
   test(name + ' aborts a stalled manifest body and recovers on its next request', async t => {
@@ -92,7 +94,7 @@ for (const [name, path] of viewers) {
     await view.advance(300);
     assert.deepEqual(await pending, excellence);
     assert.equal(view.requests.length, 2);
-    assert.deepEqual(view.effects, ['pins', 'hints']);
+    assert.deepEqual(view.effects, ['hints', 'pins']);
   });
 
   test(name + ' stops after three transient failures without exposing unbound hints', async t => {
@@ -145,6 +147,6 @@ for (const [name, path] of viewers) {
     assert.deepEqual(view.context.manifest, standard);
     assert.equal(view.context.manifestReady, true);
     assert.equal(view.classes.has('hidden'), false);
-    assert.deepEqual(view.effects, ['pins', 'hints']);
+    assert.deepEqual(view.effects, ['hints', 'pins']);
   });
 }

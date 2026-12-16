@@ -1,14 +1,26 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseHTML } from 'linkedom';
 import { createRamziReaderSession } from '../src/lib/partialRamziSession';
 import { openSectionChat, type AskSection } from '../src/scripts/partialWorksheetSectionChat.ts';
 
-const markup = readFileSync(new URL('../src/pages/ramzi-partial.astro',import.meta.url),'utf8');
+// The deployed reader no longer includes a chat form. Keep testing the
+// dormant chat component and its session handling in an isolated DOM.
+const markup = `<html><body>
+  <div id="section-chat" hidden>
+    <div id="chat-exchange"></div>
+    <form id="chat-form">
+      <textarea id="chat-question" maxlength="700"></textarea>
+      <button id="chat-send" type="submit"></button>
+    </form>
+    <div id="chat-challenge"></div>
+    <p id="chat-status" role="status"></p>
+  </div>
+  <div id="feedback"></div>
+</body></html>`;
 
 function fixture() {
-  const {document} = parseHTML('<html><body>'+markup.slice(markup.indexOf('<section id="hints"'),markup.indexOf('</section>')+10)+'</body></html>');
+  const {document} = parseHTML(markup);
   const root = document.querySelector<HTMLElement>('#section-chat')!;
   const form = root.querySelector<HTMLFormElement>('form')!;
   const input = root.querySelector<HTMLTextAreaElement>('#chat-question')!;

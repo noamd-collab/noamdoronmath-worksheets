@@ -25,12 +25,7 @@
     }
     return;
   }
-  // Preview hosts cannot call Ramzi's production API. Keep the exact worksheet
-  // URL, and replace this history entry so Back cannot return to a broken copy.
-  if (/^[a-z0-9]{6}-noam-math-astro-poc-amiramnoam-130a\.wix-site-host\.com$/i.test(page.hostname) &&
-      page.pathname === "/worksheet-viewer-noam.html") {
-    page.replace("https://www.noamdoronmath.co.il" + page.pathname + page.search + page.hash);
-  }
+  // Stored hints work on preview hosts. Stay here so review never opens the live tutor.
 }());
 </script>
 <script src="/noam-ai/catalog-migrations.js?v=20261124-scale-feedback"></script>
@@ -3088,8 +3083,8 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
 </div>
 
 <div class="noam-ai-entry" id="noamAiEntry">
-  <button type="button" id="noamAiToggle" class="noam-ai-toggle" aria-controls="panel" aria-pressed="false" aria-describedby="noamAiHelp" hidden>פתרו באמצעות Noam AI</button>
-  <p class="noam-ai-help" id="noamAiHelp" hidden>נתקעתם בתרגיל בבית? רמזי, העוזר האישי שלכם, יעזור לכם למצוא את הצעד הבא.</p>
+  <button type="button" id="noamAiToggle" class="noam-ai-toggle" aria-controls="panel" aria-pressed="false" aria-describedby="noamAiHelp" hidden>רמזים לדף</button>
+  <p class="noam-ai-help" id="noamAiHelp" hidden>לחצו על ״רמזים לדף״ כדי לראות לאילו סעיפים יש רמזים.</p>
   <div class="noam-print-callout">
     <a
       class="pdf-tool-link noam-print-primary"
@@ -3111,7 +3106,7 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
 
   <div class="pdfwrap">
 
-    <p class="mobile-hint">לחצו על 🤖 ליד שאלה כדי לקבל רמז</p>
+    <p class="mobile-hint">לחצו על סימן השאלה ליד שאלה כדי לקבל רמז</p>
 
     <div class="pdf-surface" id="pdfSurface">
 
@@ -3155,17 +3150,16 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
   <aside
     class="panel hidden"
     id="panel"
-    aria-label="רמזי, עזרה בדף העבודה"
+    aria-label="רמזים לדף העבודה"
   >
 
     <div class="panel-in">
 
       <div class="panel-head">
 
-        <img class="exact-ramzi-avatar" src="design-exact/assets/avatar/ramzi-A-idle.svg" alt="" width="44" height="44" decoding="async">
         <div class="exact-ramzi-title">
-          <div class="exact-ramzi-name"><b id="noamPanelTitle">רמזי</b><span class="panel-badge">AI</span></div>
-          <span class="exact-ramzi-status">רמזים והסברים במתמטיקה</span>
+          <div class="exact-ramzi-name"><b id="noamPanelTitle">רמזים</b><span class="panel-badge">AI</span></div>
+          <span class="exact-ramzi-status">רמזים מוכנים שנבדקו</span>
         </div>
 
         <button
@@ -3203,13 +3197,13 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
 </main>
 
 <button
-  class="fab"
+  class="fab hidden"
   id="fab"
   type="button"
   aria-controls="panel"
   aria-expanded="false"
 >
-  <img src="design-exact/assets/avatar/ramzi-A-idle.svg" alt="" width="36" height="36" decoding="async"><span>עזרה מרמזי</span>
+  <span>רמזים לדף</span>
 </button>
 
 <dialog class="noam-feedback-dialog" id="noamFeedbackDialog" aria-labelledby="noamFeedbackTitle">
@@ -3522,13 +3516,12 @@ var okPdf =
 var editionRequested = q.has("edition");
 var editionId = q.get("edition") || "";
 var okEdition = /^[a-z0-9][a-z0-9-]{0,63}$(?![\s\S])/.test(editionId) && editionId !== "legacy";
-// First elementary-edition release exposes only reviewed catalog hints.
-var elementaryPreparedHintsOnly = editionRequested && g >= 1 && g <= 6;
-if(elementaryPreparedHintsOnly){
+// Temporarily use the existing prepared-only path for every grade and edition.
+// Never derive this policy from a URL, saved conversation or browser setting.
+var preparedHintsOnly = true;
+if(preparedHintsOnly){
   document.body.dataset.preparedHintsOnly="true";
-  var preparedToggle=document.getElementById("noamAiToggle");if(preparedToggle){preparedToggle.textContent="רמזים לדף";}
   var preparedBadge=document.querySelector(".panel-badge");if(preparedBadge){preparedBadge.style.display="none";}
-  var preparedStatus=document.querySelector(".exact-ramzi-status");if(preparedStatus){preparedStatus.textContent="רמזים מוכנים שנבדקו";}
 }
 var okGrade =
   (g >= 7 && g <= 9) || (g >= 1 && g <= 6 && okEdition);
@@ -5194,7 +5187,7 @@ function syncMobilePanel(){
     var background = document.querySelector(selector);
     if (background){ background.inert = modal; }
   });
-  panel.setAttribute("aria-label","רמזי, עזרה בדף העבודה");
+  panel.setAttribute("aria-label","רמזים לדף העבודה");
   if (modal){
     panel.setAttribute("role","dialog");
     panel.setAttribute("aria-modal","true");
@@ -5289,14 +5282,15 @@ var ANALYSIS_STORAGE_KEY = "noam-static-analysis-v3-source-bound-20261030:" + pd
 if (["e6bad05438cb48f4ab5f7d894727625f", "1447b1c93a0f481abbd1eccbef8a7551", "7b2d78cef1f44268ba9265392320ad26", "162e9a4cd15e41c5bb68cc6a1b600e81"].indexOf(pdf)>=0){ANALYSIS_STORAGE_KEY+=":item-figure-scope-20261028";}
 var threads = {};
 // Edition state is hydrated only after URL, PDF bytes and manifest bindings
-// agree. Legacy keys remain byte-for-byte unchanged.
+// agree. Keep former free-form conversations out of the stored-hint reader.
 if (!editionRequested){
+  if(preparedHintsOnly){THREAD_STORAGE_KEY+=":prepared-only-v1";}
   try{threads = JSON.parse(sessionStorage.getItem(THREAD_STORAGE_KEY) || "{}");}catch(e){threads = {};}
   try{analysisCache = JSON.parse(sessionStorage.getItem(ANALYSIS_STORAGE_KEY) || "{}");}catch(e){analysisCache = {};}
 }
 function hydrateEditionState(data){
   var suffix=JSON.stringify([data.editionId,data.pdfHash,data.sourceSha256,data.canonicalSourceSha256,data.prefix,data.levelCode,
-    (typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly)?"prepared-only-v1":"standard"]);
+    (typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly)?"prepared-only-v1":"standard"]);
   THREAD_STORAGE_KEY="noam-edition-threads-v1:"+suffix;
   ANALYSIS_STORAGE_KEY="noam-edition-analysis-v1:"+suffix;
   try{threads=JSON.parse(sessionStorage.getItem(THREAD_STORAGE_KEY)||"{}");}catch(e){threads={};}
@@ -5406,7 +5400,7 @@ function closeNoamPanel(){
   if (panel.contains(document.activeElement)){document.activeElement.blur();}
   panel.classList.add("hidden");
   if (wasOpen && !mobileLayout.matches){setPdfZoom(.7);}
-  fab.classList.toggle("hidden",!manifestReady);
+  fab.classList.toggle("hidden",!manifestReady||!hintExercises.length);
   fab.setAttribute("aria-expanded","false");
   syncMobilePanel();
   var target=panelReturnFocus && panelReturnFocus.isConnected ? panelReturnFocus : fab;
@@ -5415,6 +5409,7 @@ function closeNoamPanel(){
 
 closePanelButton.addEventListener("click", closeNoamPanel);
 fab.addEventListener("click", function(){
+  if (!manifestReady || !hintExercises.length){return;}
   if (!panel.classList.contains("hidden")){return;}
   openNoamPanel();
   if (selectedExercise){ renderNoamChat(); }
@@ -5433,6 +5428,7 @@ panelBack.addEventListener("click", function(){
   renderExercisePicker();
 });
 
+var hintExercises=[];
 var noamManifestLoadVersion=0;
 function loadStaticManifest(){
   var loadVersion=++noamManifestLoadVersion,requestedSearch=location.search;
@@ -5502,22 +5498,31 @@ function loadStaticManifest(){
         document.body.dataset.noamAiGrade=String(g);
         document.dispatchEvent(new Event("noam-companion-gradechange"));
       }
-      manifest = data;
-      manifestReady = true;
-      fab.classList.remove("hidden");
-      renderManifestPins();
-      // Start the public, source-bound three-hint catalog read before a click.
-      if (window.NoamCuratedHints&&typeof window.NoamCuratedHints.prefetch==="function"){
-        window.NoamCuratedHints.prefetch(data).then(function(){
-          if(manifest!==data||typeof noamReconcilePreparedHints!=="function"){return;}
+      // Keep the entire manifest intact for the binding and printed markers.
+      // Only expose exercises after their Supabase rows have passed validation.
+      var bank=window.NoamCuratedHints;
+      if(!bank||typeof bank.prefetch!=="function"||typeof bank.get!=="function"){return null;}
+      return bank.prefetch(data).then(function(){
+        if(!isCurrentLoad()){return null;}
+        manifest=data;
+        manifestReady=true;
+        hintExercises=data.exercises.filter(function(exercise){return !!bank.get(data,exercise.id);});
+        if(typeof noamReconcilePreparedHints==="function"){
           var changed=false;
           data.exercises.forEach(function(exercise){
             if(threads[exercise.id]&&noamReconcilePreparedHints(data,exercise,threads[exercise.id])){changed=true;}
           });
           if(changed){saveNoamState();if(selectedExercise){renderNoamChat();}}
-        });
-      }
-      return data;
+        }
+        if(hintExercises.length){
+          fab.classList.remove("hidden");
+          var toggle=document.getElementById("noamAiToggle"),help=document.getElementById("noamAiHelp");
+          if(toggle){toggle.hidden=false;}
+          if(help){help.hidden=false;}
+        }
+        renderManifestPins();
+        return data;
+      });
     })
     .catch(function(error){
       console.warn("NOAM STATIC MANIFEST:", error);
@@ -5696,6 +5701,7 @@ function renderManifestPins(){
   pdfPages.querySelectorAll(".noam-exercise-pin, .noam-report-pin")
     .forEach(function(button){ button.remove(); });
 
+  // A missing hint must never remove the independent worksheet report action.
   var groups = buildManifestPinGroups(manifest.exercises, narrow);
   if (narrow){
     var groupsByPage = Object.create(null);
@@ -5746,7 +5752,8 @@ function renderManifestPins(){
     });
   }
   groups.forEach(function(group){
-    var exercise = group.exercises[0];
+    var offered = group.exercises.filter(function(item){return hintExercises.indexOf(item)!==-1;});
+    var exercise = offered[0] || group.exercises[0];
     var pin = noamPrintedPin(exercise);
     var pageNumber = Number(pin.page || 0);
     var pageElement = pdfPages.querySelector('.pdf-page[data-page="' + pageNumber + '"]');
@@ -5766,51 +5773,48 @@ function renderManifestPins(){
       ? "calc(100% + 26px)"
       : "clamp(16px, calc(" + (pinX*100) + "% + 52px), calc(100% - 16px))";
 
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "noam-exercise-pin" + (narrow ? " noam-question-pin" : "");
-    button.textContent = "🤖";
-    button.style.left = pinLeft;
-    button.style.top = narrow ? group.top + "px" : (Math.max(.02,Math.min(.98,Number(pin.y)||.2))*100) + "%";
-    button.dataset.exerciseId = exercise.id;
-    button.dataset.questionKey = group.questionKey;
-    button.dataset.questionKeys = (group.questionKeys || [group.questionKey]).join(" ");
-    button.dataset.exerciseIds = group.exercises.map(function(item){ return item.id; }).join(" ");
-    button.dataset.label = narrow && group.exercises.length > 1
-      ? manifestPinQuestionLabel(group.exercises) + " · בחירת שאלה וסעיף · רמזי"
-      : exerciseLabel(exercise) + " · העזר ברמזי";
-    button.setAttribute("aria-label", button.dataset.label);
-    var active = selectedExercise
-      ? group.exercises.some(function(item){ return item.id === selectedExercise.id; })
-      : !selectedPin && (group.questionKeys || [group.questionKey]).some(function(key){ return activeQuestionKeys.indexOf(key) !== -1; });
-    if (active){ button.classList.add("is-active"); selectedPin = button; }
-    button.addEventListener("click", function(event){
-      event.preventDefault();
-      event.stopPropagation();
-      if (narrow && group.exercises.length > 1){
-        renderNoamQuestionParts(group.exercises, button);
-      }else{
-        selectManifestExercise(exercise, button);
-      }
-    });
-    pageElement.appendChild(button);
+    var pinTop = narrow ? group.top + "px" : (Math.max(.02,Math.min(.98,Number(pin.y)||.2))*100) + "%";
+    if (offered.length){
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "noam-exercise-pin" + (narrow ? " noam-question-pin" : "");
+      button.textContent = "?";
+      button.style.left = pinLeft;
+      button.style.top = pinTop;
+      button.dataset.exerciseId = exercise.id;
+      button.dataset.questionKey = group.questionKey;
+      button.dataset.questionKeys = (group.questionKeys || [group.questionKey]).join(" ");
+      button.dataset.exerciseIds = offered.map(function(item){ return item.id; }).join(" ");
+      button.dataset.label = narrow && offered.length > 1
+        ? manifestPinQuestionLabel(offered) + " · בחירת שאלה וסעיף לרמז"
+        : exerciseLabel(exercise) + " · פתיחת רמז";
+      button.setAttribute("aria-label", button.dataset.label);
+      var active = selectedExercise
+        ? offered.some(function(item){ return item.id === selectedExercise.id; })
+        : !selectedPin && (group.questionKeys || [group.questionKey]).some(function(key){ return activeQuestionKeys.indexOf(key) !== -1; });
+      if (active){ button.classList.add("is-active"); selectedPin = button; }
+      button.addEventListener("click", function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        if (narrow && offered.length > 1){
+          renderNoamQuestionParts(offered, button);
+        }else{
+          selectManifestExercise(exercise, button);
+        }
+      });
+      pageElement.appendChild(button);
+    }
     var report = document.createElement("button");
     report.type = "button";
     report.className = "noam-report-pin" + (group.reportBefore ? " noam-report-before" : "");
     report.textContent = "";
-    var ramziMark = document.createElement("img");
-    ramziMark.className = "exact-ramzi-pin";
-    ramziMark.src = "design-exact/assets/avatar/ramzi-A-idle.svg";
-    ramziMark.alt = "";
-    ramziMark.setAttribute("aria-hidden", "true");
-    ramziMark.draggable = false;
-    report.appendChild(ramziMark);
     report.style.left = narrow
       ? "calc(100% + 26px)"
       : "calc(" + pinLeft + (group.reportBefore ? " - 40px)" : " + 40px)");
-    report.style.top = narrow ? (group.top + 48) + "px" : button.style.top;
+    report.style.top = narrow && offered.length ? (group.top + 48) + "px" : pinTop;
     report.dataset.exerciseId = exercise.id;
-    report.dataset.exerciseIds = button.dataset.exerciseIds;
+    report.dataset.exerciseIds = group.exercises.map(function(item){return item.id;}).join(" ");
+    if (!offered.length){report.dataset.reportOnly="true";}
     report.dataset.label = "יש הערה על השאלה?";
     report.setAttribute("aria-label", "דיווח על " + (group.exercises.length > 1
       ? manifestPinQuestionLabel(group.exercises) + " · בחירת שאלה וסעיף"
@@ -5821,8 +5825,8 @@ function renderManifestPins(){
       showFeedbackPicker(group.exercises);
     });
     pageElement.appendChild(report);
-    if (focusedPinId && button.dataset.exerciseIds.split(" ").indexOf(focusedPinId)!==-1){
-      (focusedReport ? report : button).focus({preventScroll:true});
+    if (focusedPinId && report.dataset.exerciseIds.split(" ").indexOf(focusedPinId)!==-1){
+      (focusedReport || !offered.length ? report : button).focus({preventScroll:true});
     }
   });
 }
@@ -5846,6 +5850,7 @@ if (window.MutationObserver){
 }
 
 function selectManifestExercise(exercise, pin){
+  if(!manifestReady||hintExercises.indexOf(exercise)===-1){return;}
   clearNoamAnnouncement();
   panelBody.classList.remove("is-previewing");
   selectedExercise = exercise;
@@ -5890,20 +5895,20 @@ function renderExercisePicker(){
     return;
   }
 
-  var buttons = manifest.exercises.map(function(exercise){
+  var buttons = hintExercises.map(function(exercise){
     return '<button type="button" data-exercise-id="' + escAttr(exercise.id) +
       '" aria-label="' + escAttr(exerciseLabel(exercise)) + '">' +
       esc(exercise.part ? (exercise.q + exercise.part) : String(exercise.q)) + '</button>';
   }).join("");
 
   panelBody.innerHTML =
-    '<p class="step-title">בחרו שאלה או לחצו על 🤖 ליד הסעיף בדף</p>' +
+    '<p class="step-title">בחרו שאלה או לחצו על סימן השאלה ליד הסעיף בדף</p>' +
     '<div class="noam-question-list">' + buttons + '</div>';
 
   panelBody.querySelectorAll("[data-exercise-id]").forEach(function(button){
     button.addEventListener("click",function(){
       var id = button.getAttribute("data-exercise-id");
-      var exercise = manifest.exercises.find(function(item){ return item.id===id; });
+      var exercise = hintExercises.find(function(item){ return item.id===id; });
       if (exercise){ selectManifestExercise(exercise,null); }
     });
   });
@@ -5955,7 +5960,7 @@ function addTranscriptBubble(container, role, text, kind, visual, message, threa
   var content = document.createElement("span");
   var speaker = document.createElement("span");
   speaker.className = "noam-sr-only";
-  speaker.textContent = role === "user" ? "השאלה שלך: " : "רמזי: ";
+  speaker.textContent = role === "user" ? "השאלה שלך: " : "רמז: ";
   bubble.appendChild(speaker);
   content.textContent = role === "assistant" ? noamStripMarkdownEmphasis(text) : text;
   bubble.appendChild(content);
@@ -5965,7 +5970,7 @@ function addTranscriptBubble(container, role, text, kind, visual, message, threa
     retry.className="noam-retry-action";
     retry.textContent=noamRetryActionLabel(message);
     retry.addEventListener("click",function(){
-      if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){locateSelectedExercise();return;}
+      if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){locateSelectedExercise();return;}
       // A successful catalog miss has no retryable request. Let the student
       // choose an additional question; focusing the composer sends nothing.
       if(message.answerErrorCode==="PREPARED_HINT_MISSING"){
@@ -6415,7 +6420,7 @@ function renderPreparedEditionChat(){
       '<button type="button" class="noam-link-button" id="noamLocate">הצג בדף</button></div>'+
     '<p style="margin:4px 0;font-size:14px">בואו נתקדם צעד אחד בכל פעם. כאן מחכים לכם רמזים מוכנים שנבדקו.</p>'+
     '<div class="noam-input-actions" style="flex:none"><button type="button" class="noam-action primary" id="noamHint">רמז</button></div>'+
-    '<div class="noam-transcript" id="noamTranscript" role="log" aria-label="הרמזים של רמזי" tabindex="-1"></div>';
+    '<div class="noam-transcript" id="noamTranscript" role="log" aria-label="רמזים לסעיף" tabindex="-1"></div>';
   var transcript=document.getElementById("noamTranscript");
   thread.messages.forEach(function(message){
     addTranscriptBubble(transcript,message.role,message.text,message.kind||"",null,message,thread);
@@ -6432,7 +6437,7 @@ function renderPreparedEditionChat(){
 }
 
 function renderNoamChat(){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){return renderPreparedEditionChat();}
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){return renderPreparedEditionChat();}
   if (!selectedExercise){ return renderExercisePicker(); }
   hideNoamGlossaryPopover();
   activeGlossaryEntryId=null;
@@ -6544,7 +6549,7 @@ function renderNoamChat(){
   if (!thread.messages.length&&!busy){ transcript.classList.add("is-empty"); }
   if (busy){
     var thinkingText=pendingExerciseId===selectedExercise.id
-      ? "רמזי חושב…"
+      ? "טוענים רמז…"
       : "רמזי עדיין חושב על הסעיף הקודם…";
     var thinking=addTranscriptBubble(transcript,"assistant",thinkingText,"");
     var thinkingBubble=thinking.querySelector(".noam-bubble");
@@ -9522,7 +9527,7 @@ function noamDrawingHintTopic(prefix,title){
   return '';
 }
 function noamPageAllowsDrawingHint(){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){return false;}
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){return false;}
   var prefix='',title='';
   if(typeof manifest!=='undefined'&&manifest){
     if(manifest.prefix){prefix=manifest.prefix;}
@@ -10027,7 +10032,7 @@ function noamDiagramSourceInput(exercise){
 }
 
 function postNoamDiagramStatus(jobId){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){
     var blocked=new Error("בדף הזה זמינים רמזים מוכנים בלבד.");blocked.code="PREPARED_HINTS_ONLY";return Promise.reject(blocked);
   }
   var controller=("AbortController" in window)?new AbortController():null;
@@ -10218,7 +10223,7 @@ function noamAnswerUnderstood(reply){
   thread.messages.push({role:"user",text:"הבנתי",kind:"",understood:true},{role:"assistant",text:text,kind:"",understood:true});
   thread.messages=thread.messages.slice(-60);
   saveNoamState();renderNoamChat();
-  announceNoam(exerciseLabel(selectedExercise) + ". רמזי: " + text);
+  announceNoam(exerciseLabel(selectedExercise) + ". רמז: " + text);
   return true;
 }
 // The exact-viewer adapter is a separate script; expose bounded commands only.
@@ -10281,7 +10286,7 @@ function noamPreparedHint(exercise,thread,hintIndex,operation){
     var set=bank.get(source,exercise.id);
     if(!set||!Array.isArray(set.hints)||set.hints.length!==3||!set.revision){
       if(typeof bank.status==="function"&&bank.status(source,exercise.id)==="missing"){
-        var missing=new Error((typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly)
+        var missing=new Error((typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly)
           ? "עדיין אין רמז מוכן ומאושר לסעיף הזה."
           : "עדיין אין רמז מוכן ומאושר לסעיף הזה. אפשר לכתוב שאלה נוספת לרמזי.");
         missing.code="PREPARED_HINT_MISSING";throw missing;
@@ -10298,7 +10303,7 @@ function noamPreparedHint(exercise,thread,hintIndex,operation){
 }
 
 function askNoam(helpKind,studentMessage){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly&&helpKind!=="hint"){return;}
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly&&helpKind!=="hint"){return;}
   if (!selectedExercise||busy){return;}
   var requestFocusId = panelBody.contains(document.activeElement) ? document.activeElement.id : "";
   if (helpKind==="free_question"){delete noamDrafts[selectedExercise.id];}
@@ -10385,7 +10390,7 @@ function askNoam(helpKind,studentMessage){
   pendingExerciseId=exercise.id;
   saveNoamState();setNoamBusy(true);renderNoamChat();
   restoreNoamChatFocus(requestFocusId);
-  announceNoam("רמזי מכין תשובה עבור " + exerciseLabel(exercise) + ".");
+  announceNoam("טוענים רמז עבור " + exerciseLabel(exercise) + ".");
 
   var attachments=(typeof currentAttachments==="function")?currentAttachments().slice():[];
   if(helpKind==="hint"){
@@ -10401,7 +10406,7 @@ function askNoam(helpKind,studentMessage){
       thread.history=thread.history.slice(-8);thread.messages=thread.messages.slice(-60);
       thread.hintIndex=hintIndex+1;
       saveNoamState();operation.complete();renderNoamChat();
-      if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+". רמזי: "+answer);}
+      if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+". רמז: "+answer);}
     }).catch(failOperation);
     return;
   }
@@ -10485,14 +10490,14 @@ function askNoam(helpKind,studentMessage){
       if(helpKind==="hint"&&!attachments.length&&!visual){
         noamAttachSourceHint(exercise,thread,deliveredMessage,{answer:answer,studentMessage:visible,helpKind:helpKind,hintIndex:hintIndex});
       }
-      if (selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise) + ". רמזי: " + answer);}
+      if (selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise) + ". רמז: " + answer);}
     })
     .catch(failOperation);
   }catch(error){failOperation(error);}
 }
 
 function noamRetryActionLabel(message){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){return "חזרה לדף";}
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){return "חזרה לדף";}
   var code=String(message&&message.answerErrorCode||"");
   var text=String(message&&message.text||"");
   if(code==="PREPARED_HINT_MISSING"){return "כתבו שאלה נוספת";}
@@ -10529,7 +10534,7 @@ function noamPrepareOperationClient(operation){
   return noamOperationClient(operation).then(function(client){operation.check();return client.prepare();});
 }
 function postJson(endpoint,payload,operation){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){
     var blocked=new Error("בדף הזה זמינים רמזים מוכנים בלבד.");blocked.code="PREPARED_HINTS_ONLY";return Promise.reject(blocked);
   }
   if(operation){operation.check();}
@@ -10540,7 +10545,7 @@ function postJson(endpoint,payload,operation){
 }
 
 function ensureNoamBotClient(){
-  if(typeof elementaryPreparedHintsOnly!=="undefined"&&elementaryPreparedHintsOnly){
+  if(typeof preparedHintsOnly!=="undefined"&&preparedHintsOnly){
     var blocked=new Error("בדף הזה זמינים רמזים מוכנים בלבד.");blocked.code="PREPARED_HINTS_ONLY";return Promise.reject(blocked);
   }
   if (noamBotClient){return Promise.resolve(noamBotClient);}
@@ -10640,11 +10645,7 @@ if (!aiReady){
   fab.classList.add("hidden");
   panel.style.display="none";
 }else{
-  document.getElementById("noamAiToggle").hidden = false;
-  document.getElementById("noamAiHelp").hidden = elementaryPreparedHintsOnly;
-  fab.classList.remove("hidden");
   loadWorksheetQuestions();
-  loadNoamGlossaryFeed();
 }
 
 /* ESCAPE HTML */
@@ -10685,7 +10686,6 @@ function esc(s){
 
 <script src="noam-learning-core.js?v=20260908-1" defer></script>
 <script src="noam-learning-boot.js?v=20261204-site-account-1" defer></script>
-<script src="ramzi/ramzi-avatar.js"></script>
 <script id="exact-viewer-adapter">
 /* Presentation adapter only. The preceding released scripts retain ownership
    of question selection, answers, PDF rendering, storage, and request timing. */
@@ -10712,7 +10712,7 @@ function esc(s){
   tabs.className='exact-mobile-tabs';tabs.setAttribute('role','tablist');
   tabs.setAttribute('aria-label','מעבר בין הדף לעזרה');
   tabs.innerHTML='<button type="button" role="tab" id="exactPaperTab" aria-controls="exactPaperPane" aria-selected="true">דף העבודה</button>'+
-    '<button type="button" role="tab" id="exactHelpTab" aria-controls="exactHelpPane" aria-selected="false" tabindex="-1">עזרה מרמזי</button>';
+    '<button type="button" role="tab" id="exactHelpTab" aria-controls="exactHelpPane" aria-selected="false" tabindex="-1">רמזים</button>';
   header.after(tabs);
   var pageTab=tabs.children[0],helpTab=tabs.children[1];
   paper.id='exactPaperPane';paper.setAttribute('role','tabpanel');paper.setAttribute('aria-labelledby','exactPaperTab');
@@ -10726,7 +10726,7 @@ function esc(s){
       aiToggle.setAttribute('aria-pressed',next?'true':'false');
       if(next){aiToggle.removeAttribute('aria-describedby');}
       else if(!document.getElementById('noamAiHelp').hidden){aiToggle.setAttribute('aria-describedby','noamAiHelp');}
-      aiToggle.textContent=next?'חזרה לדף הנקי':'פתרו באמצעות Noam AI';
+      aiToggle.textContent=next?'חזרה לדף הנקי':'רמזים לדף';
     }
     if(!next&&!panel.classList.contains('hidden')){
       close.click();
@@ -10739,6 +10739,7 @@ function esc(s){
   }
   if(aiToggle){
     aiToggle.addEventListener('click',function(){
+      if(aiToggle.hidden){return;}
       var turningOff=body.classList.contains('noam-ai-on');
       setAiMode(!turningOff);
       if(!turningOff&&panel.classList.contains('hidden')){fab.click();}
@@ -11044,7 +11045,7 @@ function esc(s){
     group.className='ramzi-check';
     group.dir='rtl';
     group.setAttribute('role','group');
-    group.setAttribute('aria-label','אחרי ההסבר של רמזי');
+    group.setAttribute('aria-label','משוב על הרמז');
     function button(kind,className,label){
       var el=document.createElement('button');
       el.type='button';
@@ -11187,7 +11188,7 @@ function esc(s){
         bubble.className='noam-bubble';
         var speaker=document.createElement('span');
         speaker.className='noam-sr-only';
-        speaker.textContent=role==='user'?'השאלה שלך: ':'רמזי: ';
+        speaker.textContent=role==='user'?'השאלה שלך: ':'רמז: ';
         var content=document.createElement('span');
         content.textContent=text;
         bubble.append(speaker,content);
@@ -11276,7 +11277,7 @@ function esc(s){
     transcript.querySelectorAll('.noam-bubble.thinking').forEach(function(bubble){
       /* The header avatar alone carries the thinking state. */
       var content=bubble.querySelector('span:not(.noam-sr-only):not(.noam-thinking-dots)');
-      if(content&&content.textContent==='נועם AI חושב…'){content.textContent='רמזי חושב…';}
+      if(content&&content.textContent==='נועם AI חושב…'){content.textContent='טוענים רמז…';}
     });
     var rows=Array.from(transcript.querySelectorAll('.noam-row'));
     rows.forEach(function(row,index){
@@ -11340,7 +11341,7 @@ function esc(s){
     title.textContent='במה לעזור ב'+(name||'שאלה')+'?';
     var note=document.createElement('p');
     note.className='exact-empty-note';
-    note.textContent='אפשר להתחיל ברמז, או לכתוב מה ניסיתם.';
+    note.textContent='לחצו על ״רמז״ כדי להתחיל.';
     box.append(title,note);
     transcript.appendChild(box);
   }
@@ -11515,6 +11516,7 @@ function esc(s){
     /* One tab stop per question (the hit). Pins stay clickable, and report
        is offered from the panel so the page is not a tab flood. */
     document.querySelectorAll('.noam-exercise-pin, .noam-report-pin').forEach(function(pin){
+      if(pin.dataset.reportOnly){return;}
       pin.tabIndex=-1;
       pin.setAttribute('aria-hidden','true');
     });
@@ -11524,8 +11526,8 @@ function esc(s){
   function questionHitName(pin){
     var raw=(pin&&pin.dataset.label)||'';
     var match=raw.match(/(שאלה|שאלות)\s+(\d[\d,\s]*?)(?=\s*·|$)(?:\s*·\s*סעיף\s+([^·]+))?/);
-    if(!match){return 'פתיחת רמזי לשאלה';}
-    var name='פתיחת רמזי ל'+match[1]+' '+match[2].replace(/[\s,]+$/,'').trim();
+    if(!match){return 'פתיחת רמז לשאלה';}
+    var name='פתיחת רמז ל'+match[1]+' '+match[2].replace(/[\s,]+$/,'').trim();
     if(match[3]){name+=' סעיף '+match[3].trim();}
     return name;
   }
@@ -11798,12 +11800,12 @@ function esc(s){
     if(narrow&&open){
       if(header.parentNode!==panelIn){panelIn.prepend(header,tabs);}
       bar.inert=true;paper.inert=true;
-      setAttr(panel,'aria-label','רמזי, עזרה בדף העבודה');
+      setAttr(panel,'aria-label','רמזים לדף העבודה');
       ['.nl-viewer-progress','#noam-accessibility'].forEach(function(selector){var el=document.querySelector(selector);if(el){el.inert=true;}});
     }else{
       if(header.parentNode!==body){homeAnchor.after(header,tabs);}
       bar.inert=false;paper.inert=false;
-      setAttr(panel,'aria-label','רמזי, עזרה בדף העבודה');
+      setAttr(panel,'aria-label','רמזים לדף העבודה');
       if(!narrow){panel.removeAttribute('role');panel.removeAttribute('aria-modal');}
       ['.nl-viewer-progress','#noam-accessibility'].forEach(function(selector){var el=document.querySelector(selector);if(el){el.inert=false;}});
       if(narrow&&previousOpen&&(document.activeElement===body||panel.contains(document.activeElement))){pageTab.focus({preventScroll:true});}
@@ -11828,7 +11830,7 @@ function esc(s){
     var label=document.querySelector('label[for="noamQuestion"]');
     if(label){text(label,'הודעה לרמזי');}
     var mood=currentMood(),mode=motionMode();
-    text(status,mood==='thinking'?'רמזי חושב…':mood==='error'?'לא הצלחתי לקבל תשובה':mood==='hint'?'יש רמז חדש':mood==='success'?'התשובה נכונה':'רמזים והסברים במתמטיקה');
+    text(status,mood==='thinking'?'טוענים רמז…':mood==='error'?'לא הצלחתי לקבל תשובה':mood==='hint'?'יש רמז חדש':mood==='success'?'התשובה נכונה':'רמזים מוכנים שנבדקו');
     document.querySelectorAll('.exact-ramzi-avatar ramzi-avatar, .panel-head ramzi-avatar').forEach(function(avatar){
       if(avatar.getAttribute('mood')!==mood){avatar.setAttribute('mood',mood);}
       var headerSize=32;
@@ -12041,7 +12043,7 @@ function esc(s){
 
 })();
 </script>
-<script src="noam-site-companion.js?v=20261130-middle-grades" defer></script>
+<script src="noam-site-companion.js?v=20261214-stored-hints" defer></script>
 <script src="/site-account.js?v=20261205-g1" defer></script>
 </body>
 </html>

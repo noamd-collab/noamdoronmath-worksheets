@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withStoredHintCopy } from '../lib/storedHintCopy';
 import GradeLoopPlayer from './GradeLoopPlayer.astro';
 import PrisaMonthIndex from './PrisaMonthIndex.astro';
 import '../styles/exact-grade.css';
@@ -20,7 +21,7 @@ interface Props {
   grade: GradeHubGrade;
 }
 const { grade } = Astro.props;
-const hub = loadGradeHub(grade);
+const hub = withStoredHintCopy(loadGradeHub(grade));
 const siblings = siblingGradeHubLinks(grade);
 /* The reference has one nine-grade strip. Keep every existing destination. */
 const otherFamilySiblings = siblingGradeHubLinks(grade <= 6 ? 7 : 1);

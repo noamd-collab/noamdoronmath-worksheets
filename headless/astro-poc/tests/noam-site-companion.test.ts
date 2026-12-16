@@ -259,7 +259,7 @@ describe('Noam AI model role', () => {
     assert.equal(body.enable_thinking, false);
     assert.equal(body.stream, false);
     assert.ok(body.messages[0].content.startsWith(SYSTEM_PROMPT));
-    assert.match(SYSTEM_PROMPT, /אתה לא רמזי/);
+    assert.match(SYSTEM_PROMPT, /רק רמזים שמורים/);
     assert.match(SYSTEM_PROMPT, /אסור לך לתת רמז/);
     const huge = 'א'.repeat(5000);
     const capped = qwenRequestBody(
@@ -333,7 +333,7 @@ describe('Noam AI model role', () => {
     assert.equal(result.answer.includes('evil.example'), false);
   });
 
-  it('points a worksheet solve request to Ramzi and does not call the model', async () => {
+  it('points a worksheet solve request to stored hints without a chat action or model call', async () => {
     assert.equal(isWorksheetSolveRequest('worksheet', 'תן לי רמז'), true);
     assert.equal(isWorksheetSolveRequest('home', 'תן לי רמז'), false);
     let called = 0;
@@ -342,9 +342,9 @@ describe('Noam AI model role', () => {
       { catalog, apiKey: 'server-side', fetch: async () => { called += 1; return { ok: false }; } }
     );
     assert.equal(called, 0);
-    assert.equal(result.source, 'ramzi-redirect');
-    assert.match(result.answer, /רמזי/);
-    assert.equal(result.primary.action, 'ramzi');
+    assert.equal(result.source, 'stored-hints');
+    assert.match(result.answer, /רמז שמור/);
+    assert.equal(result.primary, null);
     assert.equal(result.chips.length, 0);
     assert.equal(result.links.length, 0);
     assert.equal(isWorksheetSolveRequest('worksheet', 'יש דף פתרונות לכיתה ה?'), false);
@@ -419,8 +419,8 @@ describe('Noam AI starters and client guard', () => {
     assert.ok(client.includes('panel.parentNode === parent'));
     assert.ok(client.includes('panelFocused()'));
     assert.ok(client.includes('noam_site_companion') === false);
-    assert.ok(client.includes('if (!modeOn && toggle) toggle.click()'));
-    assert.ok(client.includes('exactHelpTab'));
+    assert.doesNotMatch(client, /openRamzi|exactHelpTab|noam-site-companion-ramzi|עזרה מרמזי/);
+    assert.ok(client.includes('showResult({ answer: STORED_HINTS_TEXT })'));
     assert.ok(client.includes('getBoundingClientRect()'));
     assert.equal(client.includes('font-size:14px'), false);
     assert.ok(client.includes('#noam-site-companion-form{width:100%;gap:4px;box-sizing:border-box;padding-inline-end:46px}'));

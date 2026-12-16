@@ -66,7 +66,7 @@
   var FALLBACK = "נועם AI לא זמין כרגע. לא הצגתי הצעה מומצאת. נסו שוב בעוד רגע.";
   var SITE_FONT = "Heebo,'Arial Hebrew',Arial,sans-serif";
   var EXPORT_NOTE = "במקרה פירוק לגורמים לכיתה ט׳ רמה א׳, אפשר לסמן את השאלות שנבחרו על דף המקור המלא, או להדפיס דף מצומצם שנחתך מאותו מקור עם ההוראה והנוסח המקוריים.";
-  var RAMZI_TEXT = "עזרה בפתרון השאלה שייכת לרמזי, עוזר הלמידה בדף העבודה. לחצו על «עזרה מרמזי». נועם AI מכוון באתר ולא נותן רמז לפתרון.";
+  var STORED_HINTS_TEXT = "בדף העבודה אפשר לקרוא רמז שמור ליד סעיף שמסומן בכפתור רמז. נועם AI עוזר למצוא דפים באתר.";
   var SOLVE_REQUEST = /רמז|לפתור|תפתור|מה התשובה|איך פותרים|הדרך לפתרון|\bhint\b|\bsolve\b|the answer/i;
   var botClientPromise = null;
   var avatarSrc = (script && script.getAttribute("data-avatar")) || "/design-exact/assets/avatar/ramzi-A-idle.svg";
@@ -219,8 +219,8 @@
     "#noam-site-companion-close,#noam-ai-expand,#noam-ai-collapse{box-sizing:border-box;min-width:44px;min-height:44px;height:44px;border:2px solid #22305a;border-radius:10px;background:#fff;color:#22305a;padding:4px 8px;cursor:pointer}",
     "#noam-site-companion-close{width:44px;padding:0;flex:none}",
     "#noam-site-companion-answer{margin:0;flex:none;font-size:16px;line-height:1.35;min-height:1.35em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
-    "#noam-site-companion-primary,#noam-site-companion-ramzi{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px;border-radius:10px;background:#2a7c7a;color:#fff;text-decoration:none;border:2px solid #22305a;cursor:pointer}",
-    "#noam-site-companion-primary[hidden],#noam-site-companion-ramzi[hidden],#noam-ai-expand[hidden],#noam-ai-collapse[hidden],#noam-site-companion-details[hidden],#noam-site-companion-more[hidden]{display:none!important}",
+    "#noam-site-companion-primary{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px;border-radius:10px;background:#2a7c7a;color:#fff;text-decoration:none;border:2px solid #22305a;cursor:pointer}",
+    "#noam-site-companion-primary[hidden],#noam-ai-expand[hidden],#noam-ai-collapse[hidden],#noam-site-companion-details[hidden],#noam-site-companion-more[hidden]{display:none!important}",
     "#noam-site-companion-chips{display:flex;flex-wrap:wrap;gap:6px}",
     "#noam-site-companion-chips a,#noam-site-companion-chips button{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px;border:2px solid #22305a;border-radius:999px;background:#fff;color:#22305a;text-decoration:none;cursor:pointer}",
     "#noam-site-companion-details{margin:0;font-size:16px;font-weight:500;line-height:1.35;overflow:auto;white-space:pre-wrap}",
@@ -234,7 +234,7 @@
     "#noam-site-companion-panel.is-compact header,#noam-site-companion-panel.is-compact #noam-site-companion-form{flex:none}",
     "#noam-site-companion-panel.is-compact #noam-site-companion-answer{order:1}",
     "#noam-site-companion-panel.is-compact #noam-site-companion-form{order:2}",
-    "#noam-site-companion-panel.is-compact #noam-site-companion-primary,#noam-site-companion-panel.is-compact #noam-site-companion-ramzi{order:3}",
+    "#noam-site-companion-panel.is-compact #noam-site-companion-primary{order:3}",
     "#noam-site-companion-panel.is-compact #noam-site-companion-chips{order:4}",
     "#noam-site-companion-panel.is-compact #noam-site-companion-more{order:5}",
     ".compact-dropped{display:none!important}",
@@ -245,12 +245,12 @@
     "#noam-site-companion-panel.is-compact.is-tight h2{font-size:16px;line-height:1.3}",
     "#noam-site-companion-panel.is-compact.is-teacher #noam-site-companion-answer{-webkit-line-clamp:1}",
     "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-answer{font-size:16px;-webkit-line-clamp:1;min-height:0;box-sizing:border-box;padding-inline-end:46px}",
-    "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-input,#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-form button,#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-primary,#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-ramzi{font-size:16px}",
+    "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-input,#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-form button,#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-primary{font-size:16px}",
     "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-form{width:100%;gap:4px;box-sizing:border-box;padding-inline-end:46px}",
     "#noam-site-companion-panel.is-compact.is-xtight #noam-site-companion-form{padding-inline-end:0}",
     "#noam-site-companion-panel.is-compact.is-tight.has-answer #noam-site-companion-form{padding-inline-end:0}",
     "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-form button{padding:0 6px}",
-    "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-primary,#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-ramzi{padding-inline-end:48px}",
+    "#noam-site-companion-panel.is-compact.is-tight #noam-site-companion-primary{padding-inline-end:48px}",
     "#noam-site-companion-panel.is-compact.is-xtight{padding:0;gap:0}",
     "#noam-site-companion-panel.is-compact.is-xtight header{min-height:44px;padding-inline-end:0}",
     "#noam-site-companion-panel.is-compact.is-xtight #noam-site-companion-close{position:static}",
@@ -332,7 +332,6 @@
     '<button type="button" id="noam-site-companion-close" aria-label="סגירת נועם AI">×</button></header>' +
     '<p id="noam-site-companion-answer" aria-live="polite"></p>' +
     '<a id="noam-site-companion-primary" hidden></a>' +
-    '<button type="button" id="noam-site-companion-ramzi" hidden>עזרה מרמזי</button>' +
     '<div id="noam-site-companion-chips" role="group" aria-label="הצעות"></div>' +
     '<button type="button" id="noam-site-companion-more" aria-expanded="false" aria-controls="noam-site-companion-details">עוד פרטים</button>' +
     '<p id="noam-site-companion-details" hidden tabindex="0"></p>' +
@@ -346,7 +345,6 @@
 
   var answerEl = document.getElementById("noam-site-companion-answer");
   var primaryEl = document.getElementById("noam-site-companion-primary");
-  var ramziEl = document.getElementById("noam-site-companion-ramzi");
   var chipsEl = document.getElementById("noam-site-companion-chips");
   var moreEl = document.getElementById("noam-site-companion-more");
   var detailsEl = document.getElementById("noam-site-companion-details");
@@ -434,10 +432,8 @@
       : "מה לחפש באתר?";
     if (pageKind() === "worksheet") {
       primaryEl.hidden = true;
-      ramziEl.hidden = false;
       setChips(links.slice(0, 2));
     } else {
-      ramziEl.hidden = true;
       primaryEl.hidden = !links[0];
       if (links[0]) {
         primaryEl.href = links[0].href;
@@ -445,7 +441,7 @@
       }
       setChips(links.slice(1, 3));
     }
-    var details = "נועם AI מכוון לדפים קיימים. עזרה בפתרון שאלה נמצאת אצל רמזי.";
+    var details = "נועם AI עוזר למצוא דפים באתר.";
     if (pageKind() === "teachers") details += "\n" + EXPORT_NOTE;
     detailsEl.textContent = details;
     moreEl.hidden = false;
@@ -490,19 +486,18 @@
   function showResult(result) {
     stopThinking();
     hasAnswer = true;
+    // Older companion endpoints may still return the retired chat action.
+    if (result && (result.source === "ramzi-redirect" || (result.primary && result.primary.action === "ramzi"))) {
+      result = { answer: STORED_HINTS_TEXT };
+    }
     answerEl.textContent = (result && (result.answer || result.text)) || FALLBACK;
     var primary = result && result.primary;
-    if (primary && primary.action === "ramzi") {
-      primaryEl.hidden = true;
-      ramziEl.hidden = false;
-    } else if (primary && primary.href) {
-      ramziEl.hidden = true;
+    if (primary && primary.href) {
       primaryEl.hidden = false;
       primaryEl.href = primary.href;
       primaryEl.textContent = primary.label || primary.href;
     } else {
       primaryEl.hidden = true;
-      ramziEl.hidden = true;
     }
     setChips((result && result.chips) || []);
     detailsEl.textContent = (result && result.details) || answerEl.textContent;
@@ -541,7 +536,6 @@
     undrop(chipsEl);
     undrop(moreEl);
     undrop(primaryEl);
-    undrop(ramziEl);
     undrop(answerEl);
     var links = chipsEl.querySelectorAll("a, button");
     for (var i = 0; i < links.length; i++) undrop(links[i]);
@@ -563,10 +557,10 @@
     if (visibleChips === 0 || (!wide && !teacher)) drop(chipsEl);
     if (tight && !hasAnswer && !panel.classList.contains("is-thinking")) drop(answerEl);
     var order = teacher
-      ? [primaryEl, ramziEl, moreEl, answerEl]
+      ? [primaryEl, moreEl, answerEl]
       : tight && hasAnswer
-        ? [primaryEl, ramziEl, moreEl, chipsEl]
-        : [moreEl, chipsEl, primaryEl, ramziEl];
+        ? [primaryEl, moreEl, chipsEl]
+        : [moreEl, chipsEl, primaryEl];
     for (var n = 0; n < order.length; n++) {
       if (panel.scrollHeight <= panel.clientHeight + 1) return;
       drop(order[n]);
@@ -769,26 +763,6 @@
   });
   input.addEventListener("focus", function () { engage("input-focus"); });
   input.addEventListener("input", function () { engage("typing"); });
-  function openRamzi() {
-    var body = document.body;
-    var toggle = document.getElementById("noamAiToggle");
-    var modeOn = !!(body && body.classList.contains("noam-ai-on"));
-    if (!modeOn && toggle) toggle.click();
-    var help = document.getElementById("exactHelpTab");
-    var fab = document.getElementById("fab");
-    var narrow = window.innerWidth < 1000 || window.innerHeight < 640;
-    if (narrow && help && !help.disabled) help.click();
-    else if (fab) fab.click();
-    var ramziPanel = document.getElementById("panel");
-    if (!ramziPanel) return;
-    var box = ramziPanel.getBoundingClientRect();
-    if ((box.width < 8 || box.height < 8) && fab) fab.click();
-  }
-
-  ramziEl.addEventListener("click", function () {
-    openRamzi();
-    paintChrome(true);
-  });
   function botClientSrc() {
     var versioned = "noam-bot-client.js?v=20261101-sdk-lifecycle";
     var nodes = document.getElementsByTagName("script");
@@ -845,7 +819,7 @@
     input.value = "";
     input.focus();
     if (isLocalSolve(message)) {
-      showResult({ answer: RAMZI_TEXT, details: RAMZI_TEXT, primary: { action: "ramzi", label: "עזרה מרמזי" }, chips: [] });
+      showResult({ answer: STORED_HINTS_TEXT });
       return;
     }
     streaming = true;

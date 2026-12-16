@@ -125,7 +125,8 @@ function termDetails(doc: Document, entry: GlossaryEntry, glossary: Glossary) {
 }
 
 /** Highlight words in the visible hint and Ramzi's replies. Definitions open on demand. */
-export function mountSectionGlossary(host: HTMLElement, grade: number, observedElements: readonly HTMLElement[]): () => void {
+export function mountSectionGlossary(host: HTMLElement, grade: number, observedElements: readonly HTMLElement[],
+  {localOnly = false}: {localOnly?: boolean} = {}): () => void {
   const doc = host.ownerDocument;
   const glossary = (doc.defaultView as GlossaryWindow | null)?.NoamGlossary;
   host.hidden = true;
@@ -159,12 +160,12 @@ export function mountSectionGlossary(host: HTMLElement, grade: number, observedE
     observer.observe(element, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden']});
   }
   let active = true;
-  let load = feedLoads.get(doc);
-  if (!load) {
+  let load = localOnly ? undefined : feedLoads.get(doc);
+  if (!localOnly && !load) {
     load = loadApprovedAliases(doc.defaultView!, glossary);
     feedLoads.set(doc, load);
   }
-  void load.then(added => {
+  void load?.then(added => {
     if (added && active) {
       textMatches.clear();
       refresh();
