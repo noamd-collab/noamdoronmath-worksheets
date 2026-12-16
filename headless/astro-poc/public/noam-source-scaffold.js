@@ -59,7 +59,8 @@
       v = m.slice(1).map(function (s) { return number(s, 30); });
       var dep = v.every(function (x) { return x !== null; }) && boxDependency(q, part, pt, v);
       if (dep) found = spec('redistribution', 'לפני החלוקה מחדש', 'הקופסאות המקוריות והקופסה שנוספה מוצגות לפי הנתונים המפורשים. הכמות לאחר החלוקה השווה נשארה פתוחה.', { values: v, added: dep.added, dependencyItemIds: dep.dependencyItemIds });
-    } else if ((m = qt.match(/^בתחרות באולינג השתתפו שתי קבוצות\. בקבוצה א[׳'] (\d+) שחקנים, שהפילו בממוצע (\d+) פינים כל אחד\.$/))) {
+    } else if ((m = qt.match(/^בתחרות באולינג השתתפו שתי קבוצות\. בקבוצה א[׳'] (\d+) שחקנים, שהפילו בממוצע (\d+) פינים כל אחד\.$/) ||
+                    qt.match(/^שתי קבוצות באולינג השתתפו בכמה תחרויות\. בכל התחרויות היו בקבוצה א[׳'] אותם (\d+) שחקנים, והם הפילו בממוצע (\d+) פינים כל אחד\.$/))) {
       var second = pt.match(/^בתחרות הראשונה היו גם בקבוצה ב[׳'] (\d+) שחקנים, שהפילו בממוצע (\d+) פינים\. חשבו את הממוצע של כל (עשרת|\d+) השחקנים\.$/);
       v = second && [m[1], m[2], second[1], second[2]].map(function (s) { return number(s, 40); });
       if (v && v.every(function (x) { return x !== null && x > 0; }) && (second[3] === 'עשרת' ? 10 : number(second[3], 80)) === v[0] + v[2]) found = spec('group-averages', 'הנתונים של שתי הקבוצות', 'העמודות מציגות ממוצעים נתונים, ולא תוצאות של שחקנים יחידים. הממוצע המאוחד לא חושב.', { groups: [{ count: v[0], average: v[1] }, { count: v[2], average: v[3] }] });

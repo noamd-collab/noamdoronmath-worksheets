@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "66ef0771acb2a4641e39220f4c5862172025e3020402bc0adf33f1428f4520fd",
-  "answerSourceSha256": "6e64b61009ebd4ed196aa85db48d75b2b6f0cb4177d024357c2e7f593a0ed26d",
-  "nativeSha256": "8a8e84f43777f391233072762808cadc6ff8ca21116cfc6914dbf37f5a8b832b",
+  "sourceSha256": "7618dad6937affcd049eb0d6b22aae2622455abe891ec25ebaef3353bc0ff949",
+  "answerSourceSha256": "7618dad6937affcd049eb0d6b22aae2622455abe891ec25ebaef3353bc0ff949",
+  "nativeSha256": "25a380862c6147de6c1c1361929a6839be34f3ed204a03843569758bde701e90",
   "questions": {
     "1": {
       "id": "834b4889ead4449888960101f85053d4:1",
@@ -727,8 +727,8 @@
       "items": [
         {
           "label": "א",
-          "text": "בחרו יחידה חוזרת וכתבו באמצעותה את המכפלה.",
-          "answer": "$t=x^2−2x; (t+3)(t+7)$"
+          "text": "סמנו $t=x^2−2x$ וכתבו באמצעות $t$ את המכפלה.",
+          "answer": "$(t+3)(t+7)$"
         },
         {
           "label": "ב",

@@ -245,11 +245,20 @@ test('the plain answer files outside public/ are exactly the documents the sheet
   }
   const files = plainTeacherFiles();
   const answers = files.filter((file) => file.kind === 'answer-pdf');
-  assert.equal(answers.length, 120);
+  // Twelve former supplements are now included in the corrected PDFs.
+  // The archived documents must stay outside the active seal set.
+  assert.equal(answers.length, 108);
   assert.equal(files.filter((file) => file.kind === 'word-bank').length, 1);
   const present = new Set(answers.map((file) => file.sha256));
   assert.deepEqual([...present].sort(), [...named].sort(), 'no document missing and no extra file');
-  assert.equal(named.size, 120);
+  assert.equal(named.size, 108);
+  const archived = readdirSync(join(app, 'teacher-files/archive/2026-12-10')).filter(name => name.endsWith('.pdf'));
+  assert.equal(archived.length, 12);
+  for (const name of archived) {
+    const id = name.slice(0, -4);
+    assert.equal(sha256(readFileSync(join(app, 'teacher-files/archive/2026-12-10', name))), id);
+    assert.equal(present.has(id), false, 'retired supplement should not be sealed for publication');
+  }
 });
 
 test('the committed public key seals, and the build step seals every input and removes old plain copies', async () => {

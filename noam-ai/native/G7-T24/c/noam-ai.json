@@ -22685,6 +22685,991 @@
    "svg": "figures/q15_head.svg",
    "question": "q15",
    "view": {
+    "width_px": 171.0,
+    "height_px": 133.5,
+    "unit_px": 1.0,
+    "viewbox": [
+     171.0,
+     133.5
+    ]
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-4fcfba",
+      "kind": "point",
+      "role": "point",
+      "svg_xy": [
+       67.09,
+       101.09
+      ]
+     },
+     {
+      "svg_id": "pt-675319",
+      "kind": "point",
+      "role": "point",
+      "svg_xy": [
+       139.09,
+       95.69
+      ]
+     },
+     {
+      "svg_id": "pt-897271",
+      "kind": "point",
+      "role": "point",
+      "svg_xy": [
+       49.09,
+       102.89
+      ]
+     },
+     {
+      "svg_id": "pt-ab3a00",
+      "kind": "point",
+      "role": "point",
+      "svg_xy": [
+       85.09,
+       99.29
+      ]
+     },
+     {
+      "svg_id": "pt-d0f7b6",
+      "kind": "point",
+      "role": "point",
+      "svg_xy": [
+       121.09,
+       97.49
+      ]
+     },
+     {
+      "svg_id": "pt-eda1b4",
+      "kind": "point",
+      "role": "point",
+      "svg_xy": [
+       103.09,
+       101.09
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-0b04c8",
+      "kind": "segment",
+      "role": "data",
+      "svg_xy": [
+       [
+        103.09,
+        101.09
+       ],
+       [
+        121.09,
+        97.49
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-3a533e",
+      "kind": "segment",
+      "role": "data",
+      "svg_xy": [
+       [
+        67.09,
+        101.09
+       ],
+       [
+        85.09,
+        99.29
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-473291",
+      "kind": "segment",
+      "role": "data",
+      "svg_xy": [
+       [
+        85.09,
+        99.29
+       ],
+       [
+        103.09,
+        101.09
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-5b8404",
+      "kind": "segment",
+      "role": "data",
+      "svg_xy": [
+       [
+        121.09,
+        97.49
+       ],
+       [
+        139.09,
+        95.69
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-axis-x",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-x",
+      "svg_xy": [
+       [
+        21.19,
+        110.09
+       ],
+       [
+        148.99,
+        110.09
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-axis-y",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-y",
+      "svg_xy": [
+       [
+        31.09,
+        119.99
+       ],
+       [
+        31.09,
+        28.19
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-bf8669",
+      "kind": "segment",
+      "role": "data",
+      "svg_xy": [
+       [
+        49.09,
+        102.89
+       ],
+       [
+        67.09,
+        101.09
+       ]
+      ]
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-o0",
+      "kind": "label",
+      "role": "value",
+      "name": "o0",
+      "text": "0",
+      "for": "o0",
+      "svg_xy": [
+       23.63,
+       119.71
+      ],
+      "ink_box": [
+       20.53,
+       111.39,
+       26.72,
+       122.27
+      ]
+     },
+     {
+      "svg_id": "lbl-x",
+      "kind": "label",
+      "role": "value",
+      "name": "x",
+      "text": "x",
+      "for": "x",
+      "svg_xy": [
+       158.3,
+       104.5
+      ],
+      "ink_box": [
+       154.63,
+       94.62,
+       161.97,
+       107.54
+      ]
+     },
+     {
+      "svg_id": "lbl-x1",
+      "kind": "label",
+      "role": "value",
+      "name": "x1",
+      "text": "1",
+      "for": "x1",
+      "svg_xy": [
+       49.09,
+       121.94
+      ],
+      "ink_box": [
+       46.0,
+       113.62,
+       52.19,
+       124.5
+      ]
+     },
+     {
+      "svg_id": "lbl-x2",
+      "kind": "label",
+      "role": "value",
+      "name": "x2",
+      "text": "2",
+      "for": "x2",
+      "svg_xy": [
+       67.09,
+       121.94
+      ],
+      "ink_box": [
+       64.0,
+       113.62,
+       70.19,
+       124.5
+      ]
+     },
+     {
+      "svg_id": "lbl-x3",
+      "kind": "label",
+      "role": "value",
+      "name": "x3",
+      "text": "3",
+      "for": "x3",
+      "svg_xy": [
+       85.09,
+       121.94
+      ],
+      "ink_box": [
+       82.0,
+       113.62,
+       88.19,
+       124.5
+      ]
+     },
+     {
+      "svg_id": "lbl-x4",
+      "kind": "label",
+      "role": "value",
+      "name": "x4",
+      "text": "4",
+      "for": "x4",
+      "svg_xy": [
+       103.09,
+       121.94
+      ],
+      "ink_box": [
+       100.0,
+       113.62,
+       106.19,
+       124.5
+      ]
+     },
+     {
+      "svg_id": "lbl-x5",
+      "kind": "label",
+      "role": "value",
+      "name": "x5",
+      "text": "5",
+      "for": "x5",
+      "svg_xy": [
+       121.09,
+       121.94
+      ],
+      "ink_box": [
+       118.0,
+       113.62,
+       124.19,
+       124.5
+      ]
+     },
+     {
+      "svg_id": "lbl-x6",
+      "kind": "label",
+      "role": "value",
+      "name": "x6",
+      "text": "6",
+      "for": "x6",
+      "svg_xy": [
+       139.09,
+       121.94
+      ],
+      "ink_box": [
+       136.0,
+       113.62,
+       142.19,
+       124.5
+      ]
+     },
+     {
+      "svg_id": "lbl-y",
+      "kind": "label",
+      "role": "value",
+      "name": "y",
+      "text": "y",
+      "for": "y",
+      "svg_xy": [
+       25.51,
+       18.88
+      ],
+      "ink_box": [
+       21.84,
+       9.0,
+       29.18,
+       21.92
+      ]
+     },
+     {
+      "svg_id": "lbl-y120",
+      "kind": "label",
+      "role": "value",
+      "name": "y120",
+      "text": "120",
+      "for": "y120",
+      "svg_xy": [
+       18.28,
+       58.97
+      ],
+      "ink_box": [
+       9.0,
+       50.65,
+       27.56,
+       61.53
+      ]
+     },
+     {
+      "svg_id": "lbl-y160",
+      "kind": "label",
+      "role": "value",
+      "name": "y160",
+      "text": "160",
+      "for": "y160",
+      "svg_xy": [
+       18.28,
+       40.97
+      ],
+      "ink_box": [
+       9.0,
+       32.65,
+       27.56,
+       43.53
+      ]
+     },
+     {
+      "svg_id": "lbl-y40",
+      "kind": "label",
+      "role": "value",
+      "name": "y40",
+      "text": "40",
+      "for": "y40",
+      "svg_xy": [
+       20.96,
+       94.97
+      ],
+      "ink_box": [
+       14.77,
+       86.65,
+       27.15,
+       97.53
+      ]
+     },
+     {
+      "svg_id": "lbl-y80",
+      "kind": "label",
+      "role": "value",
+      "name": "y80",
+      "text": "80",
+      "for": "y80",
+      "svg_xy": [
+       20.96,
+       76.97
+      ],
+      "ink_box": [
+       14.77,
+       68.65,
+       27.15,
+       79.53
+      ]
+     }
+    ]
+   },
+   "constraints": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q15_head",
+    "kind": "coordinate_plane",
+    "visual_support": "full",
+    "question": "q15",
+    "svg": "figures/q15_head.svg",
+    "view": {
+     "viewbox": [
+      171.0,
+      133.5
+     ]
+    },
+    "objects": [
+     {
+      "id": "seg-0b04c8",
+      "svg_id": "seg-0b04c8",
+      "type": "segment",
+      "part": "data",
+      "svg_xy": [
+       [
+        103.09,
+        101.09
+       ],
+       [
+        121.09,
+        97.49
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-3a533e",
+      "svg_id": "seg-3a533e",
+      "type": "segment",
+      "part": "data",
+      "svg_xy": [
+       [
+        67.09,
+        101.09
+       ],
+       [
+        85.09,
+        99.29
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-473291",
+      "svg_id": "seg-473291",
+      "type": "segment",
+      "part": "data",
+      "svg_xy": [
+       [
+        85.09,
+        99.29
+       ],
+       [
+        103.09,
+        101.09
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-5b8404",
+      "svg_id": "seg-5b8404",
+      "type": "segment",
+      "part": "data",
+      "svg_xy": [
+       [
+        121.09,
+        97.49
+       ],
+       [
+        139.09,
+        95.69
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-axis-x",
+      "svg_id": "seg-axis-x",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-x",
+      "svg_xy": [
+       [
+        21.19,
+        110.09
+       ],
+       [
+        148.99,
+        110.09
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-axis-y",
+      "svg_id": "seg-axis-y",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-y",
+      "svg_xy": [
+       [
+        31.09,
+        119.99
+       ],
+       [
+        31.09,
+        28.19
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-bf8669",
+      "svg_id": "seg-bf8669",
+      "type": "segment",
+      "part": "data",
+      "svg_xy": [
+       [
+        49.09,
+        102.89
+       ],
+       [
+        67.09,
+        101.09
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-4fcfba",
+      "svg_id": "pt-4fcfba",
+      "type": "point",
+      "part": "point",
+      "svg_xy": [
+       67.09,
+       101.09
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-675319",
+      "svg_id": "pt-675319",
+      "type": "point",
+      "part": "point",
+      "svg_xy": [
+       139.09,
+       95.69
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-897271",
+      "svg_id": "pt-897271",
+      "type": "point",
+      "part": "point",
+      "svg_xy": [
+       49.09,
+       102.89
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-ab3a00",
+      "svg_id": "pt-ab3a00",
+      "type": "point",
+      "part": "point",
+      "svg_xy": [
+       85.09,
+       99.29
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-d0f7b6",
+      "svg_id": "pt-d0f7b6",
+      "type": "point",
+      "part": "point",
+      "svg_xy": [
+       121.09,
+       97.49
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-eda1b4",
+      "svg_id": "pt-eda1b4",
+      "type": "point",
+      "part": "point",
+      "svg_xy": [
+       103.09,
+       101.09
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-o0",
+      "svg_id": "lbl-o0",
+      "type": "label",
+      "part": "value",
+      "name": "o0",
+      "text": "0",
+      "svg_xy": [
+       23.63,
+       119.71
+      ],
+      "bbox": [
+       20.53,
+       111.39,
+       26.72,
+       122.27
+      ],
+      "for": "o0",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x",
+      "svg_id": "lbl-x",
+      "type": "label",
+      "part": "value",
+      "name": "x",
+      "text": "x",
+      "svg_xy": [
+       158.3,
+       104.5
+      ],
+      "bbox": [
+       154.63,
+       94.62,
+       161.97,
+       107.54
+      ],
+      "for": "x",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x1",
+      "svg_id": "lbl-x1",
+      "type": "label",
+      "part": "value",
+      "name": "x1",
+      "text": "1",
+      "svg_xy": [
+       49.09,
+       121.94
+      ],
+      "bbox": [
+       46.0,
+       113.62,
+       52.19,
+       124.5
+      ],
+      "for": "x1",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x2",
+      "svg_id": "lbl-x2",
+      "type": "label",
+      "part": "value",
+      "name": "x2",
+      "text": "2",
+      "svg_xy": [
+       67.09,
+       121.94
+      ],
+      "bbox": [
+       64.0,
+       113.62,
+       70.19,
+       124.5
+      ],
+      "for": "x2",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x3",
+      "svg_id": "lbl-x3",
+      "type": "label",
+      "part": "value",
+      "name": "x3",
+      "text": "3",
+      "svg_xy": [
+       85.09,
+       121.94
+      ],
+      "bbox": [
+       82.0,
+       113.62,
+       88.19,
+       124.5
+      ],
+      "for": "x3",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x4",
+      "svg_id": "lbl-x4",
+      "type": "label",
+      "part": "value",
+      "name": "x4",
+      "text": "4",
+      "svg_xy": [
+       103.09,
+       121.94
+      ],
+      "bbox": [
+       100.0,
+       113.62,
+       106.19,
+       124.5
+      ],
+      "for": "x4",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x5",
+      "svg_id": "lbl-x5",
+      "type": "label",
+      "part": "value",
+      "name": "x5",
+      "text": "5",
+      "svg_xy": [
+       121.09,
+       121.94
+      ],
+      "bbox": [
+       118.0,
+       113.62,
+       124.19,
+       124.5
+      ],
+      "for": "x5",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-x6",
+      "svg_id": "lbl-x6",
+      "type": "label",
+      "part": "value",
+      "name": "x6",
+      "text": "6",
+      "svg_xy": [
+       139.09,
+       121.94
+      ],
+      "bbox": [
+       136.0,
+       113.62,
+       142.19,
+       124.5
+      ],
+      "for": "x6",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-y",
+      "svg_id": "lbl-y",
+      "type": "label",
+      "part": "value",
+      "name": "y",
+      "text": "y",
+      "svg_xy": [
+       25.51,
+       18.88
+      ],
+      "bbox": [
+       21.84,
+       9.0,
+       29.18,
+       21.92
+      ],
+      "for": "y",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-y120",
+      "svg_id": "lbl-y120",
+      "type": "label",
+      "part": "value",
+      "name": "y120",
+      "text": "120",
+      "svg_xy": [
+       18.28,
+       58.97
+      ],
+      "bbox": [
+       9.0,
+       50.65,
+       27.56,
+       61.53
+      ],
+      "for": "y120",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-y160",
+      "svg_id": "lbl-y160",
+      "type": "label",
+      "part": "value",
+      "name": "y160",
+      "text": "160",
+      "svg_xy": [
+       18.28,
+       40.97
+      ],
+      "bbox": [
+       9.0,
+       32.65,
+       27.56,
+       43.53
+      ],
+      "for": "y160",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-y40",
+      "svg_id": "lbl-y40",
+      "type": "label",
+      "part": "value",
+      "name": "y40",
+      "text": "40",
+      "svg_xy": [
+       20.96,
+       94.97
+      ],
+      "bbox": [
+       14.77,
+       86.65,
+       27.15,
+       97.53
+      ],
+      "for": "y40",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-y80",
+      "svg_id": "lbl-y80",
+      "type": "label",
+      "part": "value",
+      "name": "y80",
+      "text": "80",
+      "svg_xy": [
+       20.96,
+       76.97
+      ],
+      "bbox": [
+       14.77,
+       68.65,
+       27.15,
+       79.53
+      ],
+      "for": "y80",
+      "role": "context",
+      "display": "initial"
+     }
+    ],
+    "relations": [
+     {
+      "id": "r-find",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q15a",
+      "unit": "פרפרים",
+      "quantity": "value",
+      "what": "הפרפרים בשבוע הראשון",
+      "text": "הערך הפרפרים בשבוע הראשון",
+      "objects": []
+     },
+     {
+      "id": "r-find-2",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q15a",
+      "unit": "פרפרים",
+      "quantity": "value",
+      "what": "הפרפרים בשבוע השישי",
+      "text": "הערך הפרפרים בשבוע השישי",
+      "objects": []
+     },
+     {
+      "id": "r-find-3",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q15a",
+      "quantity": "value",
+      "what": "פי כמה גדל המספר",
+      "text": "הערך פי כמה גדל המספר",
+      "objects": []
+     },
+     {
+      "id": "r-find-4",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q15b",
+      "quantity": "value",
+      "what": "הגרף שנראה שטוח",
+      "text": "הערך הגרף שנראה שטוח",
+      "objects": []
+     },
+     {
+      "id": "r-find-5",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q15c",
+      "quantity": "value",
+      "what": "האם יש גרף שגוי",
+      "text": "הערך האם יש גרף שגוי",
+      "objects": []
+     },
+     {
+      "id": "r-find-6",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q15d",
+      "quantity": "value",
+      "what": "תיאור שאינו מבליט",
+      "text": "הערך תיאור שאינו מבליט",
+      "objects": []
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q15_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   }
+  },
+  {
+   "id": "q15_head_2",
+   "svg": "figures/q15_head_2.svg",
+   "question": "q15",
+   "view": {
     "width_px": 165.2,
     "height_px": 205.5,
     "unit_px": 1.0,
@@ -23171,11 +24156,11 @@
    "constraints": [],
    "visual_model": {
     "schema_version": "visual-model/v1",
-    "id": "q15_head",
+    "id": "q15_head_2",
     "kind": "coordinate_plane",
     "visual_support": "full",
     "question": "q15",
-    "svg": "figures/q15_head.svg",
+    "svg": "figures/q15_head_2.svg",
     "view": {
      "viewbox": [
       165.2,
@@ -23737,991 +24722,6 @@
        151.53
       ],
       "for": "y8",
-      "role": "context",
-      "display": "initial"
-     }
-    ],
-    "relations": [
-     {
-      "id": "r-find",
-      "type": "find",
-      "role": "to_prove",
-      "item": "q15a",
-      "unit": "פרפרים",
-      "quantity": "value",
-      "what": "הפרפרים בשבוע הראשון",
-      "text": "הערך הפרפרים בשבוע הראשון",
-      "objects": []
-     },
-     {
-      "id": "r-find-2",
-      "type": "find",
-      "role": "to_prove",
-      "item": "q15a",
-      "unit": "פרפרים",
-      "quantity": "value",
-      "what": "הפרפרים בשבוע השישי",
-      "text": "הערך הפרפרים בשבוע השישי",
-      "objects": []
-     },
-     {
-      "id": "r-find-3",
-      "type": "find",
-      "role": "to_prove",
-      "item": "q15a",
-      "quantity": "value",
-      "what": "פי כמה גדל המספר",
-      "text": "הערך פי כמה גדל המספר",
-      "objects": []
-     },
-     {
-      "id": "r-find-4",
-      "type": "find",
-      "role": "to_prove",
-      "item": "q15b",
-      "quantity": "value",
-      "what": "הגרף שנראה שטוח",
-      "text": "הערך הגרף שנראה שטוח",
-      "objects": []
-     },
-     {
-      "id": "r-find-5",
-      "type": "find",
-      "role": "to_prove",
-      "item": "q15c",
-      "quantity": "value",
-      "what": "האם יש גרף שגוי",
-      "text": "הערך האם יש גרף שגוי",
-      "objects": []
-     },
-     {
-      "id": "r-find-6",
-      "type": "find",
-      "role": "to_prove",
-      "item": "q15d",
-      "quantity": "value",
-      "what": "תיאור שאינו מבליט",
-      "text": "הערך תיאור שאינו מבליט",
-      "objects": []
-     }
-    ],
-    "highlight_given": [],
-    "aux": [],
-    "actions": {
-     "allowed": [
-      "show",
-      "highlight",
-      "show_aux"
-     ],
-     "show": [
-      "q15_head"
-     ],
-     "highlight": [],
-     "show_aux": []
-    }
-   }
-  },
-  {
-   "id": "q15_head_2",
-   "svg": "figures/q15_head_2.svg",
-   "question": "q15",
-   "view": {
-    "width_px": 171.0,
-    "height_px": 133.5,
-    "unit_px": 1.0,
-    "viewbox": [
-     171.0,
-     133.5
-    ]
-   },
-   "objects": {
-    "points": [
-     {
-      "svg_id": "pt-4fcfba",
-      "kind": "point",
-      "role": "point",
-      "svg_xy": [
-       67.09,
-       101.09
-      ]
-     },
-     {
-      "svg_id": "pt-675319",
-      "kind": "point",
-      "role": "point",
-      "svg_xy": [
-       139.09,
-       95.69
-      ]
-     },
-     {
-      "svg_id": "pt-897271",
-      "kind": "point",
-      "role": "point",
-      "svg_xy": [
-       49.09,
-       102.89
-      ]
-     },
-     {
-      "svg_id": "pt-ab3a00",
-      "kind": "point",
-      "role": "point",
-      "svg_xy": [
-       85.09,
-       99.29
-      ]
-     },
-     {
-      "svg_id": "pt-d0f7b6",
-      "kind": "point",
-      "role": "point",
-      "svg_xy": [
-       121.09,
-       97.49
-      ]
-     },
-     {
-      "svg_id": "pt-eda1b4",
-      "kind": "point",
-      "role": "point",
-      "svg_xy": [
-       103.09,
-       101.09
-      ]
-     }
-    ],
-    "segments": [
-     {
-      "svg_id": "seg-0b04c8",
-      "kind": "segment",
-      "role": "data",
-      "svg_xy": [
-       [
-        103.09,
-        101.09
-       ],
-       [
-        121.09,
-        97.49
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-3a533e",
-      "kind": "segment",
-      "role": "data",
-      "svg_xy": [
-       [
-        67.09,
-        101.09
-       ],
-       [
-        85.09,
-        99.29
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-473291",
-      "kind": "segment",
-      "role": "data",
-      "svg_xy": [
-       [
-        85.09,
-        99.29
-       ],
-       [
-        103.09,
-        101.09
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-5b8404",
-      "kind": "segment",
-      "role": "data",
-      "svg_xy": [
-       [
-        121.09,
-        97.49
-       ],
-       [
-        139.09,
-        95.69
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-axis-x",
-      "kind": "segment",
-      "role": "axis",
-      "name": "axis-x",
-      "svg_xy": [
-       [
-        21.19,
-        110.09
-       ],
-       [
-        148.99,
-        110.09
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-axis-y",
-      "kind": "segment",
-      "role": "axis",
-      "name": "axis-y",
-      "svg_xy": [
-       [
-        31.09,
-        119.99
-       ],
-       [
-        31.09,
-        28.19
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-bf8669",
-      "kind": "segment",
-      "role": "data",
-      "svg_xy": [
-       [
-        49.09,
-        102.89
-       ],
-       [
-        67.09,
-        101.09
-       ]
-      ]
-     }
-    ],
-    "labels": [
-     {
-      "svg_id": "lbl-o0",
-      "kind": "label",
-      "role": "value",
-      "name": "o0",
-      "text": "0",
-      "for": "o0",
-      "svg_xy": [
-       23.63,
-       119.71
-      ],
-      "ink_box": [
-       20.53,
-       111.39,
-       26.72,
-       122.27
-      ]
-     },
-     {
-      "svg_id": "lbl-x",
-      "kind": "label",
-      "role": "value",
-      "name": "x",
-      "text": "x",
-      "for": "x",
-      "svg_xy": [
-       158.3,
-       104.5
-      ],
-      "ink_box": [
-       154.63,
-       94.62,
-       161.97,
-       107.54
-      ]
-     },
-     {
-      "svg_id": "lbl-x1",
-      "kind": "label",
-      "role": "value",
-      "name": "x1",
-      "text": "1",
-      "for": "x1",
-      "svg_xy": [
-       49.09,
-       121.94
-      ],
-      "ink_box": [
-       46.0,
-       113.62,
-       52.19,
-       124.5
-      ]
-     },
-     {
-      "svg_id": "lbl-x2",
-      "kind": "label",
-      "role": "value",
-      "name": "x2",
-      "text": "2",
-      "for": "x2",
-      "svg_xy": [
-       67.09,
-       121.94
-      ],
-      "ink_box": [
-       64.0,
-       113.62,
-       70.19,
-       124.5
-      ]
-     },
-     {
-      "svg_id": "lbl-x3",
-      "kind": "label",
-      "role": "value",
-      "name": "x3",
-      "text": "3",
-      "for": "x3",
-      "svg_xy": [
-       85.09,
-       121.94
-      ],
-      "ink_box": [
-       82.0,
-       113.62,
-       88.19,
-       124.5
-      ]
-     },
-     {
-      "svg_id": "lbl-x4",
-      "kind": "label",
-      "role": "value",
-      "name": "x4",
-      "text": "4",
-      "for": "x4",
-      "svg_xy": [
-       103.09,
-       121.94
-      ],
-      "ink_box": [
-       100.0,
-       113.62,
-       106.19,
-       124.5
-      ]
-     },
-     {
-      "svg_id": "lbl-x5",
-      "kind": "label",
-      "role": "value",
-      "name": "x5",
-      "text": "5",
-      "for": "x5",
-      "svg_xy": [
-       121.09,
-       121.94
-      ],
-      "ink_box": [
-       118.0,
-       113.62,
-       124.19,
-       124.5
-      ]
-     },
-     {
-      "svg_id": "lbl-x6",
-      "kind": "label",
-      "role": "value",
-      "name": "x6",
-      "text": "6",
-      "for": "x6",
-      "svg_xy": [
-       139.09,
-       121.94
-      ],
-      "ink_box": [
-       136.0,
-       113.62,
-       142.19,
-       124.5
-      ]
-     },
-     {
-      "svg_id": "lbl-y",
-      "kind": "label",
-      "role": "value",
-      "name": "y",
-      "text": "y",
-      "for": "y",
-      "svg_xy": [
-       25.51,
-       18.88
-      ],
-      "ink_box": [
-       21.84,
-       9.0,
-       29.18,
-       21.92
-      ]
-     },
-     {
-      "svg_id": "lbl-y120",
-      "kind": "label",
-      "role": "value",
-      "name": "y120",
-      "text": "120",
-      "for": "y120",
-      "svg_xy": [
-       18.28,
-       58.97
-      ],
-      "ink_box": [
-       9.0,
-       50.65,
-       27.56,
-       61.53
-      ]
-     },
-     {
-      "svg_id": "lbl-y160",
-      "kind": "label",
-      "role": "value",
-      "name": "y160",
-      "text": "160",
-      "for": "y160",
-      "svg_xy": [
-       18.28,
-       40.97
-      ],
-      "ink_box": [
-       9.0,
-       32.65,
-       27.56,
-       43.53
-      ]
-     },
-     {
-      "svg_id": "lbl-y40",
-      "kind": "label",
-      "role": "value",
-      "name": "y40",
-      "text": "40",
-      "for": "y40",
-      "svg_xy": [
-       20.96,
-       94.97
-      ],
-      "ink_box": [
-       14.77,
-       86.65,
-       27.15,
-       97.53
-      ]
-     },
-     {
-      "svg_id": "lbl-y80",
-      "kind": "label",
-      "role": "value",
-      "name": "y80",
-      "text": "80",
-      "for": "y80",
-      "svg_xy": [
-       20.96,
-       76.97
-      ],
-      "ink_box": [
-       14.77,
-       68.65,
-       27.15,
-       79.53
-      ]
-     }
-    ]
-   },
-   "constraints": [],
-   "visual_model": {
-    "schema_version": "visual-model/v1",
-    "id": "q15_head_2",
-    "kind": "coordinate_plane",
-    "visual_support": "full",
-    "question": "q15",
-    "svg": "figures/q15_head_2.svg",
-    "view": {
-     "viewbox": [
-      171.0,
-      133.5
-     ]
-    },
-    "objects": [
-     {
-      "id": "seg-0b04c8",
-      "svg_id": "seg-0b04c8",
-      "type": "segment",
-      "part": "data",
-      "svg_xy": [
-       [
-        103.09,
-        101.09
-       ],
-       [
-        121.09,
-        97.49
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-3a533e",
-      "svg_id": "seg-3a533e",
-      "type": "segment",
-      "part": "data",
-      "svg_xy": [
-       [
-        67.09,
-        101.09
-       ],
-       [
-        85.09,
-        99.29
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-473291",
-      "svg_id": "seg-473291",
-      "type": "segment",
-      "part": "data",
-      "svg_xy": [
-       [
-        85.09,
-        99.29
-       ],
-       [
-        103.09,
-        101.09
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-5b8404",
-      "svg_id": "seg-5b8404",
-      "type": "segment",
-      "part": "data",
-      "svg_xy": [
-       [
-        121.09,
-        97.49
-       ],
-       [
-        139.09,
-        95.69
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-axis-x",
-      "svg_id": "seg-axis-x",
-      "type": "segment",
-      "part": "axis",
-      "name": "axis-x",
-      "svg_xy": [
-       [
-        21.19,
-        110.09
-       ],
-       [
-        148.99,
-        110.09
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-axis-y",
-      "svg_id": "seg-axis-y",
-      "type": "segment",
-      "part": "axis",
-      "name": "axis-y",
-      "svg_xy": [
-       [
-        31.09,
-        119.99
-       ],
-       [
-        31.09,
-        28.19
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-bf8669",
-      "svg_id": "seg-bf8669",
-      "type": "segment",
-      "part": "data",
-      "svg_xy": [
-       [
-        49.09,
-        102.89
-       ],
-       [
-        67.09,
-        101.09
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "pt-4fcfba",
-      "svg_id": "pt-4fcfba",
-      "type": "point",
-      "part": "point",
-      "svg_xy": [
-       67.09,
-       101.09
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "pt-675319",
-      "svg_id": "pt-675319",
-      "type": "point",
-      "part": "point",
-      "svg_xy": [
-       139.09,
-       95.69
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "pt-897271",
-      "svg_id": "pt-897271",
-      "type": "point",
-      "part": "point",
-      "svg_xy": [
-       49.09,
-       102.89
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "pt-ab3a00",
-      "svg_id": "pt-ab3a00",
-      "type": "point",
-      "part": "point",
-      "svg_xy": [
-       85.09,
-       99.29
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "pt-d0f7b6",
-      "svg_id": "pt-d0f7b6",
-      "type": "point",
-      "part": "point",
-      "svg_xy": [
-       121.09,
-       97.49
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "pt-eda1b4",
-      "svg_id": "pt-eda1b4",
-      "type": "point",
-      "part": "point",
-      "svg_xy": [
-       103.09,
-       101.09
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-o0",
-      "svg_id": "lbl-o0",
-      "type": "label",
-      "part": "value",
-      "name": "o0",
-      "text": "0",
-      "svg_xy": [
-       23.63,
-       119.71
-      ],
-      "bbox": [
-       20.53,
-       111.39,
-       26.72,
-       122.27
-      ],
-      "for": "o0",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x",
-      "svg_id": "lbl-x",
-      "type": "label",
-      "part": "value",
-      "name": "x",
-      "text": "x",
-      "svg_xy": [
-       158.3,
-       104.5
-      ],
-      "bbox": [
-       154.63,
-       94.62,
-       161.97,
-       107.54
-      ],
-      "for": "x",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x1",
-      "svg_id": "lbl-x1",
-      "type": "label",
-      "part": "value",
-      "name": "x1",
-      "text": "1",
-      "svg_xy": [
-       49.09,
-       121.94
-      ],
-      "bbox": [
-       46.0,
-       113.62,
-       52.19,
-       124.5
-      ],
-      "for": "x1",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x2",
-      "svg_id": "lbl-x2",
-      "type": "label",
-      "part": "value",
-      "name": "x2",
-      "text": "2",
-      "svg_xy": [
-       67.09,
-       121.94
-      ],
-      "bbox": [
-       64.0,
-       113.62,
-       70.19,
-       124.5
-      ],
-      "for": "x2",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x3",
-      "svg_id": "lbl-x3",
-      "type": "label",
-      "part": "value",
-      "name": "x3",
-      "text": "3",
-      "svg_xy": [
-       85.09,
-       121.94
-      ],
-      "bbox": [
-       82.0,
-       113.62,
-       88.19,
-       124.5
-      ],
-      "for": "x3",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x4",
-      "svg_id": "lbl-x4",
-      "type": "label",
-      "part": "value",
-      "name": "x4",
-      "text": "4",
-      "svg_xy": [
-       103.09,
-       121.94
-      ],
-      "bbox": [
-       100.0,
-       113.62,
-       106.19,
-       124.5
-      ],
-      "for": "x4",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x5",
-      "svg_id": "lbl-x5",
-      "type": "label",
-      "part": "value",
-      "name": "x5",
-      "text": "5",
-      "svg_xy": [
-       121.09,
-       121.94
-      ],
-      "bbox": [
-       118.0,
-       113.62,
-       124.19,
-       124.5
-      ],
-      "for": "x5",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-x6",
-      "svg_id": "lbl-x6",
-      "type": "label",
-      "part": "value",
-      "name": "x6",
-      "text": "6",
-      "svg_xy": [
-       139.09,
-       121.94
-      ],
-      "bbox": [
-       136.0,
-       113.62,
-       142.19,
-       124.5
-      ],
-      "for": "x6",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-y",
-      "svg_id": "lbl-y",
-      "type": "label",
-      "part": "value",
-      "name": "y",
-      "text": "y",
-      "svg_xy": [
-       25.51,
-       18.88
-      ],
-      "bbox": [
-       21.84,
-       9.0,
-       29.18,
-       21.92
-      ],
-      "for": "y",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-y120",
-      "svg_id": "lbl-y120",
-      "type": "label",
-      "part": "value",
-      "name": "y120",
-      "text": "120",
-      "svg_xy": [
-       18.28,
-       58.97
-      ],
-      "bbox": [
-       9.0,
-       50.65,
-       27.56,
-       61.53
-      ],
-      "for": "y120",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-y160",
-      "svg_id": "lbl-y160",
-      "type": "label",
-      "part": "value",
-      "name": "y160",
-      "text": "160",
-      "svg_xy": [
-       18.28,
-       40.97
-      ],
-      "bbox": [
-       9.0,
-       32.65,
-       27.56,
-       43.53
-      ],
-      "for": "y160",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-y40",
-      "svg_id": "lbl-y40",
-      "type": "label",
-      "part": "value",
-      "name": "y40",
-      "text": "40",
-      "svg_xy": [
-       20.96,
-       94.97
-      ],
-      "bbox": [
-       14.77,
-       86.65,
-       27.15,
-       97.53
-      ],
-      "for": "y40",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-y80",
-      "svg_id": "lbl-y80",
-      "type": "label",
-      "part": "value",
-      "name": "y80",
-      "text": "80",
-      "svg_xy": [
-       20.96,
-       76.97
-      ],
-      "bbox": [
-       14.77,
-       68.65,
-       27.15,
-       79.53
-      ],
-      "for": "y80",
       "role": "context",
       "display": "initial"
      }

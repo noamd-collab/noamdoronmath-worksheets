@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "5030a8707984b81b6b4807638c449cb03d4cb4a8fc3845b538e33558fbdf0432",
-  "answerSourceSha256": "cdb8f04e87ff63b8394f8b1a1467c7bbc8fca2e3dcb9c4b346f0cebe27a7cd24",
-  "nativeSha256": "1d8462cd4c59d697ab646cb0391dd7c35f5d061f1b7df265c597fca1d718a8ab",
+  "sourceSha256": "96a942a22c171f6849d4c82a9ae3b6274133be29c7b0bd33aba66658ba279177",
+  "answerSourceSha256": "96a942a22c171f6849d4c82a9ae3b6274133be29c7b0bd33aba66658ba279177",
+  "nativeSha256": "e7d1af9e0b3b38cc7aafabf2cded5e62e15da15a258a25b58a7dbea388d2e2b3",
   "questions": {
     "1": {
       "id": "f1615cfe97d04f13bcd9233fe93ec09b:1",
@@ -274,7 +274,7 @@
         },
         {
           "label": "ב",
-          "text": "שרטטו שורה אחת מאותם אריחים וחשבו את היקפה. מה ההפרש?",
+          "text": "סדרו את כל האריחים האלה בשורה ישרה אחת. שרטטו וחשבו את היקפה. מה ההפרש מהיקף $ABCD$?",
           "figure": {
             "url": "/noam-ai/native/G7-T44/c/figures/q7_head.svg",
             "sha256": "ce9dc8a2261cd559db168e3a7cdfd1b8bf2b0ea65f18e5d0db0a0b48ed841fd1"

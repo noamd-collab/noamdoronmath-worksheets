@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "075248b5d5c7049ba88fee65c1d6535a12a89b7abdf047ce57352ee5f781c3cd",
-  "answerSourceSha256": "72b16f872fc9a32d7b3e533062baa3a7a65cbf41417b1e3537ea46294bb7d778",
-  "nativeSha256": "5f21ae465260eabcb1ae84c823868a30e3f569ce59e2362a320f534e40d5854a",
+  "sourceSha256": "0e5934214ed2136d7f00283b959d1f9db3b094b5541b4f1e20f09db4096c2d62",
+  "answerSourceSha256": "0e5934214ed2136d7f00283b959d1f9db3b094b5541b4f1e20f09db4096c2d62",
+  "nativeSha256": "171668ff82079b6192426f7a3bea78c148ee7b53591aa1db37e09115dd505040",
   "questions": {
     "1": {
       "id": "128c0bb142ae4f08a58ef4a4bdd041d4:1",
@@ -381,7 +381,7 @@
         },
         {
           "label": "ב",
-          "text": "הסיקו את $OP$ בלי להשתמש במשפט התיכון ליתר. הוכיחו כי זוויות הבסיס במשולשים $△AOP$ ו־$△COP$ שוות בהתאמה.",
+          "text": "הסיקו את $OP$ בלי להשתמש במשפט התיכון ליתר. הוכיחו כי $△AOP$ ו־$△COP$ שווי שוקיים, ולכן בכל אחד מהם זוויות הבסיס שוות זו לזו.",
           "figure": {
             "url": "/noam-ai/native/G9-T20/a/figures/q10_head.svg",
             "sha256": "6a6d7b7c1f24bee8024958b240028e8457dcbfeb043ae58bfe2d6b520164df24"
@@ -422,7 +422,7 @@
       "items": [
         {
           "label": "א",
-          "text": "הוכיחו כי $EFGH$ ריבוע באמצעות ארבעת משולשי הפינה, בלי משפט קטע אמצעים.",
+          "text": "הוכיחו כי $EFGH$ ריבוע באמצעות ארבעת משולשי הפינה.",
           "figure": {
             "url": "/noam-ai/native/G9-T20/a/figures/q11_head.svg",
             "sha256": "bae7ca11a797775233082fc185626a50937d8feb34ddf5add58e72eaf90d583c"
@@ -449,7 +449,7 @@
         },
         {
           "label": "ד",
-          "text": "הוכיחו גם כי $EF∥AC$, מתוך הזוויות ולא ממשפט קטע אמצעים.",
+          "text": "הוכיחו גם כי $EF∥AC$, מתוך הזוויות.",
           "figure": {
             "url": "/noam-ai/native/G9-T20/a/figures/q11_head.svg",
             "sha256": "bae7ca11a797775233082fc185626a50937d8feb34ddf5add58e72eaf90d583c"

@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "7d4b938d91b38c3d9a89724a12908cfb1886829d485399dab2905a50673338a2",
-  "answerSourceSha256": "969c2b8940c118b8ea2e2fdcfa7028a9915f7a0f67ed0c500635930858469489",
-  "nativeSha256": "c3afafd99c67f962152e20f3aa0c1d65c17e4f0eafe2118378f92c82449d4e68",
+  "sourceSha256": "c141dea9cd13c91e2eb8b4454b4a89f2387e95586915b0140555e583fd0c41fc",
+  "answerSourceSha256": "c141dea9cd13c91e2eb8b4454b4a89f2387e95586915b0140555e583fd0c41fc",
+  "nativeSha256": "44ef4e24a818aa954c019812b8737f625d844c5ef63f24b919201cb039a75a0e",
   "questions": {
     "1": {
       "id": "65970eb92a8d4ee28b441416fa12e1ab:1",
@@ -320,7 +320,7 @@
         },
         {
           "label": "ג",
-          "text": "מדוע הנימוק השני אינו מוכיח לבדו חפיפה של המשולשים?",
+          "text": "איזה משני הנימוקים שכתבתם אינו נשען על החפיפה? הסבירו מדוע הוא לבדו אינו מוכיח את חפיפת המשולשים.",
           "figure": {
             "url": "/noam-ai/native/G8-T38/c/figures/q7_head.svg",
             "sha256": "bea99c30013cadcec19aa8fa617aa35dc130f5618e7dd7d1cc935246cfdab5be"
@@ -420,7 +420,7 @@
         },
         {
           "label": "ג",
-          "text": "הבחינו בין טעות בסוג הגדלים לבין מחסור בנתון להוכחת חפיפה במקרה זה.",
+          "text": "תלמיד הסיק מן הקשתות שהמשולשים חופפים. האם טעותו היא השוואה בין גדלים מסוגים שונים, או ששוויון זוויות אינו מספיק לחפיפה? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G8-T38/c/figures/q9_head.svg",
             "sha256": "20ae10ccd3fac916447232a214c066dc029e9d2a9f276bf59345ee3f7d34c8c7"

@@ -1,7 +1,7 @@
 {
   "sourceSha256": "408df6f91859cb0ea33e16ba9ba25eb2123319a660c8b3f03a3626746143ce8c",
-  "answerSourceSha256": "61e2c691cbdaec58d5d2e9ecfdf1f44d1c94fff3706282912b7a0aa18551a963",
-  "nativeSha256": "172e8feef57a6c420d790eb019e55cb4babb582008c46d417b321f6604550d1d",
+  "answerSourceSha256": "8ed8b7c62aee125fac1c5eb479d87e7a8c1d71e02e922141eef6d51d0e84bed8",
+  "nativeSha256": "5acd7554deed498e942a03793ad82936452b556c96a6acd0bcbf9a8243308d36",
   "questions": {
     "1": {
       "id": "b6f44a30fc4b4090999c2fb74dbc6d3b:1",
@@ -255,7 +255,7 @@
         },
         {
           "label": "ג",
-          "text": "חשבו את $∠COB$ בדרך של צירוף שתי גזרות, ובדקו אותה בעזרת הזווית הנתונה הקטנה.",
+          "text": "חשבו את $∠COB$ בדרך של צירוף שתי גזרות, ובדקו אותה בעזרת $∠AOC$.",
           "figure": {
             "url": "/noam-ai/native/G8-T62/b/figures/q6_head.svg",
             "sha256": "b5daa2fb328439e6bc7b29ecd96db7e9203bc00924569222c9ec2be68e626aed"
@@ -572,7 +572,7 @@
             "url": "/noam-ai/native/G8-T62/b/figures/q14_head.svg",
             "sha256": "845cc032dc1b90246486518be19fbd3ca07bbbf407ca5450f459fb586bd2ad2c"
           },
-          "answer": "$∠ACD = 25°$ (מתחלפות פנימיות עם $∠CAB$, $AB ∥ DC$, חותך $AC$); הזווית השלמה $∠BCD = ∠BCA + ∠ACD = 50° + 25° = 75°$."
+          "answer": "$∠ACD = 25°$ (מתחלפות פנימיות עם $∠CAB$, $AB ∥ DC$, חותך $AC$); כל הזווית $∠BCD = ∠BCA + ∠ACD = 50° + 25° = 75°$."
         }
       ]
     },

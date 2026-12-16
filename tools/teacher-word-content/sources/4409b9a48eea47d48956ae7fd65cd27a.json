@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "26d3bdef9abb069049d09035cfb058fb619950493ec552fceb459927541cf27f",
-  "answerSourceSha256": "81a67fc5d04c4b32c2f25e05e0de3982463bea21501586375cadebedad58b6b7",
-  "nativeSha256": "6dafbcd1f5dcd995fa1d62c22139ab17064f0cb6678b06e72c1cf2c855b0d724",
+  "sourceSha256": "62e0e4cd2f45f6fa92436486724dfe57ec55bd3c0ab1d8aab8de1ecbcd338bbb",
+  "answerSourceSha256": "62e0e4cd2f45f6fa92436486724dfe57ec55bd3c0ab1d8aab8de1ecbcd338bbb",
+  "nativeSha256": "1272e9772137d5d28d0cf3b954e3620b6c3acd26d91ed7539cd46af8e63fdd1e",
   "questions": {
     "1": {
       "id": "4409b9a48eea47d48956ae7fd65cd27a:1",
@@ -253,7 +253,7 @@
         },
         {
           "label": "ג",
-          "text": "הרחיבו את הבדיקה לכל הישר הממשי: מצאו את כל החיתוכים הזוגיים, ורשמו את תחומי העליונות החזקה והחלשה של $f$ ללא חלונות ההרשאה.",
+          "text": "הרחיבו את הבדיקה לכל הישר הממשי: מצאו את נקודות החיתוך של כל שני גרפים, ורשמו את תחומי העליונות החזקה והחלשה של $f$ ללא חלונות ההרשאה.",
           "figure": {
             "url": "/noam-ai/native/G8-T05/a/figures/q5_head.svg",
             "sha256": "a92daacf507c07526fe2eba9a15bcb457d016c80734cb734d9b4ecc3b6b48c1e"
@@ -435,7 +435,7 @@
       "items": [
         {
           "label": "א",
-          "text": "מצאו את החיתוכים הזוגיים ובדקו אם כל אחד נמצא בתחום המותר.",
+          "text": "מצאו את נקודות החיתוך של כל שני גרפים ובדקו אם כל אחת מהן נמצאת בתחום המותר.",
           "figure": {
             "url": "/noam-ai/native/G8-T05/a/figures/q9_head.svg",
             "sha256": "48be2a6b9be3a18df5e78a722bff3240ee01538e560cc2ad57abf38007505884"
@@ -692,7 +692,7 @@
         },
         {
           "label": "ג",
-          "text": "פתרו $f(x)>g(x)$ ואת התנאי ההפוך.",
+          "text": "פתרו $f(x)>g(x)$ ו־$f(x)<g(x)$.",
           "figure": {
             "url": "/noam-ai/native/G8-T05/a/figures/q14_head.svg",
             "sha256": "a8ec3033ac42578e9742e3a1d834ce4bd59f6eafd741fcc8d1ca8442b10bf29f"
@@ -863,7 +863,7 @@
       "items": [
         {
           "label": "א",
-          "text": "מצאו את כל החיתוכים הזוגיים.",
+          "text": "מצאו את נקודות החיתוך של כל שני גרפים.",
           "figure": {
             "url": "/noam-ai/native/G8-T05/a/figures/q18_head.svg",
             "sha256": "54c43ba39f2692d40892ff3600707902661d243d55bc949107b5add8ca903433"

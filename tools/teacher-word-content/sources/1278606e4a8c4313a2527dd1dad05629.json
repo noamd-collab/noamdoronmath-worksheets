@@ -1,7 +1,7 @@
 {
   "sourceSha256": "4eece2c02a47a9cdd56f7f18ed4ccb0c6c7c7018cc03ba31500fda28cf1ce44c",
-  "answerSourceSha256": "4d813ff33203248ca435223cee72c7e2304d897030db70fdb30a5585531fd215",
-  "nativeSha256": "3ad14eb80a483634e803d12238cb1fcc9e669d8f45879ba44e9ef1d9054719b5",
+  "answerSourceSha256": "9dbf3f5ae21c4b3f2877d99dd1329211381db1f99f6c0fa9125819c019b92ecd",
+  "nativeSha256": "79736889a685c35d31355b83a12cd19a65c6dcf32affe14af7a87976d2fca16f",
   "questions": {
     "1": {
       "id": "1278606e4a8c4313a2527dd1dad05629:1",
@@ -313,7 +313,7 @@
         },
         {
           "label": "ב",
-          "text": "הוכיחו שגם שטח $WXYZ$ שווה למחצית מכפלת אלכסוניו. באיזו תכונה של הדלתון לא השתמשתם בסעיף א?",
+          "text": "הוכיחו שגם שטח $WXYZ$ שווה למחצית מכפלת אלכסוניו. אילו תכונות של הדלתון לא היו דרושות בהוכחה של סעיף א?",
           "figure": {
             "url": "/noam-ai/native/G9-KITE/c/figures/q8_head.svg",
             "sha256": "332cf62a699163d6e744fb5758e291c899e304910379dd2156a65293c26213c3"

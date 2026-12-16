@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "86ae7b1c801b125d6d9b14f59b4bb3e83b608b43173212fdce16f08e9a4952b6",
-  "answerSourceSha256": "d0ed28948d00d724efe5f75c143f75283dd8a06f930b087783a49b324018a74c",
-  "nativeSha256": "e32b31f12eee8c8f5217ac4334906984ded0af234f432b96be7c5d865e98f449",
+  "sourceSha256": "c7f3e581e3394800dd19087f40064af21fe034e569d50990912045625ba85181",
+  "answerSourceSha256": "c7f3e581e3394800dd19087f40064af21fe034e569d50990912045625ba85181",
+  "nativeSha256": "34f30f5df9c279e8c75f024206b92021c1d11b21c06bf2bbd0d086dcca177d84",
   "questions": {
     "1": {
       "id": "d86464b69435428dbd1666876f284fd1:1",
@@ -362,7 +362,7 @@
         },
         {
           "label": "ד",
-          "text": "רשמו את כל התיכונים. האם ידיעת שלושת האמצעים מצריכה משפט על נקודת מפגש התיכונים?",
+          "text": "רשמו את כל התיכונים. האם כדי לרשום אותם צריך לדעת היכן הם נפגשים? הסבירו.",
           "figure": {
             "url": "/noam-ai/native/G8-T44/a/figures/q7_head.svg",
             "sha256": "e866fdd8a92bc849cafcf524be3c5c76b0978b2ad34ee43292b8ebbb917a181d"
@@ -692,7 +692,7 @@
         },
         {
           "label": "ד",
-          "text": "מצאו את ההפרש בין שטחי השלמים ובין שטחי החצאים המתאימים.",
+          "text": "מצאו את ההפרש בין שטחי $△ABD$ ו־$△ABC$, ואת ההפרש בין שטחי $△ADM$ ו־$△ACM$.",
           "figure": {
             "url": "/noam-ai/native/G8-T44/a/figures/q14_head.svg",
             "sha256": "cd86a1538063d911c9ea6593b2ba6557bb2d092968af4928b1f03ef6831b8162"

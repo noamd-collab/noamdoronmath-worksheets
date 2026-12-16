@@ -206,10 +206,10 @@ test("the committed seed matches the committed public rows and hides unreviewed 
   const loaded=build.loadRows(rows,live);
   assert.deepEqual(loaded.rejected,[]);
   assert.deepEqual(build.publicRows(build.bindRows(site,loaded.rows).rows),rows);
-  assert.equal(rows.length,31685);
-  assert.equal(rows.filter(row=>row.status==="verified").length,31685);
+  assert.equal(rows.length,31759);
+  assert.equal(rows.filter(row=>row.status==="verified").length,31759);
   assert.equal(rows.filter(row=>row.status==="review").length,0);
-  assert.deepEqual(build.firstPartCoverage(site,rows),{eligible:424,verified:424,missing:[]});
+  assert.deepEqual(build.firstPartCoverage(site,rows),{eligible:426,verified:426,missing:[]});
   rows.forEach(row=>{
     assert.match(row.source_exercise_sha256,/^[a-f0-9]{64}$/);
     assert.ok(!Object.hasOwn(row,"source_exercise_text"),"answer-bearing bank context stays out of public JSON");
@@ -229,7 +229,7 @@ test("the trapezoid excellence rows from PR316 pass the gates and are pinned to 
     assert.match(row.exercise_id,/^G9-T39-E-Q\d{2}[א-ת]$/);
     assert.equal(row.status,"verified");
     assert.equal(row.source_pdf_hash,"1c676026e49d4adeae45864911235727");
-    assert.equal(row.source_native_sha256,"0d13e656ba7f89ca2cd9fc5b394ba95ede2e274a45cdd83ff88b2c1c528f6201");
+    assert.equal(row.source_native_sha256,"65e20e64727f1e8b1bdfe45a98f87dca22086f62b16616375db08d6895bddf33");
     assert.equal(build.hintIssue(row.hints),null,row.exercise_id);
     assert.equal(review.get(row.exercise_id),"authored_against_native_source_agent_reviewed_pending_noam_approval");
   });
@@ -460,7 +460,7 @@ test("all current Q01 parts have a source-bound ladder, including E2 and canonic
       expected.set(key,{id,level});
     }
   }
-  assert.equal(expected.size,1656);
+  assert.equal(expected.size,1667);
   for(const {id,level}of expected.values()){
     const row=byId.get(id);assert.ok(row,id+" is missing");
     assert.equal(row.status,"verified");
@@ -469,7 +469,7 @@ test("all current Q01 parts have a source-bound ladder, including E2 and canonic
     assert.equal(build.hintIssue(row.hints),null,id);
   }
   const generated=rows.filter(row=>row.source==="ramzi-flash-authored-20261031");
-  assert.equal(generated.length,31127);
+  assert.equal(generated.length,29923);
   const ledger=JSON.parse(fs.readFileSync(path.join(root,"learning/ramzi-hints-review-20261031.json")));
   const byLedgerId=new Map(ledger.rows.map(entry=>[entry.exercise_id,entry]));
   for(const row of generated){
@@ -480,7 +480,7 @@ test("all current Q01 parts have a source-bound ladder, including E2 and canonic
   }
 });
 
-for(const [grade,coverage,sharedCoverage] of [[7,11942,0],[8,13688,0],[9,6055,2690]])test("every current grade "+grade+" part has a ladder bound to its exact PDF, native revision and selected text",()=>{
+for(const [grade,coverage,sharedCoverage] of [[7,11976,0],[8,13708,0],[9,6075,2690]])test("every current grade "+grade+" part has a ladder bound to its exact PDF, native revision and selected text",()=>{
   const rows=JSON.parse(fs.readFileSync(path.join(__dirname,"..","learning/ramzi-hints.json")));
   const byId=new Map(rows.map(row=>[row.exercise_id,row]));
   const expected=new Map();
@@ -517,9 +517,50 @@ test("the newly approved proof row contains only student-facing hints and a curr
   const row=rows.find(row=>row.exercise_id==="G9-T39-E-Q03ב");
   assert.equal(row.status,"verified");assert.equal(row.source,"ramzi-reviewed-20261031");
   assert.equal(row.source_pdf_hash,"1c676026e49d4adeae45864911235727");
-  assert.equal(row.source_native_sha256,"0d13e656ba7f89ca2cd9fc5b394ba95ede2e274a45cdd83ff88b2c1c528f6201");
+  assert.equal(row.source_native_sha256,"65e20e64727f1e8b1bdfe45a98f87dca22086f62b16616375db08d6895bddf33");
   assert.match(row.hints[1],/^אם הוכחתם/);
   assert.match(row.hints[2],/אם נימקתם/);
   assert.doesNotMatch(row.hints.join(" "),/SAS|צלע.זווית.צלע|expectedStudentStep|internalMathematicalOracle|AD=BC/);
   assert.deepEqual(Object.keys(row).sort(),["exercise_id","hints","source","source_exercise_sha256","source_id","source_native_sha256","source_pdf_hash","status","topic"].sort());
+});
+
+test("the 12 rewritten medium sheets use new source-bound ladders and G9-T15 B keeps its question bank",()=>{
+  const root=path.join(__dirname,"..");
+  const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),"utf8"));
+  const rows=read("learning/ramzi-hints.json");
+  const bank=new Map(rows.map(row=>[row.exercise_id,row]));
+  const groups=new Set(["G7-T14-A","G7-T14-B","G7-T14-E","G8-T65-A","G8-T65-B","G8-T65-E",
+    "G9-T41-A","G9-T42-A","G9-T43-E","G9-T45-A","G9-T45-B","G9-T45-E"]);
+  const seen=new Set(), ladders=new Set();
+  for(const row of rows){
+    if(!groups.has(row.exercise_id.split("-Q")[0])) continue;
+    assert.equal(row.source,"codex-medium-20261210",row.exercise_id);
+    assert.equal(new Set(row.hints).size,3,row.exercise_id);
+    ladders.add(JSON.stringify(row.hints));
+    seen.add(row.source_pdf_hash);
+  }
+  assert.equal(seen.size,12);
+  assert.equal(ladders.size,711);
+  let count=0;
+  for(const id of seen){
+    const manifest=read("noam-ai/manifests/"+id+".json");
+    for(const ex of manifest.exercises){
+      const row=bank.get(ex.id);
+      assert.equal(row.source_pdf_hash,id,ex.id);
+      assert.equal(row.source_native_sha256,manifest.nativeExportSha256,ex.id);
+      assert.equal(row.source_exercise_sha256,build.sourceTaskHash(ex.text),ex.id);
+      count++;
+    }
+  }
+  assert.equal(count,711);
+  const answersOnly=read("noam-ai/manifests/d11f2f0d17b3432a92571f3b2bb805d4.json");
+  assert.equal(answersOnly.pageCount,13);
+  assert.equal(answersOnly.exercisePageCount,12);
+  assert.equal(answersOnly.exercises.length,56);
+  for(const ex of answersOnly.exercises){
+    const row=bank.get(ex.id);
+    assert.notEqual(row.source,"codex-medium-20261210",ex.id);
+    assert.equal(row.source_native_sha256,answersOnly.nativeExportSha256,ex.id);
+    assert.equal(row.source_exercise_sha256,build.sourceTaskHash(ex.text),ex.id);
+  }
 });

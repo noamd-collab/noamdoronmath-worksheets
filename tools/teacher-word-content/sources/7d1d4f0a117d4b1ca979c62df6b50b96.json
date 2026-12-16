@@ -1,7 +1,7 @@
 {
   "sourceSha256": "7964508299943c9337ab1fb500be6a94c2f264114ca3a2f3c2e11b0f617259da",
-  "answerSourceSha256": "ce2c8cb5e8bfe72ea8d50f856eef52ac86f587b2c138f9a9cb3465d4a7c2d4bd",
-  "nativeSha256": "5016727edc1e6af747213175b74bf4b00c4589f992c7f5e5642aa54a06068545",
+  "answerSourceSha256": "1e7a5910032725d50f6eed0fadc2d10818eb3434933c85342e6162540ae0a731",
+  "nativeSha256": "95b4e903ac041ddfeb3cfa25f16a61d059095fef86a1e500dd5fdb6cb55eec2a",
   "questions": {
     "1": {
       "id": "7d1d4f0a117d4b1ca979c62df6b50b96:1",
@@ -466,7 +466,7 @@
       "items": [
         {
           "label": "א",
-          "text": "השלימו את הטבלה: כמה עולות 1, 2, 3 חולצות מודפסות?",
+          "text": "כתבו ביטוי למחיר של חולצה מודפסת אחת, של 2 חולצות מודפסות ושל 3 חולצות מודפסות.",
           "answer": "$x + 8$; $2(x + 8)$; $3(x + 8)$ ₪ (כל חולצה מוסיפה גם את ההדפסה שלה)"
         },
         {

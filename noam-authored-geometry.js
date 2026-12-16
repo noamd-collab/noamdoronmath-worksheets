@@ -52,11 +52,21 @@
   }
   function prism(text) {
     var s = clean(text);
-    if (!/מנסר/.test(s) || !/בסיס/.test(s) || !/ישר(?:י)?-?\s*זווית/.test(s) || /(?:שתי|לשתי|זוג)\s+מנסרות|בסיס\s+ב(?=\s|$)/.test(s)) return null;
+    // Before the Pythagoras unit, the stem names the two sides at the
+    // right angle and the third side without the later terminology.
+    var base = s.match(/בבסיסה זווית ישרה בין הצלעות (\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?) ס״מ; השלישית (\d+(?:\.\d+)?) ס״מ\.$/);
+    if (!/מנסר/.test(s) || !/בסיס/.test(s) || (!base && !/ישר(?:י)?-?\s*זווית/.test(s)) || /(?:שתי|לשתי|זוג)\s+מנסרות|בסיס\s+ב(?=\s|$)/.test(s)) return null;
     var triple = s.match(/(?:בעל(?:י|ת)?\s+)?צלעות\s+(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/);
     var legs = s.match(/ניצבים\s+(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/);
     var hyp = s.match(/(?:צלע\s+שלישית|יתר)\s+(\d+(?:\.\d+)?)/);
-    var values = triple ? triple.slice(1).map(number).sort(function (a, b) { return a - b; }) : legs && hyp ? [number(legs[1]), number(legs[2])].sort(function (a, b) { return a - b; }).concat(number(hyp[1])) : null;
+    var values = null;
+    if (base || (legs && hyp)) {
+      var pair = base || legs;
+      values = [number(pair[1]), number(pair[2])].sort(function (a, b) { return a - b; });
+      values.push(number(base ? base[3] : hyp[1]));
+    } else if (triple) {
+      values = triple.slice(1).map(number).sort(function (a, b) { return a - b; });
+    }
     if (!values || values.some(function (n) { return !n; }) || Math.abs(values[0] * values[0] + values[1] * values[1] - values[2] * values[2]) > .000001 * values[2] * values[2]) return null;
     var length = s.match(/(?:אורך|גובה)\s+(?:ה)?מנסרה\s*(?:הוא\s*)?(\d+(?:\.\d+)?)(?=\s|$)/);
     var parameter = s.match(/אורך\s+(?:מנסרה\s+)?(?:חיובי\s+)?([a-z])(?=\s|$)/);

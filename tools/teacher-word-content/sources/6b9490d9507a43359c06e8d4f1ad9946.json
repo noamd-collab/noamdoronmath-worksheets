@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "de3354a3187992471de453bd482115fad940ee2c77656928019c46a7f2b1637b",
-  "answerSourceSha256": "e3e4b716fe0f5bf3b566ecf7ce5560e6fd9b3bce37ffa1f8cfae82c952166fa3",
-  "nativeSha256": "1a45523012bc07d5a9b3ad6ad9311d49e884bf5bd6325f1b05286d34733b0b00",
+  "sourceSha256": "fbb94e0611328dd688504d6ff26d17d59c33759a27f62a768daf0643a450bfb9",
+  "answerSourceSha256": "fbb94e0611328dd688504d6ff26d17d59c33759a27f62a768daf0643a450bfb9",
+  "nativeSha256": "2133eaa151273a7eece8e7876570c2e6aa24d246cc755c9ee37702d9c809f795",
   "questions": {
     "1": {
       "id": "6b9490d9507a43359c06e8d4f1ad9946:1",
@@ -76,7 +76,7 @@
         },
         {
           "label": "ב",
-          "text": "אילו שתי מידות עדיין אינן נקבעות באופן יחיד? דו״ח אחר מציע לאותה תיבה אלכסון גוף עשר ואלכסון בסיס אחת עשרה. הסבירו מדוע הוא בלתי אפשרי.",
+          "text": "אילו שתי מידות עדיין אינן נקבעות באופן יחיד? משימה נפרדת, שאינה קשורה לתיבה זו: דו״ח אחר מציע תיבה שאלכסון הבסיס שלה אחת עשרה ואלכסון הגוף שלה עשר. הסבירו מדוע אין תיבה כזאת.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q2_head.svg",
             "sha256": "d20dd81894705d74a3621d4c3e4482c43e5b6fe51232657c5d53768860f3de80"
@@ -162,7 +162,7 @@
       "text": "בקובייה אלכסון הגוף הוא $\\sqrt{363}$. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/c/figures/q4_head.svg",
-        "sha256": "6dd0d62da2d8258dc6706fef5a4e8a9faa5528d008ff1643c4138c73343b444e"
+        "sha256": "dc45f2425d8199001ce23cf18bdd95a15d392f1a3d33e68602cc5edce077bd53"
       },
       "items": [
         {
@@ -170,7 +170,7 @@
           "text": "שחזרו את אורך המקצוע.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q4_head.svg",
-            "sha256": "6dd0d62da2d8258dc6706fef5a4e8a9faa5528d008ff1643c4138c73343b444e"
+            "sha256": "dc45f2425d8199001ce23cf18bdd95a15d392f1a3d33e68602cc5edce077bd53"
           },
           "answer": "מתקיים $3e^2=363$, ולכן $e=11$."
         },
@@ -179,7 +179,7 @@
           "text": "מצאו את שטח הפאה ואת שטח הפנים הכולל.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q4_head.svg",
-            "sha256": "6dd0d62da2d8258dc6706fef5a4e8a9faa5528d008ff1643c4138c73343b444e"
+            "sha256": "dc45f2425d8199001ce23cf18bdd95a15d392f1a3d33e68602cc5edce077bd53"
           },
           "answer": "שטח פאה $121$, ושטח פנים $726$."
         },
@@ -188,7 +188,7 @@
           "text": "מצאו את אלכסון הפאה ואת יחס ריבועו לריבוע אלכסון הגוף. כלאו את שני האלכסונים בין שלמים עוקבים.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q4_head.svg",
-            "sha256": "6dd0d62da2d8258dc6706fef5a4e8a9faa5528d008ff1643c4138c73343b444e"
+            "sha256": "dc45f2425d8199001ce23cf18bdd95a15d392f1a3d33e68602cc5edce077bd53"
           },
           "answer": "אלכסון הפאה $\\sqrt{242}$ בין חמש עשרה לשש עשרה; אלכסון הגוף $\\sqrt{363}$ בין תשע עשרה לעשרים. יחס הריבועים $\\f{2}{3}$."
         },
@@ -197,7 +197,7 @@
           "text": "הסבירו כיצד ניתן לחשב את שטח הפנים ישירות מריבוע אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q4_head.svg",
-            "sha256": "6dd0d62da2d8258dc6706fef5a4e8a9faa5528d008ff1643c4138c73343b444e"
+            "sha256": "dc45f2425d8199001ce23cf18bdd95a15d392f1a3d33e68602cc5edce077bd53"
           },
           "answer": "שטח הפנים הוא פעמיים ריבוע אלכסון הגוף, כי שניהם כפולות של ריבוע המקצוע."
         }
@@ -442,7 +442,7 @@
       "text": "לקובייה מקצוע כללי $e>0$. האיור מסמן אלכסון פאה ואלכסון גוף. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/c/figures/q10_head.svg",
-        "sha256": "73bfbaeb4be048f84888ca2e9c6ce93ac9497795c917add7ed112057122cd570"
+        "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
       },
       "items": [
         {
@@ -450,7 +450,7 @@
           "text": "גזרו את שני ביטויי האורך באמצעות שתי הפעלות פיתגורס.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q10_head.svg",
-            "sha256": "73bfbaeb4be048f84888ca2e9c6ce93ac9497795c917add7ed112057122cd570"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "$AC^2=e^2+e^2=2e^2$, ולכן $AC=\\sqrt{2e^2}$; $AG^2=AC^2+e^2=3e^2$, ולכן $AG=\\sqrt{3e^2}$."
         },
@@ -459,7 +459,7 @@
           "text": "מצאו את יחס ריבועי האלכסונים והסבירו מדוע הוא אינו תלוי במקצוע.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q10_head.svg",
-            "sha256": "73bfbaeb4be048f84888ca2e9c6ce93ac9497795c917add7ed112057122cd570"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "היחס $\\f{2}{3}$, לאחר צמצום הגורם המשותף."
         },
@@ -468,7 +468,7 @@
           "text": "האם אפשר לקבל אלכסון גוף שלם כאשר המקצוע מספר שלם חיובי? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q10_head.svg",
-            "sha256": "73bfbaeb4be048f84888ca2e9c6ce93ac9497795c917add7ed112057122cd570"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "לא; היחס למקצוע הוא השורש הלא רציונלי של שלוש."
         },
@@ -477,7 +477,7 @@
           "text": "אם מותר מקצוע לא שלם, הציעו מקצוע הנותן אלכסון גוף שלם.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q10_head.svg",
-            "sha256": "73bfbaeb4be048f84888ca2e9c6ce93ac9497795c917add7ed112057122cd570"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "למשל $e=\\sqrt{3}$, כי $AG^2=3e^2=9$ ולכן $AG=3$; כל $e=\\f{k}{\\sqrt{3}}$ עם $k$ שלם חיובי נותן אלכסון גוף $k$."
         },
@@ -486,7 +486,7 @@
           "text": "הוכיחו שאלכסון הגוף גדול מאלכסון הפאה וקטן מסכום שלושה מקצועות.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q10_head.svg",
-            "sha256": "73bfbaeb4be048f84888ca2e9c6ce93ac9497795c917add7ed112057122cd570"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "לכל מקצוע חיובי מתקיים $2e^2<3e^2<9e^2$, ולכן טענת האורכים נכונה."
         }
@@ -836,7 +836,7 @@
       "items": [
         {
           "label": "א",
-          "text": "חשבו את האלכסון המדויק.",
+          "text": "חשבו את אלכסון הבסיס ואת אלכסון הגוף בדיוק.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/c/figures/q18_head.svg",
             "sha256": "7cef58333e83714d727701760b8f5e9897290cc6049e4d4cc191691b5429b4c9"

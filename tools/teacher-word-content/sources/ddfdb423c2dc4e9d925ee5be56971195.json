@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "8c4f431942116ef89b673bedf26047d797359fbbdc628bd0eeaadf2f8f0edd0d",
-  "answerSourceSha256": "a1427ac26bd8116c92464ceb900ea109751f4e98a76931cb28afc6838b60b8e6",
-  "nativeSha256": "60bcfb485ddc8f5cdf45a9657114de4a0220d371c5b6f173e7ba4cb4e622fcbf",
+  "sourceSha256": "e6ef44fbb758cb949fe8079628e94b4bb412a45e2ed947d12772b256c48915b8",
+  "answerSourceSha256": "e6ef44fbb758cb949fe8079628e94b4bb412a45e2ed947d12772b256c48915b8",
+  "nativeSha256": "b5b77f86dd902cf489ffd2acc8a2a00eb97fbd54b22ac52ef049f1db9c4fa885",
   "questions": {
     "1": {
       "id": "ddfdb423c2dc4e9d925ee5be56971195:1",
@@ -29,7 +29,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q1_head.svg",
             "sha256": "b9e0f10a3abcbf003c100e0195207dd9de4add76c2a36e7d1b4a9b50697c4623"
           },
-          "answer": "זוויות מתאימות; $3x+7=x+39$, ולכן $x=16$."
+          "answer": "זוויות מתאימות; $x = 16$"
         },
         {
           "label": "ב",
@@ -38,7 +38,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q1_head.svg",
             "sha256": "b9e0f10a3abcbf003c100e0195207dd9de4add76c2a36e7d1b4a9b50697c4623"
           },
-          "answer": "$\\angle{EFD}=\\angle{CFH}=55°$; $\\angle{EFC}=\\angle{DFH}=125°$."
+          "answer": "$\\angle{EFC} = 125°$, $\\angle{CFH} = 55°$, $\\angle{EFD} = 55°$, $\\angle{DFH} = 125°$"
         }
       ]
     },
@@ -61,7 +61,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q2_head.svg",
             "sha256": "d99661f7910f52bc5cb550d894e7f8b09190c654e904e8469774292766a84e84"
           },
-          "answer": "$(2x+4)+2(180−3x−40)=180$; $x=26$."
+          "answer": "$x = 26$"
         },
         {
           "label": "ב",
@@ -70,7 +70,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q2_head.svg",
             "sha256": "d99661f7910f52bc5cb550d894e7f8b09190c654e904e8469774292766a84e84"
           },
-          "answer": "$\\angle{QPR}=56°$, $\\angle{PQR}=\\angle{PRQ}=62°$."
+          "answer": "$\\angle{PQR} = 62°$, $\\angle{PRQ} = 62°$, $\\angle{QPR} = 56°$"
         }
       ]
     },
@@ -93,7 +93,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q3_head.svg",
             "sha256": "f9c2c1de297ec5507e8807a21b28b80330500193b142316e207a0bc82f079706"
           },
-          "answer": "ישר עזר דרך $P$ המקביל לישרים הנתונים מחלק את הזווית לשני חלקים: $(180−x)°$ ו־$33°$, לפי זוויות בין מקבילים. סכומם הוא $\\angle{APB}=(213−x)°$."
+          "answer": "מעבירים דרך $P$ ישר מקביל ל־$KA$. הוא מחלק את $\\angle{APB}$ לשני חלקים: האחד $(180 − x)°$ (חד־צדדית עם $\\angle{KAP}$), והאחר $33°$ (מתחלפת עם $\\angle{NBP}$). לכן $\\angle{APB} = (213 − x)°$."
         },
         {
           "label": "ב",
@@ -102,7 +102,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q3_head.svg",
             "sha256": "f9c2c1de297ec5507e8807a21b28b80330500193b142316e207a0bc82f079706"
           },
-          "answer": "$x=137$."
+          "answer": "$x = 137$"
         }
       ]
     },
@@ -125,7 +125,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q4_head.svg",
             "sha256": "b4d7298de88d1516e8b3f380fd4ce7f55e98563db41da0a55c60149da01f095f"
           },
-          "answer": "$\\angle{BDE}=\\angle{ABD}$ מתחלפות, ו־$\\angle{ABD}=\\angle{DBE}$ מחוצה הזווית. לכן במשולש $\\tri BDE$ זוויות הבסיס שוות, ו־$EB=ED$."
+          "answer": "$\\angle{BDE} = \\angle{ABD}$ (מתחלפות, $DE ∥ AB$), ו־$\\angle{ABD} = \\angle{DBE}$ ($BD$ חוצה זווית). לכן $\\angle{BDE} = \\angle{DBE}$, ומול זוויות שוות ב־$\\tri BDE$ צלעות שוות: $EB = ED$."
         },
         {
           "label": "ב",
@@ -134,7 +134,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q4_head.svg",
             "sha256": "b4d7298de88d1516e8b3f380fd4ce7f55e98563db41da0a55c60149da01f095f"
           },
-          "answer": "$4x+24=2(x+26)$; $x=14$."
+          "answer": "$x = 14$"
         },
         {
           "label": "ג",
@@ -143,7 +143,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q4_head.svg",
             "sha256": "b4d7298de88d1516e8b3f380fd4ce7f55e98563db41da0a55c60149da01f095f"
           },
-          "answer": "$\\angle{DEC}=80°$."
+          "answer": "$\\angle{DEC} = 80°$"
         }
       ]
     },
@@ -166,7 +166,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q5_head.svg",
             "sha256": "42dcf03a86a438869af72b1d950acf11f093c264bf4322c5178c7627adb7ac1c"
           },
-          "answer": "למשולשים שווי־השוקיים $\\tri ADE$ ו־$\\tri ABC$ אותה זווית ראש. לכן זוויות הבסיס שלהם שוות בהתאמה; בפרט $\\angle{ADE}=\\angle{ABC}$ מתאימות, ומכאן $DE\\para BC$."
+          "answer": "$\\tri ADE$ ו־$\\tri ABC$ שווי־שוקיים עם אותה זווית ראש, ולכן זוויות הבסיס שלהם שוות: $\\angle{ADE} = \\angle{ABC}$. אלה זוויות מתאימות שוות, ולכן $DE ∥ BC$."
         },
         {
           "label": "ב",
@@ -175,7 +175,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q5_head.svg",
             "sha256": "42dcf03a86a438869af72b1d950acf11f093c264bf4322c5178c7627adb7ac1c"
           },
-          "answer": "$\\angle{BDE}=109°$."
+          "answer": "$\\angle{BDE} = 109°$"
         }
       ]
     },
@@ -198,7 +198,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q6_head.svg",
             "sha256": "a67c3ad5ef257e0b11534875abf20db2df52bad64e93b3d0d9ac91feb29c7ca4"
           },
-          "answer": "$(2x+10)+2(x+31)=180$; $x=27$."
+          "answer": "$x = 27$"
         },
         {
           "label": "ב",
@@ -207,7 +207,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q6_head.svg",
             "sha256": "a67c3ad5ef257e0b11534875abf20db2df52bad64e93b3d0d9ac91feb29c7ca4"
           },
-          "answer": "$\\angle{PKM}=\\angle{KML}=58°$. אלה זוויות מתחלפות שוות, ולכן $KP\\para LM$."
+          "answer": "הזווית $\\angle{NKM}$ חיצונית ל־$\\tri KLM$, ולכן $\\angle{NKM} = \\angle{KLM} + \\angle{KML} = 2\\angle{KML}$. מכאן $\\angle{PKM} = \\angle{KML}$ ($58°$ כל אחת), ואלה זוויות מתחלפות שוות; לכן $KP ∥ LM$."
         }
       ]
     },
@@ -230,7 +230,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q7_head.svg",
             "sha256": "27a9f6886bb4903810070a8fbcf7615cf375202c4b429827e46b2ef2b5513d34"
           },
-          "answer": "$DA=DB$, ולכן $\\angle{DBA}=\\angle{BAC}$. מכאן $\\angle{DBC}=90°−\\angle{BAC}=\\angle{DCB}$."
+          "answer": "$DA = DB$, ולכן $\\angle{DBA} = \\angle{DAB}$. מכאן $\\angle{DBC} = 90° − \\angle{DBA}$, וגם $\\angle{DCB} = 90° − \\angle{DAB}$ (הזוויות החדות במשולש ישר־זווית משלימות ל־$90°$); לכן $\\angle{DBC} = \\angle{DCB}$."
         },
         {
           "label": "ב",
@@ -239,7 +239,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q7_head.svg",
             "sha256": "27a9f6886bb4903810070a8fbcf7615cf375202c4b429827e46b2ef2b5513d34"
           },
-          "answer": "מסעיף א׳ $DB=DC$; יחד עם $DA=DB$ מתקבל $DA=DC$, ולכן $D$ אמצע $AC$."
+          "answer": "לפי סעיף א׳ יש ב־$\\tri DBC$ שתי זוויות שוות, ולכן $DB = DC$. נתון $DA = DB$, ומכאן $DA = DC$: הנקודה $D$ היא אמצע היתר $AC$."
         },
         {
           "label": "ג",
@@ -248,7 +248,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q7_head.svg",
             "sha256": "27a9f6886bb4903810070a8fbcf7615cf375202c4b429827e46b2ef2b5513d34"
           },
-          "answer": "$\\angle{BDC}=52°$."
+          "answer": "$\\angle{BDC} = 52°$"
         }
       ]
     },
@@ -271,7 +271,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q8_head.svg",
             "sha256": "033ec31aeb2b07d81fd27cae0a84ee1138c9cee2ef20fdf5e45f929593f45b31"
           },
-          "answer": "$\\angle{ADC}=68°$."
+          "answer": "$\\angle{ADC} = 68°$"
         },
         {
           "label": "ב",
@@ -280,7 +280,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q8_head.svg",
             "sha256": "033ec31aeb2b07d81fd27cae0a84ee1138c9cee2ef20fdf5e45f929593f45b31"
           },
-          "answer": "$\\angle{DAC}=78°$."
+          "answer": "$\\angle{DAC} = 78°$"
         },
         {
           "label": "ג",
@@ -289,7 +289,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q8_head.svg",
             "sha256": "033ec31aeb2b07d81fd27cae0a84ee1138c9cee2ef20fdf5e45f929593f45b31"
           },
-          "answer": "לא: $\\angle{BAD}=34°$, ואילו $\\angle{DAC}=78°$; החלקים אינם שווים."
+          "answer": "לא: $\\angle{BAD} = 34°$, ואילו $\\angle{DAC} = 78°$"
         }
       ]
     },
@@ -312,7 +312,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q9_head.svg",
             "sha256": "10d24892dd229baf1d3fa8f32878cfd96c8657fc3a7f0b329b9777553cd2f7b0"
           },
-          "answer": "הזוויות $\\angle{KAB}$ ו־$\\angle{ABM}$ חד־צדדיות וסכומן $180°$. סכום חצאיהן $90°$, ולכן $\\angle{APB}=90°$."
+          "answer": "$\\angle{KAB} + \\angle{ABM} = 180°$ (חד־צדדיות, $AK ∥ BM$). החוצים נותנים $\\angle{PAB} + \\angle{ABP} = 90°$, ולכן ב־$\\tri APB$: $\\angle{APB} = 180° − 90° = 90°$."
         },
         {
           "label": "ב",
@@ -321,7 +321,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q9_head.svg",
             "sha256": "10d24892dd229baf1d3fa8f32878cfd96c8657fc3a7f0b329b9777553cd2f7b0"
           },
-          "answer": "$\\angle{BAQ}=\\angle{KAQ}$ מחוצה הזווית, ו־$\\angle{KAQ}=\\angle{AQB}$ מתחלפות. לכן $BA=BQ$."
+          "answer": "$\\angle{KAQ} = \\angle{AQB}$ (מתחלפות, $AK ∥ BM$), ו־$\\angle{KAQ} = \\angle{QAB}$ ($AQ$ חוצה זווית). לכן $\\angle{AQB} = \\angle{QAB}$, ומול זוויות שוות ב־$\\tri ABQ$ צלעות שוות: $BA = BQ$."
         },
         {
           "label": "ג",
@@ -330,7 +330,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q9_head.svg",
             "sha256": "10d24892dd229baf1d3fa8f32878cfd96c8657fc3a7f0b329b9777553cd2f7b0"
           },
-          "answer": "$AP=9$ ס״מ: במשולש שווה־השוקיים $\\tri ABQ$, הגובה $BP$ הוא גם תיכון לבסיס $AQ$."
+          "answer": "$AP = 9$ ס״מ"
         }
       ]
     },
@@ -353,7 +353,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q10_head.svg",
             "sha256": "3984573877d8afaf8200acdf157c5e1174d0bf544506a95f9b7e06a81605ac7f"
           },
-          "answer": "$(2x+8)+2(180−3x−46)=180$; $x=24$."
+          "answer": "$x = 24$"
         },
         {
           "label": "ב",
@@ -362,7 +362,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q10_head.svg",
             "sha256": "3984573877d8afaf8200acdf157c5e1174d0bf544506a95f9b7e06a81605ac7f"
           },
-          "answer": "$\\angle{PLK}=62°$."
+          "answer": "$\\angle{PLK} = 62°$"
         }
       ]
     },
@@ -385,7 +385,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q11_head.svg",
             "sha256": "911027351370a730019f1ec324a61293612f3dfb5d40679fc04f24bf1a150040"
           },
-          "answer": "חצאי זוויות הבסיס שווים: $\\angle{PBC}=\\angle{PCB}$; לכן $PB=PC$."
+          "answer": "$\\angle{ABC} = \\angle{ACB}$ (זוויות בסיס), ולכן גם החצאים שלהן שווים: $\\angle{PBC} = \\angle{PCB}$. מול זוויות שוות ב־$\\tri PBC$ צלעות שוות: $PB = PC$."
         },
         {
           "label": "ב",
@@ -394,7 +394,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q11_head.svg",
             "sha256": "911027351370a730019f1ec324a61293612f3dfb5d40679fc04f24bf1a150040"
           },
-          "answer": "$\\angle{FBP}=\\angle{PBC}$ מחוצה הזווית, ו־$\\angle{PBC}=\\angle{BPF}$ מתחלפות. לכן $FB=FP$."
+          "answer": "$\\angle{FPB} = \\angle{PBC}$ (מתחלפות, $FG ∥ BC$), ו־$\\angle{PBC} = \\angle{FBP}$ ($BD$ חוצה זווית). לכן $\\angle{FPB} = \\angle{FBP}$, ומול זוויות שוות ב־$\\tri FBP$ צלעות שוות: $FB = FP$."
         },
         {
           "label": "ג",
@@ -403,7 +403,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q11_head.svg",
             "sha256": "911027351370a730019f1ec324a61293612f3dfb5d40679fc04f24bf1a150040"
           },
-          "answer": "$FG=12$ ס״מ. גם $CG=GP$, ו־$FB=CG$ כי $AB=AC$ ו־$AF=AG$; לכן כל חצי של $FG$ הוא $6$ ס״מ."
+          "answer": "$FG = 12$ ס״מ"
         },
         {
           "label": "ד",
@@ -412,7 +412,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q11_head.svg",
             "sha256": "911027351370a730019f1ec324a61293612f3dfb5d40679fc04f24bf1a150040"
           },
-          "answer": "$\\angle{BPC}=113°$."
+          "answer": "$\\angle{BPC} = 113°$"
         }
       ]
     },
@@ -435,7 +435,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q12_head.svg",
             "sha256": "18f20a7ebfcdcbcd77b8da8eb845315fd21c7c5d849ce22f1f922ff4342d4583"
           },
-          "answer": "$\\angle{OAB}=\\angle{OBA}$ כי $OA=OB$. מהמקבילות מתקבל $\\angle{OCD}=\\angle{OAB}$ ו־$\\angle{ODC}=\\angle{OBA}$; לכן $OC=OD$."
+          "answer": "$\\angle{OCD} = \\angle{OAB}$ ו־$\\angle{ODC} = \\angle{OBA}$ (מתחלפות, $AB ∥ CD$), ו־$\\angle{OAB} = \\angle{OBA}$ כי $OA = OB$. לכן $\\angle{OCD} = \\angle{ODC}$, ומול זוויות שוות ב־$\\tri OCD$ צלעות שוות: $OC = OD$."
         },
         {
           "label": "ב",
@@ -444,7 +444,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q12_head.svg",
             "sha256": "18f20a7ebfcdcbcd77b8da8eb845315fd21c7c5d849ce22f1f922ff4342d4583"
           },
-          "answer": "$\\angle{COD}=74°$, $\\angle{OCD}=\\angle{ODC}=53°$."
+          "answer": "$\\angle{ODC} = 53°$, $\\angle{COD} = 74°$, $\\angle{OCD} = 53°$"
         }
       ]
     },
@@ -467,7 +467,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q13_head.svg",
             "sha256": "12c14a5a784602638e1b3446a879930a02f6b090c8a8f3b688c5179eaefc6511"
           },
-          "answer": "$\\angle{CBE}=\\angle{BCD}$ מתחלפות, ו־$\\angle{CEB}=\\angle{ACD}$ מתאימות. חוצה הזווית נותן $\\angle{BCD}=\\angle{ACD}$, ולכן $CB=CE$."
+          "answer": "$\\angle{CBE} = \\angle{BCD}$ (מתחלפות) ו־$\\angle{CEB} = \\angle{ACD}$ (מתאימות), כי $BE ∥ CD$; ו־$\\angle{ACD} = \\angle{BCD}$ ($CD$ חוצה זווית). לכן $\\angle{CBE} = \\angle{CEB}$, ומול זוויות שוות ב־$\\tri BCE$ צלעות שוות: $CB = CE$."
         },
         {
           "label": "ב",
@@ -476,7 +476,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q13_head.svg",
             "sha256": "12c14a5a784602638e1b3446a879930a02f6b090c8a8f3b688c5179eaefc6511"
           },
-          "answer": "$\\angle{CEB}=41°$, $\\angle{BCE}=98°$."
+          "answer": "$\\angle{BCE} = 98°$, $\\angle{CEB} = 41°$"
         }
       ]
     },
@@ -499,7 +499,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q14_head.svg",
             "sha256": "ebe6632b0efe59330afefa11ed12a2db0f59916f7a28f9b7db6ff8da70c8aacc"
           },
-          "answer": "סכום זוויות הבסיס במשולש $\\tri LOM$ הוא $\\f{180°−x°}{2}$. לכן $\\angle{LOM}=180°−\\f{180°−x°}{2}=(90+\\f{x}{2})°$."
+          "answer": "$\\angle{KLM} + \\angle{KML} = (180 − x)°$, ולכן סכום החצאים הוא $\\angle{OLM} + \\angle{OML} = (90 − \\f{x}{2})°$. ב־$\\tri LOM$: $\\angle{LOM} = 180° − (90 − \\f{x}{2})° = (90 + \\f{x}{2})°$."
         },
         {
           "label": "ב",
@@ -508,7 +508,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q14_head.svg",
             "sha256": "ebe6632b0efe59330afefa11ed12a2db0f59916f7a28f9b7db6ff8da70c8aacc"
           },
-          "answer": "$x=74$."
+          "answer": "$x = 74$"
         }
       ]
     },
@@ -531,7 +531,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q15_head.svg",
             "sha256": "d41e6f37611be1614b8cbfa5ee71951bafa6cb97e5ec40389c6b9e5baa251091"
           },
-          "answer": "$BA=BP$ נותן $\\angle{BAP}=\\angle{APB}$. מהמקבילות $\\angle{APB}=\\angle{KAP}$; לכן $AP$ חוצה את $\\angle{KAB}$."
+          "answer": "$\\angle{KAP} = \\angle{APB}$ (מתחלפות, $AK ∥ BP$), ו־$\\angle{APB} = \\angle{BAP}$ כי $BA = BP$. לכן $\\angle{KAP} = \\angle{BAP}$, כלומר $AP$ חוצה את $\\angle{KAB}$."
         },
         {
           "label": "ב",
@@ -540,7 +540,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q15_head.svg",
             "sha256": "d41e6f37611be1614b8cbfa5ee71951bafa6cb97e5ec40389c6b9e5baa251091"
           },
-          "answer": "$\\angle{KAP}=26°$."
+          "answer": "$\\angle{KAP} = 26°$"
         }
       ]
     },
@@ -563,7 +563,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q16_head.svg",
             "sha256": "121ea8a1b8998f824f84480709f8ef8a720586d694b08e09452ddf4ea0adeaef"
           },
-          "answer": "$\\angle{APW}=153°$, ולכן $\\angle{QPW}=24°$. מהמקבילות $\\angle{PQZ}=24°$, ומכאן $\\angle{BQZ}=(x+24)°$. לכן $\\angle{QBM}=180°−(x+24)°=(156−x)°$."
+          "answer": "$\\angle{APW} = 180° − 27° = 153°$ (חד־צדדיות), ולכן $\\angle{QPW} = 153° − 129° = 24°$ ו־$\\angle{PQZ} = 24°$ (מתחלפות). מכאן $\\angle{BQZ} = (24 + x)°$, ו־$\\angle{QBM} = 180° − (24 + x)° = (156 − x)°$ (חד־צדדיות)."
         },
         {
           "label": "ב",
@@ -572,7 +572,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q16_head.svg",
             "sha256": "121ea8a1b8998f824f84480709f8ef8a720586d694b08e09452ddf4ea0adeaef"
           },
-          "answer": "$x=98$."
+          "answer": "$x = 98$"
         }
       ]
     },
@@ -595,7 +595,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q17_head.svg",
             "sha256": "337b694ed56b86f13de1ccc3dd6cc4343df74091da4325c33e57b335efb4036c"
           },
-          "answer": "$\\angle{ACB}=32°$."
+          "answer": "$\\angle{ACB} = 32°$"
         },
         {
           "label": "ב",
@@ -604,7 +604,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q17_head.svg",
             "sha256": "337b694ed56b86f13de1ccc3dd6cc4343df74091da4325c33e57b335efb4036c"
           },
-          "answer": "$\\angle{BDC}=48°$."
+          "answer": "$\\angle{BDC} = 48°$"
         },
         {
           "label": "ג",
@@ -613,7 +613,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q17_head.svg",
             "sha256": "337b694ed56b86f13de1ccc3dd6cc4343df74091da4325c33e57b335efb4036c"
           },
-          "answer": "$\\angle{BCD}=84°$."
+          "answer": "$\\angle{BCD} = 84°$"
         }
       ]
     },
@@ -636,7 +636,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q18_head.svg",
             "sha256": "0b1f10312612df5aa991c9ae8a9cd813bbd1e348f2984751307461ba7c0efda7"
           },
-          "answer": "$BD=BA$ נותן $\\angle{DAB}=x°$, ולכן $\\angle{ABC}=2x°$. גם $\\angle{ACB}=2x°$, ומכאן $\\angle{BAC}=(180−4x)°$. לכן $\\angle{DAC}=x°+(180−4x)°=(180−3x)°$."
+          "answer": "$BD = BA$, ולכן $\\angle{BAD} = x°$. הזווית $\\angle{ABC}$ חיצונית ל־$\\tri ABD$, ולכן $\\angle{ABC} = 2x°$, וגם $\\angle{ACB} = 2x°$ (זוויות בסיס). ב־$\\tri ADC$: $\\angle{DAC} = 180° − x° − 2x° = (180 − 3x)°$."
         },
         {
           "label": "ב",
@@ -645,7 +645,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q18_head.svg",
             "sha256": "0b1f10312612df5aa991c9ae8a9cd813bbd1e348f2984751307461ba7c0efda7"
           },
-          "answer": "$x=23$."
+          "answer": "$x = 23$"
         },
         {
           "label": "ג",
@@ -654,7 +654,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q18_head.svg",
             "sha256": "0b1f10312612df5aa991c9ae8a9cd813bbd1e348f2984751307461ba7c0efda7"
           },
-          "answer": "$\\angle{BAC}=88°$."
+          "answer": "$\\angle{BAC} = 88°$"
         }
       ]
     },
@@ -669,12 +669,12 @@
         {
           "label": "א",
           "text": "האם רון צודק? אם לא – סרטטו דוגמה נגדית.",
-          "answer": "לא. דוגמה: שני משולשים שווי־צלעות, אחד שצלעו $3$ ס״מ ואחד שצלעו $5$ ס״מ. זוויות הראש שוות והאורכים שונים. יש דוגמאות נוספות עם זווית ראש שווה ושוקיים באורכים שונים."
+          "answer": "רון אינו צודק. דוגמה אחת: שני משולשים שווי־שוקיים עם זווית ראש $40°$, באחד השוקיים $3$ ס״מ ובאחר $5$ ס״מ. מתאים כל זוג משולשים שווי־שוקיים עם אותה זווית ראש ועם שוקיים באורכים שונים."
         },
         {
           "label": "ב",
           "text": "איזה נתון אחד על השוקיים, אם נוסיף אותו, יבטיח חפיפה? לפי איזה משפט חפיפה?",
-          "answer": "די בשוויון של שוק במשולש אחד לשוק במשולש השני. גם השוק האחרת שווה, וזוויות הראש שוות; החפיפה היא לפי צלע־זווית־צלע."
+          "answer": "הנתון: שוק של משולש אחד שווה לשוק של המשולש האחר. אז המשולשים חופפים לפי משפט החפיפה צ.ז.צ"
         }
       ]
     },
@@ -689,17 +689,17 @@
         {
           "label": "א",
           "text": "האם המשולש ישר־זווית? בדקו בעזרת המשפט ההפוך למשפט פיתגורס.",
-          "answer": "לא: $9 ^2+12 ^2=225$, ואילו $16 ^2=256$."
+          "answer": "לא: $9² + 12² = 225$, ואילו $16² = 256$"
         },
         {
           "label": "ב",
-          "text": "משנים רק את אורך הצלע הארוכה, כך שהמשולש יהיה ישר־זווית. מה צריך להיות אורכה?",
-          "answer": "$15$ ס״מ, אם הצלע ששונתה נשארת היתר. אם מותר לה להפוך לניצב, יש גם אפשרות $\\sqrt{63}=3\\sqrt{7}$ ס״מ, ואז היתר הוא $12$ ס״מ."
+          "text": "משנים רק את אורך הצלע הארוכה, כך שהמשולש יהיה ישר־זווית והצלע הזאת תהיה היתר שלו. מה צריך להיות אורכה?",
+          "answer": "אורך הצלע (היתר): $15$ ס״מ"
         },
         {
           "label": "ג",
           "text": "סרטטו סקיצה של המשולש החדש, וחשבו את שטחו.",
-          "answer": "באפשרות הראשונה: סקיצה עם ניצבים $9$ ו־$12$ ס״מ ויתר $15$ ס״מ; השטח $54$ סמ״ר. באפשרות השנייה: ניצבים $9$ ו־$3\\sqrt{7}$ ס״מ ויתר $12$ ס״מ; השטח $\\f{27\\sqrt{7}}{2}$ סמ״ר."
+          "answer": "שטח המשולש החדש: $54$ סמ״ר"
         }
       ]
     },
@@ -722,7 +722,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q21_head.svg",
             "sha256": "99c6590aeeac1e19588c12eaf54b115bc6e252b67b7a233714564ddd8c144b68"
           },
-          "answer": "$AD=40$ ס״מ. הגובה חוצה את הבסיס לשני קטעים של $9$ ס״מ, ולכן $AD=\\sqrt{41 ^2−9 ^2}=40$."
+          "answer": "$AD = 40$ ס״מ"
         },
         {
           "label": "ב",
@@ -731,7 +731,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q21_head.svg",
             "sha256": "99c6590aeeac1e19588c12eaf54b115bc6e252b67b7a233714564ddd8c144b68"
           },
-          "answer": "$360$ סמ״ר."
+          "answer": "שטח $\\tri ABC$ הוא $360$ סמ״ר"
         }
       ]
     },
@@ -754,7 +754,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q22_head.svg",
             "sha256": "ac69c3112e85d343c672b2381d448ec7b975bb53d1681a5db98944b56f6bc162"
           },
-          "answer": "נסמן את זוויות $B,C$ במעלות ב־$b,c$. במשולש $\\tri BPC$ הזוויות לידן הן $\\f{b}{2}°$ ו־$(90+\\f{c}{2})°$. לכן $\\angle{BPC}=(90−\\f{b+c}{2})°=\\f{x}{2}°$, כי $b+c=180−x$."
+          "answer": "הזווית $\\angle{ACE}$ חיצונית ל־$\\tri ABC$: $\\angle{ACE} = x° + \\angle{ABC}$, ולכן אחרי חצייה $\\angle{PCE} = \\f{x}{2}° + \\angle{PBC}$. הזווית $\\angle{PCE}$ חיצונית גם ל־$\\tri PBC$: $\\angle{PCE} = \\angle{BPC} + \\angle{PBC}$. מכאן $\\angle{BPC} = \\f{x}{2}°$."
         },
         {
           "label": "ב",
@@ -763,7 +763,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q22_head.svg",
             "sha256": "ac69c3112e85d343c672b2381d448ec7b975bb53d1681a5db98944b56f6bc162"
           },
-          "answer": "$x=62$."
+          "answer": "$x = 62$"
         }
       ]
     },
@@ -786,7 +786,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q23_head.svg",
             "sha256": "63846e756b14cd4896c2d615f3cbc27ac8e58f9b76ecfc3efb25e347806e5e02"
           },
-          "answer": "כל זווית בסיס של $\\tri ABC$ היא $\\f{180−x}{2}°$. גם $\\angle{BDC}=\\angle{BCD}=\\f{180−x}{2}°$, כי $BD=BC$; לכן $\\angle{DBC}=x°$."
+          "answer": "$BD = BC$, ולכן ב־$\\tri BDC$: $\\angle{BDC} = \\angle{BCD}$. הזווית $\\angle{BCD}$ היא זווית בסיס של $\\tri ABC$, ולכן סכום שתי הזוויות האלה $(180 − x)°$, ו־$\\angle{DBC} = 180° − (180 − x)° = x°$."
         },
         {
           "label": "ב",
@@ -795,7 +795,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q23_head.svg",
             "sha256": "63846e756b14cd4896c2d615f3cbc27ac8e58f9b76ecfc3efb25e347806e5e02"
           },
-          "answer": "$x=36$. מחוצה הזווית מתקבל $\\angle{ABC}=2x°$, ולכן $5x=180$. במשולש $\\tri ABD$ הזוויות $\\angle{BAD}=\\angle{ABD}=36°$; לכן $AD=BD$."
+          "answer": "$x = 36$, כי $\\angle{ABC} = \\angle{ACB} = 2x°$ ולכן $x + 2x + 2x = 180$. אז $\\angle{ABD} = 36° = \\angle{BAD}$, ומול זוויות שוות ב־$\\tri ABD$ צלעות שוות: $AD = BD$."
         }
       ]
     },
@@ -818,7 +818,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q24_head.svg",
             "sha256": "38277374e63dd4a45a602ed2c612ded1588e327d91c3d8d6ade305b483cf9ed8"
           },
-          "answer": "$\\angle{EAD}=\\angle{ABC}$ מתאימות, ו־$\\angle{DAC}=\\angle{ACB}$ מתחלפות. חוצה הזווית משווה ביניהן, ולכן זוויות הבסיס שוות ו־$AB=AC$."
+          "answer": "$\\angle{EAD} = \\angle{ABC}$ (מתאימות) ו־$\\angle{DAC} = \\angle{ACB}$ (מתחלפות), כי $AD ∥ BC$; ו־$\\angle{EAD} = \\angle{DAC}$ ($AD$ חוצה זווית). לכן $\\angle{ABC} = \\angle{ACB}$, ומול זוויות שוות ב־$\\tri ABC$ צלעות שוות: $AB = AC$."
         },
         {
           "label": "ב",
@@ -827,7 +827,7 @@
             "url": "/noam-ai/native/G9-T15/c/figures/q24_head.svg",
             "sha256": "38277374e63dd4a45a602ed2c612ded1588e327d91c3d8d6ade305b483cf9ed8"
           },
-          "answer": "$\\angle{BAC}=52°$, $\\angle{ABC}=\\angle{ACB}=64°$."
+          "answer": "$\\angle{ABC} = 64°$, $\\angle{ACB} = 64°$, $\\angle{BAC} = 52°$"
         }
       ]
     },
@@ -837,7 +837,7 @@
       "grade": 9,
       "topic": "משולש שווה־שוקיים",
       "levelLabel": "רמת מצוינות",
-      "text": "ב־$\\tri WXY$ נתון $WX = WY$. מן הקדקוד $X$ יוצא הקטע $XZ$ אל $WY$: הוא חוצה את $\\angle{WXY}$ וגם מאונך ל־$WY$.",
+      "text": "ב־$\\tri WXY$ נתון $WX = WY$. מן הקודקוד $X$ יוצא הקטע $XZ$ אל $WY$: הוא חוצה את $\\angle{WXY}$ וגם מאונך ל־$WY$.",
       "figure": {
         "url": "/noam-ai/native/G9-T15/c/figures/q25_head.svg",
         "sha256": "a19d0773cce5767cc4d0079ed494450734af5626c5943abfcd58d7af2447a7bb"
@@ -845,12 +845,12 @@
       "items": [
         {
           "label": "א",
-          "text": "בלי למדוד בשרטוט, הראו ששני התפקידים של $XZ$ מחייבים את כל צלעות המשולש להיות שוות, וחשבו את זוויותיו. התחילו מביטוי לזוויות של $\\tri XYZ$ באמצעות זווית הבסיס של $\\tri WXY$.",
+          "text": "בלי למדוד בשרטוט, הראו ששני התפקידים של $XZ$ מחייבים שכל צלעות המשולש יהיו שוות, וחשבו את זוויותיו. התחילו מביטוי לזוויות של $\\tri XYZ$ באמצעות זווית הבסיס של $\\tri WXY$.",
           "figure": {
             "url": "/noam-ai/native/G9-T15/c/figures/q25_head.svg",
             "sha256": "a19d0773cce5767cc4d0079ed494450734af5626c5943abfcd58d7af2447a7bb"
           },
-          "answer": "נסמן את זווית הבסיס ב־$t$. במשולש $\\tri XYZ$: $t+\\f{t}{2}+90°=180°$, ולכן $t=60°$. כל זוויות $\\tri WXY$ הן $60°$; מול זוויות שוות נמצאות צלעות שוות, ולכן $WX=WY=XY$."
+          "answer": "נסמן את זווית הבסיס ב־$t$. ב־$\\tri XYZ$: $t + \\f{t}{2} + 90° = 180°$, ולכן $t = 60°$. מכאן $\\angle{WXY} = 60°$, $\\angle{XYW} = 60°$, $\\angle{XWY} = 60°$; מול זוויות שוות צלעות שוות, ולכן המשולש שווה־צלעות."
         }
       ]
     }

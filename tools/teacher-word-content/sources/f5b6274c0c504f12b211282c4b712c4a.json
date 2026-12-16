@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "f6929fead0381b92a4c7c08a0913421461f6a49fcfcb055689a9e25fe78d2418",
-  "answerSourceSha256": "ac4b4057e2e59dc63d2b894602262029be22497a32adf4298bdbd4ce1e4f5c66",
-  "nativeSha256": "bd64cfbdfa105c746142ff15a5d1fbd13b6cc93fcf7e23046ae6f750085ab8f5",
+  "sourceSha256": "8c070ee573577b51a67389c3dc2d77a5d006192c1ac2a7b6dd33299ebd75d530",
+  "answerSourceSha256": "8c070ee573577b51a67389c3dc2d77a5d006192c1ac2a7b6dd33299ebd75d530",
+  "nativeSha256": "5283aedf37e03e2c9706db024787c3745aa836d77e9129467feecc7a8e078c02",
   "questions": {
     "1": {
       "id": "f5b6274c0c504f12b211282c4b712c4a:1",
@@ -256,7 +256,7 @@
         },
         {
           "label": "ד",
-          "text": "סכמו את שתי העריכות בכרטיס בקרה: איזו שמרה על כיוון הקו, ואיזו שמרה על נקודת ההתחלה שלו? הסבירו כיצד רואים זאת בנוסחאות ובגרפים.",
+          "text": "סכמו את שתי העריכות בכרטיס בקרה: איזו שמרה על השיפוע (הישר החדש מקביל למקור), ואיזו שמרה על נקודת החיתוך עם הציר האנכי? הסבירו כיצד רואים זאת בנוסחאות ובגרפים.",
           "figure": {
             "url": "/noam-ai/native/G8-T15/c/figures/q6_head.svg",
             "sha256": "ff451bdff1b1751a65a8c5fdd322810faebc3c8af7ba656bfa999d1821cdc41b"

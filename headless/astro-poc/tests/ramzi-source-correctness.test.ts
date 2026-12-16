@@ -77,6 +77,14 @@ it('real constant lines and student formulas remain functions', () => {
   assert.deepEqual(Array.from(authored.fromContext(section('G9-T12/a', 24, 'א').context, draw).expressions, (e: any) => e.expression), ['-(x+3) ^2+16']);
 });
 
+it('a reflection declaration permits the original formula only in the part explicitly asking about f', () => {
+  const original = section('G9-T12/a', 24, 'א').context;
+  assert.deepEqual(exprs(authored.functionSources(original)), ['f(x)=-(x+3) ^2+16']);
+  for (const part of ['ב', 'ג', 'ד']) assert.equal(authored.functionSources(section('G9-T12/a', 24, part).context), null);
+  assert.equal(authored.functionSources({ ...original, partText: original.partText.replace('$f$', '$g$') }), null);
+  assert.equal(authored.functionSources({ ...original, questionText: original.questionText.replace('−f(x)', '−f(x)+h(x)') }), null);
+});
+
 it('a part that replaces a stem declaration no longer draws the replaced curve', () => {
   const q22 = section('G9-T31/a', 22, 'ג');
   assert.deepEqual(exprs(authored.functionSources(q22.context)), ['y=x^{2} + 6x + 1', 'y=-8', 'y=-10']);

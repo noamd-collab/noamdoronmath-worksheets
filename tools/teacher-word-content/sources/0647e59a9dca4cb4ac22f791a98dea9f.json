@@ -1,7 +1,7 @@
 {
   "sourceSha256": "ba826ba054eea1d43bb059213f01d3f35da3c23c287e4cdc6fc190d2a4dd7805",
-  "answerSourceSha256": "8b8d9068104067ac0bac7cbfa1a12cb5a79801b56c6d20d1fc0e64aa2b83109e",
-  "nativeSha256": "a3c615888e31bcc2ad0173574757ddc8fc2127ca66d1defaa5e6efbdc53f2e45",
+  "answerSourceSha256": "500a0c11c78fd0c5a0513426f05d03c2334b39703da1fc462607f56fd4270ba1",
+  "nativeSha256": "6f53f746ce1039bd25e1f5d88bea6db144f3459136904a0bb0a599130de3681f",
   "questions": {
     "1": {
       "id": "0647e59a9dca4cb4ac22f791a98dea9f:1",
@@ -684,7 +684,7 @@
         },
         {
           "label": "ד",
-          "text": "היקף של מלבן כזה תמיד גדול ממספר מסוים. מהו המספר, ולמה?",
+          "text": "מהו המספר הגדול ביותר שההיקף של מלבן כזה תמיד גדול ממנו? הסבירו.",
           "answer": "$22$ ס״מ: הרוחב $x − 2$ חייב להיות חיובי, כלומר $x > 2$, ולכן $4x + 14 > 22$."
         }
       ]

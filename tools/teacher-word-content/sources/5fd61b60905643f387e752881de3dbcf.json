@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "b10518226859efd2de5bdb81c854b183d5bfe03b37c160a7b9b22d721cd3c5b4",
-  "answerSourceSha256": "610a78979965d40b8a71ff6cd1cb33b89c4d5f35a4a99d7e32ae279852e6c13f",
-  "nativeSha256": "2d6d6ae9a1725212170619d90ef545745c262ac23421b858a9d2af97e4037980",
+  "sourceSha256": "dd7ef21af5591447124ffe1fe9b49e4763681d5f75e9a410b8f98308e5a84fff",
+  "answerSourceSha256": "dd7ef21af5591447124ffe1fe9b49e4763681d5f75e9a410b8f98308e5a84fff",
+  "nativeSha256": "a4ff315591ce8cf30b75cc06f17967b3439afb614c8f0a0d909bdaa92e85afbc",
   "questions": {
     "1": {
       "id": "5fd61b60905643f387e752881de3dbcf:1",
@@ -30,7 +30,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q1_head.svg",
             "sha256": "c772780362cbe721ff833b3e2a1089dfdaf40537d06ff3560c4e6131dcf94b82"
           },
-          "answer": "$\\angle{ETR}=34°$."
+          "answer": "$\\angle{ETR} = 34°$"
         },
         {
           "label": "ב",
@@ -39,7 +39,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q1_head.svg",
             "sha256": "c772780362cbe721ff833b3e2a1089dfdaf40537d06ff3560c4e6131dcf94b82"
           },
-          "answer": "$\\angle{FTR}=47°$."
+          "answer": "$\\angle{FTR} = 47°$"
         },
         {
           "label": "ג",
@@ -48,7 +48,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q1_head.svg",
             "sha256": "c772780362cbe721ff833b3e2a1089dfdaf40537d06ff3560c4e6131dcf94b82"
           },
-          "answer": "$\\angle{ETF}=81°$."
+          "answer": "$\\angle{ETF} = 81°$"
         }
       ]
     },
@@ -71,7 +71,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q2_head.svg",
             "sha256": "366c1bcef6531ee212897f27c3320db6ad9a9919af71bf9276f181d751fe47b5"
           },
-          "answer": "$(4x+15)+(2x+3)=180$; $x=27$."
+          "answer": "$x = 27$"
         },
         {
           "label": "ב",
@@ -80,7 +80,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q2_head.svg",
             "sha256": "366c1bcef6531ee212897f27c3320db6ad9a9919af71bf9276f181d751fe47b5"
           },
-          "answer": "$\\angle{BGH}=123°$, $\\angle{GHD}=57°$."
+          "answer": "$\\angle{BGH} = 123°$, $\\angle{GHD} = 57°$"
         },
         {
           "label": "ג",
@@ -89,7 +89,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q2_head.svg",
             "sha256": "366c1bcef6531ee212897f27c3320db6ad9a9919af71bf9276f181d751fe47b5"
           },
-          "answer": "$\\angle{EGB}=57°$."
+          "answer": "$\\angle{EGB} = 57°$"
         }
       ]
     },
@@ -99,7 +99,7 @@
       "grade": 9,
       "topic": "משולש שווה־שוקיים",
       "levelLabel": "רמה א׳",
-      "text": "ב־$\\tri KLM$ השוקיים הן $KL = KM$. זווית הראש היא $\\angle{LKM} = (2x + 14)°$, וזווית הבסיס $\\angle{KLM} = (x + 23)°$.",
+      "text": "ב־$\\tri KLM$ השוקיים $KL$ ו־$KM$ שוות. זווית הראש היא $\\angle{LKM} = (2x + 14)°$, וזווית הבסיס $\\angle{KLM} = (x + 23)°$.",
       "figure": {
         "url": "/noam-ai/native/G9-T15/a/figures/q3_head.svg",
         "sha256": "b434c1cdc733ee5cc5f75c4b248714cda53513acdcc68bdb53a140602c9619b3"
@@ -112,7 +112,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q3_head.svg",
             "sha256": "b434c1cdc733ee5cc5f75c4b248714cda53513acdcc68bdb53a140602c9619b3"
           },
-          "answer": "$(2x+14)+2(x+23)=180$; $x=30$."
+          "answer": "$x = 30$"
         },
         {
           "label": "ב",
@@ -121,7 +121,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q3_head.svg",
             "sha256": "b434c1cdc733ee5cc5f75c4b248714cda53513acdcc68bdb53a140602c9619b3"
           },
-          "answer": "$\\angle{LKM}=74°$, $\\angle{KLM}=\\angle{KML}=53°$."
+          "answer": "$\\angle{KLM} = 53°$, $\\angle{KML} = 53°$, $\\angle{LKM} = 74°$"
         },
         {
           "label": "ג",
@@ -130,7 +130,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q3_head.svg",
             "sha256": "b434c1cdc733ee5cc5f75c4b248714cda53513acdcc68bdb53a140602c9619b3"
           },
-          "answer": "משולש חד־זוויות."
+          "answer": "$\\tri KLM$ הוא משולש חד־זוויות"
         }
       ]
     },
@@ -153,7 +153,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q4_head.svg",
             "sha256": "066a6fd34a028024ee307a46394000cc7eed41296bb184e979ca9ddc6b50337c"
           },
-          "answer": "$\\angle{TPS}=\\angle{SPQ}$ מחוצה הזווית, ו־$\\angle{SPQ}=\\angle{PST}$ מתחלפות. מול הזוויות השוות במשולש $\\tri PTS$ נמצאות צלעות שוות: $TP=TS$."
+          "answer": "$\\angle{TSP} = \\angle{SPQ}$ (מתחלפות, $ST ∥ PQ$), ו־$\\angle{SPQ} = \\angle{TPS}$ ($PS$ חוצה זווית). לכן $\\angle{TSP} = \\angle{TPS}$, ומול זוויות שוות ב־$\\tri TPS$ צלעות שוות: $TP = TS$."
         },
         {
           "label": "ב",
@@ -162,7 +162,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q4_head.svg",
             "sha256": "066a6fd34a028024ee307a46394000cc7eed41296bb184e979ca9ddc6b50337c"
           },
-          "answer": "$\\angle{TSP}=39°$, $\\angle{PTS}=102°$."
+          "answer": "$\\angle{TSP} = 39°$, $\\angle{PTS} = 102°$"
         }
       ]
     },
@@ -185,7 +185,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q5_head.svg",
             "sha256": "4eafc2298ca8d7c0e063efda565cc5afc2e8b7496ec4c39174b4978a9044f783"
           },
-          "answer": "מהמקבילות מתקבל $\\angle{KPR}=\\angle{KLM}$ וגם $\\angle{KRP}=\\angle{KML}$. זוויות הבסיס המקוריות שוות, ולכן גם החדשות שוות ו־$KP=KR$."
+          "answer": "$\\angle{KPR} = \\angle{KLM}$ ו־$\\angle{KRP} = \\angle{KML}$ (מתאימות, $PR ∥ LM$), ו־$\\angle{KLM} = \\angle{KML}$ (זוויות בסיס). לכן $\\angle{KPR} = \\angle{KRP}$, ומול זוויות שוות ב־$\\tri KPR$ צלעות שוות: $KP = KR$."
         },
         {
           "label": "ב",
@@ -194,7 +194,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q5_head.svg",
             "sha256": "4eafc2298ca8d7c0e063efda565cc5afc2e8b7496ec4c39174b4978a9044f783"
           },
-          "answer": "$\\angle{KPR}=67°$."
+          "answer": "$\\angle{KPR} = 67°$"
         },
         {
           "label": "ג",
@@ -203,7 +203,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q5_head.svg",
             "sha256": "4eafc2298ca8d7c0e063efda565cc5afc2e8b7496ec4c39174b4978a9044f783"
           },
-          "answer": "$LP=KP−KL=KR−KM=MR$: מחסרים אורכים שווים מאורכים שווים."
+          "answer": "$LP = KP − KL$ ו־$MR = KR − KM$. מכיוון ש־$KP = KR$ ו־$KL = KM$, מתקבל $LP = MR$."
         }
       ]
     },
@@ -226,7 +226,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q6_head.svg",
             "sha256": "0e9d92c1ebf07779b20ba5e1e9a5a42440d2f3c0b4721e38b9c028ff76a17925"
           },
-          "answer": "$\\angle{URS}=126°$."
+          "answer": "$\\angle{URS} = 126°$"
         },
         {
           "label": "ב",
@@ -235,7 +235,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q6_head.svg",
             "sha256": "0e9d92c1ebf07779b20ba5e1e9a5a42440d2f3c0b4721e38b9c028ff76a17925"
           },
-          "answer": "$\\angle{ZRS}=63°$."
+          "answer": "$\\angle{ZRS} = 63°$"
         },
         {
           "label": "ג",
@@ -244,7 +244,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q6_head.svg",
             "sha256": "0e9d92c1ebf07779b20ba5e1e9a5a42440d2f3c0b4721e38b9c028ff76a17925"
           },
-          "answer": "$\\angle{ZRS}=\\angle{RST}=63°$. אלה זוויות מתחלפות שוות, ולכן $RZ\\para ST$."
+          "answer": "$\\angle{ZRS} = \\angle{RST} = 63°$, ואלה זוויות מתחלפות שוות; לכן $RZ ∥ ST$."
         }
       ]
     },
@@ -267,7 +267,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q7_head.svg",
             "sha256": "e48ce0e6331b29eccd8e5c4e76d29b6b0c91962926fefad0883de5f8c50f59a1"
           },
-          "answer": "נסמן $a=\\angle{MPQ}$ ו־$b=\\angle{MRQ}$. מאחר ש־$MP=MQ=MR$, גם $\\angle{PQM}=a$ ו־$\\angle{MQR}=b$. סכום זוויות המשולש נותן $2a+2b=180°$, ולכן $\\angle{PQR}=a+b=90°$."
+          "answer": "$MP = MQ = MR$, ולכן $\\angle{MPQ} = \\angle{MQP}$ ו־$\\angle{MRQ} = \\angle{MQR}$. סכום הזוויות ב־$\\tri PQR$ הוא $2\\angle{MQP} + 2\\angle{MQR} = 180°$, ולכן $\\angle{PQR} = \\angle{MQP} + \\angle{MQR} = 90°$."
         },
         {
           "label": "ב",
@@ -276,7 +276,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q7_head.svg",
             "sha256": "e48ce0e6331b29eccd8e5c4e76d29b6b0c91962926fefad0883de5f8c50f59a1"
           },
-          "answer": "$\\angle{PRQ}=59°$, $\\angle{QMR}=62°$."
+          "answer": "$\\angle{PRQ} = 59°$, $\\angle{QMR} = 62°$"
         }
       ]
     },
@@ -299,7 +299,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q8_head.svg",
             "sha256": "89c64c6eb304b3aad7f7b8bc86b7b5956ae31fb56cfe5acd062c633062b59541"
           },
-          "answer": "$\\angle{KNM}=60°$."
+          "answer": "$\\angle{KNM} = 60°$"
         },
         {
           "label": "ב",
@@ -308,7 +308,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q8_head.svg",
             "sha256": "89c64c6eb304b3aad7f7b8bc86b7b5956ae31fb56cfe5acd062c633062b59541"
           },
-          "answer": "$\\angle{NKM}=90°$."
+          "answer": "$\\angle{NKM} = 90°$"
         },
         {
           "label": "ג",
@@ -317,7 +317,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q8_head.svg",
             "sha256": "89c64c6eb304b3aad7f7b8bc86b7b5956ae31fb56cfe5acd062c633062b59541"
           },
-          "answer": "משולש ישר־זווית."
+          "answer": "$\\tri KNM$ הוא משולש ישר־זווית"
         }
       ]
     },
@@ -340,7 +340,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q9_head.svg",
             "sha256": "1f4b17abd5ccf206289eca2957d4163d61d65c4728e07ba41fae63260d94c89e"
           },
-          "answer": "$\\angle{GEF}+\\angle{EFH}=180°$ כי הן חד־צדדיות. חצאיהן מסתכמים ב־$90°$, ולכן הזווית השלישית במשולש היא $\\angle{ETF}=90°$."
+          "answer": "$\\angle{GEF} + \\angle{EFH} = 180°$ (חד־צדדיות, $EG ∥ FH$). החוצים נותנים $\\angle{TEF} + \\angle{EFT} = 90°$, ולכן ב־$\\tri ETF$: $\\angle{ETF} = 180° − 90° = 90°$."
         },
         {
           "label": "ב",
@@ -349,7 +349,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q9_head.svg",
             "sha256": "1f4b17abd5ccf206289eca2957d4163d61d65c4728e07ba41fae63260d94c89e"
           },
-          "answer": "$\\angle{TEF}=64°$, $\\angle{EFT}=26°$."
+          "answer": "$\\angle{EFT} = 26°$, $\\angle{TEF} = 64°$"
         }
       ]
     },
@@ -372,7 +372,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q10_head.svg",
             "sha256": "c4690c3d8aef24ba36f2a5a3bd6ad1d25f6d11c03c268744e32a5be610486ef6"
           },
-          "answer": "$4x+6=x+42$; $x=12$."
+          "answer": "$x = 12$"
         },
         {
           "label": "ב",
@@ -381,7 +381,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q10_head.svg",
             "sha256": "c4690c3d8aef24ba36f2a5a3bd6ad1d25f6d11c03c268744e32a5be610486ef6"
           },
-          "answer": "$\\angle{GFH}=72°$."
+          "answer": "$\\angle{GFH} = 72°$"
         },
         {
           "label": "ג",
@@ -390,7 +390,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q10_head.svg",
             "sha256": "c4690c3d8aef24ba36f2a5a3bd6ad1d25f6d11c03c268744e32a5be610486ef6"
           },
-          "answer": "$\\angle{GKL}=126°$."
+          "answer": "$\\angle{GKL} = 126°$"
         }
       ]
     },
@@ -413,7 +413,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q11_head.svg",
             "sha256": "0a6cbc038edcd9bf49383bffdcb880e7d800df2ce8f77cb4686e2d5d3eed69d5"
           },
-          "answer": "זוויות הבסיס שוות, ולכן גם חצאיהן $\\angle{OLM}=\\angle{OML}$. מולן נמצאות הצלעות השוות $OL=OM$."
+          "answer": "$\\angle{KLM} = \\angle{KML}$ (זוויות בסיס), ולכן גם החצאים שלהן שווים: $\\angle{OLM} = \\angle{OML}$. מול זוויות שוות ב־$\\tri OLM$ צלעות שוות: $OL = OM$."
         },
         {
           "label": "ב",
@@ -422,7 +422,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q11_head.svg",
             "sha256": "0a6cbc038edcd9bf49383bffdcb880e7d800df2ce8f77cb4686e2d5d3eed69d5"
           },
-          "answer": "$\\angle{LOM}=106°$."
+          "answer": "$\\angle{LOM} = 106°$"
         }
       ]
     },
@@ -445,7 +445,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q12_head.svg",
             "sha256": "174274f0a4e387788dba5b0cf1e770d2c708257ce8e59c517f369eae4d89492b"
           },
-          "answer": "$\\angle{OAB}=\\angle{OCD}=63°$."
+          "answer": "$\\angle{OAB} = 63°$, $\\angle{OCD} = 63°$"
         },
         {
           "label": "ב",
@@ -454,7 +454,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q12_head.svg",
             "sha256": "174274f0a4e387788dba5b0cf1e770d2c708257ce8e59c517f369eae4d89492b"
           },
-          "answer": "הזוויות $\\angle{AOB}$ ו־$\\angle{COD}$ קודקודיות ושוות. בשני המשולשים שווי־השוקיים גם זוויות הבסיס שוות בהתאמה; לכן $\\angle{OAB}=\\angle{OCD}$ מתחלפות, ו־$AB\\para CD$."
+          "answer": "ב־$\\tri OAB$ וב־$\\tri OCD$ זוויות הראש שוות (קודקודיות) והמשולשים שווי־שוקיים, ולכן $\\angle{OAB} = \\angle{OCD}$. אלה זוויות מתחלפות שוות (החותך $AC$), ולכן $AB ∥ CD$."
         }
       ]
     },
@@ -477,7 +477,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q13_head.svg",
             "sha256": "0cdd983afa8c52a1143af90a22802362ea2728e73bd746698ed28c1481d49c63"
           },
-          "answer": "$6x+4=2(2x+22)$; $x=20$."
+          "answer": "$x = 20$"
         },
         {
           "label": "ב",
@@ -486,7 +486,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q13_head.svg",
             "sha256": "0cdd983afa8c52a1143af90a22802362ea2728e73bd746698ed28c1481d49c63"
           },
-          "answer": "$\\angle{SRT}=62°$."
+          "answer": "$\\angle{SRT} = 62°$"
         },
         {
           "label": "ג",
@@ -495,7 +495,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q13_head.svg",
             "sha256": "0cdd983afa8c52a1143af90a22802362ea2728e73bd746698ed28c1481d49c63"
           },
-          "answer": "$\\angle{RST}=\\angle{SRT}=62°$; מול זוויות שוות נמצאות צלעות שוות, ולכן $TR=TS$."
+          "answer": "$\\angle{SRT} = \\angle{RST} = 62°$, ומול זוויות שוות ב־$\\tri RST$ צלעות שוות: $TR = TS$."
         }
       ]
     },
@@ -518,7 +518,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q14_head.svg",
             "sha256": "599e2ada54b50539d0997862950dbb026ab01514682e417fe5419457849a3c49"
           },
-          "answer": "$\\angle{EDF}=68°$."
+          "answer": "$\\angle{EDF} = 68°$"
         },
         {
           "label": "ב",
@@ -527,7 +527,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q14_head.svg",
             "sha256": "599e2ada54b50539d0997862950dbb026ab01514682e417fe5419457849a3c49"
           },
-          "answer": "$\\angle{MFE}=18°$."
+          "answer": "$\\angle{MFE} = 18°$"
         }
       ]
     },
@@ -550,7 +550,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q15_head.svg",
             "sha256": "3294ae6cc004606ad5f45ccc784ec25572453e0713a84f68d34933738119455c"
           },
-          "answer": "$\\angle{PQS}=\\angle{PSQ}=41°$, $\\angle{QPS}=98°$."
+          "answer": "$\\angle{PQS} = 41°$, $\\angle{PSQ} = 41°$, $\\angle{QPS} = 98°$"
         },
         {
           "label": "ב",
@@ -559,7 +559,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q15_head.svg",
             "sha256": "3294ae6cc004606ad5f45ccc784ec25572453e0713a84f68d34933738119455c"
           },
-          "answer": "$\\angle{PQS}=\\angle{SQR}$ מחוצה הזווית, ו־$\\angle{SQR}=\\angle{PSQ}$ מתחלפות. לכן $PQ=PS$."
+          "answer": "$\\angle{PSQ} = \\angle{SQR}$ (מתחלפות, $PK ∥ QR$), ו־$\\angle{SQR} = \\angle{PQS}$ ($QS$ חוצה זווית). לכן $\\angle{PSQ} = \\angle{PQS}$, ומול זוויות שוות ב־$\\tri PQS$ צלעות שוות: $PQ = PS$."
         }
       ]
     },
@@ -582,7 +582,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q16_head.svg",
             "sha256": "bffd492023b47dec23f7e7428167e1f7813c024d65d6822a0e87664959b2bacf"
           },
-          "answer": "$\\angle{QPW}=25°$."
+          "answer": "$\\angle{QPW} = 25°$"
         },
         {
           "label": "ב",
@@ -591,7 +591,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q16_head.svg",
             "sha256": "bffd492023b47dec23f7e7428167e1f7813c024d65d6822a0e87664959b2bacf"
           },
-          "answer": "$\\angle{BQZ}=110°$."
+          "answer": "$\\angle{BQZ} = 110°$"
         },
         {
           "label": "ג",
@@ -600,7 +600,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q16_head.svg",
             "sha256": "bffd492023b47dec23f7e7428167e1f7813c024d65d6822a0e87664959b2bacf"
           },
-          "answer": "$\\angle{QBM}=70°$."
+          "answer": "$\\angle{QBM} = 70°$"
         }
       ]
     },
@@ -610,7 +610,7 @@
       "grade": 9,
       "topic": "משולש שווה־שוקיים",
       "levelLabel": "רמה א׳",
-      "text": "מן הנקודה $O$ יוצאות הקרניים $OB$ ו־$OC$, ו־$\\angle{AOB} = 22°$. הנקודה $A$ על הקרן $OC$, בין $O$ ל־$C$. שלושת הקטעים $OA$, $AB$ ו־$BC$ שווים זה לזה.",
+      "text": "מן הנקודה $O$ יוצאות הקרניים $OB$ ו־$OC$. הנקודה $A$ על הקרן $OC$, בין $O$ ל־$C$, ו־$\\angle{AOB} = 22°$. שלושת הקטעים $OA$, $AB$ ו־$BC$ שווים זה לזה.",
       "figure": {
         "url": "/noam-ai/native/G9-T15/a/figures/q17_head.svg",
         "sha256": "85e9a1320027b2533a8c5742a1f2be1433757705cd83408dc5367e3fc2f7b403"
@@ -623,7 +623,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q17_head.svg",
             "sha256": "85e9a1320027b2533a8c5742a1f2be1433757705cd83408dc5367e3fc2f7b403"
           },
-          "answer": "$\\angle{BAC}=44°$: במשולש $\\tri OAB$ זוויות הבסיס הן $22°$ כל אחת, והזווית החיצונית $\\angle{BAC}$ שווה לסכומן."
+          "answer": "$\\angle{BAC} = 44°$; $OA = AB$, ולכן $\\angle{ABO} = \\angle{AOB} = 22°$, ו־$\\angle{BAC}$ חיצונית ל־$\\tri OAB$: $22° + 22° = 44°$"
         },
         {
           "label": "ב",
@@ -632,7 +632,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q17_head.svg",
             "sha256": "85e9a1320027b2533a8c5742a1f2be1433757705cd83408dc5367e3fc2f7b403"
           },
-          "answer": "$\\angle{ABC}=92°$."
+          "answer": "$\\angle{ABC} = 92°$"
         },
         {
           "label": "ג",
@@ -641,7 +641,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q17_head.svg",
             "sha256": "85e9a1320027b2533a8c5742a1f2be1433757705cd83408dc5367e3fc2f7b403"
           },
-          "answer": "$\\angle{OBC}=114°$."
+          "answer": "$\\angle{OBC} = 114°$"
         }
       ]
     },
@@ -664,7 +664,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q18_head.svg",
             "sha256": "40e4877328df66cc63149dc6644a3f6eccbf645a1aed4abaeab233b7f092a14b"
           },
-          "answer": "$\\angle{AEB}=33°$."
+          "answer": "$\\angle{AEB} = 33°$"
         },
         {
           "label": "ב",
@@ -673,7 +673,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q18_head.svg",
             "sha256": "40e4877328df66cc63149dc6644a3f6eccbf645a1aed4abaeab233b7f092a14b"
           },
-          "answer": "$\\angle{EBC}=90°$."
+          "answer": "$\\angle{EBC} = 90°$"
         },
         {
           "label": "ג",
@@ -682,7 +682,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q18_head.svg",
             "sha256": "40e4877328df66cc63149dc6644a3f6eccbf645a1aed4abaeab233b7f092a14b"
           },
-          "answer": "$AE=AB$, ולכן $\\angle{AEB}=\\angle{ABE}$. הזווית $\\angle{BAC}$ חיצונית למשולש $\\tri ABE$, ולכן היא סכומן: $\\angle{BAC}=2\\angle{AEB}$."
+          "answer": "$AE = AB$, ולכן $\\angle{AEB} = \\angle{ABE}$. הזווית $\\angle{BAC}$ חיצונית ל־$\\tri ABE$, ולכן $\\angle{BAC} = \\angle{AEB} + \\angle{ABE} = 2\\angle{AEB}$."
         }
       ]
     },
@@ -697,12 +697,12 @@
         {
           "label": "א",
           "text": "האם דנה צודקת? אם לא – סרטטו שני משולשים שהבסיס של כל אחד מהם $6$ ס״מ והגובה לבסיס $4$ ס״מ, ושאינם חופפים.",
-          "answer": "לא. דוגמה: משולש ישר־זווית שניצביו $6$ ו־$4$ ס״מ, ומשולש שווה־שוקיים שבסיסו $6$ וגובהו $4$ ס״מ. השוקיים בשני הן $5$ ס״מ, ולכן המשולשים אינם חופפים. יש דוגמאות נוספות עם בסיס $6$, גובה $4$ ואורכי צלעות שאינם תואמים."
+          "answer": "דנה אינה צודקת. דוגמה אחת: משולש ישר־זווית שניצביו $6$ ס״מ ו־$4$ ס״מ, ומשולש שווה־שוקיים שבסיסו $6$ ס״מ והגובה לבסיס $4$ ס״מ. מתאים כל זוג משולשים עם בסיס $6$ ס״מ וגובה $4$ ס״מ, שאורכי הצלעות האחרות שלהם שונים."
         },
         {
           "label": "ב",
           "text": "מה בכל זאת שווה בשני המשולשים שסרטטתם? מה גודלו?",
-          "answer": "השטחים שווים: $12$ סמ״ר לכל משולש."
+          "answer": "השטח: $12$ סמ״ר לכל אחד"
         }
       ]
     },
@@ -717,12 +717,12 @@
         {
           "label": "א",
           "text": "סרטטו סקיצה של המשולש וסמנו עליה את הנתונים. מה אורכה של הצלע שעל הרצפה?",
-          "answer": "$21$ ס״מ. בסקיצה: ניצבים $20$ ו־$21$ ס״מ, זווית ישרה ביניהם ויתר $29$ ס״מ."
+          "answer": "הצלע שעל הרצפה: $21$ ס״מ"
         },
         {
           "label": "ב",
           "text": "מהו שטח המשולש?",
-          "answer": "$210$ סמ״ר."
+          "answer": "שטח המשולש: $210$ סמ״ר"
         }
       ]
     },
@@ -745,7 +745,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q21_head.svg",
             "sha256": "9afde38d6c51fe159a1a0ea2eb5e375ef40b5edd237b218d292d5260b459ef9c"
           },
-          "answer": "$BC=24$ ס״מ. הגובה במשולש שווה־שוקיים חוצה את הבסיס; מחצית הבסיס היא $\\sqrt{37 ^2−35 ^2}=12$ ס״מ."
+          "answer": "$BC = 24$ ס״מ"
         },
         {
           "label": "ב",
@@ -754,7 +754,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q21_head.svg",
             "sha256": "9afde38d6c51fe159a1a0ea2eb5e375ef40b5edd237b218d292d5260b459ef9c"
           },
-          "answer": "$98$ ס״מ."
+          "answer": "היקף $\\tri ABC$ הוא $98$ ס״מ"
         },
         {
           "label": "ג",
@@ -763,7 +763,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q21_head.svg",
             "sha256": "9afde38d6c51fe159a1a0ea2eb5e375ef40b5edd237b218d292d5260b459ef9c"
           },
-          "answer": "$420$ סמ״ר."
+          "answer": "שטח $\\tri ABC$ הוא $420$ סמ״ר"
         }
       ]
     },
@@ -786,7 +786,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q22_head.svg",
             "sha256": "9fc18c914c9d10b77d4a988f038015e520231d84d04d2f385f674887d268ffee"
           },
-          "answer": "$5x+1=(x+16)+(2x+7)$; $x=11$."
+          "answer": "$x = 11$"
         },
         {
           "label": "ב",
@@ -795,7 +795,7 @@
             "url": "/noam-ai/native/G9-T15/a/figures/q22_head.svg",
             "sha256": "9fc18c914c9d10b77d4a988f038015e520231d84d04d2f385f674887d268ffee"
           },
-          "answer": "$\\angle{KAP}=27°$, $\\angle{NBP}=29°$, $\\angle{APB}=56°$. בדיקה: $27°+29°=56°$."
+          "answer": "$\\angle{KAP} = 27°$, $\\angle{NBP} = 29°$, $\\angle{APB} = 56°$; הכלל מתקיים: $27° + 29° = 56°$"
         }
       ]
     },
@@ -810,12 +810,12 @@
         {
           "label": "א",
           "text": "מצאו את גודלי הזוויות, וסרטטו סקיצה של המשולש שעליה רשומות הזוויות.",
-          "answer": "זווית הראש $120°$ וזוויות הבסיס $30°$ כל אחת. הסקיצה יכולה להיות בכל גודל ששומר על הזוויות האלה."
+          "answer": "זוויות הבסיס $30°$ ו־$30°$, זווית הראש $120°$"
         },
         {
           "label": "ב",
-          "text": "בשאלה 8 יש משולש שזוויותיו שוות לזוויות המשולש הזה. איזה משולש הוא?",
-          "answer": "המשולש $\\tri KLM$; גם $\\tri KLN$ מתאים: בשניהם הזוויות הן $120°,30°,30°$."
+          "text": "בשאלה 8 יש שני משולשים שזוויותיהם שוות לזוויות המשולש הזה. כתבו את שמותיהם.",
+          "answer": "$\\tri KLM$ ו־$\\tri KNL$"
         }
       ]
     }

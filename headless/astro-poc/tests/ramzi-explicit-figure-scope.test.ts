@@ -9,13 +9,13 @@ const read=(path:string,base=pub)=>readFileSync(new URL(path,base),'utf8'),json=
 const sha=(value:string)=>createHash('sha256').update(value).digest('hex'),clone=(v:any)=>JSON.parse(JSON.stringify(v));
 const specs=[
  {path:'G7-T12/b',q:'q14',part:'א',pdf:'e6bad05438cb48f4ab5f7d894727625f',
-  svg:'f69733ad29146b2350bf5067d76339de602132eb27524174e85685c6183a54b6',pdfSha:'85e3772616d36ab6b6d1eaba2eb21e219f8fa52a023f1159c0af993b1e333cd0',given:[]},
+  svg:'f69733ad29146b2350bf5067d76339de602132eb27524174e85685c6183a54b6',pdfSha:'6519f95f1d369a79ed65815af13fe796893188adfe9a563736bb68ffc6e22a73',given:[]},
  {path:'G8-T46/a',q:'q20',part:'ה',pdf:'1447b1c93a0f481abbd1eccbef8a7551',
   svg:'47c9ff13e243289e8294086fd8ec60376208c204036f352238d1ac5799ca31dd',pdfSha:'dd34cf6b135a218683bd0571ca9142483ad88d6d9db491c52cec78ab3fe1b40c',given:['∠BAC = ∠DAE','∠ABC = ∠ADE']},
  {path:'G8-T46/b',q:'q20',part:'ה',pdf:'7b2d78cef1f44268ba9265392320ad26',
-  svg:'fecd9b0ece946ce0bff90b8d07c86d2293264e65e64259212997984ec02a4861',pdfSha:'6d9737cb2fa6870c7964752cd0c415e3ded8dac990b62ee5a360926c69a721b2',given:['AB ⊥ AC','DE ⊥ DF']},
+  svg:'fecd9b0ece946ce0bff90b8d07c86d2293264e65e64259212997984ec02a4861',pdfSha:'15d5d2c6f4f4c9a01d02689d7650ad2f8e2b22d332b1d9828bb3a16b1009c245',given:['AB ⊥ AC','DE ⊥ DF']},
  {path:'G8-T46/c',q:'q20',part:'ה',pdf:'162e9a4cd15e41c5bb68cc6a1b600e81',
-  svg:'ea78687e3d6c48a9798f55e5aa6971f3e68d4afaa2a1fe7c333fa4d714656a7d',pdfSha:'77fadbb315b5c9f58b4afe1863b830bfb4aa466376f2b877bd17cccb994cf005',given:['AB ∥ CD']},
+  svg:'ea78687e3d6c48a9798f55e5aa6971f3e68d4afaa2a1fe7c333fa4d714656a7d',pdfSha:'43cfdc103fcaf568caeb202b37c3688ca60c79bf00e570eea02ccda52711c1be',given:['AB ∥ CD']},
 ];
 const native:any={};runInNewContext(read('noam-native-visual.js'),native);
 function fixture(s:typeof specs[number]){

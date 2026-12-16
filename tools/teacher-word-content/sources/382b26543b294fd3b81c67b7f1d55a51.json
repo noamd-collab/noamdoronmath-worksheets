@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "5fd13e51fc42a5dd05c42582014277ed16c20672d872e742504e8def458e35e2",
-  "answerSourceSha256": "459447792ae6f8e2df13010947d62280c5255dd9e1f83c327ab3b89e45e7cd33",
-  "nativeSha256": "347ea59b4c4c0f5c47a6c728ed28cd3b212373e8c59d693fb0accf05391744b9",
+  "sourceSha256": "366d6b586b708f6c99d3b5d3fa6f5357951274b35beac2ece9b311d7861f1fbd",
+  "answerSourceSha256": "366d6b586b708f6c99d3b5d3fa6f5357951274b35beac2ece9b311d7861f1fbd",
+  "nativeSha256": "b19472552943b4234c18070be857b8d41a337159e0138ed8c91df94c6717428f",
   "questions": {
     "1": {
       "id": "382b26543b294fd3b81c67b7f1d55a51:1",
@@ -162,7 +162,7 @@
       "text": "בקובייה $ABCDEFGH$ אורך כל מקצוע $4$. מסומנים $AC$ ו־$AG$. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/a/figures/q4_head.svg",
-        "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+        "sha256": "437442f481572912eee120a12fa013ce25ab7609b49af13cf206453c33793b5a"
       },
       "items": [
         {
@@ -170,7 +170,7 @@
           "text": "מצאו את שני האלכסונים בדיוק ללא פישוט שורשים, וכלאו כל אחד בין שלמים עוקבים.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q4_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "437442f481572912eee120a12fa013ce25ab7609b49af13cf206453c33793b5a"
           },
           "answer": "אלכסון הפאה $\\sqrt{32}$ בין חמש לשש, ואלכסון הגוף $\\sqrt{48}$ בין שש לשבע."
         },
@@ -179,7 +179,7 @@
           "text": "מהו היחס של ריבוע אלכסון הפאה לריבוע אלכסון הגוף?",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q4_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "437442f481572912eee120a12fa013ce25ab7609b49af13cf206453c33793b5a"
           },
           "answer": "היחס $\\f{2}{3}$."
         },
@@ -188,7 +188,7 @@
           "text": "האם היחס הזה הוא גם יחס האורכים עצמם? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q4_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "437442f481572912eee120a12fa013ce25ab7609b49af13cf206453c33793b5a"
           },
           "answer": "לא; יחס האורכים הוא השורש החיובי של $\\f{2}{3}$."
         },
@@ -197,7 +197,7 @@
           "text": "הסבירו מדוע כל אלכסוני הפאות שווים באורכם.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q4_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "437442f481572912eee120a12fa013ce25ab7609b49af13cf206453c33793b5a"
           },
           "answer": "כל הפאות ריבועים חופפים בעלי אותה צלע, ולכן בכל אחת סכום ריבועי הניצבים זהה."
         }
@@ -551,7 +551,7 @@
       "text": "בקובייה אורך אלכסון הגוף $\\sqrt{147}$. יש לשחזר את מקצוע הקובייה. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/a/figures/q12_head.svg",
-        "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+        "sha256": "3434651099eef01fd7cf0554adecd2ec0a6402b2b40474c3303ddba5fbc10624"
       },
       "items": [
         {
@@ -559,7 +559,7 @@
           "text": "סמנו את אורך המקצוע ב־$e$ וכתבו קשר לריבוע אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q12_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "3434651099eef01fd7cf0554adecd2ec0a6402b2b40474c3303ddba5fbc10624"
           },
           "answer": "מתקיים $3e^2=147$."
         },
@@ -568,7 +568,7 @@
           "text": "מצאו את אורך המקצוע החיובי.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q12_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "3434651099eef01fd7cf0554adecd2ec0a6402b2b40474c3303ddba5fbc10624"
           },
           "answer": "מתקבל $e^2=49$, ולכן $e=7$."
         },
@@ -577,7 +577,7 @@
           "text": "מצאו את אלכסון הפאה בדיוק.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q12_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "3434651099eef01fd7cf0554adecd2ec0a6402b2b40474c3303ddba5fbc10624"
           },
           "answer": "האורך $\\sqrt{98}$."
         },
@@ -586,7 +586,7 @@
           "text": "בדקו את יחס הריבועים של שני האלכסונים והסבירו למה הוא לא תלוי בגודל הקובייה.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q12_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "3434651099eef01fd7cf0554adecd2ec0a6402b2b40474c3303ddba5fbc10624"
           },
           "answer": "היחס $\\f{98}{147}=\\f{2}{3}$; בשני הריבועים מופיע אותו גורם של ריבוע המקצוע."
         }
@@ -831,7 +831,7 @@
       "text": "בתיבה $AB=6$, $BC=7$, $AE=6$. רוצים לחשב את אלכסון הגוף בשתי דרכים. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/a/figures/q18_head.svg",
-        "sha256": "cd0eb5ad3741867e1fc1d2f9a347f3e9fc7bbe1c728f6549ba80b8404b9a8029"
+        "sha256": "423569d89bc37c9656e3081e51a5764a50ff80fbff8174bfdd2ded416bf29211"
       },
       "items": [
         {
@@ -839,7 +839,7 @@
           "text": "חשבו את ריבוע אלכסון הפאה הקדמית $AF$.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q18_head.svg",
-            "sha256": "cd0eb5ad3741867e1fc1d2f9a347f3e9fc7bbe1c728f6549ba80b8404b9a8029"
+            "sha256": "423569d89bc37c9656e3081e51a5764a50ff80fbff8174bfdd2ded416bf29211"
           },
           "answer": "הריבוע $72$."
         },
@@ -848,7 +848,7 @@
           "text": "מצאו את ריבוע אלכסון הגוף במסלול זה.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q18_head.svg",
-            "sha256": "cd0eb5ad3741867e1fc1d2f9a347f3e9fc7bbe1c728f6549ba80b8404b9a8029"
+            "sha256": "423569d89bc37c9656e3081e51a5764a50ff80fbff8174bfdd2ded416bf29211"
           },
           "answer": "הריבוע $72+49=121$."
         },
@@ -857,7 +857,7 @@
           "text": "חשבו דרך הבסיס ואמתו את אורך אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q18_head.svg",
-            "sha256": "cd0eb5ad3741867e1fc1d2f9a347f3e9fc7bbe1c728f6549ba80b8404b9a8029"
+            "sha256": "423569d89bc37c9656e3081e51a5764a50ff80fbff8174bfdd2ded416bf29211"
           },
           "answer": "ריבוע אלכסון הבסיס $85$; אחרי הוספת $36$ מתקבל $121$, ולכן האורך $11$."
         },
@@ -866,7 +866,7 @@
           "text": "למה כתיבת סכום שלושה ריבועים היא קיצור תקף לאחר ההצדקה הגאומטרית?",
           "figure": {
             "url": "/noam-ai/native/G8-T51/a/figures/q18_head.svg",
-            "sha256": "cd0eb5ad3741867e1fc1d2f9a347f3e9fc7bbe1c728f6549ba80b8404b9a8029"
+            "sha256": "423569d89bc37c9656e3081e51a5764a50ff80fbff8174bfdd2ded416bf29211"
           },
           "answer": "כי $AC^2=AB^2+BC^2$ ו־$AG^2=AC^2+CG^2$ עם $CG=AE$, ולכן $AG^2=AB^2+BC^2+AE^2$; הקיצור הוא שתי הפעלות פיתגורס מחוברות."
         }

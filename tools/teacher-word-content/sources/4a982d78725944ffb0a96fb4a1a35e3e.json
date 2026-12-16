@@ -1,0 +1,602 @@
+{
+  "questions": {
+    "1": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:1",
+      "q": 1,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "בכל אחד מהסעיפים א–ד רשומים שלושה נתונים על $△ABC$ ועל $△DEF$. קבעו אם הנתונים מבטיחים שהמשולשים חופפים. אם כן, רשמו לפי איזה משפט חפיפה; אם לא, נמקו.",
+      "items": [
+        {
+          "label": "א",
+          "text": "$AB=DE$, $∠ABC=∠DEF$, $BC=EF$.",
+          "answer": "מבטיחים, לפי צ.ז.צ."
+        },
+        {
+          "label": "ב",
+          "text": "$AB=DE$, $BC=EF$, $∠BAC=∠EDF$.",
+          "answer": "לא מבטיחים: הזווית אינה בין שתי הצלעות הנתונות."
+        },
+        {
+          "label": "ג",
+          "text": "$∠BAC=∠EDF$, $∠ABC=∠DEF$, $∠ACB=∠DFE$.",
+          "answer": "לא מבטיחים: אין נתון על אורך של צלע."
+        },
+        {
+          "label": "ד",
+          "text": "$AB=EF$, $BC=FD$, $AC=ED$. אם המשולשים חופפים, רשמו את החפיפה כך ש־$△ABC$ רשום ראשון, והקודקודים של המשולש השני רשומים בסדר המתאים.",
+          "answer": "מבטיחים, לפי צ.צ.צ: $△ABC\\cong △EFD$."
+        },
+        {
+          "label": "ה",
+          "text": "סרטטו סקיצה של $△ABC$ ושל $△DEF$ שאינם חופפים, ומתקיימים בהם שלושת הנתונים של סעיף ג.",
+          "answer": "סקיצה של שני משולשים בעלי אותן שלוש זוויות ובגודל שונה. כל סקיצה כזו מתקבלת."
+        }
+      ]
+    },
+    "2": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:2",
+      "q": 2,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "הקטעים $AD$ ו־$BC$ נחתכים בנקודה $O$. נתון: $AO=DO$, $∠OAB=∠ODC$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q2_head.svg",
+        "sha256": "b60e1977f5ed0bc96a521d05e8d7840edc4e59ffd2e2de2d612e9410349a0828"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "ב־$△AOB$ וב־$△DOC$ יש זוג נוסף של זוויות שוות, שאינו מסומן בסרטוט. רשמו אותו ונמקו.",
+          "answer": "$∠AOB=∠DOC$, כזוויות קודקודיות.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q2_head.svg",
+            "sha256": "b60e1977f5ed0bc96a521d05e8d7840edc4e59ffd2e2de2d612e9410349a0828"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△AOB\\cong △DOC$.",
+          "answer": "$∠OAB=∠ODC$, $AO=DO$, $∠AOB=∠DOC$; לפי ז.צ.ז.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q2_head.svg",
+            "sha256": "b60e1977f5ed0bc96a521d05e8d7840edc4e59ffd2e2de2d612e9410349a0828"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "נתון: $AB=17$ ס״מ, $BC=18$ ס״מ. חשבו את $DC$ ואת $BO$.",
+          "answer": "$DC=17$ ס״מ, $BO=9$ ס״מ",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q2_head.svg",
+            "sha256": "b60e1977f5ed0bc96a521d05e8d7840edc4e59ffd2e2de2d612e9410349a0828"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "הסבירו מדוע $AB∥DC$.",
+          "answer": "$∠OAB$ ו־$∠ODC$ הן זוויות מתחלפות שוות, ולכן $AB∥DC$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q2_head.svg",
+            "sha256": "b60e1977f5ed0bc96a521d05e8d7840edc4e59ffd2e2de2d612e9410349a0828"
+          }
+        }
+      ]
+    },
+    "3": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:3",
+      "q": 3,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "במערכת הצירים מסורטטים $△ABC$ ו־$△DEF$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q3_head.svg",
+        "sha256": "af469148976ad66d09d86307321b15555f1c45337ac1cc386bb31ff55e735ef6"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "חשבו את אורכי הצלעות $AB$, $AC$, $DE$ ו־$DF$.",
+          "answer": "$AB=4$, $AC=3$, $DE=4$, $DF=3$ יחידות אורך",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q3_head.svg",
+            "sha256": "af469148976ad66d09d86307321b15555f1c45337ac1cc386bb31ff55e735ef6"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△ABC\\cong △DEF$. הסבירו בהוכחה מדוע הזוויות שבקודקודים $A$ ו־$D$ שוות זו לזו.",
+          "answer": "$AB=DE$, $∠BAC=∠EDF=90°$, $AC=DF$; לפי צ.ז.צ. הזוויות ישרות, כי בכל משולש צלע אחת מקבילה לציר ה־$x$ וצלע אחת מקבילה לציר ה־$y$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q3_head.svg",
+            "sha256": "af469148976ad66d09d86307321b15555f1c45337ac1cc386bb31ff55e735ef6"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "חשבו את אורך הצלע $BC$, ורשמו את אורך הצלע $EF$. נמקו.",
+          "answer": "$BC=5$ יחידות אורך; $EF=5$ יחידות אורך, כצלעות מתאימות במשולשים חופפים.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q3_head.svg",
+            "sha256": "af469148976ad66d09d86307321b15555f1c45337ac1cc386bb31ff55e735ef6"
+          }
+        }
+      ]
+    },
+    "4": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:4",
+      "q": 4,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "הנקודות $A$, $B$, $C$, $D$ נמצאות על ישר אחד, בסדר הזה. נתון: $AB=CD$, $EB=FC$, $∠EBD=90°$, $∠FCA=90°$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q4_head.svg",
+        "sha256": "393b16f07aed1271cab3c417c148c342a2d6bda37bb0f95db29a9a0e5ec923b6"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הסבירו מדוע $BD=CA$.",
+          "answer": "$BD=BC+CD$, $CA=CB+BA$, ו־$CD=BA$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q4_head.svg",
+            "sha256": "393b16f07aed1271cab3c417c148c342a2d6bda37bb0f95db29a9a0e5ec923b6"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△EBD\\cong △FCA$.",
+          "answer": "$EB=FC$, $∠EBD=∠FCA=90°$, $BD=CA$; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q4_head.svg",
+            "sha256": "393b16f07aed1271cab3c417c148c342a2d6bda37bb0f95db29a9a0e5ec923b6"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "נתון: $AB=2$ ס״מ, $BC=6$ ס״מ, $EB=6$ ס״מ. חשבו את $BD$ ואת $ED$, ורשמו את אורך הקטע $FA$. נמקו.",
+          "answer": "$BD=8$ ס״מ, $ED=10$ ס״מ; $FA=10$ ס״מ, כצלעות מתאימות במשולשים חופפים.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q4_head.svg",
+            "sha256": "393b16f07aed1271cab3c417c148c342a2d6bda37bb0f95db29a9a0e5ec923b6"
+          }
+        }
+      ]
+    },
+    "5": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:5",
+      "q": 5,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "הנקודות $D$ ו־$E$ נמצאות מחוץ ל־$△ABC$. נתון: $AB=AC$, $AD=AE$, $∠BAD=∠CAE$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q5_head.svg",
+        "sha256": "40ac6ba10fc8ab91dbc0ab7c9e30bf030764f6946f113914fee9522f27f8b1b7"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הוכיחו כי $△ABD\\cong △ACE$.",
+          "answer": "$AB=AC$, $∠BAD=∠CAE$, $AD=AE$; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q5_head.svg",
+            "sha256": "40ac6ba10fc8ab91dbc0ab7c9e30bf030764f6946f113914fee9522f27f8b1b7"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הסבירו מדוע $∠DAC=∠EAB$.",
+          "answer": "לכל אחת מהזוויות השוות $∠DAB$ ו־$∠EAC$ מוסיפים את הזווית המשותפת $∠BAC$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q5_head.svg",
+            "sha256": "40ac6ba10fc8ab91dbc0ab7c9e30bf030764f6946f113914fee9522f27f8b1b7"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "הוכיחו כי $△ADC\\cong △AEB$, ורשמו את הקטע השווה ל־$DC$.",
+          "answer": "$AD=AE$, $∠DAC=∠EAB$, $AC=AB$; לפי צ.ז.צ. $DC=EB$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q5_head.svg",
+            "sha256": "40ac6ba10fc8ab91dbc0ab7c9e30bf030764f6946f113914fee9522f27f8b1b7"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "נתון: $∠BAC=50°$, $∠BAD=35°$. חשבו את $∠DAC$ ואת $∠DAE$.",
+          "answer": "$∠DAC=85°$, $∠DAE=120°$",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q5_head.svg",
+            "sha256": "40ac6ba10fc8ab91dbc0ab7c9e30bf030764f6946f113914fee9522f27f8b1b7"
+          }
+        }
+      ]
+    },
+    "6": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:6",
+      "q": 6,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "במערכת הצירים מסורטט $△ABC$. הנקודה $M(4,1)$ נמצאת על הצלע $BC$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q6_head.svg",
+        "sha256": "0d9ec3c4090fba580e28c1d75163c412ef6d4e2d016bc34ae2bbed44b2468bdd"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "חשבו את אורכי הקטעים $BM$, $MC$ ו־$AM$.",
+          "answer": "$BM=3$, $MC=3$, $AM=4$ יחידות אורך",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q6_head.svg",
+            "sha256": "0d9ec3c4090fba580e28c1d75163c412ef6d4e2d016bc34ae2bbed44b2468bdd"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△ABM\\cong △ACM$.",
+          "answer": "$BM=CM$, $∠AMB=∠AMC=90°$, $AM$ צלע משותפת; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q6_head.svg",
+            "sha256": "0d9ec3c4090fba580e28c1d75163c412ef6d4e2d016bc34ae2bbed44b2468bdd"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "חשבו את אורך הצלע $AB$ ואת היקף $△ABC$. נמקו.",
+          "answer": "$AB=5$ יחידות אורך; ההיקף $16$ יחידות אורך, כי $AC=AB$ מהחפיפה.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q6_head.svg",
+            "sha256": "0d9ec3c4090fba580e28c1d75163c412ef6d4e2d016bc34ae2bbed44b2468bdd"
+          }
+        }
+      ]
+    },
+    "7": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:7",
+      "q": 7,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "ב־$△ABC$ נתון: $AB=AC$. הנקודה $D$ נמצאת על המשך הצלע $CB$ מעבר ל־$B$, והנקודה $E$ נמצאת על המשך הצלע $BC$ מעבר ל־$C$. נתון גם: $∠BAD=∠CAE$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q7_head.svg",
+        "sha256": "41ab7517acfef64c93021f9f6b91439820df4941dfe3f2a50194d45d74e6fbcc"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הסבירו מדוע $∠ABD=∠ACE$.",
+          "answer": "$∠ABC=∠ACB$, והזוויות $∠ABD$ ו־$∠ACE$ צמודות להן.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q7_head.svg",
+            "sha256": "41ab7517acfef64c93021f9f6b91439820df4941dfe3f2a50194d45d74e6fbcc"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△ABD\\cong △ACE$.",
+          "answer": "$∠BAD=∠CAE$, $AB=AC$, $∠ABD=∠ACE$; לפי ז.צ.ז.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q7_head.svg",
+            "sha256": "41ab7517acfef64c93021f9f6b91439820df4941dfe3f2a50194d45d74e6fbcc"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "נתון: $∠BAC=40°$, $∠BAD=25°$. חשבו את $∠ABD$, את $∠ADB$ ואת $∠DAE$.",
+          "answer": "$∠ABD=110°$, $∠ADB=45°$, $∠DAE=90°$",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q7_head.svg",
+            "sha256": "41ab7517acfef64c93021f9f6b91439820df4941dfe3f2a50194d45d74e6fbcc"
+          }
+        }
+      ]
+    },
+    "8": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:8",
+      "q": 8,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "הנקודה $P$ נמצאת בתוך $∠BAC$. נתון: $∠ABP=90°$, $∠ACP=90°$, $PB=5$ ס״מ, $PC=5$ ס״מ, $AP=13$ ס״מ.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q8_head.svg",
+        "sha256": "f5258805e31e02e69ae914b8738b407c83afa6fcf499e0cebdf76c30ddceb22e"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "חשבו את $AB$ ואת $AC$.",
+          "answer": "$AB=12$ ס״מ, $AC=12$ ס״מ",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q8_head.svg",
+            "sha256": "f5258805e31e02e69ae914b8738b407c83afa6fcf499e0cebdf76c30ddceb22e"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△ABP\\cong △ACP$.",
+          "answer": "$AB=AC$, $PB=PC$, $AP$ צלע משותפת; לפי צ.צ.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q8_head.svg",
+            "sha256": "f5258805e31e02e69ae914b8738b407c83afa6fcf499e0cebdf76c30ddceb22e"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "רשמו את הזווית השווה ל־$∠BAP$, ונסחו במילים מה אפשר לומר על נקודה שמרחקיה משני שוקי זווית שווים.",
+          "answer": "$∠CAP$. נקודה שמרחקיה משני שוקי הזווית שווים נמצאת על חוצה הזווית.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q8_head.svg",
+            "sha256": "f5258805e31e02e69ae914b8738b407c83afa6fcf499e0cebdf76c30ddceb22e"
+          }
+        }
+      ]
+    },
+    "9": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:9",
+      "q": 9,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "ב־$△ABC$ נתון: $AB=AC$. הנקודה $D$ נמצאת על הצלע $AC$, והנקודה $E$ נמצאת על הצלע $AB$. נתון גם: $∠DBC=∠ECB$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q9_head.svg",
+        "sha256": "e8b0cd59dd3cc02077defa8eadb2b9fa313f48156294885423cb50c770935b70"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הוכיחו כי $△BCD\\cong △CBE$, ורשמו את הקטע השווה ל־$BD$.",
+          "answer": "$∠DBC=∠ECB$, $BC$ צלע משותפת, $∠DCB=∠EBC$; לפי ז.צ.ז. $BD=CE$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q9_head.svg",
+            "sha256": "e8b0cd59dd3cc02077defa8eadb2b9fa313f48156294885423cb50c770935b70"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הוכיחו כי $△ABD\\cong △ACE$. זו דרך שנייה להגיע למסקנה של סעיף א.",
+          "answer": "$∠BAD=∠CAE$ (זווית משותפת), $AB=AC$, $∠ABD=∠ACE$ (הפרש של זוויות שוות); לפי ז.צ.ז.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q9_head.svg",
+            "sha256": "e8b0cd59dd3cc02077defa8eadb2b9fa313f48156294885423cb50c770935b70"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "נתון: $∠BAC=40°$, $∠DBC=30°$. חשבו את $∠ACB$ ואת $∠BDC$.",
+          "answer": "$∠ACB=70°$, $∠BDC=80°$",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q9_head.svg",
+            "sha256": "e8b0cd59dd3cc02077defa8eadb2b9fa313f48156294885423cb50c770935b70"
+          }
+        }
+      ]
+    },
+    "10": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:10",
+      "q": 10,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "במערכת הצירים מסורטטים $△ABC$ והקטע $DE$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q10_head.svg",
+        "sha256": "65585744de9c6d00f378cd62e3f6c4bfeb06765bccca19936530007a202b5319"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "חשבו את אורכי הקטעים $AB$, $BC$ ו־$DE$.",
+          "answer": "$AB=4$, $BC=3$, $DE=4$ יחידות אורך",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q10_head.svg",
+            "sha256": "65585744de9c6d00f378cd62e3f6c4bfeb06765bccca19936530007a202b5319"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "נסמן ב־$F$ את הנקודה שמימין לקטע $DE$ שעבורה $△ABC\\cong △DEF$. מצאו את שיעורי הנקודה $F$, ורשמו לפי איזה משפט חפיפה המשולשים חופפים.",
+          "answer": "$F(11,5)$; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q10_head.svg",
+            "sha256": "65585744de9c6d00f378cd62e3f6c4bfeb06765bccca19936530007a202b5319"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "חשבו את אורך הצלע $AC$, ורשמו את אורך הצלע $DF$. נמקו.",
+          "answer": "$AC=5$ יחידות אורך; $DF=5$ יחידות אורך, כצלעות מתאימות במשולשים חופפים.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q10_head.svg",
+            "sha256": "65585744de9c6d00f378cd62e3f6c4bfeb06765bccca19936530007a202b5319"
+          }
+        }
+      ]
+    },
+    "11": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:11",
+      "q": 11,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "במחומש $ABCDE$ כל הצלעות שוות זו לזו וכל הזוויות שוות זו לזו. הנקודה $M$ היא אמצע הצלע $CD$, כלומר $CM=MD$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q11_head.svg",
+        "sha256": "42a892a5d56495800942e7c54ee2d42895b9d6619121c60fc81e659bfa402a2a"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הוכיחו כי $△ABC\\cong △AED$.",
+          "answer": "$AB=AE$, $∠ABC=∠AED$, $BC=ED$; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q11_head.svg",
+            "sha256": "42a892a5d56495800942e7c54ee2d42895b9d6619121c60fc81e659bfa402a2a"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הסבירו מדוע $AC=AD$.",
+          "answer": "צלעות מתאימות במשולשים חופפים.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q11_head.svg",
+            "sha256": "42a892a5d56495800942e7c54ee2d42895b9d6619121c60fc81e659bfa402a2a"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "הוכיחו כי $△ACM\\cong △ADM$.",
+          "answer": "$AC=AD$, $CM=DM$, $AM$ צלע משותפת; לפי צ.צ.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q11_head.svg",
+            "sha256": "42a892a5d56495800942e7c54ee2d42895b9d6619121c60fc81e659bfa402a2a"
+          }
+        },
+        {
+          "label": "ד",
+          "text": "הוכיחו כי $∠AMC=90°$.",
+          "answer": "$∠AMC=∠AMD$ כזוויות מתאימות במשולשים חופפים, והן צמודות; לכן כל אחת מהן $90°$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q11_head.svg",
+            "sha256": "42a892a5d56495800942e7c54ee2d42895b9d6619121c60fc81e659bfa402a2a"
+          }
+        }
+      ]
+    },
+    "12": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:12",
+      "q": 12,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "במערכת הצירים מסורטט המרובע $ABCD$. האלכסונים $AC$ ו־$BD$ נחתכים בנקודה $M(4,4)$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q12_head.svg",
+        "sha256": "8a09b593bd93548ca5ea030753d65b3df98ea904825375c3fe29298c1a9175c0"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הוכיחו כי $△ABM\\cong △ADM$.",
+          "answer": "$BM=DM=3$, $∠AMB=∠AMD=90°$, $AM$ צלע משותפת; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q12_head.svg",
+            "sha256": "8a09b593bd93548ca5ea030753d65b3df98ea904825375c3fe29298c1a9175c0"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "באותה דרך $△CBM\\cong △CDM$. הוכיחו כי $△ABC\\cong △ADC$.",
+          "answer": "$AB=AD$, $CB=CD$, $AC$ צלע משותפת; לפי צ.צ.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q12_head.svg",
+            "sha256": "8a09b593bd93548ca5ea030753d65b3df98ea904825375c3fe29298c1a9175c0"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "רשמו את הזווית השווה ל־$∠ABC$, וחשבו את אורך הצלע $AB$.",
+          "answer": "$∠ADC$; $AB=5$ יחידות אורך",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q12_head.svg",
+            "sha256": "8a09b593bd93548ca5ea030753d65b3df98ea904825375c3fe29298c1a9175c0"
+          }
+        }
+      ]
+    },
+    "13": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:13",
+      "q": 13,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "ב־$△ABC$ הצלע $AC$ ארוכה מהצלע $AB$. הקטע $AD$ חוצה את $∠BAC$, והנקודה $D$ נמצאת על הצלע $BC$. הנקודה $E$ נמצאת על המשך הצלע $AB$ מעבר ל־$B$, ונתון: $AE=AC$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q13_head.svg",
+        "sha256": "6461394e23fa907ed1628db7e53eed95b8e0ff60ed5c03ba83d860c6122c87b5"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הוכיחו כי $△AED\\cong △ACD$.",
+          "answer": "$AE=AC$, $∠EAD=∠CAD$, $AD$ צלע משותפת; לפי צ.ז.צ.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q13_head.svg",
+            "sha256": "6461394e23fa907ed1628db7e53eed95b8e0ff60ed5c03ba83d860c6122c87b5"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "נתון: $∠ABC=80°$, $∠ACB=40°$. חשבו את $∠DBE$, את $∠BED$ ואת $∠BDE$.",
+          "answer": "$∠DBE=100°$, $∠BED=40°$, $∠BDE=40°$",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q13_head.svg",
+            "sha256": "6461394e23fa907ed1628db7e53eed95b8e0ff60ed5c03ba83d860c6122c87b5"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "הסבירו, בלי המספרים של סעיף ב, מדוע $∠ABC$ גדולה מ־$∠ACB$.",
+          "answer": "$∠ABC=180°−∠DBE=∠BED+∠BDE$, ו־$∠BED=∠ACB$. לכן $∠ABC=∠ACB+∠BDE$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q13_head.svg",
+            "sha256": "6461394e23fa907ed1628db7e53eed95b8e0ff60ed5c03ba83d860c6122c87b5"
+          }
+        }
+      ]
+    },
+    "14": {
+      "id": "4a982d78725944ffb0a96fb4a1a35e3e:14",
+      "q": 14,
+      "grade": 8,
+      "topic": "הוכחות בחפיפת משולשים",
+      "levelLabel": "רמה א׳",
+      "text": "$△ABC$ שווה־צלעות. הנקודה $D$ נמצאת על הצלע $BC$, והנקודה $E$ נמצאת על הצלע $CA$. נתון: $BD=CE$. הקטעים $AD$ ו־$BE$ נחתכים בנקודה $P$.",
+      "figure": {
+        "url": "/noam-ai/native/G8-T65/a/figures/q14_head.svg",
+        "sha256": "cde87c21dd5825b17882cb8caa0cc421fcac0876b5233c926c5038774d4eb38a"
+      },
+      "items": [
+        {
+          "label": "א",
+          "text": "הוכיחו כי $△ABD\\cong △BCE$, ורשמו את הקטע השווה ל־$AD$.",
+          "answer": "$AB=BC$, $∠ABD=∠BCE=60°$, $BD=CE$; לפי צ.ז.צ. $AD=BE$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q14_head.svg",
+            "sha256": "cde87c21dd5825b17882cb8caa0cc421fcac0876b5233c926c5038774d4eb38a"
+          }
+        },
+        {
+          "label": "ב",
+          "text": "הסבירו מדוע סכום הזוויות $∠BAP$ ו־$∠ABP$ שווה לזווית $∠ABC$.",
+          "answer": "מהחפיפה $∠BAP=∠CBE$, ולכן $∠BAP+∠ABP=∠CBE+∠ABP=∠ABC$.",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q14_head.svg",
+            "sha256": "cde87c21dd5825b17882cb8caa0cc421fcac0876b5233c926c5038774d4eb38a"
+          }
+        },
+        {
+          "label": "ג",
+          "text": "חשבו את $∠APB$ ואת $∠APE$.",
+          "answer": "$∠APB=120°$, $∠APE=60°$",
+          "figure": {
+            "url": "/noam-ai/native/G8-T65/a/figures/q14_head.svg",
+            "sha256": "cde87c21dd5825b17882cb8caa0cc421fcac0876b5233c926c5038774d4eb38a"
+          }
+        }
+      ]
+    }
+  },
+  "sourceSha256": "28678bda29d2e1dd43f824e949cb03541ac7da9b7c96ac6ee7424760f62a3529",
+  "nativeSha256": "9ccd9fde30cbcb66d7bc527b66a508dcffee2fde5eda96879837b55f0a8fa0ba",
+  "answerSourceSha256": "28678bda29d2e1dd43f824e949cb03541ac7da9b7c96ac6ee7424760f62a3529"
+}

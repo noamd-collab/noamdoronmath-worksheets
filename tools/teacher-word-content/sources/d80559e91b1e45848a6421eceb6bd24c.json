@@ -1,7 +1,7 @@
 {
   "sourceSha256": "baf753b9fbbd4b03d11f028d021bfa821db1a9fc4034231fc3aa381f9a09a6f8",
-  "answerSourceSha256": "ef2812cb4c67a6361c00e4e6ebbd22d17fa6c2c63d32ceab92ee55e067110970",
-  "nativeSha256": "81289091c81e886863ee39f42e8693f2e4e4be7f0c15fdca5a82a6fdf5ad0946",
+  "answerSourceSha256": "7251381efc216b627d00e597b2a666aae71ad9ce651f7b1adde8b7bd65655e32",
+  "nativeSha256": "ddeaa3abec0fa388e20c082d62cb0ee0d077ce0021b3c4ed207bc0d4298ecd03",
   "questions": {
     "1": {
       "id": "d80559e91b1e45848a6421eceb6bd24c:1",
@@ -122,7 +122,7 @@
         },
         {
           "label": "ג",
-          "text": "חשבו את התרגיל המקורי ואת צורה $3$. מה הקשר בין התוצאות?",
+          "text": "חשבו את התרגיל המקורי ואת צורה $3$. האם התוצאות שוות? האם הן נגדיות?",
           "answer": "המקורי: $−13.4$. צורה $3$: $10.6$. התוצאות אינן שוות ואינן נגדיות. צורה $3$ שווה לצורה $4$, שגם ערכה $10.6$."
         },
         {

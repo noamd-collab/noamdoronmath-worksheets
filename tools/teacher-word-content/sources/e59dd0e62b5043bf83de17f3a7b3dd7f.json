@@ -1,7 +1,7 @@
 {
   "sourceSha256": "9fe6cdd34885eeed6f867e9ae1f1b492b456025a44080141d047747eae41fcca",
-  "answerSourceSha256": "e47c9f1094eb5c8142974a49f3c0fef6d87018cb52e65c4b89a8911b070b4b32",
-  "nativeSha256": "203c34dd7f6d14f9cb72ebeda7e4223e99cfa1fcf3a29967d957857a20ca6239",
+  "answerSourceSha256": "eeae9b5e2aa607cbf040da852b8657fd3eff996f49077b458f1a6ad86ebba36c",
+  "nativeSha256": "fc61d754d7a85dca3647bf96119d7f7b1f6ffeba04f5fc3d31a4e40d19d7a90c",
   "questions": {
     "1": {
       "id": "e59dd0e62b5043bf83de17f3a7b3dd7f:1",
@@ -85,7 +85,7 @@
         },
         {
           "label": "ג",
-          "text": "חשבו את הסיכוי לקבל את האות הראשונה באלפבית דווקא בשלב השני.",
+          "text": "חשבו את הסיכוי שבשלב השני תתקבל האות A, בלי קשר לתוצאת השלב הראשון.",
           "figure": {
             "url": "/noam-ai/native/G8-T37/c/figures/q2_head.svg",
             "sha256": "433ae7d0b930758b51792948049f35a788bd6ff4d046eedc619c5de74f308799"
@@ -176,7 +176,7 @@
       "items": [
         {
           "label": "א",
-          "text": "חשבו את שכיחות כל מספר בניסוי הקצר ואת סכומן. הסבירו למה הסכום מתאים למנייה.",
+          "text": "חשבו את השכיחות היחסית של כל מספר בניסוי הקצר ואת סכומן. הסבירו למה הסכום מתאים למנייה.",
           "figure": {
             "url": "/noam-ai/native/G8-T37/c/figures/q4_head.svg",
             "sha256": "8496c8039f7566a4ef8add0f80b3d68ba07a49822e359211d728e5c6e690b48d"

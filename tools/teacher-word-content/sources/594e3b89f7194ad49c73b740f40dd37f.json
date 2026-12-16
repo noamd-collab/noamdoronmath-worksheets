@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "4ed55365841a86111c724ba11dac723a52a5b1a3962c4cc9afa80a6d6b8a2310",
-  "answerSourceSha256": "74a3f198f7016ff8b1aa81778746f84d54c6283300d5aed1122103919692c137",
-  "nativeSha256": "6fb97a1bd55620856c8d3267e54b1418c641d11e53dd5ce3ba96332b31659701",
+  "sourceSha256": "9b38dfffba40c189585248bddf46eedb9ca0c72fb2b191e5aa69eb9e1a6d0ca9",
+  "answerSourceSha256": "9b38dfffba40c189585248bddf46eedb9ca0c72fb2b191e5aa69eb9e1a6d0ca9",
+  "nativeSha256": "2f5cec086e340bad12b254622c5f6dfbd8b3b966011d05bb78c6bdb9bb4cbc74",
   "questions": {
     "1": {
       "id": "594e3b89f7194ad49c73b740f40dd37f:1",
@@ -226,12 +226,12 @@
         },
         {
           "label": "ג",
-          "text": "נתון במצב חדש: המרובע הוא מקבילית כללית וצלעותיו $AB∥DC$. האם השינוי מבטל בהכרח את קשר סכום הזוויות? נמקו ביחס לאותו סדר קרניים.",
+          "text": "עתה $ABCD$ מקבילית כלשהי, ו־$P$ נקודה בתוכה. האם עדיין מתקיים $∡BPC=∡ABP+∡PCD$? נמקו.",
           "figure": {
             "url": "/noam-ai/native/G9-T18/c/figures/q5_head.svg",
             "sha256": "84100186c7d25f9c42d1a9c3022b4454efd63332526b958613cd77ec4d5480aa"
           },
-          "answer": "לא. ההוכחה משתמשת במקבילות $AB,DC$ ובסדר הקרניים, ולכן קשר הסכום נשמר כל עוד סדר הקרניים המתואר נשמר."
+          "answer": "כן. גם במקבילית $AB∥DC$, ולכן הישר דרך $P$ המקביל ל־$AB$ מקביל גם ל־$DC$ ונותן את אותן זוויות מתחלפות."
         }
       ]
     },
@@ -267,7 +267,7 @@
         },
         {
           "label": "ג",
-          "text": "הוכיחו כי $MN∥BC$ וכי אורך $BC$ כפול מאורך $MN$, בלי לצטט משפט על קטע אמצעים.",
+          "text": "הוכיחו כי $MN∥BC$ וכי אורך $BC$ כפול מאורך $MN$.",
           "figure": {
             "url": "/noam-ai/native/G9-T18/c/figures/q6_head.svg",
             "sha256": "9b4798c1350b223ed2b81d20aa5bf89731a4d753f631ab0f95072722799d65f6"

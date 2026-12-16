@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "af756fe20b549ff5b5920b79256363b0b8f95af7af02994931330d28ac1539a5",
-  "answerSourceSha256": "3ebb2b43cc1d0333d781d848dd94e45897105e2f1a52c49dd9dfcfb969a4e1e9",
-  "nativeSha256": "f74f624d6bbbd52c7dc485413cf52606334028cee6e154ad1b3f863885ebba54",
+  "sourceSha256": "2ee35f928edc723a0e360c5b687b370142c57d65b0927bff7160e697070cb618",
+  "answerSourceSha256": "2ee35f928edc723a0e360c5b687b370142c57d65b0927bff7160e697070cb618",
+  "nativeSha256": "0c2cd91d372dc10db0c741821949b2dc2608f700ac44ca88f3a0072d3b7df4ee",
   "questions": {
     "1": {
       "id": "707297858b4842d09b69d455f5eac846:1",
@@ -654,7 +654,7 @@
         },
         {
           "label": "ד",
-          "text": "אם מעבירים דווקא מן המשולש השני לראשון, מהו גורם השטח? בדקו.",
+          "text": "אם מעבירים דווקא מ־$△DEF$ ל־$△ABC$, מהו גורם השטח? בדקו.",
           "figure": {
             "url": "/noam-ai/native/G8-T47/a/figures/q14_head.svg",
             "sha256": "f5f43bce633ff9881bd09b143d8481be7e0ba0d89f9e25c45261058e677502b4"

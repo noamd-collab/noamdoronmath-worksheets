@@ -10687,109 +10687,229 @@
    "svg": "figures/q11_head.svg",
    "question": "q11",
    "view": {
-    "width_px": 368.2,
-    "height_px": 319.0,
+    "width_px": 118.3,
+    "height_px": 297.5,
     "unit_px": 1.0,
     "viewbox": [
-     368.2,
-     319.0
+     118.3,
+     297.5
     ],
     "rotate": 0.0,
     "data_to_svg": [
-     29.29833,
+     29.3,
      0.0,
      0.0,
-     -29.29833,
-     64.482116,
-     258.924428
+     -29.3,
+     64.484672,
+     258.938672
     ],
     "data_unit_px": [
-     29.29833,
-     29.29833
+     29.3,
+     29.3
     ],
     "frame": "cabinet projection in the solid's units (xy); named points carry xyz in 3D"
    },
    "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -1.53033,
+       -0.53033
+      ],
+      "xyz": [
+       -1.0,
+       0.0,
+       -1.5
+      ],
+      "svg_xy": [
+       19.65,
+       274.48
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       0.46967,
+       -0.53033
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       -1.5
+      ],
+      "svg_xy": [
+       78.25,
+       274.48
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       1.53033,
+       0.53033
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       1.5
+      ],
+      "svg_xy": [
+       109.32,
+       243.4
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-E",
+      "kind": "point",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       -1.53033,
+       7.46967
+      ],
+      "xyz": [
+       -1.0,
+       8.0,
+       -1.5
+      ],
+      "svg_xy": [
+       19.65,
+       40.08
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-F",
+      "kind": "point",
+      "role": "vertex",
+      "name": "F",
+      "xy": [
+       0.46967,
+       7.46967
+      ],
+      "xyz": [
+       1.0,
+       8.0,
+       -1.5
+      ],
+      "svg_xy": [
+       78.25,
+       40.08
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-G",
+      "kind": "point",
+      "role": "vertex",
+      "name": "G",
+      "xy": [
+       1.53033,
+       8.53033
+      ],
+      "xyz": [
+       1.0,
+       8.0,
+       1.5
+      ],
+      "svg_xy": [
+       109.32,
+       9.0
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-H",
+      "kind": "point",
+      "role": "vertex",
+      "name": "H",
+      "xy": [
+       -0.46967,
+       8.53033
+      ],
+      "xyz": [
+       -1.0,
+       8.0,
+       1.5
+      ],
+      "svg_xy": [
+       50.72,
+       9.0
+      ],
+      "letter_printed": false
+     }
+    ],
     "segments": [
      {
-      "svg_id": "seg-0b12b1",
+      "svg_id": "seg-AB",
       "kind": "segment",
       "role": "data",
+      "name": "AB",
       "xy": [
        [
         -1.53033,
-        7.46967
+        -0.53033
        ],
        [
         0.46967,
+        -0.53033
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        274.48
+       ],
+       [
+        78.25,
+        274.48
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-AE",
+      "kind": "segment",
+      "role": "data",
+      "name": "AE",
+      "xy": [
+       [
+        -1.53033,
+        -0.53033
+       ],
+       [
+        -1.53033,
         7.46967
        ]
       ],
       "svg_xy": [
        [
         19.65,
+        274.48
+       ],
+       [
+        19.65,
         40.08
-       ],
-       [
-        78.24,
-        40.08
        ]
       ]
      },
      {
-      "svg_id": "seg-0bd67e",
+      "svg_id": "seg-BC",
       "kind": "segment",
       "role": "data",
-      "xy": [
-       [
-        5.93934,
-        -1.06066
-       ],
-       [
-        7.93934,
-        -1.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        290.0
-       ],
-       [
-        297.09,
-        290.0
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-2185ba",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        7.93934,
-        2.93934
-       ],
-       [
-        10.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        297.09,
-        172.81
-       ],
-       [
-        359.24,
-        110.66
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-35da00",
-      "kind": "segment",
-      "role": "data",
+      "name": "BC",
       "xy": [
        [
         0.46967,
@@ -10802,19 +10922,20 @@
       ],
       "svg_xy": [
        [
-        78.24,
-        274.46
+        78.25,
+        274.48
        ],
        [
         109.32,
-        243.39
+        243.4
        ]
       ]
      },
      {
-      "svg_id": "seg-442689",
+      "svg_id": "seg-BF",
       "kind": "segment",
       "role": "data",
+      "name": "BF",
       "xy": [
        [
         0.46967,
@@ -10827,19 +10948,20 @@
       ],
       "svg_xy": [
        [
-        78.24,
-        274.46
+        78.25,
+        274.48
        ],
        [
-        78.24,
+        78.25,
         40.08
        ]
       ]
      },
      {
-      "svg_id": "seg-452ef4",
+      "svg_id": "seg-CG",
       "kind": "segment",
       "role": "data",
+      "name": "CG",
       "xy": [
        [
         1.53033,
@@ -10853,7 +10975,7 @@
       "svg_xy": [
        [
         109.32,
-        243.39
+        243.4
        ],
        [
         109.32,
@@ -10862,109 +10984,88 @@
       ]
      },
      {
-      "svg_id": "seg-4c06ee",
+      "svg_id": "seg-EF",
       "kind": "segment",
       "role": "data",
+      "name": "EF",
       "xy": [
        [
         -1.53033,
-        -0.53033
+        7.46967
        ],
        [
-        -1.53033,
+        0.46967,
         7.46967
        ]
       ],
       "svg_xy": [
        [
         19.65,
-        274.46
+        40.08
        ],
        [
-        19.65,
+        78.25,
         40.08
        ]
       ]
      },
      {
-      "svg_id": "seg-721956",
+      "svg_id": "seg-EH",
       "kind": "segment",
       "role": "data",
-      "xy": [
-       [
-        7.93934,
-        -1.06066
-       ],
-       [
-        10.06066,
-        1.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        297.09,
-        290.0
-       ],
-       [
-        359.24,
-        227.85
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-7b1318",
-      "kind": "segment",
-      "role": "data",
+      "name": "EH",
       "xy": [
        [
         -1.53033,
-        -0.53033
+        7.46967
        ],
        [
-        0.46967,
-        -0.53033
+        -0.46967,
+        8.53033
        ]
       ],
       "svg_xy": [
        [
         19.65,
-        274.46
+        40.08
        ],
        [
-        78.24,
-        274.46
+        50.72,
+        9.0
        ]
       ]
      },
      {
-      "svg_id": "seg-7ecf53",
+      "svg_id": "seg-FG",
       "kind": "segment",
       "role": "data",
+      "name": "FG",
       "xy": [
        [
-        9.0,
-        4.0
+        0.46967,
+        7.46967
        ],
        [
-        7.0,
-        4.0
+        1.53033,
+        8.53033
        ]
       ],
       "svg_xy": [
        [
-        328.17,
-        141.73
+        78.25,
+        40.08
        ],
        [
-        269.57,
-        141.73
+        109.32,
+        9.0
        ]
       ]
      },
      {
-      "svg_id": "seg-955435",
+      "svg_id": "seg-GH",
       "kind": "segment",
       "role": "data",
+      "name": "GH",
       "xy": [
        [
         1.53033,
@@ -10987,181 +11088,6 @@
       ]
      },
      {
-      "svg_id": "seg-9e13da",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        9.0,
-        0.0
-       ],
-       [
-        9.0,
-        4.0
-       ]
-      ],
-      "svg_xy": [
-       [
-        328.17,
-        258.92
-       ],
-       [
-        328.17,
-        141.73
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-a1d5f5",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        5.93934,
-        2.93934
-       ],
-       [
-        8.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        172.81
-       ],
-       [
-        300.65,
-        110.66
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-a1de86",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        10.06066,
-        1.06066
-       ],
-       [
-        10.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        359.24,
-        227.85
-       ],
-       [
-        359.24,
-        110.66
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-a57bf1",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        0.46967,
-        7.46967
-       ],
-       [
-        1.53033,
-        8.53033
-       ]
-      ],
-      "svg_xy": [
-       [
-        78.24,
-        40.08
-       ],
-       [
-        109.32,
-        9.0
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-af478a",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        5.93934,
-        2.93934
-       ],
-       [
-        7.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        172.81
-       ],
-       [
-        297.09,
-        172.81
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-b664a0",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        10.06066,
-        5.06066
-       ],
-       [
-        8.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        359.24,
-        110.66
-       ],
-       [
-        300.65,
-        110.66
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-c26dfe",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        5.93934,
-        -1.06066
-       ],
-       [
-        5.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        290.0
-       ],
-       [
-        238.49,
-        172.81
-       ]
-      ]
-     },
-     {
       "svg_id": "seg-c883d1",
       "kind": "segment",
       "role": "data",
@@ -11177,37 +11103,12 @@
       ],
       "svg_xy": [
        [
-        78.24,
-        157.27
+        78.25,
+        157.28
        ],
        [
         19.65,
-        157.27
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-f0f110",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        7.93934,
-        -1.06066
-       ],
-       [
-        7.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        297.09,
-        290.0
-       ],
-       [
-        297.09,
-        172.81
+        157.28
        ]
       ]
      },
@@ -11228,331 +11129,80 @@
       "svg_xy": [
        [
         109.32,
-        126.19
+        126.2
        ],
        [
-        78.24,
-        157.27
-       ]
-      ]
-     },
-     {
-      "svg_id": "seg-fad2d3",
-      "kind": "segment",
-      "role": "data",
-      "xy": [
-       [
-        -1.53033,
-        7.46967
-       ],
-       [
-        -0.46967,
-        8.53033
-       ]
-      ],
-      "svg_xy": [
-       [
-        19.65,
-        40.08
-       ],
-       [
-        50.72,
-        9.0
-       ]
-      ]
-     }
-    ],
-    "polygons": [
-     {
-      "svg_id": "poly-27c43f",
-      "kind": "polygon",
-      "role": "solid",
-      "xy": [
-       [
-        -1.53033,
-        -0.53033
-       ],
-       [
-        0.46967,
-        -0.53033
-       ],
-       [
-        1.53033,
-        0.53033
-       ],
-       [
-        1.53033,
-        8.53033
-       ],
-       [
-        -0.46967,
-        8.53033
-       ],
-       [
-        -1.53033,
-        7.46967
-       ]
-      ],
-      "svg_xy": [
-       [
-        19.65,
-        274.46
-       ],
-       [
-        78.24,
-        274.46
-       ],
-       [
-        109.32,
-        243.39
-       ],
-       [
-        109.32,
-        9.0
-       ],
-       [
-        50.72,
-        9.0
-       ],
-       [
-        19.65,
-        40.08
-       ]
-      ]
-     },
-     {
-      "svg_id": "poly-b2f5e7",
-      "kind": "polygon",
-      "role": "solid",
-      "xy": [
-       [
-        5.93934,
-        -1.06066
-       ],
-       [
-        7.93934,
-        -1.06066
-       ],
-       [
-        10.06066,
-        1.06066
-       ],
-       [
-        10.06066,
-        5.06066
-       ],
-       [
-        8.06066,
-        5.06066
-       ],
-       [
-        5.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        290.0
-       ],
-       [
-        297.09,
-        290.0
-       ],
-       [
-        359.24,
-        227.85
-       ],
-       [
-        359.24,
-        110.66
-       ],
-       [
-        300.65,
-        110.66
-       ],
-       [
-        238.49,
-        172.81
+        78.25,
+        157.28
        ]
       ]
      }
     ],
     "labels": [
      {
-      "svg_id": "lbl-poly-27c43f",
+      "svg_id": "lbl-AB",
       "kind": "label",
       "role": "value",
-      "name": "poly-27c43f",
-      "text": "1",
-      "for": "poly-27c43f",
-      "xy": [
-       0.0,
-       -1.126542
-      ],
-      "svg_xy": [
-       64.48,
-       291.93
-      ],
-      "ink_box": [
-       61.41,
-       283.66,
-       67.56,
-       294.47
-      ]
-     },
-     {
-      "svg_id": "lbl-poly-b2f5e7",
-      "kind": "label",
-      "role": "value",
-      "name": "poly-b2f5e7",
+      "name": "AB",
       "text": "2",
-      "for": "poly-b2f5e7",
-      "xy": [
-       8.0,
-       -1.656872
-      ],
-      "svg_xy": [
-       298.87,
-       307.47
-      ],
-      "ink_box": [
-       295.79,
-       299.2,
-       301.94,
-       310.01
-      ]
-     },
-     {
-      "svg_id": "lbl-seg-0bd67e",
-      "kind": "label",
-      "role": "value",
-      "name": "seg-0bd67e",
-      "text": "2",
-      "for": "seg-0bd67e",
-      "xy": [
-       6.93934,
-       -1.452082
-      ],
-      "svg_xy": [
-       267.79,
-       301.47
-      ],
-      "ink_box": [
-       264.72,
-       293.2,
-       270.87,
-       304.01
-      ]
-     },
-     {
-      "svg_id": "lbl-seg-35da00",
-      "kind": "label",
-      "role": "value",
-      "name": "seg-35da00",
-      "text": "3",
-      "for": "seg-35da00",
-      "xy": [
-       1.221949,
-       -0.319634
-      ],
-      "svg_xy": [
-       100.28,
-       268.29
-      ],
-      "ink_box": [
-       97.21,
-       260.02,
-       103.36,
-       270.83
-      ]
-     },
-     {
-      "svg_id": "lbl-seg-4c06ee",
-      "kind": "label",
-      "role": "value",
-      "name": "seg-4c06ee",
-      "text": "8",
-      "for": "seg-4c06ee",
-      "xy": [
-       -1.788775,
-       3.371985
-      ],
-      "svg_xy": [
-       12.07,
-       160.13
-      ],
-      "ink_box": [
-       9.0,
-       151.86,
-       15.15,
-       162.67
-      ]
-     },
-     {
-      "svg_id": "lbl-seg-721956",
-      "kind": "label",
-      "role": "value",
-      "name": "seg-721956",
-      "text": "6",
-      "for": "seg-721956",
-      "xy": [
-       9.221949,
-       -0.319634
-      ],
-      "svg_xy": [
-       334.67,
-       268.29
-      ],
-      "ink_box": [
-       331.6,
-       260.02,
-       337.74,
-       270.83
-      ]
-     },
-     {
-      "svg_id": "lbl-seg-7b1318",
-      "kind": "label",
-      "role": "value",
-      "name": "seg-7b1318",
-      "text": "2",
-      "for": "seg-7b1318",
+      "for": "AB",
       "xy": [
        -0.53033,
-       -0.921752
+       -0.921729
       ],
       "svg_xy": [
-       48.94,
-       285.93
+       48.95,
+       285.95
       ],
       "ink_box": [
        45.87,
-       277.66,
+       277.68,
        52.02,
-       288.47
+       288.49
       ]
      },
      {
-      "svg_id": "lbl-seg-c26dfe",
+      "svg_id": "lbl-AE",
       "kind": "label",
       "role": "value",
-      "name": "seg-c26dfe",
-      "text": "4",
-      "for": "seg-c26dfe",
+      "name": "AE",
+      "text": "8",
+      "for": "AE",
       "xy": [
-       5.680895,
-       0.841655
+       -1.78876,
+       3.371991
       ],
       "svg_xy": [
-       230.92,
-       234.27
+       12.07,
+       160.14
       ],
       "ink_box": [
-       227.85,
-       226.0,
-       234.0,
-       236.81
+       9.0,
+       151.87,
+       15.15,
+       162.68
+      ]
+     },
+     {
+      "svg_id": "lbl-BC",
+      "kind": "label",
+      "role": "value",
+      "name": "BC",
+      "text": "3",
+      "for": "BC",
+      "xy": [
+       1.221937,
+       -0.319616
+      ],
+      "svg_xy": [
+       100.29,
+       268.3
+      ],
+      "ink_box": [
+       97.21,
+       260.04,
+       103.36,
+       270.85
       ]
      }
     ]
@@ -11567,114 +11217,89 @@
     "svg": "figures/q11_head.svg",
     "view": {
      "viewbox": [
-      368.2,
-      319.0
+      118.3,
+      297.5
      ],
      "data_to_svg": [
-      29.29833,
+      29.3,
       0.0,
       0.0,
-      -29.29833,
-      64.482116,
-      258.924428
+      -29.3,
+      64.484672,
+      258.938672
      ],
      "data_unit_px": [
-      29.29833,
-      29.29833
+      29.3,
+      29.3
      ],
      "frame": "cabinet projection in the solid's units (xy); named points carry xyz in 3D",
      "rotate": 0.0
     },
     "objects": [
      {
-      "id": "seg-0b12b1",
-      "svg_id": "seg-0b12b1",
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
       "type": "segment",
       "part": "data",
+      "name": "AB",
       "xy": [
        [
         -1.53033,
-        7.46967
+        -0.53033
        ],
        [
         0.46967,
+        -0.53033
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        274.48
+       ],
+       [
+        78.25,
+        274.48
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-AE",
+      "svg_id": "seg-AE",
+      "type": "segment",
+      "part": "data",
+      "name": "AE",
+      "xy": [
+       [
+        -1.53033,
+        -0.53033
+       ],
+       [
+        -1.53033,
         7.46967
        ]
       ],
       "svg_xy": [
        [
         19.65,
+        274.48
+       ],
+       [
+        19.65,
         40.08
-       ],
-       [
-        78.24,
-        40.08
        ]
       ],
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "seg-0bd67e",
-      "svg_id": "seg-0bd67e",
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
       "type": "segment",
       "part": "data",
-      "xy": [
-       [
-        5.93934,
-        -1.06066
-       ],
-       [
-        7.93934,
-        -1.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        290.0
-       ],
-       [
-        297.09,
-        290.0
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-2185ba",
-      "svg_id": "seg-2185ba",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        7.93934,
-        2.93934
-       ],
-       [
-        10.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        297.09,
-        172.81
-       ],
-       [
-        359.24,
-        110.66
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-35da00",
-      "svg_id": "seg-35da00",
-      "type": "segment",
-      "part": "data",
+      "name": "BC",
       "xy": [
        [
         0.46967,
@@ -11687,22 +11312,23 @@
       ],
       "svg_xy": [
        [
-        78.24,
-        274.46
+        78.25,
+        274.48
        ],
        [
         109.32,
-        243.39
+        243.4
        ]
       ],
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "seg-442689",
-      "svg_id": "seg-442689",
+      "id": "seg-BF",
+      "svg_id": "seg-BF",
       "type": "segment",
       "part": "data",
+      "name": "BF",
       "xy": [
        [
         0.46967,
@@ -11715,11 +11341,11 @@
       ],
       "svg_xy": [
        [
-        78.24,
-        274.46
+        78.25,
+        274.48
        ],
        [
-        78.24,
+        78.25,
         40.08
        ]
       ],
@@ -11727,10 +11353,11 @@
       "display": "initial"
      },
      {
-      "id": "seg-452ef4",
-      "svg_id": "seg-452ef4",
+      "id": "seg-CG",
+      "svg_id": "seg-CG",
       "type": "segment",
       "part": "data",
+      "name": "CG",
       "xy": [
        [
         1.53033,
@@ -11744,7 +11371,7 @@
       "svg_xy": [
        [
         109.32,
-        243.39
+        243.4
        ],
        [
         109.32,
@@ -11755,27 +11382,28 @@
       "display": "initial"
      },
      {
-      "id": "seg-4c06ee",
-      "svg_id": "seg-4c06ee",
+      "id": "seg-EF",
+      "svg_id": "seg-EF",
       "type": "segment",
       "part": "data",
+      "name": "EF",
       "xy": [
        [
         -1.53033,
-        -0.53033
+        7.46967
        ],
        [
-        -1.53033,
+        0.46967,
         7.46967
        ]
       ],
       "svg_xy": [
        [
         19.65,
-        274.46
+        40.08
        ],
        [
-        19.65,
+        78.25,
         40.08
        ]
       ],
@@ -11783,94 +11411,69 @@
       "display": "initial"
      },
      {
-      "id": "seg-721956",
-      "svg_id": "seg-721956",
+      "id": "seg-EH",
+      "svg_id": "seg-EH",
       "type": "segment",
       "part": "data",
-      "xy": [
-       [
-        7.93934,
-        -1.06066
-       ],
-       [
-        10.06066,
-        1.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        297.09,
-        290.0
-       ],
-       [
-        359.24,
-        227.85
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-7b1318",
-      "svg_id": "seg-7b1318",
-      "type": "segment",
-      "part": "data",
+      "name": "EH",
       "xy": [
        [
         -1.53033,
-        -0.53033
+        7.46967
        ],
        [
-        0.46967,
-        -0.53033
+        -0.46967,
+        8.53033
        ]
       ],
       "svg_xy": [
        [
         19.65,
-        274.46
+        40.08
        ],
        [
-        78.24,
-        274.46
+        50.72,
+        9.0
        ]
       ],
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "seg-7ecf53",
-      "svg_id": "seg-7ecf53",
+      "id": "seg-FG",
+      "svg_id": "seg-FG",
       "type": "segment",
       "part": "data",
+      "name": "FG",
       "xy": [
        [
-        9.0,
-        4.0
+        0.46967,
+        7.46967
        ],
        [
-        7.0,
-        4.0
+        1.53033,
+        8.53033
        ]
       ],
       "svg_xy": [
        [
-        328.17,
-        141.73
+        78.25,
+        40.08
        ],
        [
-        269.57,
-        141.73
+        109.32,
+        9.0
        ]
       ],
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "seg-955435",
-      "svg_id": "seg-955435",
+      "id": "seg-GH",
+      "svg_id": "seg-GH",
       "type": "segment",
       "part": "data",
+      "name": "GH",
       "xy": [
        [
         1.53033,
@@ -11889,202 +11492,6 @@
        [
         50.72,
         9.0
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-9e13da",
-      "svg_id": "seg-9e13da",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        9.0,
-        0.0
-       ],
-       [
-        9.0,
-        4.0
-       ]
-      ],
-      "svg_xy": [
-       [
-        328.17,
-        258.92
-       ],
-       [
-        328.17,
-        141.73
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-a1d5f5",
-      "svg_id": "seg-a1d5f5",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        5.93934,
-        2.93934
-       ],
-       [
-        8.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        172.81
-       ],
-       [
-        300.65,
-        110.66
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-a1de86",
-      "svg_id": "seg-a1de86",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        10.06066,
-        1.06066
-       ],
-       [
-        10.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        359.24,
-        227.85
-       ],
-       [
-        359.24,
-        110.66
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-a57bf1",
-      "svg_id": "seg-a57bf1",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        0.46967,
-        7.46967
-       ],
-       [
-        1.53033,
-        8.53033
-       ]
-      ],
-      "svg_xy": [
-       [
-        78.24,
-        40.08
-       ],
-       [
-        109.32,
-        9.0
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-af478a",
-      "svg_id": "seg-af478a",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        5.93934,
-        2.93934
-       ],
-       [
-        7.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        172.81
-       ],
-       [
-        297.09,
-        172.81
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-b664a0",
-      "svg_id": "seg-b664a0",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        10.06066,
-        5.06066
-       ],
-       [
-        8.06066,
-        5.06066
-       ]
-      ],
-      "svg_xy": [
-       [
-        359.24,
-        110.66
-       ],
-       [
-        300.65,
-        110.66
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-c26dfe",
-      "svg_id": "seg-c26dfe",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        5.93934,
-        -1.06066
-       ],
-       [
-        5.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        290.0
-       ],
-       [
-        238.49,
-        172.81
        ]
       ],
       "role": "context",
@@ -12107,40 +11514,12 @@
       ],
       "svg_xy": [
        [
-        78.24,
-        157.27
+        78.25,
+        157.28
        ],
        [
         19.65,
-        157.27
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "seg-f0f110",
-      "svg_id": "seg-f0f110",
-      "type": "segment",
-      "part": "data",
-      "xy": [
-       [
-        7.93934,
-        -1.06066
-       ],
-       [
-        7.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        297.09,
-        290.0
-       ],
-       [
-        297.09,
-        172.81
+        157.28
        ]
       ],
       "role": "context",
@@ -12164,361 +11543,242 @@
       "svg_xy": [
        [
         109.32,
-        126.19
+        126.2
        ],
        [
-        78.24,
-        157.27
+        78.25,
+        157.28
        ]
       ],
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "seg-fad2d3",
-      "svg_id": "seg-fad2d3",
-      "type": "segment",
-      "part": "data",
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
       "xy": [
-       [
-        -1.53033,
-        7.46967
-       ],
-       [
-        -0.46967,
-        8.53033
-       ]
+       -1.53033,
+       -0.53033
       ],
-      "svg_xy": [
-       [
-        19.65,
-        40.08
-       ],
-       [
-        50.72,
-        9.0
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "poly-27c43f",
-      "svg_id": "poly-27c43f",
-      "type": "polygon",
-      "part": "solid",
-      "xy": [
-       [
-        -1.53033,
-        -0.53033
-       ],
-       [
-        0.46967,
-        -0.53033
-       ],
-       [
-        1.53033,
-        0.53033
-       ],
-       [
-        1.53033,
-        8.53033
-       ],
-       [
-        -0.46967,
-        8.53033
-       ],
-       [
-        -1.53033,
-        7.46967
-       ]
-      ],
-      "svg_xy": [
-       [
-        19.65,
-        274.46
-       ],
-       [
-        78.24,
-        274.46
-       ],
-       [
-        109.32,
-        243.39
-       ],
-       [
-        109.32,
-        9.0
-       ],
-       [
-        50.72,
-        9.0
-       ],
-       [
-        19.65,
-        40.08
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "poly-b2f5e7",
-      "svg_id": "poly-b2f5e7",
-      "type": "polygon",
-      "part": "solid",
-      "xy": [
-       [
-        5.93934,
-        -1.06066
-       ],
-       [
-        7.93934,
-        -1.06066
-       ],
-       [
-        10.06066,
-        1.06066
-       ],
-       [
-        10.06066,
-        5.06066
-       ],
-       [
-        8.06066,
-        5.06066
-       ],
-       [
-        5.93934,
-        2.93934
-       ]
-      ],
-      "svg_xy": [
-       [
-        238.49,
-        290.0
-       ],
-       [
-        297.09,
-        290.0
-       ],
-       [
-        359.24,
-        227.85
-       ],
-       [
-        359.24,
-        110.66
-       ],
-       [
-        300.65,
-        110.66
-       ],
-       [
-        238.49,
-        172.81
-       ]
-      ],
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-poly-27c43f",
-      "svg_id": "lbl-poly-27c43f",
-      "type": "label",
-      "part": "value",
-      "name": "poly-27c43f",
-      "text": "1",
-      "xy": [
+      "xyz": [
+       -1.0,
        0.0,
-       -1.126542
+       -1.5
       ],
       "svg_xy": [
-       64.48,
-       291.93
+       19.65,
+       274.48
       ],
-      "bbox": [
-       61.41,
-       283.66,
-       67.56,
-       294.47
-      ],
-      "for": "poly-27c43f",
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "lbl-poly-b2f5e7",
-      "svg_id": "lbl-poly-b2f5e7",
-      "type": "label",
-      "part": "value",
-      "name": "poly-b2f5e7",
-      "text": "2",
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
       "xy": [
+       0.46967,
+       -0.53033
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       -1.5
+      ],
+      "svg_xy": [
+       78.25,
+       274.48
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       1.53033,
+       0.53033
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       1.5
+      ],
+      "svg_xy": [
+       109.32,
+       243.4
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-E",
+      "svg_id": "pt-E",
+      "type": "point",
+      "part": "vertex",
+      "name": "E",
+      "xy": [
+       -1.53033,
+       7.46967
+      ],
+      "xyz": [
+       -1.0,
        8.0,
-       -1.656872
+       -1.5
       ],
       "svg_xy": [
-       298.87,
-       307.47
+       19.65,
+       40.08
       ],
-      "bbox": [
-       295.79,
-       299.2,
-       301.94,
-       310.01
-      ],
-      "for": "poly-b2f5e7",
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "lbl-seg-0bd67e",
-      "svg_id": "lbl-seg-0bd67e",
-      "type": "label",
-      "part": "value",
-      "name": "seg-0bd67e",
-      "text": "2",
+      "id": "pt-F",
+      "svg_id": "pt-F",
+      "type": "point",
+      "part": "vertex",
+      "name": "F",
       "xy": [
-       6.93934,
-       -1.452082
+       0.46967,
+       7.46967
+      ],
+      "xyz": [
+       1.0,
+       8.0,
+       -1.5
       ],
       "svg_xy": [
-       267.79,
-       301.47
+       78.25,
+       40.08
       ],
-      "bbox": [
-       264.72,
-       293.2,
-       270.87,
-       304.01
-      ],
-      "for": "seg-0bd67e",
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "lbl-seg-35da00",
-      "svg_id": "lbl-seg-35da00",
-      "type": "label",
-      "part": "value",
-      "name": "seg-35da00",
-      "text": "3",
+      "id": "pt-G",
+      "svg_id": "pt-G",
+      "type": "point",
+      "part": "vertex",
+      "name": "G",
       "xy": [
-       1.221949,
-       -0.319634
+       1.53033,
+       8.53033
+      ],
+      "xyz": [
+       1.0,
+       8.0,
+       1.5
       ],
       "svg_xy": [
-       100.28,
-       268.29
+       109.32,
+       9.0
       ],
-      "bbox": [
-       97.21,
-       260.02,
-       103.36,
-       270.83
-      ],
-      "for": "seg-35da00",
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "lbl-seg-4c06ee",
-      "svg_id": "lbl-seg-4c06ee",
-      "type": "label",
-      "part": "value",
-      "name": "seg-4c06ee",
-      "text": "8",
+      "id": "pt-H",
+      "svg_id": "pt-H",
+      "type": "point",
+      "part": "vertex",
+      "name": "H",
       "xy": [
-       -1.788775,
-       3.371985
+       -0.46967,
+       8.53033
+      ],
+      "xyz": [
+       -1.0,
+       8.0,
+       1.5
       ],
       "svg_xy": [
-       12.07,
-       160.13
+       50.72,
+       9.0
       ],
-      "bbox": [
-       9.0,
-       151.86,
-       15.15,
-       162.67
-      ],
-      "for": "seg-4c06ee",
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "lbl-seg-721956",
-      "svg_id": "lbl-seg-721956",
+      "id": "lbl-AB",
+      "svg_id": "lbl-AB",
       "type": "label",
       "part": "value",
-      "name": "seg-721956",
-      "text": "6",
-      "xy": [
-       9.221949,
-       -0.319634
-      ],
-      "svg_xy": [
-       334.67,
-       268.29
-      ],
-      "bbox": [
-       331.6,
-       260.02,
-       337.74,
-       270.83
-      ],
-      "for": "seg-721956",
-      "role": "context",
-      "display": "initial"
-     },
-     {
-      "id": "lbl-seg-7b1318",
-      "svg_id": "lbl-seg-7b1318",
-      "type": "label",
-      "part": "value",
-      "name": "seg-7b1318",
+      "name": "AB",
       "text": "2",
       "xy": [
        -0.53033,
-       -0.921752
+       -0.921729
       ],
       "svg_xy": [
-       48.94,
-       285.93
+       48.95,
+       285.95
       ],
       "bbox": [
        45.87,
-       277.66,
+       277.68,
        52.02,
-       288.47
+       288.49
       ],
-      "for": "seg-7b1318",
+      "for": "AB",
       "role": "context",
       "display": "initial"
      },
      {
-      "id": "lbl-seg-c26dfe",
-      "svg_id": "lbl-seg-c26dfe",
+      "id": "lbl-AE",
+      "svg_id": "lbl-AE",
       "type": "label",
       "part": "value",
-      "name": "seg-c26dfe",
-      "text": "4",
+      "name": "AE",
+      "text": "8",
       "xy": [
-       5.680895,
-       0.841655
+       -1.78876,
+       3.371991
       ],
       "svg_xy": [
-       230.92,
-       234.27
+       12.07,
+       160.14
       ],
       "bbox": [
-       227.85,
-       226.0,
-       234.0,
-       236.81
+       9.0,
+       151.87,
+       15.15,
+       162.68
       ],
-      "for": "seg-c26dfe",
+      "for": "AE",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-BC",
+      "svg_id": "lbl-BC",
+      "type": "label",
+      "part": "value",
+      "name": "BC",
+      "text": "3",
+      "xy": [
+       1.221937,
+       -0.319616
+      ],
+      "svg_xy": [
+       100.29,
+       268.3
+      ],
+      "bbox": [
+       97.21,
+       260.04,
+       103.36,
+       270.85
+      ],
+      "for": "BC",
       "role": "context",
       "display": "initial"
      }
@@ -12574,6 +11834,1164 @@
      ],
      "show": [
       "q11_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   }
+  },
+  {
+   "id": "q11_head_2",
+   "svg": "figures/q11_head_2.svg",
+   "question": "q11",
+   "view": {
+    "width_px": 149.4,
+    "height_px": 211.4,
+    "unit_px": 1.0,
+    "viewbox": [
+     149.4,
+     211.4
+    ],
+    "rotate": 0.0,
+    "data_to_svg": [
+     29.3,
+     0.0,
+     0.0,
+     -29.3,
+     80.023343,
+     157.277343
+    ],
+    "data_unit_px": [
+     29.3,
+     29.3
+    ],
+    "frame": "cabinet projection in the solid's units (xy); named points carry xyz in 3D"
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -2.06066,
+       -1.06066
+      ],
+      "xyz": [
+       -1.0,
+       0.0,
+       -3.0
+      ],
+      "svg_xy": [
+       19.65,
+       188.35
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       -0.06066,
+       -1.06066
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       -3.0
+      ],
+      "svg_xy": [
+       78.25,
+       188.35
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       2.06066,
+       1.06066
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       3.0
+      ],
+      "svg_xy": [
+       140.4,
+       126.2
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-E",
+      "kind": "point",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       -2.06066,
+       2.93934
+      ],
+      "xyz": [
+       -1.0,
+       4.0,
+       -3.0
+      ],
+      "svg_xy": [
+       19.65,
+       71.15
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-F",
+      "kind": "point",
+      "role": "vertex",
+      "name": "F",
+      "xy": [
+       -0.06066,
+       2.93934
+      ],
+      "xyz": [
+       1.0,
+       4.0,
+       -3.0
+      ],
+      "svg_xy": [
+       78.25,
+       71.15
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-G",
+      "kind": "point",
+      "role": "vertex",
+      "name": "G",
+      "xy": [
+       2.06066,
+       5.06066
+      ],
+      "xyz": [
+       1.0,
+       4.0,
+       3.0
+      ],
+      "svg_xy": [
+       140.4,
+       9.0
+      ],
+      "letter_printed": false
+     },
+     {
+      "svg_id": "pt-H",
+      "kind": "point",
+      "role": "vertex",
+      "name": "H",
+      "xy": [
+       0.06066,
+       5.06066
+      ],
+      "xyz": [
+       -1.0,
+       4.0,
+       3.0
+      ],
+      "svg_xy": [
+       81.8,
+       9.0
+      ],
+      "letter_printed": false
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-69974c",
+      "kind": "segment",
+      "role": "data",
+      "xy": [
+       [
+        1.0,
+        4.0
+       ],
+       [
+        -1.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        109.32,
+        40.08
+       ],
+       [
+        50.72,
+        40.08
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-AB",
+      "kind": "segment",
+      "role": "data",
+      "name": "AB",
+      "xy": [
+       [
+        -2.06066,
+        -1.06066
+       ],
+       [
+        -0.06066,
+        -1.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        188.35
+       ],
+       [
+        78.25,
+        188.35
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-AE",
+      "kind": "segment",
+      "role": "data",
+      "name": "AE",
+      "xy": [
+       [
+        -2.06066,
+        -1.06066
+       ],
+       [
+        -2.06066,
+        2.93934
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        188.35
+       ],
+       [
+        19.65,
+        71.15
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-BC",
+      "kind": "segment",
+      "role": "data",
+      "name": "BC",
+      "xy": [
+       [
+        -0.06066,
+        -1.06066
+       ],
+       [
+        2.06066,
+        1.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        78.25,
+        188.35
+       ],
+       [
+        140.4,
+        126.2
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-BF",
+      "kind": "segment",
+      "role": "data",
+      "name": "BF",
+      "xy": [
+       [
+        -0.06066,
+        -1.06066
+       ],
+       [
+        -0.06066,
+        2.93934
+       ]
+      ],
+      "svg_xy": [
+       [
+        78.25,
+        188.35
+       ],
+       [
+        78.25,
+        71.15
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-CG",
+      "kind": "segment",
+      "role": "data",
+      "name": "CG",
+      "xy": [
+       [
+        2.06066,
+        1.06066
+       ],
+       [
+        2.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        140.4,
+        126.2
+       ],
+       [
+        140.4,
+        9.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-EF",
+      "kind": "segment",
+      "role": "data",
+      "name": "EF",
+      "xy": [
+       [
+        -2.06066,
+        2.93934
+       ],
+       [
+        -0.06066,
+        2.93934
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        71.15
+       ],
+       [
+        78.25,
+        71.15
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-EH",
+      "kind": "segment",
+      "role": "data",
+      "name": "EH",
+      "xy": [
+       [
+        -2.06066,
+        2.93934
+       ],
+       [
+        0.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        71.15
+       ],
+       [
+        81.8,
+        9.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-FG",
+      "kind": "segment",
+      "role": "data",
+      "name": "FG",
+      "xy": [
+       [
+        -0.06066,
+        2.93934
+       ],
+       [
+        2.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        78.25,
+        71.15
+       ],
+       [
+        140.4,
+        9.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-GH",
+      "kind": "segment",
+      "role": "data",
+      "name": "GH",
+      "xy": [
+       [
+        2.06066,
+        5.06066
+       ],
+       [
+        0.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        140.4,
+        9.0
+       ],
+       [
+        81.8,
+        9.0
+       ]
+      ]
+     },
+     {
+      "svg_id": "seg-b9622e",
+      "kind": "segment",
+      "role": "data",
+      "xy": [
+       [
+        1.0,
+        0.0
+       ],
+       [
+        1.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        109.32,
+        157.28
+       ],
+       [
+        109.32,
+        40.08
+       ]
+      ]
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-AB",
+      "kind": "label",
+      "role": "value",
+      "name": "AB",
+      "text": "2",
+      "for": "AB",
+      "xy": [
+       -1.06066,
+       -1.452059
+      ],
+      "svg_xy": [
+       48.95,
+       199.82
+      ],
+      "ink_box": [
+       45.87,
+       191.55,
+       52.02,
+       202.37
+      ]
+     },
+     {
+      "svg_id": "lbl-AE",
+      "kind": "label",
+      "role": "value",
+      "name": "AE",
+      "text": "4",
+      "for": "AE",
+      "xy": [
+       -2.31909,
+       0.841661
+      ],
+      "svg_xy": [
+       12.07,
+       132.62
+      ],
+      "ink_box": [
+       9.0,
+       124.35,
+       15.15,
+       135.16
+      ]
+     },
+     {
+      "svg_id": "lbl-BC",
+      "kind": "label",
+      "role": "value",
+      "name": "BC",
+      "text": "6",
+      "for": "BC",
+      "xy": [
+       1.221937,
+       -0.319616
+      ],
+      "svg_xy": [
+       115.83,
+       166.64
+      ],
+      "ink_box": [
+       112.75,
+       158.37,
+       118.9,
+       169.19
+      ]
+     }
+    ]
+   },
+   "constraints": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q11_head_2",
+    "kind": "solid_3d",
+    "visual_support": "full",
+    "question": "q11",
+    "svg": "figures/q11_head_2.svg",
+    "view": {
+     "viewbox": [
+      149.4,
+      211.4
+     ],
+     "data_to_svg": [
+      29.3,
+      0.0,
+      0.0,
+      -29.3,
+      80.023343,
+      157.277343
+     ],
+     "data_unit_px": [
+      29.3,
+      29.3
+     ],
+     "frame": "cabinet projection in the solid's units (xy); named points carry xyz in 3D",
+     "rotate": 0.0
+    },
+    "objects": [
+     {
+      "id": "seg-69974c",
+      "svg_id": "seg-69974c",
+      "type": "segment",
+      "part": "data",
+      "xy": [
+       [
+        1.0,
+        4.0
+       ],
+       [
+        -1.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        109.32,
+        40.08
+       ],
+       [
+        50.72,
+        40.08
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "data",
+      "name": "AB",
+      "xy": [
+       [
+        -2.06066,
+        -1.06066
+       ],
+       [
+        -0.06066,
+        -1.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        188.35
+       ],
+       [
+        78.25,
+        188.35
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-AE",
+      "svg_id": "seg-AE",
+      "type": "segment",
+      "part": "data",
+      "name": "AE",
+      "xy": [
+       [
+        -2.06066,
+        -1.06066
+       ],
+       [
+        -2.06066,
+        2.93934
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        188.35
+       ],
+       [
+        19.65,
+        71.15
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "data",
+      "name": "BC",
+      "xy": [
+       [
+        -0.06066,
+        -1.06066
+       ],
+       [
+        2.06066,
+        1.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        78.25,
+        188.35
+       ],
+       [
+        140.4,
+        126.2
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-BF",
+      "svg_id": "seg-BF",
+      "type": "segment",
+      "part": "data",
+      "name": "BF",
+      "xy": [
+       [
+        -0.06066,
+        -1.06066
+       ],
+       [
+        -0.06066,
+        2.93934
+       ]
+      ],
+      "svg_xy": [
+       [
+        78.25,
+        188.35
+       ],
+       [
+        78.25,
+        71.15
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-CG",
+      "svg_id": "seg-CG",
+      "type": "segment",
+      "part": "data",
+      "name": "CG",
+      "xy": [
+       [
+        2.06066,
+        1.06066
+       ],
+       [
+        2.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        140.4,
+        126.2
+       ],
+       [
+        140.4,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-EF",
+      "svg_id": "seg-EF",
+      "type": "segment",
+      "part": "data",
+      "name": "EF",
+      "xy": [
+       [
+        -2.06066,
+        2.93934
+       ],
+       [
+        -0.06066,
+        2.93934
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        71.15
+       ],
+       [
+        78.25,
+        71.15
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-EH",
+      "svg_id": "seg-EH",
+      "type": "segment",
+      "part": "data",
+      "name": "EH",
+      "xy": [
+       [
+        -2.06066,
+        2.93934
+       ],
+       [
+        0.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        19.65,
+        71.15
+       ],
+       [
+        81.8,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-FG",
+      "svg_id": "seg-FG",
+      "type": "segment",
+      "part": "data",
+      "name": "FG",
+      "xy": [
+       [
+        -0.06066,
+        2.93934
+       ],
+       [
+        2.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        78.25,
+        71.15
+       ],
+       [
+        140.4,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-GH",
+      "svg_id": "seg-GH",
+      "type": "segment",
+      "part": "data",
+      "name": "GH",
+      "xy": [
+       [
+        2.06066,
+        5.06066
+       ],
+       [
+        0.06066,
+        5.06066
+       ]
+      ],
+      "svg_xy": [
+       [
+        140.4,
+        9.0
+       ],
+       [
+        81.8,
+        9.0
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "seg-b9622e",
+      "svg_id": "seg-b9622e",
+      "type": "segment",
+      "part": "data",
+      "xy": [
+       [
+        1.0,
+        0.0
+       ],
+       [
+        1.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        109.32,
+        157.28
+       ],
+       [
+        109.32,
+        40.08
+       ]
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       -2.06066,
+       -1.06066
+      ],
+      "xyz": [
+       -1.0,
+       0.0,
+       -3.0
+      ],
+      "svg_xy": [
+       19.65,
+       188.35
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       -0.06066,
+       -1.06066
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       -3.0
+      ],
+      "svg_xy": [
+       78.25,
+       188.35
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       2.06066,
+       1.06066
+      ],
+      "xyz": [
+       1.0,
+       0.0,
+       3.0
+      ],
+      "svg_xy": [
+       140.4,
+       126.2
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-E",
+      "svg_id": "pt-E",
+      "type": "point",
+      "part": "vertex",
+      "name": "E",
+      "xy": [
+       -2.06066,
+       2.93934
+      ],
+      "xyz": [
+       -1.0,
+       4.0,
+       -3.0
+      ],
+      "svg_xy": [
+       19.65,
+       71.15
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-F",
+      "svg_id": "pt-F",
+      "type": "point",
+      "part": "vertex",
+      "name": "F",
+      "xy": [
+       -0.06066,
+       2.93934
+      ],
+      "xyz": [
+       1.0,
+       4.0,
+       -3.0
+      ],
+      "svg_xy": [
+       78.25,
+       71.15
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-G",
+      "svg_id": "pt-G",
+      "type": "point",
+      "part": "vertex",
+      "name": "G",
+      "xy": [
+       2.06066,
+       5.06066
+      ],
+      "xyz": [
+       1.0,
+       4.0,
+       3.0
+      ],
+      "svg_xy": [
+       140.4,
+       9.0
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "pt-H",
+      "svg_id": "pt-H",
+      "type": "point",
+      "part": "vertex",
+      "name": "H",
+      "xy": [
+       0.06066,
+       5.06066
+      ],
+      "xyz": [
+       -1.0,
+       4.0,
+       3.0
+      ],
+      "svg_xy": [
+       81.8,
+       9.0
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-AB",
+      "svg_id": "lbl-AB",
+      "type": "label",
+      "part": "value",
+      "name": "AB",
+      "text": "2",
+      "xy": [
+       -1.06066,
+       -1.452059
+      ],
+      "svg_xy": [
+       48.95,
+       199.82
+      ],
+      "bbox": [
+       45.87,
+       191.55,
+       52.02,
+       202.37
+      ],
+      "for": "AB",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-AE",
+      "svg_id": "lbl-AE",
+      "type": "label",
+      "part": "value",
+      "name": "AE",
+      "text": "4",
+      "xy": [
+       -2.31909,
+       0.841661
+      ],
+      "svg_xy": [
+       12.07,
+       132.62
+      ],
+      "bbox": [
+       9.0,
+       124.35,
+       15.15,
+       135.16
+      ],
+      "for": "AE",
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "lbl-BC",
+      "svg_id": "lbl-BC",
+      "type": "label",
+      "part": "value",
+      "name": "BC",
+      "text": "6",
+      "xy": [
+       1.221937,
+       -0.319616
+      ],
+      "svg_xy": [
+       115.83,
+       166.64
+      ],
+      "bbox": [
+       112.75,
+       158.37,
+       118.9,
+       169.19
+      ],
+      "for": "BC",
+      "role": "context",
+      "display": "initial"
+     }
+    ],
+    "relations": [
+     {
+      "id": "r-statement-234",
+      "type": "statement",
+      "role": "given",
+      "text": "מידות כל תיבה יחידה ביחידות הנתונות: 2, 3, 4.",
+      "objects": []
+     },
+     {
+      "id": "r-find-a",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q11a",
+      "unit": "מטרים מעוקבים",
+      "quantity": "value",
+      "what": "הביעו את נפח כל אריזה באמצעות a. נמקו בשתי דרכים מדוע נפחיהן שווים: לפי התיבות המרכיבות ולפי ממדי האריזה השלמה.",
+      "text": "הערך הביעו את נפח כל אריזה באמצעות a. נמקו בשתי דרכים מדוע נפחיהן שווים: לפי התיבות המרכיבות ולפי ממדי האריזה השלמה.",
+      "objects": []
+     },
+     {
+      "id": "r-find",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q11b",
+      "unit": "מטרים רבועים",
+      "quantity": "value",
+      "what": "האריזות עטופות מבחוץ ללא חפיפה. חשבו את שטח שש הפאות החיצוניות של כל אריזה והכריעו איזו דורשת פחות חומר ובכמה. אין לעטוף את פאות המגע שבתוך האריזה.",
+      "text": "הערך האריזות עטופות מבחוץ ללא חפיפה. חשבו את שטח שש הפאות החיצוניות של כל אריזה והכריעו איזו דורשת פחות חומר ובכמה. אין לעטוף את פאות המגע שבתוך האריזה.",
+      "objects": []
+     },
+     {
+      "id": "r-find-kk5000a3",
+      "type": "find",
+      "role": "to_prove",
+      "item": "q11c",
+      "quantity": "value",
+      "what": "מגדילים את כל שלושת ממדי האריזה הרחבה באותו גורם טבעי k. מצאו את k הקטן ביותר שעבורו הנפח החדש הוא לפחות $5000a^3$ מטרים מעוקבים. הסבירו מדוע מופיע גורם ההגדלה שלוש פעמים.",
+      "text": "הערך מגדילים את כל שלושת ממדי האריזה הרחבה באותו גורם טבעי k. מצאו את k הקטן ביותר שעבורו הנפח החדש הוא לפחות $5000a^3$ מטרים מעוקבים. הסבירו מדוע מופיע גורם ההגדלה שלוש פעמים.",
+      "objects": []
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q11_head_2"
      ],
      "highlight": [],
      "show_aux": []

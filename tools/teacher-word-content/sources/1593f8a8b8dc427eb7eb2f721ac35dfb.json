@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "c20f3401353c3329434a984a1728bdac48a6b1fc32ff5648d95801a8b1e24847",
-  "answerSourceSha256": "e7f99e634ee3668d67aee993ad2ac69c545fc4cd5299a0ce2034677b21069dbe",
-  "nativeSha256": "762db98271242b9bce3ebbd3f4fed3193852ef96b801076dfc5d8f03a8b3b9d5",
+  "sourceSha256": "7c16f9ff9d106723c2f233705391c6288d0a319a7dc17613354ffb2823ecb4af",
+  "answerSourceSha256": "7c16f9ff9d106723c2f233705391c6288d0a319a7dc17613354ffb2823ecb4af",
+  "nativeSha256": "045b0f776ce5b2ec3cf50e4c64cec93ef95b2f93c6daf2414c0dd4445358db01",
   "questions": {
     "1": {
       "id": "1593f8a8b8dc427eb7eb2f721ac35dfb:1",
@@ -347,7 +347,7 @@
       "items": [
         {
           "label": "א",
-          "text": "מי משניהם כפל נכון את כל האיברים? מה שכח כל אחד?",
+          "text": "האם מישהו מהם כפל נכון את כל האיברים? מה שכח כל אחד?",
           "answer": "אף אחד. נועה לא כפלה את $5$ (צריך $70$), ואלי לא כפל את $15$ (צריך $210$)."
         },
         {

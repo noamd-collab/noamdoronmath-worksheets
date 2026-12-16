@@ -76,7 +76,7 @@ for (const viewer of ['worksheet-viewer-noam.html', 'headless/astro-poc/public/w
   it(`${viewer}: loads scaffold dependencies and the corrected glossary`, () => {
     const { html } = harness(viewer);
     const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-    const scaffold = scripts.indexOf('noam-source-scaffold.js?v=20261029-scaffold1');
+    const scaffold = scripts.indexOf(viewer.startsWith('headless/') ? 'noam-source-scaffold.js?v=20261210-medium1' : 'noam-source-scaffold.js?v=20261029-scaffold1');
     assert.ok(scaffold > scripts.findIndex(x => x.startsWith('noam-native-visual.js?')));
     assert.ok(scaffold > scripts.findIndex(x => x.startsWith('noam-visual-data.js?')));
     assert.equal(scripts.filter(x => x.startsWith('noam-source-scaffold.js?')).length, 1);

@@ -15,21 +15,25 @@ describe('grade 9 special triangles review', () => {
   it('links the review answers to the corrected source and keeps the grade 7 student edition', () => {
     const catalog = loadCatalog();
     const rows = buildStudentWorksheetRows(catalog);
-    const excellence = (grade: number, topic: number) => rows.find(row => row.grade === grade && row.topicId === topic)
-      ?.levels.find(level => level.key === 'c')?.href;
-    const correctedPath = '/worksheet-pdfs/corrections/f2d78978ee4b4674868c14eca5f8e535.pdf';
-    const newerGrade7 = catalog.config.pdfBase + '601c924a1c1344209109ac491f831509.pdf';
-    assert.equal(excellence(9, 21), correctedPath);
-    assert.equal(excellence(7, 15), newerGrade7);
+    const levelLinks = (grade: number, topic: number) => rows.find(row => row.grade === grade && row.topicId === topic)
+      ?.levels.map(level => [level.key, level.href]);
+    const reviewPaths = [
+      '/worksheet-pdfs/corrections/650ad39b6ea141b4b5c19e377c6e8544.pdf',
+      '/worksheet-pdfs/corrections/5d08961c3e254034ae218fb538d92efd.pdf',
+      '/worksheet-pdfs/corrections/f2d78978ee4b4674868c14eca5f8e535.pdf',
+    ];
+    const studentUrls = [
+      catalog.config.pdfBase + 'a0a0ee9f9b3f48c3b74e7ac68520d56c.pdf',
+      catalog.config.pdfBase + 'd067b7983b964fe9a439c6e51cd9f151.pdf',
+      catalog.config.pdfBase + '601c924a1c1344209109ac491f831509.pdf',
+    ];
+    const levels = ['a', 'b', 'c'];
+    assert.deepEqual(levelLinks(9, 21), levels.map((key, index) => [key, reviewPaths[index]]));
+    assert.deepEqual(levelLinks(7, 15), levels.map((key, index) => [key, studentUrls[index]]));
     const review = topicPagePdfParts(catalog, 9, [21]).parts;
-    assert.deepEqual(review.map(part => part.contentUrl), [
-      catalog.config.pdfBase + '650ad39b6ea141b4b5c19e377c6e8544.pdf',
-      catalog.config.pdfBase + '5d08961c3e254034ae218fb538d92efd.pdf',
-      'https://www.noamdoronmath.co.il' + correctedPath,
-    ]);
+    assert.deepEqual(review.map(part => part.contentUrl), reviewPaths.map(path => 'https://www.noamdoronmath.co.il' + path));
     const grade7 = topicPagePdfParts(catalog, 7, [15]).parts;
-    assert.ok(grade7.some(part => part.contentUrl === newerGrade7));
-    assert.ok(grade7.every(part => !part.contentUrl.endsWith(correctedPath)));
+    assert.deepEqual(grade7.map(part => part.contentUrl), studentUrls);
   });
 
   it('every grade 9 catalog topic has its own primary landing, 53 in all', () => {

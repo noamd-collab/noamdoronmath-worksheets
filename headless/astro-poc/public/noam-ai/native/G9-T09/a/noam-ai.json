@@ -1019,18 +1019,15 @@
    "table": {
     "head": [
      "הכמות הנעלמת",
-     "האות שבחרתי",
-     "המשפט בסיפור שקובע אותה"
+     "האות שבחרתי"
     ],
     "rows": [
      [
       "מספר המדבקות של נועה",
-      "",
       ""
      ],
      [
       "מספר המדבקות של דנה",
-      "",
       ""
      ]
     ]
@@ -1039,7 +1036,7 @@
     {
      "id": "q1a",
      "label": "א",
-     "text": "השלימו את הטבלה: לכל כמות הגדירו משתנה, וכתבו את התנאי שהסיפור קובע עליה.",
+     "text": "השלימו את הטבלה: לכל כמות הגדירו משתנה. אחר כך כתבו כל אחד משני המשפטים בסיפור, שקושרים בין הכמויות, כמשוואה.",
      "figure_id": null,
      "given": [],
      "to_prove": [
@@ -2974,16 +2971,6 @@
      "svg_id": null
     },
     {
-     "id": "q1_table-r1c3",
-     "type": "cell",
-     "row": 1,
-     "col": 3,
-     "value": "המשפט בסיפור שקובע אותה",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
      "id": "q1_table-r2c1",
      "type": "cell",
      "row": 2,
@@ -3004,16 +2991,6 @@
      "svg_id": null
     },
     {
-     "id": "q1_table-r2c3",
-     "type": "cell",
-     "row": 2,
-     "col": 3,
-     "value": "",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
      "id": "q1_table-r3c1",
      "type": "cell",
      "row": 3,
@@ -3028,16 +3005,6 @@
      "type": "cell",
      "row": 3,
      "col": 2,
-     "value": "",
-     "role": "given",
-     "display": "initial",
-     "svg_id": null
-    },
-    {
-     "id": "q1_table-r3c3",
-     "type": "cell",
-     "row": 3,
-     "col": 3,
      "value": "",
      "role": "given",
      "display": "initial",

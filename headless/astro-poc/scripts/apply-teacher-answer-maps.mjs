@@ -116,14 +116,23 @@ export function applyTeacherAnswerMaps({ check = false } = {}) {
       // A legacy geometry manifest predates the answer section of this reprint.
       // Its verified in-document crops locate the first public answer page.
       const pages = map.questions.flatMap(question => question.answerDocument ? [] : (question.crops ?? []).map(crop => crop.page));
-      const firstAnswer = Math.min(...pages);
-      assert.ok(Number.isInteger(firstAnswer) && firstAnswer > 1 && firstAnswer <= source.pageCount, id + ': corrected answer pages');
-      if (check) {
-        assert.equal(source.answerStartPage, firstAnswer, id + ': first answer page');
-        assert.equal(source.exercisePageCount, firstAnswer - 1, id + ': pages before answers');
+      // Some reprints contain only questions. Keep the separately verified
+      // answer document and never treat its pages as internal PDF pages.
+      const externalOnly = pages.length === 0 && map.questions.length > 0 &&
+        map.questions.every(q => q.answerDocument && q.crops?.length);
+      if (externalOnly) {
+        assert.equal(source.answerStartPage ?? null, null, id + ': external-only answer start');
+        assert.equal(source.exercisePageCount ?? source.pageCount, source.pageCount, id + ': external-only question pages');
       } else {
-        source.answerStartPage = firstAnswer;
-        source.exercisePageCount = firstAnswer - 1;
+        const firstAnswer = Math.min(...pages);
+        assert.ok(Number.isInteger(firstAnswer) && firstAnswer > 1 && firstAnswer <= source.pageCount, id + ': corrected answer pages');
+        if (check) {
+          assert.equal(source.answerStartPage, firstAnswer, id + ': first answer page');
+          assert.equal(source.exercisePageCount, firstAnswer - 1, id + ': pages before answers');
+        } else {
+          source.answerStartPage = firstAnswer;
+          source.exercisePageCount = firstAnswer - 1;
+        }
       }
       const bytes = readFileSync(join(root, 'public', source.pdfUrl));
       assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, id + ': corrected PDF bytes');

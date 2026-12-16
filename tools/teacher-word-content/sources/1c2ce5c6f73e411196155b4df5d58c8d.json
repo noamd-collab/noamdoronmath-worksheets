@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "d975fbe936e012bce212ae46e1722408f9363a0ff679c9595c9500c58c59d521",
-  "answerSourceSha256": "aae38538ca21134cbaaa577f47521228a446934129085beeff0f3b5d178b17fc",
-  "nativeSha256": "f41e8c2c27dc157f72e99c8a9d45711ce844abf13c31e84c329ead9fd2a13dcc",
+  "sourceSha256": "d553aa0b79a6359b1731a2a00dad96d1cb329112e80299b9217829fb71a19b8b",
+  "answerSourceSha256": "d553aa0b79a6359b1731a2a00dad96d1cb329112e80299b9217829fb71a19b8b",
+  "nativeSha256": "96a3e287952c9ccc3750bd71a2625ae458f605c853a8a5af8d9b36a21db7d996",
   "questions": {
     "1": {
       "id": "1c2ce5c6f73e411196155b4df5d58c8d:1",
@@ -582,7 +582,7 @@
       "items": [
         {
           "label": "א",
-          "text": "נרמלו את שתי המשוואות.",
+          "text": "בודדו את $y$ בשתי המשוואות (כתבו כל אחת בצורה $y=mx+b$).",
           "answer": "שתיהן $y=\\f{x}{2}+3$."
         },
         {

@@ -1,7 +1,7 @@
 {
   "sourceSha256": "61286eedc9c349b4d27eae20c251db87431375b7359e51b8fd10a2a2338e6db8",
   "answerSourceSha256": "241591a626fa25fd4fed71c670fed4aa4fe6eb3d7324b20aa2ed8edc03f7b6fb",
-  "nativeSha256": "c8750e34030dbd77962b346ab395c2b63a32db3cf2fa0f5338bb30f0c2300b4c",
+  "nativeSha256": "10eb6ded45fc5205de2b942e847ee92eda6f099d6cca0f4962e3ea78a5fcb9c4",
   "questions": {
     "1": {
       "id": "5613be2eafda43008092bceb6c01e1cd:1",
@@ -613,7 +613,7 @@
         },
         {
           "label": "ד",
-          "text": "כתבו משוואה מהצורה $b − ax = c$ עם $a > 0$, שהנוסחה נותנת לה $x = −1.5$",
+          "text": "כתבו משוואה מהצורה $p − qx = r$ עם $q > 0$, שהנוסחה נותנת לה $x = −1.5$",
           "answer": "דוגמה: $4−2x=7$. יש נוספות: כל $a>0$ ו־$c=b+1.5a$ מתאימים."
         }
       ]

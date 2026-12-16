@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "4852451538abb45689721967a4a6984ad2cd09fae1b815befc6de06ce5b98341",
-  "answerSourceSha256": "7b728d829827944be5acdbe9a14deb18b1c5307f9aa765028415bb1627d48dc9",
-  "nativeSha256": "6cef521f34bd9d7e2d1bbca511fd4c53c8f9f2c34819fe69736c9c1446a44acf",
+  "sourceSha256": "d01ed163586c58dac1feb95a666a8242a997148fff76d174bda2f966cbab46a2",
+  "answerSourceSha256": "d01ed163586c58dac1feb95a666a8242a997148fff76d174bda2f966cbab46a2",
+  "nativeSha256": "8d74a3c88b4cf0ab733c85f8b8df456867672150f18dde4589437dcb22625af9",
   "questions": {
     "1": {
       "id": "7bc43eb6b4614db5ad88e02e6754dbcc:1",
@@ -300,7 +300,7 @@
             "url": "/noam-ai/native/G8-T40/a/figures/q5_head.svg",
             "sha256": "4e6e861d15993101b90a6b17a1f1506ce3a3fc8d6be7eea1044cb51e0eab3f2c"
           },
-          "answer": "לא. הצלעות $AB$ ו־$AC$ חופפות רק בחלקן, וכך $AE$ ו־$AD$. שיתוף קרן אינו שוויון של צלעות שלמות; האורכים הדרושים ניתנו בנפרד."
+          "answer": "לא. הקטע $AB$ הוא רק חלק מהקטע $AC$, וכך $AE$ הוא רק חלק מ־$AD$. שיתוף קרן אינו שוויון של צלעות שלמות; האורכים הדרושים ניתנו בנפרד."
         }
       ]
     },
@@ -659,12 +659,12 @@
       "items": [
         {
           "label": "א",
-          "text": "קבעו אילו שני משולשים כדאי להשוות לצורך הוכחת סעיף ב. נמקו את בחירתכם.",
+          "text": "קבעו אילו שני משולשים כדאי להשוות לצורך הוכחת סעיף ג. נמקו את בחירתכם.",
           "figure": {
             "url": "/noam-ai/native/G8-T40/a/figures/q12_head.svg",
             "sha256": "b5d55d22da359f073cccdd8c69657d4e03e259c09f5c29620db8a74ace5fe672"
           },
-          "answer": "$△ABD$ ו־$△AEC$ מכילים בהתאמה את $BD$ ו־$EC$; ב־$A$ יש זווית משותפת ושתי הצלעות שסביבה שוות בהתאמה."
+          "answer": "$△ABD$ ו־$△AEC$ מכילים בהתאמה את $∠ABD$ ואת $∠AEC$; ב־$A$ יש זווית משותפת ושתי הצלעות שסביבה שוות בהתאמה."
         },
         {
           "label": "ב",

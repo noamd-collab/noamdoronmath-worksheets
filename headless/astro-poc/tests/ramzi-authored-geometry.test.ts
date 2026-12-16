@@ -31,6 +31,15 @@ it('W04-Q2 constructs the given right-triangular prism without solving its missi
   assert.doesNotMatch(figure.textContent, /אורך המנסרה: 6|24|288|שטח הבסיס/);
 });
 
+it('right-angle wording binds the third side to the opposite side and requires all three measurements', () => {
+  const resolve = (questionText: string) => engine.resolve({ ...fixtures.prism, questionText }, options);
+  const stem = 'מכינים מנסרה שנפחה $144$ סמ״ק. בבסיסה זווית ישרה בין הצלעות $8,6$ ס״מ; השלישית $10$ ס״מ.';
+  assert.deepEqual(resolve(stem).data.sides, ['6', '8', '10']);
+  assert.equal(resolve(stem.replace('8,6', '8,10').replace('השלישית $10$', 'השלישית $6$')), null);
+  assert.equal(resolve(stem.replace('השלישית $10$', 'השלישית חסרה')), null);
+  assert.equal(resolve(stem.replace('זווית ישרה', 'זווית חדה')), null);
+});
+
 it('the prism family supports independent authored triples and retains an explicitly named unknown parameter', () => {
   for (const [level, q, item, sides, length] of [
     ['b','q14','q14d',['5','12','13'],'?'], ['c','q18','q18a',['9','12','15'],'l'], ['a','q9','q9a',['3','4','5'],'?'],

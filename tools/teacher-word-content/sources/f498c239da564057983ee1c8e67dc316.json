@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "833e8d8ce73ad806bbd5e27bb0e75b632573e1f0cfa3f5afa557d60f50b69f87",
-  "answerSourceSha256": "1ca6de5950116221852cd3d063b67b3c256ec714d5702550ff8dbfcb5d689c10",
-  "nativeSha256": "28f350dbdda636b8b5cfd853adb58aa9044a7cc1ad7ef293565a0114e4152aca",
+  "sourceSha256": "b9bedc9c0edffec7051fc41df9a8f298c5c95cef306c19af08cd475e80284182",
+  "answerSourceSha256": "b9bedc9c0edffec7051fc41df9a8f298c5c95cef306c19af08cd475e80284182",
+  "nativeSha256": "1b061258055d8e1271e19bdf9beb6e9c1c5da2453143dade4403b96f206521c7",
   "questions": {
     "1": {
       "id": "f498c239da564057983ee1c8e67dc316:1",
@@ -52,7 +52,7 @@
         },
         {
           "label": "ד",
-          "text": "הסבירו במשפט אחד מדוע לא כותבים $\\pm$ לפני $\\sqrt{\\f{4}{25}}$.",
+          "text": "הסבירו במשפט אחד מדוע הערך של $\\sqrt{\\f{4}{25}}$ הוא מספר אחד בלבד, ולא שני מספרים.",
           "answer": "$\\sqrt{\\f{4}{25}}$ הוא מספר אחד — המספר שאינו שלילי שהריבוע שלו $\\f{4}{25}$, כלומר $\\f{2}{5}$; הסימן $\\pm$ שייך רק לרשימת הפתרונות של משוואה"
         }
       ]

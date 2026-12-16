@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "c6f7aeaa173741c9ad46c8ad47db8f2e754185b5d1d0af896c1419ee9516f3ba",
-  "answerSourceSha256": "345991f44cca1b1598cfd3f33eb55d3c9d1fe3b38ab31359b9c71791cf76bfdd",
-  "nativeSha256": "ad2608e221828285d5ca9ae86a9bec5ebf4c0d683cf41c06ebe1570c7d60351e",
+  "sourceSha256": "1caee525f01cb48c286cb0d8fe4f976dfd7403beb85934a770a90fc69df57339",
+  "answerSourceSha256": "1caee525f01cb48c286cb0d8fe4f976dfd7403beb85934a770a90fc69df57339",
+  "nativeSha256": "b827fdb8cc934cddbc1d3891acecc055fcf61aea636bb2912bda26c2b7ca0478",
   "questions": {
     "1": {
       "id": "d282cb88e31345d5aa45093ce91a28e2:1",
@@ -118,7 +118,7 @@
       "text": "בקובייה אורך מקצוע $3$. מסומנים אלכסון פאה ואלכסון גוף. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/b/figures/q3_head.svg",
-        "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+        "sha256": "544b55af599baad4c569b5351f75a066cdd4841e784f78ae2d49f467b72fc353"
       },
       "items": [
         {
@@ -126,7 +126,7 @@
           "text": "כמה מקצועות שווים משתתפים בחישוב ריבוע אלכסון הפאה? חשבו אותו.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q3_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "544b55af599baad4c569b5351f75a066cdd4841e784f78ae2d49f467b72fc353"
           },
           "answer": "שניים; הריבוע $18$."
         },
@@ -135,7 +135,7 @@
           "text": "הוסיפו את ריבוע המקצוע השלישי ומצאו את אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q3_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "544b55af599baad4c569b5351f75a066cdd4841e784f78ae2d49f467b72fc353"
           },
           "answer": "הריבוע $27$, ולכן האורך $\\sqrt{27}$."
         },
@@ -144,7 +144,7 @@
           "text": "חשבו את היחס בין ריבוע אלכסון הפאה לריבוע אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q3_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "544b55af599baad4c569b5351f75a066cdd4841e784f78ae2d49f467b72fc353"
           },
           "answer": "היחס $\\f{18}{27}=\\f{2}{3}$."
         },
@@ -153,7 +153,7 @@
           "text": "מדוע אלכסון פאה אחרת בקובייה יהיה שווה לראשון?",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q3_head.svg",
-            "sha256": "daa4e7204352b7bb19090867fa3d99f15b1e75aa770b69b29b13040469542005"
+            "sha256": "544b55af599baad4c569b5351f75a066cdd4841e784f78ae2d49f467b72fc353"
           },
           "answer": "כל הפאות ריבועים חופפים עם אותו מקצוע."
         }
@@ -348,7 +348,7 @@
       "text": "בתיבה $AB=3$, $BC=6$, $AE=2$. אין אלכסונים מסומנים מראש.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/b/figures/q8_head.svg",
-        "sha256": "951764ad3106fd08617b7cfd38523d16c2cc9e4bec5277f80d0c30a8851cc73f"
+        "sha256": "8fea225fe7be44f06a1eba46ae591feb78dbbd8dcd1ffa2e6130515b7405ebff"
       },
       "items": [
         {
@@ -356,7 +356,7 @@
           "text": "חשבו את סכום ריבועי שלוש המידות.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q8_head.svg",
-            "sha256": "951764ad3106fd08617b7cfd38523d16c2cc9e4bec5277f80d0c30a8851cc73f"
+            "sha256": "8fea225fe7be44f06a1eba46ae591feb78dbbd8dcd1ffa2e6130515b7405ebff"
           },
           "answer": "הסכום $49$."
         },
@@ -365,7 +365,7 @@
           "text": "מצאו את אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q8_head.svg",
-            "sha256": "951764ad3106fd08617b7cfd38523d16c2cc9e4bec5277f80d0c30a8851cc73f"
+            "sha256": "8fea225fe7be44f06a1eba46ae591feb78dbbd8dcd1ffa2e6130515b7405ebff"
           },
           "answer": "האורך שבע."
         },
@@ -374,7 +374,7 @@
           "text": "רשמו חסם תחתון מן המקצוע הארוך וחסם עליון מסכום המקצועות.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q8_head.svg",
-            "sha256": "951764ad3106fd08617b7cfd38523d16c2cc9e4bec5277f80d0c30a8851cc73f"
+            "sha256": "8fea225fe7be44f06a1eba46ae591feb78dbbd8dcd1ffa2e6130515b7405ebff"
           },
           "answer": "מתקיים $6<AG<11$."
         },
@@ -383,7 +383,7 @@
           "text": "הצעה של שמונה עומדת בשני החסמים. מדוע אין בכך הוכחה שהיא נכונה?",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q8_head.svg",
-            "sha256": "951764ad3106fd08617b7cfd38523d16c2cc9e4bec5277f80d0c30a8851cc73f"
+            "sha256": "8fea225fe7be44f06a1eba46ae591feb78dbbd8dcd1ffa2e6130515b7405ebff"
           },
           "answer": "החסמים הם תנאי הכרחי בלבד: $8$ נמצא בין $6$ ל־$11$, אך ריבועו $64$ שונה מ־$49$, ולכן הוא שגוי."
         }
@@ -398,7 +398,7 @@
       "text": "בקובייה אורך המקצוע $13$. נתבונן באלכסונים גם דרך ריבועי אורכיהם. הקטעים $AC,AD,AG,CD,DH$ מסומנים בקווים מקווקווים.",
       "figure": {
         "url": "/noam-ai/native/G8-T51/b/figures/q9_head.svg",
-        "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+        "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
       },
       "items": [
         {
@@ -406,7 +406,7 @@
           "text": "חשבו את ריבוע אלכסון הפאה ואת ריבוע אלכסון הגוף.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q9_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "הריבועים $338$ ו־$507$."
         },
@@ -415,7 +415,7 @@
           "text": "כתבו את שני האורכים המדויקים בלי לפשט שורשים, וכלאו כל אחד בין שלמים עוקבים.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q9_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "$AC=\\sqrt{338}$ בין שמונה עשרה לתשע עשרה, ו־$AG=\\sqrt{507}$ בין עשרים ושתיים לעשרים ושלוש."
         },
@@ -424,7 +424,7 @@
           "text": "האם ריבוע אורך שהוא מספר שלם מבטיח שאורכו שלם? הסבירו בעזרת דוגמה זו.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q9_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "לא; שלוש מאות שלושים ושמונה אינו ריבוע שלם, ולכן שורשו אינו שלם."
         },
@@ -433,7 +433,7 @@
           "text": "הסבירו מדוע גם בקובייה בעלת מקצוע שלם אחר האלכסונים לא יהיו שלמים.",
           "figure": {
             "url": "/noam-ai/native/G8-T51/b/figures/q9_head.svg",
-            "sha256": "bf24cda14b6c03627d21ee51e66091d23344c804cab54340ce070145aa3a5cbc"
+            "sha256": "55217cf75fbf17bd7f2a8411f3073af67d41f42327e79f2027fe4efaa55c6d23"
           },
           "answer": "יחס האלכסון למקצוע הוא השורש של שתיים או שלוש, ושורשים אלה אינם רציונליים."
         }

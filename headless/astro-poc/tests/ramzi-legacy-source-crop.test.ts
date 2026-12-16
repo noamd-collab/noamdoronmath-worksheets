@@ -11,7 +11,7 @@ const manifests=['fc62c3516b5c4f4c8e3f433792c84c40','993467c2757a4950abd2a0237f1
  '5be1af0651d142648da6c08d0ff028f4','5dbd91577b8f4ac1a94947583a6e5140','e411b71b6b02446ea943eef41430f56a',
  '7cf739195a244b8aad4a77a4a35230b8','425c4cfaa0834530abde0f5aa8347128','3f9546987fea4b9aa4294249ea017278',
  '3329215ba8e24999b3522228011baae2','9764420460f84628acbffb2ea2ee53a5'];
-const actual=JSON.parse(read('public/noam-ai/manifests/'+manifests[11]+'.json'));
+const actual=JSON.parse(read('public/noam-ai/manifests/'+manifests[4]+'.json'));
 const extract=(s:string,start:string,end:string)=>start+s.split(start)[1].split(end)[0];
 const drain=()=>new Promise(r=>setImmediate(r));
 
@@ -47,11 +47,11 @@ for(const file of ['public/worksheet-viewer-noam.html','../../worksheet-viewer-n
   runInNewContext(helpers+'\n'+identity+'\n'+nativeIdentity+'\n'+crops+'\n'+zoom+'\n'+label+'\n'+offer+'\n'+request,context);
   return {document,window,context,calls,ex,message,thread,runtime,container:document.getElementById('bubble')!};
  }
- it(file+': G9-T41 q1a displays every reviewed crop, preserving unsupported state and generation retry',async()=>{
+ it(file+': G8-T51 E2 q1a displays every reviewed crop, preserving unsupported state and generation retry',async()=>{
   const f=fixture(),before=JSON.stringify(f.message);
   f.context.noamAppendSourceCropHelp(f.container,f.ex,f.message);await drain();
   assert.deepEqual(f.calls.filter(c=>c.page),f.ex.crops);
-  assert.deepEqual(f.calls.find(c=>c.stitched),{stitched:3});
+  assert.deepEqual(f.calls.find(c=>c.stitched),{stitched:2});
   assert.equal(f.document.querySelector('details')!.open,true);
   assert.equal(f.document.querySelector('figure')!.getAttribute('data-visual-type'),'source-crop');
   assert.match(f.document.querySelector('figcaption')!.textContent!,/השאלה המקורית.*ללא שרטוט/);
@@ -64,26 +64,35 @@ for(const file of ['public/worksheet-viewer-noam.html','../../worksheet-viewer-n
   assert.equal(f.document.querySelector('dialog h2')!.textContent,'השאלה המקורית מהדף');
   assert.ok(f.document.querySelector('dialog img'));
   if(file.startsWith('public/'))assert.ok(f.document.querySelector('dialog .noam-diagram-zoom'));
-  assert.equal(f.calls.filter(c=>c.page).length,3,'zoom reuses the stitched source');
+  assert.equal(f.calls.filter(c=>c.page).length,2,'zoom reuses the stitched source');
  });
  it(file+': a single source crop bypasses OCR expression recropping',async()=>{
-  const f=fixture();f.ex.crops=[f.ex.crops[2]];f.ex.crop=f.ex.crops[0];
+  const f=fixture();f.ex.crops=[f.ex.crops[1]];f.ex.crop=f.ex.crops[0];
   assert.ok(await f.context.noamLoadSourceCrop(f.ex));
   assert.deepEqual(f.calls.filter(c=>c.page),f.ex.crops);
  });
- it(file+': all 698 exercises across the remaining 14 reviewed sheets have usable exact original crops',()=>{
-  let count=0,multiple=0;
+ it(file+': all 14 source sheets enforce the native or PDF-only crop contract',()=>{
+  let count=0,multiple=0,native=0;
   for(const id of manifests){
    const m=JSON.parse(read('public/noam-ai/manifests/'+id+'.json')),f=fixture(m);
+   if (m.nativeExportUrl) {
+    assert.match(m.nativeExportSha256,/^[a-f0-9]{64}$/);
+    for(const ex of m.exercises){
+     assert.ok(ex.nativeQuestionId && ex.nativeItemId && ex.crops.length);
+     assert.equal(f.context.noamSourceCropExercise(ex),null,'a native part cannot use the legacy fallback');
+     native++;
+    }
+    continue;
+   }
    for(const ex of m.exercises){assert.equal(f.context.noamSourceCropExercise(ex),ex,id+':'+ex.id);count++;if(ex.crops.length>1)multiple++;}
   }
-  assert.equal(count,698);assert.equal(multiple,458);
+  assert.equal(count,264);assert.equal(multiple,105);assert.equal(native,467);
  });
  it(file+': source fallback is unavailable for network/security errors, answer failures and stale or unchecked crops',async()=>{
   for(const patch of [{diagramErrorCode:'DIAGRAM_UNAVAILABLE'},{diagramErrorCode:'SECURITY'},{diagramErrorCode:undefined},{answerError:true},{role:'user'}]){
    const f=fixture();Object.assign(f.message,patch);f.context.noamAppendSourceCropHelp(f.container,f.ex,f.message);await drain();assert.equal(f.document.querySelector('details'),null);assert.equal(f.calls.length,0);
   }
-  for(const mutate of [(f:any)=>f.context.manifest.reviewRequired=true,(f:any)=>f.ex.crops[0].x=-1,(f:any)=>f.ex.crops[0].page=8,
+  for(const mutate of [(f:any)=>f.context.manifest.reviewRequired=true,(f:any)=>f.ex.crops[0].x=-1,(f:any)=>f.ex.crops[0].page=14,
    (f:any)=>f.ex.nativeQuestionId='q1',(f:any)=>f.context.manifest.sourceSha256='missing']){
    const f=fixture();mutate(f);assert.equal(f.context.noamSourceCropExercise(f.ex),null);
   }

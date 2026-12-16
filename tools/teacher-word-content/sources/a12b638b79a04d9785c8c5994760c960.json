@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "718e66a5b0c58494f17819a3468381d1628115fc50f6bf39372dc574ed26b78c",
-  "answerSourceSha256": "d652cf9042fdd77b3d064c171612b71b91b845e6434a0f7f4ab82b9b9fb0b4d1",
-  "nativeSha256": "22bc00814aebe40487233b4d06725b4f38613778872970c9f44b0ccf88afcf96",
+  "sourceSha256": "ce90e283b4096b2e833f7a5810073f7188cbf20d53a2f6df20c5a0b121b4e7cf",
+  "answerSourceSha256": "ce90e283b4096b2e833f7a5810073f7188cbf20d53a2f6df20c5a0b121b4e7cf",
+  "nativeSha256": "dae301e1ca38d8ffa64bc75d1d288129f8be43240cb127bbbf979693440ecafb",
   "questions": {
     "1": {
       "id": "a12b638b79a04d9785c8c5994760c960:1",
@@ -648,7 +648,7 @@
         },
         {
           "label": "ד",
-          "text": "הסבירו מדוע לא השתמשנו בכך שהמרובע הוא מלבן או מקבילית.",
+          "text": "הסבירו מדוע ההוכחה אינה דורשת שהמרובע יהיה מלבן או מקבילית.",
           "figure": {
             "url": "/noam-ai/native/G8-T44/b/figures/q13_head.svg",
             "sha256": "6f37013ab25b92b7316c7de1ebcfff437ab2f1259ec667d87f0101f8e74f4b21"

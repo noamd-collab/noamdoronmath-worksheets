@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "a145812e297be45729ddc1236c0e9c91599fe90913116e9d95068f6446a3aaf4",
-  "answerSourceSha256": "f2d382a04378d77c6b97ed170918840567180b28a8ed4d4bf316e2933adb9440",
-  "nativeSha256": "a1d6dfee5e4f11020fea5b86db87e8e48fd856de70c477d4d2e5755b71cfc1e7",
+  "sourceSha256": "1aedefb3eac0d0c52bd25f586bb11be504a7d648bbe8c5509d882d38cd263661",
+  "answerSourceSha256": "1aedefb3eac0d0c52bd25f586bb11be504a7d648bbe8c5509d882d38cd263661",
+  "nativeSha256": "2fbace20ee354ef49a009fefe365b6901b60e9484ab08d8c2939cfbc10901a43",
   "questions": {
     "1": {
       "id": "44957ab2f8fd45279dd5b82244ebffe2:1",
@@ -971,12 +971,12 @@
         },
         {
           "label": "ג",
-          "text": "מצאו את החלק של $△ANK$ מתוך השלם, והסבירו מדוע אין כאן חלוקה לשישה חלקים שווים.",
+          "text": "מצאו את החלק של $△ANK$ מתוך השלם. האם החלקים שבאיור שווי שטח? הסבירו.",
           "figure": {
             "url": "/noam-ai/native/G8-T44/c/figures/q19_head.svg",
             "sha256": "ac277caa29964a2a307928c137a4254de9ddc6e7bae9e085abbc3dc666af0d76"
           },
-          "answer": "שמינית; שלוש חציות נותנות $\\f{1}{8}$. בכל צעד נחצה רק המשולש הנבחר."
+          "answer": "שמינית; שלוש חציות נותנות $\\f{1}{8}$. החלקים אינם שווי שטח: בכל צעד נחצה רק המשולש הנבחר."
         },
         {
           "label": "ד",

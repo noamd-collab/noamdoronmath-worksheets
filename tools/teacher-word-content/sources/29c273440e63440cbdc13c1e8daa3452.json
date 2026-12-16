@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "11f6de134ca475aea3030003b8aab568c9c210070bc43c4d154d10a5b0748945",
-  "answerSourceSha256": "d1c11b8cc32cff019247de47a1625729d1c03b28fec91a84f8ede9129f416db7",
-  "nativeSha256": "6a5dbb6d50fcb8719d8b8648c67aed6c87f50bda906d5e2feb5e18226332b2ea",
+  "sourceSha256": "a670bf5691a6d189e390c8260e87b97d76a80a206c58949d712b8c3b7d3c7093",
+  "answerSourceSha256": "a670bf5691a6d189e390c8260e87b97d76a80a206c58949d712b8c3b7d3c7093",
+  "nativeSha256": "25194c88e6fce5868bf0b4de0487092af65c13179b20e2f508450bbcdb8060da",
   "questions": {
     "1": {
       "id": "29c273440e63440cbdc13c1e8daa3452:1",
@@ -159,7 +159,7 @@
       "grade": 7,
       "topic": "זוויות — דף חזרה מסכם",
       "levelLabel": "רמת מצוינות",
-      "text": "בשרטוט מוצגות הקרניים $PA,PB,PC,PD$. מעגל מחולק ל־$48$ יחידות שוות. בארבעת התחומים המסומנים יש בהתאמה $11$, $13$, $9$, $15$ יחידות.",
+      "text": "בשרטוט מוצגות הקרניים $PA,PB,PC,PD$. מעגל מחולק ל־$48$ יחידות שוות. בתחומים $∠APB$, $∠BPC$, $∠CPD$, $∠DPA$ יש בהתאמה $11$, $13$, $9$, $15$ יחידות.",
       "figure": {
         "url": "/noam-ai/native/G7-T13/c/figures/q4_head.svg",
         "sha256": "886b0180353104e78ef0ff9c101878e4ac75711ddc7073a80ca0fb3081ff2179"
@@ -227,7 +227,7 @@
       "grade": 7,
       "topic": "זוויות — דף חזרה מסכם",
       "levelLabel": "רמת מצוינות",
-      "text": "הזוויות $∠APB=20°$ ו־$∠APC=160°$ חופפות בחלק מפנימיותן. הקרניים $PE,PF$ חוצות אותן בהתאמה.",
+      "text": "נתון $∠APB=20°$ ו־$∠APC=160°$, והקרן $PB$ נמצאת בתוך $∠APC$ (הזווית $∠APB$ היא חלק מ־$∠APC$). הקרניים $PE,PF$ חוצות אותן בהתאמה.",
       "figure": {
         "url": "/noam-ai/native/G7-T13/c/figures/q5_head.svg",
         "sha256": "c1fdc3dc4a2a9dc0da0f9a29b0c3f21306e53e737690cbb7ffa2a56afb42467c"
@@ -249,7 +249,7 @@
             "url": "/noam-ai/native/G7-T13/c/figures/q5_head.svg",
             "sha256": "c1fdc3dc4a2a9dc0da0f9a29b0c3f21306e53e737690cbb7ffa2a56afb42467c"
           },
-          "answer": "הזוויות אינן צמודות: אחת מכילה את האחרת בחלקה. סכום מידות אינו קובע את מיקום החוצים."
+          "answer": "הזוויות אינן צמודות: $∠APB$ מוכלת כולה בתוך $∠APC$. סכום מידות אינו קובע את מיקום החוצים."
         },
         {
           "label": "ג",

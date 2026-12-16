@@ -53,21 +53,27 @@ test('worker edge 301s retired sheet URLs before static assets', () => {
   )), null);
 });
 
-test('saved downloads for the corrected sheet use the same PDF at the edge and in Astro', () => {
-  const id = 'f2d78978ee4b4674868c14eca5f8e535';
-  const path = `/_files/ugd/d8e7ad_${id}.pdf`;
-  const target = `/worksheet-pdfs/corrections/${id}.pdf?dl=1`;
+test('saved downloads for all three corrected grade 9 review levels use the same PDF at the edge and in Astro', () => {
   const site = 'https://www.noamdoronmath.co.il';
-  const response = retiredJuniorEdgeResponse(new Request(site + path + '?dl=1'));
-  assert.equal(response?.status, 301);
-  assert.equal(response?.headers.get('Location'), target);
-  assert.equal(response?.headers.get('X-Noam-Retired-Sheet'), null);
-  assert.equal(redirectTargetForSiteUgdPath(path, '?dl=1'), target);
-  assert.equal(retiredJuniorEdgeResponse(new Request(site + target)), null);
-  assert.equal(redirectTargetForSiteUgdPath(path + '.bak'), null);
-  assert.equal(redirectTargetForSiteUgdPath(path.replace('/ugd/', '/%2e%2e/ugd/')), null);
-  const unchanged = '5d08961c3e254034ae218fb538d92efd';
-  const otherPath = path.replace(id, unchanged);
+  for (const id of [
+    '650ad39b6ea141b4b5c19e377c6e8544',
+    '5d08961c3e254034ae218fb538d92efd',
+    'f2d78978ee4b4674868c14eca5f8e535',
+  ]) {
+    const path = `/_files/ugd/d8e7ad_${id}.pdf`;
+    const target = `/worksheet-pdfs/corrections/${id}.pdf?dl=1`;
+    const response = retiredJuniorEdgeResponse(new Request(site + path + '?dl=1'));
+    assert.equal(response?.status, 301);
+    assert.equal(response?.headers.get('Location'), target);
+    assert.equal(response?.headers.get('X-Noam-Retired-Sheet'), null);
+    assert.equal(redirectTargetForSiteUgdPath(path, '?dl=1'), target);
+    assert.equal(retiredJuniorEdgeResponse(new Request(site + target)), null);
+    assert.equal(redirectTargetForSiteUgdPath(path + '.bak'), null);
+    assert.equal(redirectTargetForSiteUgdPath(path.replace('/ugd/', '/%2e%2e/ugd/')), null);
+  }
+  // The corresponding grade 7 student edition still uses the original Wix PDF.
+  const unchanged = 'a0a0ee9f9b3f48c3b74e7ac68520d56c';
+  const otherPath = `/_files/ugd/d8e7ad_${unchanged}.pdf`;
   assert.equal(retiredJuniorEdgeResponse(new Request(site + otherPath)), null);
   assert.equal(redirectTargetForSiteUgdPath(otherPath, '?dl=1'),
     `https://static.wixstatic.com/ugd/d8e7ad_${unchanged}.pdf?dl=1`);

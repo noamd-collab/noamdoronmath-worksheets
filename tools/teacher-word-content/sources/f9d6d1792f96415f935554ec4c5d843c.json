@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "58183052d4b01752ac4fc2477a33a93e37aa36bd34e41bcca287188678625209",
-  "answerSourceSha256": "cb7dbb2a1d5dbaf25d12ee1b3558443755128910cfd12e6bd1fad63cec0ec951",
-  "nativeSha256": "82339d9c971c0da59142805a3eb18a09193af2b847ece93d2a5d284c42420452",
+  "sourceSha256": "cdd9dbefc7d4925893f811160351a57c0a24c722499075e21c37c023c46148a9",
+  "answerSourceSha256": "cdd9dbefc7d4925893f811160351a57c0a24c722499075e21c37c023c46148a9",
+  "nativeSha256": "70e3a1fc2b63c45c334d6f7b0f751b8209b8980bfb78b7e4c7d91d95498f77e6",
   "questions": {
     "1": {
       "id": "f9d6d1792f96415f935554ec4c5d843c:1",
@@ -439,7 +439,7 @@
         },
         {
           "label": "ב",
-          "text": "שקופית שנייה מחליפה את כיוון קצב השינוי, אך שומרת על ערכו המוחלט ועל הערך בהתחלה. שחזרו גם את החוק שלה.",
+          "text": "שקופית שנייה מחליפה את כיוון קצב השינוי, אך שומרת על ערכו המוחלט ועל נקודת החיתוך עם הציר האנכי. שחזרו גם את החוק שלה.",
           "figure": {
             "url": "/noam-ai/native/G8-T15/a/figures/q11_head.svg",
             "sha256": "85918bb713d2474b6a9c5a7818f14e1ca24d5eb2053e349b71e63631dbe2a23f"

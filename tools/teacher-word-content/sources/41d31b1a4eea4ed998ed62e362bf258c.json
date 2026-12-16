@@ -1,7 +1,7 @@
 {
   "sourceSha256": "5b630a735bf830fe6d5c33ac12b7c47948e151b1933626d492fcf002b6b71585",
-  "answerSourceSha256": "f651b1a20c97116a979e31b5aa345f81869057d466e5003c4bddf3541e89d25b",
-  "nativeSha256": "452f723cd3db7cbe9e119278870a9a8b741eb1e31dc79c393a7a9f281ff75f1d",
+  "answerSourceSha256": "52e1a22c1872b81a6554473694332831327cce73882951d30282cb7408fc095d",
+  "nativeSha256": "726c91cb7aafa9d327570173f9064acb1f7fbd3e5de8f2476b68462c6954957e",
   "questions": {
     "1": {
       "id": "41d31b1a4eea4ed998ed62e362bf258c:1",
@@ -82,12 +82,12 @@
         },
         {
           "label": "ב",
-          "text": "חשבו את הזווית השלמה $∠ADC$.",
+          "text": "חשבו את $∠ADC$.",
           "figure": {
             "url": "/noam-ai/native/G9-T19/b/figures/q2_head.svg",
             "sha256": "d7e89f83db518937e9daeac1e58ecf75d932234334fb8a7996b094eea6114a9d"
           },
-          "answer": "כל חלק 28 מעלות, ולכן הזווית השלמה 56 מעלות."
+          "answer": "$∠ADC=56°$"
         },
         {
           "label": "ג",

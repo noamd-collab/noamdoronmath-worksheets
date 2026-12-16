@@ -1,7 +1,7 @@
 {
-  "sourceSha256": "c568b134f8e412af3da9cc5477d53bb645bfd5f8c67f8eef35abb1bb004f27e1",
-  "answerSourceSha256": "d1586d223c3c0e4bc5c8171f59d9788a191a085c5820a5ec2191c755ab71182b",
-  "nativeSha256": "983f12582c526a777e2ece268366e0f5adc29b087ee96d82b305cfddc0ecf279",
+  "sourceSha256": "f35b702d7d389498005255b76c6215265ccf442adff5979008d340e2c489674b",
+  "answerSourceSha256": "f35b702d7d389498005255b76c6215265ccf442adff5979008d340e2c489674b",
+  "nativeSha256": "f4ca64df051e52bb6405180b0130fa3b8c03f1434ba82845042c120a53bf1598",
   "questions": {
     "1": {
       "id": "0b63e6ceeed343dcbd3ac394d92c58cf:1",
@@ -329,7 +329,7 @@
         },
         {
           "label": "ד",
-          "text": "אם מחליפים את צלע החתך בצלע אחרת, האם התנאי ויחס המעטפת נשמרים? הוכיחו בלי לבחור דוגמה מספרית.",
+          "text": "אם החתך הצירי הוא ריבוע שאורך צלעו שונה, האם התנאי ויחס המעטפת נשמרים? הוכיחו בלי לבחור דוגמה מספרית.",
           "figure": {
             "url": "/noam-ai/native/G8-T52/c/figures/q7_head.svg",
             "sha256": "7a158a86a523ba3650753847db891cf74fc74459f306c05f18dc625017f5e8f7"
