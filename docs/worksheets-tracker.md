@@ -1,6 +1,6 @@
 ## 2026-12-16 — Current junior worksheets in the teacher picker
 
-[All 158 affected topics](teacher-current-sheets.md) now use 576 current student PDFs. The teacher index and print previews expose 5,268 whole questions. Their answer maps cover all 17,904 parts. The [mapping by grade, topic and level](teacher-current-sheets-mapping.csv) accounts for all 423 retired IDs. All 576 current sheets export editable Word text, formulas and tables, with optional answers. Only diagrams use image files. No student PDF was changed or removed.
+[All 158 affected topics](teacher-current-sheets.md) now use 576 current student PDFs. The teacher index and print previews expose 5,268 whole questions. Their answer maps cover all 17,904 parts. The [mapping by grade, topic and level](teacher-current-sheets-mapping.csv) accounts for all 423 retired IDs. All 576 current sheets export editable Word text, formulas and tables, with optional answers. Only diagrams use image files. All 576 PDF rebuilds matched the published bytes. The [source archive and Word checks](../worksheet-sources/README.md) cover 192 editions and 4,797 pages. No student PDF was changed or removed.
 
 ## 2026-12-08 — medium audit findings, answers only (10 sheets)
 

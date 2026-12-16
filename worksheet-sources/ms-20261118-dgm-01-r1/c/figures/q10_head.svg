@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 198.5" width="324" height="198.5">
+<g data-layer="wedges">
+<path id="e0001" d="M 76 105.85 L 76 33.85 A 72 72 0 0 1 144.48 83.61 A 72 72 0 0 1 118.32 164.1 A 72 72 0 0 1 33.68 164.1 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qjb:a"/>
+<path id="e0002" d="M 76 105.85 L 33.68 164.1 A 72 72 0 0 1 4 105.85 A 72 72 0 0 1 33.68 47.61 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qjb:b"/>
+<path id="e0003" d="M 76 105.85 L 33.68 47.61 A 72 72 0 0 1 76 33.85 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qjb:c"/>
+<path id="e0004" d="M 248 105.85 L 248 33.85 A 72 72 0 0 1 316.48 83.61 A 72 72 0 0 1 290.32 164.1 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qja:a"/>
+<path id="e0005" d="M 248 105.85 L 290.32 164.1 A 72 72 0 0 1 215.31 170.01 A 72 72 0 0 1 176 105.85 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qja:b"/>
+<path id="e0006" d="M 248 105.85 L 176 105.85 A 72 72 0 0 1 248 33.85 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qja:c"/>
+</g>
+<g data-layer="lines">
+<circle id="e0007" cx="76" cy="105.85" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qjb"/>
+<path id="e0008" d="M 59.98 56.55 L 48.42 26.11" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" data-pie="leader" data-for="sector:qjb:c"/>
+<circle id="e0009" cx="248" cy="105.85" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qja"/>
+</g>
+<g data-layer="labels">
+<text id="e0010" x="117.09" y="118.28" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qjb:a">טרופס</text>
+<text id="e0011" x="117.09" y="128.9" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qjb:a">60%</text>
+<text id="e0012" x="32.8" y="104.93" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qjb:b">תונמא</text>
+<text id="e0013" x="32.8" y="115.55" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qjb:b">30%</text>
+<text id="e0014" x="46.33" y="13.63" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qjb:c">םיעדמ</text>
+<text id="e0015" x="46.33" y="24.25" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qjb:c">10%</text>
+<text id="e0016" x="76" y="193.48" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="cap" data-for="pie:qjb">׳ב רפס תיב</text>
+<text id="e0017" x="289.09" y="91.58" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qja:a">טרופס</text>
+<text id="e0018" x="289.09" y="102.2" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qja:a">40%</text>
+<text id="e0019" x="228.39" y="143.42" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qja:b">תונמא</text>
+<text id="e0020" x="228.39" y="154.04" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qja:b">35%</text>
+<text id="e0021" x="217.45" y="74.38" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qja:c">םיעדמ</text>
+<text id="e0022" x="217.45" y="85.01" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qja:c">25%</text>
+<text id="e0023" x="248" y="193.48" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="cap" data-for="pie:qja">׳א רפס תיב</text>
+</g>
+</svg>

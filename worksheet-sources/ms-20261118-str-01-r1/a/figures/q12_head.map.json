@@ -1,0 +1,399 @@
+{
+ "dialect": "wspec-pie-svg/1",
+ "display_items": [
+  {
+   "elements": [
+    "e0001"
+   ],
+   "id": "d001",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:ql:a"
+   }
+  },
+  {
+   "elements": [
+    "e0002"
+   ],
+   "id": "d002",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:ql:b"
+   }
+  },
+  {
+   "elements": [
+    "e0003"
+   ],
+   "id": "d003",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:ql:c"
+   }
+  },
+  {
+   "elements": [
+    "e0004"
+   ],
+   "id": "d004",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:ql:d"
+   }
+  },
+  {
+   "elements": [
+    "e0005"
+   ],
+   "id": "d005",
+   "role": "pie_outline",
+   "source": {
+    "entity": "pie:ql"
+   }
+  },
+  {
+   "elements": [
+    "e0006"
+   ],
+   "id": "d006",
+   "role": "leader_line",
+   "source": {
+    "entity": "sector:ql:a"
+   }
+  },
+  {
+   "elements": [
+    "e0007"
+   ],
+   "id": "d007",
+   "role": "leader_line",
+   "source": {
+    "entity": "sector:ql:c"
+   }
+  },
+  {
+   "elements": [
+    "e0008"
+   ],
+   "id": "d008",
+   "role": "leader_line",
+   "source": {
+    "entity": "sector:ql:d"
+   }
+  },
+  {
+   "elements": [
+    "e0009"
+   ],
+   "id": "d009",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:ql:a"
+   },
+   "text": "שני ימים"
+  },
+  {
+   "elements": [
+    "e0010"
+   ],
+   "id": "d010",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:ql:a",
+    "fact": "q12:sector_value(sector:ql:a)#g"
+   },
+   "text": "54°"
+  },
+  {
+   "elements": [
+    "e0011"
+   ],
+   "id": "d011",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:ql:b"
+   },
+   "text": "שלושה ימים"
+  },
+  {
+   "elements": [
+    "e0012"
+   ],
+   "id": "d012",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:ql:b",
+    "fact": "q12:sector_value(sector:ql:b)#g"
+   },
+   "text": "180°"
+  },
+  {
+   "elements": [
+    "e0013"
+   ],
+   "id": "d013",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:ql:c"
+   },
+   "text": "ארבעה ימים"
+  },
+  {
+   "elements": [
+    "e0014"
+   ],
+   "id": "d014",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:ql:c",
+    "fact": "q12:sector_value(sector:ql:c)#g"
+   },
+   "text": "90°"
+  },
+  {
+   "elements": [
+    "e0015"
+   ],
+   "id": "d015",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:ql:d"
+   },
+   "text": "חמישה ימים"
+  },
+  {
+   "elements": [
+    "e0016"
+   ],
+   "id": "d016",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:ql:d",
+    "fact": "q12:sector_value(sector:ql:d)#g"
+   },
+   "text": "36°"
+  }
+ ],
+ "elements": {
+  "e0001": {
+   "item": "d001",
+   "tag": "path"
+  },
+  "e0002": {
+   "item": "d002",
+   "tag": "path"
+  },
+  "e0003": {
+   "item": "d003",
+   "tag": "path"
+  },
+  "e0004": {
+   "item": "d004",
+   "tag": "path"
+  },
+  "e0005": {
+   "item": "d005",
+   "tag": "circle"
+  },
+  "e0006": {
+   "item": "d006",
+   "tag": "path"
+  },
+  "e0007": {
+   "item": "d007",
+   "tag": "path"
+  },
+  "e0008": {
+   "item": "d008",
+   "tag": "path"
+  },
+  "e0009": {
+   "item": "d009",
+   "tag": "text"
+  },
+  "e0010": {
+   "item": "d010",
+   "tag": "text"
+  },
+  "e0011": {
+   "item": "d011",
+   "tag": "text"
+  },
+  "e0012": {
+   "item": "d012",
+   "tag": "text"
+  },
+  "e0013": {
+   "item": "d013",
+   "tag": "text"
+  },
+  "e0014": {
+   "item": "d014",
+   "tag": "text"
+  },
+  "e0015": {
+   "item": "d015",
+   "tag": "text"
+  },
+  "e0016": {
+   "item": "d016",
+   "tag": "text"
+  }
+ },
+ "engine": "wspec-render-pie/1.0.0",
+ "family": "pie_chart",
+ "figure": "q12_head",
+ "objects": {
+  "pie:ql": {
+   "kind": "pie",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0005",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    },
+    {
+     "element": "e0011",
+     "span": "whole"
+    },
+    {
+     "element": "e0012",
+     "span": "whole"
+    },
+    {
+     "element": "e0013",
+     "span": "whole"
+    },
+    {
+     "element": "e0014",
+     "span": "whole"
+    },
+    {
+     "element": "e0015",
+     "span": "whole"
+    },
+    {
+     "element": "e0016",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:ql:a": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:ql:b": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0011",
+     "span": "whole"
+    },
+    {
+     "element": "e0012",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:ql:c": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0013",
+     "span": "whole"
+    },
+    {
+     "element": "e0014",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:ql:d": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    },
+    {
+     "element": "e0015",
+     "span": "whole"
+    },
+    {
+     "element": "e0016",
+     "span": "whole"
+    }
+   ]
+  }
+ },
+ "public_hash": "35cdcfe552de8d1218325fd8aecd9919fadead2b697960b6e48ad7ec17d51ce8",
+ "settings_hash": "86b6849220104b0ae444c0a5a6741d2d5a11fc298e2037ad3300a5734e6e15d6"
+}

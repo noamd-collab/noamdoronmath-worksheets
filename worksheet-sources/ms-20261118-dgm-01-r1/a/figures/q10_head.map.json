@@ -1,0 +1,259 @@
+{
+ "dialect": "wspec-pie-svg/1",
+ "display_items": [
+  {
+   "elements": [
+    "e0001"
+   ],
+   "id": "d001",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qj:a"
+   }
+  },
+  {
+   "elements": [
+    "e0002"
+   ],
+   "id": "d002",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qj:b"
+   }
+  },
+  {
+   "elements": [
+    "e0003"
+   ],
+   "id": "d003",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qj:c"
+   }
+  },
+  {
+   "elements": [
+    "e0004"
+   ],
+   "id": "d004",
+   "role": "pie_outline",
+   "source": {
+    "entity": "pie:qj"
+   }
+  },
+  {
+   "elements": [
+    "e0005"
+   ],
+   "id": "d005",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qj:a"
+   },
+   "text": "פופ"
+  },
+  {
+   "elements": [
+    "e0006"
+   ],
+   "id": "d006",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qj:a",
+    "fact": "q10:sector_value(sector:qj:a)#g"
+   },
+   "text": "144°"
+  },
+  {
+   "elements": [
+    "e0007"
+   ],
+   "id": "d007",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qj:b"
+   },
+   "text": "רוק"
+  },
+  {
+   "elements": [
+    "e0008"
+   ],
+   "id": "d008",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qj:b",
+    "fact": "q10:sector_value(sector:qj:b)#g"
+   },
+   "text": "108°"
+  },
+  {
+   "elements": [
+    "e0009"
+   ],
+   "id": "d009",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qj:c"
+   },
+   "text": "ג׳אז"
+  },
+  {
+   "elements": [
+    "e0010"
+   ],
+   "id": "d010",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qj:c",
+    "fact": "q10:sector_value(sector:qj:c)#g"
+   },
+   "text": "108°"
+  }
+ ],
+ "elements": {
+  "e0001": {
+   "item": "d001",
+   "tag": "path"
+  },
+  "e0002": {
+   "item": "d002",
+   "tag": "path"
+  },
+  "e0003": {
+   "item": "d003",
+   "tag": "path"
+  },
+  "e0004": {
+   "item": "d004",
+   "tag": "circle"
+  },
+  "e0005": {
+   "item": "d005",
+   "tag": "text"
+  },
+  "e0006": {
+   "item": "d006",
+   "tag": "text"
+  },
+  "e0007": {
+   "item": "d007",
+   "tag": "text"
+  },
+  "e0008": {
+   "item": "d008",
+   "tag": "text"
+  },
+  "e0009": {
+   "item": "d009",
+   "tag": "text"
+  },
+  "e0010": {
+   "item": "d010",
+   "tag": "text"
+  }
+ },
+ "engine": "wspec-render-pie/1.0.0",
+ "family": "pie_chart",
+ "figure": "q10_head",
+ "objects": {
+  "pie:qj": {
+   "kind": "pie",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0005",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qj:a": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0005",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qj:b": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qj:c": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    }
+   ]
+  }
+ },
+ "public_hash": "2ca59a8ba6be10fc97a33a795ca40edf9355aed0ecd2056989b7323f644a2efd",
+ "settings_hash": "4974c9664414a459e02d7c292112ea63542ba2549263174ee05eb3f2336506ed"
+}

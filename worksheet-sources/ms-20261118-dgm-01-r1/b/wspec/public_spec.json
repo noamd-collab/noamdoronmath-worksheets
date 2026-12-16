@@ -1,0 +1,2585 @@
+{
+ "entities": [
+  {
+   "id": "bcirc:qk",
+   "kind": "build_circle",
+   "name": "qk"
+  },
+  {
+   "id": "num:1",
+   "kind": "number",
+   "value": "1"
+  },
+  {
+   "id": "num:100",
+   "kind": "number",
+   "value": "100"
+  },
+  {
+   "id": "pie:qb",
+   "kind": "pie",
+   "name": "qb"
+  },
+  {
+   "id": "pie:qd",
+   "kind": "pie",
+   "name": "qd"
+  },
+  {
+   "id": "pie:qf",
+   "kind": "pie",
+   "name": "qf"
+  },
+  {
+   "id": "pie:qh",
+   "kind": "pie",
+   "name": "qh"
+  },
+  {
+   "id": "pie:qi",
+   "kind": "pie",
+   "name": "qi"
+  },
+  {
+   "id": "pie:qkd",
+   "kind": "pie",
+   "name": "qkd"
+  },
+  {
+   "id": "pie:qn",
+   "kind": "pie",
+   "name": "qn"
+  },
+  {
+   "id": "pie:qo",
+   "kind": "pie",
+   "name": "qo"
+  },
+  {
+   "id": "pie:qr",
+   "kind": "pie",
+   "name": "qr"
+  },
+  {
+   "id": "sector:qb:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "לבן",
+   "pie": "pie:qb"
+  },
+  {
+   "id": "sector:qb:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "שחור",
+   "pie": "pie:qb"
+  },
+  {
+   "id": "sector:qb:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "אדום",
+   "pie": "pie:qb"
+  },
+  {
+   "id": "sector:qb:d",
+   "key": "d",
+   "kind": "sector",
+   "name": "כחול",
+   "pie": "pie:qb"
+  },
+  {
+   "id": "sector:qd:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "פרטי",
+   "pie": "pie:qd"
+  },
+  {
+   "id": "sector:qd:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "מסחרי",
+   "pie": "pie:qd"
+  },
+  {
+   "id": "sector:qd:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "אופנוע",
+   "pie": "pie:qd"
+  },
+  {
+   "id": "sector:qf:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "הרפתקאות",
+   "pie": "pie:qf"
+  },
+  {
+   "id": "sector:qf:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "מדע",
+   "pie": "pie:qf"
+  },
+  {
+   "id": "sector:qf:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "שירה",
+   "pie": "pie:qf"
+  },
+  {
+   "id": "sector:qf:d",
+   "key": "d",
+   "kind": "sector",
+   "name": "היסטוריה",
+   "pie": "pie:qf"
+  },
+  {
+   "id": "sector:qh:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "תפוחים",
+   "pie": "pie:qh"
+  },
+  {
+   "id": "sector:qh:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "בננות",
+   "pie": "pie:qh"
+  },
+  {
+   "id": "sector:qh:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "תפוזים",
+   "pie": "pie:qh"
+  },
+  {
+   "id": "sector:qh:d",
+   "key": "d",
+   "kind": "sector",
+   "name": "ענבים",
+   "pie": "pie:qh"
+  },
+  {
+   "id": "sector:qi:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "פופ",
+   "pie": "pie:qi"
+  },
+  {
+   "id": "sector:qi:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "רוק",
+   "pie": "pie:qi"
+  },
+  {
+   "id": "sector:qi:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "ג׳אז",
+   "pie": "pie:qi"
+  },
+  {
+   "id": "sector:qkd:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "כלב",
+   "pie": "pie:qkd"
+  },
+  {
+   "id": "sector:qkd:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "חתול",
+   "pie": "pie:qkd"
+  },
+  {
+   "id": "sector:qkd:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "דג",
+   "pie": "pie:qkd"
+  },
+  {
+   "id": "sector:qn:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "אדום",
+   "pie": "pie:qn"
+  },
+  {
+   "id": "sector:qn:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "כחול",
+   "pie": "pie:qn"
+  },
+  {
+   "id": "sector:qn:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "ירוק",
+   "pie": "pie:qn"
+  },
+  {
+   "id": "sector:qo:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "אדום",
+   "pie": "pie:qo"
+  },
+  {
+   "id": "sector:qo:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "כחול",
+   "pie": "pie:qo"
+  },
+  {
+   "id": "sector:qo:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "צהוב",
+   "pie": "pie:qo"
+  },
+  {
+   "id": "sector:qr:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "צהוב",
+   "pie": "pie:qr"
+  },
+  {
+   "id": "sector:qr:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "סגול",
+   "pie": "pie:qr"
+  },
+  {
+   "id": "sector:qr:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "כתום",
+   "pie": "pie:qr"
+  }
+ ],
+ "facts": [
+  {
+   "args": [
+    "pie:qkd"
+   ],
+   "id": "q11:pie_total(pie:qkd)#g",
+   "item": "q11",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "80"
+  },
+  {
+   "args": [
+    "sector:qkd:a"
+   ],
+   "id": "q11:sector_value(sector:qkd:a)#g",
+   "item": "q11",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "9/20"
+  },
+  {
+   "args": [
+    "sector:qkd:b"
+   ],
+   "id": "q11:sector_value(sector:qkd:b)#g",
+   "item": "q11",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "3/10"
+  },
+  {
+   "args": [
+    "sector:qkd:c"
+   ],
+   "id": "q11:sector_value(sector:qkd:c)#g",
+   "item": "q11",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "1/4"
+  },
+  {
+   "args": [
+    "bcirc:qk"
+   ],
+   "id": "q11a:construct_pie(bcirc:qk)#t",
+   "item": "q11a",
+   "rel": "construct_pie",
+   "role": "to_construct",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qkd:a"
+   ],
+   "id": "q11b:sector_count(sector:qkd:a)#t",
+   "item": "q11b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qn"
+   ],
+   "id": "q14:pie_total(pie:qn)#g",
+   "item": "q14",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "300"
+  },
+  {
+   "args": [
+    "sector:qn:a"
+   ],
+   "id": "q14:sector_value(sector:qn:a)#g",
+   "item": "q14",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "40"
+  },
+  {
+   "args": [
+    "sector:qn:b"
+   ],
+   "id": "q14:sector_value(sector:qn:b)#g",
+   "item": "q14",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "35"
+  },
+  {
+   "args": [
+    "sector:qn:c"
+   ],
+   "id": "q14:sector_value(sector:qn:c)#g",
+   "item": "q14",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "25"
+  },
+  {
+   "args": [
+    "sector:qn:a"
+   ],
+   "id": "q14a:sector_percent(sector:qn:a)#t",
+   "item": "q14a",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qn:b"
+   ],
+   "id": "q14b:sector_count(sector:qn:b)#t",
+   "item": "q14b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qn:c"
+   ],
+   "id": "q14c:sector_count(sector:qn:c)#t",
+   "item": "q14c",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qo"
+   ],
+   "id": "q15:pie_total(pie:qo)#g",
+   "item": "q15",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "120"
+  },
+  {
+   "args": [
+    "sector:qo:a"
+   ],
+   "id": "q15:sector_value(sector:qo:a)#g",
+   "item": "q15",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "25"
+  },
+  {
+   "args": [
+    "sector:qo:b"
+   ],
+   "id": "q15:sector_value(sector:qo:b)#g",
+   "item": "q15",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "50"
+  },
+  {
+   "args": [
+    "sector:qo:c"
+   ],
+   "id": "q15:sector_value(sector:qo:c)#g",
+   "item": "q15",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "25"
+  },
+  {
+   "args": [
+    "sector:qo:b"
+   ],
+   "id": "q15a:sector_percent(sector:qo:b)#t",
+   "item": "q15a",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qo:a"
+   ],
+   "id": "q15b:sector_count(sector:qo:a)#t",
+   "item": "q15b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qo:c"
+   ],
+   "id": "q15c:sector_angle(sector:qo:c)#t",
+   "item": "q15c",
+   "rel": "sector_angle",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qr"
+   ],
+   "id": "q18:pie_total(pie:qr)#g",
+   "item": "q18",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "400"
+  },
+  {
+   "args": [
+    "sector:qr:a"
+   ],
+   "id": "q18:sector_value(sector:qr:a)#g",
+   "item": "q18",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "162"
+  },
+  {
+   "args": [
+    "sector:qr:b"
+   ],
+   "id": "q18:sector_value(sector:qr:b)#g",
+   "item": "q18",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "108"
+  },
+  {
+   "args": [
+    "sector:qr:c"
+   ],
+   "id": "q18:sector_value(sector:qr:c)#g",
+   "item": "q18",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "90"
+  },
+  {
+   "args": [
+    "sector:qr:a"
+   ],
+   "id": "q18a:sector_percent(sector:qr:a)#t",
+   "item": "q18a",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qr:b"
+   ],
+   "id": "q18b:sector_count(sector:qr:b)#t",
+   "item": "q18b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qr:c"
+   ],
+   "id": "q18c:sector_percent(sector:qr:c)#t",
+   "item": "q18c",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qb"
+   ],
+   "id": "q2:pie_total(pie:qb)#g",
+   "item": "q2",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "120"
+  },
+  {
+   "args": [
+    "sector:qb:a"
+   ],
+   "id": "q2:sector_value(sector:qb:a)#g",
+   "item": "q2",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "35"
+  },
+  {
+   "args": [
+    "sector:qb:b"
+   ],
+   "id": "q2:sector_value(sector:qb:b)#g",
+   "item": "q2",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "30"
+  },
+  {
+   "args": [
+    "sector:qb:c"
+   ],
+   "id": "q2:sector_value(sector:qb:c)#g",
+   "item": "q2",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "25"
+  },
+  {
+   "args": [
+    "sector:qb:d"
+   ],
+   "id": "q2:sector_value(sector:qb:d)#g",
+   "item": "q2",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "10"
+  },
+  {
+   "args": [
+    "sector:qb:a"
+   ],
+   "id": "q2a:sector_count(sector:qb:a)#t",
+   "item": "q2a",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qb:c"
+   ],
+   "id": "q2b:sector_count(sector:qb:c)#t",
+   "item": "q2b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qb:b"
+   ],
+   "id": "q2c:sector_angle(sector:qb:b)#t",
+   "item": "q2c",
+   "rel": "sector_angle",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qd"
+   ],
+   "id": "q4:pie_total(pie:qd)#g",
+   "item": "q4",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "160"
+  },
+  {
+   "args": [
+    "sector:qd:a"
+   ],
+   "id": "q4:sector_value(sector:qd:a)#g",
+   "item": "q4",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "162"
+  },
+  {
+   "args": [
+    "sector:qd:b"
+   ],
+   "id": "q4:sector_value(sector:qd:b)#g",
+   "item": "q4",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "126"
+  },
+  {
+   "args": [
+    "sector:qd:c"
+   ],
+   "id": "q4:sector_value(sector:qd:c)#g",
+   "item": "q4",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "72"
+  },
+  {
+   "args": [
+    "sector:qd:a"
+   ],
+   "id": "q4a:sector_percent(sector:qd:a)#t",
+   "item": "q4a",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qd:b"
+   ],
+   "id": "q4b:sector_count(sector:qd:b)#t",
+   "item": "q4b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qd:c"
+   ],
+   "id": "q4c:sector_percent(sector:qd:c)#t",
+   "item": "q4c",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qf"
+   ],
+   "id": "q6:pie_total(pie:qf)#g",
+   "item": "q6",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "120"
+  },
+  {
+   "args": [
+    "sector:qf:a"
+   ],
+   "id": "q6:sector_value(sector:qf:a)#g",
+   "item": "q6",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "144"
+  },
+  {
+   "args": [
+    "sector:qf:b"
+   ],
+   "id": "q6:sector_value(sector:qf:b)#g",
+   "item": "q6",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "108"
+  },
+  {
+   "args": [
+    "sector:qf:c"
+   ],
+   "id": "q6:sector_value(sector:qf:c)#g",
+   "item": "q6",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "72"
+  },
+  {
+   "args": [
+    "sector:qf:d"
+   ],
+   "id": "q6:sector_value(sector:qf:d)#g",
+   "item": "q6",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "36"
+  },
+  {
+   "args": [
+    "sector:qf:a"
+   ],
+   "id": "q6a:sector_count(sector:qf:a)#t",
+   "item": "q6a",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qf:b"
+   ],
+   "id": "q6b:sector_count(sector:qf:b)#t",
+   "item": "q6b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qf:c"
+   ],
+   "id": "q6c:sector_count(sector:qf:c)#t",
+   "item": "q6c",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qf:d"
+   ],
+   "id": "q6d:sector_count(sector:qf:d)#t",
+   "item": "q6d",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qh"
+   ],
+   "id": "q8:pie_total(pie:qh)#g",
+   "item": "q8",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "80"
+  },
+  {
+   "args": [
+    "sector:qh:a"
+   ],
+   "id": "q8:sector_value(sector:qh:a)#g",
+   "item": "q8",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "35"
+  },
+  {
+   "args": [
+    "sector:qh:b"
+   ],
+   "id": "q8:sector_value(sector:qh:b)#g",
+   "item": "q8",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "25"
+  },
+  {
+   "args": [
+    "sector:qh:c"
+   ],
+   "id": "q8:sector_value(sector:qh:c)#g",
+   "item": "q8",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "20"
+  },
+  {
+   "args": [
+    "sector:qh:d"
+   ],
+   "id": "q8a:sector_value(sector:qh:d)#t",
+   "item": "q8a",
+   "rel": "sector_value",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qh:d"
+   ],
+   "id": "q8b:sector_percent(sector:qh:d)#t",
+   "item": "q8b",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qh:d"
+   ],
+   "id": "q8c:sector_count(sector:qh:d)#t",
+   "item": "q8c",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qi"
+   ],
+   "id": "q9:pie_total(pie:qi)#g",
+   "item": "q9",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "200"
+  },
+  {
+   "args": [
+    "sector:qi:a"
+   ],
+   "id": "q9:sector_value(sector:qi:a)#g",
+   "item": "q9",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "45"
+  },
+  {
+   "args": [
+    "sector:qi:b"
+   ],
+   "id": "q9:sector_value(sector:qi:b)#g",
+   "item": "q9",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "30"
+  },
+  {
+   "args": [
+    "sector:qi:c"
+   ],
+   "id": "q9:sector_value(sector:qi:c)#g",
+   "item": "q9",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "25"
+  },
+  {
+   "args": [
+    "sector:qi:a"
+   ],
+   "id": "q9a:sector_count(sector:qi:a)#t",
+   "item": "q9a",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qi:b"
+   ],
+   "id": "q9b:sector_angle(sector:qi:b)#t",
+   "item": "q9b",
+   "rel": "sector_angle",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qi:c"
+   ],
+   "id": "q9c:sector_count(sector:qi:c)#t",
+   "item": "q9c",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  }
+ ],
+ "figures": [
+  {
+   "draws": [],
+   "entities": [
+    "bcirc:qk"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "centre_dot": true,
+      "circle": "bcirc:qk",
+      "part": "build"
+     }
+    ]
+   },
+   "id": "q11_head",
+   "scope": "q11"
+  },
+  {
+   "draws": [
+    "q14:sector_value(sector:qn:a)#g",
+    "q14:sector_value(sector:qn:b)#g",
+    "q14:sector_value(sector:qn:c)#g"
+   ],
+   "entities": [
+    "pie:qn",
+    "sector:qn:a",
+    "sector:qn:b",
+    "sector:qn:c"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qn:a",
+       "sector:qn:b",
+       "sector:qn:c"
+      ],
+      "part": "pie",
+      "pie": "pie:qn",
+      "start": 0,
+      "unit": "percent",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q14_head",
+   "scope": "q14"
+  },
+  {
+   "draws": [
+    "q15:sector_value(sector:qo:a)#g",
+    "q15:sector_value(sector:qo:b)#g",
+    "q15:sector_value(sector:qo:c)#g"
+   ],
+   "entities": [
+    "pie:qo",
+    "sector:qo:a",
+    "sector:qo:b",
+    "sector:qo:c"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qo:a",
+       "sector:qo:b",
+       "sector:qo:c"
+      ],
+      "part": "pie",
+      "pie": "pie:qo",
+      "start": 0,
+      "unit": "percent",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q15_head",
+   "scope": "q15"
+  },
+  {
+   "draws": [
+    "q18:sector_value(sector:qr:a)#g",
+    "q18:sector_value(sector:qr:b)#g",
+    "q18:sector_value(sector:qr:c)#g"
+   ],
+   "entities": [
+    "pie:qr",
+    "sector:qr:a",
+    "sector:qr:b",
+    "sector:qr:c"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qr:a",
+       "sector:qr:b",
+       "sector:qr:c"
+      ],
+      "part": "pie",
+      "pie": "pie:qr",
+      "start": 0,
+      "unit": "degree",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q18_head",
+   "scope": "q18"
+  },
+  {
+   "draws": [
+    "q2:sector_value(sector:qb:a)#g",
+    "q2:sector_value(sector:qb:b)#g",
+    "q2:sector_value(sector:qb:c)#g",
+    "q2:sector_value(sector:qb:d)#g"
+   ],
+   "entities": [
+    "pie:qb",
+    "sector:qb:a",
+    "sector:qb:b",
+    "sector:qb:c",
+    "sector:qb:d"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qb:a",
+       "sector:qb:b",
+       "sector:qb:c",
+       "sector:qb:d"
+      ],
+      "part": "pie",
+      "pie": "pie:qb",
+      "start": 0,
+      "unit": "percent",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q2_head",
+   "scope": "q2"
+  },
+  {
+   "draws": [
+    "q4:sector_value(sector:qd:a)#g",
+    "q4:sector_value(sector:qd:b)#g",
+    "q4:sector_value(sector:qd:c)#g"
+   ],
+   "entities": [
+    "pie:qd",
+    "sector:qd:a",
+    "sector:qd:b",
+    "sector:qd:c"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qd:a",
+       "sector:qd:b",
+       "sector:qd:c"
+      ],
+      "part": "pie",
+      "pie": "pie:qd",
+      "start": 0,
+      "unit": "degree",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q4_head",
+   "scope": "q4"
+  },
+  {
+   "draws": [
+    "q6:sector_value(sector:qf:a)#g",
+    "q6:sector_value(sector:qf:b)#g",
+    "q6:sector_value(sector:qf:c)#g",
+    "q6:sector_value(sector:qf:d)#g"
+   ],
+   "entities": [
+    "pie:qf",
+    "sector:qf:a",
+    "sector:qf:b",
+    "sector:qf:c",
+    "sector:qf:d"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qf:a",
+       "sector:qf:b",
+       "sector:qf:c",
+       "sector:qf:d"
+      ],
+      "part": "pie",
+      "pie": "pie:qf",
+      "start": 0,
+      "unit": "degree",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q6_head",
+   "scope": "q6"
+  },
+  {
+   "draws": [
+    "q8:sector_value(sector:qh:a)#g",
+    "q8:sector_value(sector:qh:b)#g",
+    "q8:sector_value(sector:qh:c)#g"
+   ],
+   "entities": [
+    "pie:qh",
+    "sector:qh:a",
+    "sector:qh:b",
+    "sector:qh:c",
+    "sector:qh:d"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qh:a",
+       "sector:qh:b",
+       "sector:qh:c",
+       "sector:qh:d"
+      ],
+      "part": "pie",
+      "pie": "pie:qh",
+      "start": 0,
+      "unit": "percent",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q8_head",
+   "scope": "q8"
+  },
+  {
+   "draws": [
+    "q9:sector_value(sector:qi:a)#g",
+    "q9:sector_value(sector:qi:b)#g",
+    "q9:sector_value(sector:qi:c)#g"
+   ],
+   "entities": [
+    "pie:qi",
+    "sector:qi:a",
+    "sector:qi:b",
+    "sector:qi:c"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qi:a",
+       "sector:qi:b",
+       "sector:qi:c"
+      ],
+      "part": "pie",
+      "pie": "pie:qi",
+      "start": 0,
+      "unit": "percent",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q9_head",
+   "scope": "q9"
+  }
+ ],
+ "public_hash": "7887ffb99d2dc7294fd2540fd98751d721a442410aba86033a71c5f206668bcd",
+ "questions": [
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q2:pie_total(pie:qb)#g",
+       "tok": "120"
+      }
+     ],
+     "prints": [
+      "q2:pie_total(pie:qb)#g"
+     ],
+     "text": "לפניכם דיאגרמת עיגול המתארת את צבעי המכוניות שנספרו בצומת. בסך הכול $120$ מכוניות."
+    }
+   ],
+   "figure": "q2_head",
+   "given_lines": [
+    "השלם = 120",
+    "הגזרה לבן: 35%",
+    "הגזרה שחור: 30%",
+    "הגזרה אדום: 25%",
+    "הגזרה כחול: 10%"
+   ],
+   "id": "q2",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q2a:sector_count(sector:qb:a)#t"
+       ],
+       "text": "כמה מכוניות מייצגת הגזרה של לבן?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q2a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qb:a"
+       ],
+       "description": "הכמות בגזרה לבן",
+       "id": "q2a:sector_count(sector:qb:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה מכוניות מייצגת הגזרה של לבן?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q2b:sector_count(sector:qb:c)#t"
+       ],
+       "text": "כמה מכוניות מייצגת הגזרה של אדום?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q2b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qb:c"
+       ],
+       "description": "הכמות בגזרה אדום",
+       "id": "q2b:sector_count(sector:qb:c)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה מכוניות מייצגת הגזרה של אדום?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q2c:sector_angle(sector:qb:b)#t"
+       ],
+       "text": "מהי הזווית המרכזית של הגזרה של שחור?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q2c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qb:b"
+       ],
+       "description": "גודל הזווית של הגזרה שחור",
+       "id": "q2c:sector_angle(sector:qb:b)#t",
+       "rel": "sector_angle",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "מהי הזווית המרכזית של הגזרה של שחור?",
+     "uses": []
+    }
+   ],
+   "n": 2,
+   "text": "לפניכם דיאגרמת עיגול המתארת את צבעי המכוניות שנספרו בצומת. בסך הכול $120$ מכוניות."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q4:pie_total(pie:qd)#g",
+       "tok": "160"
+      }
+     ],
+     "prints": [
+      "q4:pie_total(pie:qd)#g"
+     ],
+     "text": "לפניכם דיאגרמת עיגול המתארת את סוגי כלי הרכב בחניון. בסך הכול $160$ כלי רכב."
+    }
+   ],
+   "figure": "q4_head",
+   "given_lines": [
+    "השלם = 160",
+    "הגזרה פרטי: 162°",
+    "הגזרה מסחרי: 126°",
+    "הגזרה אופנוע: 72°"
+   ],
+   "id": "q4",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "אחוז"
+        }
+       ],
+       "prints": [
+        "q4a:sector_percent(sector:qd:a)#t"
+       ],
+       "text": "איזה אחוז מהנתונים מייצגת הגזרה של פרטי?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q4a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qd:a"
+       ],
+       "description": "האחוז של הגזרה פרטי",
+       "id": "q4a:sector_percent(sector:qd:a)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "איזה אחוז מהנתונים מייצגת הגזרה של פרטי?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q4b:sector_count(sector:qd:b)#t"
+       ],
+       "text": "כמה כלי רכב מייצגת הגזרה של מסחרי?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q4b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qd:b"
+       ],
+       "description": "הכמות בגזרה מסחרי",
+       "id": "q4b:sector_count(sector:qd:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה כלי רכב מייצגת הגזרה של מסחרי?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "אחוז"
+        }
+       ],
+       "prints": [
+        "q4c:sector_percent(sector:qd:c)#t"
+       ],
+       "text": "איזה אחוז מהנתונים מייצגת הגזרה של אופנוע?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q4c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qd:c"
+       ],
+       "description": "האחוז של הגזרה אופנוע",
+       "id": "q4c:sector_percent(sector:qd:c)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "איזה אחוז מהנתונים מייצגת הגזרה של אופנוע?",
+     "uses": []
+    }
+   ],
+   "n": 4,
+   "text": "לפניכם דיאגרמת עיגול המתארת את סוגי כלי הרכב בחניון. בסך הכול $160$ כלי רכב."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q6:pie_total(pie:qf)#g",
+       "tok": "120"
+      }
+     ],
+     "prints": [
+      "q6:pie_total(pie:qf)#g"
+     ],
+     "text": "לפניכם דיאגרמת עיגול של סוגי הספרים שהושאלו. כתבו כמה ספרים מכל סוג. בסך הכול $120$ ספרים."
+    }
+   ],
+   "figure": "q6_head",
+   "given_lines": [
+    "השלם = 120",
+    "הגזרה הרפתקאות: 144°",
+    "הגזרה מדע: 108°",
+    "הגזרה שירה: 72°",
+    "הגזרה היסטוריה: 36°"
+   ],
+   "id": "q6",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q6a:sector_count(sector:qf:a)#t"
+       ],
+       "text": "כמה ספרים מייצגת הגזרה של הרפתקאות?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q6a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qf:a"
+       ],
+       "description": "הכמות בגזרה הרפתקאות",
+       "id": "q6a:sector_count(sector:qf:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה ספרים מייצגת הגזרה של הרפתקאות?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q6b:sector_count(sector:qf:b)#t"
+       ],
+       "text": "כמה ספרים מייצגת הגזרה של מדע?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q6b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qf:b"
+       ],
+       "description": "הכמות בגזרה מדע",
+       "id": "q6b:sector_count(sector:qf:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה ספרים מייצגת הגזרה של מדע?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q6c:sector_count(sector:qf:c)#t"
+       ],
+       "text": "כמה ספרים מייצגת הגזרה של שירה?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q6c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qf:c"
+       ],
+       "description": "הכמות בגזרה שירה",
+       "id": "q6c:sector_count(sector:qf:c)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה ספרים מייצגת הגזרה של שירה?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q6d:sector_count(sector:qf:d)#t"
+       ],
+       "text": "כמה ספרים מייצגת הגזרה של היסטוריה?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q6d",
+     "label": "ד",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qf:d"
+       ],
+       "description": "הכמות בגזרה היסטוריה",
+       "id": "q6d:sector_count(sector:qf:d)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה ספרים מייצגת הגזרה של היסטוריה?",
+     "uses": []
+    }
+   ],
+   "n": 6,
+   "text": "לפניכם דיאגרמת עיגול של סוגי הספרים שהושאלו. כתבו כמה ספרים מכל סוג. בסך הכול $120$ ספרים."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "entity": "num:1",
+       "tok": "אחד"
+      },
+      {
+       "entity": "num:1",
+       "tok": "אחת"
+      },
+      {
+       "fact": "q8:pie_total(pie:qh)#g",
+       "tok": "80"
+      }
+     ],
+     "prints": [
+      "q8:pie_total(pie:qh)#g"
+     ],
+     "text": "בדוכן פירות נמכרו ביום אחד תפוחים, בננות, תפוזים וענבים. דיאגרמת העיגול מתארת את המכירות; גזרה אחת חסרה. בסך הכול $80$ פירות."
+    }
+   ],
+   "figure": "q8_head",
+   "given_lines": [
+    "השלם = 80",
+    "הגזרה תפוחים: 35%",
+    "הגזרה בננות: 25%",
+    "הגזרה תפוזים: 20%"
+   ],
+   "id": "q8",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "האחוז"
+        },
+        {
+         "entity": "num:100",
+         "tok": "האחוזים"
+        }
+       ],
+       "prints": [
+        "q8a:sector_value(sector:qh:d)#t"
+       ],
+       "text": "מהו האחוז החסר של גזרת הענבים? השלימו את סכום האחוזים לשלם."
+      }
+     ],
+     "given_lines": [],
+     "id": "q8a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qh:d"
+       ],
+       "description": "הערך של הגזרה ענבים",
+       "id": "q8a:sector_value(sector:qh:d)#t",
+       "rel": "sector_value",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "מהו האחוז החסר של גזרת הענבים? השלימו את סכום האחוזים לשלם.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "ובאחוזים"
+        }
+       ],
+       "prints": [
+        "q8b:sector_percent(sector:qh:d)#t"
+       ],
+       "text": "כתבו את השכיחות היחסית של ענבים כשבר מצומצם, כשבר עשרוני ובאחוזים."
+      }
+     ],
+     "given_lines": [],
+     "id": "q8b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qh:d"
+       ],
+       "description": "האחוז של הגזרה ענבים",
+       "id": "q8b:sector_percent(sector:qh:d)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כתבו את השכיחות היחסית של ענבים כשבר מצומצם, כשבר עשרוני ובאחוזים.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q8c:sector_count(sector:qh:d)#t"
+       ],
+       "text": "כמה ענבים נמכרו?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q8c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qh:d"
+       ],
+       "description": "הכמות בגזרה ענבים",
+       "id": "q8c:sector_count(sector:qh:d)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה ענבים נמכרו?",
+     "uses": []
+    }
+   ],
+   "n": 8,
+   "text": "בדוכן פירות נמכרו ביום אחד תפוחים, בננות, תפוזים וענבים. דיאגרמת העיגול מתארת את המכירות; גזרה אחת חסרה. בסך הכול $80$ פירות."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q9:pie_total(pie:qi)#g",
+       "tok": "200"
+      }
+     ],
+     "prints": [
+      "q9:pie_total(pie:qi)#g"
+     ],
+     "text": "לפניכם דיאגרמת עיגול המתארת את סוגי המוזיקה שהמאזינים העדיפו. בסך הכול $200$ מאזינים."
+    }
+   ],
+   "figure": "q9_head",
+   "given_lines": [
+    "השלם = 200",
+    "הגזרה פופ: 45%",
+    "הגזרה רוק: 30%",
+    "הגזרה ג׳אז: 25%"
+   ],
+   "id": "q9",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q9a:sector_count(sector:qi:a)#t"
+       ],
+       "text": "כמה מאזינים מייצגת הגזרה של פופ?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q9a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qi:a"
+       ],
+       "description": "הכמות בגזרה פופ",
+       "id": "q9a:sector_count(sector:qi:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה מאזינים מייצגת הגזרה של פופ?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q9b:sector_angle(sector:qi:b)#t"
+       ],
+       "text": "כתבו את השכיחות היחסית של רוק כשבר עשרוני וכשבר מצומצם, וחשבו את הזווית המרכזית של הגזרה של רוק."
+      }
+     ],
+     "given_lines": [],
+     "id": "q9b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qi:b"
+       ],
+       "description": "גודל הזווית של הגזרה רוק",
+       "id": "q9b:sector_angle(sector:qi:b)#t",
+       "rel": "sector_angle",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כתבו את השכיחות היחסית של רוק כשבר עשרוני וכשבר מצומצם, וחשבו את הזווית המרכזית של הגזרה של רוק.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q9c:sector_count(sector:qi:c)#t"
+       ],
+       "text": "כמה מאזינים מייצגת הגזרה של ג׳אז?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q9c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qi:c"
+       ],
+       "description": "הכמות בגזרה ג׳אז",
+       "id": "q9c:sector_count(sector:qi:c)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה מאזינים מייצגת הגזרה של ג׳אז?",
+     "uses": []
+    }
+   ],
+   "n": 9,
+   "text": "לפניכם דיאגרמת עיגול המתארת את סוגי המוזיקה שהמאזינים העדיפו. בסך הכול $200$ מאזינים."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q11:sector_value(sector:qkd:a)#g",
+       "tok": "0.45"
+      },
+      {
+       "fact": "q11:sector_value(sector:qkd:b)#g",
+       "tok": "0.3"
+      },
+      {
+       "fact": "q11:sector_value(sector:qkd:c)#g",
+       "tok": "0.25"
+      },
+      {
+       "fact": "q11:pie_total(pie:qkd)#g",
+       "tok": "80"
+      }
+     ],
+     "prints": [
+      "q11:sector_value(sector:qkd:a)#g",
+      "q11:sector_value(sector:qkd:b)#g",
+      "q11:sector_value(sector:qkd:c)#g",
+      "q11:pie_total(pie:qkd)#g"
+     ],
+     "text": "בסקר חיות המחמד התקבלו השכיחויות היחסיות הבאות. הנתונים (שכיחויות יחסיות כשבר עשרוני): כלב $0.45$, חתול $0.3$, דג $0.25$. בסך הכול $80$ תלמידים."
+    }
+   ],
+   "figure": "q11_head",
+   "given_lines": [
+    "הגזרה כלב: 0.45",
+    "הגזרה חתול: 0.3",
+    "הגזרה דג: 0.25",
+    "השלם = 80"
+   ],
+   "id": "q11",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "pie": "bcirc:qk/unit",
+         "tok": "לאחוזים"
+        }
+       ],
+       "prints": [
+        "q11a:construct_pie(bcirc:qk)#t"
+       ],
+       "text": "לפי השכיחויות היחסיות הנתונות כשברים עשרוניים, המירו אותן לאחוזים, חשבו את הזווית המרכזית של כל גזרה וסרטטו את הגזרות בעיגול הריק שלפניכם. היעזרו במד־זווית ובסרגל."
+      }
+     ],
+     "given_lines": [],
+     "id": "q11a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "bcirc:qk"
+       ],
+       "description": "בניית דיאגרמת העוגה",
+       "id": "q11a:construct_pie(bcirc:qk)#t",
+       "rel": "construct_pie",
+       "role": "to_construct"
+      }
+     ],
+     "task_type": "construct",
+     "text": "לפי השכיחויות היחסיות הנתונות כשברים עשרוניים, המירו אותן לאחוזים, חשבו את הזווית המרכזית של כל גזרה וסרטטו את הגזרות בעיגול הריק שלפניכם. היעזרו במד־זווית ובסרגל.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q11b:sector_count(sector:qkd:a)#t"
+       ],
+       "text": "כמה תלמידים בחרו בכלב?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q11b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qkd:a"
+       ],
+       "description": "הכמות בגזרה כלב",
+       "id": "q11b:sector_count(sector:qkd:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה תלמידים בחרו בכלב?",
+     "uses": []
+    }
+   ],
+   "n": 11,
+   "text": "בסקר חיות המחמד התקבלו השכיחויות היחסיות הבאות. הנתונים (שכיחויות יחסיות כשבר עשרוני): כלב $0.45$, חתול $0.3$, דג $0.25$. בסך הכול $80$ תלמידים."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q14:pie_total(pie:qn)#g",
+       "tok": "300"
+      },
+      {
+       "fact": "q14:pie_total(pie:qn)#g",
+       "tok": "300"
+      }
+     ],
+     "prints": [
+      "q14:pie_total(pie:qn)#g"
+     ],
+     "text": "סובבו גלגל מזל $300$ פעמים. דיאגרמת העיגול מתארת את תוצאות הסיבובים. בסך הכול $300$ סיבובים."
+    }
+   ],
+   "figure": "q14_head",
+   "given_lines": [
+    "השלם = 300",
+    "הגזרה אדום: 40%",
+    "הגזרה כחול: 35%",
+    "הגזרה ירוק: 25%"
+   ],
+   "id": "q14",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q14a:sector_percent(sector:qn:a)#t"
+       ],
+       "text": "אמדו את ההסתברות שהסיבוב ייעצר באדום. כתבו כשבר עשרוני."
+      }
+     ],
+     "given_lines": [],
+     "id": "q14a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qn:a"
+       ],
+       "description": "האחוז של הגזרה אדום",
+       "id": "q14a:sector_percent(sector:qn:a)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "אמדו את ההסתברות שהסיבוב ייעצר באדום. כתבו כשבר עשרוני.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q14b:sector_count(sector:qn:b)#t"
+       ],
+       "text": "כמה סיבובים מייצגת הגזרה של כחול?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q14b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qn:b"
+       ],
+       "description": "הכמות בגזרה כחול",
+       "id": "q14b:sector_count(sector:qn:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה סיבובים מייצגת הגזרה של כחול?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q14c:sector_count(sector:qn:c)#t"
+       ],
+       "text": "כמה סיבובים מייצגת הגזרה של ירוק?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q14c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qn:c"
+       ],
+       "description": "הכמות בגזרה ירוק",
+       "id": "q14c:sector_count(sector:qn:c)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה סיבובים מייצגת הגזרה של ירוק?",
+     "uses": []
+    }
+   ],
+   "n": 14,
+   "text": "סובבו גלגל מזל $300$ פעמים. דיאגרמת העיגול מתארת את תוצאות הסיבובים. בסך הכול $300$ סיבובים."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q15:pie_total(pie:qo)#g",
+       "tok": "120"
+      },
+      {
+       "fact": "q15:pie_total(pie:qo)#g",
+       "tok": "120"
+      }
+     ],
+     "prints": [
+      "q15:pie_total(pie:qo)#g"
+     ],
+     "text": "הוציאו כדור משקית אטומה $120$ פעמים (עם החזרה). דיאגרמת העיגול מתארת את התוצאות. הרכב השקית אינו ידוע. בסך הכול $120$ הוצאות."
+    }
+   ],
+   "figure": "q15_head",
+   "given_lines": [
+    "השלם = 120",
+    "הגזרה אדום: 25%",
+    "הגזרה כחול: 50%",
+    "הגזרה צהוב: 25%"
+   ],
+   "id": "q15",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q15a:sector_percent(sector:qo:b)#t"
+       ],
+       "text": "אמדו את ההסתברות להוצאת כדור כחול. כתבו כשבר עשרוני."
+      }
+     ],
+     "given_lines": [],
+     "id": "q15a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qo:b"
+       ],
+       "description": "האחוז של הגזרה כחול",
+       "id": "q15a:sector_percent(sector:qo:b)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "אמדו את ההסתברות להוצאת כדור כחול. כתבו כשבר עשרוני.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q15b:sector_count(sector:qo:a)#t"
+       ],
+       "text": "כמה הוצאות מייצגת הגזרה של אדום?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q15b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qo:a"
+       ],
+       "description": "הכמות בגזרה אדום",
+       "id": "q15b:sector_count(sector:qo:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה הוצאות מייצגת הגזרה של אדום?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q15c:sector_angle(sector:qo:c)#t"
+       ],
+       "text": "מהי הזווית המרכזית של הגזרה של צהוב?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q15c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qo:c"
+       ],
+       "description": "גודל הזווית של הגזרה צהוב",
+       "id": "q15c:sector_angle(sector:qo:c)#t",
+       "rel": "sector_angle",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "מהי הזווית המרכזית של הגזרה של צהוב?",
+     "uses": []
+    }
+   ],
+   "n": 15,
+   "text": "הוציאו כדור משקית אטומה $120$ פעמים (עם החזרה). דיאגרמת העיגול מתארת את התוצאות. הרכב השקית אינו ידוע. בסך הכול $120$ הוצאות."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q18:pie_total(pie:qr)#g",
+       "tok": "400"
+      },
+      {
+       "fact": "q18:pie_total(pie:qr)#g",
+       "tok": "400"
+      }
+     ],
+     "prints": [
+      "q18:pie_total(pie:qr)#g"
+     ],
+     "text": "מכונה בדוכן מחלקת כדורי גומי צבעוניים. הפעילו את המכונה $400$ פעמים. דיאגרמת העיגול מתארת את תוצאות ההפעלות. בסך הכול $400$ כדורים."
+    }
+   ],
+   "figure": "q18_head",
+   "given_lines": [
+    "השלם = 400",
+    "הגזרה צהוב: 162°",
+    "הגזרה סגול: 108°",
+    "הגזרה כתום: 90°"
+   ],
+   "id": "q18",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q18a:sector_percent(sector:qr:a)#t"
+       ],
+       "text": "אמדו את ההסתברות שהמכונה תוציא כדור צהוב. כתבו כשבר עשרוני."
+      }
+     ],
+     "given_lines": [],
+     "id": "q18a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qr:a"
+       ],
+       "description": "האחוז של הגזרה צהוב",
+       "id": "q18a:sector_percent(sector:qr:a)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "אמדו את ההסתברות שהמכונה תוציא כדור צהוב. כתבו כשבר עשרוני.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q18b:sector_count(sector:qr:b)#t"
+       ],
+       "text": "כמה כדורים מייצגת הגזרה של סגול?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q18b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qr:b"
+       ],
+       "description": "הכמות בגזרה סגול",
+       "id": "q18b:sector_count(sector:qr:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה כדורים מייצגת הגזרה של סגול?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "אחוז"
+        }
+       ],
+       "prints": [
+        "q18c:sector_percent(sector:qr:c)#t"
+       ],
+       "text": "איזה אחוז מתוצאות ההפעלות מייצגת הגזרה של כתום?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q18c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qr:c"
+       ],
+       "description": "האחוז של הגזרה כתום",
+       "id": "q18c:sector_percent(sector:qr:c)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "איזה אחוז מתוצאות ההפעלות מייצגת הגזרה של כתום?",
+     "uses": []
+    }
+   ],
+   "n": 18,
+   "text": "מכונה בדוכן מחלקת כדורי גומי צבעוניים. הפעילו את המכונה $400$ פעמים. דיאגרמת העיגול מתארת את תוצאות ההפעלות. בסך הכול $400$ כדורים."
+  }
+ ],
+ "sheet": "G7-T102/b",
+ "spec_version": "wspec/1"
+}

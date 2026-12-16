@@ -1,0 +1,963 @@
+{
+ "entities": [
+  {
+   "id": "bcirc:qd",
+   "kind": "build_circle",
+   "name": "qd"
+  },
+  {
+   "id": "num:1/2",
+   "kind": "number",
+   "value": "1/2"
+  },
+  {
+   "id": "num:100",
+   "kind": "number",
+   "value": "100"
+  },
+  {
+   "id": "num:2",
+   "kind": "number",
+   "value": "2"
+  },
+  {
+   "id": "num:3",
+   "kind": "number",
+   "value": "3"
+  },
+  {
+   "id": "num:4",
+   "kind": "number",
+   "value": "4"
+  },
+  {
+   "id": "num:5",
+   "kind": "number",
+   "value": "5"
+  },
+  {
+   "id": "pie:qc",
+   "kind": "pie",
+   "name": "qc"
+  },
+  {
+   "id": "pie:qdd",
+   "kind": "pie",
+   "name": "qdd"
+  },
+  {
+   "id": "pie:ql",
+   "kind": "pie",
+   "name": "ql"
+  },
+  {
+   "id": "sector:qc:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "פלסטיק",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qc:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "נייר",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qc:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "זכוכית",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qc:d",
+   "key": "d",
+   "kind": "sector",
+   "name": "מתכת",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qdd:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "ספרייה",
+   "pie": "pie:qdd"
+  },
+  {
+   "id": "sector:qdd:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "גינה קהילתית",
+   "pie": "pie:qdd"
+  },
+  {
+   "id": "sector:qdd:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "מועדונית",
+   "pie": "pie:qdd"
+  },
+  {
+   "id": "sector:ql:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "שני ימים",
+   "pie": "pie:ql"
+  },
+  {
+   "id": "sector:ql:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "שלושה ימים",
+   "pie": "pie:ql"
+  },
+  {
+   "id": "sector:ql:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "ארבעה ימים",
+   "pie": "pie:ql"
+  },
+  {
+   "id": "sector:ql:d",
+   "key": "d",
+   "kind": "sector",
+   "name": "חמישה ימים",
+   "pie": "pie:ql"
+  }
+ ],
+ "facts": [
+  {
+   "args": [
+    "pie:ql"
+   ],
+   "id": "q12:pie_total(pie:ql)#g",
+   "item": "q12",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "40"
+  },
+  {
+   "args": [
+    "sector:ql:a"
+   ],
+   "id": "q12:sector_value(sector:ql:a)#g",
+   "item": "q12",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "54"
+  },
+  {
+   "args": [
+    "sector:ql:b"
+   ],
+   "id": "q12:sector_value(sector:ql:b)#g",
+   "item": "q12",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "180"
+  },
+  {
+   "args": [
+    "sector:ql:c"
+   ],
+   "id": "q12:sector_value(sector:ql:c)#g",
+   "item": "q12",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "90"
+  },
+  {
+   "args": [
+    "sector:ql:d"
+   ],
+   "id": "q12:sector_value(sector:ql:d)#g",
+   "item": "q12",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "36"
+  },
+  {
+   "args": [
+    "sector:ql:b"
+   ],
+   "id": "q12a:sector_count(sector:ql:b)#t",
+   "item": "q12a",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:ql:a"
+   ],
+   "id": "q12b:sector_count(sector:ql:a)#t",
+   "item": "q12b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:ql:c"
+   ],
+   "id": "q12c:sector_percent(sector:ql:c)#t",
+   "item": "q12c",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qc"
+   ],
+   "id": "q3:pie_total(pie:qc)#g",
+   "item": "q3",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "150"
+  },
+  {
+   "args": [
+    "sector:qc:a"
+   ],
+   "id": "q3:sector_value(sector:qc:a)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "144"
+  },
+  {
+   "args": [
+    "sector:qc:b"
+   ],
+   "id": "q3:sector_value(sector:qc:b)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "108"
+  },
+  {
+   "args": [
+    "sector:qc:c"
+   ],
+   "id": "q3:sector_value(sector:qc:c)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "72"
+  },
+  {
+   "args": [
+    "sector:qc:d"
+   ],
+   "id": "q3:sector_value(sector:qc:d)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "36"
+  },
+  {
+   "args": [
+    "sector:qc:a"
+   ],
+   "id": "q3a:sector_percent(sector:qc:a)#t",
+   "item": "q3a",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qc:b"
+   ],
+   "id": "q3b:sector_count(sector:qc:b)#t",
+   "item": "q3b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qc:c"
+   ],
+   "id": "q3c:sector_percent(sector:qc:c)#t",
+   "item": "q3c",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qc:d"
+   ],
+   "id": "q3d:sector_count(sector:qc:d)#t",
+   "item": "q3d",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qdd"
+   ],
+   "id": "q4:pie_total(pie:qdd)#g",
+   "item": "q4",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "60"
+  },
+  {
+   "args": [
+    "sector:qdd:a"
+   ],
+   "id": "q4:sector_value(sector:qdd:a)#g",
+   "item": "q4",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "50"
+  },
+  {
+   "args": [
+    "sector:qdd:b"
+   ],
+   "id": "q4:sector_value(sector:qdd:b)#g",
+   "item": "q4",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "30"
+  },
+  {
+   "args": [
+    "sector:qdd:c"
+   ],
+   "id": "q4:sector_value(sector:qdd:c)#g",
+   "item": "q4",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "%",
+   "value": "20"
+  },
+  {
+   "args": [
+    "bcirc:qd"
+   ],
+   "id": "q4a:construct_pie(bcirc:qd)#t",
+   "item": "q4a",
+   "rel": "construct_pie",
+   "role": "to_construct",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qdd:b"
+   ],
+   "id": "q4b:sector_count(sector:qdd:b)#t",
+   "item": "q4b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  }
+ ],
+ "figures": [
+  {
+   "draws": [
+    "q12:sector_value(sector:ql:a)#g",
+    "q12:sector_value(sector:ql:b)#g",
+    "q12:sector_value(sector:ql:c)#g",
+    "q12:sector_value(sector:ql:d)#g"
+   ],
+   "entities": [
+    "pie:ql",
+    "sector:ql:a",
+    "sector:ql:b",
+    "sector:ql:c",
+    "sector:ql:d"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:ql:a",
+       "sector:ql:b",
+       "sector:ql:c",
+       "sector:ql:d"
+      ],
+      "part": "pie",
+      "pie": "pie:ql",
+      "start": 0,
+      "unit": "degree",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q12_head",
+   "scope": "q12"
+  },
+  {
+   "draws": [
+    "q3:sector_value(sector:qc:a)#g",
+    "q3:sector_value(sector:qc:b)#g",
+    "q3:sector_value(sector:qc:c)#g",
+    "q3:sector_value(sector:qc:d)#g"
+   ],
+   "entities": [
+    "pie:qc",
+    "sector:qc:a",
+    "sector:qc:b",
+    "sector:qc:c",
+    "sector:qc:d"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qc:a",
+       "sector:qc:b",
+       "sector:qc:c",
+       "sector:qc:d"
+      ],
+      "part": "pie",
+      "pie": "pie:qc",
+      "start": 0,
+      "unit": "degree",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q3_head",
+   "scope": "q3"
+  },
+  {
+   "draws": [],
+   "entities": [
+    "bcirc:qd"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "centre_dot": true,
+      "circle": "bcirc:qd",
+      "part": "build"
+     }
+    ]
+   },
+   "id": "q4_head",
+   "scope": "q4"
+  }
+ ],
+ "public_hash": "35cdcfe552de8d1218325fd8aecd9919fadead2b697960b6e48ad7ec17d51ce8",
+ "questions": [
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q3:pie_total(pie:qc)#g",
+       "tok": "150"
+      }
+     ],
+     "prints": [
+      "q3:pie_total(pie:qc)#g"
+     ],
+     "text": "לפניכם דיאגרמת עיגול (במעלות) המתארת את חלוקת המכלים שנאספו במוקד מחזור שכונתי לפי סוג החומר. בסך הכול $150$ מכלים."
+    }
+   ],
+   "figure": "q3_head",
+   "given_lines": [
+    "השלם = 150",
+    "הגזרה פלסטיק: 144°",
+    "הגזרה נייר: 108°",
+    "הגזרה זכוכית: 72°",
+    "הגזרה מתכת: 36°"
+   ],
+   "id": "q3",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "אחוז"
+        }
+       ],
+       "prints": [
+        "q3a:sector_percent(sector:qc:a)#t"
+       ],
+       "text": "איזה אחוז מכלל המכלים הם מכלי פלסטיק?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q3a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:a"
+       ],
+       "description": "האחוז של הגזרה פלסטיק",
+       "id": "q3a:sector_percent(sector:qc:a)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "איזה אחוז מכלל המכלים הם מכלי פלסטיק?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q3b:sector_count(sector:qc:b)#t"
+       ],
+       "text": "כמה מכלי נייר נאספו במוקד המחזור?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q3b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:b"
+       ],
+       "description": "הכמות בגזרה נייר",
+       "id": "q3b:sector_count(sector:qc:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה מכלי נייר נאספו במוקד המחזור?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "ובאחוזים"
+        }
+       ],
+       "prints": [
+        "q3c:sector_percent(sector:qc:c)#t"
+       ],
+       "text": "כתבו את השכיחות היחסית של מכלי הזכוכית כשבר מצומצם, כשבר עשרוני ובאחוזים."
+      }
+     ],
+     "given_lines": [],
+     "id": "q3c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:c"
+       ],
+       "description": "האחוז של הגזרה זכוכית",
+       "id": "q3c:sector_percent(sector:qc:c)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כתבו את השכיחות היחסית של מכלי הזכוכית כשבר מצומצם, כשבר עשרוני ובאחוזים.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q3d:sector_count(sector:qc:d)#t"
+       ],
+       "text": "כמה מכלי מתכת נאספו במוקד המחזור?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q3d",
+     "label": "ד",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:d"
+       ],
+       "description": "הכמות בגזרה מתכת",
+       "id": "q3d:sector_count(sector:qc:d)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה מכלי מתכת נאספו במוקד המחזור?",
+     "uses": []
+    }
+   ],
+   "n": 3,
+   "text": "לפניכם דיאגרמת עיגול (במעלות) המתארת את חלוקת המכלים שנאספו במוקד מחזור שכונתי לפי סוג החומר. בסך הכול $150$ מכלים."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "entity": "num:100",
+       "tok": "האחוזים"
+      },
+      {
+       "fact": "q4:sector_value(sector:qdd:a)#g",
+       "tok": "50"
+      },
+      {
+       "fact": "q4:sector_value(sector:qdd:b)#g",
+       "tok": "30"
+      },
+      {
+       "fact": "q4:sector_value(sector:qdd:c)#g",
+       "tok": "20"
+      },
+      {
+       "fact": "q4:pie_total(pie:qdd)#g",
+       "tok": "60"
+      }
+     ],
+     "prints": [
+      "q4:sector_value(sector:qdd:a)#g",
+      "q4:sector_value(sector:qdd:b)#g",
+      "q4:sector_value(sector:qdd:c)#g",
+      "q4:pie_total(pie:qdd)#g"
+     ],
+     "text": "בסקר מקומות התנדבות בקרב תלמידי שכבה ט׳ התקבלו האחוזים הבאים. הנתונים: ספרייה $50$%, גינה קהילתית $30$%, מועדונית $20$%. בסך הכול $60$ תלמידים."
+    }
+   ],
+   "figure": "q4_head",
+   "given_lines": [
+    "הגזרה ספרייה: 50%",
+    "הגזרה גינה קהילתית: 30%",
+    "הגזרה מועדונית: 20%",
+    "השלם = 60"
+   ],
+   "id": "q4",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "pie": "bcirc:qd/unit",
+         "tok": "האחוז"
+        }
+       ],
+       "prints": [
+        "q4a:construct_pie(bcirc:qd)#t"
+       ],
+       "text": "לפי האחוז הנתון, חשבו את הזווית המרכזית של כל גזרה וסרטטו את הגזרות בעיגול הריק שלפניכם. היעזרו במדחסה ובסרגל."
+      }
+     ],
+     "given_lines": [],
+     "id": "q4a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "bcirc:qd"
+       ],
+       "description": "בניית דיאגרמת העוגה",
+       "id": "q4a:construct_pie(bcirc:qd)#t",
+       "rel": "construct_pie",
+       "role": "to_construct"
+      }
+     ],
+     "task_type": "construct",
+     "text": "לפי האחוז הנתון, חשבו את הזווית המרכזית של כל גזרה וסרטטו את הגזרות בעיגול הריק שלפניכם. היעזרו במדחסה ובסרגל.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q4b:sector_count(sector:qdd:b)#t"
+       ],
+       "text": "כמה תלמידים התנדבו בגינה הקהילתית?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q4b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qdd:b"
+       ],
+       "description": "הכמות בגזרה גינה קהילתית",
+       "id": "q4b:sector_count(sector:qdd:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה תלמידים התנדבו בגינה הקהילתית?",
+     "uses": []
+    }
+   ],
+   "n": 4,
+   "text": "בסקר מקומות התנדבות בקרב תלמידי שכבה ט׳ התקבלו האחוזים הבאים. הנתונים: ספרייה $50$%, גינה קהילתית $30$%, מועדונית $20$%. בסך הכול $60$ תלמידים."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "entity": "num:2",
+       "tok": "שני"
+      },
+      {
+       "entity": "num:5",
+       "tok": "חמישה"
+      },
+      {
+       "fact": "q12:pie_total(pie:ql)#g",
+       "tok": "40"
+      }
+     ],
+     "prints": [
+      "q12:pie_total(pie:ql)#g"
+     ],
+     "text": "לפניכם דיאגרמת עיגול (במעלות) המתארת לכמה ימי מחנה קיץ נרשמו חניכי תנועת נוער (שני ימים עד חמישה ימים). בסך הכול $40$ חניכים."
+    }
+   ],
+   "figure": "q12_head",
+   "given_lines": [
+    "השלם = 40",
+    "הגזרה שני ימים: 54°",
+    "הגזרה שלושה ימים: 180°",
+    "הגזרה ארבעה ימים: 90°",
+    "הגזרה חמישה ימים: 36°"
+   ],
+   "id": "q12",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:3",
+         "tok": "שלושה"
+        }
+       ],
+       "prints": [
+        "q12a:sector_count(sector:ql:b)#t"
+       ],
+       "text": "מהו מספר ימי המחנה השכיח בקרב החניכים, וכמה חניכים נרשמו למספר ימים זה (גזרת שלושה ימים)?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q12a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:ql:b"
+       ],
+       "description": "הכמות בגזרה שלושה ימים",
+       "id": "q12a:sector_count(sector:ql:b)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "מהו מספר ימי המחנה השכיח בקרב החניכים, וכמה חניכים נרשמו למספר ימים זה (גזרת שלושה ימים)?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:2",
+         "tok": "לשני"
+        }
+       ],
+       "prints": [
+        "q12b:sector_count(sector:ql:a)#t"
+       ],
+       "text": "כמה חניכים נרשמו לשני ימים?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q12b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:ql:a"
+       ],
+       "description": "הכמות בגזרה שני ימים",
+       "id": "q12b:sector_count(sector:ql:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה חניכים נרשמו לשני ימים?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "אחוז"
+        },
+        {
+         "entity": "num:4",
+         "tok": "לארבעה"
+        },
+        {
+         "entity": "num:1/2",
+         "tok": "חציון"
+        }
+       ],
+       "prints": [
+        "q12c:sector_percent(sector:ql:c)#t"
+       ],
+       "text": "איזה אחוז מן החניכים נרשם לארבעה ימים, ומהו חציון מספר ימי המחנה של כלל החניכים? נמקו בקצרה."
+      }
+     ],
+     "given_lines": [],
+     "id": "q12c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:ql:c"
+       ],
+       "description": "האחוז של הגזרה ארבעה ימים",
+       "id": "q12c:sector_percent(sector:ql:c)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "איזה אחוז מן החניכים נרשם לארבעה ימים, ומהו חציון מספר ימי המחנה של כלל החניכים? נמקו בקצרה.",
+     "uses": []
+    }
+   ],
+   "n": 12,
+   "text": "לפניכם דיאגרמת עיגול (במעלות) המתארת לכמה ימי מחנה קיץ נרשמו חניכי תנועת נוער (שני ימים עד חמישה ימים). בסך הכול $40$ חניכים."
+  }
+ ],
+ "sheet": "G9-T110/a",
+ "spec_version": "wspec/1"
+}

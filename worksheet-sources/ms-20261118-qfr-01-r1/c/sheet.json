@@ -1,0 +1,1746 @@
+{
+ "package": "G9-T102",
+ "level": "c",
+ "grade": "כיתה ט׳",
+ "title": "נוסחת השורשים לט׳ רגילה: פתרון משוואות ריבועיות ומספר הפתרונות",
+ "subtitle": "הדיסקרימיננטה והפרבולה · מנקודות חיתוך לפונקציה וציר סימטריה · פרמטר · הוכחה וביקורת · חשבון מדויק עם שורש ובעיה מספרית",
+ "skill_version": "6.18-noam",
+ "built_at": "2026-11-18T13:18:40",
+ "source_hash": "0adda28bc51daba37bdd883057961a97c9172579f2db10126ba411a7f7c86c6f",
+ "questions": [
+  {
+   "id": "q1",
+   "n": 1,
+   "text": "נתונות שלוש פונקציות: $y=x^2−x+3$, $y=x^2−24x+144$, $y=x^2−12x−45$.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "פתרונות המשוואה הריבועית $a \\cdot x^2 + b \\cdot x + c = 0$ ($a \\neq 0$) כאשר $b^2 − 4 \\cdot a \\cdot c \\geq 0$ ניתנים על ידי נוסחת השורשים, ומתאימים לנקודות החיתוך של הפרבולה עם ציר ה־$x$."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "לכל אחת מהפונקציות חשבו את הביטוי שמתחת לשורש של המשוואה $y=0$, וקבעו בכמה נקודות גרף הפונקציה חותך את ציר ה־$x$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מספר נקודות החיתוך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מספר נקודות החיתוך",
+       "value": "0, 1, 2"
+      }
+     ],
+     "answer": "$−11$: לא חותך; $0$: נוגע בנקודה אחת; $324$: חותך בשתי נקודות"
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "מצאו את נקודות החיתוך של גרף הפונקציה $y=x^2−12x−45$ עם ציר ה־$x$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נקודות החיתוך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נקודות החיתוך",
+       "value": "(15,0), (-3,0)"
+      }
+     ],
+     "answer": "$(15, 0)$ וגם $(−3, 0)$"
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "מהי נקודת המגע של גרף הפונקציה $y=x^2−24x+144$ עם ציר ה־$x$?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נקודת המגע"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נקודת המגע",
+       "value": "(12,0)"
+      }
+     ],
+     "answer": "$(12, 0)$"
+    },
+    {
+     "id": "q1d",
+     "label": "ד",
+     "text": "לאיזו משלוש הפונקציות אי אפשר למצוא הצגת מכפלה $y=(x−t)(x−r)$? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפונקציה ללא הצגת מכפלה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפונקציה ללא הצגת מכפלה",
+       "value": "הראשונה"
+      }
+     ],
+     "answer": "לפונקציה $y=x^2−x+3$: דיסקרימיננטה שלילית פירושה שהפרבולה אינה חותכת את ציר ה־$x$, ובלי נקודות חיתוך אין הצגת מכפלה"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "n": 2,
+   "text": "גרף הפונקציה $y=x^2+b \\cdot x+c$ חותך את ציר ה־$x$ בנקודות $(−4, 0)$ וגם $(14, 0)$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "כתבו את הפונקציה בהצגת מכפלה, ולאחר מכן בהצגה הסטנדרטית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הצגת המכפלה והצגה הסטנדרטית"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הצגת המכפלה והצגה הסטנדרטית",
+       "value": "y=(x+4)(x-14); y=x^2-10x-56"
+      }
+     ],
+     "answer": "$y=(x+4)(x−14)$; $y=x^2−10x−56$"
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "מצאו את ציר הסימטריה של הפרבולה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ציר הסימטריה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ציר הסימטריה",
+       "value": "x=5"
+      }
+     ],
+     "answer": "$x=5$"
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "חשבו את ערך הפונקציה עבור $x=0$ ועבור $x=10$. מה מצאתם?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הערכים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הערכים",
+       "value": "-56, -56"
+      }
+     ],
+     "answer": "בשניהם $−56$: הערכים שווים"
+    },
+    {
+     "id": "q2d",
+     "label": "ד",
+     "text": "הסבירו בעזרת סעיף ב מדוע התוצאה של סעיף ג אינה מקרית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ההסבר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההסבר",
+       "value": "מרחקים שווים מציר הסימטריה"
+      }
+     ],
+     "answer": "$x=0$ וגם $x=10$ נמצאים במרחקים שווים משני צידי ציר הסימטריה $x=5$, והפרבולה סימטרית סביב צירה"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "n": 3,
+   "text": "ציר הסימטריה של פרבולה הוא $x=8$, ואחת מנקודות החיתוך שלה עם ציר ה־$x$ היא $(15, 0)$. הפרבולה מתאימה לפונקציה מהצורה $y=x^2+b \\cdot x+c$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "מצאו את נקודת החיתוך השנייה של הפרבולה עם ציר ה־$x$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נקודת החיתוך השנייה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נקודת החיתוך השנייה",
+       "value": "(1,0)"
+      }
+     ],
+     "answer": "המרחק מ־$15$ לציר $x=8$ הוא $7$, ולכן הנקודה השנייה היא $(1, 0)$"
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "כתבו את הפונקציה בהצגת מכפלה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הצגת המכפלה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הצגת המכפלה",
+       "value": "y=(x-1)(x-15)"
+      }
+     ],
+     "answer": "$y=(x−1)(x−15)$"
+    },
+    {
+     "id": "q3c",
+     "label": "ג",
+     "text": "כתבו את הפונקציה בהצגה הסטנדרטית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הצגה הסטנדרטית"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הצגה הסטנדרטית",
+       "value": "y=x^2-16x+15"
+      }
+     ],
+     "answer": "$y=x^2−16x+15$"
+    },
+    {
+     "id": "q3d",
+     "label": "ד",
+     "text": "בדקו שאכן מתקיים $\\f{−b}{2 \\cdot a}=8$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך האם הבדיקה הצליחה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם הבדיקה הצליחה",
+       "value": "כן"
+      }
+     ],
+     "answer": "$\\f{−(−16)}{2}=8$"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "n": 4,
+   "text": "נתונה הפונקציה $y=x^2+26x+m$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "כתבו את הביטוי שמתחת לשורש של המשוואה $y=0$ בעזרת $m$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הביטוי שמתחת לשורש"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הביטוי שמתחת לשורש",
+       "value": "676-4m"
+      }
+     ],
+     "answer": "$676−4m$"
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "לאילו ערכים של $m$ הפרבולה חותכת את ציר ה־$x$ בשתי נקודות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערכי m"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערכי m",
+       "value": "m<169"
+      }
+     ],
+     "answer": "$676−4m>0$, ולכן $m<169$"
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "לאיזה ערך של $m$ הפרבולה נוגעת בציר ה־$x$? מהי נקודת המגע?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נקודת המגע"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נקודת המגע",
+       "value": "m=169; (-13,0)"
+      }
+     ],
+     "answer": "$m=169$; המשוואה $x^2+26x+169=0$ נותנת $x=−13$, ולכן נקודת המגע היא $(−13, 0)$"
+    },
+    {
+     "id": "q4d",
+     "label": "ד",
+     "text": "לאילו ערכים של $m$ הפרבולה אינה חותכת את ציר ה־$x$ כלל?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערכי m"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערכי m",
+       "value": "m>169"
+      }
+     ],
+     "answer": "$m>169$"
+    },
+    {
+     "id": "q4e",
+     "label": "ה",
+     "text": "פתרו את המשוואה $y=0$ עבור $m=−27$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפתרונות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרונות",
+       "value": "x=1, x=-27"
+      }
+     ],
+     "answer": "$x^2+26x−27=0$; $x_1=1$, $x_2=−27$"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "n": 5,
+   "text": "ארבע משימות חשיבה על המשוואה הריבועית ועל הפרבולה.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "הראו בעזרת נוסחת השורשים שהממוצע של שני הפתרונות של משוואה ריבועית הוא $\\f{−b}{2 \\cdot a}$. מהי המשמעות הגרפית של התוצאה עבור הפרבולה $y=a \\cdot x^2+b \\cdot x+c$?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ממוצע הפתרונות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ממוצע הפתרונות",
+       "value": "-b/(2a)"
+      }
+     ],
+     "answer": "הסכום של $\\f{−b+\\sqrt{D}}{2a}$ ושל $\\f{−b−\\sqrt{D}}{2a}$ הוא $\\f{−2b}{2a}$, וחצי מהסכום הוא $\\f{−b}{2a}$; זהו ציר הסימטריה של הפרבולה — האמצע בין שתי נקודות החיתוך עם ציר ה־$x$"
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "הטענה: אם לפרבולה אין נקודות חיתוך עם ציר ה־$x$, אי אפשר לכתוב אותה בהצגת מכפלה. האם היא נכונה תמיד, לפעמים או אף פעם? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך תמיד, לפעמים או אף פעם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "תמיד, לפעמים או אף פעם",
+       "value": "תמיד"
+      }
+     ],
+     "answer": "תמיד: מהצגת מכפלה $y=a(x−t)(x−r)$ קוראים מיד את נקודות החיתוך $(t, 0)$ וגם $(r, 0)$; כשאין חיתוכים אין מכפלה כזו"
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "כתבו משוואה ריבועית ששני פתרונותיה שליליים, ומשוואה ריבועית ששני פתרונותיה חיוביים. פתרו את שתיהן.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך שתי משוואות לדוגמה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "שתי משוואות לדוגמה",
+       "value": "x^2+16x+60=0, x^2-16x+60=0"
+      }
+     ],
+     "answer": "למשל $x^2+16x+60=0$ — הפתרונות $−6$ וגם $−10$; וגם $x^2−16x+60=0$ — הפתרונות $10$ וגם $6$. כל זוג נכון מתאים"
+    },
+    {
+     "id": "q5d",
+     "label": "ד",
+     "text": "פתרו כל אחת מהמשוואות הבאות בדרך היעילה ביותר, וכתבו איזו דרך בחרתם: $(x−2)^2=121$, $x^2+12x+11=0$, $3x^2+2x+1=0$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הדרכים והפתרונות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הדרכים והפתרונות",
+       "value": "שורש: 13, -9; פירוק: -1, -11; אין פתרון"
+      }
+     ],
+     "answer": "הוצאת שורש: $x−2=\\pm 11$, ולכן $x_1=13$, $x_2=−9$; פירוק של תלת־איבר: $(x+1)(x+11)=0$, ולכן $x_1=−1$, $x_2=−11$; נוסחת השורשים מראה שאין פתרון: הביטוי הוא $4−12=−8$"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "n": 6,
+   "text": "נתונה המשוואה $x^2−6x−2=0$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "הראו בהצבה שהערך $x=3+\\sqrt{11}$ הוא פתרון של המשוואה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך האם ההצבה נותנת 0"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם ההצבה נותנת 0",
+       "value": "כן"
+      }
+     ],
+     "answer": "$(3+\\sqrt{11})^2−6(3+\\sqrt{11})−2=20+6\\sqrt{11}−18−6\\sqrt{11}−2=0$"
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "מהו הפתרון השני של המשוואה? בדקו את תשובתכם בהצבה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפתרון השני"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרון השני",
+       "value": "x=3-sqrt11"
+      }
+     ],
+     "answer": "$x=3−\\sqrt{11}$; $(3−\\sqrt{11})^2−6(3−\\sqrt{11})−2=20−6\\sqrt{11}−18+6\\sqrt{11}−2=0$"
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "פתרו בעזרת נוסחת השורשים: $x^2−6x+7=0$. כתבו את הפתרונות בצורה מדויקת וגם מעוגלים לשתי ספרות אחרי הנקודה העשרונית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפתרונות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרונות",
+       "value": "x=4.41, x=1.59"
+      }
+     ],
+     "answer": "$x_1=\\f{6 + \\sqrt{8}}{2}=3+\\sqrt{2}$, $x_2=\\f{6 − \\sqrt{8}}{2}=3−\\sqrt{2}$ בקירוב: $x_1 \\approx 4.41$, $x_2 \\approx 1.59$"
+    },
+    {
+     "id": "q6d",
+     "label": "ד",
+     "text": "נתון שהערך $x=5+\\sqrt{3}$ הוא פתרון של המשוואה $x^2−10x+c=0$. מצאו את $c$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הערך של c"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הערך של c",
+       "value": "c=22"
+      }
+     ],
+     "answer": "$(5+\\sqrt{3})^2−10(5+\\sqrt{3})+c=0$ נותן $−22+c=0$, ולכן $c=22$"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "n": 7,
+   "text": "דנה פתרה את המשוואה $x^2−14x−15=0$. היא כתבה $x_{1,2}=\\f{14 \\pm \\sqrt{256}}{2}=\\f{14 \\pm 16}{2}$, קיבלה $x_1=15$, ואת הפתרון השני כתבה כך: $x_2=14−16=−2$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q7a",
+     "label": "א",
+     "text": "הציבו $x=−2$ במשוואה. האם מתקבל $0$?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מה מתקבל בהצבה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מה מתקבל בהצבה",
+       "value": "17; לא"
+      }
+     ],
+     "answer": "לא: מתקבל $4+28−15=17$, ולא $0$"
+    },
+    {
+     "id": "q7b",
+     "label": "ב",
+     "text": "מהי הטעות של דנה?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הטעות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הטעות",
+       "value": "השמטת החילוק במכנה"
+      }
+     ],
+     "answer": "דנה לא חילקה את המונה במכנה $2 \\cdot a$ בכלל: היא כתבה $x_2=14−16=−2$ בלי לחלק; החישוב הנכון הוא $x_2=\\f{14−16}{2}=−1$"
+    },
+    {
+     "id": "q7c",
+     "label": "ג",
+     "text": "כתבו את שני הפתרונות הנכונים של המשוואה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפתרונות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרונות",
+       "value": "x=15, x=-1"
+      }
+     ],
+     "answer": "$x_1=15$, $x_2=−1$"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "n": 8,
+   "text": "סכומם של שני מספרים חיוביים הוא $23$, וסכום הריבועים שלהם הוא $265$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q8a",
+     "label": "א",
+     "text": "סמנו את אחד המספרים ב־$x$. הביעו באמצעות $x$ את המספר השני, וכתבו משוואה המתאימה לנתונים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך המשוואה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המשוואה",
+       "value": "x^2+(23-x)^2=265"
+      }
+     ],
+     "answer": "המספר השני הוא $23−x$; $x^2+(23−x)^2=265$"
+    },
+    {
+     "id": "q8b",
+     "label": "ב",
+     "text": "כתבו את המשוואה בצורה $a \\cdot x^2 + b \\cdot x + c = 0$ ופתרו אותה בעזרת נוסחת השורשים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפתרונות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפתרונות",
+       "value": "x=12, x=11"
+      }
+     ],
+     "answer": "$2x^2−46x+264=0$, ואחרי חילוק ב־$2$: $x^2−23x+132=0$; $x_1=12$, $x_2=11$"
+    },
+    {
+     "id": "q8c",
+     "label": "ג",
+     "text": "מהם שני המספרים? האם שני הפתרונות מתאימים לבעיה? הסבירו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך שני המספרים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "שני המספרים",
+       "value": "11, 12"
+      }
+     ],
+     "answer": "$11$ ו־$12$; כן: $x=12$ נותן את הזוג $12$ ו־$11$, וגם $x=11$ נותן את אותו זוג"
+    },
+    {
+     "id": "q8d",
+     "label": "ד",
+     "text": "מהו הקשר בין הפתרונות שמצאתם לבין גרף הפונקציה $y=x^2−23x+132$?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נקודות החיתוך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נקודות החיתוך",
+       "value": "(11,0), (12,0)"
+      }
+     ],
+     "answer": "הם שיעורי ה־$x$ של נקודות החיתוך של גרף הפונקציה עם ציר ה־$x$: $(11, 0)$ וגם $(12, 0)$"
+    }
+   ]
+  }
+ ],
+ "figures": [],
+ "curriculum": {
+  "grade": "9",
+  "track": "ט_רגילה",
+  "topic": "quad_func_and_eq",
+  "unit": "פונקציות ריבועיות ופתרון משוואות ריבועיות",
+  "position": 33,
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   }
+  ]
+ }
+}

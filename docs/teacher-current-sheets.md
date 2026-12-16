@@ -19,7 +19,7 @@ For the 51 PDFs with measured manifests, the existing answer maps were reused. T
 
 ## Editable Word coverage
 
-The [Word source notes](../tools/teacher-word-content/README.md) describe the verified source files and the answer supplements. The browser check exported all 576 sheets across the 158 topics. The documents contained 71,462 native math expressions, including 3,633 fractions, 3,151 powers and 878 radicals. All 5,268 questions can also be selected individually. When the chosen exercise cites an unselected prerequisite, a short statement of the cited result or method supplies the context. When both are selected, the reference follows the new numbering.
+The [576 worksheet sources](../worksheet-sources/README.md) are indexed by [PDF ID and SHA-256](../worksheet-sources/manifest.json). All 576 rebuilt PDFs matched their publication hashes. The [Word source notes](../tools/teacher-word-content/README.md) describe the verified source files and the separate print indexes. The browser check exported all 576 sheets across the 158 topics. The documents contained 71,462 native math expressions, including 3,633 fractions, 3,151 powers and 878 radicals. All 5,268 questions can also be selected individually. When the chosen exercise cites an unselected prerequisite, a short statement of the cited result or method supplies the context. When both are selected, the reference follows the new numbering.
 
 ## Reproduction
 

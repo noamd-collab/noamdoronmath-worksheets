@@ -1,0 +1,355 @@
+{
+ "dialect": "wspec-pie-svg/1",
+ "display_items": [
+  {
+   "elements": [
+    "e0001"
+   ],
+   "id": "d001",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qf:a"
+   }
+  },
+  {
+   "elements": [
+    "e0002"
+   ],
+   "id": "d002",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qf:b"
+   }
+  },
+  {
+   "elements": [
+    "e0003"
+   ],
+   "id": "d003",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qf:c"
+   }
+  },
+  {
+   "elements": [
+    "e0004"
+   ],
+   "id": "d004",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qf:d"
+   }
+  },
+  {
+   "elements": [
+    "e0005"
+   ],
+   "id": "d005",
+   "role": "pie_outline",
+   "source": {
+    "entity": "pie:qf"
+   }
+  },
+  {
+   "elements": [
+    "e0006"
+   ],
+   "id": "d006",
+   "role": "leader_line",
+   "source": {
+    "entity": "sector:qf:d"
+   }
+  },
+  {
+   "elements": [
+    "e0007"
+   ],
+   "id": "d007",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qf:a"
+   },
+   "text": "הרפתקאות"
+  },
+  {
+   "elements": [
+    "e0008"
+   ],
+   "id": "d008",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qf:a",
+    "fact": "q6:sector_value(sector:qf:a)#g"
+   },
+   "text": "144°"
+  },
+  {
+   "elements": [
+    "e0009"
+   ],
+   "id": "d009",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qf:b"
+   },
+   "text": "מדע"
+  },
+  {
+   "elements": [
+    "e0010"
+   ],
+   "id": "d010",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qf:b",
+    "fact": "q6:sector_value(sector:qf:b)#g"
+   },
+   "text": "108°"
+  },
+  {
+   "elements": [
+    "e0011"
+   ],
+   "id": "d011",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qf:c"
+   },
+   "text": "שירה"
+  },
+  {
+   "elements": [
+    "e0012"
+   ],
+   "id": "d012",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qf:c",
+    "fact": "q6:sector_value(sector:qf:c)#g"
+   },
+   "text": "72°"
+  },
+  {
+   "elements": [
+    "e0013"
+   ],
+   "id": "d013",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qf:d"
+   },
+   "text": "היסטוריה"
+  },
+  {
+   "elements": [
+    "e0014"
+   ],
+   "id": "d014",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qf:d",
+    "fact": "q6:sector_value(sector:qf:d)#g"
+   },
+   "text": "36°"
+  }
+ ],
+ "elements": {
+  "e0001": {
+   "item": "d001",
+   "tag": "path"
+  },
+  "e0002": {
+   "item": "d002",
+   "tag": "path"
+  },
+  "e0003": {
+   "item": "d003",
+   "tag": "path"
+  },
+  "e0004": {
+   "item": "d004",
+   "tag": "path"
+  },
+  "e0005": {
+   "item": "d005",
+   "tag": "circle"
+  },
+  "e0006": {
+   "item": "d006",
+   "tag": "path"
+  },
+  "e0007": {
+   "item": "d007",
+   "tag": "text"
+  },
+  "e0008": {
+   "item": "d008",
+   "tag": "text"
+  },
+  "e0009": {
+   "item": "d009",
+   "tag": "text"
+  },
+  "e0010": {
+   "item": "d010",
+   "tag": "text"
+  },
+  "e0011": {
+   "item": "d011",
+   "tag": "text"
+  },
+  "e0012": {
+   "item": "d012",
+   "tag": "text"
+  },
+  "e0013": {
+   "item": "d013",
+   "tag": "text"
+  },
+  "e0014": {
+   "item": "d014",
+   "tag": "text"
+  }
+ },
+ "engine": "wspec-render-pie/1.0.0",
+ "family": "pie_chart",
+ "figure": "q6_head",
+ "objects": {
+  "pie:qf": {
+   "kind": "pie",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0005",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    },
+    {
+     "element": "e0011",
+     "span": "whole"
+    },
+    {
+     "element": "e0012",
+     "span": "whole"
+    },
+    {
+     "element": "e0013",
+     "span": "whole"
+    },
+    {
+     "element": "e0014",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qf:a": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qf:b": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qf:c": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0011",
+     "span": "whole"
+    },
+    {
+     "element": "e0012",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qf:d": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0013",
+     "span": "whole"
+    },
+    {
+     "element": "e0014",
+     "span": "whole"
+    }
+   ]
+  }
+ },
+ "public_hash": "2832cde661d327b50b95488a3909b965108ff19595bc4b3946ce3508b2cac516",
+ "settings_hash": "cf970a73a0584c27132244c644a224d491552661735fd8e22005058a8137463c"
+}

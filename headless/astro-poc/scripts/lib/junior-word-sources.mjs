@@ -1,130 +1,140 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const shaPattern = /^[a-f0-9]{64}$/;
+function checked(path, digest) {
+  const bytes = readFileSync(path);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, path + ': worksheet source changed');
+  return bytes;
+}
 
-function sectionFigure(question, supplement) {
-  if (!question.figureSha256) return [];
-  // A full-width crop includes prose and equations. Only reuse a tightly
-  // measured diagram, or a reviewed subregion of the matching PDF page.
-  const crop = question.figureCrops[0];
-  if (crop.w < 1) {
-    assert.ok(question.figureIds.length && crop.w > 0);
-    const sha256 = question.figureSha256;
-    assert.match(sha256, shaPattern);
-    return [{ url: '/noam-ai/section-figures/' + sha256 + '.jpg', sha256, displayWidthPx: Math.round(794 * crop.w) }];
+// In the print-only packages the catalog pins the question index. Check the
+// normalized questions against that index as well as the complete source hash.
+function checkPrintIndex(rows, questions) {
+  if (Object.hasOwn(rows[0], 'prompt')) {
+    const parts = questions.flatMap(q => q.items.map(item => ({
+      id: String(q.n) + item.label, stem: q.text, prompt: item.text,
+    })));
+    assert.deepEqual(rows.map(({ id, stem, prompt }) => ({ id, stem, prompt })), parts);
+    return;
   }
-  const isolated = supplement.diagrams?.[question.q];
-  if (isolated === null) return []; // reviewed text-only region
-  assert.ok(isolated, 'Missing isolated Word diagram');
-  const { box, sha256 } = isolated;
-  assert.match(sha256, shaPattern);
-  assert.ok(box.w > 0 && box.w < 1 && box.h > 0 && box.x >= 0 && box.x + box.w <= 1);
-  // Allow one pixel of padding on the A4 page at 96 dpi.
-  assert.ok(question.figureCrops.some(c => c.page === box.page && box.y >= c.y - .001 && box.y + box.h <= c.y + c.h + .001));
-  return [{ url: '/teachers/word-figures/' + sha256 + '.png', sha256, displayWidthPx: Math.round(794 * box.w) }];
+  assert.equal(rows.length, questions.length);
+  for (const [index, row] of rows.entries()) {
+    const question = questions[index];
+    assert.equal(row.number ?? row.n, question.n);
+    assert.equal(row.stem, question.text);
+    assert.deepEqual(row.items.map(item => item.text ?? item), question.items.map(item => item.text));
+    assert.deepEqual(row.table ?? null, question.table ?? null);
+  }
 }
 
-function sectionPrompt(question, supplement) {
-  const { q, stem } = question;
-  const lines = stem.split('\n');
-  const count = supplement.exampleLines?.[q];
-  const example = count ? { title: lines.shift(), lines: lines.splice(0, count) } : supplement.examples?.[q];
-  const text = lines.shift();
-  assert.ok(text?.trim());
-  const rows = supplement.tableRows?.[q];
-  assert.equal(lines.length, rows ? rows + 1 : 0, 'Unexpected Word stem structure');
-  const table = rows ? { head: lines.shift().split(' | '), rows: lines.map(line => line.split(' | ')) } : undefined;
-  return { text, example, table, figures: sectionFigure(question, supplement) };
-}
-
-function nativePrompt(question, source, folder, publicDir) {
-  const { text, example, table } = question;
-  const figures = (source.figures || []).filter(f => f.question === question.id).map(f => {
-    assert.match(f.svg, /^figures\/[A-Za-z0-9_-]+\.svg$/);
-    const url = folder + '/' + f.svg;
-    return { url, sha256: sha(readFileSync(join(publicDir, url))), displayWidthPx: Math.round(f.view.width_px) };
-  });
-  return { text, example, table, figures };
-}
-
-function loadPrompts(publicDir, sheet, level, supplement) {
-  const { pdfId, editionId, grade, topicId } = sheet;
-  const section = join(publicDir, 'noam-ai/section-chat', pdfId + '.json');
-  const isSection = existsSync(section);
-  const identity = read(isSection ? section : join(publicDir, 'noam-ai/manifests', pdfId + '.json'));
-  assert.deepEqual([identity.grade, identity.topicId, identity.level, identity.editionId], [grade, topicId, level.key, editionId], pdfId);
-  if (isSection) {
-    assert.equal(identity.pdfId, pdfId);
-    assert.equal(identity.pdfSha256, level.pdfSha256);
-    assert.equal(identity.sourceSha256, level.sourceSha256);
+export function loadJuniorSource(directory, entry, level) {
+  assert.match(entry.editionId, /^[a-zA-Z0-9_-]+$/);
+  assert.match(entry.level, /^[abc]$/);
+  const folder = entry.editionId + '/' + entry.level;
+  assert.equal(entry.source, folder + '/sheet.json');
+  assert.equal(entry.pdfSha256, level.pdfSha256);
+  assert.equal(entry.verification.rebuiltPdfSha256, level.pdfSha256, 'Unverified junior PDF rebuild');
+  assert.match(entry.verification.proofSha256, shaPattern);
+  const source = JSON.parse(checked(join(directory, entry.source), entry.sourceSha256));
+  assert.equal(source.skill_version, '6.18-noam');
+  assert.equal(source.level, level.key);
+  assert.equal(source.questions.length, entry.questions);
+  assert.equal(source.questions.reduce((sum, q) => sum + q.items.length, 0), entry.parts);
+  if (entry.registeredSource) {
+    assert.equal(entry.registeredSource, folder + '/registered.json');
+    assert.equal(entry.registeredSourceSha256, level.sourceSha256);
+    checkPrintIndex(JSON.parse(checked(join(directory, entry.registeredSource), level.sourceSha256)), source.questions);
+    assert.equal(source.grade, String(entry.grade));
   } else {
-    assert.equal(identity.pdfHash, pdfId);
-    assert.equal(identity.sourceSha256, level.pdfSha256);
-    assert.equal(identity.sourceNativeExportSha256, level.nativeExportSha256);
-    assert.equal(identity.nativeExportSha256, supplement.promptSha256);
-    assert.match(identity.nativeExportUrl, /^\/noam-ai\/native\/[A-Za-z0-9_-]+\/[abc]\/noam-ai\.json$/);
+    assert.equal(entry.sourceSha256, level.sourceSha256, 'Unverified junior source');
+    assert.equal(source.curriculum.grade, String(entry.grade));
+    assert.match(entry.verification.htmlSha256, shaPattern);
   }
-  const bytes = readFileSync(isSection ? section : join(publicDir, identity.nativeExportUrl));
-  assert.equal(sha(bytes), supplement.promptSha256, pdfId + ': Word prompts changed');
-  const source = isSection ? identity : JSON.parse(bytes);
-  return source.questions.map(question => ({
-    q: question.q ?? question.label, items: question.items,
-    ...(isSection ? sectionPrompt(question, supplement) : nativePrompt(question, source, dirname(identity.nativeExportUrl), publicDir)),
-  }));
+  for (const [path, hash] of Object.entries(entry.assets || {})) {
+    assert.match(path, /^(?:figures\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:svg|png|json)|wspec\/public_spec\.json)$/);
+    checked(join(directory, folder, path), hash);
+  }
+  for (const figure of source.figures) {
+    assert.ok(source.questions.some(q => q.id === figure.question), 'Unowned worksheet drawing');
+    assert.match(entry.assets?.[figure.png ?? figure.svg], shaPattern);
+  }
+  return source;
 }
 
-// Reuse the published questions. The reviewed supplements contain the printed
-// answers, layout boundaries and only what the public prompt files omit.
+function wordFigures(source, question, entry) {
+  const figures = source.figures.filter(f => f.question === question.id);
+  const section = entry.sectionImages?.[question.n];
+  if (section) {
+    // Some sections show several adjacent drawings in one measured PDF crop.
+    assert.ok(figures.length > 0);
+    assert.deepEqual(section.ids, figures.map(f => f.id));
+    assert.match(section.sha256, shaPattern);
+    assert.ok(section.displayWidthPx > 0);
+    const { sha256, displayWidthPx } = section;
+    return [{ url: '/noam-ai/section-figures/' + sha256 + '.jpg', sha256, displayWidthPx }];
+  }
+  return figures.map(f => {
+    if (entry.registeredSource) {
+      const { page, x, y, w, h } = f.box;
+      assert.ok(page >= 1 && page <= entry.verification.pages);
+      assert.ok(x >= 0 && y >= 0 && w > 0 && w < 1 && h > 0 && x + w <= 1 && y + h <= 1);
+      const sha256 = entry.assets[f.png];
+      return { url: '/teachers/word-figures/' + sha256 + '.png', sha256, displayWidthPx: Math.round(794 * w) };
+    }
+    const url = '/noam-ai/native/' + source.package + '/' + source.level + '/' + f.svg;
+    return { url, sha256: entry.assets[f.svg], displayWidthPx: Math.round(f.view.width_px) };
+  });
+}
+
+// The checked-in worksheets are the only source of prompts, examples, tables
+// and answers. Only the selected question and its artwork reach the browser.
 export function buildJuniorWordSheets(app, catalog) {
-  const directory = join(app, '../../tools/teacher-word-content/junior');
-  const publicDir = join(app, 'public');
-  const contexts = read(join(directory, 'context.json'));
+  const directory = join(app, '../../worksheet-sources');
+  const manifest = read(join(directory, 'manifest.json'));
+  assert.equal(manifest.schemaVersion, 1);
+  const contexts = read(join(app, '../../tools/teacher-word-content/junior/context.json'));
   const registry = read(join(app, '../catalog/worksheet-editions.v1.json'));
   const editions = new Map(registry.editions.flatMap(e => e.levels.map(level => [level.pdfId, { edition: e, level }])));
   const result = {};
-  for (const { grade, topics } of catalog.grades.filter(g => [7, 8, 9].includes(g.grade))) {
-    const supplements = read(join(directory, 'grade-' + grade + '.json'));
+  for (const { grade, topics } of catalog.grades) {
     for (const topic of topics) for (const meta of topic.sheets.filter(s => s.juniorEdition)) {
       const { pdfId } = meta;
-      const supplement = supplements[pdfId];
-      assert.ok(supplement && !result[pdfId], pdfId + ': missing or duplicate junior source');
-      delete supplements[pdfId];
+      const entry = manifest.sheets[pdfId];
+      assert.ok(entry && !result[pdfId], pdfId + ': missing or duplicate junior source');
       const { edition, level } = editions.get(pdfId);
-      const sheet = read(join(publicDir, 'teachers/sheets', pdfId + '.json'));
+      const sheet = read(join(app, 'public/teachers/sheets', pdfId + '.json'));
       const key = [grade, topic.id, meta.level, meta.editionId];
       assert.deepEqual([edition.grade, edition.topicId, level.key, edition.editionId], key, pdfId);
-      assert.deepEqual([sheet.grade, sheet.topicId, sheet.level, sheet.editionId], key, pdfId);
+      for (const record of [entry, sheet]) {
+        assert.deepEqual([record.grade, record.topicId, record.level, record.editionId], key, pdfId);
+      }
       assert.ok(sheet.juniorEdition && sheet.pdfId === pdfId);
-      assert.match(supplement.proofSha256, shaPattern);
-      assert.equal(supplement.sourceSha256, level.sourceSha256);
-      for (const hash of [meta.expectedSha256, sheet.sourceSha256, sheet.answerSourceSha256, supplement.pdfSha256]) {
+      assert.equal(entry.verification.pages, sheet.pageCount);
+      for (const hash of [meta.expectedSha256, sheet.sourceSha256, sheet.answerSourceSha256]) {
         assert.equal(hash, level.pdfSha256, pdfId + ': Word PDF or answers changed');
       }
-      const prompts = loadPrompts(publicDir, sheet, level, supplement);
-      const numbers = prompts.map(p => p.q);
-      assert.deepEqual(numbers, Object.keys(supplement.answers).map(Number), pdfId);
+      const source = loadJuniorSource(directory, entry, level);
+      assert.equal(source.package, edition.nativePrefix);
+      const numbers = source.questions.map(p => p.n);
       assert.deepEqual(numbers, sheet.questions.map(p => p.q), pdfId);
       assert.deepEqual(numbers, sheet.answerMap.questions.map(p => p.q), pdfId);
       const questions = {};
-      for (const { q, text, example, table, figures, items } of prompts) {
+      for (const prompt of source.questions) {
+        const { n: q, text, example, table, items } = prompt;
         const id = pdfId + ':' + q;
-        const answers = supplement.answers[q];
-        assert.deepEqual(items.map(p => p.part ?? p.label), Object.keys(answers), id);
+        assert.ok(text.trim() && !questions[q], id);
+        const figures = wordFigures(source, prompt, entry);
+        assert.equal(Boolean(prompt.figure), figures.length > 0, id + ': diagram coverage');
         const question = {
           id, q, grade, topic: topic.title, levelLabel: meta.levelLabel,
           text, ...(example && { example }), ...(table && { table: { kind: 'data', direction: 'rtl', ...table } }),
           ...(figures.length === 1 ? { figure: figures[0] } : figures.length ? { figures } : {}),
-          items: items.map(p => {
-            const label = p.part ?? p.label;
-            return { label, text: p.text, answer: answers[label] };
-          }),
+          items: items.map(({ label, text, answer }) => ({ label, text, answer })),
         };
-        // Standalone selections need only the cited result, never an extra exercise.
         const prose = [text, ...items.map(p => p.text), ...(table?.rows.flat() || [])].join('\n');
         for (const match of prose.matchAll(/שאלה\s+(\d+)/g)) {
           const n = Number(match[1]);
@@ -137,7 +147,7 @@ export function buildJuniorWordSheets(app, catalog) {
       }
       result[pdfId] = { sourceSha256: level.pdfSha256, answerSourceSha256: level.pdfSha256, questions };
     }
-    assert.deepEqual(Object.keys(supplements), [], 'Inactive Word supplements');
   }
+  assert.deepEqual(new Set(Object.keys(result)), new Set(Object.keys(manifest.sheets)), 'Inactive Word sources');
   return result;
 }

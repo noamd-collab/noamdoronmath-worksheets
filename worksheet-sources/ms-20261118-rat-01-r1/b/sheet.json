@@ -1,0 +1,2463 @@
+{
+ "package": "G8-T94",
+ "level": "b",
+ "grade": "כיתה ח׳",
+ "title": "יחס וחלוקה ביחס נתון, פרופורציה ויחס ישר וקנה מידה",
+ "subtitle": "יחסים משולשים ושבריים, פרופורציות אלגבריות וקנה מידה בהקטנה ובהגדלה",
+ "skill_version": "6.18-noam",
+ "built_at": "2026-11-16T23:17:17",
+ "source_hash": "0c2e74f9e6fa8bde52e29b4045e088c75fd3334dd5057069f41c58b19d355f65",
+ "questions": [
+  {
+   "id": "q1",
+   "n": 1,
+   "text": "צמצמו כל אחד מן היחסים הבאים ליחס בין מספרים שלמים קטנים ככל האפשר (שימו לב ליחידות ולשברים).",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "יחס בין שני גדלים חיוביים $a$ ו־$b$ נכתב $a : b$ או $\\f{a}{b}$, ואינו משתנה כאשר כופלים או מחלקים את שני איבריו באותו מספר חיובי."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "צמצמו את היחס שבין $\\f{3}{4}$ לבין $\\f{5}{8}$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס המצומצם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס המצומצם",
+       "value": "6:5"
+      }
+     ],
+     "answer": "$6∶5$"
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "צמצמו את היחס שבין $1.6$ לבין $0.6$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס המצומצם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס המצומצם",
+       "value": "8:3"
+      }
+     ],
+     "answer": "$8∶3$"
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "בטאו באותה יחידת מידה וצמצמו: $400$ גרם ל־$2$ ק״ג.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס המצומצם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס המצומצם",
+       "value": "1:5"
+      }
+     ],
+     "answer": "$1∶5$"
+    },
+    {
+     "id": "q1d",
+     "label": "ד",
+     "text": "בטאו בדקות וצמצמו: $45$ דקות ל־$1.5$ שעות.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס המצומצם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס המצומצם",
+       "value": "1:2"
+      }
+     ],
+     "answer": "$1∶2$"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "n": 2,
+   "text": "שלוש כיתות בשכבה ח׳ אספו יחד $360$ בקבוקים למחזור ביחס $2∶3∶4$ (כיתה ח׳1 : ח׳2 : ח׳3).",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "כמה בקבוקים אספה כל אחת משלוש הכיתות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך בקבוקים בח׳1",
+      "הערך בקבוקים בח׳2",
+      "הערך בקבוקים בח׳3"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בקבוקים בח׳1",
+       "value": "80"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בקבוקים בח׳2",
+       "value": "120"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בקבוקים בח׳3",
+       "value": "160"
+      }
+     ],
+     "answer": "ח׳ $1$: $80$, ח׳ $2$: $120$, ח׳ $3$: $160$"
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "איזה חלק (כשבר מצומצם) מכלל הבקבוקים אספה כיתה ח׳2?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך חלקה של ח׳2"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "חלקה של ח׳2",
+       "value": "1/3"
+      }
+     ],
+     "answer": "$\\f{1}{3}$"
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "למחרת אספה כיתה ח׳1 עוד $20$ בקבוקים (ושאר הכיתות נותרו ללא שינוי). מהו היחס המצומצם החדש בין ח׳1 לבין ח׳3?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס החדש בין ח׳1 לח׳3"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס החדש בין ח׳1 לח׳3",
+       "value": "5:8"
+      }
+     ],
+     "answer": "$5∶8$"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "n": 3,
+   "text": "הזוויות הפנימיות במשולש מתייחסות זו לזו ביחס $2∶3∶5$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "מהו סכום הזוויות הפנימיות במשולש, ומהו גודלה של כל אחת משלוש הזוויות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הזווית הקטנה",
+      "הערך הזווית האמצעית",
+      "הערך הזווית הגדולה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מעלות",
+       "what": "הזווית הקטנה",
+       "value": "36"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מעלות",
+       "what": "הזווית האמצעית",
+       "value": "54"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מעלות",
+       "what": "הזווית הגדולה",
+       "value": "90"
+      }
+     ],
+     "answer": "סכום הזוויות $180°$; הזוויות הן $36°$, $54°$, $90°$"
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "סווגו את המשולש לפי זוויותיו (חד־זוויות, ישר־זווית או קהה־זווית). נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך סוג המשולש"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "סוג המשולש",
+       "value": "ישר־זווית"
+      }
+     ],
+     "answer": "משולש ישר־זווית (אחת הזוויות היא $90°$)"
+    },
+    {
+     "id": "q3c",
+     "label": "ג",
+     "text": "מהו היחס המצומצם בין הזווית הקטנה ביותר לבין סכום שתי הזוויות האחרות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס המצומצם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס המצומצם",
+       "value": "1:4"
+      }
+     ],
+     "answer": "$1∶4$"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "n": 4,
+   "text": "בקופסת כדורים בצבעים אדום וכחול היחס בין מספר הכדורים האדומים לכחולים הוא $4∶7$. מספר הכדורים הכחולים גדול ב־$18$ ממספר הכדורים האדומים.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "בכמה ״חלקי יחס״ גדול מספר הכדורים הכחולים ממספר האדומים, ומהו שוויו של חלק אחד?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפרש החלקים",
+      "הערך כדורים בחלק אחד"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפרש החלקים",
+       "value": "3"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "כדורים בחלק אחד",
+       "value": "6"
+      }
+     ],
+     "answer": "הפרש $3$ חלקים; חלק אחד שווה $6$ כדורים"
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "כמה כדורים אדומים וכמה כדורים כחולים יש בקופסה?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך כדורים אדומים",
+      "הערך כדורים כחולים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "כדורים אדומים",
+       "value": "24"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "כדורים כחולים",
+       "value": "42"
+      }
+     ],
+     "answer": "אדומים: $24$, כחולים: $42$"
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "כמה כדורים יש בקופסה בסך הכול?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך סך כל הכדורים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "סך כל הכדורים",
+       "value": "66"
+      }
+     ],
+     "answer": "$66$ כדורים"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "n": 5,
+   "text": "היקפו של מלבן הוא $84$ ס״מ, והיחס בין צלעותיו הסמוכות הוא $5∶2$.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "מצאו את אורכי שתי הצלעות הסמוכות של המלבן בס״מ.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הצלע הארוכה",
+      "הערך הצלע הקצרה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "הצלע הארוכה",
+       "value": "30"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "הצלע הקצרה",
+       "value": "12"
+      }
+     ],
+     "answer": "$30$ ס״מ ו־$12$ ס״מ"
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "חשבו את שטח המלבן בסמ״ר.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך שטח המלבן"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "סמ״ר",
+       "what": "שטח המלבן",
+       "value": "360"
+      }
+     ],
+     "answer": "$360$ סמ״ר"
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "מאריכים כל צלע של המלבן ב־$8$ ס״מ. מהו היחס המצומצם החדש בין הצלע הארוכה לקצרה, והאם היחס נשמר?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היחס החדש",
+      "הערך האם נשמר היחס"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "היחס החדש",
+       "value": "19:10"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם נשמר היחס",
+       "value": "לא"
+      }
+     ],
+     "answer": "לא: היחס החדש הוא $38∶20 = 19∶10 \\neq 5∶2$"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "n": 6,
+   "text": "פתרו את הפרופורציות הבאות ומצאו את ערך הנעלם בכל סעיף.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "פרופורציה היא שוויון בין שני יחסים $\\f{a}{b} = \\f{c}{d}$ ($b \\neq 0$, $d \\neq 0$), ובה מתקיים $a \\cdot d = b \\cdot c$."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "$\\f{x+2}{15} = \\f{2}{5}$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך x"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך x",
+       "value": "4"
+      }
+     ],
+     "answer": "$x=4$"
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "$\\f{18}{2x−1} = \\f{6}{5}$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך x"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך x",
+       "value": "8"
+      }
+     ],
+     "answer": "$x=8$"
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "$\\f{x}{6} = \\f{x+5}{9}$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך x"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך x",
+       "value": "10"
+      }
+     ],
+     "answer": "$x=10$"
+    },
+    {
+     "id": "q6d",
+     "label": "ד",
+     "text": "$\\f{3.5}{7} = \\f{y}{18}$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך y"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך y",
+       "value": "9"
+      }
+     ],
+     "answer": "$y=9$"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "n": 7,
+   "text": "משאבת מים ממלאת $120$ ליטר ב־$8$ דקות בקצב קבוע.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q7a",
+     "label": "א",
+     "text": "כמה ליטרים תמלא המשאבה ב־$18$ דקות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נפח ב-18 דקות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ליטר",
+       "what": "נפח ב-18 דקות",
+       "value": "270"
+      }
+     ],
+     "answer": "$270$ ליטר"
+    },
+    {
+     "id": "q7b",
+     "label": "ב",
+     "text": "כמה דקות יידרשו למילוי מכל שנפחו $450$ ליטר?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך זמן למילוי 450 ליטר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "דקות",
+       "what": "זמן למילוי 450 ליטר",
+       "value": "30"
+      }
+     ],
+     "answer": "$30$ דקות"
+    },
+    {
+     "id": "q7c",
+     "label": "ג",
+     "text": "משאבה שנייה ממלאת $160$ ליטר ב־$10$ דקות. איזו משתי המשאבות מהירה יותר? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך המשאבה המהירה יותר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המשאבה המהירה יותר",
+       "value": "המשאבה השנייה"
+      }
+     ],
+     "answer": "המשאבה השנייה ($16$ ליטר בדקה לעומת $15$ ליטר בדקה)"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "n": 8,
+   "text": "בטבלה שלפניכם מופיעות שתי הצעות לקשר בין זמן הנסיעה בדקות לבין המרחק בק״מ.",
+   "table": {
+    "head": [
+     "זמן (דקות)",
+     "$10$",
+     "$24$",
+     "$40$"
+    ],
+    "rows": [
+     [
+      "מרחק בהצעה א׳ (ק״מ)",
+      "$15$",
+      "$36$",
+      "$60$"
+     ],
+     [
+      "מרחק בהצעה ב׳ (ק״מ)",
+      "$18$",
+      "$36$",
+      "$54$"
+     ]
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q8a",
+     "label": "א",
+     "text": "בדקו עבור הצעה א׳ אם המרחק מתייחס ביחס ישר לזמן. נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך האם הצעה א׳ יחס ישר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם הצעה א׳ יחס ישר",
+       "value": "כן"
+      }
+     ],
+     "answer": "כן (היחס $\\f{15}{10}=\\f{36}{24}=\\f{60}{40}=1.5$ קבוע)"
+    },
+    {
+     "id": "q8b",
+     "label": "ב",
+     "text": "בדקו עבור הצעה ב׳ אם המרחק מתייחס ביחס ישר לזמן. נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך האם הצעה ב׳ יחס ישר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם הצעה ב׳ יחס ישר",
+       "value": "לא"
+      }
+     ],
+     "answer": "לא ($\\f{18}{10}=1.8 \\neq \\f{36}{24}=1.5$)"
+    },
+    {
+     "id": "q8c",
+     "label": "ג",
+     "text": "לפי הצעה א׳, איזה מרחק יעבור הרכב ב־$56$ דקות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מרחק ב-56 דקות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ק״מ",
+       "what": "מרחק ב-56 דקות",
+       "value": "84"
+      }
+     ],
+     "answer": "$84$ ק״מ"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "n": 9,
+   "text": "סגסוגת מתכת מורכבת מנחושת ומאבץ ביחס משקלים קבוע. ב־$280$ גרם סגסוגת יש $200$ גרם נחושת והשאר אבץ.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q9a",
+     "label": "א",
+     "text": "כמה גרם אבץ יש ב־$280$ גרם סגסוגת, ומהו היחס המצומצם בין משקל הנחושת למשקל האבץ?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משקל האבץ",
+      "הערך יחס נחושת לאבץ"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "גרם",
+       "what": "משקל האבץ",
+       "value": "80"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "יחס נחושת לאבץ",
+       "value": "5:2"
+      }
+     ],
+     "answer": "$80$ גרם אבץ; היחס $5∶2$"
+    },
+    {
+     "id": "q9b",
+     "label": "ב",
+     "text": "כמה גרם אבץ יש להתיך עם $350$ גרם נחושת כדי לקבל סגסוגת באותו הרכב?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משקל האבץ ל-350 גרם נחושת"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "גרם",
+       "what": "משקל האבץ ל-350 גרם נחושת",
+       "value": "140"
+      }
+     ],
+     "answer": "$140$ גרם אבץ"
+    },
+    {
+     "id": "q9c",
+     "label": "ג",
+     "text": "מייצרים מטיל סגסוגת שמשקלו הכולל $630$ גרם. כמה גרם נחושת יש במטיל?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משקל הנחושת במטיל"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "גרם",
+       "what": "משקל הנחושת במטיל",
+       "value": "450"
+      }
+     ],
+     "answer": "$450$ גרם נחושת"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "n": 10,
+   "text": "מכונית צורכת דלק בקצב קבוע של $6$ ליטר לכל $90$ ק״מ נסיעה.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q10a",
+     "label": "א",
+     "text": "כמה ק״מ עוברת המכונית בליטר דלק אחד?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ק״מ לליטר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ק״מ",
+       "what": "ק״מ לליטר",
+       "value": "15"
+      }
+     ],
+     "answer": "$15$ ק״מ לליטר"
+    },
+    {
+     "id": "q10b",
+     "label": "ב",
+     "text": "כמה ליטרים דלק תצרוך המכונית בנסיעה של $225$ ק״מ?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך דלק ל-225 ק״מ"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ליטר",
+       "what": "דלק ל-225 ק״מ",
+       "value": "15"
+      }
+     ],
+     "answer": "$15$ ליטר"
+    },
+    {
+     "id": "q10c",
+     "label": "ג",
+     "text": "במכל הדלק יש $28$ ליטר. האם יספיק הדלק לנסיעה הלוך ושוב בין שתי ערים שהמרחק ביניהן $200$ ק״מ? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מרחק מרבי ב-28 ליטר",
+      "הערך האם הדלק יספיק"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ק״מ",
+       "what": "מרחק מרבי ב-28 ליטר",
+       "value": "420"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם הדלק יספיק",
+       "value": "כן"
+      }
+     ],
+     "answer": "כן ($28$ ליטר מספיקים ל־$420$ ק״מ, מעבר ל־$400$ ק״מ)"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "n": 11,
+   "text": "במפת טיולים שקנה המידה שלה $1∶250000$ מסומן מסלול טיול מנקודה $A$ לנקודה $C$ דרך נקודה $B$, המורכב משני קטעים: אורך הקטע $AB$ במפה הוא $6$ ס״מ, ואורך הקטע $BC$ במפה הוא $7.2$ ס״מ.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "קנה מידה הוא היחס הקבוע בין אורך בסרטוט או במפה לבין האורך המתאים במציאות, כאשר שניהם נמדדים באותה יחידת אורך."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q11a",
+     "label": "א",
+     "text": "כמה ק״מ במציאות מייצג כל $1$ ס״מ במפה?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מרחק בק״מ ל-1 ס״מ"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ק״מ",
+       "what": "מרחק בק״מ ל-1 ס״מ",
+       "value": "2.5"
+      }
+     ],
+     "answer": "$2.5$ ק״מ"
+    },
+    {
+     "id": "q11b",
+     "label": "ב",
+     "text": "חשבו לפי המידות במפה את האורך האמיתי בק״מ של הקטע $AB$ ושל הקטע $BC$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מרחק אמיתי AB",
+      "הערך מרחק אמיתי BC"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ק״מ",
+       "what": "מרחק אמיתי AB",
+       "value": "15"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ק״מ",
+       "what": "מרחק אמיתי BC",
+       "value": "18"
+      }
+     ],
+     "answer": "$AB$: $15$ ק״מ, $BC$: $18$ ק״מ"
+    },
+    {
+     "id": "q11c",
+     "label": "ג",
+     "text": "כביש מהיר באותו אזור אורכו במציאות $35$ ק״מ. מהו אורכו במפה בס״מ?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך הכביש במפה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "אורך הכביש במפה",
+       "value": "14"
+      }
+     ],
+     "answer": "$14$ ס״מ"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "n": 12,
+   "text": "בתוכנית דירה מתואר סלון מלבני במידות $4.5$ ס״מ על $3.2$ ס״מ. אורך הסלון במציאות הוא $6.75$ מ׳.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q12a",
+     "label": "א",
+     "text": "המירו את אורך הסלון במציאות לס״מ ומצאו את קנה המידה של התוכנית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך בס״מ",
+      "הערך קנה המידה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "אורך בס״מ",
+       "value": "675"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "קנה המידה",
+       "value": "1:150"
+      }
+     ],
+     "answer": "$675$ ס״מ; קנה המידה $1∶150$"
+    },
+    {
+     "id": "q12b",
+     "label": "ב",
+     "text": "מהו רוחב הסלון במציאות במטרים?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך רוחב הסלון במציאות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מ׳",
+       "what": "רוחב הסלון במציאות",
+       "value": "4.8"
+      }
+     ],
+     "answer": "$4.8$ מ׳"
+    },
+    {
+     "id": "q12c",
+     "label": "ג",
+     "text": "מרפסת ריבועית צלעה במציאות $3$ מ׳. מהו היקפה בתוכנית בס״מ?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך היקף המרפסת בתוכנית"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "היקף המרפסת בתוכנית",
+       "value": "8"
+      }
+     ],
+     "answer": "$8$ ס״מ"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "n": 13,
+   "text": "בצילום מיקרוסקופי מוגדל של חרק קנה המידה הוא $15∶1$ (האורך בצילום גדול פי $15$ מן האורך במציאות).",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q13a",
+     "label": "א",
+     "text": "אורך הכנף במציאות הוא $0.6$ ס״מ. מהו אורכה בצילום בס״מ?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך הכנף בצילום"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "אורך הכנף בצילום",
+       "value": "9"
+      }
+     ],
+     "answer": "$9$ ס״מ"
+    },
+    {
+     "id": "q13b",
+     "label": "ב",
+     "text": "אורך המחוש בצילום הוא $4.5$ ס״מ. מהו אורכו האמיתי בס״מ?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך המחוש במציאות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "אורך המחוש במציאות",
+       "value": "0.3"
+      }
+     ],
+     "answer": "$0.3$ ס״מ"
+    },
+    {
+     "id": "q13c",
+     "label": "ג",
+     "text": "פי כמה גדול אורכו של איבר בצילום המוגדל ($15∶1$) לעומת אורכו של אותו איבר בתוכנית מוקטנת שנערכה בקנה מידה $1∶5$?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך פי כמה גדול האורך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "פי כמה גדול האורך",
+       "value": "75"
+      }
+     ],
+     "answer": "פי $75$ (מוגדל פי $15$ לעומת מוקטן פי $5$)"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "n": 14,
+   "text": "מגרש ספורט מלבני מופיע בתוכנית בקנה מידה $1∶250$. היחס בין אורך המגרש לרוחבו הוא $7∶4$, והפרש הצלעות הסמוכות בתוכנית הוא $6$ ס״מ.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q14a",
+     "label": "א",
+     "text": "מצאו את אורך המגרש ואת רוחבו בתוכנית בס״מ.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך בתוכנית",
+      "הערך רוחב בתוכנית"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "אורך בתוכנית",
+       "value": "14"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ס״מ",
+       "what": "רוחב בתוכנית",
+       "value": "8"
+      }
+     ],
+     "answer": "אורך $14$ ס״מ, רוחב $8$ ס״מ"
+    },
+    {
+     "id": "q14b",
+     "label": "ב",
+     "text": "חשבו את אורך המגרש ואת רוחבו במציאות במטרים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך במציאות",
+      "הערך רוחב במציאות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מ׳",
+       "what": "אורך במציאות",
+       "value": "35"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מ׳",
+       "what": "רוחב במציאות",
+       "value": "20"
+      }
+     ],
+     "answer": "אורך $35$ מ׳, רוחב $20$ מ׳"
+    },
+    {
+     "id": "q14c",
+     "label": "ג",
+     "text": "חשבו את שטח המגרש בתוכנית בסמ״ר ואת שטחו במציאות במ״ר.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך שטח בתוכנית",
+      "הערך שטח במציאות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "סמ״ר",
+       "what": "שטח בתוכנית",
+       "value": "112"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "מ״ר",
+       "what": "שטח במציאות",
+       "value": "700"
+      }
+     ],
+     "answer": "בתוכנית $112$ סמ״ר, במציאות $700$ מ״ר"
+    },
+    {
+     "id": "q14d",
+     "label": "ד",
+     "text": "מקימים גדר סביב כל היקף המגרש האמיתי. עלות $5$ מ׳ גדר היא $400$ ש״ח. מהי עלות הגידור של כל המגרש?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך עלות הגידור"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ש״ח",
+       "what": "עלות הגידור",
+       "value": "8800"
+      }
+     ],
+     "answer": "$8800$ ש״ח"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "n": 15,
+   "text": "שלושה שותפים השקיעו במיזם ביחס $1∶3∶6$. בסוף השנה חולק הרווח ביניהם באותו יחס, והשותף השלישי קיבל $15,000$ ש״ח יותר מן השותף הראשון.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q15a",
+     "label": "א",
+     "text": "מצאו את סכום הרווח הכולל שחולק בין שלושת השותפים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הרווח הכולל"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ש״ח",
+       "what": "הרווח הכולל",
+       "value": "30000"
+      }
+     ],
+     "answer": "$30,000$ ש״ח"
+    },
+    {
+     "id": "q15b",
+     "label": "ב",
+     "text": "כמה ש״ח קיבל השותף השני?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך חלקו של השותף השני"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ש״ח",
+       "what": "חלקו של השותף השני",
+       "value": "9000"
+      }
+     ],
+     "answer": "$9000$ ש״ח"
+    },
+    {
+     "id": "q15c",
+     "label": "ג",
+     "text": "השותף השני תרם חלק מרווחיו לעמותה, כך שהיחס בין הסכום שתרם לסכום שנשאר בידו הוא $1∶5$. כמה ש״ח תרם?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך סכום התרומה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "unit": "ש״ח",
+       "what": "סכום התרומה",
+       "value": "1500"
+      }
+     ],
+     "answer": "$1500$ ש״ח"
+    }
+   ]
+  }
+ ],
+ "figures": [],
+ "curriculum": {
+  "grade": "8",
+  "track": "ח",
+  "topic": "ratio_scale",
+  "unit": "יחס, פרופורציה וקנה מידה",
+  "position": 13,
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q8_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q8",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q8_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "זמן (דקות)",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "$10$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r1c3",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 3,
+     "value": "$24$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r1c4",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 4,
+     "value": "$40$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "מרחק בהצעה א׳ (ק״מ)",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "$15$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r2c3",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 3,
+     "value": "$36$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r2c4",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 4,
+     "value": "$60$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "מרחק בהצעה ב׳ (ק״מ)",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "$18$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r3c3",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 3,
+     "value": "$36$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r3c4",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 4,
+     "value": "$54$",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q8_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  }
+ ]
+}

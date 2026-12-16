@@ -1,0 +1,10171 @@
+{
+ "package": "G9-T78",
+ "level": "a",
+ "grade": "9",
+ "title": "טרפז כללי: שטח, גובה והשוואת היקפים",
+ "subtitle": null,
+ "skill_version": "6.18-noam",
+ "built_at": "2026-11-15T19:00:39",
+ "source_hash": "83990b0b7069f0db00efd1e1d28d9ead8856243d3f0774c775f9f26e2c2ec576",
+ "questions": [
+  {
+   "id": "q1",
+   "n": 1,
+   "text": "בסרטוט טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. נתון: $AB=11$ ס״מ, $DC=8$ ס״מ, $AD=4$ ס״מ ו־$BC=5$ ס״מ.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "שטח טרפז שאורכי בסיסיו $a$ ו־$b$ וגובהו $h$ הוא $\\f{(a + b) \\cdot h}{2}$, והיקפו הוא סכום אורכי הבסיסים והשוקיים."
+    ]
+   },
+   "figure": "q1_head",
+   "given": [
+    "בסרטוט טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. נתון: $AB=11$ ס״מ, $DC=8$ ס״מ, $AD=4$ ס״מ ו־$BC=5$ ס״מ.",
+    "AB = 11",
+    "DC = 8",
+    "AD = 4",
+    "BC = 5",
+    "AD ⊥ AB"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "איזו שוק היא גם גובה הטרפז? נמקו.",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "$AD=4$ ס״מ; היא מאונכת לשני הבסיסים המקבילים."
+      }
+     ],
+     "answer": "$AD=4$ ס״מ; היא מאונכת לשני הבסיסים המקבילים."
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "חשבו את שטח הטרפז.",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "השטח $38$ סמ״ר."
+      }
+     ],
+     "answer": "השטח $38$ סמ״ר."
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "חשבו את היקף הטרפז.",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "ההיקף $28$ ס״מ."
+      }
+     ],
+     "answer": "ההיקף $28$ ס״מ."
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "n": 2,
+   "text": "בסרטוט טרפז $ABCD$, שבו $AB \\para DC$. הנקודה $E$ על $AB$ ו־$DE \\perp AE$. נתון: $AB=14$ ס״מ, $DC=7$ ס״מ, $AE=3$ ס״מ ו־$AD=5$ ס״מ.",
+   "example": {
+    "title": "דוגמה פתורה",
+    "lines": [
+     "בטרפז שאורכי בסיסיו $9$ ו־$5$ ס״מ והגובה לבסיסים $3$ ס״מ:",
+     "השטח הוא $\\f{(9+5)·3}{2}=21$ סמ״ר. הגובה מאונך לבסיסים."
+    ]
+   },
+   "figure": "q2_head",
+   "given": [
+    "בסרטוט טרפז $ABCD$, שבו $AB \\para DC$. הנקודה $E$ על $AB$ ו־$DE \\perp AE$. נתון: $AB=14$ ס״מ, $DC=7$ ס״מ, $AE=3$ ס״מ ו־$AD=5$ ס״מ.",
+    "AB = 14",
+    "DC = 7",
+    "AE = 3",
+    "AD = 5",
+    "DE ⊥ AE"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "חשבו את הגובה $DE$. היעזרו במשפט פיתגורס.",
+     "figure": "q2_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "$DE=4$ ס״מ."
+      }
+     ],
+     "answer": "$DE=4$ ס״מ."
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "חשבו את שטח הטרפז.",
+     "figure": "q2_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "השטח $42$ סמ״ר."
+      }
+     ],
+     "answer": "השטח $42$ סמ״ר."
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "תלמיד הציב את $AD$ במקום הגובה. הסבירו מדוע חישובו שגוי.",
+     "figure": "q2_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "$AD$ היא שוק משופעת; הגובה המתאים לבסיסים הוא $DE$, המאונך להם."
+      }
+     ],
+     "answer": "$AD$ היא שוק משופעת; הגובה המתאים לבסיסים הוא $DE$, המאונך להם."
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "n": 3,
+   "text": "בסרטוט טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. בסיסיו $15$ ו־$9$ ס״מ ושטחו $72$ סמ״ר.",
+   "figure": "q3_head",
+   "given": [
+    "בסרטוט טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. בסיסיו $15$ ו־$9$ ס״מ ושטחו $72$ סמ״ר.",
+    "AD ⊥ AB"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "כתבו משוואה למציאת הגובה $h$.",
+     "figure": "q3_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "$\\f{24h}{2}=72$."
+      }
+     ],
+     "answer": "$\\f{24h}{2}=72$."
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "מצאו את גובה הטרפז.",
+     "figure": "q3_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "$h=6$ ס״מ."
+      }
+     ],
+     "answer": "$h=6$ ס״מ."
+    },
+    {
+     "id": "q3c",
+     "label": "ג",
+     "text": "בדקו את תשובתכם באמצעות נוסחת השטח.",
+     "figure": "q3_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "מתקבל שטח $72$ סמ״ר כנדרש."
+      }
+     ],
+     "answer": "מתקבל שטח $72$ סמ״ר כנדרש."
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "n": 4,
+   "text": "בסרטוט שני טרפזים: $ABCD$ ו־$EFGH$. בשניהם אורכי הבסיסים $12$ ו־$7$ ס״מ והגובה $4$ ס״מ. שוקי הראשון הן $4$ ו־$\\sqrt{41}$ ס״מ; שוקי השני הן $\\sqrt{17}$ ו־$4 \\sqrt{2}$ ס״מ.",
+   "figure": "q4_head",
+   "given": [
+    "בסרטוט שני טרפזים: $ABCD$ ו־$EFGH$. בשניהם אורכי הבסיסים $12$ ו־$7$ ס״מ והגובה $4$ ס״מ. שוקי הראשון הן $4$ ו־$\\sqrt{41}$ ס״מ; שוקי השני הן $\\sqrt{17}$ ו־$4 \\sqrt{2}$ ס״מ."
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "השוו בין שטחי הטרפזים ונמקו.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "השטחים שווים; כל אחד $38$ סמ״ר. הבסיסים והגובה שווים."
+      }
+     ],
+     "answer": "השטחים שווים; כל אחד $38$ סמ״ר. הבסיסים והגובה שווים."
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "חשבו את היקפו של כל טרפז.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "היקף $ABCD$ הוא $\\sqrt{41} + 23$ ס״מ; היקף $EFGH$ הוא $\\sqrt{17} + 4 \\sqrt{2} + 19$ ס״מ."
+      }
+     ],
+     "answer": "היקף $ABCD$ הוא $\\sqrt{41} + 23$ ס״מ; היקף $EFGH$ הוא $\\sqrt{17} + 4 \\sqrt{2} + 19$ ס״מ."
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "האם בסיסים וגובה קובעים היקף יחיד של טרפז? נמקו.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "לא; שני הטרפזים הנתונים בעלי אותם בסיסים וגובה, אך היקפיהם שונים."
+      }
+     ],
+     "answer": "לא; שני הטרפזים הנתונים בעלי אותם בסיסים וגובה, אך היקפיהם שונים."
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "n": 5,
+   "text": "במערכת הצירים שלפניכם מסורטט הטרפז $ABCD$, שקודקודיו $A(−5,−3)$, $B(7,−3)$, $C(1,1)$, $D(−5,1)$. המספרים שעל הצירים מציינים יחידות אורך.",
+   "figure": "q5_head",
+   "given": [
+    "במערכת הצירים שלפניכם מסורטט הטרפז $ABCD$, שקודקודיו $A(−5,−3)$, $B(7,−3)$, $C(1,1)$, $D(−5,1)$. המספרים שעל הצירים מציינים יחידות אורך."
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "מצאו את אורכי הבסיסים ואת הגובה המתאים להם.",
+     "figure": "q5_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "הבסיסים $12$ ו־$6$; הגובה $4$ יחידות אורך."
+      }
+     ],
+     "answer": "הבסיסים $12$ ו־$6$; הגובה $4$ יחידות אורך."
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "חשבו את שטח הטרפז.",
+     "figure": "q5_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "השטח $36$ יחידות שטח."
+      }
+     ],
+     "answer": "השטח $36$ יחידות שטח."
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "חשבו את היקף הטרפז. היעזרו במשפט פיתגורס לפי הצורך.",
+     "figure": "q5_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "ההיקף $2 \\sqrt{13} + 22$ יחידות אורך."
+      }
+     ],
+     "answer": "ההיקף $2 \\sqrt{13} + 22$ יחידות אורך."
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "n": 6,
+   "text": "במערכת הצירים שלפניכם מסורטט הטרפז $ABCD$, שקודקודיו $A(−3,−3)$, $B(7,−3)$, $C(1,3)$, $D(−3,3)$. המספרים שעל הצירים מציינים יחידות אורך.",
+   "figure": "q6_head",
+   "given": [
+    "במערכת הצירים שלפניכם מסורטט הטרפז $ABCD$, שקודקודיו $A(−3,−3)$, $B(7,−3)$, $C(1,3)$, $D(−3,3)$. המספרים שעל הצירים מציינים יחידות אורך."
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "חשבו את שטח הטרפז.",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "השטח $42$ יחידות שטח."
+      }
+     ],
+     "answer": "השטח $42$ יחידות שטח."
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "חשבו את היקף הטרפז.",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "ההיקף $6 \\sqrt{2} + 20$ יחידות אורך."
+      }
+     ],
+     "answer": "ההיקף $6 \\sqrt{2} + 20$ יחידות אורך."
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "תלמיד טוען כי אפשר להשתמש באורך $BC$ כגובה בנוסחת השטח. האם הוא צודק? נמקו.",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "לא; $BC$ אינה מאונכת לבסיסים. הגובה הוא הפרש שיעורי ה־$y$ של הבסיסים, ולא אורך השוק המשופעת."
+      }
+     ],
+     "answer": "לא; $BC$ אינה מאונכת לבסיסים. הגובה הוא הפרש שיעורי ה־$y$ של הבסיסים, ולא אורך השוק המשופעת."
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "n": 7,
+   "text": "בסרטוט חלקה בצורת טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. בסיסיה $18$ ו־$13$ מטר וגובהה $12$ מטר. מכסים את כולה בדשא בעלות $20$ ש״ח למ״ר, ללא עלויות נוספות.",
+   "figure": "q7_head",
+   "given": [
+    "בסרטוט חלקה בצורת טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. בסיסיה $18$ ו־$13$ מטר וגובהה $12$ מטר. מכסים את כולה בדשא בעלות $20$ ש״ח למ״ר, ללא עלויות נוספות.",
+    "AD ⊥ AB"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q7a",
+     "label": "א",
+     "text": "חשבו את שטח החלקה.",
+     "figure": "q7_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "השטח $186$ מ״ר."
+      }
+     ],
+     "answer": "השטח $186$ מ״ר."
+    },
+    {
+     "id": "q7b",
+     "label": "ב",
+     "text": "חשבו את עלות הדשא.",
+     "figure": "q7_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "העלות $3,720$ ש״ח."
+      }
+     ],
+     "answer": "העלות $3,720$ ש״ח."
+    },
+    {
+     "id": "q7c",
+     "label": "ג",
+     "text": "חשבו את אורך הגדר הדרוש להקפת החלקה כולה.",
+     "figure": "q7_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "אורך הגדר $56$ מטר."
+      }
+     ],
+     "answer": "אורך הגדר $56$ מטר."
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "n": 8,
+   "text": "יש לתכנן טרפז שבסיסיו $10$ ו־$6$ ס״מ ושטחו $32$ סמ״ר. אין סרטוט נתון.",
+   "figure": null,
+   "given": [
+    "יש לתכנן טרפז שבסיסיו $10$ ו־$6$ ס״מ ושטחו $32$ סמ״ר. אין סרטוט נתון."
+   ],
+   "to_prove": [],
+   "to_construct": [
+    "סרטוט טרפז עם הבסיסים הנתונים וגובה שנמצא בסעיף א׳"
+   ],
+   "items": [
+    {
+     "id": "q8a",
+     "label": "א",
+     "text": "מצאו את הגובה הדרוש.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "הגובה $4$ ס״מ."
+      }
+     ],
+     "answer": "הגובה $4$ ס״מ."
+    },
+    {
+     "id": "q8b",
+     "label": "ב",
+     "text": "האם לכל הטרפזים המתאימים יהיה אותו היקף? הסבירו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התשובה המבוקשת בסעיף"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה המבוקשת בסעיף",
+       "value": "לא; אפשר להזיז בסיס אחד במקביל לעצמו בלי לשנות את הגובה או השטח, וכך לשנות את אורכי השוקיים ואת סכומן."
+      }
+     ],
+     "answer": "לא; אפשר להזיז בסיס אחד במקביל לעצמו בלי לשנות את הגובה או השטח, וכך לשנות את אורכי השוקיים ואת סכומן."
+    },
+    {
+     "id": "q8c",
+     "label": "ג",
+     "text": "סרטטו סקיצה מתאימה וסמנו את הבסיסים ואת הגובה. אין צורך בקנה מידה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [],
+     "to_construct": [
+      "סרטוט טרפז עם הבסיסים הנתונים וגובה שנמצא בסעיף א׳"
+     ],
+     "answer": "למשל טרפז ישר־זווית שבסיסיו $10$ ו־$6$ ס״מ והשוק המאונכת להם באורך $4$ ס״מ. מתקבלת כל סקיצה של טרפז עם הבסיסים הנתונים והמרחק המאונך שחושב."
+    }
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "id": "q1_head",
+   "svg": "figures/q1_head.svg",
+   "code": "figures/q1_head.py",
+   "question": "q1",
+   "sheet_id_prefix": "q1_head__",
+   "kind": "figkit.figure",
+   "fam": "quad.trapezoid.direct_inverse",
+   "view": {
+    "width_px": 199.9,
+    "height_px": 96.7,
+    "unit_px": 1.0,
+    "viewbox": [
+     199.9,
+     96.7
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     14.181818,
+     0.0,
+     0.0,
+     -14.181818,
+     21.783228,
+     80.808211
+    ],
+    "data_unit_px": [
+     14.181818,
+     14.181818
+    ]
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.78,
+       80.81
+      ],
+      "sheet_svg_id": "q1_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       11.0,
+       0.0
+      ],
+      "svg_xy": [
+       177.78,
+       80.81
+      ],
+      "sheet_svg_id": "q1_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       8.0,
+       4.0
+      ],
+      "svg_xy": [
+       135.24,
+       24.08
+      ],
+      "sheet_svg_id": "q1_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       4.0
+      ],
+      "svg_xy": [
+       21.78,
+       24.08
+      ],
+      "sheet_svg_id": "q1_head__pt-D"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        11.0,
+        0.0
+       ],
+       [
+        8.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        80.81
+       ],
+       [
+        177.78,
+        80.81
+       ],
+       [
+        135.24,
+        24.08
+       ],
+       [
+        21.78,
+        24.08
+       ]
+      ],
+      "sheet_svg_id": "q1_head__poly-ABCD"
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        11.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        80.81
+       ],
+       [
+        177.78,
+        80.81
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q1_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        24.08
+       ],
+       [
+        21.78,
+        80.81
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q1_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        11.0,
+        0.0
+       ],
+       [
+        8.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        177.78,
+        80.81
+       ],
+       [
+        135.24,
+        24.08
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q1_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        8.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        135.24,
+        24.08
+       ],
+       [
+        21.78,
+        24.08
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q1_head__seg-CD"
+     }
+    ],
+    "marks": [
+     {
+      "svg_id": "ra-A",
+      "id": "ra-A",
+      "kind": "right_angle",
+      "role": "mark",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.78,
+       80.81
+      ],
+      "ink_xy": [
+       30.78,
+       71.81
+      ],
+      "sheet_svg_id": "q1_head__ra-A"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -0.641683,
+       -0.270182
+      ],
+      "svg_xy": [
+       12.68,
+       84.64
+      ],
+      "for": "A",
+      "ink_box": [
+       9.0,
+       74.73,
+       16.37,
+       87.69
+      ],
+      "text": "A",
+      "sheet_svg_id": "q1_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       11.663119,
+       -0.212198
+      ],
+      "svg_xy": [
+       187.19,
+       83.82
+      ],
+      "for": "B",
+      "ink_box": [
+       183.5,
+       73.91,
+       190.87,
+       86.87
+      ],
+      "text": "B",
+      "sheet_svg_id": "q1_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       8.592962,
+       4.364899
+      ],
+      "svg_xy": [
+       143.65,
+       18.91
+      ],
+      "for": "C",
+      "ink_box": [
+       139.96,
+       9.0,
+       147.33,
+       21.95
+      ],
+      "text": "C",
+      "sheet_svg_id": "q1_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       -0.641683,
+       4.270182
+      ],
+      "svg_xy": [
+       12.68,
+       20.25
+      ],
+      "for": "D",
+      "ink_box": [
+       9.0,
+       10.34,
+       16.37,
+       23.3
+      ],
+      "text": "D",
+      "sheet_svg_id": "q1_head__lbl-D"
+     }
+    ]
+   },
+   "constraints": [
+    {
+     "type": "perpendicular",
+     "at": "A",
+     "of": [
+      "AD",
+      "AB"
+     ],
+     "source": "given",
+     "item": null,
+     "marked": true,
+     "mark_id": "ra-A",
+     "mark_ids": [
+      "ra-A"
+     ]
+    },
+    {
+     "type": "length",
+     "of": "AB",
+     "value": 11,
+     "source": "given",
+     "item": null,
+     "declared": true
+    },
+    {
+     "type": "length",
+     "of": "DC",
+     "value": 8,
+     "source": "given",
+     "item": null,
+     "declared": true
+    },
+    {
+     "type": "length",
+     "of": "AD",
+     "value": 4,
+     "source": "given",
+     "item": null,
+     "declared": true
+    },
+    {
+     "type": "length",
+     "of": "BC",
+     "value": 5,
+     "source": "given",
+     "item": null,
+     "declared": true
+    }
+   ],
+   "given_marks": [
+    {
+     "claim": {
+      "of": "AB",
+      "value": 11,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-AB"
+     ],
+     "value": 11
+    },
+    {
+     "claim": {
+      "of": "DC",
+      "value": 8,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-CD"
+     ],
+     "value": 8
+    },
+    {
+     "claim": {
+      "of": "AD",
+      "value": 4,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-AD"
+     ],
+     "value": 4
+    },
+    {
+     "claim": {
+      "of": "BC",
+      "value": 5,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-BC"
+     ],
+     "value": 5
+    },
+    {
+     "claim": {
+      "at": "A",
+      "of": [
+       "AD",
+       "AB"
+      ],
+      "type": "perpendicular"
+     },
+     "mark": "right_angle",
+     "svg_ids": [
+      "seg-AD",
+      "seg-AB",
+      "pt-A"
+     ]
+    }
+   ],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q1_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q1",
+    "svg": "figures/q1_head.svg",
+    "view": {
+     "viewbox": [
+      199.9,
+      96.7
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      14.181818,
+      0.0,
+      0.0,
+      -14.181818,
+      21.783228,
+      80.808211
+     ],
+     "data_unit_px": [
+      14.181818,
+      14.181818
+     ]
+    },
+    "objects": [
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.78,
+       80.81
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       11.0,
+       0.0
+      ],
+      "svg_xy": [
+       177.78,
+       80.81
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       8.0,
+       4.0
+      ],
+      "svg_xy": [
+       135.24,
+       24.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       4.0
+      ],
+      "svg_xy": [
+       21.78,
+       24.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        11.0,
+        0.0
+       ],
+       [
+        8.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        80.81
+       ],
+       [
+        177.78,
+        80.81
+       ],
+       [
+        135.24,
+        24.08
+       ],
+       [
+        21.78,
+        24.08
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        11.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        80.81
+       ],
+       [
+        177.78,
+        80.81
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        24.08
+       ],
+       [
+        21.78,
+        80.81
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        11.0,
+        0.0
+       ],
+       [
+        8.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        177.78,
+        80.81
+       ],
+       [
+        135.24,
+        24.08
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        8.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        135.24,
+        24.08
+       ],
+       [
+        21.78,
+        24.08
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "ra-A",
+      "svg_id": "ra-A",
+      "type": "right_angle",
+      "part": "mark",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.78,
+       80.81
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -0.641683,
+       -0.270182
+      ],
+      "svg_xy": [
+       12.68,
+       84.64
+      ],
+      "for": "A",
+      "bbox": [
+       9.0,
+       74.73,
+       16.37,
+       87.69
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       11.663119,
+       -0.212198
+      ],
+      "svg_xy": [
+       187.19,
+       83.82
+      ],
+      "for": "B",
+      "bbox": [
+       183.5,
+       73.91,
+       190.87,
+       86.87
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       8.592962,
+       4.364899
+      ],
+      "svg_xy": [
+       143.65,
+       18.91
+      ],
+      "for": "C",
+      "bbox": [
+       139.96,
+       9.0,
+       147.33,
+       21.95
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       -0.641683,
+       4.270182
+      ],
+      "svg_xy": [
+       12.68,
+       20.25
+      ],
+      "for": "D",
+      "bbox": [
+       9.0,
+       10.34,
+       16.37,
+       23.3
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "hl-length-A-B-11",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-AB"
+      ],
+      "for": "r-length-A-B-11",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 11
+     },
+     {
+      "id": "hl-length-C-D-8",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-CD"
+      ],
+      "for": "r-length-C-D-8",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 8
+     },
+     {
+      "id": "hl-length-A-D-4",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-AD"
+      ],
+      "for": "r-length-A-D-4",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 4
+     },
+     {
+      "id": "hl-length-B-C-5",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-BC"
+      ],
+      "for": "r-length-B-C-5",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 5
+     },
+     {
+      "id": "hl-perpendicular-A-B-D",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "right_angle",
+      "on": [
+       "seg-AD",
+       "seg-AB",
+       "pt-A"
+      ],
+      "for": "r-perpendicular-A-B-D",
+      "role": "given",
+      "display": "given_highlight"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "בסרטוט טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. נתון: $AB=11$ ס״מ, $DC=8$ ס״מ, $AD=4$ ס״מ ו־$BC=5$ ס״מ.",
+      "objects": [],
+      "id": "r-statement-ABCDABparaDC"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "AB",
+      "value": 11,
+      "text": "AB = 11",
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "seg-AB"
+      ],
+      "measured": true,
+      "id": "r-length-A-B-11",
+      "highlight": "hl-length-A-B-11"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "DC",
+      "value": 8,
+      "text": "DC = 8",
+      "objects": [
+       "pt-C",
+       "pt-D",
+       "seg-CD"
+      ],
+      "measured": true,
+      "id": "r-length-C-D-8",
+      "highlight": "hl-length-C-D-8"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "AD",
+      "value": 4,
+      "text": "AD = 4",
+      "objects": [
+       "pt-A",
+       "pt-D",
+       "seg-AD"
+      ],
+      "measured": true,
+      "id": "r-length-A-D-4",
+      "highlight": "hl-length-A-D-4"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "BC",
+      "value": 5,
+      "text": "BC = 5",
+      "objects": [
+       "pt-B",
+       "pt-C",
+       "seg-BC"
+      ],
+      "measured": true,
+      "id": "r-length-B-C-5",
+      "highlight": "hl-length-B-C-5"
+     },
+     {
+      "type": "perpendicular",
+      "role": "given",
+      "of": [
+       "AD",
+       "AB"
+      ],
+      "at": "A",
+      "text": "AD ⊥ AB",
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "pt-D",
+       "seg-AD",
+       "seg-AB"
+      ],
+      "measured": true,
+      "marked": true,
+      "mark_id": "ra-A",
+      "mark_ids": [
+       "ra-A"
+      ],
+      "id": "r-perpendicular-A-B-D",
+      "highlight": "hl-perpendicular-A-B-D"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q1a",
+      "objects": [],
+      "id": "r-find"
+     }
+    ],
+    "highlight_given": [
+     "r-length-A-B-11",
+     "r-length-C-D-8",
+     "r-length-A-D-4",
+     "r-length-B-C-5",
+     "r-perpendicular-A-B-D"
+    ],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q1_head"
+     ],
+     "highlight": [
+      "r-length-A-B-11",
+      "r-length-C-D-8",
+      "r-length-A-D-4",
+      "r-length-B-C-5",
+      "r-perpendicular-A-B-D"
+     ],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q2_head",
+   "svg": "figures/q2_head.svg",
+   "code": "figures/q2_head.py",
+   "question": "q2",
+   "sheet_id_prefix": "q2_head__",
+   "kind": "figkit.figure",
+   "fam": "quad.trapezoid.altitude",
+   "view": {
+    "width_px": 254.4,
+    "height_px": 98.9,
+    "unit_px": 1.0,
+    "viewbox": [
+     254.4,
+     98.9
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     15.0,
+     0.0,
+     0.0,
+     -15.0,
+     22.150173,
+     84.080938
+    ],
+    "data_unit_px": [
+     15.0,
+     15.0
+    ]
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       22.15,
+       84.08
+      ],
+      "sheet_svg_id": "q2_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       14.0,
+       0.0
+      ],
+      "svg_xy": [
+       232.15,
+       84.08
+      ],
+      "sheet_svg_id": "q2_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       10.0,
+       4.0
+      ],
+      "svg_xy": [
+       172.15,
+       24.08
+      ],
+      "sheet_svg_id": "q2_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       3.0,
+       4.0
+      ],
+      "svg_xy": [
+       67.15,
+       24.08
+      ],
+      "sheet_svg_id": "q2_head__pt-D"
+     },
+     {
+      "svg_id": "pt-E",
+      "id": "pt-E",
+      "kind": "point",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       3.0,
+       0.0
+      ],
+      "svg_xy": [
+       67.15,
+       84.08
+      ],
+      "sheet_svg_id": "q2_head__pt-E"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        14.0,
+        0.0
+       ],
+       [
+        10.0,
+        4.0
+       ],
+       [
+        3.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        22.15,
+        84.08
+       ],
+       [
+        232.15,
+        84.08
+       ],
+       [
+        172.15,
+        24.08
+       ],
+       [
+        67.15,
+        24.08
+       ]
+      ],
+      "sheet_svg_id": "q2_head__poly-ABCD"
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        14.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        22.15,
+        84.08
+       ],
+       [
+        232.15,
+        84.08
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q2_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        3.0,
+        4.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        67.15,
+        24.08
+       ],
+       [
+        22.15,
+        84.08
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q2_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        14.0,
+        0.0
+       ],
+       [
+        10.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        232.15,
+        84.08
+       ],
+       [
+        172.15,
+        24.08
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q2_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        10.0,
+        4.0
+       ],
+       [
+        3.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        172.15,
+        24.08
+       ],
+       [
+        67.15,
+        24.08
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q2_head__seg-CD"
+     },
+     {
+      "svg_id": "seg-DE",
+      "id": "seg-DE",
+      "kind": "segment",
+      "role": "data",
+      "name": "DE",
+      "xy": [
+       [
+        3.0,
+        4.0
+       ],
+       [
+        3.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        67.15,
+        24.08
+       ],
+       [
+        67.15,
+        84.08
+       ]
+      ],
+      "sheet_svg_id": "q2_head__seg-DE"
+     }
+    ],
+    "marks": [
+     {
+      "svg_id": "ra-E",
+      "id": "ra-E",
+      "kind": "right_angle",
+      "role": "mark",
+      "name": "E",
+      "xy": [
+       3.0,
+       0.0
+      ],
+      "svg_xy": [
+       67.15,
+       84.08
+      ],
+      "ink_xy": [
+       58.15,
+       75.08
+      ],
+      "sheet_svg_id": "q2_head__ra-E"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -0.631145,
+       -0.187006
+      ],
+      "svg_xy": [
+       12.68,
+       86.89
+      ],
+      "for": "A",
+      "ink_box": [
+       9.0,
+       76.98,
+       16.37,
+       89.93
+      ],
+      "text": "A",
+      "sheet_svg_id": "q2_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       14.634564,
+       -0.175052
+      ],
+      "svg_xy": [
+       241.67,
+       86.71
+      ],
+      "for": "B",
+      "ink_box": [
+       237.99,
+       76.8,
+       245.35,
+       89.75
+      ],
+      "text": "B",
+      "sheet_svg_id": "q2_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       10.560618,
+       4.344996
+      ],
+      "svg_xy": [
+       180.56,
+       18.91
+      ],
+      "for": "C",
+      "ink_box": [
+       176.88,
+       9.0,
+       184.24,
+       21.95
+      ],
+      "text": "C",
+      "sheet_svg_id": "q2_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       2.419176,
+       4.309773
+      ],
+      "svg_xy": [
+       58.44,
+       19.43
+      ],
+      "for": "D",
+      "ink_box": [
+       54.75,
+       9.53,
+       62.12,
+       22.48
+      ],
+      "text": "D",
+      "sheet_svg_id": "q2_head__lbl-D"
+     },
+     {
+      "svg_id": "lbl-E",
+      "id": "lbl-E",
+      "kind": "label",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       3.329133,
+       0.570076
+      ],
+      "svg_xy": [
+       72.09,
+       75.53
+      ],
+      "for": "E",
+      "ink_box": [
+       68.4,
+       65.62,
+       75.77,
+       78.58
+      ],
+      "text": "E",
+      "sheet_svg_id": "q2_head__lbl-E"
+     }
+    ]
+   },
+   "constraints": [
+    {
+     "type": "collinear",
+     "points": [
+      "A",
+      "E",
+      "B"
+     ],
+     "source": "derived",
+     "item": null
+    },
+    {
+     "type": "on_segment",
+     "of": [
+      "A",
+      "B"
+     ],
+     "point": "E",
+     "t": 0.2143,
+     "source": "derived",
+     "item": null
+    },
+    {
+     "type": "perpendicular",
+     "at": "E",
+     "of": [
+      "DE",
+      "AE"
+     ],
+     "source": "given",
+     "item": null,
+     "marked": true,
+     "mark_id": "ra-E",
+     "mark_ids": [
+      "ra-E"
+     ]
+    },
+    {
+     "type": "length",
+     "of": "AB",
+     "value": 14,
+     "source": "given",
+     "item": null,
+     "declared": true
+    },
+    {
+     "type": "length",
+     "of": "DC",
+     "value": 7,
+     "source": "given",
+     "item": null,
+     "declared": true
+    },
+    {
+     "type": "length",
+     "of": "AE",
+     "value": 3,
+     "source": "given",
+     "item": null,
+     "declared": true
+    },
+    {
+     "type": "length",
+     "of": "AD",
+     "value": 5,
+     "source": "given",
+     "item": null,
+     "declared": true
+    }
+   ],
+   "given_marks": [
+    {
+     "claim": {
+      "of": "AB",
+      "value": 14,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-AB"
+     ],
+     "value": 14
+    },
+    {
+     "claim": {
+      "of": "DC",
+      "value": 7,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-CD"
+     ],
+     "value": 7
+    },
+    {
+     "claim": {
+      "of": "AE",
+      "value": 3,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "pt-A",
+      "pt-E"
+     ],
+     "value": 3
+    },
+    {
+     "claim": {
+      "of": "AD",
+      "value": 5,
+      "type": "length"
+     },
+     "mark": "length",
+     "svg_ids": [
+      "seg-AD"
+     ],
+     "value": 5
+    },
+    {
+     "claim": {
+      "at": "E",
+      "of": [
+       "DE",
+       "AE"
+      ],
+      "type": "perpendicular"
+     },
+     "mark": "right_angle",
+     "svg_ids": [
+      "seg-DE",
+      "pt-A",
+      "pt-E",
+      "pt-E"
+     ]
+    }
+   ],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q2_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q2",
+    "svg": "figures/q2_head.svg",
+    "view": {
+     "viewbox": [
+      254.4,
+      98.9
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      15.0,
+      0.0,
+      0.0,
+      -15.0,
+      22.150173,
+      84.080938
+     ],
+     "data_unit_px": [
+      15.0,
+      15.0
+     ]
+    },
+    "objects": [
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       22.15,
+       84.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       14.0,
+       0.0
+      ],
+      "svg_xy": [
+       232.15,
+       84.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       10.0,
+       4.0
+      ],
+      "svg_xy": [
+       172.15,
+       24.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "vertex",
+      "name": "D",
+      "xy": [
+       3.0,
+       4.0
+      ],
+      "svg_xy": [
+       67.15,
+       24.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-E",
+      "svg_id": "pt-E",
+      "type": "point",
+      "part": "vertex",
+      "name": "E",
+      "xy": [
+       3.0,
+       0.0
+      ],
+      "svg_xy": [
+       67.15,
+       84.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        14.0,
+        0.0
+       ],
+       [
+        10.0,
+        4.0
+       ],
+       [
+        3.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        22.15,
+        84.08
+       ],
+       [
+        232.15,
+        84.08
+       ],
+       [
+        172.15,
+        24.08
+       ],
+       [
+        67.15,
+        24.08
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        14.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        22.15,
+        84.08
+       ],
+       [
+        232.15,
+        84.08
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        3.0,
+        4.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        67.15,
+        24.08
+       ],
+       [
+        22.15,
+        84.08
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        14.0,
+        0.0
+       ],
+       [
+        10.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        232.15,
+        84.08
+       ],
+       [
+        172.15,
+        24.08
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        10.0,
+        4.0
+       ],
+       [
+        3.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        172.15,
+        24.08
+       ],
+       [
+        67.15,
+        24.08
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-DE",
+      "svg_id": "seg-DE",
+      "type": "segment",
+      "part": "data",
+      "name": "DE",
+      "xy": [
+       [
+        3.0,
+        4.0
+       ],
+       [
+        3.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        67.15,
+        24.08
+       ],
+       [
+        67.15,
+        84.08
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "ra-E",
+      "svg_id": "ra-E",
+      "type": "right_angle",
+      "part": "mark",
+      "name": "E",
+      "xy": [
+       3.0,
+       0.0
+      ],
+      "svg_xy": [
+       67.15,
+       84.08
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -0.631145,
+       -0.187006
+      ],
+      "svg_xy": [
+       12.68,
+       86.89
+      ],
+      "for": "A",
+      "bbox": [
+       9.0,
+       76.98,
+       16.37,
+       89.93
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       14.634564,
+       -0.175052
+      ],
+      "svg_xy": [
+       241.67,
+       86.71
+      ],
+      "for": "B",
+      "bbox": [
+       237.99,
+       76.8,
+       245.35,
+       89.75
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       10.560618,
+       4.344996
+      ],
+      "svg_xy": [
+       180.56,
+       18.91
+      ],
+      "for": "C",
+      "bbox": [
+       176.88,
+       9.0,
+       184.24,
+       21.95
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       2.419176,
+       4.309773
+      ],
+      "svg_xy": [
+       58.44,
+       19.43
+      ],
+      "for": "D",
+      "bbox": [
+       54.75,
+       9.53,
+       62.12,
+       22.48
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-E",
+      "svg_id": "lbl-E",
+      "type": "label",
+      "part": "vertex",
+      "name": "E",
+      "text": "E",
+      "xy": [
+       3.329133,
+       0.570076
+      ],
+      "svg_xy": [
+       72.09,
+       75.53
+      ],
+      "for": "E",
+      "bbox": [
+       68.4,
+       65.62,
+       75.77,
+       78.58
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "hl-length-A-B-14",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-AB"
+      ],
+      "for": "r-length-A-B-14",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 14
+     },
+     {
+      "id": "hl-length-C-D-7",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-CD"
+      ],
+      "for": "r-length-C-D-7",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 7
+     },
+     {
+      "id": "hl-length-A-E-3",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "pt-A",
+       "pt-E"
+      ],
+      "for": "r-length-A-E-3",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 3
+     },
+     {
+      "id": "hl-length-A-D-5",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "length",
+      "on": [
+       "seg-AD"
+      ],
+      "for": "r-length-A-D-5",
+      "role": "given",
+      "display": "given_highlight",
+      "value": 5
+     },
+     {
+      "id": "hl-perpendicular-A-D-E",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "right_angle",
+      "on": [
+       "seg-DE",
+       "pt-A",
+       "pt-E",
+       "pt-E"
+      ],
+      "for": "r-perpendicular-A-D-E",
+      "role": "given",
+      "display": "given_highlight"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "בסרטוט טרפז $ABCD$, שבו $AB \\para DC$. הנקודה $E$ על $AB$ ו־$DE \\perp AE$. נתון: $AB=14$ ס״מ, $DC=7$ ס״מ, $AE=3$ ס״מ ו־$AD=5$ ס״מ.",
+      "objects": [],
+      "id": "r-statement-ABCDABparaDC"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "AB",
+      "value": 14,
+      "text": "AB = 14",
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "seg-AB"
+      ],
+      "measured": true,
+      "id": "r-length-A-B-14",
+      "highlight": "hl-length-A-B-14"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "DC",
+      "value": 7,
+      "text": "DC = 7",
+      "objects": [
+       "pt-C",
+       "pt-D",
+       "seg-CD"
+      ],
+      "measured": true,
+      "id": "r-length-C-D-7",
+      "highlight": "hl-length-C-D-7"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "AE",
+      "value": 3,
+      "text": "AE = 3",
+      "objects": [
+       "pt-A",
+       "pt-E"
+      ],
+      "measured": true,
+      "id": "r-length-A-E-3",
+      "highlight": "hl-length-A-E-3"
+     },
+     {
+      "type": "length",
+      "role": "given",
+      "of": "AD",
+      "value": 5,
+      "text": "AD = 5",
+      "objects": [
+       "pt-A",
+       "pt-D",
+       "seg-AD"
+      ],
+      "measured": true,
+      "id": "r-length-A-D-5",
+      "highlight": "hl-length-A-D-5"
+     },
+     {
+      "type": "perpendicular",
+      "role": "given",
+      "of": [
+       "DE",
+       "AE"
+      ],
+      "at": "E",
+      "text": "DE ⊥ AE",
+      "objects": [
+       "pt-A",
+       "pt-D",
+       "pt-E",
+       "seg-DE"
+      ],
+      "measured": true,
+      "marked": true,
+      "mark_id": "ra-E",
+      "mark_ids": [
+       "ra-E"
+      ],
+      "id": "r-perpendicular-A-D-E",
+      "highlight": "hl-perpendicular-A-D-E"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q2a",
+      "objects": [],
+      "id": "r-find"
+     },
+     {
+      "type": "collinear",
+      "role": "context",
+      "points": [
+       "A",
+       "E",
+       "B"
+      ],
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "pt-E"
+      ],
+      "measured": true,
+      "id": "r-collinear-A-B-E"
+     },
+     {
+      "type": "on_segment",
+      "role": "context",
+      "point": "E",
+      "of": [
+       "A",
+       "B"
+      ],
+      "t": 0.2143,
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "pt-E"
+      ],
+      "measured": true,
+      "id": "r-on_segment-A-B-E"
+     }
+    ],
+    "highlight_given": [
+     "r-length-A-B-14",
+     "r-length-C-D-7",
+     "r-length-A-E-3",
+     "r-length-A-D-5",
+     "r-perpendicular-A-D-E"
+    ],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q2_head"
+     ],
+     "highlight": [
+      "r-length-A-B-14",
+      "r-length-C-D-7",
+      "r-length-A-E-3",
+      "r-length-A-D-5",
+      "r-perpendicular-A-D-E"
+     ],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q3_head",
+   "svg": "figures/q3_head.svg",
+   "code": "figures/q3_head.py",
+   "question": "q3",
+   "sheet_id_prefix": "q3_head__",
+   "kind": "figkit.figure",
+   "fam": "quad.trapezoid.reverse_area",
+   "view": {
+    "width_px": 199.6,
+    "height_px": 104.8,
+    "unit_px": 1.0,
+    "viewbox": [
+     199.6,
+     104.8
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     10.4,
+     0.0,
+     0.0,
+     -10.4,
+     21.514574,
+     88.287972
+    ],
+    "data_unit_px": [
+     10.4,
+     10.4
+    ]
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.51,
+       88.29
+      ],
+      "sheet_svg_id": "q3_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       15.0,
+       0.0
+      ],
+      "svg_xy": [
+       177.51,
+       88.29
+      ],
+      "sheet_svg_id": "q3_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       9.0,
+       6.0
+      ],
+      "svg_xy": [
+       115.11,
+       25.89
+      ],
+      "sheet_svg_id": "q3_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       6.0
+      ],
+      "svg_xy": [
+       21.51,
+       25.89
+      ],
+      "sheet_svg_id": "q3_head__pt-D"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        0.0
+       ],
+       [
+        9.0,
+        6.0
+       ],
+       [
+        0.0,
+        6.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.51,
+        88.29
+       ],
+       [
+        177.51,
+        88.29
+       ],
+       [
+        115.11,
+        25.89
+       ],
+       [
+        21.51,
+        25.89
+       ]
+      ],
+      "sheet_svg_id": "q3_head__poly-ABCD"
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.51,
+        88.29
+       ],
+       [
+        177.51,
+        88.29
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q3_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        6.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.51,
+        25.89
+       ],
+       [
+        21.51,
+        88.29
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q3_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        15.0,
+        0.0
+       ],
+       [
+        9.0,
+        6.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        177.51,
+        88.29
+       ],
+       [
+        115.11,
+        25.89
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q3_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        9.0,
+        6.0
+       ],
+       [
+        0.0,
+        6.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        115.11,
+        25.89
+       ],
+       [
+        21.51,
+        25.89
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q3_head__seg-CD"
+     }
+    ],
+    "marks": [
+     {
+      "svg_id": "ra-A",
+      "id": "ra-A",
+      "kind": "right_angle",
+      "role": "mark",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.51,
+       88.29
+      ],
+      "ink_xy": [
+       30.51,
+       79.29
+      ],
+      "sheet_svg_id": "q3_head__ra-A"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -0.84919,
+       -0.424595
+      ],
+      "svg_xy": [
+       12.68,
+       92.7
+      ],
+      "for": "A",
+      "ink_box": [
+       9.0,
+       82.8,
+       16.37,
+       95.75
+      ],
+      "text": "A",
+      "sheet_svg_id": "q3_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       15.900702,
+       -0.300234
+      ],
+      "svg_xy": [
+       186.88,
+       91.41
+      ],
+      "for": "B",
+      "ink_box": [
+       183.2,
+       81.5,
+       190.56,
+       94.46
+      ],
+      "text": "B",
+      "sheet_svg_id": "q3_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       9.671343,
+       6.671343
+      ],
+      "svg_xy": [
+       122.1,
+       18.91
+      ],
+      "for": "C",
+      "ink_box": [
+       118.41,
+       9.0,
+       125.78,
+       21.95
+      ],
+      "text": "C",
+      "sheet_svg_id": "q3_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       -0.84919,
+       6.424595
+      ],
+      "svg_xy": [
+       12.68,
+       21.47
+      ],
+      "for": "D",
+      "ink_box": [
+       9.0,
+       11.57,
+       16.37,
+       24.52
+      ],
+      "text": "D",
+      "sheet_svg_id": "q3_head__lbl-D"
+     }
+    ]
+   },
+   "constraints": [
+    {
+     "type": "perpendicular",
+     "at": "A",
+     "of": [
+      "AD",
+      "AB"
+     ],
+     "source": "given",
+     "item": null,
+     "marked": true,
+     "mark_id": "ra-A",
+     "mark_ids": [
+      "ra-A"
+     ]
+    }
+   ],
+   "given_marks": [
+    {
+     "claim": {
+      "at": "A",
+      "of": [
+       "AD",
+       "AB"
+      ],
+      "type": "perpendicular"
+     },
+     "mark": "right_angle",
+     "svg_ids": [
+      "seg-AD",
+      "seg-AB",
+      "pt-A"
+     ]
+    }
+   ],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q3_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q3",
+    "svg": "figures/q3_head.svg",
+    "view": {
+     "viewbox": [
+      199.6,
+      104.8
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      10.4,
+      0.0,
+      0.0,
+      -10.4,
+      21.514574,
+      88.287972
+     ],
+     "data_unit_px": [
+      10.4,
+      10.4
+     ]
+    },
+    "objects": [
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.51,
+       88.29
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       15.0,
+       0.0
+      ],
+      "svg_xy": [
+       177.51,
+       88.29
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       9.0,
+       6.0
+      ],
+      "svg_xy": [
+       115.11,
+       25.89
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       6.0
+      ],
+      "svg_xy": [
+       21.51,
+       25.89
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        0.0
+       ],
+       [
+        9.0,
+        6.0
+       ],
+       [
+        0.0,
+        6.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.51,
+        88.29
+       ],
+       [
+        177.51,
+        88.29
+       ],
+       [
+        115.11,
+        25.89
+       ],
+       [
+        21.51,
+        25.89
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        15.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.51,
+        88.29
+       ],
+       [
+        177.51,
+        88.29
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        6.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.51,
+        25.89
+       ],
+       [
+        21.51,
+        88.29
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        15.0,
+        0.0
+       ],
+       [
+        9.0,
+        6.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        177.51,
+        88.29
+       ],
+       [
+        115.11,
+        25.89
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        9.0,
+        6.0
+       ],
+       [
+        0.0,
+        6.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        115.11,
+        25.89
+       ],
+       [
+        21.51,
+        25.89
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "ra-A",
+      "svg_id": "ra-A",
+      "type": "right_angle",
+      "part": "mark",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.51,
+       88.29
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -0.84919,
+       -0.424595
+      ],
+      "svg_xy": [
+       12.68,
+       92.7
+      ],
+      "for": "A",
+      "bbox": [
+       9.0,
+       82.8,
+       16.37,
+       95.75
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       15.900702,
+       -0.300234
+      ],
+      "svg_xy": [
+       186.88,
+       91.41
+      ],
+      "for": "B",
+      "bbox": [
+       183.2,
+       81.5,
+       190.56,
+       94.46
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       9.671343,
+       6.671343
+      ],
+      "svg_xy": [
+       122.1,
+       18.91
+      ],
+      "for": "C",
+      "bbox": [
+       118.41,
+       9.0,
+       125.78,
+       21.95
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       -0.84919,
+       6.424595
+      ],
+      "svg_xy": [
+       12.68,
+       21.47
+      ],
+      "for": "D",
+      "bbox": [
+       9.0,
+       11.57,
+       16.37,
+       24.52
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "hl-perpendicular-A-B-D",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "right_angle",
+      "on": [
+       "seg-AD",
+       "seg-AB",
+       "pt-A"
+      ],
+      "for": "r-perpendicular-A-B-D",
+      "role": "given",
+      "display": "given_highlight"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "בסרטוט טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. בסיסיו $15$ ו־$9$ ס״מ ושטחו $72$ סמ״ר.",
+      "objects": [],
+      "id": "r-statement-ABCDABparaDC"
+     },
+     {
+      "type": "perpendicular",
+      "role": "given",
+      "of": [
+       "AD",
+       "AB"
+      ],
+      "at": "A",
+      "text": "AD ⊥ AB",
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "pt-D",
+       "seg-AD",
+       "seg-AB"
+      ],
+      "measured": true,
+      "marked": true,
+      "mark_id": "ra-A",
+      "mark_ids": [
+       "ra-A"
+      ],
+      "id": "r-perpendicular-A-B-D",
+      "highlight": "hl-perpendicular-A-B-D"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q3a",
+      "objects": [],
+      "id": "r-find"
+     }
+    ],
+    "highlight_given": [
+     "r-perpendicular-A-B-D"
+    ],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q3_head"
+     ],
+     "highlight": [
+      "r-perpendicular-A-B-D"
+     ],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q4_head",
+   "svg": "figures/q4_head.svg",
+   "code": "figures/q4_head.py",
+   "question": "q4",
+   "sheet_id_prefix": "q4_head__",
+   "kind": "figkit.figure",
+   "fam": "quad.trapezoid.area_perimeter_counterexample",
+   "view": {
+    "width_px": 343.9,
+    "height_px": 82.7,
+    "unit_px": 1.0,
+    "viewbox": [
+     343.9,
+     82.7
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     10.344828,
+     0.0,
+     0.0,
+     -10.344828,
+     21.783228,
+     66.845239
+    ],
+    "data_unit_px": [
+     10.344828,
+     10.344828
+    ]
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.78,
+       66.85
+      ],
+      "sheet_svg_id": "q4_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       12.0,
+       0.0
+      ],
+      "svg_xy": [
+       145.92,
+       66.85
+      ],
+      "sheet_svg_id": "q4_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       7.0,
+       4.0
+      ],
+      "svg_xy": [
+       94.2,
+       25.47
+      ],
+      "sheet_svg_id": "q4_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       4.0
+      ],
+      "svg_xy": [
+       21.78,
+       25.47
+      ],
+      "sheet_svg_id": "q4_head__pt-D"
+     },
+     {
+      "svg_id": "pt-E",
+      "id": "pt-E",
+      "kind": "point",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       17.0,
+       0.0
+      ],
+      "svg_xy": [
+       197.65,
+       66.85
+      ],
+      "sheet_svg_id": "q4_head__pt-E"
+     },
+     {
+      "svg_id": "pt-F",
+      "id": "pt-F",
+      "kind": "point",
+      "role": "vertex",
+      "name": "F",
+      "xy": [
+       29.0,
+       0.0
+      ],
+      "svg_xy": [
+       321.78,
+       66.85
+      ],
+      "sheet_svg_id": "q4_head__pt-F"
+     },
+     {
+      "svg_id": "pt-G",
+      "id": "pt-G",
+      "kind": "point",
+      "role": "vertex",
+      "name": "G",
+      "xy": [
+       25.0,
+       4.0
+      ],
+      "svg_xy": [
+       280.4,
+       25.47
+      ],
+      "sheet_svg_id": "q4_head__pt-G"
+     },
+     {
+      "svg_id": "pt-H",
+      "id": "pt-H",
+      "kind": "point",
+      "role": "vertex",
+      "name": "H",
+      "xy": [
+       18.0,
+       4.0
+      ],
+      "svg_xy": [
+       207.99,
+       25.47
+      ],
+      "sheet_svg_id": "q4_head__pt-H"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        12.0,
+        0.0
+       ],
+       [
+        7.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        66.85
+       ],
+       [
+        145.92,
+        66.85
+       ],
+       [
+        94.2,
+        25.47
+       ],
+       [
+        21.78,
+        25.47
+       ]
+      ],
+      "sheet_svg_id": "q4_head__poly-ABCD"
+     },
+     {
+      "svg_id": "poly-EFGH",
+      "id": "poly-EFGH",
+      "kind": "polygon",
+      "role": "data",
+      "name": "EFGH",
+      "xy": [
+       [
+        17.0,
+        0.0
+       ],
+       [
+        29.0,
+        0.0
+       ],
+       [
+        25.0,
+        4.0
+       ],
+       [
+        18.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        197.65,
+        66.85
+       ],
+       [
+        321.78,
+        66.85
+       ],
+       [
+        280.4,
+        25.47
+       ],
+       [
+        207.99,
+        25.47
+       ]
+      ],
+      "sheet_svg_id": "q4_head__poly-EFGH"
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        12.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        66.85
+       ],
+       [
+        145.92,
+        66.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q4_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        25.47
+       ],
+       [
+        21.78,
+        66.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q4_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        12.0,
+        0.0
+       ],
+       [
+        7.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        145.92,
+        66.85
+       ],
+       [
+        94.2,
+        25.47
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q4_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        7.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        94.2,
+        25.47
+       ],
+       [
+        21.78,
+        25.47
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q4_head__seg-CD"
+     },
+     {
+      "svg_id": "seg-EF",
+      "id": "seg-EF",
+      "kind": "segment",
+      "role": "edge",
+      "name": "EF",
+      "xy": [
+       [
+        17.0,
+        0.0
+       ],
+       [
+        29.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        197.65,
+        66.85
+       ],
+       [
+        321.78,
+        66.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-EFGH"
+      ],
+      "sheet_svg_id": "q4_head__seg-EF"
+     },
+     {
+      "svg_id": "seg-EH",
+      "id": "seg-EH",
+      "kind": "segment",
+      "role": "edge",
+      "name": "EH",
+      "xy": [
+       [
+        18.0,
+        4.0
+       ],
+       [
+        17.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        207.99,
+        25.47
+       ],
+       [
+        197.65,
+        66.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-EFGH"
+      ],
+      "sheet_svg_id": "q4_head__seg-EH"
+     },
+     {
+      "svg_id": "seg-FG",
+      "id": "seg-FG",
+      "kind": "segment",
+      "role": "edge",
+      "name": "FG",
+      "xy": [
+       [
+        29.0,
+        0.0
+       ],
+       [
+        25.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        321.78,
+        66.85
+       ],
+       [
+        280.4,
+        25.47
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-EFGH"
+      ],
+      "sheet_svg_id": "q4_head__seg-FG"
+     },
+     {
+      "svg_id": "seg-GH",
+      "id": "seg-GH",
+      "kind": "segment",
+      "role": "edge",
+      "name": "GH",
+      "xy": [
+       [
+        25.0,
+        4.0
+       ],
+       [
+        18.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        280.4,
+        25.47
+       ],
+       [
+        207.99,
+        25.47
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-EFGH"
+      ],
+      "sheet_svg_id": "q4_head__seg-GH"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -0.879689,
+       -0.370395
+      ],
+      "svg_xy": [
+       12.68,
+       70.68
+      ],
+      "for": "A",
+      "ink_box": [
+       9.0,
+       60.77,
+       16.37,
+       73.72
+      ],
+      "text": "A",
+      "sheet_svg_id": "q4_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       12.920118,
+       -0.253826
+      ],
+      "svg_xy": [
+       155.44,
+       69.47
+      ],
+      "for": "B",
+      "ink_box": [
+       151.76,
+       59.57,
+       159.12,
+       72.52
+      ],
+      "text": "B",
+      "sheet_svg_id": "q4_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       7.713392,
+       4.634126
+      ],
+      "svg_xy": [
+       101.58,
+       18.91
+      ],
+      "for": "C",
+      "ink_box": [
+       97.89,
+       9.0,
+       105.26,
+       21.95
+      ],
+      "text": "C",
+      "sheet_svg_id": "q4_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       -0.879689,
+       4.370395
+      ],
+      "svg_xy": [
+       12.68,
+       21.63
+      ],
+      "for": "D",
+      "ink_box": [
+       9.0,
+       11.73,
+       16.37,
+       24.68
+      ],
+      "text": "D",
+      "sheet_svg_id": "q4_head__lbl-D"
+     },
+     {
+      "svg_id": "lbl-E",
+      "id": "lbl-E",
+      "kind": "label",
+      "role": "vertex",
+      "name": "E",
+      "xy": [
+       16.108044,
+       -0.339793
+      ],
+      "svg_xy": [
+       188.42,
+       70.36
+      ],
+      "for": "E",
+      "ink_box": [
+       184.74,
+       60.45,
+       192.1,
+       73.41
+      ],
+      "text": "E",
+      "sheet_svg_id": "q4_head__lbl-E"
+     },
+     {
+      "svg_id": "lbl-F",
+      "id": "lbl-F",
+      "kind": "label",
+      "role": "vertex",
+      "name": "F",
+      "xy": [
+       29.91516,
+       -0.271159
+      ],
+      "svg_xy": [
+       331.25,
+       69.65
+      ],
+      "for": "F",
+      "ink_box": [
+       327.57,
+       59.74,
+       334.93,
+       72.7
+      ],
+      "text": "F",
+      "sheet_svg_id": "q4_head__lbl-F"
+     },
+     {
+      "svg_id": "lbl-G",
+      "id": "lbl-G",
+      "kind": "label",
+      "role": "vertex",
+      "name": "G",
+      "xy": [
+       25.771928,
+       4.561402
+      ],
+      "svg_xy": [
+       288.39,
+       19.66
+      ],
+      "for": "G",
+      "ink_box": [
+       284.71,
+       9.75,
+       292.07,
+       22.71
+      ],
+      "text": "G",
+      "sheet_svg_id": "q4_head__lbl-G"
+     },
+     {
+      "svg_id": "lbl-H",
+      "id": "lbl-H",
+      "kind": "label",
+      "role": "vertex",
+      "name": "H",
+      "xy": [
+       17.136363,
+       4.406418
+      ],
+      "svg_xy": [
+       199.06,
+       21.26
+      ],
+      "for": "H",
+      "ink_box": [
+       195.37,
+       11.36,
+       202.74,
+       24.31
+      ],
+      "text": "H",
+      "sheet_svg_id": "q4_head__lbl-H"
+     }
+    ]
+   },
+   "constraints": [],
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q4_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q4",
+    "svg": "figures/q4_head.svg",
+    "view": {
+     "viewbox": [
+      343.9,
+      82.7
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      10.344828,
+      0.0,
+      0.0,
+      -10.344828,
+      21.783228,
+      66.845239
+     ],
+     "data_unit_px": [
+      10.344828,
+      10.344828
+     ]
+    },
+    "objects": [
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       21.78,
+       66.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       12.0,
+       0.0
+      ],
+      "svg_xy": [
+       145.92,
+       66.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       7.0,
+       4.0
+      ],
+      "svg_xy": [
+       94.2,
+       25.47
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       4.0
+      ],
+      "svg_xy": [
+       21.78,
+       25.47
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-E",
+      "svg_id": "pt-E",
+      "type": "point",
+      "part": "vertex",
+      "name": "E",
+      "xy": [
+       17.0,
+       0.0
+      ],
+      "svg_xy": [
+       197.65,
+       66.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-F",
+      "svg_id": "pt-F",
+      "type": "point",
+      "part": "vertex",
+      "name": "F",
+      "xy": [
+       29.0,
+       0.0
+      ],
+      "svg_xy": [
+       321.78,
+       66.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-G",
+      "svg_id": "pt-G",
+      "type": "point",
+      "part": "vertex",
+      "name": "G",
+      "xy": [
+       25.0,
+       4.0
+      ],
+      "svg_xy": [
+       280.4,
+       25.47
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-H",
+      "svg_id": "pt-H",
+      "type": "point",
+      "part": "vertex",
+      "name": "H",
+      "xy": [
+       18.0,
+       4.0
+      ],
+      "svg_xy": [
+       207.99,
+       25.47
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        12.0,
+        0.0
+       ],
+       [
+        7.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        66.85
+       ],
+       [
+        145.92,
+        66.85
+       ],
+       [
+        94.2,
+        25.47
+       ],
+       [
+        21.78,
+        25.47
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "poly-EFGH",
+      "svg_id": "poly-EFGH",
+      "type": "polygon",
+      "part": "data",
+      "name": "EFGH",
+      "xy": [
+       [
+        17.0,
+        0.0
+       ],
+       [
+        29.0,
+        0.0
+       ],
+       [
+        25.0,
+        4.0
+       ],
+       [
+        18.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        197.65,
+        66.85
+       ],
+       [
+        321.78,
+        66.85
+       ],
+       [
+        280.4,
+        25.47
+       ],
+       [
+        207.99,
+        25.47
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        12.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        66.85
+       ],
+       [
+        145.92,
+        66.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        21.78,
+        25.47
+       ],
+       [
+        21.78,
+        66.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        12.0,
+        0.0
+       ],
+       [
+        7.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        145.92,
+        66.85
+       ],
+       [
+        94.2,
+        25.47
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        7.0,
+        4.0
+       ],
+       [
+        0.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        94.2,
+        25.47
+       ],
+       [
+        21.78,
+        25.47
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-EF",
+      "svg_id": "seg-EF",
+      "type": "segment",
+      "part": "edge",
+      "name": "EF",
+      "xy": [
+       [
+        17.0,
+        0.0
+       ],
+       [
+        29.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        197.65,
+        66.85
+       ],
+       [
+        321.78,
+        66.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-EH",
+      "svg_id": "seg-EH",
+      "type": "segment",
+      "part": "edge",
+      "name": "EH",
+      "xy": [
+       [
+        18.0,
+        4.0
+       ],
+       [
+        17.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        207.99,
+        25.47
+       ],
+       [
+        197.65,
+        66.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-FG",
+      "svg_id": "seg-FG",
+      "type": "segment",
+      "part": "edge",
+      "name": "FG",
+      "xy": [
+       [
+        29.0,
+        0.0
+       ],
+       [
+        25.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        321.78,
+        66.85
+       ],
+       [
+        280.4,
+        25.47
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-GH",
+      "svg_id": "seg-GH",
+      "type": "segment",
+      "part": "edge",
+      "name": "GH",
+      "xy": [
+       [
+        25.0,
+        4.0
+       ],
+       [
+        18.0,
+        4.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        280.4,
+        25.47
+       ],
+       [
+        207.99,
+        25.47
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -0.879689,
+       -0.370395
+      ],
+      "svg_xy": [
+       12.68,
+       70.68
+      ],
+      "for": "A",
+      "bbox": [
+       9.0,
+       60.77,
+       16.37,
+       73.72
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       12.920118,
+       -0.253826
+      ],
+      "svg_xy": [
+       155.44,
+       69.47
+      ],
+      "for": "B",
+      "bbox": [
+       151.76,
+       59.57,
+       159.12,
+       72.52
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       7.713392,
+       4.634126
+      ],
+      "svg_xy": [
+       101.58,
+       18.91
+      ],
+      "for": "C",
+      "bbox": [
+       97.89,
+       9.0,
+       105.26,
+       21.95
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       -0.879689,
+       4.370395
+      ],
+      "svg_xy": [
+       12.68,
+       21.63
+      ],
+      "for": "D",
+      "bbox": [
+       9.0,
+       11.73,
+       16.37,
+       24.68
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-E",
+      "svg_id": "lbl-E",
+      "type": "label",
+      "part": "vertex",
+      "name": "E",
+      "text": "E",
+      "xy": [
+       16.108044,
+       -0.339793
+      ],
+      "svg_xy": [
+       188.42,
+       70.36
+      ],
+      "for": "E",
+      "bbox": [
+       184.74,
+       60.45,
+       192.1,
+       73.41
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-F",
+      "svg_id": "lbl-F",
+      "type": "label",
+      "part": "vertex",
+      "name": "F",
+      "text": "F",
+      "xy": [
+       29.91516,
+       -0.271159
+      ],
+      "svg_xy": [
+       331.25,
+       69.65
+      ],
+      "for": "F",
+      "bbox": [
+       327.57,
+       59.74,
+       334.93,
+       72.7
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-G",
+      "svg_id": "lbl-G",
+      "type": "label",
+      "part": "vertex",
+      "name": "G",
+      "text": "G",
+      "xy": [
+       25.771928,
+       4.561402
+      ],
+      "svg_xy": [
+       288.39,
+       19.66
+      ],
+      "for": "G",
+      "bbox": [
+       284.71,
+       9.75,
+       292.07,
+       22.71
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-H",
+      "svg_id": "lbl-H",
+      "type": "label",
+      "part": "vertex",
+      "name": "H",
+      "text": "H",
+      "xy": [
+       17.136363,
+       4.406418
+      ],
+      "svg_xy": [
+       199.06,
+       21.26
+      ],
+      "for": "H",
+      "bbox": [
+       195.37,
+       11.36,
+       202.74,
+       24.31
+      ],
+      "display": "initial",
+      "role": "context"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "בסרטוט שני טרפזים: $ABCD$ ו־$EFGH$. בשניהם אורכי הבסיסים $12$ ו־$7$ ס״מ והגובה $4$ ס״מ. שוקי הראשון הן $4$ ו־$\\sqrt{41}$ ס״מ; שוקי השני הן $\\sqrt{17}$ ו־$4 \\sqrt{2}$ ס״מ.",
+      "objects": [],
+      "id": "r-statement-ABCDEFGH1274"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q4a",
+      "objects": [],
+      "id": "r-find"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q4_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q5_head",
+   "svg": "figures/q5_head.svg",
+   "code": "figures/q5_head.py",
+   "question": "q5",
+   "sheet_id_prefix": "q5_head__",
+   "kind": "plane",
+   "fam": "plane.trapezoid.area",
+   "view": {
+    "width_px": 420.0,
+    "height_px": 228.8,
+    "unit_px": 0.949153,
+    "viewbox": [
+     442.5,
+     241.1
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     24.0,
+     0.0,
+     0.0,
+     -24.0,
+     190.2,
+     98.85246
+    ],
+    "data_unit_px": [
+     22.779672,
+     22.779672
+    ]
+   },
+   "objects": {
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        -5.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        170.85
+       ],
+       [
+        358.2,
+        170.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q5_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        -5.0,
+        1.0
+       ],
+       [
+        -5.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        74.85
+       ],
+       [
+        70.2,
+        170.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q5_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        358.2,
+        170.85
+       ],
+       [
+        214.2,
+        74.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q5_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -5.0,
+        1.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        214.2,
+        74.85
+       ],
+       [
+        70.2,
+        74.85
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q5_head__seg-CD"
+     },
+     {
+      "svg_id": "seg-axis-x",
+      "id": "seg-axis-x",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -7.55,
+        0.0
+       ],
+       [
+        9.55,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        98.85
+       ],
+       [
+        419.4,
+        98.85
+       ]
+      ],
+      "sheet_svg_id": "q5_head__seg-axis-x"
+     },
+     {
+      "svg_id": "seg-axis-y",
+      "id": "seg-axis-y",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -5.55
+       ],
+       [
+        0.0,
+        3.55
+       ]
+      ],
+      "svg_xy": [
+       [
+        190.2,
+        232.05
+       ],
+       [
+        190.2,
+        13.65
+       ]
+      ],
+      "sheet_svg_id": "q5_head__seg-axis-y"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        -5.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -5.0,
+        1.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        170.85
+       ],
+       [
+        358.2,
+        170.85
+       ],
+       [
+        214.2,
+        74.85
+       ],
+       [
+        70.2,
+        74.85
+       ]
+      ],
+      "sheet_svg_id": "q5_head__poly-ABCD"
+     }
+    ],
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "point",
+      "name": "A",
+      "xy": [
+       -5.0,
+       -3.0
+      ],
+      "svg_xy": [
+       70.2,
+       170.85
+      ],
+      "sheet_svg_id": "q5_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "point",
+      "name": "B",
+      "xy": [
+       7.0,
+       -3.0
+      ],
+      "svg_xy": [
+       358.2,
+       170.85
+      ],
+      "sheet_svg_id": "q5_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "point",
+      "name": "C",
+      "xy": [
+       1.0,
+       1.0
+      ],
+      "svg_xy": [
+       214.2,
+       74.85
+      ],
+      "sheet_svg_id": "q5_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "point",
+      "name": "D",
+      "xy": [
+       -5.0,
+       1.0
+      ],
+      "svg_xy": [
+       70.2,
+       74.85
+      ],
+      "sheet_svg_id": "q5_head__pt-D"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -5.392484,
+       -3.174437
+      ],
+      "svg_xy": [
+       60.78,
+       175.04
+      ],
+      "for": "A",
+      "ink_box": [
+       56.89,
+       164.59,
+       64.67,
+       178.25
+      ],
+      "text": "A",
+      "sheet_svg_id": "q5_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       7.415,
+       -3.110667
+      ],
+      "svg_xy": [
+       368.16,
+       173.51
+      ],
+      "for": "B",
+      "ink_box": [
+       364.27,
+       163.06,
+       372.05,
+       176.72
+      ],
+      "text": "B",
+      "sheet_svg_id": "q5_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       1.257701,
+       1.343602
+      ],
+      "svg_xy": [
+       220.38,
+       66.61
+      ],
+      "for": "C",
+      "ink_box": [
+       216.5,
+       56.15,
+       224.27,
+       69.82
+      ],
+      "text": "C",
+      "sheet_svg_id": "q5_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       -5.392484,
+       1.174437
+      ],
+      "svg_xy": [
+       60.78,
+       70.67
+      ],
+      "for": "D",
+      "ink_box": [
+       56.89,
+       60.21,
+       64.67,
+       73.88
+      ],
+      "text": "D",
+      "sheet_svg_id": "q5_head__lbl-D"
+     },
+     {
+      "svg_id": "lbl-o0",
+      "id": "lbl-o0",
+      "kind": "label",
+      "role": "value",
+      "name": "o0",
+      "xy": [
+       -0.328735,
+       -0.421614
+      ],
+      "svg_xy": [
+       182.31,
+       108.97
+      ],
+      "for": "o0",
+      "ink_box": [
+       179.04,
+       100.17,
+       185.58,
+       111.68
+      ],
+      "text": "0",
+      "sheet_svg_id": "q5_head__lbl-o0"
+     },
+     {
+      "svg_id": "lbl-x",
+      "id": "lbl-x",
+      "kind": "label",
+      "role": "value",
+      "name": "x",
+      "xy": [
+       9.975734,
+       -0.235898
+      ],
+      "svg_xy": [
+       429.62,
+       104.51
+      ],
+      "for": "x",
+      "ink_box": [
+       425.73,
+       94.06,
+       433.5,
+       107.73
+      ],
+      "text": "x",
+      "sheet_svg_id": "q5_head__lbl-x"
+     },
+     {
+      "svg_id": "lbl-x2",
+      "id": "lbl-x2",
+      "kind": "label",
+      "role": "value",
+      "name": "x2",
+      "xy": [
+       2.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       238.2,
+       111.37
+      ],
+      "for": "x2",
+      "ink_box": [
+       234.93,
+       102.57,
+       241.47,
+       114.08
+      ],
+      "text": "2",
+      "sheet_svg_id": "q5_head__lbl-x2"
+     },
+     {
+      "svg_id": "lbl-x4",
+      "id": "lbl-x4",
+      "kind": "label",
+      "role": "value",
+      "name": "x4",
+      "xy": [
+       4.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       286.2,
+       111.37
+      ],
+      "for": "x4",
+      "ink_box": [
+       282.93,
+       102.57,
+       289.47,
+       114.08
+      ],
+      "text": "4",
+      "sheet_svg_id": "q5_head__lbl-x4"
+     },
+     {
+      "svg_id": "lbl-x6",
+      "id": "lbl-x6",
+      "kind": "label",
+      "role": "value",
+      "name": "x6",
+      "xy": [
+       6.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       334.2,
+       111.37
+      ],
+      "for": "x6",
+      "ink_box": [
+       330.93,
+       102.57,
+       337.47,
+       114.08
+      ],
+      "text": "6",
+      "sheet_svg_id": "q5_head__lbl-x6"
+     },
+     {
+      "svg_id": "lbl-x8",
+      "id": "lbl-x8",
+      "kind": "label",
+      "role": "value",
+      "name": "x8",
+      "xy": [
+       8.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       382.2,
+       111.37
+      ],
+      "for": "x8",
+      "ink_box": [
+       378.93,
+       102.57,
+       385.47,
+       114.08
+      ],
+      "text": "8",
+      "sheet_svg_id": "q5_head__lbl-x8"
+     },
+     {
+      "svg_id": "lbl-xm2",
+      "id": "lbl-xm2",
+      "kind": "label",
+      "role": "value",
+      "name": "xm2",
+      "xy": [
+       -2.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       142.2,
+       111.37
+      ],
+      "for": "xm2",
+      "ink_box": [
+       135.66,
+       102.57,
+       148.74,
+       114.08
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q5_head__lbl-xm2"
+     },
+     {
+      "svg_id": "lbl-xm4",
+      "id": "lbl-xm4",
+      "kind": "label",
+      "role": "value",
+      "name": "xm4",
+      "xy": [
+       -4.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       94.2,
+       111.37
+      ],
+      "for": "xm4",
+      "ink_box": [
+       87.66,
+       102.57,
+       100.74,
+       114.08
+      ],
+      "text": "−4",
+      "sheet_svg_id": "q5_head__lbl-xm4"
+     },
+     {
+      "svg_id": "lbl-xm6",
+      "id": "lbl-xm6",
+      "kind": "label",
+      "role": "value",
+      "name": "xm6",
+      "xy": [
+       -6.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       46.2,
+       111.37
+      ],
+      "for": "xm6",
+      "ink_box": [
+       39.66,
+       102.57,
+       52.74,
+       114.08
+      ],
+      "text": "−6",
+      "sheet_svg_id": "q5_head__lbl-xm6"
+     },
+     {
+      "svg_id": "lbl-y",
+      "id": "lbl-y",
+      "kind": "label",
+      "role": "value",
+      "name": "y",
+      "xy": [
+       -0.454496,
+       3.30835
+      ],
+      "svg_xy": [
+       179.29,
+       19.45
+      ],
+      "for": "y",
+      "ink_box": [
+       175.41,
+       9.0,
+       183.18,
+       22.67
+      ],
+      "text": "y",
+      "sheet_svg_id": "q5_head__lbl-y"
+     },
+     {
+      "svg_id": "lbl-y2",
+      "id": "lbl-y2",
+      "kind": "label",
+      "role": "value",
+      "name": "y2",
+      "xy": [
+       -0.328735,
+       1.873052
+      ],
+      "svg_xy": [
+       182.31,
+       53.9
+      ],
+      "for": "y2",
+      "ink_box": [
+       179.04,
+       45.1,
+       185.58,
+       56.61
+      ],
+      "text": "2",
+      "sheet_svg_id": "q5_head__lbl-y2"
+     },
+     {
+      "svg_id": "lbl-ym2",
+      "id": "lbl-ym2",
+      "kind": "label",
+      "role": "value",
+      "name": "ym2",
+      "xy": [
+       -0.44628,
+       -2.126948
+      ],
+      "svg_xy": [
+       179.49,
+       149.9
+      ],
+      "for": "ym2",
+      "ink_box": [
+       172.94,
+       141.1,
+       186.03,
+       152.61
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q5_head__lbl-ym2"
+     },
+     {
+      "svg_id": "lbl-ym4",
+      "id": "lbl-ym4",
+      "kind": "label",
+      "role": "value",
+      "name": "ym4",
+      "xy": [
+       -0.44628,
+       -4.126948
+      ],
+      "svg_xy": [
+       179.49,
+       197.9
+      ],
+      "for": "ym4",
+      "ink_box": [
+       172.94,
+       189.1,
+       186.03,
+       200.61
+      ],
+      "text": "−4",
+      "sheet_svg_id": "q5_head__lbl-ym4"
+     }
+    ]
+   },
+   "constraints": [],
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q5_head",
+    "kind": "coordinate_plane",
+    "visual_support": "full",
+    "question": "q5",
+    "svg": "figures/q5_head.svg",
+    "view": {
+     "viewbox": [
+      442.5,
+      241.1
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      24.0,
+      0.0,
+      0.0,
+      -24.0,
+      190.2,
+      98.85246
+     ],
+     "data_unit_px": [
+      22.779672,
+      22.779672
+     ]
+    },
+    "objects": [
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        -5.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        170.85
+       ],
+       [
+        358.2,
+        170.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        -5.0,
+        1.0
+       ],
+       [
+        -5.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        74.85
+       ],
+       [
+        70.2,
+        170.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        358.2,
+        170.85
+       ],
+       [
+        214.2,
+        74.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -5.0,
+        1.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        214.2,
+        74.85
+       ],
+       [
+        70.2,
+        74.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-axis-x",
+      "svg_id": "seg-axis-x",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -7.55,
+        0.0
+       ],
+       [
+        9.55,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        98.85
+       ],
+       [
+        419.4,
+        98.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-axis-y",
+      "svg_id": "seg-axis-y",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -5.55
+       ],
+       [
+        0.0,
+        3.55
+       ]
+      ],
+      "svg_xy": [
+       [
+        190.2,
+        232.05
+       ],
+       [
+        190.2,
+        13.65
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        -5.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -5.0,
+        1.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        170.85
+       ],
+       [
+        358.2,
+        170.85
+       ],
+       [
+        214.2,
+        74.85
+       ],
+       [
+        70.2,
+        74.85
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "point",
+      "name": "A",
+      "xy": [
+       -5.0,
+       -3.0
+      ],
+      "svg_xy": [
+       70.2,
+       170.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "point",
+      "name": "B",
+      "xy": [
+       7.0,
+       -3.0
+      ],
+      "svg_xy": [
+       358.2,
+       170.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "point",
+      "name": "C",
+      "xy": [
+       1.0,
+       1.0
+      ],
+      "svg_xy": [
+       214.2,
+       74.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "point",
+      "name": "D",
+      "xy": [
+       -5.0,
+       1.0
+      ],
+      "svg_xy": [
+       70.2,
+       74.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -5.392484,
+       -3.174437
+      ],
+      "svg_xy": [
+       60.78,
+       175.04
+      ],
+      "for": "A",
+      "bbox": [
+       56.89,
+       164.59,
+       64.67,
+       178.25
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       7.415,
+       -3.110667
+      ],
+      "svg_xy": [
+       368.16,
+       173.51
+      ],
+      "for": "B",
+      "bbox": [
+       364.27,
+       163.06,
+       372.05,
+       176.72
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       1.257701,
+       1.343602
+      ],
+      "svg_xy": [
+       220.38,
+       66.61
+      ],
+      "for": "C",
+      "bbox": [
+       216.5,
+       56.15,
+       224.27,
+       69.82
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       -5.392484,
+       1.174437
+      ],
+      "svg_xy": [
+       60.78,
+       70.67
+      ],
+      "for": "D",
+      "bbox": [
+       56.89,
+       60.21,
+       64.67,
+       73.88
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-o0",
+      "svg_id": "lbl-o0",
+      "type": "label",
+      "part": "value",
+      "name": "o0",
+      "text": "0",
+      "xy": [
+       -0.328735,
+       -0.421614
+      ],
+      "svg_xy": [
+       182.31,
+       108.97
+      ],
+      "for": "o0",
+      "bbox": [
+       179.04,
+       100.17,
+       185.58,
+       111.68
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x",
+      "svg_id": "lbl-x",
+      "type": "label",
+      "part": "value",
+      "name": "x",
+      "text": "x",
+      "xy": [
+       9.975734,
+       -0.235898
+      ],
+      "svg_xy": [
+       429.62,
+       104.51
+      ],
+      "for": "x",
+      "bbox": [
+       425.73,
+       94.06,
+       433.5,
+       107.73
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x2",
+      "svg_id": "lbl-x2",
+      "type": "label",
+      "part": "value",
+      "name": "x2",
+      "text": "2",
+      "xy": [
+       2.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       238.2,
+       111.37
+      ],
+      "for": "x2",
+      "bbox": [
+       234.93,
+       102.57,
+       241.47,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x4",
+      "svg_id": "lbl-x4",
+      "type": "label",
+      "part": "value",
+      "name": "x4",
+      "text": "4",
+      "xy": [
+       4.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       286.2,
+       111.37
+      ],
+      "for": "x4",
+      "bbox": [
+       282.93,
+       102.57,
+       289.47,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x6",
+      "svg_id": "lbl-x6",
+      "type": "label",
+      "part": "value",
+      "name": "x6",
+      "text": "6",
+      "xy": [
+       6.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       334.2,
+       111.37
+      ],
+      "for": "x6",
+      "bbox": [
+       330.93,
+       102.57,
+       337.47,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x8",
+      "svg_id": "lbl-x8",
+      "type": "label",
+      "part": "value",
+      "name": "x8",
+      "text": "8",
+      "xy": [
+       8.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       382.2,
+       111.37
+      ],
+      "for": "x8",
+      "bbox": [
+       378.93,
+       102.57,
+       385.47,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm2",
+      "svg_id": "lbl-xm2",
+      "type": "label",
+      "part": "value",
+      "name": "xm2",
+      "text": "−2",
+      "xy": [
+       -2.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       142.2,
+       111.37
+      ],
+      "for": "xm2",
+      "bbox": [
+       135.66,
+       102.57,
+       148.74,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm4",
+      "svg_id": "lbl-xm4",
+      "type": "label",
+      "part": "value",
+      "name": "xm4",
+      "text": "−4",
+      "xy": [
+       -4.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       94.2,
+       111.37
+      ],
+      "for": "xm4",
+      "bbox": [
+       87.66,
+       102.57,
+       100.74,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm6",
+      "svg_id": "lbl-xm6",
+      "type": "label",
+      "part": "value",
+      "name": "xm6",
+      "text": "−6",
+      "xy": [
+       -6.0,
+       -0.521508
+      ],
+      "svg_xy": [
+       46.2,
+       111.37
+      ],
+      "for": "xm6",
+      "bbox": [
+       39.66,
+       102.57,
+       52.74,
+       114.08
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y",
+      "svg_id": "lbl-y",
+      "type": "label",
+      "part": "value",
+      "name": "y",
+      "text": "y",
+      "xy": [
+       -0.454496,
+       3.30835
+      ],
+      "svg_xy": [
+       179.29,
+       19.45
+      ],
+      "for": "y",
+      "bbox": [
+       175.41,
+       9.0,
+       183.18,
+       22.67
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y2",
+      "svg_id": "lbl-y2",
+      "type": "label",
+      "part": "value",
+      "name": "y2",
+      "text": "2",
+      "xy": [
+       -0.328735,
+       1.873052
+      ],
+      "svg_xy": [
+       182.31,
+       53.9
+      ],
+      "for": "y2",
+      "bbox": [
+       179.04,
+       45.1,
+       185.58,
+       56.61
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-ym2",
+      "svg_id": "lbl-ym2",
+      "type": "label",
+      "part": "value",
+      "name": "ym2",
+      "text": "−2",
+      "xy": [
+       -0.44628,
+       -2.126948
+      ],
+      "svg_xy": [
+       179.49,
+       149.9
+      ],
+      "for": "ym2",
+      "bbox": [
+       172.94,
+       141.1,
+       186.03,
+       152.61
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-ym4",
+      "svg_id": "lbl-ym4",
+      "type": "label",
+      "part": "value",
+      "name": "ym4",
+      "text": "−4",
+      "xy": [
+       -0.44628,
+       -4.126948
+      ],
+      "svg_xy": [
+       179.49,
+       197.9
+      ],
+      "for": "ym4",
+      "bbox": [
+       172.94,
+       189.1,
+       186.03,
+       200.61
+      ],
+      "display": "initial",
+      "role": "context"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "במערכת הצירים שלפניכם מסורטט הטרפז $ABCD$, שקודקודיו $A(−5,−3)$, $B(7,−3)$, $C(1,1)$, $D(−5,1)$. המספרים שעל הצירים מציינים יחידות אורך.",
+      "objects": [],
+      "id": "r-statement-ABCDA53B73C1"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q5a",
+      "objects": [],
+      "id": "r-find"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q5_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q6_head",
+   "svg": "figures/q6_head.svg",
+   "code": "figures/q6_head.py",
+   "question": "q6",
+   "sheet_id_prefix": "q6_head__",
+   "kind": "plane",
+   "fam": "plane.trapezoid.area",
+   "view": {
+    "width_px": 393.7,
+    "height_px": 288.8,
+    "unit_px": 1.0,
+    "viewbox": [
+     393.7,
+     288.8
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     24.0,
+     0.0,
+     0.0,
+     -24.0,
+     142.2,
+     146.566152
+    ],
+    "data_unit_px": [
+     24.0,
+     24.0
+    ]
+   },
+   "objects": {
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        -3.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        218.57
+       ],
+       [
+        310.2,
+        218.57
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q6_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        -3.0,
+        3.0
+       ],
+       [
+        -3.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        74.57
+       ],
+       [
+        70.2,
+        218.57
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q6_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        310.2,
+        218.57
+       ],
+       [
+        166.2,
+        74.57
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q6_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        1.0,
+        3.0
+       ],
+       [
+        -3.0,
+        3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        166.2,
+        74.57
+       ],
+       [
+        70.2,
+        74.57
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q6_head__seg-CD"
+     },
+     {
+      "svg_id": "seg-axis-x",
+      "id": "seg-axis-x",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -5.55,
+        0.0
+       ],
+       [
+        9.55,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        146.57
+       ],
+       [
+        371.4,
+        146.57
+       ]
+      ],
+      "sheet_svg_id": "q6_head__seg-axis-x"
+     },
+     {
+      "svg_id": "seg-axis-y",
+      "id": "seg-axis-y",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -5.55
+       ],
+       [
+        0.0,
+        5.55
+       ]
+      ],
+      "svg_xy": [
+       [
+        142.2,
+        279.77
+       ],
+       [
+        142.2,
+        13.37
+       ]
+      ],
+      "sheet_svg_id": "q6_head__seg-axis-y"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        -3.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        3.0
+       ],
+       [
+        -3.0,
+        3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        218.57
+       ],
+       [
+        310.2,
+        218.57
+       ],
+       [
+        166.2,
+        74.57
+       ],
+       [
+        70.2,
+        74.57
+       ]
+      ],
+      "sheet_svg_id": "q6_head__poly-ABCD"
+     }
+    ],
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "point",
+      "name": "A",
+      "xy": [
+       -3.0,
+       -3.0
+      ],
+      "svg_xy": [
+       70.2,
+       218.57
+      ],
+      "sheet_svg_id": "q6_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "point",
+      "name": "B",
+      "xy": [
+       7.0,
+       -3.0
+      ],
+      "svg_xy": [
+       310.2,
+       218.57
+      ],
+      "sheet_svg_id": "q6_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "point",
+      "name": "C",
+      "xy": [
+       1.0,
+       3.0
+      ],
+      "svg_xy": [
+       166.2,
+       74.57
+      ],
+      "sheet_svg_id": "q6_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "point",
+      "name": "D",
+      "xy": [
+       -3.0,
+       3.0
+      ],
+      "svg_xy": [
+       70.2,
+       74.57
+      ],
+      "sheet_svg_id": "q6_head__pt-D"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -3.402061,
+       -3.075253
+      ],
+      "svg_xy": [
+       60.55,
+       220.37
+      ],
+      "for": "A",
+      "ink_box": [
+       56.89,
+       210.54,
+       64.21,
+       223.4
+      ],
+      "text": "A",
+      "sheet_svg_id": "q6_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       7.371395,
+       -3.171413
+      ],
+      "svg_xy": [
+       319.11,
+       222.68
+      ],
+      "for": "B",
+      "ink_box": [
+       315.46,
+       212.85,
+       322.77,
+       225.71
+      ],
+      "text": "B",
+      "sheet_svg_id": "q6_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       1.067246,
+       3.403478
+      ],
+      "svg_xy": [
+       167.81,
+       64.88
+      ],
+      "for": "C",
+      "ink_box": [
+       164.16,
+       55.05,
+       171.47,
+       67.91
+      ],
+      "text": "C",
+      "sheet_svg_id": "q6_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       -3.13586,
+       3.385822
+      ],
+      "svg_xy": [
+       66.94,
+       65.31
+      ],
+      "for": "D",
+      "ink_box": [
+       63.28,
+       55.47,
+       70.6,
+       68.33
+      ],
+      "text": "D",
+      "sheet_svg_id": "q6_head__lbl-D"
+     },
+     {
+      "svg_id": "lbl-o0",
+      "id": "lbl-o0",
+      "kind": "label",
+      "role": "value",
+      "name": "o0",
+      "xy": [
+       -0.313645,
+       -0.400107
+      ],
+      "svg_xy": [
+       134.67,
+       156.17
+      ],
+      "for": "o0",
+      "ink_box": [
+       131.59,
+       147.89,
+       137.75,
+       158.72
+      ],
+      "text": "0",
+      "sheet_svg_id": "q6_head__lbl-o0"
+     },
+     {
+      "svg_id": "lbl-x",
+      "id": "lbl-x",
+      "kind": "label",
+      "role": "value",
+      "name": "x",
+      "xy": [
+       9.952345,
+       -0.22231
+      ],
+      "svg_xy": [
+       381.06,
+       151.9
+      ],
+      "for": "x",
+      "ink_box": [
+       377.4,
+       142.07,
+       384.71,
+       154.93
+      ],
+      "text": "x",
+      "sheet_svg_id": "q6_head__lbl-x"
+     },
+     {
+      "svg_id": "lbl-x2",
+      "id": "lbl-x2",
+      "kind": "label",
+      "role": "value",
+      "name": "x2",
+      "xy": [
+       2.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       190.2,
+       158.45
+      ],
+      "for": "x2",
+      "ink_box": [
+       187.12,
+       150.17,
+       193.28,
+       160.99
+      ],
+      "text": "2",
+      "sheet_svg_id": "q6_head__lbl-x2"
+     },
+     {
+      "svg_id": "lbl-x4",
+      "id": "lbl-x4",
+      "kind": "label",
+      "role": "value",
+      "name": "x4",
+      "xy": [
+       3.915,
+       -0.495025
+      ],
+      "svg_xy": [
+       236.16,
+       158.45
+      ],
+      "for": "x4",
+      "ink_box": [
+       233.08,
+       150.17,
+       239.24,
+       160.99
+      ],
+      "text": "4",
+      "sheet_svg_id": "q6_head__lbl-x4"
+     },
+     {
+      "svg_id": "lbl-x6",
+      "id": "lbl-x6",
+      "kind": "label",
+      "role": "value",
+      "name": "x6",
+      "xy": [
+       6.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       286.2,
+       158.45
+      ],
+      "for": "x6",
+      "ink_box": [
+       283.12,
+       150.17,
+       289.28,
+       160.99
+      ],
+      "text": "6",
+      "sheet_svg_id": "q6_head__lbl-x6"
+     },
+     {
+      "svg_id": "lbl-x8",
+      "id": "lbl-x8",
+      "kind": "label",
+      "role": "value",
+      "name": "x8",
+      "xy": [
+       8.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       334.2,
+       158.45
+      ],
+      "for": "x8",
+      "ink_box": [
+       331.12,
+       150.17,
+       337.28,
+       160.99
+      ],
+      "text": "8",
+      "sheet_svg_id": "q6_head__lbl-x8"
+     },
+     {
+      "svg_id": "lbl-xm2",
+      "id": "lbl-xm2",
+      "kind": "label",
+      "role": "value",
+      "name": "xm2",
+      "xy": [
+       -2.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       94.2,
+       158.45
+      ],
+      "for": "xm2",
+      "ink_box": [
+       88.04,
+       150.17,
+       100.36,
+       160.99
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q6_head__lbl-xm2"
+     },
+     {
+      "svg_id": "lbl-xm4",
+      "id": "lbl-xm4",
+      "kind": "label",
+      "role": "value",
+      "name": "xm4",
+      "xy": [
+       -4.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       46.2,
+       158.45
+      ],
+      "for": "xm4",
+      "ink_box": [
+       40.04,
+       150.17,
+       52.36,
+       160.99
+      ],
+      "text": "−4",
+      "sheet_svg_id": "q6_head__lbl-xm4"
+     },
+     {
+      "svg_id": "lbl-y",
+      "id": "lbl-y",
+      "kind": "label",
+      "role": "value",
+      "name": "y",
+      "xy": [
+       -0.429999,
+       5.322159
+      ],
+      "svg_xy": [
+       131.88,
+       18.83
+      ],
+      "for": "y",
+      "ink_box": [
+       128.22,
+       9.0,
+       135.54,
+       21.86
+      ],
+      "text": "y",
+      "sheet_svg_id": "q6_head__lbl-y"
+     },
+     {
+      "svg_id": "lbl-y2",
+      "id": "lbl-y2",
+      "kind": "label",
+      "role": "value",
+      "name": "y2",
+      "xy": [
+       -0.313645,
+       1.880555
+      ],
+      "svg_xy": [
+       134.67,
+       101.43
+      ],
+      "for": "y2",
+      "ink_box": [
+       131.59,
+       93.15,
+       137.75,
+       103.98
+      ],
+      "text": "2",
+      "sheet_svg_id": "q6_head__lbl-y2"
+     },
+     {
+      "svg_id": "lbl-y4",
+      "id": "lbl-y4",
+      "kind": "label",
+      "role": "value",
+      "name": "y4",
+      "xy": [
+       -0.313645,
+       3.880555
+      ],
+      "svg_xy": [
+       134.67,
+       53.43
+      ],
+      "for": "y4",
+      "ink_box": [
+       131.59,
+       45.15,
+       137.75,
+       55.98
+      ],
+      "text": "4",
+      "sheet_svg_id": "q6_head__lbl-y4"
+     },
+     {
+      "svg_id": "lbl-ym2",
+      "id": "lbl-ym2",
+      "kind": "label",
+      "role": "value",
+      "name": "ym2",
+      "xy": [
+       -0.424243,
+       -2.119445
+      ],
+      "svg_xy": [
+       132.02,
+       197.43
+      ],
+      "for": "ym2",
+      "ink_box": [
+       125.86,
+       189.15,
+       138.18,
+       199.98
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q6_head__lbl-ym2"
+     },
+     {
+      "svg_id": "lbl-ym4",
+      "id": "lbl-ym4",
+      "kind": "label",
+      "role": "value",
+      "name": "ym4",
+      "xy": [
+       -0.424243,
+       -4.119445
+      ],
+      "svg_xy": [
+       132.02,
+       245.43
+      ],
+      "for": "ym4",
+      "ink_box": [
+       125.86,
+       237.15,
+       138.18,
+       247.98
+      ],
+      "text": "−4",
+      "sheet_svg_id": "q6_head__lbl-ym4"
+     }
+    ]
+   },
+   "constraints": [],
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q6_head",
+    "kind": "coordinate_plane",
+    "visual_support": "full",
+    "question": "q6",
+    "svg": "figures/q6_head.svg",
+    "view": {
+     "viewbox": [
+      393.7,
+      288.8
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      24.0,
+      0.0,
+      0.0,
+      -24.0,
+      142.2,
+      146.566152
+     ],
+     "data_unit_px": [
+      24.0,
+      24.0
+     ]
+    },
+    "objects": [
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        -3.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        218.57
+       ],
+       [
+        310.2,
+        218.57
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        -3.0,
+        3.0
+       ],
+       [
+        -3.0,
+        -3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        74.57
+       ],
+       [
+        70.2,
+        218.57
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        310.2,
+        218.57
+       ],
+       [
+        166.2,
+        74.57
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        1.0,
+        3.0
+       ],
+       [
+        -3.0,
+        3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        166.2,
+        74.57
+       ],
+       [
+        70.2,
+        74.57
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-axis-x",
+      "svg_id": "seg-axis-x",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -5.55,
+        0.0
+       ],
+       [
+        9.55,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        146.57
+       ],
+       [
+        371.4,
+        146.57
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-axis-y",
+      "svg_id": "seg-axis-y",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -5.55
+       ],
+       [
+        0.0,
+        5.55
+       ]
+      ],
+      "svg_xy": [
+       [
+        142.2,
+        279.77
+       ],
+       [
+        142.2,
+        13.37
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        -3.0,
+        -3.0
+       ],
+       [
+        7.0,
+        -3.0
+       ],
+       [
+        1.0,
+        3.0
+       ],
+       [
+        -3.0,
+        3.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        70.2,
+        218.57
+       ],
+       [
+        310.2,
+        218.57
+       ],
+       [
+        166.2,
+        74.57
+       ],
+       [
+        70.2,
+        74.57
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "point",
+      "name": "A",
+      "xy": [
+       -3.0,
+       -3.0
+      ],
+      "svg_xy": [
+       70.2,
+       218.57
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "point",
+      "name": "B",
+      "xy": [
+       7.0,
+       -3.0
+      ],
+      "svg_xy": [
+       310.2,
+       218.57
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "point",
+      "name": "C",
+      "xy": [
+       1.0,
+       3.0
+      ],
+      "svg_xy": [
+       166.2,
+       74.57
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "point",
+      "name": "D",
+      "xy": [
+       -3.0,
+       3.0
+      ],
+      "svg_xy": [
+       70.2,
+       74.57
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -3.402061,
+       -3.075253
+      ],
+      "svg_xy": [
+       60.55,
+       220.37
+      ],
+      "for": "A",
+      "bbox": [
+       56.89,
+       210.54,
+       64.21,
+       223.4
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       7.371395,
+       -3.171413
+      ],
+      "svg_xy": [
+       319.11,
+       222.68
+      ],
+      "for": "B",
+      "bbox": [
+       315.46,
+       212.85,
+       322.77,
+       225.71
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       1.067246,
+       3.403478
+      ],
+      "svg_xy": [
+       167.81,
+       64.88
+      ],
+      "for": "C",
+      "bbox": [
+       164.16,
+       55.05,
+       171.47,
+       67.91
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       -3.13586,
+       3.385822
+      ],
+      "svg_xy": [
+       66.94,
+       65.31
+      ],
+      "for": "D",
+      "bbox": [
+       63.28,
+       55.47,
+       70.6,
+       68.33
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-o0",
+      "svg_id": "lbl-o0",
+      "type": "label",
+      "part": "value",
+      "name": "o0",
+      "text": "0",
+      "xy": [
+       -0.313645,
+       -0.400107
+      ],
+      "svg_xy": [
+       134.67,
+       156.17
+      ],
+      "for": "o0",
+      "bbox": [
+       131.59,
+       147.89,
+       137.75,
+       158.72
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x",
+      "svg_id": "lbl-x",
+      "type": "label",
+      "part": "value",
+      "name": "x",
+      "text": "x",
+      "xy": [
+       9.952345,
+       -0.22231
+      ],
+      "svg_xy": [
+       381.06,
+       151.9
+      ],
+      "for": "x",
+      "bbox": [
+       377.4,
+       142.07,
+       384.71,
+       154.93
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x2",
+      "svg_id": "lbl-x2",
+      "type": "label",
+      "part": "value",
+      "name": "x2",
+      "text": "2",
+      "xy": [
+       2.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       190.2,
+       158.45
+      ],
+      "for": "x2",
+      "bbox": [
+       187.12,
+       150.17,
+       193.28,
+       160.99
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x4",
+      "svg_id": "lbl-x4",
+      "type": "label",
+      "part": "value",
+      "name": "x4",
+      "text": "4",
+      "xy": [
+       3.915,
+       -0.495025
+      ],
+      "svg_xy": [
+       236.16,
+       158.45
+      ],
+      "for": "x4",
+      "bbox": [
+       233.08,
+       150.17,
+       239.24,
+       160.99
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x6",
+      "svg_id": "lbl-x6",
+      "type": "label",
+      "part": "value",
+      "name": "x6",
+      "text": "6",
+      "xy": [
+       6.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       286.2,
+       158.45
+      ],
+      "for": "x6",
+      "bbox": [
+       283.12,
+       150.17,
+       289.28,
+       160.99
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x8",
+      "svg_id": "lbl-x8",
+      "type": "label",
+      "part": "value",
+      "name": "x8",
+      "text": "8",
+      "xy": [
+       8.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       334.2,
+       158.45
+      ],
+      "for": "x8",
+      "bbox": [
+       331.12,
+       150.17,
+       337.28,
+       160.99
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm2",
+      "svg_id": "lbl-xm2",
+      "type": "label",
+      "part": "value",
+      "name": "xm2",
+      "text": "−2",
+      "xy": [
+       -2.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       94.2,
+       158.45
+      ],
+      "for": "xm2",
+      "bbox": [
+       88.04,
+       150.17,
+       100.36,
+       160.99
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm4",
+      "svg_id": "lbl-xm4",
+      "type": "label",
+      "part": "value",
+      "name": "xm4",
+      "text": "−4",
+      "xy": [
+       -4.0,
+       -0.495025
+      ],
+      "svg_xy": [
+       46.2,
+       158.45
+      ],
+      "for": "xm4",
+      "bbox": [
+       40.04,
+       150.17,
+       52.36,
+       160.99
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y",
+      "svg_id": "lbl-y",
+      "type": "label",
+      "part": "value",
+      "name": "y",
+      "text": "y",
+      "xy": [
+       -0.429999,
+       5.322159
+      ],
+      "svg_xy": [
+       131.88,
+       18.83
+      ],
+      "for": "y",
+      "bbox": [
+       128.22,
+       9.0,
+       135.54,
+       21.86
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y2",
+      "svg_id": "lbl-y2",
+      "type": "label",
+      "part": "value",
+      "name": "y2",
+      "text": "2",
+      "xy": [
+       -0.313645,
+       1.880555
+      ],
+      "svg_xy": [
+       134.67,
+       101.43
+      ],
+      "for": "y2",
+      "bbox": [
+       131.59,
+       93.15,
+       137.75,
+       103.98
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y4",
+      "svg_id": "lbl-y4",
+      "type": "label",
+      "part": "value",
+      "name": "y4",
+      "text": "4",
+      "xy": [
+       -0.313645,
+       3.880555
+      ],
+      "svg_xy": [
+       134.67,
+       53.43
+      ],
+      "for": "y4",
+      "bbox": [
+       131.59,
+       45.15,
+       137.75,
+       55.98
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-ym2",
+      "svg_id": "lbl-ym2",
+      "type": "label",
+      "part": "value",
+      "name": "ym2",
+      "text": "−2",
+      "xy": [
+       -0.424243,
+       -2.119445
+      ],
+      "svg_xy": [
+       132.02,
+       197.43
+      ],
+      "for": "ym2",
+      "bbox": [
+       125.86,
+       189.15,
+       138.18,
+       199.98
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-ym4",
+      "svg_id": "lbl-ym4",
+      "type": "label",
+      "part": "value",
+      "name": "ym4",
+      "text": "−4",
+      "xy": [
+       -0.424243,
+       -4.119445
+      ],
+      "svg_xy": [
+       132.02,
+       245.43
+      ],
+      "for": "ym4",
+      "bbox": [
+       125.86,
+       237.15,
+       138.18,
+       247.98
+      ],
+      "display": "initial",
+      "role": "context"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "במערכת הצירים שלפניכם מסורטט הטרפז $ABCD$, שקודקודיו $A(−3,−3)$, $B(7,−3)$, $C(1,3)$, $D(−3,3)$. המספרים שעל הצירים מציינים יחידות אורך.",
+      "objects": [],
+      "id": "r-statement-ABCDA33B73C1"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q6a",
+      "objects": [],
+      "id": "r-find"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q6_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q7_head",
+   "svg": "figures/q7_head.svg",
+   "code": "figures/q7_head.py",
+   "question": "q7",
+   "sheet_id_prefix": "q7_head__",
+   "kind": "figkit.figure",
+   "fam": "quad.trapezoid.land_context",
+   "view": {
+    "width_px": 197.7,
+    "height_px": 148.4,
+    "unit_px": 1.0,
+    "viewbox": [
+     197.7,
+     148.4
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     8.666667,
+     0.0,
+     0.0,
+     -8.666667,
+     20.490606,
+     130.336942
+    ],
+    "data_unit_px": [
+     8.666667,
+     8.666667
+    ]
+   },
+   "objects": {
+    "points": [
+     {
+      "svg_id": "pt-A",
+      "id": "pt-A",
+      "kind": "point",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       20.49,
+       130.34
+      ],
+      "sheet_svg_id": "q7_head__pt-A"
+     },
+     {
+      "svg_id": "pt-B",
+      "id": "pt-B",
+      "kind": "point",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       18.0,
+       0.0
+      ],
+      "svg_xy": [
+       176.49,
+       130.34
+      ],
+      "sheet_svg_id": "q7_head__pt-B"
+     },
+     {
+      "svg_id": "pt-C",
+      "id": "pt-C",
+      "kind": "point",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       13.0,
+       12.0
+      ],
+      "svg_xy": [
+       133.16,
+       26.34
+      ],
+      "sheet_svg_id": "q7_head__pt-C"
+     },
+     {
+      "svg_id": "pt-D",
+      "id": "pt-D",
+      "kind": "point",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       12.0
+      ],
+      "svg_xy": [
+       20.49,
+       26.34
+      ],
+      "sheet_svg_id": "q7_head__pt-D"
+     }
+    ],
+    "polygons": [
+     {
+      "svg_id": "poly-ABCD",
+      "id": "poly-ABCD",
+      "kind": "polygon",
+      "role": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        18.0,
+        0.0
+       ],
+       [
+        13.0,
+        12.0
+       ],
+       [
+        0.0,
+        12.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        20.49,
+        130.34
+       ],
+       [
+        176.49,
+        130.34
+       ],
+       [
+        133.16,
+        26.34
+       ],
+       [
+        20.49,
+        26.34
+       ]
+      ],
+      "sheet_svg_id": "q7_head__poly-ABCD"
+     }
+    ],
+    "segments": [
+     {
+      "svg_id": "seg-AB",
+      "id": "seg-AB",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        18.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        20.49,
+        130.34
+       ],
+       [
+        176.49,
+        130.34
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q7_head__seg-AB"
+     },
+     {
+      "svg_id": "seg-AD",
+      "id": "seg-AD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        12.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        20.49,
+        26.34
+       ],
+       [
+        20.49,
+        130.34
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q7_head__seg-AD"
+     },
+     {
+      "svg_id": "seg-BC",
+      "id": "seg-BC",
+      "kind": "segment",
+      "role": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        18.0,
+        0.0
+       ],
+       [
+        13.0,
+        12.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        176.49,
+        130.34
+       ],
+       [
+        133.16,
+        26.34
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q7_head__seg-BC"
+     },
+     {
+      "svg_id": "seg-CD",
+      "id": "seg-CD",
+      "kind": "segment",
+      "role": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        13.0,
+        12.0
+       ],
+       [
+        0.0,
+        12.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        133.16,
+        26.34
+       ],
+       [
+        20.49,
+        26.34
+       ]
+      ],
+      "ink_svg_id": [
+       "poly-ABCD"
+      ],
+      "sheet_svg_id": "q7_head__seg-CD"
+     }
+    ],
+    "marks": [
+     {
+      "svg_id": "ra-A",
+      "id": "ra-A",
+      "kind": "right_angle",
+      "role": "mark",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       20.49,
+       130.34
+      ],
+      "ink_xy": [
+       29.49,
+       121.34
+      ],
+      "sheet_svg_id": "q7_head__ra-A"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-A",
+      "id": "lbl-A",
+      "kind": "label",
+      "role": "vertex",
+      "name": "A",
+      "xy": [
+       -0.900878,
+       -0.697454
+      ],
+      "svg_xy": [
+       12.68,
+       136.38
+      ],
+      "for": "A",
+      "ink_box": [
+       9.0,
+       126.48,
+       16.37,
+       139.43
+      ],
+      "text": "A",
+      "sheet_svg_id": "q7_head__lbl-A"
+     },
+     {
+      "svg_id": "lbl-B",
+      "id": "lbl-B",
+      "kind": "label",
+      "role": "vertex",
+      "name": "B",
+      "xy": [
+       18.983239,
+       -0.575555
+      ],
+      "svg_xy": [
+       185.01,
+       135.33
+      ],
+      "for": "B",
+      "ink_box": [
+       181.33,
+       125.42,
+       188.7,
+       138.37
+      ],
+      "text": "B",
+      "sheet_svg_id": "q7_head__lbl-B"
+     },
+     {
+      "svg_id": "lbl-C",
+      "id": "lbl-C",
+      "kind": "label",
+      "role": "vertex",
+      "name": "C",
+      "xy": [
+       13.750239,
+       12.857416
+      ],
+      "svg_xy": [
+       139.66,
+       18.91
+      ],
+      "for": "C",
+      "ink_box": [
+       135.98,
+       9.0,
+       143.34,
+       21.95
+      ],
+      "text": "C",
+      "sheet_svg_id": "q7_head__lbl-C"
+     },
+     {
+      "svg_id": "lbl-D",
+      "id": "lbl-D",
+      "kind": "label",
+      "role": "vertex",
+      "name": "D",
+      "xy": [
+       -0.900878,
+       12.697454
+      ],
+      "svg_xy": [
+       12.68,
+       20.29
+      ],
+      "for": "D",
+      "ink_box": [
+       9.0,
+       10.39,
+       16.37,
+       23.34
+      ],
+      "text": "D",
+      "sheet_svg_id": "q7_head__lbl-D"
+     }
+    ]
+   },
+   "constraints": [
+    {
+     "type": "perpendicular",
+     "at": "A",
+     "of": [
+      "AD",
+      "AB"
+     ],
+     "source": "given",
+     "item": null,
+     "marked": true,
+     "mark_id": "ra-A",
+     "mark_ids": [
+      "ra-A"
+     ]
+    }
+   ],
+   "given_marks": [
+    {
+     "claim": {
+      "at": "A",
+      "of": [
+       "AD",
+       "AB"
+      ],
+      "type": "perpendicular"
+     },
+     "mark": "right_angle",
+     "svg_ids": [
+      "seg-AD",
+      "seg-AB",
+      "pt-A"
+     ]
+    }
+   ],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q7_head",
+    "kind": "plane_geometry",
+    "visual_support": "full",
+    "question": "q7",
+    "svg": "figures/q7_head.svg",
+    "view": {
+     "viewbox": [
+      197.7,
+      148.4
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      8.666667,
+      0.0,
+      0.0,
+      -8.666667,
+      20.490606,
+      130.336942
+     ],
+     "data_unit_px": [
+      8.666667,
+      8.666667
+     ]
+    },
+    "objects": [
+     {
+      "id": "pt-A",
+      "svg_id": "pt-A",
+      "type": "point",
+      "part": "vertex",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       20.49,
+       130.34
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-B",
+      "svg_id": "pt-B",
+      "type": "point",
+      "part": "vertex",
+      "name": "B",
+      "xy": [
+       18.0,
+       0.0
+      ],
+      "svg_xy": [
+       176.49,
+       130.34
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "pt-C",
+      "svg_id": "pt-C",
+      "type": "point",
+      "part": "vertex",
+      "name": "C",
+      "xy": [
+       13.0,
+       12.0
+      ],
+      "svg_xy": [
+       133.16,
+       26.34
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-D",
+      "svg_id": "pt-D",
+      "type": "point",
+      "part": "vertex",
+      "name": "D",
+      "xy": [
+       0.0,
+       12.0
+      ],
+      "svg_xy": [
+       20.49,
+       26.34
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "poly-ABCD",
+      "svg_id": "poly-ABCD",
+      "type": "polygon",
+      "part": "data",
+      "name": "ABCD",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        18.0,
+        0.0
+       ],
+       [
+        13.0,
+        12.0
+       ],
+       [
+        0.0,
+        12.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        20.49,
+        130.34
+       ],
+       [
+        176.49,
+        130.34
+       ],
+       [
+        133.16,
+        26.34
+       ],
+       [
+        20.49,
+        26.34
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-AB",
+      "svg_id": "seg-AB",
+      "type": "segment",
+      "part": "edge",
+      "name": "AB",
+      "xy": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        18.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        20.49,
+        130.34
+       ],
+       [
+        176.49,
+        130.34
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-AD",
+      "svg_id": "seg-AD",
+      "type": "segment",
+      "part": "edge",
+      "name": "AD",
+      "xy": [
+       [
+        0.0,
+        12.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        20.49,
+        26.34
+       ],
+       [
+        20.49,
+        130.34
+       ]
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "seg-BC",
+      "svg_id": "seg-BC",
+      "type": "segment",
+      "part": "edge",
+      "name": "BC",
+      "xy": [
+       [
+        18.0,
+        0.0
+       ],
+       [
+        13.0,
+        12.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        176.49,
+        130.34
+       ],
+       [
+        133.16,
+        26.34
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-CD",
+      "svg_id": "seg-CD",
+      "type": "segment",
+      "part": "edge",
+      "name": "CD",
+      "xy": [
+       [
+        13.0,
+        12.0
+       ],
+       [
+        0.0,
+        12.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        133.16,
+        26.34
+       ],
+       [
+        20.49,
+        26.34
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "ra-A",
+      "svg_id": "ra-A",
+      "type": "right_angle",
+      "part": "mark",
+      "name": "A",
+      "xy": [
+       0.0,
+       0.0
+      ],
+      "svg_xy": [
+       20.49,
+       130.34
+      ],
+      "display": "initial",
+      "role": "given"
+     },
+     {
+      "id": "lbl-A",
+      "svg_id": "lbl-A",
+      "type": "label",
+      "part": "vertex",
+      "name": "A",
+      "text": "A",
+      "xy": [
+       -0.900878,
+       -0.697454
+      ],
+      "svg_xy": [
+       12.68,
+       136.38
+      ],
+      "for": "A",
+      "bbox": [
+       9.0,
+       126.48,
+       16.37,
+       139.43
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-B",
+      "svg_id": "lbl-B",
+      "type": "label",
+      "part": "vertex",
+      "name": "B",
+      "text": "B",
+      "xy": [
+       18.983239,
+       -0.575555
+      ],
+      "svg_xy": [
+       185.01,
+       135.33
+      ],
+      "for": "B",
+      "bbox": [
+       181.33,
+       125.42,
+       188.7,
+       138.37
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-C",
+      "svg_id": "lbl-C",
+      "type": "label",
+      "part": "vertex",
+      "name": "C",
+      "text": "C",
+      "xy": [
+       13.750239,
+       12.857416
+      ],
+      "svg_xy": [
+       139.66,
+       18.91
+      ],
+      "for": "C",
+      "bbox": [
+       135.98,
+       9.0,
+       143.34,
+       21.95
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-D",
+      "svg_id": "lbl-D",
+      "type": "label",
+      "part": "vertex",
+      "name": "D",
+      "text": "D",
+      "xy": [
+       -0.900878,
+       12.697454
+      ],
+      "svg_xy": [
+       12.68,
+       20.29
+      ],
+      "for": "D",
+      "bbox": [
+       9.0,
+       10.39,
+       16.37,
+       23.34
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "hl-perpendicular-A-B-D",
+      "svg_id": null,
+      "type": "overlay_mark",
+      "mark": "right_angle",
+      "on": [
+       "seg-AD",
+       "seg-AB",
+       "pt-A"
+      ],
+      "for": "r-perpendicular-A-B-D",
+      "role": "given",
+      "display": "given_highlight"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "בסרטוט חלקה בצורת טרפז ישר־זווית $ABCD$, שבו $AB \\para DC$ ו־$AD \\perp AB$. בסיסיה $18$ ו־$13$ מטר וגובהה $12$ מטר. מכסים את כולה בדשא בעלות $20$ ש״ח למ״ר, ללא עלויות נוספות.",
+      "objects": [],
+      "id": "r-statement-ABCDABparaDC"
+     },
+     {
+      "type": "perpendicular",
+      "role": "given",
+      "of": [
+       "AD",
+       "AB"
+      ],
+      "at": "A",
+      "text": "AD ⊥ AB",
+      "objects": [
+       "pt-A",
+       "pt-B",
+       "pt-D",
+       "seg-AD",
+       "seg-AB"
+      ],
+      "measured": true,
+      "marked": true,
+      "mark_id": "ra-A",
+      "mark_ids": [
+       "ra-A"
+      ],
+      "id": "r-perpendicular-A-B-D",
+      "highlight": "hl-perpendicular-A-B-D"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה המבוקשת בסעיף",
+      "quantity": "value",
+      "what": "התשובה המבוקשת בסעיף",
+      "item": "q7a",
+      "objects": [],
+      "id": "r-find"
+     }
+    ],
+    "highlight_given": [
+     "r-perpendicular-A-B-D"
+    ],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q7_head"
+     ],
+     "highlight": [
+      "r-perpendicular-A-B-D"
+     ],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  }
+ ],
+ "curriculum": {
+  "grade": "9",
+  "track": "ט_רגילה",
+  "topic": "parallels_trapezoid",
+  "unit": "ישרים מקבילים, טרפז",
+  "position": 36,
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   }
+  ]
+ }
+}
