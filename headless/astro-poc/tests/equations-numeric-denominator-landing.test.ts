@@ -13,6 +13,7 @@ import { loadGradeHub } from '../src/lib/gradeHubs.ts';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog.ts';
 import { parseWorksheetsUrlState, trackForPinnedTopic } from '../src/lib/worksheetsUrlState.ts';
 import { beforeEqm49Catalog, reviewedEqm49 } from './fixtures/eqm49-pdf.ts';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels.ts';
 import { beforeBatch03Catalog, reviewedBatch03 } from './fixtures/batch03-pdf.ts';
 import { beforePcm53Catalog } from './fixtures/pcm53-pdf.ts';
 
@@ -194,7 +195,7 @@ test('the EQM49 fence reverses exactly the reviewed addition and rejects substit
   assert.deepEqual(restored, expected);
   assert.equal(grade9(restored).topics.length, grade9(raw).topics.length - 1);
   // The four NEW4 base topics (18.11, +12 levels) are newer than EQM49 and stay in place here.
-  assert.equal(restored.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 973 + 12);
+  assert.equal(restored.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 531);
   assert.deepEqual(reviewedEqm49.pdfIds, PDF_IDS);
   // With EQM49 reversed first, the batch-03 fence still recovers its independently pinned baseline.
   assert.equal(digest(beforeBatch03Catalog(fullRaw)), reviewedBatch03.baselineCatalogSha256);
@@ -245,7 +246,7 @@ test('the EQM49 fence reverses exactly the reviewed addition and rejects substit
   // The fence reverses only topic 49. A change anywhere else passes through it untouched, so the
   // older fences in the chain reject it: the pinned pre-batch-03 catalog is no longer recovered.
   for (const change of [
-    (cat: any) => { topicOf(cat, 36).levels[0].pdfId = 'old-link-changed'; },
+    (cat: any) => { const topic = topicOf(cat, 36); withRetiredLegacyLevels(9, 36, topic); topic.levels[0].pdfId = 'old-link-changed'; },
     (cat: any) => { topicOf(cat, 37).group = 'r9jan'; },
     (cat: any) => { grade9(cat).topics.push({ ...structuredClone(topicOf(cat, 49)), id: 50 }); },
     (cat: any) => { cat.searchTerms['9']['36'] += ' ינואר'; },

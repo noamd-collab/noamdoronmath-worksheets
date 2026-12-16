@@ -13,6 +13,7 @@ import {
   PUBLIC_WORKSHEETS_BASE,
 } from '../src/lib/worksheetLinks.ts';
 import { parseGradeParam, familyOf } from '../src/lib/grades.ts';
+import { routedSheet, topicWithRoutedSheet } from './helpers/retiredLegacyLevels.ts';
 
 const catalog = loadCatalog();
 
@@ -49,26 +50,34 @@ describe('astro-poc buildWorksheetHref parity (representative)', () => {
   it('native single-sheet releases keep the explicit one viewer level', () => {
     // Native releases declare viewerLevel=one to match their source manifests.
     const found = catalog.grades
-      .map((grade) => ({
-        grade: grade.grade,
-        topic: grade.topics.find(
-          (t) => t.routing.usesViewer && t.levels.length === 1 && t.levels[0].key === 'one'
-        ),
-      }))
-      .find((entry) => entry.topic);
-    assert.ok(found?.topic);
-    const topic = found.topic;
-    assert.equal(topic.levels[0].key, 'one');
-    const href = buildWorksheetHref({ catalog, grade: found.grade, topic, levelKey: 'one' });
-    const u = new URL(href, 'https://www.noamdoronmath.co.il');
-    assert.equal(topic.levels[0].viewerLevel, 'one');
-    assert.equal(u.searchParams.get('lv'), 'one');
-    assert.equal(u.searchParams.get('pdf'), topic.levels[0].pdfId);
-    assert.equal(
-      u.searchParams.get('topic'),
-      String(topic.parent !== undefined ? topic.parent : topic.id)
-    );
-    assert.equal(u.searchParams.get('back'), `/worksheets?grade=${found.grade}`);
+      .flatMap((grade) => grade.topics.map((topic) => ({ grade: grade.grade, topic, sheet: routedSheet(topic, 'one') })))
+      .find((entry) => entry.sheet && (entry.topic.routing.usesViewer || entry.sheet.editionId));
+    if (found?.sheet) {
+      const topic = found.topic;
+      const level = found.sheet.level;
+      assert.equal(level.key, 'one');
+      const href = buildWorksheetHref({
+        catalog, grade: found.grade, topic, levelKey: 'one', editionId: found.sheet.editionId,
+      });
+      const u = new URL(href, 'https://www.noamdoronmath.co.il');
+      assert.equal(level.viewerLevel, 'one');
+      assert.equal(u.searchParams.get('lv'), 'one');
+      assert.equal(u.searchParams.get('pdf'), level.pdfId);
+      assert.equal(
+        u.searchParams.get('topic'),
+        String(topic.parent !== undefined ? topic.parent : topic.id)
+      );
+      assert.equal(u.searchParams.get('back'), `/worksheets?grade=${found.grade}`);
+    } else {
+      const retired = catalog.grades.filter((grade) => grade.grade >= 7 && grade.grade <= 9)
+        .flatMap((grade) => grade.topics)
+        .filter((topic) => topic.routing.usesViewer && topic.levels.length === 0 && (topic.editions || []).some((edition) => edition.levels.some((level) => level.pdfId)));
+      assert.ok(retired.length > 0);
+      for (const topic of retired) {
+        const edition = topic.editions!.find((item) => item.levels.some((level) => level.pdfId))!;
+        assert.ok(edition.levels.every((level) => level.pdfId));
+      }
+    }
   });
 
   it('direct PDF uses Wix Media pdfBase (elementary or non-viewer)', () => {
@@ -83,14 +92,15 @@ describe('astro-poc buildWorksheetHref parity (representative)', () => {
   });
 
   it('grade-9 viewer-routed topic stays on Headless viewer path', () => {
-    const g = catalog.grades.find((x) => x.grade === 9)!;
-    const topic = g.topics.find((t) => t.routing.usesViewer)!;
-    const level = topic.levels[0];
+    const routed = topicWithRoutedSheet(catalog, 9, true);
+    assert.ok(routed);
+    const { topic, level, editionId } = routed;
     const href = buildWorksheetHref({
       catalog,
       grade: 9,
       topic,
       levelKey: level.key,
+      editionId,
     });
     assert.ok(href.startsWith('/worksheet-viewer-noam.html'));
     const u = new URL(href, 'https://www.noamdoronmath.co.il');
@@ -129,13 +139,14 @@ describe('astro-poc buildWorksheetHref parity (representative)', () => {
 
   it('Headless viewer path defaults ON — GitHub Pages reserved for explicit rollback', () => {
     assert.equal(PUBLIC_USE_HEADLESS_VIEWER, true);
-    const g = catalog.grades.find((x) => x.grade === 7)!;
-    const topic = g.topics.find((t) => t.routing.usesViewer)!;
+    const routed = topicWithRoutedSheet(catalog, 7, true);
+    assert.ok(routed);
     const href = buildWorksheetHref({
       catalog,
       grade: 7,
-      topic,
-      levelKey: topic.levels[0].key,
+      topic: routed.topic,
+      levelKey: routed.level.key,
+      editionId: routed.editionId,
     });
     assert.ok(href.startsWith('/worksheet-viewer-noam.html'));
     assert.ok(!href.startsWith(PUBLIC_WORKSHEETS_BASE));

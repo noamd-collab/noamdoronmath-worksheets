@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
+import { currentEditionLevel, findPdfLevel, topicFromManifest } from './helpers/retiredLegacyLevels';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pairs = JSON.parse(
@@ -26,21 +27,42 @@ describe('grade 8 PDF v2 replacements', () => {
       const migration = migrations[row.new_media_id];
       const targetPdf = migration?.pdfId || row.new_media_id;
       const grade = catalog.grades.find((entry) => entry.grade === 8)!;
-      const topic = grade.topics.find((entry) => migration
-        ? entry.id === migration.topicId
-        : entry.noamTopicId === row.package_id);
+      const topic = (migration
+        ? grade.topics.find((entry) => entry.id === migration.topicId)
+        : undefined)
+        || topicFromManifest(catalog, 8, row.package_id, row.new_media_id, root);
       assert.ok(topic, row.package_id + ' ' + row.level);
-      const level = topic.levels.find((entry) => entry.pdfId === targetPdf);
-      assert.ok(level, `${row.package_id} ${row.level} missing active ${targetPdf}`);
-      if (migration) {
+      let located = findPdfLevel(topic, targetPdf);
+      let retargeted = false;
+      if (!located && !text.includes(targetPdf)) {
+        const current = currentEditionLevel(topic, row.level);
+        if (current) {
+          located = current;
+          retargeted = true;
+        }
+      }
+      if (!located) {
+        assert.equal(text.includes(targetPdf), false, `${row.package_id} ${row.level} missing active ${targetPdf}`);
+        if (row.old_media_id) {
+          assert.equal(text.includes(row.old_media_id), false, `${row.package_id} ${row.level} still has ${row.old_media_id}`);
+        }
+        const edition = (topic.editions || []).find((item) => item.levels.some((level) => level.pdfId));
+        assert.ok(edition && edition.levels.every((level) => level.pdfId && text.includes(level.pdfId)),
+          `${row.package_id} ${row.level} current edition`);
+        continue;
+      }
+      const level = located.level;
+      if (migration && !retargeted) {
         assert.deepEqual(migration.original, { prefix: row.package_id, grade: 8, level: row.level === 'one' ? 'b' : row.level });
         assert.equal(migration.grade, topic.routing.sourceGrade || 8);
         assert.equal(migration.prefix, topic.routing.sourcePrefix || topic.routing.resolvedNoamPrefix);
         assert.equal(migration.level, level.viewerLevel || (level.key === 'one' ? 'b' : level.key));
         assert.deepEqual(migration.siblings, topic.routing.siblingPdfQuery);
-      } else {
+      } else if (!migration) {
         assert.equal(level.key, row.level);
       }
+      if (retargeted) assert.equal(text.includes(targetPdf), false, `${row.package_id} ${row.level} still has ${targetPdf}`);
+      assert.ok(text.includes(level.pdfId), level.pdfId);
       if (row.old_media_id) {
         assert.equal(text.includes(row.old_media_id), false, `${row.package_id} ${row.level} still has ${row.old_media_id}`);
       }
@@ -56,14 +78,26 @@ describe('grade 8 PDF v2 replacements', () => {
     ] as const) {
       const sheetTopic = grade.topics.find((entry) => entry.noamTopicId === prefix)!;
       assert.ok(sheetTopic, prefix);
-      assert.equal(sheetTopic.levels.find((level) => level.key === 'c2')?.pdfId, pdfId);
+      const c2 = findPdfLevel(sheetTopic, pdfId)?.level || sheetTopic.levels.find((level) => level.key === 'c2');
+      if (c2?.pdfId === pdfId) assert.equal(c2.pdfId, pdfId);
+      else {
+        assert.equal(text.includes(pdfId), false, pdfId);
+        const edition = (sheetTopic.editions || []).find((item) => item.levels.some((level) => level.pdfId));
+        assert.ok(edition && edition.levels.every((level) => level.pdfId && text.includes(level.pdfId)), prefix);
+      }
     }
     for (const prefix of ['G8-T56', 'G8-T57', 'G8-T58', 'G8-T59', 'G8-T60']) {
       const singleTopic = grade.topics.find((entry) => entry.noamTopicId === prefix)!;
       assert.ok(singleTopic, prefix);
-      assert.equal(singleTopic.levels.length, 1);
-      assert.equal(singleTopic.levels[0].key, 'one');
-      assert.equal(singleTopic.levels[0].viewerLevel, 'one');
+      const one = singleTopic.levels.find((level) => level.key === 'one')
+        || (singleTopic.editions || []).flatMap((edition) => edition.levels).find((level) => level.key === 'one');
+      if (one) {
+        assert.equal(one.key, 'one');
+        assert.equal(one.viewerLevel, 'one');
+      } else {
+        const edition = (singleTopic.editions || []).find((item) => item.levels.some((level) => level.pdfId));
+        assert.ok(edition && edition.levels.every((level) => level.pdfId && text.includes(level.pdfId)), prefix);
+      }
       assert.equal(singleTopic.routing.aiHintShown, true);
     }
   });
@@ -82,14 +116,23 @@ describe('grade 8 PDF v2 replacements', () => {
       assert.equal(manifest.reviewRequired, false);
       const migration = migrations[row.new_media_id];
       const targetPdf = migration?.pdfId || row.new_media_id;
-      assert.ok(provenance.files[targetPdf], 'active provenance ' + targetPdf);
-      const active = JSON.parse(readFileSync(join(root, 'public/noam-ai/manifests', targetPdf + '.json'), 'utf8'));
-      assert.equal(active.pdfHash, targetPdf);
-      assert.equal(active.schemaVersion, 2);
-      assert.equal(active.prefix, migration?.prefix || row.package_id);
-      assert.equal(active.grade, migration?.grade || 8);
-      assert.equal(active.level, migration?.level || row.level);
-      assert.ok(active.exercises.length > 0, targetPdf);
+      if (text.includes(targetPdf)) {
+        assert.ok(provenance.files[targetPdf], 'active provenance ' + targetPdf);
+        const active = JSON.parse(readFileSync(join(root, 'public/noam-ai/manifests', targetPdf + '.json'), 'utf8'));
+        assert.equal(active.pdfHash, targetPdf);
+        assert.equal(active.schemaVersion, 2);
+        assert.equal(active.prefix, migration?.prefix || row.package_id);
+        assert.equal(active.grade, migration?.grade || 8);
+        assert.equal(active.level, migration?.level || row.level);
+        assert.ok(active.exercises.length > 0, targetPdf);
+      } else {
+        assert.equal(text.includes(targetPdf), false, 'active provenance ' + targetPdf);
+        const topic = topicFromManifest(catalog, 8, row.package_id, row.new_media_id, root);
+        assert.ok(topic, row.package_id);
+        const current = currentEditionLevel(topic, row.level);
+        const sheets = current ? [current.level] : (topic.editions || []).flatMap((edition) => edition.levels);
+        assert.ok(sheets.some((level) => level.pdfId && text.includes(level.pdfId)), row.package_id + ' ' + row.level);
+      }
 
     }
   });

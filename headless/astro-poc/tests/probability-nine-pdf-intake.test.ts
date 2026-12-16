@@ -17,6 +17,7 @@ import { beforeBatch06Copy, reviewedBatch06 } from './fixtures/batch06-pdf';
 import { beforeBatch04Registry } from './fixtures/batch04-pdf';
 import { beforeLandingCorrections } from './fixtures/landing-corrections-20261118';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 import { catalogBeforeCorrections } from './fixtures/middle-090-091-094';
 
 const require = createRequire(import.meta.url);
@@ -95,7 +96,7 @@ test('three fixed probability editions add nine frozen PDFs and recover the inde
   assert.deepEqual(afterProbabilityNineRegistry.editions.slice(63), reviewed.additions.map(a => a.edition));
   assert.deepEqual(registry.editions.slice(0, 66), afterProbabilityNineRegistry.editions);
   // Editions never add base levels; EQM49 (17.11, +3 levels) and NEW4 (18.11, +12 levels) are the later base topics.
-  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 991); // NEW4 (18.11): four later base topics, +12 levels; batch 10 topic 9/53, +3
+  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 537); // live legacy rows after the 16 Dec retirement; reversal below stays 973
   assert.equal(previous.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 973);
   assert.deepEqual(receipt.scope, { packages: 3, pdfs: 9, pages: 47, subitems: 169, landingRoutes: 1 });
   assert.deepEqual(receipt.packages.map((p: any) => p.editionId), ids);
@@ -119,7 +120,8 @@ test('all nine additions open their own reviewed PDF directly while the legacy c
   assert.deepEqual(groups.map(g => g.editionId), [...ids, ...laterBatch06]);
   const earlier = topicWorksheetEditionLinks(previousSsr, 9, 10, back).filter(g => g.editionId !== 'legacy');
   assert.deepEqual(groups.slice(0, earlier.length), earlier);
-  assert.deepEqual(topic.levels.map(l => l.key), ['a', 'b', 'c']);
+  const legacyKeys = topic.levels.length ? topic.levels : topic.editions!.find(edition => edition.levels.length)!.levels;
+  assert.deepEqual(legacyKeys.map(l => l.key), ['a', 'b', 'c']);
   for (const [index, addition] of reviewed.additions.entries()) {
     const edition = topic.editions!.find(e => e.editionId === addition.editionId)!;
     assert.equal(edition.publicationMode, 'pdf-only');
@@ -227,7 +229,7 @@ test('the probability landing keeps title, H1 and CTA and describes the three se
 test('preservation fences reject changed old links, substitutions, reordering, duplicates and unsupported landing claims', () => {
   const topicOf = (cat: any) => cat.grades.find((x: any) => x.grade === 9).topics.find((x: any) => x.id === 10);
   for (const [name, mutate] of [
-    ['changed legacy link', (t: any) => { t.levels[0].pdfId = 'old-link-changed'; }],
+    ['changed legacy link', (t: any) => { withRetiredLegacyLevels(9, 10, t); t.levels[0].pdfId = 'old-link-changed'; }],
     ['wrong PDF', (t: any) => { t.editions[0].levels[0].pdfId = 'wrong'; }],
     ['wrong producer prefix', (t: any) => { t.editions[1].nativePrefix = 'G9-T99'; }],
     ['changed provenance', (t: any) => { t.editions[2].levels[2].sourceSha256 = '0'.repeat(64); }],
@@ -236,7 +238,7 @@ test('preservation fences reject changed old links, substitutions, reordering, d
     ['duplicate overlay', (t: any) => { t.editions.push(structuredClone(t.editions[0])); }],
     ['missing overlay', (t: any) => { t.editions.pop(); }],
     ['unreviewed insert', (t: any) => { t.editions.unshift({ ...structuredClone(t.editions[0]), editionId: 'ms-unreviewed-r1' }); }],
-    ['reordered legacy levels', (t: any) => { t.levels.reverse(); }],
+    ['reordered legacy levels', (t: any) => { withRetiredLegacyLevels(9, 10, t); t.levels.reverse(); }],
     ['changed default', (t: any) => { t.defaultEditionId = ids[0]; }],
   ] as const) {
     const bad = structuredClone(raw);

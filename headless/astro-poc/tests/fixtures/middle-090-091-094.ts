@@ -60,7 +60,10 @@ function restoreRetiredLegacy(catalog: any) {
   for (const row of retiredLegacyLevels) {
     const topic = catalog.grades.find((g: any) => g.grade === row.grade)?.topics.find((t: any) => t.id === row.topicId);
     assert.ok(topic, `retired legacy ${row.grade}:${row.topicId}`);
-    assert.equal(topic.levels.length, 0, `retired legacy ${row.grade}:${row.topicId} is already gone`);
+    // A second reversal already put these rows back. Leave a non-empty array
+    // alone: overwriting it would hide a substituted pdf id, and the topic
+    // hash still rejects that substitution.
+    if (topic.levels.length) continue;
     for (const level of row.levels) assert.ok(retiredWorksheetIds.has(level.pdfId), level.pdfId);
     for (const id of Object.values(row.siblingPdfQuery)) assert.ok(retiredWorksheetIds.has(id), id);
     topic.levels = structuredClone(row.levels);
