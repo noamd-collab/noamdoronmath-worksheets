@@ -55,7 +55,9 @@ export function mathXml(input, { size } = {}) {
     }
     if (c === '/' || c === '⁄') throw new Error('WORD_SLASH_FRACTION');
     if (c === '}' || c === '^' || c === '_') throw new Error('WORD_MATH_SYNTAX');
-    return mr(c);
+    // Word otherwise turns an en dash into a minus on save. Keep only
+    // the separator literal so both endpoints remain mathematical runs.
+    return mr(c, c === '–');
   };
   const sequence = (end = '') => {
     const out = [], brackets = [];
@@ -85,7 +87,12 @@ export function mathXml(input, { size } = {}) {
         }
       }
     }
-    return out.join('').replaceAll('</m:t></m:r>' + mr('').slice(0, -'</m:t></m:r>'.length), '');
+    // Coalesce only adjacent mathematical runs. A literal separator or
+    // unit must not lend its formatting to the following number.
+    const suffix = '</m:t></m:r>';
+    const prefix = mr('').slice(0, -suffix.length);
+    return out.join('').replaceAll(suffix + prefix, (boundary, offset, xml) =>
+      xml.startsWith(prefix, xml.lastIndexOf('<m:r>', offset)) ? '' : boundary);
   };
   return `<m:oMath>${sequence()}</m:oMath>`;
 }
@@ -98,7 +105,9 @@ function textRun(text, { bold = false, size = 24, direction = 'rtl' } = {}) {
 // teacher notes, automatic heading numbers and existing $...$ math untouched.
 // Preserve list separators and units, including nonbreaking spaces in Hebrew.
 const titleEquation = /\b[A-Za-z]+ *= *[A-Za-z]+\b/g;
-const worksheetToken = /\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?[%°]?(?:[,;] *\d+(?:\.\d+)?[%°]?)*|\b[A-Z]+\b|[×+←□△]/gu;
+// Match a complete range before ordinary number lists. A comma must
+// not attach the first endpoint of the next range to the preceding one.
+const worksheetToken = /\d+(?:\.\d+)?[%°]?–\d+(?:\.\d+)?[%°]?|\d+(?:\.\d+)?[%°]?(?:[,;] *\d+(?:\.\d+)?[%°]?(?!\d|\.\d|[%°]?–))*|\b[A-Z]+\b|[×+←□△]/gu;
 
 // In worked examples a clause can be a verbal equality, possibly introduced
 // by "לפי". Keep the operands, operations and any marked value in one equation.
@@ -109,11 +118,11 @@ function exampleXml(text, options) {
   for (const match of text.matchAll(wordEquality)) {
     const end = match.index + match[0].length;
     out.push(richXml(text.slice(start, end - match[1].length), options));
-    const formula = match[1].split(/([=×]|\$[\d.]+\$)/u).map(part => {
-      if (part.startsWith('$')) return mathRun(part.slice(1, -1), false, options.mathSize);
-      return mathRun(part, /[א-ת]/u.test(part), options.mathSize);
-    }).join('');
-    out.push('<m:oMath>' + formula + '</m:oMath>');
+    // Word lays out separate math runs left to right, even in a bidi
+    // paragraph. Keep the whole Hebrew equality (including its operators
+    // and any marked number) in one RTL run inside the editable equation.
+    const formula = match[1].replaceAll('$', '');
+    out.push('<m:oMath>' + mathRun(formula, true, options.mathSize) + '</m:oMath>');
     start = end;
   }
   out.push(richXml(text.slice(start), options));

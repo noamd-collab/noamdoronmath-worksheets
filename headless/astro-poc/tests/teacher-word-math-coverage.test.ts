@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { DOMParser } from 'linkedom';
-import { createTeacherDocx, mathXml } from '../public/teachers/teacher-word-export.js';
+import { createTeacherDocx, mathXml, richXml } from '../public/teachers/teacher-word-export.js';
 import { unzipStored } from './helpers/teacherWordZip';
 
 type Part = {
@@ -61,10 +61,15 @@ test('all 576 junior sheets keep every digit in order in editable math, includin
     assert.doesNotMatch(xml, /[⁰¹²³⁴⁵⁶⁷⁸⁹]/u, id);
     // Inference may add equations but must preserve the original tagged math in
     // source order. A numeric run such as $360$ can be part of a verbal equation.
+    const angle = 'הזווית המרכזית = השכיחות היחסית כפול $360$ מעלות';
     let cursor = 0;
     for (const text of source) {
       for (const [, expression, unit] of text.matchAll(/\$([^$]+)\$([%°]?)/g)) {
-        const runs = mathXml(expression + unit).slice('<m:oMath>'.length, -'</m:oMath>'.length);
+        // In the RTL example the tagged value is inside a single Hebrew
+        // math run. Check the full text in order, including both operands.
+        const runs = expression === '360' && text.includes(angle)
+          ? '<m:t xml:space="preserve">' + angle.replaceAll('$', '') + '</m:t>'
+          : mathXml(expression + unit).slice('<m:oMath>'.length, -'</m:oMath>'.length);
         const at = xml.indexOf(runs, cursor);
         assert.ok(at >= 0, id + ' changed or reordered formula ' + expression);
         cursor = at + runs.length;
@@ -113,15 +118,23 @@ test('Hebrew verbal equations preserve their words and mathematical operators to
     ['118a99e943454534aad8a32f3a7daad3', 2, 'מרחק=מהירות×זמן'],
     ['67785355a263444f831fbce6431ef939', 2, 'שכיחות יחסית = שכיחות חלקי מספר הנתונים הכולל'],
     ['67785355a263444f831fbce6431ef939', 2, 'הזווית המרכזית = השכיחות היחסית כפול 360 מעלות'],
+    ['67785355a263444f831fbce6431ef939', 8, 'שכיחות יחסית = שכיחות חלקי מספר הנתונים הכולל'],
+    ['b9b1db69377a4d88a09b5e007e437313', 2, 'שכיחות יחסית = שכיחות חלקי מספר הנתונים הכולל'],
+    ['b9b1db69377a4d88a09b5e007e437313', 2, 'הזווית המרכזית = השכיחות היחסית כפול 360 מעלות'],
     ['67785355a263444f831fbce6431ef939', 13, 'שכיחות יחסית = מספר ההצלחות חלקי מספר הניסיונות'],
   ] as const;
   for (const [id, number, text] of cases) {
     const doc = await sample(id, number);
     const formula = [...doc.getElementsByTagName('m:oMath')].find(eq => eq.textContent === text);
     assert.ok(formula, text);
-    for (const run of formula.getElementsByTagName('m:r')) {
-      assert.equal(!!run.getElementsByTagName('m:nor').length, /[א-ת]/u.test(run.textContent || ''), text);
-    }
+    // Word displays the equation runs in LTR order even when the paragraph
+    // has w:bidi. Splitting at =, × or a numeral reverses the operands.
+    assert.equal(formula.getElementsByTagName('m:r').length, 1, text);
+    assert.equal(formula.getElementsByTagName('m:t').length, 1, text);
+    assert.equal(formula.getElementsByTagName('m:nor').length, 1, text);
+    const rtl = formula.getElementsByTagName('w:rtl')[0];
+    assert.ok(rtl && !rtl.hasAttribute('w:val'), text);
+    assert.equal(formula.getElementsByTagName('w:lang')[0].getAttribute('w:bidi'), 'he-IL', text);
   }
 });
 
@@ -163,5 +176,36 @@ test('short Hebrew headers and proof equations retain space beside long explanat
   assert.ok(widths[0] >= 960 && widths[1] >= 3000 && widths[2] >= 2100);
   for (const row of table.getElementsByTagName('w:tr')) {
     assert.deepEqual([...row.getElementsByTagName('w:tcW')].map(c => Number(c.getAttribute('w:w'))), widths);
+  }
+});
+
+test('Word keeps en dashes literal and both range endpoints editable in the same equation', async () => {
+  for (const text of ['6–8', '32°–40°', 'A–C–E']) {
+    const doc = new DOMParser().parseFromString(mathXml(text), 'text/xml');
+    const math = doc.getElementsByTagName('m:oMath');
+    assert.equal(math.length, 1);
+    const runs = [...math[0].getElementsByTagName('m:r')];
+    assert.deepEqual(runs.map(run => run.textContent), text.split(/(–)/));
+    for (const run of runs) {
+      assert.equal(run.getElementsByTagName('m:nor').length, run.textContent === '–' ? 1 : 0);
+    }
+  }
+  assert.doesNotMatch(mathXml('6-8'), /m:nor/);
+  assert.doesNotMatch(mathXml('6−8'), /m:nor/);
+  const doc = await sample('3751febc9e2e43dba6bbab3e65631fbe', 1);
+  const lists = [...doc.getElementsByTagName('w:p')].filter(p => p.textContent?.includes('0–3'));
+  assert.equal(lists.length, 2);
+  for (const list of lists) {
+    assert.deepEqual(equations(list).filter(t => t?.includes('–')), ['0–3', '4–6', '7–9']);
+  }
+});
+
+test('a list stops before the next range, including degree and percent units', () => {
+  for (const unit of ['', '°', '%']) {
+    const list = `2${unit}, 4${unit}`;
+    const range = `6${unit}–8${unit}`;
+    const runs = richXml(`${list}, ${range}.`, { worksheetMath: true });
+    const doc = new DOMParser().parseFromString(`<p>${runs}</p>`, 'text/xml');
+    assert.deepEqual(equations(doc), [list, range]);
   }
 });

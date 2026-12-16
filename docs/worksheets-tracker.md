@@ -1,3 +1,7 @@
+## 2026-12-17 — Hebrew equations in Word
+
+The teacher exporter keeps each Hebrew verbal equality in one right-to-left run inside an editable Word equation. This preserves the reading order across equals and multiplication signs and embedded numbers. The [regression test](../headless/astro-poc/tests/teacher-word-math-coverage.test.ts) checks the seven occurrences in the junior source bank. The exporter also preserves the en dash in ranges so Word does not display subtraction after a save. The worksheet text, student PDFs, diagrams and answer maps are unchanged.
+
 ## 2026-12-16 — Editable Word math for junior worksheets
 
 The [Word exporter](../headless/astro-poc/public/teachers/teacher-word-export.js) converts numbers and expressions from all 576 junior worksheets to Office Math. This includes numeric answers, lists, percentages, table values, verbal equations and algebra in headings. The [coverage test](../headless/astro-poc/tests/teacher-word-math-coverage.test.ts) checks the original order of the digits in every exercise and answer. The PDF files, source packages, answer maps and diagrams are unchanged.
