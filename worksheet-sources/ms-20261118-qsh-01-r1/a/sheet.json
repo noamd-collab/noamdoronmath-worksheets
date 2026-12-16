@@ -1,0 +1,3247 @@
+{
+ "package": "G9-T101",
+ "level": "a",
+ "grade": "כיתה ט׳",
+ "title": "הזזות של פרבולה והצגת קודקוד",
+ "subtitle": "מהייצוג לתכונות: קודקוד, ציר סימטריה וכיוון פתיחה · הזזות של $y=x^2$ · מגרף לייצוג, עם דוגמה פתורה",
+ "skill_version": "6.18-noam",
+ "built_at": "2026-11-18T05:43:48",
+ "source_hash": "1391531b5be152fac7576b803dea4d5b6ca598667c6946feb10868bd0cab76a1",
+ "questions": [
+  {
+   "id": "q1",
+   "n": 1,
+   "text": "בסרטוט שלפניכם הגרפים של שתי פונקציות: $f$ ו־$g$.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "הפונקציה $y = a \\cdot (x − p)^2 + k$ ($a \\neq 0$) מתקבלת מהזזה אופקית ואנכית של $y = a \\cdot x^2$, וקודקודה הוא $(p, k)$."
+    ]
+   },
+   "figure": "q1_head",
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "התאימו לכל גרף את הייצוג האלגברי שלו מתוך: $y=x^2$, $y=x^2+3$.",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך ההתאמה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההתאמה",
+       "value": "f: x^2+3; g: x^2"
+      }
+     ],
+     "answer": "$f$: $y=x^2+3$; $g$: $y=x^2$"
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "כתבו את שיעורי הקודקוד של כל אחת משתי הפרבולות.",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך הקודקודים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקודים",
+       "value": "(0,3), (0,0)"
+      }
+     ],
+     "answer": "$f$: $(0,3)$; $g$: $(0,0)$"
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "מהו ציר הסימטריה המשותף לשתי הפרבולות? ובאמצעות איזו הזזה מקבלים את גרף $f$ מגרף $g$?",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך ציר הסימטריה וההזזה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ציר הסימטריה וההזזה",
+       "value": "x=0; 3 מעלה"
+      }
+     ],
+     "answer": "ציר הסימטריה $x=0$ (ציר ה־$y$); הזזה אנכית של $3$ יחידות מעלה"
+    },
+    {
+     "id": "q1d",
+     "label": "ד",
+     "text": "הפרבולה $h$ מתקבלת מהזזה של הפרבולה $g$ ארבע יחידות מטה. כתבו ייצוג אלגברי של $h$ ואת שיעורי קודקודה.",
+     "figure": "q1_head",
+     "given": [],
+     "to_prove": [
+      "הערך הייצוג והקודקוד"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הייצוג והקודקוד",
+       "value": "y=x^2-4; (0,-4)"
+      }
+     ],
+     "answer": "$h$: $y=x^2−4$; הקודקוד $(0,−4)$"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "n": 2,
+   "text": "לכל פרבולה: כתבו את שיעורי הקודקוד ואת ציר הסימטריה, ותארו באמצעות איזו הזזה של הפרבולה $y=x^2$ היא מתקבלת.",
+   "example": {
+    "title": "דוגמה פתורה",
+    "lines": [
+     "הפרבולה $y=(x−9)^2$ מתקבלת מהזזה אופקית של הפרבולה $y=x^2$, תשע יחידות ימינה.",
+     "לכן קודקודה הוא $(9,0)$ וציר הסימטריה שלה הוא $x=9$."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "$y=(x−4)^2$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד וציר הסימטריה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד וציר הסימטריה",
+       "value": "(4,0); x=4"
+      }
+     ],
+     "answer": "קודקוד $(4,0)$; ציר הסימטריה $x=4$; הזזה של $4$ יחידות ימינה"
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "$y=(x+2)^2$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד וציר הסימטריה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד וציר הסימטריה",
+       "value": "(-2,0); x=-2"
+      }
+     ],
+     "answer": "קודקוד $(−2,0)$; ציר הסימטריה $x=−2$; הזזה של $2$ יחידות שמאלה"
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "$y=(x+7)^2$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד וציר הסימטריה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד וציר הסימטריה",
+       "value": "(-7,0); x=-7"
+      }
+     ],
+     "answer": "קודקוד $(−7,0)$; ציר הסימטריה $x=−7$; הזזה של $7$ יחידות שמאלה"
+    },
+    {
+     "id": "q2d",
+     "label": "ד",
+     "text": "עמרי אמר: ״הפרבולה $y=(x+3)^2$ מתקבלת מהזזה של הפרבולה $y=x^2$ שלוש יחידות ימינה.״ האם הוא צודק? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התשובה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה",
+       "value": "לא; שמאלה"
+      }
+     ],
+     "answer": "לא: ההזזה היא $3$ יחידות שמאלה; הקודקוד הוא $(−3,0)$"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "n": 3,
+   "text": "לכל פרבולה כתבו את שיעורי הקודקוד, את ציר הסימטריה, את כיוון הפתיחה, ואת ערך המינימום או ערך המקסימום של הפונקציה.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "$y=(x−1)^2+5$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד והקיצון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד והקיצון",
+       "value": "(1,5); מינימום 5"
+      }
+     ],
+     "answer": "קודקוד $(1,5)$; ציר הסימטריה $x=1$; פתיחה כלפי מעלה; ערך מינימום $5$"
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "$y=−(x+2)^2+6$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד והקיצון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד והקיצון",
+       "value": "(-2,6); מקסימום 6"
+      }
+     ],
+     "answer": "קודקוד $(−2,6)$; ציר הסימטריה $x=−2$; פתיחה כלפי מטה; ערך מקסימום $6$"
+    },
+    {
+     "id": "q3c",
+     "label": "ג",
+     "text": "$y=2(x−3)^2−4$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד והקיצון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד והקיצון",
+       "value": "(3,-4); מינימום -4"
+      }
+     ],
+     "answer": "קודקוד $(3,−4)$; ציר הסימטריה $x=3$; פתיחה כלפי מעלה; ערך מינימום $−4$"
+    },
+    {
+     "id": "q3d",
+     "label": "ד",
+     "text": "$y=−(x−6)^2−1$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקודקוד והקיצון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקודקוד והקיצון",
+       "value": "(6,-1); מקסימום -1"
+      }
+     ],
+     "answer": "קודקוד $(6,−1)$; ציר הסימטריה $x=6$; פתיחה כלפי מטה; ערך מקסימום $−1$"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "n": 4,
+   "text": "בסרטוט שלפניכם גרף של פרבולה המתקבלת מהזזה של הפרבולה $y=x^2$. הנקודה $P$ היא קודקוד הפרבולה.",
+   "figure": "q4_head",
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "קראו מן הסרטוט את שיעורי הנקודה $P$.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך שיעורי P"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "שיעורי P",
+       "value": "(2,-1)"
+      }
+     ],
+     "answer": "$P(2,−1)$"
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "כתבו ייצוג אלגברי של הפרבולה בהצגת קודקוד.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך הייצוג"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הייצוג",
+       "value": "y=(x-2)^2-1"
+      }
+     ],
+     "answer": "$y=(x−2)^2−1$"
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "בדקו בהצבה אם הנקודה $(5,8)$ נמצאת על הפרבולה.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך התשובה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה",
+       "value": "כן"
+      }
+     ],
+     "answer": "כן: $(5−2)^2−1=9−1=8$"
+    },
+    {
+     "id": "q4d",
+     "label": "ד",
+     "text": "מצאו את נקודת החיתוך של הפרבולה עם ציר $y$.",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הערך נקודת החיתוך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נקודת החיתוך",
+       "value": "(0,3)"
+      }
+     ],
+     "answer": "$(0,3)$: $(0−2)^2−1=4−1=3$"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "n": 5,
+   "text": "ענו על הסעיפים בעזרת הצגת הקודקוד.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "כתבו את תחומי העלייה והירידה של הפונקציה $y=(x−3)^2+2$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התחומים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התחומים",
+       "value": "x<3, x>3"
+      }
+     ],
+     "answer": "ירידה: $x<3$; עלייה: $x>3$"
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "כתבו את תחומי העלייה והירידה של הפונקציה $y=−(x+1)^2+7$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התחומים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התחומים",
+       "value": "x<-1, x>-1"
+      }
+     ],
+     "answer": "עלייה: $x<−1$; ירידה: $x>−1$"
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "הסבירו מדוע לפרבולה $y=(x−4)^2+5$ אין נקודות חיתוך עם ציר $x$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הסיבה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הסיבה",
+       "value": "המינימום 5 חיובי"
+      }
+     ],
+     "answer": "ערך המינימום הוא $5$, מספר חיובי: כל ערכי הפונקציה גדולים או שווים ל־$5$"
+    },
+    {
+     "id": "q5d",
+     "label": "ד",
+     "text": "האם לפרבולה $y=−(x−8)^2−2$ יש נקודות חיתוך עם ציר $x$? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התשובה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התשובה",
+       "value": "לא"
+      }
+     ],
+     "answer": "לא: ערך המקסימום הוא $−2$, מספר שלילי, ולכן כל ערכי הפונקציה שליליים"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "n": 6,
+   "text": "סרטטו סקיצה של כל פרבולה: סמנו את הקודקוד, את ציר הסימטריה ואת כיוון הפתיחה.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "$y=(x−5)^2+1$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מרכיבי הסקיצה"
+     ],
+     "to_construct": [
+      "סקיצה של הפרבולה: קודקוד, ציר סימטריה וכיוון פתיחה"
+     ],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מרכיבי הסקיצה",
+       "value": "(5,1), x=5, מעלה"
+      }
+     ],
+     "answer": "הסקיצה: קודקוד $(5,1)$, ציר הסימטריה $x=5$, פתיחה כלפי מעלה"
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "$y=−(x+4)^2+1$",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מרכיבי הסקיצה"
+     ],
+     "to_construct": [
+      "סקיצה של הפרבולה: קודקוד, ציר סימטריה וכיוון פתיחה"
+     ],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מרכיבי הסקיצה",
+       "value": "(-4,1), x=-4, מטה"
+      }
+     ],
+     "answer": "הסקיצה: קודקוד $(−4,1)$, ציר הסימטריה $x=−4$, פתיחה כלפי מטה"
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "הפרבולה $y=x^2$ מוזזת $2$ יחידות שמאלה ו־$3$ יחידות מטה. כתבו ייצוג אלגברי של הפרבולה המתקבלת וסרטטו סקיצה שלה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הייצוג ומרכיבי הסקיצה"
+     ],
+     "to_construct": [
+      "סקיצה של הפרבולה: קודקוד, ציר סימטריה וכיוון פתיחה"
+     ],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הייצוג ומרכיבי הסקיצה",
+       "value": "y=(x+2)^2-3"
+      }
+     ],
+     "answer": "$y=(x+2)^2−3$; הסקיצה: קודקוד $(−2,−3)$, ציר הסימטריה $x=−2$, פתיחה כלפי מעלה"
+    }
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "id": "q1_head",
+   "svg": "figures/q1_head.svg",
+   "code": "figures/q1_head.py",
+   "question": "q1",
+   "sheet_id_prefix": "q1_head__",
+   "kind": "plane",
+   "fam": "graph.vshift-pair",
+   "view": {
+    "width_px": 146.1,
+    "height_px": 185.2,
+    "unit_px": 1.0,
+    "viewbox": [
+     146.1,
+     185.2
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     16.0,
+     0.0,
+     0.0,
+     -16.0,
+     65.8,
+     135.396858
+    ],
+    "data_unit_px": [
+     16.0,
+     16.0
+    ]
+   },
+   "objects": {
+    "segments": [
+     {
+      "svg_id": "seg-axis-x",
+      "id": "seg-axis-x",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -3.55,
+        0.0
+       ],
+       [
+        3.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        135.4
+       ],
+       [
+        123.8,
+        135.4
+       ]
+      ],
+      "sheet_svg_id": "q1_head__seg-axis-x"
+     },
+     {
+      "svg_id": "seg-axis-y",
+      "id": "seg-axis-y",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -2.55
+       ],
+       [
+        0.0,
+        7.625
+       ]
+      ],
+      "svg_xy": [
+       [
+        65.8,
+        176.2
+       ],
+       [
+        65.8,
+        13.4
+       ]
+      ],
+      "sheet_svg_id": "q1_head__seg-axis-y"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-f",
+      "id": "lbl-f",
+      "kind": "label",
+      "role": "curve",
+      "name": "f",
+      "xy": [
+       1.21454,
+       6.15796
+      ],
+      "svg_xy": [
+       85.23,
+       36.87
+      ],
+      "for": "f",
+      "ink_box": [
+       81.56,
+       26.99,
+       88.91,
+       39.91
+      ],
+      "text": "f",
+      "sheet_svg_id": "q1_head__lbl-f"
+     },
+     {
+      "svg_id": "lbl-g",
+      "id": "lbl-g",
+      "kind": "label",
+      "role": "curve",
+      "name": "g",
+      "xy": [
+       3.044849,
+       6.161889
+      ],
+      "svg_xy": [
+       114.52,
+       36.81
+      ],
+      "for": "g",
+      "ink_box": [
+       110.84,
+       26.93,
+       118.19,
+       39.85
+      ],
+      "text": "g",
+      "sheet_svg_id": "q1_head__lbl-g"
+     },
+     {
+      "svg_id": "lbl-o0",
+      "id": "lbl-o0",
+      "kind": "label",
+      "role": "value",
+      "name": "o0",
+      "xy": [
+       -0.466667,
+       -0.60125
+      ],
+      "svg_xy": [
+       58.33,
+       145.02
+      ],
+      "for": "o0",
+      "ink_box": [
+       55.24,
+       136.7,
+       61.43,
+       147.58
+      ],
+      "text": "0",
+      "sheet_svg_id": "q1_head__lbl-o0"
+     },
+     {
+      "svg_id": "lbl-x",
+      "id": "lbl-x",
+      "kind": "label",
+      "role": "value",
+      "name": "x",
+      "xy": [
+       4.228874,
+       -0.334525
+      ],
+      "svg_xy": [
+       133.46,
+       140.75
+      ],
+      "for": "x",
+      "ink_box": [
+       129.79,
+       130.87,
+       137.14,
+       143.79
+      ],
+      "text": "x",
+      "sheet_svg_id": "q1_head__lbl-x"
+     },
+     {
+      "svg_id": "lbl-x2",
+      "id": "lbl-x2",
+      "kind": "label",
+      "role": "value",
+      "name": "x2",
+      "xy": [
+       2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       97.8,
+       147.25
+      ],
+      "for": "x2",
+      "ink_box": [
+       94.71,
+       138.93,
+       100.89,
+       149.81
+      ],
+      "text": "2",
+      "sheet_svg_id": "q1_head__lbl-x2"
+     },
+     {
+      "svg_id": "lbl-xm2",
+      "id": "lbl-xm2",
+      "kind": "label",
+      "role": "value",
+      "name": "xm2",
+      "xy": [
+       -2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       33.8,
+       147.25
+      ],
+      "for": "xm2",
+      "ink_box": [
+       27.61,
+       138.93,
+       39.99,
+       149.81
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q1_head__lbl-xm2"
+     },
+     {
+      "svg_id": "lbl-y",
+      "id": "lbl-y",
+      "kind": "label",
+      "role": "value",
+      "name": "y",
+      "xy": [
+       -0.644732,
+       7.282304
+      ],
+      "svg_xy": [
+       55.48,
+       18.88
+      ],
+      "for": "y",
+      "ink_box": [
+       51.81,
+       9.0,
+       59.16,
+       21.92
+      ],
+      "text": "y",
+      "sheet_svg_id": "q1_head__lbl-y"
+     },
+     {
+      "svg_id": "lbl-y2",
+      "id": "lbl-y2",
+      "kind": "label",
+      "role": "value",
+      "name": "y2",
+      "xy": [
+       -0.466667,
+       1.82
+      ],
+      "svg_xy": [
+       58.33,
+       106.28
+      ],
+      "for": "y2",
+      "ink_box": [
+       55.24,
+       97.96,
+       61.43,
+       108.84
+      ],
+      "text": "2",
+      "sheet_svg_id": "q1_head__lbl-y2"
+     },
+     {
+      "svg_id": "lbl-y4",
+      "id": "lbl-y4",
+      "kind": "label",
+      "role": "value",
+      "name": "y4",
+      "xy": [
+       -0.466667,
+       3.82
+      ],
+      "svg_xy": [
+       58.33,
+       74.28
+      ],
+      "for": "y4",
+      "ink_box": [
+       55.24,
+       65.96,
+       61.43,
+       76.84
+      ],
+      "text": "4",
+      "sheet_svg_id": "q1_head__lbl-y4"
+     },
+     {
+      "svg_id": "lbl-y6",
+      "id": "lbl-y6",
+      "kind": "label",
+      "role": "value",
+      "name": "y6",
+      "xy": [
+       -0.466667,
+       5.82
+      ],
+      "svg_xy": [
+       58.33,
+       42.28
+      ],
+      "for": "y6",
+      "ink_box": [
+       55.24,
+       33.96,
+       61.43,
+       44.84
+      ],
+      "text": "6",
+      "sheet_svg_id": "q1_head__lbl-y6"
+     },
+     {
+      "svg_id": "lbl-ym2",
+      "id": "lbl-ym2",
+      "kind": "label",
+      "role": "value",
+      "name": "ym2",
+      "xy": [
+       -0.633333,
+       -2.18
+      ],
+      "svg_xy": [
+       55.67,
+       170.28
+      ],
+      "for": "ym2",
+      "ink_box": [
+       49.48,
+       161.96,
+       61.85,
+       172.84
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q1_head__lbl-ym2"
+     }
+    ]
+   },
+   "constraints": [],
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q1_head",
+    "kind": "coordinate_plane",
+    "visual_support": "full",
+    "question": "q1",
+    "svg": "figures/q1_head.svg",
+    "view": {
+     "viewbox": [
+      146.1,
+      185.2
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      16.0,
+      0.0,
+      0.0,
+      -16.0,
+      65.8,
+      135.396858
+     ],
+     "data_unit_px": [
+      16.0,
+      16.0
+     ]
+    },
+    "objects": [
+     {
+      "id": "seg-axis-x",
+      "svg_id": "seg-axis-x",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -3.55,
+        0.0
+       ],
+       [
+        3.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        135.4
+       ],
+       [
+        123.8,
+        135.4
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-axis-y",
+      "svg_id": "seg-axis-y",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -2.55
+       ],
+       [
+        0.0,
+        7.625
+       ]
+      ],
+      "svg_xy": [
+       [
+        65.8,
+        176.2
+       ],
+       [
+        65.8,
+        13.4
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-f",
+      "svg_id": "lbl-f",
+      "type": "label",
+      "part": "curve",
+      "name": "f",
+      "text": "f",
+      "xy": [
+       1.21454,
+       6.15796
+      ],
+      "svg_xy": [
+       85.23,
+       36.87
+      ],
+      "for": "f",
+      "bbox": [
+       81.56,
+       26.99,
+       88.91,
+       39.91
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-g",
+      "svg_id": "lbl-g",
+      "type": "label",
+      "part": "curve",
+      "name": "g",
+      "text": "g",
+      "xy": [
+       3.044849,
+       6.161889
+      ],
+      "svg_xy": [
+       114.52,
+       36.81
+      ],
+      "for": "g",
+      "bbox": [
+       110.84,
+       26.93,
+       118.19,
+       39.85
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-o0",
+      "svg_id": "lbl-o0",
+      "type": "label",
+      "part": "value",
+      "name": "o0",
+      "text": "0",
+      "xy": [
+       -0.466667,
+       -0.60125
+      ],
+      "svg_xy": [
+       58.33,
+       145.02
+      ],
+      "for": "o0",
+      "bbox": [
+       55.24,
+       136.7,
+       61.43,
+       147.58
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x",
+      "svg_id": "lbl-x",
+      "type": "label",
+      "part": "value",
+      "name": "x",
+      "text": "x",
+      "xy": [
+       4.228874,
+       -0.334525
+      ],
+      "svg_xy": [
+       133.46,
+       140.75
+      ],
+      "for": "x",
+      "bbox": [
+       129.79,
+       130.87,
+       137.14,
+       143.79
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x2",
+      "svg_id": "lbl-x2",
+      "type": "label",
+      "part": "value",
+      "name": "x2",
+      "text": "2",
+      "xy": [
+       2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       97.8,
+       147.25
+      ],
+      "for": "x2",
+      "bbox": [
+       94.71,
+       138.93,
+       100.89,
+       149.81
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm2",
+      "svg_id": "lbl-xm2",
+      "type": "label",
+      "part": "value",
+      "name": "xm2",
+      "text": "−2",
+      "xy": [
+       -2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       33.8,
+       147.25
+      ],
+      "for": "xm2",
+      "bbox": [
+       27.61,
+       138.93,
+       39.99,
+       149.81
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y",
+      "svg_id": "lbl-y",
+      "type": "label",
+      "part": "value",
+      "name": "y",
+      "text": "y",
+      "xy": [
+       -0.644732,
+       7.282304
+      ],
+      "svg_xy": [
+       55.48,
+       18.88
+      ],
+      "for": "y",
+      "bbox": [
+       51.81,
+       9.0,
+       59.16,
+       21.92
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y2",
+      "svg_id": "lbl-y2",
+      "type": "label",
+      "part": "value",
+      "name": "y2",
+      "text": "2",
+      "xy": [
+       -0.466667,
+       1.82
+      ],
+      "svg_xy": [
+       58.33,
+       106.28
+      ],
+      "for": "y2",
+      "bbox": [
+       55.24,
+       97.96,
+       61.43,
+       108.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y4",
+      "svg_id": "lbl-y4",
+      "type": "label",
+      "part": "value",
+      "name": "y4",
+      "text": "4",
+      "xy": [
+       -0.466667,
+       3.82
+      ],
+      "svg_xy": [
+       58.33,
+       74.28
+      ],
+      "for": "y4",
+      "bbox": [
+       55.24,
+       65.96,
+       61.43,
+       76.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y6",
+      "svg_id": "lbl-y6",
+      "type": "label",
+      "part": "value",
+      "name": "y6",
+      "text": "6",
+      "xy": [
+       -0.466667,
+       5.82
+      ],
+      "svg_xy": [
+       58.33,
+       42.28
+      ],
+      "for": "y6",
+      "bbox": [
+       55.24,
+       33.96,
+       61.43,
+       44.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-ym2",
+      "svg_id": "lbl-ym2",
+      "type": "label",
+      "part": "value",
+      "name": "ym2",
+      "text": "−2",
+      "xy": [
+       -0.633333,
+       -2.18
+      ],
+      "svg_xy": [
+       55.67,
+       170.28
+      ],
+      "for": "ym2",
+      "bbox": [
+       49.48,
+       161.96,
+       61.85,
+       172.84
+      ],
+      "display": "initial",
+      "role": "context"
+     }
+    ],
+    "relations": [
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך ההתאמה",
+      "quantity": "value",
+      "what": "ההתאמה",
+      "item": "q1a",
+      "objects": [],
+      "id": "r-find"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך הקודקודים",
+      "quantity": "value",
+      "what": "הקודקודים",
+      "item": "q1b",
+      "objects": [],
+      "id": "r-find-2"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך ציר הסימטריה וההזזה",
+      "quantity": "value",
+      "what": "ציר הסימטריה וההזזה",
+      "item": "q1c",
+      "objects": [],
+      "id": "r-find-3"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך הייצוג והקודקוד",
+      "quantity": "value",
+      "what": "הייצוג והקודקוד",
+      "item": "q1d",
+      "objects": [],
+      "id": "r-find-4"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q1_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q4_head",
+   "svg": "figures/q4_head.svg",
+   "code": "figures/q4_head.py",
+   "question": "q4",
+   "sheet_id_prefix": "q4_head__",
+   "kind": "plane",
+   "fam": "graph.read-vertex-form",
+   "view": {
+    "width_px": 178.1,
+    "height_px": 233.2,
+    "unit_px": 1.0,
+    "viewbox": [
+     178.1,
+     233.2
+    ],
+    "rotate": null,
+    "data_to_svg": [
+     16.0,
+     0.0,
+     0.0,
+     -16.0,
+     49.8,
+     167.396858
+    ],
+    "data_unit_px": [
+     16.0,
+     16.0
+    ]
+   },
+   "objects": {
+    "segments": [
+     {
+      "svg_id": "seg-axis-x",
+      "id": "seg-axis-x",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -2.55,
+        0.0
+       ],
+       [
+        6.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        167.4
+       ],
+       [
+        155.8,
+        167.4
+       ]
+      ],
+      "sheet_svg_id": "q4_head__seg-axis-x"
+     },
+     {
+      "svg_id": "seg-axis-y",
+      "id": "seg-axis-y",
+      "kind": "segment",
+      "role": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -3.55
+       ],
+       [
+        0.0,
+        9.625
+       ]
+      ],
+      "svg_xy": [
+       [
+        49.8,
+        224.2
+       ],
+       [
+        49.8,
+        13.4
+       ]
+      ],
+      "sheet_svg_id": "q4_head__seg-axis-y"
+     }
+    ],
+    "points": [
+     {
+      "svg_id": "pt-P",
+      "id": "pt-P",
+      "kind": "point",
+      "role": "point",
+      "name": "P",
+      "xy": [
+       2.0,
+       -1.0
+      ],
+      "svg_xy": [
+       81.8,
+       183.4
+      ],
+      "sheet_svg_id": "q4_head__pt-P"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "lbl-P",
+      "id": "lbl-P",
+      "kind": "label",
+      "role": "vertex",
+      "name": "P",
+      "xy": [
+       2.862417,
+       -1.497917
+      ],
+      "svg_xy": [
+       95.6,
+       191.36
+      ],
+      "for": "P",
+      "ink_box": [
+       91.93,
+       181.48,
+       99.27,
+       194.4
+      ],
+      "text": "P",
+      "sheet_svg_id": "q4_head__lbl-P"
+     },
+     {
+      "svg_id": "lbl-o0",
+      "id": "lbl-o0",
+      "kind": "label",
+      "role": "value",
+      "name": "o0",
+      "xy": [
+       0.466667,
+       -0.60125
+      ],
+      "svg_xy": [
+       57.27,
+       177.02
+      ],
+      "for": "o0",
+      "ink_box": [
+       54.17,
+       168.7,
+       60.36,
+       179.58
+      ],
+      "text": "0",
+      "sheet_svg_id": "q4_head__lbl-o0"
+     },
+     {
+      "svg_id": "lbl-x",
+      "id": "lbl-x",
+      "kind": "label",
+      "role": "value",
+      "name": "x",
+      "xy": [
+       7.228874,
+       -0.334525
+      ],
+      "svg_xy": [
+       165.46,
+       172.75
+      ],
+      "for": "x",
+      "ink_box": [
+       161.79,
+       162.87,
+       169.14,
+       175.79
+      ],
+      "text": "x",
+      "sheet_svg_id": "q4_head__lbl-x"
+     },
+     {
+      "svg_id": "lbl-x2",
+      "id": "lbl-x2",
+      "kind": "label",
+      "role": "value",
+      "name": "x2",
+      "xy": [
+       2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       81.8,
+       179.25
+      ],
+      "for": "x2",
+      "ink_box": [
+       78.71,
+       170.93,
+       84.89,
+       181.81
+      ],
+      "text": "2",
+      "sheet_svg_id": "q4_head__lbl-x2"
+     },
+     {
+      "svg_id": "lbl-x4",
+      "id": "lbl-x4",
+      "kind": "label",
+      "role": "value",
+      "name": "x4",
+      "xy": [
+       4.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       113.8,
+       179.25
+      ],
+      "for": "x4",
+      "ink_box": [
+       110.71,
+       170.93,
+       116.89,
+       181.81
+      ],
+      "text": "4",
+      "sheet_svg_id": "q4_head__lbl-x4"
+     },
+     {
+      "svg_id": "lbl-x6",
+      "id": "lbl-x6",
+      "kind": "label",
+      "role": "value",
+      "name": "x6",
+      "xy": [
+       6.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       145.8,
+       179.25
+      ],
+      "for": "x6",
+      "ink_box": [
+       142.71,
+       170.93,
+       148.89,
+       181.81
+      ],
+      "text": "6",
+      "sheet_svg_id": "q4_head__lbl-x6"
+     },
+     {
+      "svg_id": "lbl-xm2",
+      "id": "lbl-xm2",
+      "kind": "label",
+      "role": "value",
+      "name": "xm2",
+      "xy": [
+       -2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       17.8,
+       179.25
+      ],
+      "for": "xm2",
+      "ink_box": [
+       11.61,
+       170.93,
+       23.99,
+       181.81
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q4_head__lbl-xm2"
+     },
+     {
+      "svg_id": "lbl-y",
+      "id": "lbl-y",
+      "kind": "label",
+      "role": "value",
+      "name": "y",
+      "xy": [
+       -0.644732,
+       9.282304
+      ],
+      "svg_xy": [
+       39.48,
+       18.88
+      ],
+      "for": "y",
+      "ink_box": [
+       35.81,
+       9.0,
+       43.16,
+       21.92
+      ],
+      "text": "y",
+      "sheet_svg_id": "q4_head__lbl-y"
+     },
+     {
+      "svg_id": "lbl-y2",
+      "id": "lbl-y2",
+      "kind": "label",
+      "role": "value",
+      "name": "y2",
+      "xy": [
+       -0.466667,
+       1.82
+      ],
+      "svg_xy": [
+       42.33,
+       138.28
+      ],
+      "for": "y2",
+      "ink_box": [
+       39.24,
+       129.96,
+       45.43,
+       140.84
+      ],
+      "text": "2",
+      "sheet_svg_id": "q4_head__lbl-y2"
+     },
+     {
+      "svg_id": "lbl-y4",
+      "id": "lbl-y4",
+      "kind": "label",
+      "role": "value",
+      "name": "y4",
+      "xy": [
+       0.466667,
+       3.82
+      ],
+      "svg_xy": [
+       57.27,
+       106.28
+      ],
+      "for": "y4",
+      "ink_box": [
+       54.17,
+       97.96,
+       60.36,
+       108.84
+      ],
+      "text": "4",
+      "sheet_svg_id": "q4_head__lbl-y4"
+     },
+     {
+      "svg_id": "lbl-y6",
+      "id": "lbl-y6",
+      "kind": "label",
+      "role": "value",
+      "name": "y6",
+      "xy": [
+       0.466667,
+       5.82
+      ],
+      "svg_xy": [
+       57.27,
+       74.28
+      ],
+      "for": "y6",
+      "ink_box": [
+       54.17,
+       65.96,
+       60.36,
+       76.84
+      ],
+      "text": "6",
+      "sheet_svg_id": "q4_head__lbl-y6"
+     },
+     {
+      "svg_id": "lbl-y8",
+      "id": "lbl-y8",
+      "kind": "label",
+      "role": "value",
+      "name": "y8",
+      "xy": [
+       0.466667,
+       7.82
+      ],
+      "svg_xy": [
+       57.27,
+       42.28
+      ],
+      "for": "y8",
+      "ink_box": [
+       54.17,
+       33.96,
+       60.36,
+       44.84
+      ],
+      "text": "8",
+      "sheet_svg_id": "q4_head__lbl-y8"
+     },
+     {
+      "svg_id": "lbl-ym2",
+      "id": "lbl-ym2",
+      "kind": "label",
+      "role": "value",
+      "name": "ym2",
+      "xy": [
+       0.633333,
+       -2.18
+      ],
+      "svg_xy": [
+       59.93,
+       202.28
+      ],
+      "for": "ym2",
+      "ink_box": [
+       53.75,
+       193.96,
+       66.12,
+       204.84
+      ],
+      "text": "−2",
+      "sheet_svg_id": "q4_head__lbl-ym2"
+     }
+    ]
+   },
+   "constraints": [],
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q4_head",
+    "kind": "coordinate_plane",
+    "visual_support": "full",
+    "question": "q4",
+    "svg": "figures/q4_head.svg",
+    "view": {
+     "viewbox": [
+      178.1,
+      233.2
+     ],
+     "rotate": null,
+     "data_to_svg": [
+      16.0,
+      0.0,
+      0.0,
+      -16.0,
+      49.8,
+      167.396858
+     ],
+     "data_unit_px": [
+      16.0,
+      16.0
+     ]
+    },
+    "objects": [
+     {
+      "id": "seg-axis-x",
+      "svg_id": "seg-axis-x",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-x",
+      "xy": [
+       [
+        -2.55,
+        0.0
+       ],
+       [
+        6.625,
+        0.0
+       ]
+      ],
+      "svg_xy": [
+       [
+        9.0,
+        167.4
+       ],
+       [
+        155.8,
+        167.4
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "seg-axis-y",
+      "svg_id": "seg-axis-y",
+      "type": "segment",
+      "part": "axis",
+      "name": "axis-y",
+      "xy": [
+       [
+        0.0,
+        -3.55
+       ],
+       [
+        0.0,
+        9.625
+       ]
+      ],
+      "svg_xy": [
+       [
+        49.8,
+        224.2
+       ],
+       [
+        49.8,
+        13.4
+       ]
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "pt-P",
+      "svg_id": "pt-P",
+      "type": "point",
+      "part": "point",
+      "name": "P",
+      "xy": [
+       2.0,
+       -1.0
+      ],
+      "svg_xy": [
+       81.8,
+       183.4
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-P",
+      "svg_id": "lbl-P",
+      "type": "label",
+      "part": "vertex",
+      "name": "P",
+      "text": "P",
+      "xy": [
+       2.862417,
+       -1.497917
+      ],
+      "svg_xy": [
+       95.6,
+       191.36
+      ],
+      "for": "P",
+      "bbox": [
+       91.93,
+       181.48,
+       99.27,
+       194.4
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-o0",
+      "svg_id": "lbl-o0",
+      "type": "label",
+      "part": "value",
+      "name": "o0",
+      "text": "0",
+      "xy": [
+       0.466667,
+       -0.60125
+      ],
+      "svg_xy": [
+       57.27,
+       177.02
+      ],
+      "for": "o0",
+      "bbox": [
+       54.17,
+       168.7,
+       60.36,
+       179.58
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x",
+      "svg_id": "lbl-x",
+      "type": "label",
+      "part": "value",
+      "name": "x",
+      "text": "x",
+      "xy": [
+       7.228874,
+       -0.334525
+      ],
+      "svg_xy": [
+       165.46,
+       172.75
+      ],
+      "for": "x",
+      "bbox": [
+       161.79,
+       162.87,
+       169.14,
+       175.79
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x2",
+      "svg_id": "lbl-x2",
+      "type": "label",
+      "part": "value",
+      "name": "x2",
+      "text": "2",
+      "xy": [
+       2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       81.8,
+       179.25
+      ],
+      "for": "x2",
+      "bbox": [
+       78.71,
+       170.93,
+       84.89,
+       181.81
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x4",
+      "svg_id": "lbl-x4",
+      "type": "label",
+      "part": "value",
+      "name": "x4",
+      "text": "4",
+      "xy": [
+       4.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       113.8,
+       179.25
+      ],
+      "for": "x4",
+      "bbox": [
+       110.71,
+       170.93,
+       116.89,
+       181.81
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-x6",
+      "svg_id": "lbl-x6",
+      "type": "label",
+      "part": "value",
+      "name": "x6",
+      "text": "6",
+      "xy": [
+       6.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       145.8,
+       179.25
+      ],
+      "for": "x6",
+      "bbox": [
+       142.71,
+       170.93,
+       148.89,
+       181.81
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-xm2",
+      "svg_id": "lbl-xm2",
+      "type": "label",
+      "part": "value",
+      "name": "xm2",
+      "text": "−2",
+      "xy": [
+       -2.0,
+       -0.740833
+      ],
+      "svg_xy": [
+       17.8,
+       179.25
+      ],
+      "for": "xm2",
+      "bbox": [
+       11.61,
+       170.93,
+       23.99,
+       181.81
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y",
+      "svg_id": "lbl-y",
+      "type": "label",
+      "part": "value",
+      "name": "y",
+      "text": "y",
+      "xy": [
+       -0.644732,
+       9.282304
+      ],
+      "svg_xy": [
+       39.48,
+       18.88
+      ],
+      "for": "y",
+      "bbox": [
+       35.81,
+       9.0,
+       43.16,
+       21.92
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y2",
+      "svg_id": "lbl-y2",
+      "type": "label",
+      "part": "value",
+      "name": "y2",
+      "text": "2",
+      "xy": [
+       -0.466667,
+       1.82
+      ],
+      "svg_xy": [
+       42.33,
+       138.28
+      ],
+      "for": "y2",
+      "bbox": [
+       39.24,
+       129.96,
+       45.43,
+       140.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y4",
+      "svg_id": "lbl-y4",
+      "type": "label",
+      "part": "value",
+      "name": "y4",
+      "text": "4",
+      "xy": [
+       0.466667,
+       3.82
+      ],
+      "svg_xy": [
+       57.27,
+       106.28
+      ],
+      "for": "y4",
+      "bbox": [
+       54.17,
+       97.96,
+       60.36,
+       108.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y6",
+      "svg_id": "lbl-y6",
+      "type": "label",
+      "part": "value",
+      "name": "y6",
+      "text": "6",
+      "xy": [
+       0.466667,
+       5.82
+      ],
+      "svg_xy": [
+       57.27,
+       74.28
+      ],
+      "for": "y6",
+      "bbox": [
+       54.17,
+       65.96,
+       60.36,
+       76.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-y8",
+      "svg_id": "lbl-y8",
+      "type": "label",
+      "part": "value",
+      "name": "y8",
+      "text": "8",
+      "xy": [
+       0.466667,
+       7.82
+      ],
+      "svg_xy": [
+       57.27,
+       42.28
+      ],
+      "for": "y8",
+      "bbox": [
+       54.17,
+       33.96,
+       60.36,
+       44.84
+      ],
+      "display": "initial",
+      "role": "context"
+     },
+     {
+      "id": "lbl-ym2",
+      "svg_id": "lbl-ym2",
+      "type": "label",
+      "part": "value",
+      "name": "ym2",
+      "text": "−2",
+      "xy": [
+       0.633333,
+       -2.18
+      ],
+      "svg_xy": [
+       59.93,
+       202.28
+      ],
+      "for": "ym2",
+      "bbox": [
+       53.75,
+       193.96,
+       66.12,
+       204.84
+      ],
+      "display": "initial",
+      "role": "context"
+     }
+    ],
+    "relations": [
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך שיעורי P",
+      "quantity": "value",
+      "what": "שיעורי P",
+      "item": "q4a",
+      "objects": [],
+      "id": "r-find-P"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך הייצוג",
+      "quantity": "value",
+      "what": "הייצוג",
+      "item": "q4b",
+      "objects": [],
+      "id": "r-find"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך התשובה",
+      "quantity": "value",
+      "what": "התשובה",
+      "item": "q4c",
+      "objects": [],
+      "id": "r-find-2"
+     },
+     {
+      "type": "find",
+      "role": "to_prove",
+      "text": "הערך נקודת החיתוך",
+      "quantity": "value",
+      "what": "נקודת החיתוך",
+      "item": "q4d",
+      "objects": [],
+      "id": "r-find-3"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [
+      "q4_head"
+     ],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  }
+ ],
+ "curriculum": {
+  "grade": "9",
+  "track": "ט_רגילה",
+  "topic": "quad_func_and_eq",
+  "unit": "פונקציות ריבועיות ופתרון משוואות ריבועיות",
+  "position": 33,
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   }
+  ]
+ }
+}

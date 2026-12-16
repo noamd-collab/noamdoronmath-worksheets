@@ -1,20 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { candidatesFor, legacyTeacherRows } from './fixtures/teacherAiCandidates';
 import { handleNoamSiteCompanion } from '../../../noam-ai/site-companion/endpoint.js';
 import { logTeacherSelection, parseClassifier, teacherCorrectionRequestBody, validateExactTeacherPrimary } from '../../../noam-ai/site-companion/teacher-pick.js';
 
 const index = JSON.parse(readFileSync(new URL('../src/data/teacher-pick-index.json', import.meta.url), 'utf8'));
-type Candidate = { id: string; label: string; family: string; key: string };
-function fixture(grade = 6, topic = '12', count = 5) {
-  const rows = index.filter((row: any) => row.grade === grade && row.topicId === topic);
-  const candidates: Candidate[] = rows.flatMap((row: any) => {
-    const seen = new Set<number>();
-    return row.questions.filter((label: string) => {
-      const q = parseInt(label, 10); if (seen.has(q)) return false; seen.add(q); return true;
-    }).map((label: string) => ({ id: `${row.level}:${label}`, label,
-      family: row.level === 'c2' ? 'c' : row.level, key: `ex:${row.pdfId}:${label}` }));
-  });
+function fixture(grade = 6, topic = '12', count = 5,
+  rows = index.filter((row: any) => row.grade === grade && row.topicId === topic)) {
+  const candidates = candidatesFor(rows);
   const chosen = ['a', 'b', 'c'].map(family => {
     const matching = candidates.filter(item => item.family === family);
     return matching.find(item => item.id.startsWith('c2:')) || matching[0];
@@ -35,7 +29,7 @@ const defects: Defect[] = [
   { name: 'one too few', reason: 'wrong-count', mutate: l => l.slice(0, 4), count: 4, invalid: 1 },
   { name: 'one too many', reason: 'wrong-count', mutate: l => [...l, l[0]], count: 6, invalid: 1 },
   { name: 'unknown identifier', reason: 'unknown-id', mutate: l => [...l.slice(0, 4), 'c:999'], count: 5, invalid: 1 },
-  { name: 'ambiguous unscoped identifier', reason: 'ambiguous-id', mutate: l => [l[0].split(':')[1], ...l.slice(1)], count: 5, invalid: 1 },
+  { name: 'ambiguous unscoped identifier', reason: 'ambiguous-id', mutate: l => [l[0].split(':').at(-1), ...l.slice(1)], count: 5, invalid: 1 },
   { name: 'duplicate whole question', reason: 'duplicate-question', mutate: l => [...l.slice(0, 4), l[3]], count: 5, invalid: 1 },
 ];
 
@@ -58,9 +52,9 @@ test('overlong primary arrays retain their real count before parser truncation',
 });
 
 test('two different parts of one G8 source question invalidate the candidate pool before correction', () => {
-  const f = fixture(8, '43');
+  const f = fixture(8, '43', 5, legacyTeacherRows());
   f.input.teacher.candidates.push({ ...f.candidates[0], id: 'a:1ב', label: '1ב', key: f.candidates[0].key.replace(/1א$/, '1ב') });
-  const validation = validateExactTeacherPrimary(index, f.input, parseClassifier(JSON.stringify({
+  const validation = validateExactTeacherPrimary(f.rows, f.input, parseClassifier(JSON.stringify({
     exerciseLabels: [f.labels[0], f.labels[1], f.labels[2], 'a:1ב', f.labels[4]],
   })));
   assert.equal(validation.pick, null); assert.equal(validation.diagnostic.reason, 'primary-invalid');
@@ -68,12 +62,12 @@ test('two different parts of one G8 source question invalidate the candidate poo
 });
 
 test('precise reasons preserve missing-family rejection and valid c2 family representation', () => {
-  const f = fixture(8, '43');
+  const f = fixture(8, '43', 5, legacyTeacherRows());
   const aOnly = f.candidates.filter(c => c.family === 'a').slice(0, 5).map(c => c.id);
-  const rejected = validateExactTeacherPrimary(index, f.input, parseClassifier(JSON.stringify({ exerciseLabels: aOnly })));
+  const rejected = validateExactTeacherPrimary(f.rows, f.input, parseClassifier(JSON.stringify({ exerciseLabels: aOnly })));
   assert.equal(rejected.selectionError, 'MODEL_LEVEL_COVERAGE_MISSING');
   assert.equal(rejected.diagnostic.reason, 'level-coverage'); assert.equal(rejected.diagnostic.invalidCount, 2);
-  const accepted = validateExactTeacherPrimary(index, f.input, parseClassifier(JSON.stringify({ exerciseLabels: f.labels })));
+  const accepted = validateExactTeacherPrimary(f.rows, f.input, parseClassifier(JSON.stringify({ exerciseLabels: f.labels })));
   assert.ok(accepted.pick); assert.ok(f.labels.some(label => label.startsWith('c2:')));
   assert.equal(accepted.selectionError, null); assert.equal(accepted.diagnostic.invalidCount, 0);
 });
@@ -90,6 +84,8 @@ const feedback: Record<string, string> = {
 async function request(defect: Defect, correctSecond = true, count = 5) {
   const f = fixture(7, '12', count);
   const calls: string[] = [], requests: any[] = [], logs: any[] = [];
+  assert.equal(f.candidates.length, 78); // two editions, three levels, 13 questions per sheet
+  assert.equal(new Set(f.candidates.map(item => item.id)).size, 78);
   const first = { exerciseLabels: defect.mutate(f.labels), privateOutput: 'PRIVATE_MODEL_OUTPUT_SENTINEL' };
   const result = await handleNoamSiteCompanion({ method: 'POST', url: 'https://www.noamdoronmath.co.il/api/noamSiteCompanion' }, {
     payload: f.input, origin: 'https://www.noamdoronmath.co.il', clientIp: '203.0.113.91', store: new Map(), now: 5000,
@@ -122,7 +118,7 @@ for (const defect of defects) test(`existing single correction receives the prec
   assert.doesNotMatch(second, /PRIVATE_MODEL_OUTPUT_SENTINEL|PRIVATE_BAD_LABEL_SENTINEL|PRIVATE_SYNTHETIC_/);
   const attempted = run.logs.find(entry => entry.code === 'MODEL_CORRECTION_ATTEMPTED');
   assert.ok(attempted); assert.equal(attempted.reason, defect.reason); assert.equal(attempted.primaryCount, defect.count);
-  assert.equal(attempted.expectedCount, 5); assert.equal(attempted.candidateCount, 60); assert.equal(attempted.invalidCount, defect.invalid);
+  assert.equal(attempted.expectedCount, 5); assert.equal(attempted.candidateCount, run.candidates.length); assert.equal(attempted.invalidCount, defect.invalid);
   assert.doesNotMatch(JSON.stringify(run.logs), /PRIVATE_|exerciseLabels|exerciseIds|Bearer/);
 });
 
@@ -135,7 +131,7 @@ for (const count of [10, 15]) test(`G7/T12 precise count feedback still accepts 
   assert.ok(run.requests[1].messages[1].content.includes(feedback['wrong-count']));
   const attempted = run.logs.find(entry => entry.code === 'MODEL_CORRECTION_ATTEMPTED');
   assert.equal(attempted.primaryCount, count - 1); assert.equal(attempted.expectedCount, count);
-  assert.equal(attempted.invalidCount, 1); assert.equal(attempted.candidateCount, 60);
+  assert.equal(attempted.invalidCount, 1); assert.equal(attempted.candidateCount, run.candidates.length);
   assert.ok(run.requests[1].max_tokens <= 600);
 });
 
@@ -158,16 +154,16 @@ test('a repeated invalid result remains rejected after exactly one correction an
 });
 
 test('grouped corrective labels contain only server-validated candidates and preserve c2 exactly', () => {
-  const f = fixture(8, '43'), excluded = f.candidates[0].id;
+  const f = fixture(8, '43', 5, legacyTeacherRows()), excluded = f.candidates[0].id;
   f.input.teacher.candidates = f.input.teacher.candidates.slice(1);
-  const body = teacherCorrectionRequestBody(f.input, index, 'unknown-id');
+  const body = teacherCorrectionRequestBody(f.input, f.rows, 'unknown-id');
   const grouped = JSON.parse(body.messages[1].content.split('\nמזהי שאלות מותרים לפי מקור: ')[1]);
   const labels = Object.values(grouped).flat();
   assert.ok(!labels.includes(excluded)); assert.ok(!labels.includes('a:999'));
   assert.equal(labels.length, 79); assert.ok(Array.isArray(grouped.c2));
   assert.ok(grouped.c2.every((id: string) => id.startsWith('c2:')));
-  f.input.teacher.candidates.push({ id: 'a:999', label: '999', family: 'a', key: 'PRIVATE_INVENTED_KEY' });
-  assert.throws(() => teacherCorrectionRequestBody(f.input, index, 'unknown-id'), { code: 'TEACHER_CANDIDATES_INVALID' });
+  f.input.teacher.candidates.push({ ...f.candidates[0], id: 'a:999', label: '999', family: 'a', key: 'PRIVATE_INVENTED_KEY' });
+  assert.throws(() => teacherCorrectionRequestBody(f.input, f.rows, 'unknown-id'), { code: 'TEACHER_CANDIDATES_INVALID' });
 });
 
 test('diagnostic sanitizer bounds new counts and drops private or invalid fields and reasons', () => {

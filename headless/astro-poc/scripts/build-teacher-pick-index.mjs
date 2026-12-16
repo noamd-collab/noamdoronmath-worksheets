@@ -23,18 +23,27 @@ for (const grade of catalog.grades || []) {
       if (sheet.mode !== 'exercise' || !have.has(pdfId)) {
         throw new Error('Missing teacher question source for ' + pdfId);
       }
-      let questions = [];
-      if (sheet.mode === 'exercise' && have.has(pdfId)) {
-        const source = JSON.parse(readFileSync(join(sheetDir, pdfId + '.json'), 'utf8'));
-        const seen = new Set();
-        for (const question of source.questions || []) {
-          const id = String(question.id || '').replace(/\s+/g, '');
-          if (!id || id.length > 12 || seen.has(id)) continue;
-          seen.add(id);
-          questions.push(id);
-        }
+      const questions = [];
+      const source = JSON.parse(readFileSync(join(sheetDir, pdfId + '.json'), 'utf8'));
+      const seen = new Set();
+      for (const question of source.questions || []) {
+        const id = String(question.id || '').replace(/\s+/g, '');
+        if (!id || id.length > 12 || seen.has(id)) continue;
+        seen.add(id);
+        questions.push(id);
       }
       if (!questions.length) throw new Error('Empty teacher question source for ' + pdfId);
+      if (sheet.juniorEdition) {
+        if (source.pdfId !== pdfId || source.grade !== grade.grade || source.topicId !== topic.id ||
+            source.level !== sheet.level || source.editionId !== sheet.editionId ||
+            source.sourceSha256 !== sheet.expectedSha256 || source.answerSourceSha256 !== sheet.expectedSha256 ||
+            source.questionCount !== questions.length || source.questions.length !== questions.length ||
+            source.answerMap.questions.length !== questions.length ||
+            source.answerMap.questions.some((answer, i) => String(answer.q) !== questions[i] ||
+              !answer.parts.length || answer.unavailableReason || !answer.crops?.length)) {
+          throw new Error('Incomplete junior teacher source for ' + pdfId);
+        }
+      }
       sheets.push({
         pdfId,
         ...(sheet.editionId ? { editionId: sheet.editionId, editionLabel: sheet.editionLabel } : {}),
@@ -48,6 +57,10 @@ for (const grade of catalog.grades || []) {
         title: String(sheet.title || topic.title || ''),
         mode: sheet.mode === 'exercise' ? 'exercise' : 'sheet',
         pdfUrl: String(sheet.pdfUrl || ''),
+        ...(sheet.juniorEdition ? {
+          questionCount: questions.length,
+          partCounts: source.answerMap.questions.map(answer => answer.parts.length),
+        } : {}),
         questions,
       });
     }

@@ -1,0 +1,1866 @@
+{
+ "package": "G7-T125",
+ "level": "a",
+ "grade": "כיתה ז׳",
+ "title": "מבוא למשוואות — פתרון, שקילות ובדיקה",
+ "subtitle": "הצבה, פעולות הפוכות ובדיקת פתרון",
+ "skill_version": "6.18-noam",
+ "built_at": "2026-11-21T23:50:23",
+ "source_hash": "9c20b0c9b4d9f2b0a12673cfb56aaf5933fe7666cf3105c87cc30bb61696a589",
+ "questions": [
+  {
+   "id": "q1",
+   "n": 1,
+   "text": "בכל סעיף בדקו הצעה לפתרון באמצעות הצבה בשני האגפים.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "פתרון של משוואה בנעלם אחד הוא מספר שכאשר מציבים אותו במקום הנעלם מתקבל פסוק אמת של שוויון בין שני האגפים."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "יעל מציעה $x=6$ למשוואה $4x+3=29$. מה ערכו של כל אגף, והאם ההצעה מתאימה?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך האגף השמאלי",
+      "הערך ערך האגף הימני",
+      "הערך האם ההצבה מקיימת את המשוואה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך האגף השמאלי",
+       "value": 27
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך האגף הימני",
+       "value": "האגף הקבוע נשאר עשרים ותשע"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם ההצבה מקיימת את המשוואה",
+       "value": "ההצבה אינה מקיימת שוויון"
+      }
+     ],
+     "answer": "האגף השמאלי הוא $27$ והימני $29$. ההצעה אינה פתרון."
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "בדקו אם $t=9$ פותר את המשוואה $2t+5=3t−4$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הערך המשותף של האגפים",
+      "הערך הכרעה לגבי ההצבה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הערך המשותף של האגפים",
+       "value": 23
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הכרעה לגבי ההצבה",
+       "value": "שני האגפים שווים ולכן ההצעה מתקבלת"
+      }
+     ],
+     "answer": "כן. שני האגפים שווים $23$."
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "האם די לבדוק שאחד האגפים חיובי כדי לקבוע שהמספר שהוצב הוא פתרון? הסבירו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך התנאי לקבלת פתרון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "התנאי לקבלת פתרון",
+       "value": "שוויון בין ערכי האגפים"
+      }
+     ],
+     "answer": "לא. יש להשוות את הערכים של שני האגפים."
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "n": 2,
+   "text": "מצאו את המספר שבמקום המשבצת. אחר כך קראו את השוויון מימין לשמאל ובדקו אם הוא עדיין נכון.",
+   "example": {
+    "title": "דוגמה פתורה",
+    "lines": [
+     "בדוגמה $z+11=30$ מציבים $z=19$ ומקבלים $30=30$.",
+     "גם אם כותבים $30=z+11$, אותה הצבה יוצרת שוויון."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "מצאו את המספר המתאים בשוויון $□+17=38$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך המספר החסר",
+      "הערך בדיקת השוויון בסדר ההפוך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המספר החסר",
+       "value": 21
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בדיקת השוויון בסדר ההפוך",
+       "value": "קריאה הפוכה של השוויון נותרת נכונה"
+      }
+     ],
+     "answer": "$21$. בסדר ההפוך מתקבל $38=21+17$."
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "מצאו את המספר המתאים בשוויון $46=□−12$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך המספר החסר",
+      "הערך בדיקת השוויון בסדר ההפוך"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המספר החסר",
+       "value": 58
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בדיקת השוויון בסדר ההפוך",
+       "value": "קריאה הפוכה של השוויון נותרת נכונה"
+      }
+     ],
+     "answer": "$58$. בסדר ההפוך מתקבל $58−12=46$."
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "שחר טוען שבשוויון $62=2x$ אסור לכתוב את הנעלם באגף הימני. האם הוא צודק? מצאו את הפתרון.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך מיקום הנעלם והחלפת האגפים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 31
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מיקום הנעלם והחלפת האגפים",
+       "value": "הנעלם יכול להופיע באגף הימני"
+      }
+     ],
+     "answer": "שחר טועה. אפשר להחליף בין האגפים, והפתרון הוא $x=31$."
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "n": 3,
+   "text": "לפניכם שתי הצעות לבדיקה של אותה משוואה. כתבו את החישוב שמכריע בכל סעיף.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "במשוואה $5y−4=2y+29$ הציעו $y=10$ או $y=11$. מהו ערך האגף השמאלי בהצעה הראשונה?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך האגף השמאלי"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך האגף השמאלי",
+       "value": 46
+      }
+     ],
+     "answer": "$46$."
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "מהו ערך האגף השמאלי בהצעה השנייה, ואיזו הצעה מתקבלת?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ההצעה שמקיימת את השוויון",
+      "הערך ערך האגף השמאלי בהצעה השנייה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ההצעה שמקיימת את השוויון",
+       "value": "ההצעה השנייה"
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך האגף השמאלי בהצעה השנייה",
+       "value": 51
+      }
+     ],
+     "answer": "בהצעה השנייה מתקבל $51$ בכל אחד מהאגפים, ולכן היא הפתרון."
+    },
+    {
+     "id": "q3c",
+     "label": "ג",
+     "text": "אם מחליפים בין אגפי המשוואה המקורית, מדוע אין צורך לנסות את שתי ההצעות מחדש?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך השפעת החלפת האגפים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "השפעת החלפת האגפים",
+       "value": "הפתרון נשמר"
+      }
+     ],
+     "answer": "החלפת האגפים משנה רק את סדר הכתיבה של אותו שוויון."
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "n": 4,
+   "text": "פתרו כל משוואה על ידי אותה פעולה בשני האגפים. כתבו מהי הפעולה.",
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "ביצוע אותה פעולה חשבונית על שני אגפי המשוואה (חיבור, חיסור, או כפל וחילוק במספר שונה מ־$0$) שומר על קבוצת הפתרונות שלה."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "פתרו $x+18=47$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך הפעולה בשני האגפים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 29
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפעולה בשני האגפים",
+       "value": "חיסור שמונה עשרה"
+      }
+     ],
+     "answer": "מחסרים $18$ משני האגפים ומקבלים $x=29$."
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "פתרו $u−16=37$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך הפעולה בשני האגפים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 53
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפעולה בשני האגפים",
+       "value": "הוספת שש עשרה"
+      }
+     ],
+     "answer": "מוסיפים $16$ לשני האגפים ומקבלים $u=53$."
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "פתרו $7v=84$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך הפעולה בשני האגפים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 12
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפעולה בשני האגפים",
+       "value": "חלוקה בשבע"
+      }
+     ],
+     "answer": "מחלקים את שני האגפים בשבע ומקבלים $v=12$."
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "n": 5,
+   "text": "מצאו את הנעלם בכל אחד מהשוויונות שבהם האגף השמאלי הוא מספר.",
+   "example": {
+    "title": "דוגמה פתורה",
+    "lines": [
+     "כדי לפתור $36=2h+8$ מחסרים שמונה משני האגפים ומקבלים $28=2h$.",
+     "חלוקה בשתיים נותנת $h=14$."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "פתרו $64=3s+7$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 19
+      }
+     ],
+     "answer": "$s=19$."
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "פתרו $73=4a−11$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 21
+      }
+     ],
+     "answer": "$a=21$."
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "פתרו $39=57−b$, ובדקו את ההצבה במשוואה המקורית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך בדיקת הפתרון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 18
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בדיקת הפתרון",
+       "value": "הצבה מחזירה שוויון באגפים"
+      }
+     ],
+     "answer": "$b=18$. בהצבה מתקבל $39=57−18$."
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "n": 6,
+   "text": "בקופסה היו כרטיסים. המורה הוסיפה עוד כרטיסים וספרה את הכמות הכוללת.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "לאחר שהמורה הוסיפה $14$ כרטיסים היו בקופסה $53$ כרטיסים. כתבו משוואה עבור הכמות ההתחלתית $k$.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משוואה לכמות ההתחלתית"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "משוואה לכמות ההתחלתית",
+       "value": "k+14=53"
+      }
+     ],
+     "answer": "$k+14=53$ או משוואה שקולה."
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "כמה כרטיסים היו בקופסה בתחילה? מצאו בעזרת המשוואה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך כמות הכרטיסים בתחילה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "כמות הכרטיסים בתחילה",
+       "value": 39
+      }
+     ],
+     "answer": "$39$ כרטיסים."
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "המורה רוצה לחלק חלק מן הכרטיסים ולהשאיר $22$ בקופסה. כמה כרטיסים עליה להוציא?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מספר הכרטיסים להוצאה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מספר הכרטיסים להוצאה",
+       "value": 31
+      }
+     ],
+     "answer": "$31$ כרטיסים."
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "n": 7,
+   "text": "חן פתרה את המשוואה $6p−5=67$. היא כתבה $6p=62$. בדקו את הצעד.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q7a",
+     "label": "א",
+     "text": "הסבירו מדוע השורה של חן אינה שקולה למשוואה המקורית.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפעולה המתאימה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפעולה המתאימה",
+       "value": "הוספה לשני האגפים"
+      }
+     ],
+     "answer": "כדי לבטל חיסור של חמש צריך להוסיף חמש לשני האגפים. חן חיסרה חמש מן האגף הימני."
+    },
+    {
+     "id": "q7b",
+     "label": "ב",
+     "text": "כתבו את המשוואה לאחר ביצוע הפעולה המתאימה, לפני החלוקה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך האגף המספרי לאחר התיקון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האגף המספרי לאחר התיקון",
+       "value": 72
+      }
+     ],
+     "answer": "$6p=72$."
+    },
+    {
+     "id": "q7c",
+     "label": "ג",
+     "text": "מצאו את הפתרון. במה תאמתו שפעלתם נכון?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך אימות הפתרון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 12
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "אימות הפתרון",
+       "value": "הצבה במשוואה המקורית"
+      }
+     ],
+     "answer": "$p=12$. בהצבה מתקבל $6·12−5=67$."
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "n": 8,
+   "text": "בכל סעיף השלימו נתון כך שהמשוואה תתאים למידע שניתן.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q8a",
+     "label": "א",
+     "text": "המספר $7$ הוא פתרון של $3x+□=34$. מה ייכתב במשבצת?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הקבוע החסר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הקבוע החסר",
+       "value": 13
+      }
+     ],
+     "answer": "$13$."
+    },
+    {
+     "id": "q8b",
+     "label": "ב",
+     "text": "המספר $8$ הוא פתרון של $□·x−6=66$. מהו המקדם החסר?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך המקדם החסר"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המקדם החסר",
+       "value": 9
+      }
+     ],
+     "answer": "$9$."
+    },
+    {
+     "id": "q8c",
+     "label": "ג",
+     "text": "חברו משוואה משלכם שיש בה חיבור ושהפתרון שלה הוא $x=15$. כתבו בדיקה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משוואה ודוגמה לבדיקה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "משוואה ודוגמה לבדיקה",
+       "value": "כל משוואה עם חיבור שפתרונה חמש עשרה, ובדיקה נכונה"
+      }
+     ],
+     "answer": "למשל $x+9=24$. בהצבה מתקבל $15+9=24$."
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "n": 9,
+   "text": "מד הטמפרטורה הראה ערך מסוים בתחילת הלילה. עד הבוקר עלתה הטמפרטורה בשש מעלות והגיעה לשתי מעלות מעל האפס.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q9a",
+     "label": "א",
+     "text": "סמנו ב־$t$ את הטמפרטורה ההתחלתית וכתבו משוואה המתאימה לתיאור.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך המשוואה של המדידה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "המשוואה של המדידה",
+       "value": "t+6=2"
+      }
+     ],
+     "answer": "$t+6=2$."
+    },
+    {
+     "id": "q9b",
+     "label": "ב",
+     "text": "פתרו את המשוואה וציינו את יחידת המידה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הטמפרטורה בתחילה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הטמפרטורה בתחילה",
+       "value": -4
+      }
+     ],
+     "answer": "$−4$ מעלות צלזיוס."
+    },
+    {
+     "id": "q9c",
+     "label": "ג",
+     "text": "דניאל הציע ארבע מעלות מעל האפס. בדקו את הצעתו באמצעות חישוב הטמפרטורה בבוקר.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך טמפרטורת הבוקר לפי ההצעה",
+      "הערך האם ההצעה מתאימה למדידה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "טמפרטורת הבוקר לפי ההצעה",
+       "value": 10
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "האם ההצעה מתאימה למדידה",
+       "value": "התוצאה בבוקר שונה מן הנתון"
+      }
+     ],
+     "answer": "לפי הצעתו מתקבלות $10$ מעלות בבוקר, ולכן ההצעה אינה מתאימה."
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "n": 10,
+   "text": "על הלוח נכתבה המשוואה $4x+11=79$. בדקו שתי דרכי חשיבה.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q10a",
+     "label": "א",
+     "text": "מיכל הציעה $x=18$. חשבו את האגף השמאלי בהצבה שלה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך האגף השמאלי"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך האגף השמאלי",
+       "value": 83
+      }
+     ],
+     "answer": "$83$."
+    },
+    {
+     "id": "q10b",
+     "label": "ב",
+     "text": "עידו התחיל בכתיבת $4x=68$. איזו פעולה בשני האגפים מצדיקה את השורה שלו?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך הפעולה בשני האגפים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "הפעולה בשני האגפים",
+       "value": "חיסור אחת עשרה"
+      }
+     ],
+     "answer": "חיסור אחת עשרה משני האגפים."
+    },
+    {
+     "id": "q10c",
+     "label": "ג",
+     "text": "מצאו את הפתרון ובדקו אותו במשוואה שעל הלוח.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ערך הנעלם",
+      "הערך אימות הפתרון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ערך הנעלם",
+       "value": 17
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "אימות הפתרון",
+       "value": "שני אגפי המשוואה מקבלים אותו ערך"
+      }
+     ],
+     "answer": "$x=17$. בהצבה מתקבל $4·17+11=79$."
+    },
+    {
+     "id": "q10d",
+     "label": "ד",
+     "text": "הוסיפו מספר לבחירתכם לשני האגפים וקבלו משוואה חדשה. כתבו אותה והסבירו מדוע פתרונה זהה לפתרון שעל הלוח.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משוואה והסבר לשקילות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "משוואה והסבר לשקילות",
+       "value": "הוספה זהה לשני האגפים ושמירת הפתרון"
+      }
+     ],
+     "answer": "למשל, לאחר הוספת חמש מתקבל $4x+16=84$. הוספה של אותו מספר לשני האגפים שומרת על השוויון."
+    }
+   ]
+  }
+ ],
+ "figures": [],
+ "curriculum": {
+  "grade": "7",
+  "track": "ז",
+  "topic": "equations",
+  "unit": "משוואות ממעלה ראשונה ופתרונן",
+  "position": 10,
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ]
+ }
+}

@@ -11,7 +11,7 @@ const row = {
   pdfUrl: `https://static.wixstatic.com/ugd/d8e7ad_${pdfId}.pdf`,
   questions: Array.from({ length: 20 }, (_, index) => String(index + 1)),
 };
-const ids = (labels: string[], source = pdfId) => labels.map((label) => `ex:${source}:${label.replace(/^(?:[abc]|c2):/, '')}`);
+const ids = (labels: string[], source = pdfId) => labels.map((label) => `ex:${source}:${label.split(':').at(-1)}`);
 const labels = (start: number, count: number, level = 'a') => Array.from({ length: count }, (_, index) => `${level}:${start + index}`);
 const plans = { '5': labels(16, 5), '10': labels(2, 10), '15': labels(1, 15) };
 const classification = () => ({ grade: 8, level: 'a', exerciseLabels: labels(4, 5), exerciseLabelsByCount: plans });
@@ -175,7 +175,7 @@ test('a shortage keeps the original 15-plan key with exactly the available twelv
   assert.match(modelRequests[0].messages[1].content, /exerciseLabelsByCount\["15"\]: בחר בדיוק 12/);
 });
 
-test('current numeric and c2 source plans resolve to the exact model-chosen IDs in all grades', () => {
+test('current numeric and edition-scoped source plans resolve to the exact model-chosen IDs in all grades', () => {
   const index = JSON.parse(readFileSync(new URL('../src/data/teacher-pick-index.json', import.meta.url), 'utf8'));
   const cases = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((grade) => index.find((item: any) => item.grade === grade && item.level === 'a'));
   cases.push(...index.filter((item: any) => item.level === 'c2'));

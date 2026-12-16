@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 166.41" width="152" height="166.41">
+<g data-layer="wedges">
+<path id="e0001" d="M 76 90.4 L 76 18.4 A 72 72 0 0 1 140.15 57.72 A 72 72 0 0 1 134.25 132.72 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qd:a"/>
+<path id="e0002" d="M 76 90.4 L 134.25 132.72 A 72 72 0 0 1 80.52 162.26 A 72 72 0 0 1 23.51 139.69 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qd:b"/>
+<path id="e0003" d="M 76 90.4 L 23.51 139.69 A 72 72 0 0 1 17.75 48.08 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qd:c"/>
+<path id="e0004" d="M 76 90.4 L 17.75 48.08 A 72 72 0 0 1 76 18.4 Z" fill="#b3b3b3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qd:d"/>
+</g>
+<g data-layer="lines">
+<circle id="e0005" cx="76" cy="90.4" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qd"/>
+<path id="e0006" d="M 52.47 44.21 L 37.91 15.64" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" data-pie="leader" data-for="sector:qd:d"/>
+</g>
+<g data-layer="labels">
+<text id="e0007" x="114.49" y="68.66" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qd:a">ןורטאית</text>
+<text id="e0008" x="114.49" y="81.69" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qd:a">35%</text>
+<text id="e0009" x="78.71" y="133.48" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qd:b">לוחמ</text>
+<text id="e0010" x="78.71" y="144.1" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qd:b">28%</text>
+<text id="e0011" x="32.89" y="90.99" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qd:c">טרצנוק</text>
+<text id="e0012" x="32.89" y="104.02" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qd:c">22%</text>
+<text id="e0013" x="34.69" y="13.63" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qd:d">פאדנטס</text>
+</g>
+</svg>

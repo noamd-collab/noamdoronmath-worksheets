@@ -137,8 +137,13 @@ function canonicalTeacher(index, input) {
     // picker. A second part cannot add another question or replace its anchor.
     if (parts[0] !== item || seen.has(item.questionKey)) return reject();
     seen.add(item.questionKey);
+    // A junior entry represents the entire printed question, even if it
+    // has multiple subparts. Its edition distinguishes same-level sources.
+    const number = parseInt(item.label, 10);
+    const partCount = item.sheet.partCounts?.[number - 1] ?? parts.length;
     candidates.push({ id: item.scoped, label: item.label, role: roleByQuestion.get(item.questionKey),
-      text: [item.sheet.levelLabel, "שאלה " + parseInt(item.label, 10), parts.length === 1 ? "סעיף אחד" : parts.length + " סעיפים"].filter(Boolean).join(" · ") });
+      text: [item.sheet.levelLabel, item.sheet.editionLabel, "שאלה " + number,
+        partCount === 1 ? "סעיף אחד" : partCount + " סעיפים"].filter(Boolean).join(" · ") });
   }
   return { ...teacher, candidates };
 }

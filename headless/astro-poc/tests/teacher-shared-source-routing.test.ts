@@ -20,7 +20,7 @@ function definition(name: string) {
 
 test('saved grade 7 and current grade 9 sections keep independent context when they share a cached PDF', () => {
   const teacherCatalog = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
-  const ninth = index.find((sheet: any) => sheet.grade === 9 && sheet.topicId === '23' && sheet.level === 'a');
+  const ninth = index.find((sheet: any) => sheet.grade === 9 && sheet.topicId === '21' && sheet.level === 'a');
   const seventh = index.find((sheet: any) => sheet.grade === 7 && sheet.pdfId === ninth.pdfId);
   assert.ok(seventh);
   const source = JSON.parse(readFileSync(new URL(`../public/teachers/sheets/${ninth.pdfId}.json`, import.meta.url), 'utf8'));
@@ -55,7 +55,7 @@ test('saved grade 7 and current grade 9 sections keep independent context when t
 
 test('all reused sources keep their requested grade and topic in returned links', () => {
   const reused = index.filter((sheet: any) => records.some((record: any) => record.pdfId === sheet.pdfId && record.grade !== sheet.grade) && sheet.grade === 9);
-  assert.equal(reused.length, 34, 'Exercise the real shared-source routes restored in the live catalog');
+  assert.equal(reused.length, 3, 'Only the special triangle review still shares grade 7 sources');
   for (const sheet of reused) {
     const record = records.find((item: any) => item.pdfId === sheet.pdfId && item.grade === sheet.grade && String(item.topicId) === sheet.topicId && item.levelKey === sheet.level);
     assert.ok(record, `${sheet.grade}:${sheet.topicId}:${sheet.level}`);
@@ -74,37 +74,39 @@ test('all reused sources keep their requested grade and topic in returned links'
 });
 
 test('a missing requested grade never falls through to another grade that shares the PDF', () => {
-  const sheet = index.find((item: any) => item.grade === 9 && item.topicId === '23');
+  const sheet = index.find((item: any) => item.grade === 9 && item.topicId === '21');
   assert.ok(sheet);
   assert.equal(hrefForSheet({ ...sheet, grade: 1 }, catalog), sheet.pdfUrl);
 });
 
-for (const topic of ['43', '54']) {
+for (const topic of ['21', '52']) {
   for (const count of [5, 10, 15]) {
     test(`grade 8 topic ${topic}: AI ${count} can choose the second excellence source without collisions`, () => {
-      const sheets = index.filter((sheet: any) => sheet.grade === 8 && sheet.topicId === topic && ['c', 'c2'].includes(sheet.level));
-      assert.deepEqual(sheets.map((sheet: any) => sheet.level).sort(), ['c', 'c2']);
+      const sheets = index.filter((sheet: any) => sheet.grade === 8 && sheet.topicId === topic && sheet.level === 'c');
+      assert.deepEqual(sheets.map((sheet: any) => sheet.level).sort(), ['c', 'c']);
+      assert.notEqual(sheets[0].editionId, sheets[1].editionId);
       const candidates = sheets.flatMap((sheet: any) => {
         const seen = new Set<number>();
         return sheet.questions.filter((label: string) => {
           const q = parseInt(label, 10);
           if (seen.has(q)) return false;
           seen.add(q); return true;
-        }).map((label: string) => ({ id: `${sheet.level}:${label}`, label, text: `שאלה ${parseInt(label, 10)}`, key: `ex:${sheet.pdfId}:${label}` }));
+        }).map((label: string) => ({ id: `${sheet.level}:${sheet.pdfId}:${label}`, label, text: `שאלה ${parseInt(label, 10)}`, key: `ex:${sheet.pdfId}:${label}` }));
       });
-      const expected = candidates.filter((candidate: any) => candidate.id.startsWith('c2:')).slice(-count);
-      assert.equal(expected.length, count);
+      const expected = candidates.slice(-count);
+      assert.equal(expected.length, Math.min(count, candidates.length));
+      assert.ok(expected.some((item: any) => item.id.startsWith('c:' + sheets[1].pdfId + ':')));
       const classification = parseClassifier(JSON.stringify({ grade: 8, level: 'c', exerciseLabels: expected.map((candidate: any) => candidate.id) }));
       assert.deepEqual(classification.scopedExerciseLabels, expected.map((candidate: any) => candidate.id));
       for (const level of ['all', 'c']) {
-        const input = { message: `בחר ${count} שאלות`, page: { kind: 'teachers' }, teacher: { grade: '8', topic, level, count, candidates } };
+        const input = { message: `בחר ${count} שאלות`, page: { kind: 'teachers' }, teacher: { grade: '8', topic, level, count: expected.length, candidates } };
         const prompt = classifierRequestBody(input, index).messages[1].content;
         for (const candidate of candidates) assert.ok(prompt.includes(`${candidate.id} (`), candidate.id);
         const picked = selectTeacherPicks(index, input, classification);
         assert.equal(picked.selectionSource, 'classifier');
         assert.deepEqual(new Set(picked.exerciseIds), new Set(expected.map((candidate: any) => candidate.key)));
         assert.deepEqual(new Set(picked.modelExerciseIds), new Set(expected.map((candidate: any) => candidate.key)));
-        assert.ok(picked.sheets.every((sheet: any) => sheet.grade === 8 && sheet.topicId === topic && sheet.level === 'c2'));
+        assert.ok(picked.sheets.every((sheet: any) => sheet.grade === 8 && sheet.topicId === topic && sheet.level === 'c'));
       }
     });
   }

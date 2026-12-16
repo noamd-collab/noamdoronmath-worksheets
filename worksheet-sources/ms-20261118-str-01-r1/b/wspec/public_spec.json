@@ -1,0 +1,591 @@
+{
+ "entities": [
+  {
+   "id": "bcirc:qe",
+   "kind": "build_circle",
+   "name": "qe"
+  },
+  {
+   "id": "num:100",
+   "kind": "number",
+   "value": "100"
+  },
+  {
+   "id": "num:4",
+   "kind": "number",
+   "value": "4"
+  },
+  {
+   "id": "pie:qc",
+   "kind": "pie",
+   "name": "qc"
+  },
+  {
+   "id": "pie:qed",
+   "kind": "pie",
+   "name": "qed"
+  },
+  {
+   "id": "sector:qc:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "גיטרות",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qc:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "מקלדות",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qc:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "כלי הקשה",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qc:d",
+   "key": "d",
+   "kind": "sector",
+   "name": "כלי נשיפה",
+   "pie": "pie:qc"
+  },
+  {
+   "id": "sector:qed:a",
+   "key": "a",
+   "kind": "sector",
+   "name": "כרטיס נטען",
+   "pie": "pie:qed"
+  },
+  {
+   "id": "sector:qed:b",
+   "key": "b",
+   "kind": "sector",
+   "name": "מזומן",
+   "pie": "pie:qed"
+  },
+  {
+   "id": "sector:qed:c",
+   "key": "c",
+   "kind": "sector",
+   "name": "יישומון",
+   "pie": "pie:qed"
+  }
+ ],
+ "facts": [
+  {
+   "args": [
+    "pie:qc"
+   ],
+   "id": "q3:pie_total(pie:qc)#g",
+   "item": "q3",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "180"
+  },
+  {
+   "args": [
+    "sector:qc:a"
+   ],
+   "id": "q3:sector_value(sector:qc:a)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "150"
+  },
+  {
+   "args": [
+    "sector:qc:b"
+   ],
+   "id": "q3:sector_value(sector:qc:b)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "90"
+  },
+  {
+   "args": [
+    "sector:qc:c"
+   ],
+   "id": "q3:sector_value(sector:qc:c)#g",
+   "item": "q3",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "unit": "deg",
+   "value": "66"
+  },
+  {
+   "args": [
+    "sector:qc:d"
+   ],
+   "id": "q3a:sector_value(sector:qc:d)#t",
+   "item": "q3a",
+   "rel": "sector_value",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qc:d"
+   ],
+   "id": "q3b:sector_percent(sector:qc:d)#t",
+   "item": "q3b",
+   "rel": "sector_percent",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qc:d"
+   ],
+   "id": "q3c:sector_count(sector:qc:d)#t",
+   "item": "q3c",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qc:a"
+   ],
+   "id": "q3d:sector_count(sector:qc:a)#t",
+   "item": "q3d",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "pie:qed"
+   ],
+   "id": "q5:pie_total(pie:qed)#g",
+   "item": "q5",
+   "rel": "pie_total",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "120"
+  },
+  {
+   "args": [
+    "sector:qed:a"
+   ],
+   "id": "q5:sector_value(sector:qed:a)#g",
+   "item": "q5",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "9/20"
+  },
+  {
+   "args": [
+    "sector:qed:b"
+   ],
+   "id": "q5:sector_value(sector:qed:b)#g",
+   "item": "q5",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "3/10"
+  },
+  {
+   "args": [
+    "sector:qed:c"
+   ],
+   "id": "q5:sector_value(sector:qed:c)#g",
+   "item": "q5",
+   "rel": "sector_value",
+   "role": "given",
+   "source": {
+    "kind": "stated"
+   },
+   "value": "1/4"
+  },
+  {
+   "args": [
+    "bcirc:qe"
+   ],
+   "id": "q5a:construct_pie(bcirc:qe)#t",
+   "item": "q5a",
+   "rel": "construct_pie",
+   "role": "to_construct",
+   "source": {
+    "kind": "stated"
+   }
+  },
+  {
+   "args": [
+    "sector:qed:a"
+   ],
+   "id": "q5b:sector_count(sector:qed:a)#t",
+   "item": "q5b",
+   "rel": "sector_count",
+   "role": "target",
+   "source": {
+    "kind": "stated"
+   }
+  }
+ ],
+ "figures": [
+  {
+   "draws": [
+    "q3:sector_value(sector:qc:a)#g",
+    "q3:sector_value(sector:qc:b)#g",
+    "q3:sector_value(sector:qc:c)#g"
+   ],
+   "entities": [
+    "pie:qc",
+    "sector:qc:a",
+    "sector:qc:b",
+    "sector:qc:c",
+    "sector:qc:d"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "direction": "clockwise",
+      "names": "in_sector",
+      "order": [
+       "sector:qc:a",
+       "sector:qc:b",
+       "sector:qc:c",
+       "sector:qc:d"
+      ],
+      "part": "pie",
+      "pie": "pie:qc",
+      "start": 0,
+      "unit": "degree",
+      "values": "in_sector"
+     }
+    ]
+   },
+   "id": "q3_head",
+   "scope": "q3"
+  },
+  {
+   "draws": [],
+   "entities": [
+    "bcirc:qe"
+   ],
+   "figure_accuracy": "accurate",
+   "frame": {
+    "family": "pie_chart",
+    "layout": "single",
+    "parts": [
+     {
+      "centre_dot": true,
+      "circle": "bcirc:qe",
+      "part": "build"
+     }
+    ]
+   },
+   "id": "q5_head",
+   "scope": "q5"
+  }
+ ],
+ "public_hash": "0ef0437c499d54952df34ae983240e0ca919248ad18ac26a1529ab09f695b957",
+ "questions": [
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "entity": "num:4",
+       "tok": "מארבע"
+      },
+      {
+       "fact": "q3:pie_total(pie:qc)#g",
+       "tok": "180"
+      }
+     ],
+     "prints": [
+      "q3:pie_total(pie:qc)#g"
+     ],
+     "text": "בחנות כלי נגינה נמכרו ברבעון כלים מארבע קבוצות. דיאגרמת העיגול מציגה את הזוויות המרכזיות, כאשר זווית גזרת כלי הנשיפה חסרה. בסך הכול $180$ כלי נגינה."
+    }
+   ],
+   "figure": "q3_head",
+   "given_lines": [
+    "השלם = 180",
+    "הגזרה גיטרות: 150°",
+    "הגזרה מקלדות: 90°",
+    "הגזרה כלי הקשה: 66°"
+   ],
+   "id": "q3",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q3a:sector_value(sector:qc:d)#t"
+       ],
+       "text": "מצאו את הזווית המרכזית החסרה של גזרת כלי הנשיפה."
+      }
+     ],
+     "given_lines": [],
+     "id": "q3a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:d"
+       ],
+       "description": "הערך של הגזרה כלי נשיפה",
+       "id": "q3a:sector_value(sector:qc:d)#t",
+       "rel": "sector_value",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "מצאו את הזווית המרכזית החסרה של גזרת כלי הנשיפה.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "entity": "num:100",
+         "tok": "אחוז"
+        }
+       ],
+       "prints": [
+        "q3b:sector_percent(sector:qc:d)#t"
+       ],
+       "text": "איזה אחוז מכלל הכלים שנמכרו הם כלי נשיפה?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q3b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:d"
+       ],
+       "description": "האחוז של הגזרה כלי נשיפה",
+       "id": "q3b:sector_percent(sector:qc:d)#t",
+       "rel": "sector_percent",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "איזה אחוז מכלל הכלים שנמכרו הם כלי נשיפה?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q3c:sector_count(sector:qc:d)#t"
+       ],
+       "text": "כמה כלי נשיפה נמכרו ברבעון?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q3c",
+     "label": "ג",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:d"
+       ],
+       "description": "הכמות בגזרה כלי נשיפה",
+       "id": "q3c:sector_count(sector:qc:d)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה כלי נשיפה נמכרו ברבעון?",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q3d:sector_count(sector:qc:a)#t"
+       ],
+       "text": "כמה גיטרות נמכרו ברבעון?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q3d",
+     "label": "ד",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qc:a"
+       ],
+       "description": "הכמות בגזרה גיטרות",
+       "id": "q3d:sector_count(sector:qc:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה גיטרות נמכרו ברבעון?",
+     "uses": []
+    }
+   ],
+   "n": 3,
+   "text": "בחנות כלי נגינה נמכרו ברבעון כלים מארבע קבוצות. דיאגרמת העיגול מציגה את הזוויות המרכזיות, כאשר זווית גזרת כלי הנשיפה חסרה. בסך הכול $180$ כלי נגינה."
+  },
+  {
+   "bound": [
+    {
+     "at": "text:0",
+     "bind": [
+      {
+       "fact": "q5:sector_value(sector:qed:a)#g",
+       "tok": "0.45"
+      },
+      {
+       "fact": "q5:sector_value(sector:qed:b)#g",
+       "tok": "0.3"
+      },
+      {
+       "fact": "q5:sector_value(sector:qed:c)#g",
+       "tok": "0.25"
+      },
+      {
+       "fact": "q5:pie_total(pie:qed)#g",
+       "tok": "120"
+      }
+     ],
+     "prints": [
+      "q5:sector_value(sector:qed:a)#g",
+      "q5:sector_value(sector:qed:b)#g",
+      "q5:sector_value(sector:qed:c)#g",
+      "q5:pie_total(pie:qed)#g"
+     ],
+     "text": "בסקר אמצעי תשלום בקפיטריה של תיכון התקבלו השכיחויות היחסיות הבאות. הנתונים (שכיחויות יחסיות כשבר עשרוני): כרטיס נטען $0.45$, מזומן $0.3$, יישומון $0.25$. בסך הכול $120$ תלמידים."
+    }
+   ],
+   "figure": "q5_head",
+   "given_lines": [
+    "הגזרה כרטיס נטען: 0.45",
+    "הגזרה מזומן: 0.3",
+    "הגזרה יישומון: 0.25",
+    "השלם = 120"
+   ],
+   "id": "q5",
+   "items": [
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [
+        {
+         "pie": "bcirc:qe/unit",
+         "tok": "לאחוזים"
+        }
+       ],
+       "prints": [
+        "q5a:construct_pie(bcirc:qe)#t"
+       ],
+       "text": "לפי השכיחויות היחסיות הנתונות כשברים עשרוניים, המירו אותן לאחוזים, חשבו את הזווית המרכזית של כל גזרה וסרטטו את הגזרות בעיגול הריק שלפניכם. היעזרו במדחסה ובסרגל."
+      }
+     ],
+     "given_lines": [],
+     "id": "q5a",
+     "label": "א",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "bcirc:qe"
+       ],
+       "description": "בניית דיאגרמת העוגה",
+       "id": "q5a:construct_pie(bcirc:qe)#t",
+       "rel": "construct_pie",
+       "role": "to_construct"
+      }
+     ],
+     "task_type": "construct",
+     "text": "לפי השכיחויות היחסיות הנתונות כשברים עשרוניים, המירו אותן לאחוזים, חשבו את הזווית המרכזית של כל גזרה וסרטטו את הגזרות בעיגול הריק שלפניכם. היעזרו במדחסה ובסרגל.",
+     "uses": []
+    },
+    {
+     "bound": [
+      {
+       "at": "text:0",
+       "bind": [],
+       "prints": [
+        "q5b:sector_count(sector:qed:a)#t"
+       ],
+       "text": "כמה תלמידים שילמו באמצעות כרטיס נטען?"
+      }
+     ],
+     "given_lines": [],
+     "id": "q5b",
+     "label": "ב",
+     "measurement_allowed": false,
+     "targets": [
+      {
+       "args": [
+        "sector:qed:a"
+       ],
+       "description": "הכמות בגזרה כרטיס נטען",
+       "id": "q5b:sector_count(sector:qed:a)#t",
+       "rel": "sector_count",
+       "role": "target"
+      }
+     ],
+     "task_type": "compute",
+     "text": "כמה תלמידים שילמו באמצעות כרטיס נטען?",
+     "uses": []
+    }
+   ],
+   "n": 5,
+   "text": "בסקר אמצעי תשלום בקפיטריה של תיכון התקבלו השכיחויות היחסיות הבאות. הנתונים (שכיחויות יחסיות כשבר עשרוני): כרטיס נטען $0.45$, מזומן $0.3$, יישומון $0.25$. בסך הכול $120$ תלמידים."
+  }
+ ],
+ "sheet": "G9-T110/b",
+ "spec_version": "wspec/1"
+}

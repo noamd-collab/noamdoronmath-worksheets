@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 152" width="152" height="152">
+<g data-layer="wedges">
+<path id="e0001" d="M 76 76 L 76 4 A 72 72 0 0 1 144.48 53.75 A 72 72 0 0 1 118.32 134.25 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qb:a"/>
+<path id="e0002" d="M 76 76 L 118.32 134.25 A 72 72 0 0 1 17.75 118.32 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qb:b"/>
+<path id="e0003" d="M 76 76 L 17.75 118.32 A 72 72 0 0 1 17.75 33.68 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qb:c"/>
+<path id="e0004" d="M 76 76 L 17.75 33.68 A 72 72 0 0 1 76 4 Z" fill="#b3b3b3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qb:d"/>
+</g>
+<g data-layer="lines">
+<circle id="e0005" cx="76" cy="76" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qb"/>
+</g>
+<g data-layer="labels">
+<text id="e0006" x="117.09" y="61.41" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qb:a">ןבל</text>
+<text id="e0007" x="117.09" y="74.44" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qb:a">40%</text>
+<text id="e0008" x="69.24" y="117.74" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qb:b">רוחש</text>
+<text id="e0009" x="69.24" y="128.37" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qb:b">25%</text>
+<text id="e0010" x="32.8" y="75.08" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qb:c">םודא</text>
+<text id="e0011" x="32.8" y="85.7" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qb:c">20%</text>
+<text id="e0012" x="54.75" y="34.26" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qb:d">לוחכ</text>
+<text id="e0013" x="54.75" y="44.89" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qb:d">15%</text>
+</g>
+</svg>

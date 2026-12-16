@@ -52,7 +52,7 @@ test('serves the current factoring release from compiled preview geometry to the
   const request = googleRequests(t);
   const factoring = catalog.grades.find((grade: any) => grade.grade === 9).topics.find((topic: any) => topic.id === 2);
   const sheet = factoring.sheets.find((sheet: any) => sheet.level === 'a');
-  assert.equal(sheet.pdfId, '2a6385d4e649433e89a2636d05be7e99');
+  assert.equal(sheet.pdfId, '2d4ba0fc410d4aadb67c9a2caa548b02');
   const response = await request('pdfId=' + sheet.pdfId);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type') || '', /application\/json/);
@@ -62,10 +62,20 @@ test('serves the current factoring release from compiled preview geometry to the
 });
 
 test('preview geometry includes every active exercise sheet and no other sheet', () => {
-  assert.equal(activeIds.filter(id => previews[id].geometryContract !== 'measured-v1').length, 936); // +3 sheets: grade 8 topic 67 (Noam, 2026-11-09)
+  const junior = new Set(catalog.grades.flatMap((grade: any) => grade.topics.flatMap((topic: any) =>
+    topic.sheets.filter((sheet: any) => sheet.juniorEdition).map((sheet: any) => sheet.pdfId))));
+  assert.equal(junior.size, 576);
+  assert.equal(activeIds.filter(id => !junior.has(id) && previews[id].geometryContract !== 'measured-v1').length, 513);
   assert.ok(bundle.gzipBase64.length < 1_000_000, 'geometry must fit in the Wix deployment request');
   assert.deepEqual(Object.keys(previews).sort(), [...activeIds].sort());
   for (const pdfId of activeIds) {
+    if (junior.has(pdfId)) {
+      const sheet = JSON.parse(readFileSync(new URL('../public/teachers/sheets/' + pdfId + '.json', import.meta.url), 'utf8'));
+      assert.equal(sheet.sourceSha256, sheet.expectedSha256);
+      assert.equal(previews[pdfId].sourceSha256, sheet.sourceSha256);
+      assert.deepEqual(previews[pdfId].exercises, sheet.questions.map(({ q, rows }: any) => ({ q, crops: rows })), pdfId);
+      continue;
+    }
     const manifest = JSON.parse(readFileSync(new URL('../../../noam-ai/manifests/' + pdfId + '.json', import.meta.url), 'utf8'));
     assert.equal(previews[pdfId].sourceSha256, manifest.sourceSha256, pdfId);
     assert.equal(previews[pdfId].exercises.length, manifest.exercises.length, pdfId);
@@ -142,6 +152,7 @@ test('rejects malformed identifiers and never serves a nonactive worksheet for t
     assert.equal((await request(query)).status, 400);
   }
   assert.equal((await request('pdfId=00000000000000000000000000000000')).status, 404);
+  assert.equal((await request('pdfId=2a6385d4e649433e89a2636d05be7e99')).status, 404, 'The retired factoring PDF is no longer offered');
   assert.equal((await request('pdfId=6a37fe7160324a17ad107b3dbe43c1db')).status, 404, 'Archived factoring stays available as a sheet file but is not an active preview release');
 });
 

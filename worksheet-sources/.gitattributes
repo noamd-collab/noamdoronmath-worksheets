@@ -1,0 +1,4 @@
+# The manifest binds original bytes, including line endings.
+*.json -text
+*.svg -text
+*.png binary

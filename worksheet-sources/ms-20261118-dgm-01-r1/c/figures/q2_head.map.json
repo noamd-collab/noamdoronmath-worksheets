@@ -1,0 +1,333 @@
+{
+ "dialect": "wspec-pie-svg/1",
+ "display_items": [
+  {
+   "elements": [
+    "e0001"
+   ],
+   "id": "d001",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qb:a"
+   }
+  },
+  {
+   "elements": [
+    "e0002"
+   ],
+   "id": "d002",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qb:b"
+   }
+  },
+  {
+   "elements": [
+    "e0003"
+   ],
+   "id": "d003",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qb:c"
+   }
+  },
+  {
+   "elements": [
+    "e0004"
+   ],
+   "id": "d004",
+   "role": "sector_wedge",
+   "source": {
+    "entity": "sector:qb:d"
+   }
+  },
+  {
+   "elements": [
+    "e0005"
+   ],
+   "id": "d005",
+   "role": "pie_outline",
+   "source": {
+    "entity": "pie:qb"
+   }
+  },
+  {
+   "elements": [
+    "e0006"
+   ],
+   "id": "d006",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qb:a"
+   },
+   "text": "לבן"
+  },
+  {
+   "elements": [
+    "e0007"
+   ],
+   "id": "d007",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qb:a",
+    "fact": "q2:sector_value(sector:qb:a)#g"
+   },
+   "text": "40%"
+  },
+  {
+   "elements": [
+    "e0008"
+   ],
+   "id": "d008",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qb:b"
+   },
+   "text": "שחור"
+  },
+  {
+   "elements": [
+    "e0009"
+   ],
+   "id": "d009",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qb:b",
+    "fact": "q2:sector_value(sector:qb:b)#g"
+   },
+   "text": "25%"
+  },
+  {
+   "elements": [
+    "e0010"
+   ],
+   "id": "d010",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qb:c"
+   },
+   "text": "אדום"
+  },
+  {
+   "elements": [
+    "e0011"
+   ],
+   "id": "d011",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qb:c",
+    "fact": "q2:sector_value(sector:qb:c)#g"
+   },
+   "text": "20%"
+  },
+  {
+   "elements": [
+    "e0012"
+   ],
+   "id": "d012",
+   "role": "sector_name_label",
+   "source": {
+    "entity": "sector:qb:d"
+   },
+   "text": "כחול"
+  },
+  {
+   "elements": [
+    "e0013"
+   ],
+   "id": "d013",
+   "role": "sector_value_label",
+   "source": {
+    "entity": "sector:qb:d",
+    "fact": "q2:sector_value(sector:qb:d)#g"
+   },
+   "text": "15%"
+  }
+ ],
+ "elements": {
+  "e0001": {
+   "item": "d001",
+   "tag": "path"
+  },
+  "e0002": {
+   "item": "d002",
+   "tag": "path"
+  },
+  "e0003": {
+   "item": "d003",
+   "tag": "path"
+  },
+  "e0004": {
+   "item": "d004",
+   "tag": "path"
+  },
+  "e0005": {
+   "item": "d005",
+   "tag": "circle"
+  },
+  "e0006": {
+   "item": "d006",
+   "tag": "text"
+  },
+  "e0007": {
+   "item": "d007",
+   "tag": "text"
+  },
+  "e0008": {
+   "item": "d008",
+   "tag": "text"
+  },
+  "e0009": {
+   "item": "d009",
+   "tag": "text"
+  },
+  "e0010": {
+   "item": "d010",
+   "tag": "text"
+  },
+  "e0011": {
+   "item": "d011",
+   "tag": "text"
+  },
+  "e0012": {
+   "item": "d012",
+   "tag": "text"
+  },
+  "e0013": {
+   "item": "d013",
+   "tag": "text"
+  }
+ },
+ "engine": "wspec-render-pie/1.0.0",
+ "family": "pie_chart",
+ "figure": "q2_head",
+ "objects": {
+  "pie:qb": {
+   "kind": "pie",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0005",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    },
+    {
+     "element": "e0011",
+     "span": "whole"
+    },
+    {
+     "element": "e0012",
+     "span": "whole"
+    },
+    {
+     "element": "e0013",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qb:a": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0006",
+     "span": "whole"
+    },
+    {
+     "element": "e0007",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qb:b": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0002",
+     "span": "whole"
+    },
+    {
+     "element": "e0008",
+     "span": "whole"
+    },
+    {
+     "element": "e0009",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qb:c": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0003",
+     "span": "whole"
+    },
+    {
+     "element": "e0010",
+     "span": "whole"
+    },
+    {
+     "element": "e0011",
+     "span": "whole"
+    }
+   ]
+  },
+  "sector:qb:d": {
+   "kind": "sector",
+   "parts": [
+    {
+     "element": "e0004",
+     "span": "whole"
+    },
+    {
+     "element": "e0012",
+     "span": "whole"
+    },
+    {
+     "element": "e0013",
+     "span": "whole"
+    }
+   ]
+  }
+ },
+ "public_hash": "2832cde661d327b50b95488a3909b965108ff19595bc4b3946ce3508b2cac516",
+ "settings_hash": "087bdb5771e124381c7943979bb07afea57c5a43875e8006d93cfcb21b9c183b"
+}

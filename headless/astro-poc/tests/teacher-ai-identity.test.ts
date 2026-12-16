@@ -183,12 +183,13 @@ test('every mapped source label in the active catalog can survive model selectio
       checked += 1;
     }
   }
-  assert.ok(checked > 30_000);
+  assert.equal(checked, 16_907);
+  assert.equal(index.reduce((n: number, row: any) => n + (row.questionCount || 0), 0), 5268);
 });
 
 test('every actual grade/topic/level preserves model choices for 5, 10 and 15 whole questions', (t) => {
   const index = JSON.parse(readFileSync(new URL('../src/data/teacher-pick-index.json', import.meta.url), 'utf8'));
-  assert.equal(index.filter((row: any) => !row.editionId).length, 970);
+  assert.equal(index.filter((row: any) => !row.editionId).length, 516);
   assert.ok(index.every((row: any) => row.mode === 'exercise' && row.questions.length));
   const scopes = new Map<string, any[]>();
   for (const row of index) {
