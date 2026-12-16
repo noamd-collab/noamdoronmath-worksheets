@@ -41,7 +41,16 @@ import business from '../data/business.json';
 </div>
 
 <style>
-  /* Rubik is distributed under /fonts/rubik-OFL.txt. */
+  /* Rubik is distributed under /fonts/rubik-OFL.txt.
+     The fallback is sized to Rubik so the card does not reflow when the webfont arrives. */
+  @font-face {
+    font-family: 'Rubik Fallback';
+    src: local('Arial'), local('Arimo'), local('Liberation Sans');
+    size-adjust: 95.2%;
+    ascent-override: 98%;
+    descent-override: 28%;
+    line-gap-override: 0%;
+  }
   @font-face {
     font-family: Rubik;
     font-style: normal;
@@ -71,7 +80,7 @@ import business from '../data/business.json';
     border: 3px solid #141b36;
     border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px;
     box-shadow: 7px 7px 0 #3f7b74, 14px 13px 0 #e2aa45;
-    font: 400 16px Rubik, Heebo, sans-serif;
+    font: 400 16px Rubik, 'Rubik Fallback', Heebo, sans-serif;
     text-align: start;
   }
   .teacher-card :is(h2, h3, p) { margin: 0; text-wrap: pretty; }
@@ -95,7 +104,7 @@ import business from '../data/business.json';
   }
   .teacher-card h2 {
     margin-block: 12px 6px;
-    font: 900 clamp(28px, 14cqi, 48px)/1.08 Rubik, Heebo, sans-serif;
+    font: 900 clamp(28px, 14cqi, 48px)/1.08 Rubik, 'Rubik Fallback', Heebo, sans-serif;
     letter-spacing: -.5px;
     color: #eab34e;
   }
@@ -119,7 +128,7 @@ import business from '../data/business.json';
     align-items: center;
     gap: 7px;
     color: #245e58;
-    font: 800 clamp(16px, 6.3cqi, 21px)/1.25 Rubik, Heebo, sans-serif;
+    font: 800 clamp(16px, 6.3cqi, 21px)/1.25 Rubik, 'Rubik Fallback', Heebo, sans-serif;
   }
   .word svg { flex: none; }
   .word p { margin-block-start: 8px; }
