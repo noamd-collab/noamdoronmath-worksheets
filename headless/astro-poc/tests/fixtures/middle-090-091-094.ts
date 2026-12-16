@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import { isolateMathRuns } from '../../src/lib/mathDirection';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isolateMathRuns } from '../../src/lib/mathDirection';
 import { beforeGrade9SpecialTrianglesReview } from '../helpers/beforeGrade9SpecialTrianglesReview';
 import { catalogBeforePdfCorrections, registryBeforePdfCorrections } from './pdf-corrections';
 import reviewed from '../../../../docs/middle-090-091-094-pdf-20261121.json';
@@ -38,6 +41,41 @@ const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(va
   return Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]));
 })).digest('hex');
 const strip = (text: string) => text.replace(/[⁦-⁩]/g, '');
+// Noam, 16 Dec 2026: the 423 retired junior PDFs are gone from the catalog.
+// A correction that only renamed one of those ids has no legacy row left.
+const retiredWorksheetIds = new Set<string>(Object.keys(JSON.parse(readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../../src/data/retired-junior-worksheet-redirects.json'),
+  'utf8',
+))));
+assert.equal(retiredWorksheetIds.size, 423);
+// Legacy rows removed from the live catalog on 16 Dec 2026. The reversal clone
+// puts them back so the recorded topic hashes still match. Every pdf here is
+// one of the 423 retired ids; a current sheet is never restored.
+const retiredLegacyLevels = JSON.parse(readFileSync(new URL('./retired-legacy-levels.json', import.meta.url), 'utf8')) as Array<{
+  grade: number; topicId: number; levels: Array<{ pdfId: string }>; siblingPdfQuery: Record<string, string>;
+}>;
+assert.equal(retiredLegacyLevels.length, 158);
+
+function restoreRetiredLegacy(catalog: any) {
+  for (const row of retiredLegacyLevels) {
+    const topic = catalog.grades.find((g: any) => g.grade === row.grade)?.topics.find((t: any) => t.id === row.topicId);
+    assert.ok(topic, `retired legacy ${row.grade}:${row.topicId}`);
+    assert.equal(topic.levels.length, 0, `retired legacy ${row.grade}:${row.topicId} is already gone`);
+    for (const level of row.levels) assert.ok(retiredWorksheetIds.has(level.pdfId), level.pdfId);
+    for (const id of Object.values(row.siblingPdfQuery)) assert.ok(retiredWorksheetIds.has(id), id);
+    topic.levels = structuredClone(row.levels);
+    topic.routing.siblingPdfQuery = structuredClone(row.siblingPdfQuery);
+  }
+}
+
+function valueAt(root: any, path: Array<string | number>) {
+  let node = root;
+  for (const key of path) {
+    if (node == null) return undefined;
+    node = node[key];
+  }
+  return node;
+}
 
 /** Recover the catalog before the November 21–23 PDF editions, while checking each exact overlay. */
 export function beforeNovember21Catalog<T>(catalog: T): T {
@@ -79,14 +117,21 @@ export function registryBeforeRelease<T>(registry: T, expected: RegistryEdition[
  */
 export function catalogBeforeCorrections<T>(catalog: T): T {
   const result: any = catalogBeforePdfCorrections(catalog);
+  restoreRetiredLegacy(result);
   for (const item of (scaleFeedback as any).corrections) {
     const topic = result.grades.find((g: any) => g.grade === item.grade)?.topics.find((t: any) => t.id === item.topicId);
     assert.ok(topic, item.slug);
     for (const edit of item.edits) {
-      const holder = edit.path.slice(0, -1).reduce((node: any, key: any) => node[key], topic);
       const leaf = edit.path[edit.path.length - 1];
-      assert.ok([edit.from, edit.to].includes(holder[leaf]), `${item.slug} ${edit.path.join('.')} ${holder[leaf]}`);
-      if (holder[leaf] === edit.from) holder[leaf] = edit.to;
+      const holder = valueAt(topic, edit.path.slice(0, -1));
+      const value = holder == null ? undefined : holder[leaf];
+      const retiredEdit = [edit.from, edit.to].some((id) => typeof id === 'string' && retiredWorksheetIds.has(id));
+      if (value == null) {
+        assert.ok(retiredEdit, `${item.slug} ${edit.path.join('.')} is missing and is not a retired id`);
+        continue;
+      }
+      assert.ok([edit.from, edit.to].includes(value), `${item.slug} ${edit.path.join('.')} ${value}`);
+      if (value === edit.from) holder[leaf] = edit.to;
     }
   }
   return result;
