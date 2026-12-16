@@ -1005,6 +1005,20 @@ test('a degraded worker serves the matching catalog sheet instead of an error', 
   assert.doesNotMatch(app.element('generation-status').textContent, /שגיאה|לא הצלחנו|אינו מחובר/);
 });
 
+test('degraded generation loads the full teacher catalog and serves the matching current junior PDF', async () => {
+  const sheetCatalog = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
+  const app = harness({ workerStatus: 'degraded', sheetCatalog });
+  await app.flush();
+  await app.choose('7', 'g7:equations');
+  await app.submit();
+  const href = app.element('generation-fallback').querySelector('a')?.getAttribute('href');
+  const seventh = sheetCatalog.grades.find((g: any) => g.grade === 7);
+  const match = seventh.topics.find((t: any) => t.sheets.some((s: any) =>
+    s.juniorEdition && s.level === 'b' && s.pdfUrl === href));
+  assert.match(match?.title, /משוואות/);
+  assert.doesNotMatch(app.element('generation-status').textContent, /שגיאה|לא הצלחנו|אינו מחובר/);
+});
+
 test('ninety seconds without a result still yields a local sheet', async () => {
   const created = new Date().toISOString();
   const job = { id: '10000000-0000-4000-8000-000000000090', status: 'running', phase: 'authoring', created_at: created, lesson: { gradeNumber: 2, topicId: 'no-such-topic', level: 'b' } };

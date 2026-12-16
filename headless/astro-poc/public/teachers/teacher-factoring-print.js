@@ -2,7 +2,7 @@ import { dismissTeacherHumanVerification, requestTeacherHumanVerification } from
 import { replaceWizardScopeUrl, wizardPrefillFromSearch } from './wizard-prefill.js?v=20261130-teacher-scope-url';
 import { expandToWholeQuestionKeys, groupWholeQuestions, mulberry32, pickWholeQuestions, randomSeed } from './teacher-question-pick.js';
 import { PICK_HEADING, SECTION_KINDS, needsSectionHeadings, pointsLabel, scoreLabel, sectionKind, sectionTitle, testPoints, TEST_TOTAL_POINTS } from './teacher-page-sections.js?v=20261103-add-topic-button';
-import { buildTeacherReview, renderTeacherReview, renderTeacherPageCount } from './teacher-review-summary.js?v=20261103-page-count';
+import { buildTeacherReview, renderTeacherReview, renderTeacherPageCount } from './teacher-review-summary.js?v=20261216-junior';
 
 /* Teacher picker for every catalog sheet, grades 1–9.
    Choose complete source questions across topic and level sheets.
@@ -469,7 +469,7 @@ async function pickWithAi(rawCount) {
       candidates: planOrder(groups, state.scenario, state.style).map((group) => ({
         id: (/^(?:[abc]|c2)$/.test(String(group.source && group.source.level)) ? group.source.level + ':' + (group.source.editionId ? group.source.pdfId + ':' : '') : '') + group.parts[0].id,
         label: group.parts[0].id,
-        text: [QUESTION_ROLES[group.role], group.source.levelLabel, group.source.editionLabel, 'שאלה ' + group.q, group.keys.length + ' סעיפים'].filter(Boolean).join(' · ').slice(0, 80),
+        text: [QUESTION_ROLES[group.role], group.source.levelLabel, group.source.editionLabel, 'שאלה ' + group.q, (group.parts[0].wholeParts?.length || group.keys.length) + ' סעיפים'].filter(Boolean).join(' · ').slice(0, 80),
       })),
     },
   };
@@ -589,7 +589,9 @@ async function pickWithAi(rawCount) {
   state.expanded = true;
   if (selectionKey() !== before) clearPreparedPrint();
   render();
-  const what = `${pickedGroups.length} שאלות (${finalPicked.length} סעיפים)`;
+  const partCount = groups.filter(group => pickedGroups.includes(group.key))
+    .reduce((sum, group) => sum + (group.parts[0].wholeParts?.length || group.keys.length), 0);
+  const what = `${pickedGroups.length} שאלות (${partCount} סעיפים)`;
   const modelCount = pickedGroups.filter((key) => modelKeys.has(key)).length;
   const outcome = modelCount === pickedGroups.length
     ? `נבחרו ${what} עם AI.`
@@ -1019,7 +1021,7 @@ function thumbAria(question) {
 
 function questionCard(group, picked) {
   group = questionPreviewGroup(group);
-  const parts = [...new Set(group.parts.map((question) => question.part || String(question.id).replace(/^\d+/, '')).filter(Boolean))];
+  const parts = group.parts[0].wholeParts || [...new Set(group.parts.map((question) => question.part || String(question.id).replace(/^\d+/, '')).filter(Boolean))];
   const partsText = parts.length > 1 ? `${parts.length} סעיפים (${parts.join(', ')})` : (parts.length === 1 ? 'סעיף אחד' : 'בלי סעיפים');
   const pages = Array.from(new Set(group.parts.flatMap((question) => [question.page, ...(question.rows || []).map((row) => row.page || question.page)]).filter(Boolean))).sort((a, b) => a - b);
   const pageText = pages.length > 1 ? `עמודים ${pages[0]}–${pages[pages.length - 1]}` : (pages.length ? `עמוד ${pages[0]}` : '');
@@ -1328,6 +1330,10 @@ function render() {
   const chosenQuestions = blockQuestionCount(pageKeys);
   $('selection-count').textContent = chosenQuestions + ' שאלות';
   const pdfs = new Set(pageKeys.map((key) => key.split(':')[1]).filter(Boolean));
+  const printInWord = [...pdfs].some(id => byPdf.get(id)?.juniorEdition);
+  document.querySelectorAll('.word-download-label').forEach(label => {
+    label.textContent = printInWord ? 'הורדה ל־Word כתמונות' : 'הורדה ל־Word לעריכה';
+  });
   $('selection-composition').textContent = pdfs.size ? 'מתוך ' + pdfs.size + (pdfs.size === 1 ? ' דף מקור' : ' דפי מקור') : '';
   $('undo').disabled = history.length === 0;
   paintQuestionCountButtons();
@@ -2067,7 +2073,8 @@ function wholeQuestionSlices(chosen) {
       const key = [block, page, box.x, box.y, box.w, box.h].join(':');
       if (seen.has(key)) return;
       seen.add(key);
-      slices.push({ page, box: { ...box }, gap: 8, block, kind: 'row', pdfId: source.pdfId });
+      slices.push({ page, box: { ...box }, gap: 8, block, kind: 'row', pdfId: source.pdfId,
+        ...(source.juniorEdition ? { questionPage: question.page } : {}) });
     });
   });
   return slices;
@@ -2276,6 +2283,17 @@ function packShort(measured, options) {
   for (const block of blocks) {
     const limit = sheetContentLimit(1, false);
     const measuredLimit = sheetContentLimit(0, true);
+    // Junior PDF rows are complete bands. Keep a shared heading with the
+    // numbered question and split an oversized exercise only at an original
+    // continuation page, when both sides contain substantial content.
+    const continuation = block.items.findIndex(({ slice }) => Number.isInteger(slice.questionPage) && slice.page > slice.questionPage);
+    if (continuation > 0 && contentHeight(block.items) > measuredLimit / 0.85) {
+      const chunks = [block.items.slice(0, continuation), block.items.slice(continuation)];
+      if (chunks.every(items => contentHeight(items.filter(item => item.slice.kind === 'row')) >= limit * 0.4)) {
+        chunks.forEach(items => packedBlocks.push({ id: block.id, items }));
+        continue;
+      }
+    }
     if (!(options && options.answers) && block.items.some(item => item.slice.geometryContract === 'measured-v1')
       && contentHeight(block.items) > measuredLimit / 0.85) {
       // Continue only between complete measured fragments. Repeat the measured
@@ -2861,7 +2879,7 @@ async function paintPacked(root, exerciseMeasured, answerMeasured, title, option
     `<figure class="crop-sheet" data-sheet-page="${index + 1}" data-answers="${index >= answerStart ? '1' : '0'}" data-answer-questions="${escapeHTML(JSON.stringify([...new Set(items.map((item) => item.slice.answerKey).filter(Boolean))]))}">${surface}<figcaption>${index >= answerStart ? 'תשובות' : 'דף תרגול'} ${index + 1} מתוך ${packs.length}</figcaption></figure>`
   )).join('');
   const surfaces = root.querySelectorAll(useImages ? 'img' : 'canvas');
-  const scratch = useImages ? document.createElement('canvas') : null;
+  const scratch = useImages || options.capturePage ? document.createElement('canvas') : null;
   if (useImages) installPrintImageStyles();
   if (document.fonts && document.fonts.load) {
     try { await document.fonts.load('28px Heebo'); } catch (error) {}
@@ -2887,7 +2905,8 @@ async function paintPacked(root, exerciseMeasured, answerMeasured, title, option
       ctx.fillRect(0, 0, OUT_W, canvas.height);
       const usedChrome = paintPageChrome(ctx, OUT_W, answers ? 1 : index, packs.length, answers ? 'תשובות' : title);
       paintMeasuredPage(ctx, pageItems, usedChrome, scale);
-      if (useImages) await storePrintImage(surfaces[index], canvas);
+      if (options.capturePage) await options.capturePage(canvas, index + 1, packs.length, answers);
+      else if (useImages) await storePrintImage(surfaces[index], canvas);
       else if (options.deferBitmaps && index + 1 < packs.length) await new Promise(resolve => setTimeout(resolve, 0));
     }
   } finally {
@@ -3045,7 +3064,7 @@ async function answerMeasured(groups, options = {}) {
       page: crops[0].page, pdfId: group.source.pdfId, gap: 12,
       kind: 'answer-heading', block: 'answer:' + firstKey,
       label: 'תשובות לשאלות שנבחרו',
-      note: group.source.geometryContract === 'measured-v1' ? measuredSourceDescription(group.source, options)
+      note: group.source.geometryContract === 'measured-v1' || group.source.juniorEdition ? measuredSourceDescription(group.source, options)
         : [group.source.topic || group.source.title, options.showLevel !== false ? levelPrintName(group.source.level, group.source.levelLabel) : ''].filter(Boolean).join(' · '),
     });
     const labeled = new Set();
@@ -3108,7 +3127,12 @@ async function paintAllShort(root, chosen, blocks, options = {}) {
         note: test ? `${points[sectionIndex].length} שאלות · ${sectionTotal} נק׳ מתוך ${TEST_TOTAL_POINTS} בדף` : '',
       });
     }
-    if (options.showLevel !== false && question.source.level !== lastLevel) {
+    if (question.source.juniorEdition && printOptions.sourceLabels.get(question.source.pdfId)) {
+      // Two editions can have the same level and question number. Repeat the
+      // source identifier used in the answer appendix even with levels hidden.
+      slices.push({ page: part[0].page, pdfId: question.source.pdfId, block: part[0].block, gap: 8,
+        kind: 'points', label: measuredSourceDescription(question.source, printOptions) });
+    } else if (options.showLevel !== false && question.source.level !== lastLevel) {
       slices.push({
         page: part[0].page,
         pdfId: question.source.pdfId,
@@ -3348,6 +3372,27 @@ async function downloadTeacherWord() {
   await job.done;
 }
 
+// Junior editions have verified print geometry but no editable transcription.
+// Reuse the print renderer, preserving order, scoring, figures and optional
+// answers, and never ask the text bank for a different worksheet.
+async function buildPrintedWord(all, blocks, options, note, step, signal) {
+  const { createPrintedTeacherDocx } = await import('./teacher-word-export.js?v=20261216-junior');
+  const pages = [];
+  await paintAllShort(document.createElement('div'), all, blocks, {
+    ...options, deferBitmaps: true,
+    waitForWord: () => signal.throwIfAborted(),
+    async capturePage(canvas, number, count, answers) {
+      signal.throwIfAborted();
+      step(`מכינים עמוד ${number} מתוך ${count} כתמונה…`, 15 + 75 * number / count);
+      const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      pages.push({ bytes: new Uint8Array(await png.arrayBuffer()), width: canvas.width, height: canvas.height, answers });
+    },
+  });
+  step('בונים את קובץ ה־Word…', 92);
+  const bytes = await createPrintedTeacherDocx(pages, { note, includeAnswers: options.includeAnswers, signal });
+  return { printed: true, blob: new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) };
+}
+
 async function prepareWordDownload(job) {
   const { signal } = job.controller;
   const options = wordOutputOptions();
@@ -3377,8 +3422,10 @@ async function prepareWordDownload(job) {
     signal.addEventListener('abort', onAbort, { once: true });
   });
   const build = async () => {
-    const carried = pageBlocks().flatMap((block) => orderPrintQuestions(block.questions));
-    const all = carried.concat(orderPrintQuestions(await resolveChosen()));
+    const blocks = pageBlocks();
+    const carried = blocks.flatMap((block) => orderPrintQuestions(block.questions));
+    const current = orderPrintQuestions(await resolveChosen());
+    const all = carried.concat(current);
     const seen = new Set();
     const selection = all.flatMap((question) => {
       const source = question.source, key = source.pdfId + ':' + question.q;
@@ -3389,6 +3436,10 @@ async function prepareWordDownload(job) {
     if (!selection.length) return { text: 'בחרו לפחות שאלה אחת להורדה ל־Word.', error: true };
     if (selection.length > 100) return { text: 'אפשר להוריד עד 100 שאלות בקובץ Word אחד. פצלו את הבחירה לשני קבצים.', error: true };
     step(`אוספים את השאלות שנבחרו (${selection.length})…`, 12);
+    if (all.some(question => question.source.juniorEdition)) {
+      if (current.length) blocks.push({ kind: sectionKind(state.sectionKind), title: currentTopic()?.title, questions: current });
+      return buildPrintedWord(all, blocks, options, note, step, signal);
+    }
     const response = await fetch('/api/teacherWordQuestions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ selection }), signal,
@@ -3403,7 +3454,7 @@ async function prepareWordDownload(job) {
       }
       throw new Error('WORD_REQUEST');
     }
-    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261205-long-export');
+    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261216-junior');
     if (signal.aborted) throw signal.reason;
     const questions = result.questions.map((question) => {
       const meta = byPdf.get(String(question.id).split(':')[0]);
@@ -3429,7 +3480,7 @@ async function prepareWordDownload(job) {
     if (output.blob) {
       wordResult = { key: job.key, url: URL.createObjectURL(output.blob),
         text: 'קובץ ה־Word מוכן. אם ההורדה לא התחילה, אפשר לשמור אותו כאן.',
-        details: options.includeAnswers
+        details: output.printed ? 'עמודי הדף נשמרו כתמונות. אי אפשר לערוך את הטקסט והנוסחאות שבתמונות.' : options.includeAnswers
           ? 'הטקסט והנוסחאות ניתנים לעריכה. התשובות בסוף הקובץ. עריכת שאלה ב־Word אינה מעדכנת את התשובה.'
           : 'הקובץ לתלמיד כולל את השאלות בלבד. הטקסט והנוסחאות ניתנים לעריכה.' };
     } else {
@@ -3681,6 +3732,9 @@ async function loadExerciseSheet(pdfId) {
     source.title = source.title || meta.title;
   }
   source.questions.forEach((question) => {
+    // A junior entry represents one complete printed question. The checked
+    // answer map records its actual subparts without splitting the crop.
+    if (source.juniorEdition) question.wholeParts = source.answerMap.questions.find(item => item.q === question.q)?.parts;
     question.source = source;
     library.set(exKey(source.pdfId, question.id), question);
   });
@@ -3770,12 +3824,13 @@ function applyWizard() {
   $('wizard-next').textContent = step === 'pick' ? 'אל הדף' : 'המשך';
   const selectedKeys = allSelectedKeys();
   const selectedQuestionCount = blockQuestionCount(selectedKeys);
+  const selectedPartCount = selectedKeys.reduce((sum, key) => sum + (library.get(key)?.wholeParts?.length || 1), 0);
   $('wizard-next').disabled = wizardNavigating || (step === 'pick' && (!selectedKeys.length || aiPickPending > 0));
   const nextCta = $('wizard-next-cta');
   if (nextCta && nextCta.classList) nextCta.classList.toggle('cta-on', step === 'pick' && !$('wizard-next').hidden && !$('wizard-next').disabled);
   const selectionSummary = $('wizard-selection-summary');
   if (selectionSummary) selectionSummary.textContent = selectedKeys.length
-    ? `${selectedQuestionCount === 1 ? 'שאלה אחת' : selectedQuestionCount + ' שאלות'} · ${selectedKeys.length === 1 ? 'סעיף אחד' : selectedKeys.length + ' סעיפים'}`
+    ? `${selectedQuestionCount === 1 ? 'שאלה אחת' : selectedQuestionCount + ' שאלות'} · ${selectedPartCount === 1 ? 'סעיף אחד' : selectedPartCount + ' סעיפים'}`
     : 'עדיין לא נבחרו שאלות';
   const anchor = $('wizard-bar');
   if (stepChanged && anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'start', inline: 'nearest' });

@@ -109,9 +109,15 @@ export function collectRequiredQuestions(question, questions) {
 export function buildTeacherWordBank() {
   const parse = p => JSON.parse(readFileSync(p, 'utf8'));
   const proof = new Map(parse(join(root, 'tools/teacher-word-content/source-proof.json')).map(row => [row.pdfId, row]));
+  // Keep reviewed source files for historical proofs, but never serve a
+  // retired worksheet through a saved selection or an old direct request.
+  const catalog = parse(join(app, 'public/teachers/teacher-catalog.json'));
+  const active = new Set(catalog.grades.flatMap(g => g.topics.flatMap(t => t.sheets.map(s => s.pdfId))));
   const sheets = {};
   for (const name of readdirSync(sourceDir).filter(n => /^[a-f0-9]{32}\.json$/.test(n)).sort()) {
-    const pdfId = name.slice(0, -5), entry = parse(join(sourceDir, name));
+    const pdfId = name.slice(0, -5);
+    if (!active.has(pdfId)) continue;
+    const entry = parse(join(sourceDir, name));
     const source = parse(join(app, 'public/teachers/sheets', name));
     assert.equal(entry.sourceSha256, source.sourceSha256, pdfId + ': stale question source');
     assert.equal(proof.get(pdfId)?.answerPDFSha256, entry.answerSourceSha256, pdfId + ': unverified public answers');

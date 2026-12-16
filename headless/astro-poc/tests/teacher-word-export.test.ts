@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { collectRequiredQuestions } from '../scripts/build-teacher-word-bank.mjs';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { DOMParser } from 'linkedom';
@@ -130,11 +131,16 @@ test('every included source has every question and subpart and all public text/f
 });
 
 test('a referenced exercise must be explicitly selected and its reference follows the Word numbering', async () => {
-  const pdfId = '5613be2eafda43008092bceb6c01e1cd', sheet = bank.sheets[pdfId];
+  // Exercise the original dependency proof independently of the active bank.
+  const pdfId = '5613be2eafda43008092bceb6c01e1cd';
+  const sheet = JSON.parse(readFileSync(new URL(`../../../tools/teacher-word-content/sources/${pdfId}.json`, import.meta.url), 'utf8'));
+  assert.equal(bank.sheets[pdfId], undefined);
+  const proof = { sheets: { [pdfId]: sheet } };
+  sheet.questions[15].requiredQuestions = collectRequiredQuestions(sheet.questions[15], sheet.questions);
   const request = (q:number) => ({ pdfId, sourceSha256: sheet.sourceSha256, q });
-  const alone = selectWordQuestions(bank, [request(15)]);
+  const alone = selectWordQuestions(proof, [request(15)]);
   assert.equal(alone.questions.length, 0); assert.ok(alone.required.some(q=>q.q===10));
-  const selected = selectWordQuestions(bank, [request(10),request(15)]);
+  const selected = selectWordQuestions(proof, [request(10),request(15)]);
   assert.equal(selected.questions.length, 2);
   const files = unzipStored(await createTeacherDocx({questions:selected.questions},()=>{throw Error('no figures');}));
   assert.ok(files['word/document.xml'].includes('בשאלה 1'));

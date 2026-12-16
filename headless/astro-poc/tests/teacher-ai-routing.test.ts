@@ -13,10 +13,10 @@ assert.ok(messageTemplate, 'Test the real button prompt, including words that ca
 const pickerMessage = new Function('count', `const target = count; return ${messageTemplate};`) as (count: number) => string;
 const sheet = teacherIndex.find((item: { grade: number; topicId: string; level: string }) => item.grade === 9 && item.topicId === '2' && item.level === 'a');
 assert.ok(sheet);
-const candidates = (sheet.questions as string[]).filter((label) => /^\d+א$/.test(label)).map((label) => ({
-  id: `a:${label}`,
+const candidates = (sheet.questions as string[]).map((label) => ({
+  id: `a:${sheet.pdfId}:${label}`,
   label,
-  text: `ביסוס · רמה א׳ · שאלה ${parseInt(label, 10)} · 4 סעיפים`,
+  text: `ביסוס · רמה א׳ · שאלה ${parseInt(label, 10)}`,
 }));
 const paths = ['/teachers', '/teachers?grade=9&topic=2&level=a'];
 const dependencies = { catalog, guide, teacherIndex };
@@ -35,6 +35,7 @@ function payload(count: number, path: string) {
 
 async function request(count: number, path: string, captchaValid: boolean) {
   const calls: { kind: string; body: string }[] = [];
+  count = Math.min(count, candidates.length);
   const modelLabels = candidates.slice(-count).map((candidate) => candidate.id);
   const result = await handleNoamSiteCompanion(
     { method: 'POST', url: 'https://www.noamdoronmath.co.il/api/noamSiteCompanion' },
@@ -77,11 +78,13 @@ for (const path of paths) {
       const body = result.body as { source: string; model: string; exerciseIds: string[] };
       assert.equal(body.source, 'classifier');
       assert.equal(body.model, 'qwen3.8-flash');
-      assert.deepEqual(body.exerciseIds, modelLabels.map((label) => `ex:${sheet.pdfId}:${label.slice(2)}`));
-      assert.equal(body.exerciseIds.length, count);
+      assert.deepEqual(body.exerciseIds, modelLabels.map((label) => `ex:${sheet.pdfId}:${label.split(':').at(-1)}`));
+      assert.equal(body.exerciseIds.length, Math.min(count, candidates.length));
       const sent = JSON.parse(calls[1].body);
       assert.equal(sent.model, 'qwen3.8-flash');
-      assert.match(sent.messages[1].content, new RegExp(`כמות מבוקשת לבחירה: ${count}`));
+      assert.ok(sent.messages[1].content.includes(sheet.editionLabel));
+      assert.ok(sent.messages[1].content.includes(`שאלה 1 · ${sheet.partCounts[0]} סעיפים`));
+      assert.match(sent.messages[1].content, new RegExp(`כמות מבוקשת לבחירה: ${Math.min(count, candidates.length)}`));
     });
   }
 

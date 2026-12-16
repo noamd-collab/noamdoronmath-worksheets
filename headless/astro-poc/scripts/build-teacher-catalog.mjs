@@ -7,13 +7,13 @@
  */
 import { spawnSync } from 'node:child_process';
 import { applyTeacherAnswerMaps } from './apply-teacher-answer-maps.mjs';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { measuredSheetFromManifest } from './lib/measured-worksheet.mjs';
 import { mergeWorksheetEditions } from '../../../scripts/lib/worksheet-editions.cjs';
-import { isPdfOnlyTopic } from '../../../scripts/lib/base-worksheet-publication.mjs';
+import { teacherSources } from '../src/lib/teacherSources.mjs';
 import { createHash } from 'node:crypto';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -374,7 +374,7 @@ export function sheetFromManifest(meta, manifest, gaps, options) {
   };
 }
 
-export function buildTeacherCatalog(catalog, registry) {
+export function buildTeacherCatalog(catalog, registry, measuredIds) {
   if (registry) catalog = mergeWorksheetEditions(catalog, registry);
   const elementary = new Set(catalog.config.elementaryGrades);
   const grades = catalog.grades.map((grade) => ({
@@ -384,26 +384,25 @@ export function buildTeacherCatalog(catalog, registry) {
     topics: grade.topics.map((topic) => ({
       id: topic.id,
       title: topic.title,
-      sheets: [...(isPdfOnlyTopic(topic) ? [] : topic.levels).map((level) => ({
-        pdfId: level.pdfId,
-        pdfUrl: pdfUrl(level.pdfId),
-        ...(Object.hasOwn(correctedPdfs, level.pdfId) ? { expectedSha256: correctedPdfs[level.pdfId] } : {}),
-        level: level.key,
-        levelLabel: level.label,
-        title: `${topic.title} · ${level.label}`,
-        mode: 'exercise',
-        ...(topic.routing?.sourceGrade ? { sourceGrade: topic.routing.sourceGrade, sourcePrefix: topic.routing.sourcePrefix, sourceTitle: topic.routing.sourceTitle } : {}),
-      })), ...(topic.editions || []).filter((edition) =>
-        // A downloadable PDF is not yet a measured exercise source.
-        edition.status === 'published' && edition.publicationMode !== 'pdf-only').flatMap((edition) =>
-        edition.levels.map((level) => ({
-          pdfId: level.pdfId, pdfUrl: pdfUrl(level.pdfId), level: level.key, levelLabel: level.label,
-          title: `${topic.title} · ${level.label} · ${edition.label}`, mode: 'exercise',
-          editionId: edition.editionId, editionLabel: edition.label, learningId: level.learningId,
-          prefix: edition.routing.resolvedNoamPrefix, levelCode: level.viewerLevel,
-          expectedSha256: level.pdfSha256, canonicalSourceSha256: level.canonicalSourceSha256,
-          manifestSha256: level.manifestSha256,
-        })))],
+      sheets: teacherSources(topic, grade.grade, measuredIds).flatMap(({ edition, levels }) =>
+        levels.map(level => ({
+          pdfId: level.pdfId,
+          pdfUrl: pdfUrl(level.pdfId),
+          ...(Object.hasOwn(correctedPdfs, level.pdfId) ? { expectedSha256: correctedPdfs[level.pdfId] } : {}),
+          level: level.key, levelLabel: level.label,
+          title: [topic.title, level.label, edition?.label].filter(Boolean).join(' · '),
+          mode: 'exercise',
+          ...(!edition && topic.routing?.sourceGrade ? {
+            sourceGrade: topic.routing.sourceGrade, sourcePrefix: topic.routing.sourcePrefix, sourceTitle: topic.routing.sourceTitle,
+          } : {}),
+          ...(edition ? {
+            editionId: edition.editionId, editionLabel: edition.label, learningId: level.learningId,
+            prefix: edition.routing.resolvedNoamPrefix, levelCode: level.viewerLevel, expectedSha256: level.pdfSha256,
+            ...(edition.publicationMode === 'pdf-only' ? { juniorEdition: true } : {
+              canonicalSourceSha256: level.canonicalSourceSha256, manifestSha256: level.manifestSha256,
+            }),
+          } : {}),
+        }))),
     })).filter(topic => topic.sheets.length > 0),
   }));
   return { pdfBase: PDF_BASE, grades };
@@ -532,10 +531,15 @@ export function mergeElementaryCatalog(builtIndex, previous) {
   };
 }
 
+export function publishedTeacherCatalog() {
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  return buildTeacherCatalog(read(catalogPath), read(editionsPath),
+    new Set(read(join(scriptDir, '../src/data/teacher-junior-pdfs.json'))));
+}
+
 async function writeOutputs({ elementaryOnly = false } = {}) {
-  const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
   const rich = JSON.parse(readFileSync(richPath, 'utf8'));
-  const builtIndex = buildTeacherCatalog(catalog, JSON.parse(readFileSync(editionsPath, 'utf8')));
+  const builtIndex = publishedTeacherCatalog();
   // An elementary-only refresh must retain the published middle-school
   // catalog as well as its sheets: the authoring catalog can contain newer
   // middle-school PDF revisions that have not been mapped/published yet.
@@ -544,14 +548,15 @@ async function writeOutputs({ elementaryOnly = false } = {}) {
   const index = elementaryOnly ? mergeElementaryCatalog(builtIndex, previous) : builtIndex;
   const placements = catalogSheets(index);
   const sources = teacherMeasurementSources(placements);
-  if (!elementaryOnly) rmSync(sheetDir, { recursive: true, force: true });
+  // Junior editions have their own PDF measurement step. Retain their files
+  // and the historical print proofs used by the reviewed Word bank.
   mkdirSync(sheetDir, { recursive: true });
   writeFileSync(join(outDir, 'teacher-catalog.json'), JSON.stringify(index));
   let exerciseSheets = 0;
   let questions = 0;
   const pending = [];
   for (const sheet of sources) {
-    if (sheet.mode !== 'exercise' || (elementaryOnly && sheet.band !== 'elementary')) continue;
+    if (sheet.mode !== 'exercise' || sheet.juniorEdition || (elementaryOnly && sheet.band !== 'elementary')) continue;
     exerciseSheets += 1;
     const manifestBytes = readFileSync(join(manifestDir, sheet.pdfId + '.json'));
     if (sheet.editionId && createHash('sha256').update(manifestBytes).digest('hex') !== sheet.manifestSha256) {

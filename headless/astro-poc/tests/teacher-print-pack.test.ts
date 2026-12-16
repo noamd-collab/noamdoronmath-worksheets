@@ -65,6 +65,21 @@ describe('teacher short worksheet pack', () => {
     assert.equal(printer, demo);
   });
 
+  it('keeps junior headings with their question and preserves only substantial source page breaks', () => {
+    const pages = (id: string, q: number) => {
+      const sheet = loadSheet(id), api = layoutApi(sheet);
+      const selected = sheet.questions.filter(question => question.q === q);
+      const slices = api.shortSlices(selected);
+      const packed = api.packShort(slices.map(slice => ({ slice, dh: Math.round(slice.box.h * 1414) })));
+      assert.deepEqual(packed.flat().map(item => item.slice.box), selected[0].rows);
+      return packed.map(items => items.map(item => item.slice.page));
+    };
+    // The introductory band on page 1 belongs with the exercise on page 9.
+    assert.deepEqual(pages('bf58cc24b85643c798c77049ebf619b8', 6), [[1, 9], [10]]);
+    // A short tail alone would leave most of the second page empty.
+    assert.deepEqual(pages('d1af58a5e73745faba0aba254b4e2c6c', 5), [[1, 7, 8]]);
+  });
+
   it('scales a crowded short sheet on both axes and keeps the question together', () => {
     const api = layoutApi({});
     const room = api.sheetContentLimit(0, true);
