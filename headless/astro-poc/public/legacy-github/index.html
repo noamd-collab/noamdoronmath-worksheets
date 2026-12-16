@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="/noam-retired-sheet-pages.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>דפי עבודה במתמטיקה · נועם דורון</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2373,6 +2374,8 @@ function noamTopicPrefix(topic, grade){
 
 /* Universal Noam AI routing for every middle-school worksheet. */
 function sheetHref(topic, grade, level, hex, row){
+  var retiredPage = window.NOAM_RETIRED_SHEET_PAGES && window.NOAM_RETIRED_SHEET_PAGES[String(hex || "").toLowerCase()];
+  if (retiredPage) return retiredPage;
   if (!VIEWER.enabled || !topic || !hex) return url(hex);
 
   var prefix = noamTopicPrefix(topic, grade);

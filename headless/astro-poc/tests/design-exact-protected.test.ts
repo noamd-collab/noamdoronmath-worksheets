@@ -284,6 +284,9 @@ function beforeTeachersNavMark(file: string, content: string): string {
 }
 function beforeWhatsappRemoval(file: string, content: string): string {
   if (file === 'public/learning.html') {
+    const retiredMap = '<script src="/noam-retired-sheet-pages.js" defer></script>';
+    assert.equal(content.split(retiredMap).length, 2, 'one retired-sheet page map');
+    content = content.replace(retiredMap, '');
     content = beforeTeachersNavMark(file, content);
     content = beforeSiteAccountShell(file, content);
     const toolsAnchor = '      <a href="/math-tools">כלים</a>';
@@ -409,6 +412,17 @@ function beforeReportObserverFix(content: string): string {
 // Reverse this exact optional additional-package projection before every prior fence.
 function beforeAdditionalProjection(file: string, content: string): string {
   if (file === 'src/lib/worksheetLinks.ts') {
+    // Retired junior sheets link to their topic page. Reverse that before the
+    // historical worksheetLinks hash.
+    const retiredImport = "import { retiredJuniorWorksheetTarget } from './retiredJuniorWorksheets';\n";
+    const retiredPdf = "  const retired = retiredJuniorWorksheetTarget(pdfId);\n  if (retired) return retired;\n";
+    const retiredLevel = "  const retiredPage = retiredJuniorWorksheetTarget(level.pdfId);\n  if (retiredPage) return retiredPage;\n";
+    assert.equal(content.split(retiredImport).length, 2, 'one retired-sheet import');
+    assert.equal(content.split(retiredPdf).length, 2, 'one retired PDF link');
+    assert.equal(content.split(retiredLevel).length, 2, 'one retired viewer link');
+    content = content.replace(retiredImport, '').replace(retiredPdf, '').replace(retiredLevel, '');
+  }
+  if (file === 'src/lib/worksheetLinks.ts') {
     // Live e2477f3e extracted the direct PDF href. Reverse only that helper
     // so the historical worksheetLinks hash still describes the same bytes.
     const helper = 'export function worksheetPdfHref(catalog: CatalogV1, pdfId: string): string {\n  return catalog.config.pdfBase + pdfId + \'.pdf\';\n}\n\n';
@@ -492,6 +506,11 @@ function beforeSharedLearningAccount(file: string, content: string): string {
 }
 
 function beforeActivation(file: string, content: string): string {
+  if (file === 'public/noam-learning.js') {
+    const retiredOpen = "  var retiredPage = window.NOAM_RETIRED_SHEET_PAGES && window.NOAM_RETIRED_SHEET_PAGES[String(item.pdf || '').toLowerCase()];\n  if (retiredPage) return retiredPage;\n";
+    assert.equal(content.split(retiredOpen).length, 2, 'one retired learning link');
+    content = content.replace(retiredOpen, '');
+  }
   content = beforeSharedLearningAccount(file, content);
   if (file === 'public/noam-learning.js') {
     // Only the shared worksheet's progress lookup changed for grade 9 review.

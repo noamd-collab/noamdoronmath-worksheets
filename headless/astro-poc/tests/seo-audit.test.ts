@@ -110,6 +110,7 @@ describe('seo audit', () => {
     assert.ok(pagePaths.has(REDUCED_HUB_PATH));
     assert.ok(pagePaths.has('/aboutus'));
     assert.equal(pagePaths.has('/404'), false);
+    assert.equal([...pagePaths].some((path) => path.includes('worksheet-viewer') || path.includes('/_files')), false);
     assert.equal(pagePaths.has('/dev-loops'), false);
     for (const rule of REDIRECT_RULES) assert.equal(pagePaths.has(rule.from), false, rule.from);
 

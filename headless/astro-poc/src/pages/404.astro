@@ -3,13 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 export const prerender = false;
 
+const retiredSheet = Astro.locals.retiredSheetGone === true
+  || Astro.request.headers.get('x-noam-retired-sheet') === '1';
 Astro.response.status = 404;
 Astro.response.statusText = 'Not Found';
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+Astro.response.headers.set('Cache-Control', 'no-store');
+if (retiredSheet) Astro.response.headers.set('X-Noam-Retired-Sheet', '404');
 ---
 <BaseLayout
   title="העמוד לא נמצא | נועם דורון מתמטיקה"
   description="העמוד שביקשתם לא נמצא. אפשר לחזור לדף הבית, לדפי העבודה או לבלוג."
   skipHref="#not-found-main"
+  noindex
 >
   <main id="not-found-main" class="wrap not-found">
     <header class="banner">

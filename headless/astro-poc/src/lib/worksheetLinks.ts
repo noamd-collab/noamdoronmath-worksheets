@@ -1,5 +1,6 @@
 import type { CatalogTopic, CatalogV1 } from './catalog/types';
 import { resolveEdition } from './catalog/editions';
+import { retiredJuniorWorksheetTarget } from './retiredJuniorWorksheets';
 
 /** Verified public GitHub Pages base for the live catalog + viewer. */
 export const PUBLIC_WORKSHEETS_BASE =
@@ -61,6 +62,8 @@ function defaultBackPath(grade: number): string {
 }
 
 export function worksheetPdfHref(catalog: CatalogV1, pdfId: string): string {
+  const retired = retiredJuniorWorksheetTarget(pdfId);
+  if (retired) return retired;
   return catalog.config.pdfBase + pdfId + '.pdf';
 }
 
@@ -81,6 +84,8 @@ export function buildWorksheetHref(input: WorksheetLinkInput): string {
   if (!level) {
     throw new Error(`Missing level ${input.levelKey} on topic ${topic.id}`);
   }
+  const retiredPage = retiredJuniorWorksheetTarget(level.pdfId);
+  if (retiredPage) return retiredPage;
 
   const viewerEnabled = !!catalog.config.viewer.enabled;
   const middle = (catalog.config.middleGrades || []).map(Number);

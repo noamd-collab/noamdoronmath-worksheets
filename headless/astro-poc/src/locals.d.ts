@@ -32,5 +32,7 @@ declare namespace App {
      * see the key itself.
      */
     sendTeacherCancelNotice?: import('./lib/teacherCancelNotice').TeacherCancelNoticeSender | null;
+    /** Set when the request opened a retired junior-high sheet. The 404 page reads it. */
+    retiredSheetGone?: boolean;
   }
 }

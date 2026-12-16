@@ -8,6 +8,7 @@
  * Retired junior sheets are therefore answered in src/worker/retiredJuniorEdge.ts
  * at the start of the worker fetch. This middleware still applies when Astro
  * sees the path (local/node, or if the asset handler passes through).
+ * A retired sheet answers 404. It is not redirected.
  *
  * Astra / Wix quirk: public `*.html` assets 404 for document navigations that
  * include a query string. `context.rewrite(pathname)` still 404s on Wix — return
@@ -118,9 +119,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
   const gameEntry = gameEntryFor(path, context.routePattern);
   if (gameEntry) return withPaidGameAccess(context.request, gameEntry, async () => deduplicateSeoResponse(await next()));
-  const retired = retiredJuniorRequestTarget(path, context.url.searchParams);
-  if (retired) {
-    return context.redirect(retired, 301);
+  if (retiredJuniorRequestTarget(path, context.url.searchParams)) {
+    context.locals.retiredSheetGone = true;
+    return context.rewrite('/404');
   }
   const replacedPartial = replacedPartialHintTarget(path, context.url.searchParams);
   if (replacedPartial) {

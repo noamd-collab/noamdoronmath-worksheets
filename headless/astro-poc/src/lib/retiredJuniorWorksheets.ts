@@ -1,8 +1,9 @@
 /**
- * 301 targets for junior-high worksheets removed from the public site.
+ * Replacement pages for junior-high worksheets removed from the public site.
  * The map is generated from the catalog (scripts/build-retired-junior-redirects.ts).
  * A pdf stays reachable when any public list still shows it, including a topic
  * whose only sheets are the old ones.
+ * The path is where an internal link should go. The old URL itself answers 404.
  */
 import type { CatalogEdition, CatalogV1 } from './catalog/types';
 import { studentFacingEditions } from './catalog/editions';
@@ -58,7 +59,7 @@ export function retiredJuniorWorksheetTarget(pdfId: string | null | undefined): 
 const SITE_PDF = /^\/_files\/ugd\/d8e7ad_([a-f0-9]{32})\.pdf$/i;
 const VIEWER_PATH = '/worksheet-viewer-noam.html';
 
-/** Topic-page target when this request is opening a removed junior-high sheet. */
+/** Replacement page when this request is opening a removed junior-high sheet. */
 export function retiredJuniorRequestTarget(pathname: string, searchParams: URLSearchParams): string | null {
   const fromPath = pathname.match(SITE_PDF)?.[1];
   const fromQuery = pathname === VIEWER_PATH ? searchParams.get('pdf') : null;
