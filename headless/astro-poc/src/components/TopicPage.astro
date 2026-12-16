@@ -29,7 +29,8 @@ import { resolveSiteHrefString } from '../lib/resolveSiteHref';
 import TopicInline from './TopicInline.astro';
 import { nextGradeRelatedTopics } from '../lib/topicFamilies';
 import { topicPageJsonLdBlocks } from '../lib/topicStructuredData';
-import { ctaCatalogTopicId, topicPageCtaWalk } from '../lib/topicPageCtas';
+import { ctaCatalogTopicId, topicPageCtaTopicIds, topicPageCtaWalk } from '../lib/topicPageCtas';
+import { presentTopicEditionCopy, topicEditionCopyFlags } from '../lib/topicEditionCopy';
 import PrivateLessonCta from './PrivateLessonCta.astro';
 import '../styles/private-lesson-cta.css';
 
@@ -37,7 +38,15 @@ interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
-const page = loadTopicPage(slug);
+const capturedPage = loadTopicPage(slug);
+const catalog = loadCatalog();
+// Junior-high copy written while the old sheets were listed is rewritten from
+// what this page really lists (topicEditionCopy.ts). CTAs and level buttons stay.
+const capturedWalk = topicPageCtaWalk(capturedPage, synthesizeBodyFlow(capturedPage));
+const page = presentTopicEditionCopy(capturedPage, topicEditionCopyFlags(catalog, capturedPage.grade, [
+  capturedWalk.topicId,
+  ...topicPageCtaTopicIds(capturedPage, capturedWalk),
+]));
 const contentImages = (page.images || []).filter((i) => i.role === 'content-candidate');
 const about = page.author.links.find((l) => l.href.includes('aboutus'));
 const authorParts = about && page.author.text.includes(about.label)
@@ -93,7 +102,6 @@ const hasDemo = landingLoopHasDemo(landingLoop);
 // Hero/body split and each CTA's catalog topic; the JSON-LD reads the same walk.
 const ctaWalk = topicPageCtaWalk(page, bodyFlow, hasDemo);
 const { heroUnits, flowUnits } = ctaWalk;
-const catalog = loadCatalog();
 // Stored graph plus curriculum alignment, PDF parts and publisher (SEO-4).
 const topicJsonLdBlocks = topicPageJsonLdBlocks(page, catalog, ctaWalk);
 const topicId = ctaWalk.topicId;
