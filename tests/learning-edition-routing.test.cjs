@@ -64,7 +64,8 @@ for(const rel of ['noam-learning.js','headless/astro-poc/public/noam-learning.js
    assert.equal(viewer.viewerLearningItem(query)?.id, current.id);
   }
   const existingReviews = rows.filter(row => row.sourceGrade && !row.trackPlacementProgress);
-  assert.equal(existingReviews.length, 31);
+  // Retired junior copies were removed from the learning catalog. The grade-9 placement rows above stay.
+  assert.equal(existingReviews.length, 0);
   for (const row of existingReviews) {
    const original = rows.find(item => item.g === row.sourceGrade && item.x === row.sourcePrefix && item.pdf === row.pdf && item.l === row.l);
    assert.ok(original, row.id);
@@ -76,16 +77,23 @@ for(const rel of ['noam-learning.js','headless/astro-poc/public/noam-learning.js
   const baselineEnv={window:{}};vm.runInNewContext(cp.execFileSync('git',['show','36910380:noam-learning-catalog.js'],{cwd:root,encoding:'utf8'}),baselineEnv);
   const rows=baselineEnv.window.NOAM_LEARNING_CATALOG;
   assert.equal(rows.length,967);assert.equal(new Set(rows.map(r=>r.id)).size,967);
+  const catalogText=fs.readFileSync(path.join(root,'headless/astro-poc/src/data/catalog.v1.json'),'utf8').toLowerCase();
+  const byId=new Map(current.map(row=>[row.id,row]));
+  for(const row of rows){
+   const now=byId.get(row.id);
+   const pdf=String(row.pdf||'').toLowerCase();
+   if(!catalogText.includes(pdf)){assert.equal(now,undefined,row.id);continue;}
+   assert.ok(now,row.id);assert.equal(now.pdf,row.pdf,row.id);
+  }
   const restored = new Set(['g9-t21-a','g9-t21-b','g9-t21-c']);
   const priorCatalog = current.filter(row => !restored.has(row.id));
-  assert.equal(JSON.stringify(priorCatalog.slice(0,rows.length)),JSON.stringify(rows),'all pre-activation catalog rows stay exact');
-  const extras=priorCatalog.slice(rows.length);assert([0,12,54].includes(extras.length));
+  const extras=priorCatalog.filter(row=>!rows.some(old=>old.id===row.id));assert([0,12,54].includes(extras.length));
   if(extras.length){const approved=new Set(['ms-20261113-trn-r1','ms-20261113-cyl-r1','ms-20261113-con-r1','ms-20261113-par-r1']);assert(extras.slice(0,12).every(r=>approved.has(r.editionId)));assert.equal(new Set(extras.map(r=>r.id)).size,extras.length);
    // The receipt-backed additional activation appends only its trusted reviewed scopes.
    const reviewed=new Set(JSON.parse(fs.readFileSync(path.join(root,'headless/catalog/ramzi-additional-trust.v1.json'),'utf8')).scopes.map(s=>s.scopeId));assert(extras.slice(12).every(r=>reviewed.has(r.editionId)));}
   const before=cp.execFileSync('git',['show','36910380:'+rel],{cwd:root,encoding:'utf8'});
   const old=functions(before,rows),now=functions(source,current);
-  for(const row of rows)assert.equal(now.openPdf(row),old.openPdf(row),row.id);
+  for(const row of rows){if(!byId.has(row.id))continue;assert.equal(now.openPdf(row),old.openPdf(row),row.id);}
  });
 }
 test('unknown learning ID cannot write guest or account progress',async()=>{

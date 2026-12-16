@@ -1,5 +1,8 @@
 /**
- * Write src/data/retired-junior-worksheet-redirects.json from the catalog.
+ * The retired-sheet list used to be rebuilt from the catalog.
+ * Those legacy rows were removed on 16 Dec 2026. Rebuilding now would
+ * erase the 404 list, so this script only checks that the file is intact
+ * and that the catalog no longer contains those ids.
  * Usage: tsx scripts/build-retired-junior-redirects.ts [--check]
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -40,18 +43,16 @@ export function currentRetiredRedirects(): Record<string, string> {
 
 const isDirectRun = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirectRun) {
-  const check = process.argv.includes('--check');
-  const next = currentRetiredRedirects();
-  const text = JSON.stringify(next, null, 2) + '\n';
-  if (check) {
-    const prev = readFileSync(outPath, 'utf8');
-    if (prev !== text) {
-      console.error('retired junior worksheet redirects are stale; run tsx scripts/build-retired-junior-redirects.ts');
-      process.exit(1);
-    }
-    console.log('retired junior worksheet redirects match', Object.keys(next).length);
-  } else {
-    writeFileSync(outPath, text);
-    console.log('wrote', outPath, Object.keys(next).length);
+  const saved = JSON.parse(readFileSync(outPath, 'utf8')) as Record<string, string>;
+  const stillListed = currentRetiredRedirects();
+  const leftover = Object.keys(stillListed);
+  if (leftover.length) {
+    console.error('catalog still lists retired sheets: ' + leftover.slice(0, 5).join(', '));
+    process.exit(1);
   }
+  if (Object.keys(saved).length !== 423) {
+    console.error('retired junior worksheet list should keep 423 ids');
+    process.exit(1);
+  }
+  console.log('retired junior worksheet list kept', Object.keys(saved).length);
 }

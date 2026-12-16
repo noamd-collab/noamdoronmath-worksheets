@@ -7,6 +7,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
+const retired = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(root, "headless/astro-poc/src/data/retired-junior-worksheet-redirects.json"), "utf8"))));
 const source = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const approved = require("./fixtures/middle-school-levels.json");
 const levels = ["a", "b", "c", "c2", "one"];
@@ -72,6 +73,11 @@ test("approved middle-school level mappings cannot silently disappear or change 
       `AI topic routing changed: grade ${item.grade}, topic ${item.id}`);
     for (const [level, pdf] of Object.entries(item.links)) {
       assert.ok(levels.includes(level), "Invalid fixture level: " + level);
+      if (retired.has(pdf)) {
+        assert.equal(catalog.DATA[item.grade].links[item.id]?.[level], undefined,
+          `Retired PDF still linked: grade ${item.grade}, topic ${item.id}, level ${level}`);
+        continue;
+      }
       assert.equal(catalog.DATA[item.grade].links[item.id]?.[level], pdf,
         `Missing/replaced PDF: grade ${item.grade}, topic ${item.id}, level ${level}`);
     }
@@ -84,6 +90,7 @@ test("each protected level renders its own AI viewer link with correct sibling l
     const row = catalog.DATA[item.grade].links[item.id];
     const rendered = renderedLinks(catalog.levelLinksHTML(topic, item.grade));
     for (const [level, pdf] of Object.entries(item.links)) {
+      if (retired.has(pdf)) continue;
       const viewerLevel = row.viewerLevel || (level === "one" ? "b" : level);
       // A PDF may legitimately be reused by another level or grade.
       const links = rendered.filter(link => {
@@ -122,6 +129,10 @@ test("personal progress retains every protected worksheet and its exact PDF", ()
     for (const [level, pdf] of Object.entries(topic.links)) {
       const id = `g${topic.grade}-t${topic.id}-${level}`;
       const item = byId.get(id);
+      if (retired.has(pdf)) {
+        assert.equal(item, undefined, "Retired progress worksheet still listed: " + id);
+        continue;
+      }
       assert.ok(item, "Missing progress worksheet: " + id);
       assert.equal(item.pdf, pdf, "Progress PDF changed: " + id);
       assert.equal(item.g, topic.grade);

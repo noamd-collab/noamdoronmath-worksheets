@@ -180,21 +180,96 @@ function parseBank(text){
 
 function readJson(file){return JSON.parse(fs.readFileSync(file,"utf8"));}
 
+function retiredWorksheetIds(repo){
+  const file=path.join(repo,"headless/astro-poc/src/data/retired-junior-worksheet-redirects.json");
+  return fs.existsSync(file)?new Set(Object.keys(readJson(file))):new Set();
+}
+
+// The approved middle-school fixture still records which topic listed a PDF,
+// including a grade 9 topic that reused a grade 7 sheet. The manifest prefix is
+// only the source topic.
+function fixturePrefixesByPdf(repo){
+  const file=path.join(repo,"tests/fixtures/middle-school-levels.json");
+  const map=new Map();
+  if(!fs.existsSync(file)){return map;}
+  const fx=readJson(file);
+  for(const topics of Object.values(fx.grades||{})){
+    for(const topic of topics){
+      for(const pdf of Object.values(topic.links||{})){
+        const list=map.get(pdf)||[];
+        if(topic.prefix&&!list.includes(topic.prefix)){list.push(topic.prefix);}
+        map.set(pdf,list);
+      }
+    }
+  }
+  return map;
+}
+
+// One manifest becomes the hint binding for its level code.
+function addManifestLevel(levels,pdfId,manifest,prefix,manifestDir){
+  const code=manifest.levelCode;
+  if(!LEVEL_CODES.has(code)||levels[code]){return;}
+  const exercises=new Set((manifest.exercises||[]).map(item=>item.id));
+  if([...exercises].some(id=>(/^G[1-9]-T\d{2}-E2-Q/.test(id))!==(code==="E2"))){
+    throw new Error("E2 worksheet identity mismatch in "+pdfId);
+  }
+  const binding={pdfId,exercises,source_pdf_hash:manifest.pdfHash,
+    // A sheet republished with answer pages lists the PDF whose question pages it repeats;
+    // hints bound to that PDF stay valid, as the site client accepts them too.
+    pdfAliases:(Array.isArray(manifest.questionPagesIdenticalTo)?manifest.questionPagesIdenticalTo:[]).filter(id=>PDF_HASH_RE.test(id)),
+    source_native_sha256:manifest.nativeExportSha256==null?null:manifest.nativeExportSha256,
+    exerciseTexts:new Map((manifest.exercises||[]).map(item=>[item.id,item.text]))};
+  const prior=reviewedPriorSource(prefix+"-"+code,code,manifest.pdfHash,manifest.nativeExportSha256);
+  if(prior){
+    const old=readJson(path.join(manifestDir,prior.pdf+".json"));
+    const oldTexts=new Map(old.exercises.map(item=>[item.id,item.text]));
+    const changedId="G8-T25-E-Q01ד";
+    const oldTaskHash=sourceTaskHash(oldTexts.get(changedId));
+    if(old.pdfHash!==prior.pdf||old.nativeExportSha256!==prior.native||old.prefix!==prefix||old.levelCode!==code||
+        oldTaskHash!=="07737a9af2b3f3ba93e7f42e79a626bd3f2fbf69badbdf8b7106429145f584ee"||
+        sourceTaskHash(binding.exerciseTexts.get(changedId))!=="02779aa38f36dbd8d807e0948927fc26342d7e221799ef341fe404a6af54572e"||
+        oldTexts.size!==binding.exerciseTexts.size||[...binding.exerciseTexts].some(([id,text])=>id!==changedId&&oldTexts.get(id)!==text)){
+      throw new Error("Reviewed worksheet revision no longer matches the audited tasks for "+pdfId);
+    }
+    binding.priorSource={...prior,changedId,oldTaskHash};
+  }
+  levels[code]=binding;
+  const firstEx=(manifest.exercises||[])[0]&&manifest.exercises[0].id||"";
+  const exLevel=(firstEx.match(/^G[1-9]-T\d{2}-([ABE]|E2)-Q/)||[])[1];
+  if(exLevel&&exLevel!==code&&code!=="E2"&&exLevel!=="E2"&&!levels[exLevel]){
+    levels[exLevel]=binding;
+  }
+}
+
 // The live viewer resolves each worksheet level to one PDF; its manifest holds
-// the exercise IDs Ramzi uses.
+// the exercise IDs Ramzi uses. Retired junior rows left the student catalog;
+// their manifests still bind the frozen hint rows.
 function loadSite(repo){
   const catalog=readJson(path.join(repo,"headless","catalog","catalog.v1.json"));
   const manifestDir=path.join(repo,"noam-ai","manifests");
+  const retiredIds=retiredWorksheetIds(repo);
+  const fixturePrefixes=fixturePrefixesByPdf(repo);
   // Older PDF versions of a worksheet still carry its topicId and title variants.
   const history=new Map();
+  const retiredByPrefix=new Map();
   for(const name of fs.readdirSync(manifestDir)){
     if(!name.endsWith(".json")){continue;}
+    const pdfId=name.slice(0,-5);
     const manifest=readJson(path.join(manifestDir,name));
     if(!manifest.prefix){continue;}
     const seen=history.get(manifest.prefix)||{topicIds:new Set(),titles:new Set()};
     if(manifest.topicId!==null&&manifest.topicId!==undefined){seen.topicIds.add(Number(manifest.topicId));}
     if(manifest.topic){seen.titles.add(manifest.topic);}
     history.set(manifest.prefix,seen);
+    if(retiredIds.has(pdfId)){
+      const prefixes=new Set([manifest.prefix,...(fixturePrefixes.get(pdfId)||[])]);
+      for(const hintPrefix of prefixes){
+        if(!hintPrefix){continue;}
+        const list=retiredByPrefix.get(hintPrefix)||[];
+        list.push({pdfId,manifest});
+        retiredByPrefix.set(hintPrefix,list);
+      }
+    }
   }
   const topics=[];
   for(const grade of catalog.grades){
@@ -205,42 +280,14 @@ function loadSite(repo){
       for(const level of topic.levels||[]){
         const file=path.join(manifestDir,level.pdfId+".json");
         if(!fs.existsSync(file)){continue;}
-        const manifest=readJson(file);
         // A single-level worksheet ("one") keeps the level code of its PDF,
         // and if its exercise IDs use another level code (e.g. G8-T56..T60 use A),
         // index that level code too when unused.
-        const code=manifest.levelCode;
-        if(!LEVEL_CODES.has(code)){continue;}
-        const exercises=new Set((manifest.exercises||[]).map(item=>item.id));
-        if([...exercises].some(id=>(/^G[1-9]-T\d{2}-E2-Q/.test(id))!==(code==="E2"))){
-          throw new Error("E2 worksheet identity mismatch in "+level.pdfId);
-        }
-        const binding={pdfId:level.pdfId,exercises,source_pdf_hash:manifest.pdfHash,
-          // A sheet republished with answer pages lists the PDF whose question pages it repeats;
-          // hints bound to that PDF stay valid, as the site client accepts them too.
-          pdfAliases:(Array.isArray(manifest.questionPagesIdenticalTo)?manifest.questionPagesIdenticalTo:[]).filter(id=>PDF_HASH_RE.test(id)),
-          source_native_sha256:manifest.nativeExportSha256==null?null:manifest.nativeExportSha256,
-          exerciseTexts:new Map((manifest.exercises||[]).map(item=>[item.id,item.text]))};
-        const prior=reviewedPriorSource(prefix+"-"+code,code,manifest.pdfHash,manifest.nativeExportSha256);
-        if(prior){
-          const old=readJson(path.join(manifestDir,prior.pdf+".json"));
-          const oldTexts=new Map(old.exercises.map(item=>[item.id,item.text]));
-          const changedId="G8-T25-E-Q01ד";
-          const oldTaskHash=sourceTaskHash(oldTexts.get(changedId));
-          if(old.pdfHash!==prior.pdf||old.nativeExportSha256!==prior.native||old.prefix!==prefix||old.levelCode!==code||
-              oldTaskHash!=="07737a9af2b3f3ba93e7f42e79a626bd3f2fbf69badbdf8b7106429145f584ee"||
-              sourceTaskHash(binding.exerciseTexts.get(changedId))!=="02779aa38f36dbd8d807e0948927fc26342d7e221799ef341fe404a6af54572e"||
-              oldTexts.size!==binding.exerciseTexts.size||[...binding.exerciseTexts].some(([id,text])=>id!==changedId&&oldTexts.get(id)!==text)){
-            throw new Error("Reviewed worksheet revision no longer matches the audited tasks for "+level.pdfId);
-          }
-          binding.priorSource={...prior,changedId,oldTaskHash};
-        }
-        levels[code]=binding;
-        const firstEx=(manifest.exercises||[])[0]&&manifest.exercises[0].id||"";
-        const exLevel=(firstEx.match(/^G[1-9]-T\d{2}-([ABE]|E2)-Q/)||[])[1];
-        if(exLevel&&exLevel!==code&&code!=="E2"&&exLevel!=="E2"&&!levels[exLevel]){
-          levels[exLevel]=binding;
-        }
+        addManifestLevel(levels,level.pdfId,readJson(file),prefix,manifestDir);
+      }
+      // Student catalogs no longer list these PDFs. The frozen hint rows still do.
+      for(const item of retiredByPrefix.get(prefix)||[]){
+        addManifestLevel(levels,item.pdfId,item.manifest,prefix,manifestDir);
       }
       const seen=history.get(prefix)||{topicIds:new Set(),titles:new Set()};
       topics.push({grade:grade.grade,prefix,title:topic.title,levels,topicIds:seen.topicIds,titles:seen.titles});

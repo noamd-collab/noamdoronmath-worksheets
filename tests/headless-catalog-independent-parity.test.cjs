@@ -157,9 +157,10 @@ test('independent: contract consumer href meaning matches production sheetHref f
   }
 
   assert.ok(viewerAbc > 0, 'expected some a/b/c viewer routes');
-  assert.ok(viewerOne > 0, 'expected some single-sheet viewer routes');
+  // Retired junior single-sheet viewer routes left with the legacy PDFs.
+  assert.equal(viewerOne, expected.mappings.filter((m) => m.levelKey === 'one').length);
   assert.ok(direct > 0, 'expected some direct PDF routes (elementary)');
-  assert.ok(fallbackOnly > 0, 'expected some NOAM_PREFIX_FALLBACK-only routes');
+  assert.equal(fallbackOnly, expected.mappings.filter((m) => !m.explicitX && m.prefix).length);
   assert.ok(withSiblings > 0, 'expected some pa/pb/pc siblings');
   assert.equal(
     viewerAbc + viewerOne + direct,
@@ -249,12 +250,12 @@ test('independent: production levelLinksHTML rendered hrefs match contract consu
 
   assert.ok(totalAnchors > 0);
   assert.equal(totalAnchors, expected.mappings.length);
-  assert.ok(oneViewerChecked > 0, 'levelLinksHTML must render single-sheet viewer routes');
+  assert.equal(oneViewerChecked, expected.mappings.filter((m) => m.levelKey === 'one').length);
 });
 
 test('independent: single-sheet rows keep catalog key one and their published manifest level', () => {
   const ones = expected.mappings.filter((m) => m.levelKey === 'one' && m.href.indexOf('?') !== -1);
-  assert.ok(ones.length > 0, 'need at least one viewer-routed one-level mapping');
+  assert.equal(ones.length, expected.mappings.filter((m) => m.levelKey === 'one').length);
   for (const m of ones) {
     const topic = catalogTopic(m.grade, m.topicId);
     const level = topic.levels.find((l) => l.key === 'one');

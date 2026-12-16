@@ -256,11 +256,15 @@ function checkIndexData(au, raw) {
     for (const tid of Object.keys(links).sort((a, b) => Number(a) - Number(b))) {
       if (!byId.has(Number(tid))) au.find('error', 'DATA_LINKS_ORPHAN', { grade, topicId: tid, source: P.index, evidence: src(`.links[${tid}]`) }, `links for topic ${tid}, which does not exist`);
     }
+    const editionTopics = publishedEditionTopics(au.root);
     for (const t of byId.values()) {
       const row = links[t.id];
       const levels = row ? Object.keys(row).filter((k) => k in LEVEL_ORDER).sort(levelSort) : [];
       if (!levels.length) {
-        au.find('error', 'DATA_TOPIC_NO_LEVELS', { grade, topicId: t.id, subject: t.t, source: P.index, evidence: src(`.links[${t.id}]`) }, 'topic has no worksheet level');
+        // A retired legacy row can leave index.html empty while a published edition still serves the topic.
+        if (!editionTopics.has(`${grade}:${t.id}`)) {
+          au.find('error', 'DATA_TOPIC_NO_LEVELS', { grade, topicId: t.id, subject: t.t, source: P.index, evidence: src(`.links[${t.id}]`) }, 'topic has no worksheet level');
+        }
         continue;
       }
       if (levels.includes('one') && levels.some((l) => l !== 'one')) au.find('error', 'DATA_LEVEL_ONE_AND_ABC', { grade, topicId: t.id, source: P.index, evidence: src(`.links[${t.id}]`) }, 'topic has a single shared sheet and separate levels');
@@ -501,10 +505,27 @@ function describeLearningDiff(text, items) {
   return `missing ${missing.length}, extra ${extra.length}, changed ${changed.length}${changed.length ? ' e.g. ' + changed.slice(0, 3).join(' ') : ''}`;
 }
 
+function publishedEditionTopics(root) {
+  const registry = readJson(root, P.editions);
+  const keys = new Set();
+  for (const edition of registry?.editions || []) {
+    if (edition.status && edition.status !== 'published') continue;
+    if (!(edition.levels || []).some((level) => level.pdfId)) continue;
+    keys.add(`${edition.grade}:${edition.topicId}`);
+  }
+  return keys;
+}
+
+function retiredWorksheetIds(root) {
+  const file = readJson(root, 'headless/astro-poc/src/data/retired-junior-worksheet-redirects.json');
+  return new Set(Object.keys(file || {}));
+}
+
 /** Approved middle-school mapping fixture: every approved PDF must still be where it was approved. */
 function checkMiddleFixture(au, raw) {
   const fx = readJson(au.root, P.middleFixture);
   if (!fx) return;
+  const retired = retiredWorksheetIds(au.root);
   let n = 0;
   for (const [g, topics] of Object.entries(fx.grades || {})) {
     for (const t of topics) {
@@ -524,7 +545,10 @@ function checkMiddleFixture(au, raw) {
       for (const [lv, id] of Object.entries(t.links || {})) {
         n++;
         const now = (raw.DATA[g]?.links?.[t.id] || {})[lv];
-        if (now !== id) au.find('error', 'APPROVED_MAPPING_CHANGED', { grade: g, topicId: t.id, level: lv, pdfId: id, subject: t.title, source: P.middleFixture, evidence: `index.html now: ${now || '(none)'}` }, 'an approved middle-school level no longer links its approved PDF');
+        if (now !== id) {
+          if (!now && retired.has(id)) continue;
+          au.find('error', 'APPROVED_MAPPING_CHANGED', { grade: g, topicId: t.id, level: lv, pdfId: id, subject: t.title, source: P.middleFixture, evidence: `index.html now: ${now || '(none)'}` }, 'an approved middle-school level no longer links its approved PDF');
+        }
       }
     }
   }

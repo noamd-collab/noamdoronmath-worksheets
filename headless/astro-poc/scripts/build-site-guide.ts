@@ -10,6 +10,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worksheetHref, worksheetVariants } from '../../../noam-ai/site-companion/retrieve.js';
+import { retiredJuniorWorksheetTarget } from '../src/lib/retiredJuniorWorksheets';
 import { buildGradeLoopPool, gradeLoopCopy } from '../src/lib/gradeLoopPools';
 import { cssLoopIdea, topicLandingLoop } from '../src/lib/landingLoops';
 import { PK } from '../src/lib/linkPeek';
@@ -217,6 +218,8 @@ function main() {
         const source = variant.topic;
         for (const level of source.levels || []) {
           if (!/^[0-9a-f]{32}$/i.test(String(level.pdfId || ''))) continue;
+          // A retired sheet is not a guide destination. Its topic page is already a record.
+          if (retiredJuniorWorksheetTarget(level.pdfId)) continue;
           const manifest = manifests.get(String(level.pdfId).toLowerCase());
           if (manifest) manifestHits += 1;
           const href = worksheetHref(catalog, grade, source, level);
