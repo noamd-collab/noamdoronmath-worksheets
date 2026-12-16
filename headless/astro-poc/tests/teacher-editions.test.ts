@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { parseHTML } from 'linkedom';
-import { buildTeacherCatalog, catalogSheets, sheetFromManifest, teacherMeasurementSources } from '../scripts/build-teacher-catalog.mjs';
+import { buildTeacherCatalog, publishedTeacherCatalog, catalogSheets, sheetFromManifest, teacherMeasurementSources } from '../scripts/build-teacher-catalog.mjs';
 import { prepareMeasuredManifestDraft } from '../scripts/lib/measured-worksheet.mjs';
 import { editionFixture } from './fixtures/worksheet-editions';
 import { groupWholeQuestions, expandToWholeQuestionKeys } from '../public/teachers/teacher-question-pick.js';
@@ -43,7 +43,18 @@ test('a grade-9 review shares one measured grade-7 worksheet per level', () => {
   assert.throws(() => teacherMeasurementSources([grade9[0]]), /Missing source placement/);
 });
 
-test('the published teacher snapshot matches the real registry and can withdraw its overlays', () => {
+test('the published teacher snapshot uses only active PDFs and matches its measured edition list', () => {
+  const published = publishedTeacherCatalog();
+  assert.deepEqual(published, JSON.parse(read('../public/teachers/teacher-catalog.json')));
+  const retired = JSON.parse(read('../src/data/retired-junior-worksheet-redirects.json'));
+  const active = catalogSheets(published);
+  assert.ok(active.every(sheet => !Object.hasOwn(retired, sheet.pdfId)));
+  const junior = active.filter(sheet => sheet.juniorEdition);
+  assert.equal(new Set(junior.map(sheet => sheet.pdfId)).size, 576);
+  assert.equal(new Set(junior.map(sheet => sheet.grade + ':' + sheet.topicId)).size, 158);
+});
+
+test('the catalog without measured junior editions matches the real registry and can withdraw its overlays', () => {
   const registry = JSON.parse(read('../../catalog/worksheet-editions.v1.json'));
   const current = buildTeacherCatalog(committed);
   assert.deepEqual(current, buildTeacherCatalog(raw, registry));

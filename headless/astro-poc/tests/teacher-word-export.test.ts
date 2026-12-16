@@ -113,6 +113,8 @@ test('every included source has every question and subpart and all public text/f
   let count = 0;
   const approved = JSON.parse(readFileSync(new URL('../src/data/teacher-word-approved-g6.json', import.meta.url), 'utf8'));
   const partial = new Set(approved.questions.map((q:any) => q.pdfId));
+  const retired = JSON.parse(readFileSync(new URL('../src/data/retired-junior-worksheet-redirects.json', import.meta.url), 'utf8'));
+  assert.ok(Object.keys(bank.sheets).every(id => !Object.hasOwn(retired, id)));
   for (const [pdfId, sheet] of Object.entries(bank.sheets) as [string, any][]) {
     const source = JSON.parse(readFileSync(new URL(`../public/teachers/sheets/${pdfId}.json`, import.meta.url), 'utf8'));
     assert.equal(sheet.sourceSha256, source.sourceSha256);
