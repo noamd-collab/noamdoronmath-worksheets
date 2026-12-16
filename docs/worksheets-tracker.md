@@ -1,3 +1,7 @@
+## 2026-12-16 — Current junior worksheets in the teacher picker
+
+[All 158 affected topics](teacher-current-sheets.md) now use 576 current student PDFs. The teacher index and print previews expose 5,268 whole questions. Their answer maps cover all 17,904 parts. The [mapping by grade, topic and level](teacher-current-sheets-mapping.csv) accounts for all 423 retired IDs. All 576 current sheets export editable Word text, formulas and tables, with optional answers. Only diagrams use image files. All 576 PDF rebuilds matched the published bytes. The [source archive and Word checks](../worksheet-sources/README.md) cover 192 editions and 4,797 pages. No student PDF was changed or removed.
+
 ## 2026-12-08 — medium audit findings, answers only (10 sheets)
 
 This entry follows the 7 December corrections. It carries the medium-severity audit fixes that change only final answers, in 10 sheets: G7-T04 excellence 4ג (the story now fits the division shown), G7-T22 level b 10ג (the example no longer describes a candle that grows), G7-T49 level a 6ג, G8-T03 level a 9ב (when a fraction may be reduced), G8-T08 level b 12א, G8-T16 level a 4א, G8-T31 excellence 12ד (the range is 17<w<27; this sheet was already corrected on 6 December), G8-T32 excellence 8ג, G8-T45 level a 14ד and G9-T38 excellence 5ב.

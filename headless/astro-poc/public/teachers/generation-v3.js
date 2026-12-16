@@ -229,10 +229,11 @@
   if(sheetCatalogTask)return sheetCatalogTask;
   sheetCatalogTask=(async()=>{
    try{
-    const response=await fetch('/teachers/teacher-catalog.json',{credentials:'omit',cache:'force-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
+    const response=await fetch('/teachers/teacher-catalog.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
     if(!response.ok)return null;
     const bytes=await response.arrayBuffer();
-    if(bytes.byteLength>400000)return null;
+    // Includes the grade 7–9 edition IDs, level metadata and verified PDF digests.
+    if(bytes.byteLength>1024*1024)return null;
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
     if(!data || !Array.isArray(data.grades))return null;
     sheetCatalog=data;

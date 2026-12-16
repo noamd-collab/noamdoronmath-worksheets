@@ -1,24 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { type Candidate, candidatesFor, legacyTeacherRows } from './fixtures/teacherAiCandidates';
 import { handleNoamSiteCompanion } from '../../../noam-ai/site-companion/endpoint.js';
 import { logTeacherSelection, parseClassifier, selectTeacherPlans } from '../../../noam-ai/site-companion/teacher-pick.js';
 
 const catalogIndex = JSON.parse(readFileSync(new URL('../src/data/teacher-pick-index.json', import.meta.url), 'utf8'));
-const family = (level: string) => level === 'c2' ? 'c' : level;
-type Candidate = { id: string; label: string; key: string; family: string; questionKey: string; text: string };
-
-function candidatesFor(rows: any[]): Candidate[] {
-  return rows.flatMap(row => {
-    const seen = new Set<number>();
-    return row.questions.filter((label: string) => {
-      const number = parseInt(label, 10); if (seen.has(number)) return false;
-      seen.add(number); return true;
-    }).map((label: string) => ({ id: /^(?:[abc]|c2)$/.test(row.level) ? `${row.level}:${label}` : label,
-      label, key:`ex:${row.pdfId}:${label}`, family:family(row.level), questionKey:`${row.pdfId}:${parseInt(label,10)}`, text:`שאלה ${label}` }));
-  });
-}
-
 function chosen(candidates: Candidate[], count: number, offset = count): string[] {
   const representatives = ['a','b','c'].map(level => {
     const matching = candidates.filter(item=>item.family===level);
@@ -99,16 +86,17 @@ function assertRejected(run: Awaited<ReturnType<typeof request>>, modelCalls = 1
   assert.doesNotMatch(run.body.answer||'',/הושלמה מקומית|הנה בחירה בסיסית/);
 }
 
-for(const [grade,topic] of [[7,'21'],[8,'43']] as const) {
+for(const [grade,topic,legacy] of [[7,'21',false],[8,'43',false],[8,'54',true]] as const) {
   for(const count of [5,10,15]) {
-    test(`G${grade}T${topic}: invalid primary recovers the exact ${count}-plan after one guarded model response`,async()=>{
-      const rows=catalogIndex.filter((row: any)=>row.grade===grade&&row.topicId===topic);
+    test(`${legacy ? 'legacy ' : ''}G${grade}T${topic}: invalid primary recovers the exact ${count}-plan after one guarded model response`,async()=>{
+      const rows=legacy ? legacyTeacherRows(topic) : catalogIndex.filter((row: any)=>row.grade===grade&&row.topicId===topic);
       const input=inputFor(rows,count),model=validModel(input.teacher.candidates,count);
       model.exerciseLabels=input.teacher.candidates.filter(item=>item.family==='a').slice(0,count).map(item=>item.id);
       const run=await request({rows,input,model});assert.equal(run.result.status,200);assertSingleCall(run);
       assertExactModelChoice(run.body,model.exerciseLabelsByCount[String(count)],input.teacher.candidates);
       for(const size of [5,10,15]) assertExactModelChoice(run.body.teacherPlans[String(size)],model.exerciseLabelsByCount[String(size)],input.teacher.candidates);
-      if(grade===8)assert.ok(model.exerciseLabelsByCount[String(count)].some(id=>id.startsWith('c2:')));
+      if(legacy)assert.ok(model.exerciseLabelsByCount[String(count)].some(id=>id.startsWith('c2:')));
+      else for(const id of model.exerciseLabelsByCount[String(count)])assert.match(id,/^[abc]:[0-9a-f]{32}:\d+$/);
     });
   }
 }
@@ -129,7 +117,7 @@ for(const invalid of ['missing','partial','duplicate','unknown','ambiguous','nes
     if(invalid==='partial')model.exerciseLabels.pop();
     if(invalid==='duplicate')model.exerciseLabels[4]=model.exerciseLabels[3];
     if(invalid==='unknown')model.exerciseLabels[4]='c:999';
-    if(invalid==='ambiguous')model.exerciseLabels=model.exerciseLabels.map((id: string)=>id.split(':')[1]);
+    if(invalid==='ambiguous')model.exerciseLabels=model.exerciseLabels.map((id: string)=>id.split(':').at(-1));
     if(invalid==='nested array')model.exerciseLabels[0]=[model.exerciseLabels[0]];
     if(invalid==='extra invalid')model.exerciseLabels.push('PRIVATE_INVALID_PRIMARY_SENTINEL');
     if(invalid==='object')model.exerciseLabels={ids:model.exerciseLabels};

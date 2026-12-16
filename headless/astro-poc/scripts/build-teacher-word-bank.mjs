@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { richXml, tableXml } from '../../../demos/teacher-word-export.js';
+import { buildJuniorWordSheets } from './lib/junior-word-sources.mjs';
 import { verifyWordBankArtifact } from './lib/word-bank-artifact.mjs';
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const root = join(app, '../..'), sourceDir = join(root, 'tools/teacher-word-content/sources');
@@ -92,6 +93,7 @@ export function validateCanonicalWordSource(pdfId, sheet, original, readAsset) {
 // An explicit canonical dependency must not disappear just because its wording
 // does not contain the legacy Hebrew "question N" pattern.
 export function collectRequiredQuestions(question, questions) {
+  const referenceNotes = question.referenceNotes || {};
   const explicit = question.requiredQuestions === undefined ? [] : question.requiredQuestions;
   assert.ok(Array.isArray(explicit), question.id + ': requiredQuestions must be an array');
   for (const n of explicit) {
@@ -102,22 +104,32 @@ export function collectRequiredQuestions(question, questions) {
   }
   const inferred = [question, ...question.items].flatMap(part =>
     [...String(part.text || '').matchAll(/(?:ב|מ|ל)?שאלה\s+(\d+)/g)].map(match => Number(match[1]))
-  ).filter(n => n !== question.q && Object.hasOwn(questions, String(n)));
+  ).filter(n => n !== question.q && Object.hasOwn(questions, String(n)) && !Object.hasOwn(referenceNotes, n));
   return [...new Set([...explicit, ...inferred])];
 }
 
 export function buildTeacherWordBank() {
   const parse = p => JSON.parse(readFileSync(p, 'utf8'));
   const proof = new Map(parse(join(root, 'tools/teacher-word-content/source-proof.json')).map(row => [row.pdfId, row]));
+  // Keep reviewed source files for historical proofs, but never serve a
+  // retired worksheet through a saved selection or an old direct request.
+  const catalog = parse(join(app, 'public/teachers/teacher-catalog.json'));
+  const active = new Set(catalog.grades.flatMap(g => g.topics.flatMap(t => t.sheets.map(s => s.pdfId))));
   const sheets = {};
   for (const name of readdirSync(sourceDir).filter(n => /^[a-f0-9]{32}\.json$/.test(n)).sort()) {
-    const pdfId = name.slice(0, -5), entry = parse(join(sourceDir, name));
+    const pdfId = name.slice(0, -5);
+    if (!active.has(pdfId)) continue;
+    const entry = parse(join(sourceDir, name));
     const source = parse(join(app, 'public/teachers/sheets', name));
     assert.equal(entry.sourceSha256, source.sourceSha256, pdfId + ': stale question source');
     assert.equal(proof.get(pdfId)?.answerPDFSha256, entry.answerSourceSha256, pdfId + ': unverified public answers');
     assert.ok(source.answerSourceSha256 === entry.answerSourceSha256 || source.answerMap.questions.some(q => q.answerDocument?.sha256 === entry.answerSourceSha256), pdfId + ': answers no longer match the print source');
     assert.deepEqual(Object.keys(entry.questions).map(Number).sort((a,b)=>a-b), [...new Set(source.questions.map(q => q.q))].sort((a,b)=>a-b), pdfId + ': whole-question coverage');
     sheets[pdfId] = entry;
+  }
+  for (const [pdfId, sheet] of Object.entries(buildJuniorWordSheets(app, catalog))) {
+    assert.ok(!sheets[pdfId], pdfId + ': duplicate junior Word source');
+    sheets[pdfId] = sheet;
   }
   // These are reviewed transcriptions of the ten explicitly approved repairs.
   // Their neighboring elementary questions remain unavailable until transcribed.
@@ -138,18 +150,28 @@ export function buildTeacherWordBank() {
       url => readFileSync(join(app, 'public', url.slice(1))));
     for (const q of Object.values(sheet.questions)) {
       assert.equal(q.id, pdfId + ':' + q.q);
-      const parts = [...new Set(original.questions.filter(p => p.q === q.q).map(p => p.part).filter(Boolean))];
-      assert.deepEqual(new Set(q.items.map(p => p.label).filter(Boolean)), new Set(parts), q.id + ': subpart coverage');
+      if (original.juniorEdition) {
+        const parts = original.answerMap.questions.find(a => a.q === q.q).parts;
+        assert.deepEqual(q.items.map(p => p.label), parts, q.id + ': junior subpart order');
+        for (const note of Object.values(q.referenceNotes || {})) richXml(note);
+      } else {
+        assert.equal(q.referenceNotes, undefined, q.id + ': unexpected junior notes');
+        const parts = original.questions.filter(p => p.q === q.q).map(p => p.part).filter(Boolean);
+        assert.deepEqual(new Set(q.items.map(p => p.label).filter(Boolean)), new Set(parts), q.id + ': subpart coverage');
+      }
       for (const part of [q, ...q.items]) {
         // Validate the new explicit contract without reinterpreting legacy
         // source tables (some predate the exporter's head/rows contract).
         if (part.table && (part.table.kind !== undefined || part.table.direction !== undefined)) tableXml(part.table);
         if (part !== q) assert.ok(part.answer?.trim(), q.id + ': missing answer');
         for (const text of [part.text, part.answer, part.example?.title, ...(part.example?.lines || []), ...(part.table?.head || []), ...(part.table?.rows?.flat() || [])].filter(Boolean)) richXml(text);
-        if (part.figure) {
-          assert.ok(/^\/(noam-ai\/native\/|teachers\/word-figures\/)/.test(part.figure.url) && !part.figure.url.includes('..'));
-          const path = part.figure.url.startsWith('/noam-ai/') ? join(root, part.figure.url.slice(1)) : join(app, 'public', part.figure.url.slice(1));
-          assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), part.figure.sha256, q.id + ': figure changed');
+        for (const figure of [part.figure, ...(part.figures || [])].filter(Boolean)) {
+          const { url, sha256 } = figure;
+          const section = original.juniorEdition && url === '/noam-ai/section-figures/' + sha256 + '.jpg';
+          assert.ok((section || /^\/(noam-ai\/native\/|teachers\/word-figures\/)/.test(url)) && !url.includes('..'));
+          const base = !original.juniorEdition && url.startsWith('/noam-ai/') ? root : join(app, 'public');
+          const bytes = readFileSync(join(base, url.slice(1)));
+          assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, q.id + ': figure changed');
         }
       }
       q.requiredQuestions = collectRequiredQuestions(q, sheet.questions);

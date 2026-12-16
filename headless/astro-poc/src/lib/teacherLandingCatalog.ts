@@ -1,7 +1,7 @@
 import { loadCatalog } from './catalog/loadCatalog';
 import type { CatalogLevel, CatalogV1 } from './catalog/types';
-import { isPdfOnlyTopic } from '../../../../scripts/lib/base-worksheet-publication.mjs';
-import retiredTeacherLevels from '../data/retired-teacher-landing-levels.json';
+import juniorPdfs from '../data/teacher-junior-pdfs.json';
+import { teacherSources } from './teacherSources.mjs';
 
 export type TeacherLandingLevel = 'a' | 'b' | 'c' | 'all';
 export interface TeacherLandingScope {
@@ -53,15 +53,6 @@ function teacherPath(scope: TeacherLandingScope): string {
   return '/teachers/app?' + params;
 }
 
-function legacyLevels(grade: number, topic: { id: number; levels: CatalogLevel[] }): CatalogLevel[] {
-  if (topic.levels.length) return topic.levels;
-  // Student catalogs no longer list these PDFs. The teacher tool still uses them
-  // until a topic has a full new replacement. See docs/retired-sheets-teacher-gap.md.
-  const rows = (retiredTeacherLevels as Record<string, Array<{ key: CatalogLevel['key']; label: string; pdfId: string }>>)[`${grade}:${topic.id}`];
-  if (!rows?.length) return [];
-  return rows.map(row => ({ key: row.key, label: row.label, pdfId: row.pdfId, labelSource: 'teacher-catalog' }));
-}
-
 function levelChoices(grade: number, topic: number, edition: string, source: CatalogLevel[]): TeacherLandingLevelChoice[] {
   const families = (['a', 'b', 'c'] as const).filter(value =>
     source.some(level => level.key === value || (value === 'c' && level.key === 'c2')));
@@ -80,38 +71,36 @@ function levelChoices(grade: number, topic: number, edition: string, source: Cat
 /**
  * Project the same canonical levels/editions used by buildTeacherCatalog.
  * loadCatalog already merges/validates the publication registry and is shared
- * by existing SSR pages. Do not import the additional 292 KB public teacher
- * snapshot into the worker; tests compare this projection with that snapshot.
+ * by existing SSR pages. The worker needs only the measured junior PDF IDs
+ * in addition to that catalog. Tests compare this projection with the tool.
  */
-export function buildTeacherLandingCatalog(catalog: Pick<CatalogV1, 'grades'>): TeacherLandingCatalog {
+export function buildTeacherLandingCatalog(
+  catalog: Pick<CatalogV1, 'grades'>,
+  measuredIds?: ReadonlySet<string>,
+): TeacherLandingCatalog {
   let catalogEntries = 0;
   const pdfIds = new Set<string>();
   const grades = catalog.grades.map(grade => ({
     grade: grade.grade,
     label: grade.label,
     topics: grade.topics.flatMap(topic => {
-      const levels = legacyLevels(grade.grade, topic);
-      const sources = [
-        ...(isPdfOnlyTopic(topic) || !levels.length ? [] : [{ id: 'legacy', label: 'דפים קודמים', levels }]),
-        ...(topic.editions || []).filter(edition =>
-          edition.status === 'published' && edition.publicationMode !== 'pdf-only').map(edition => ({
-          id: edition.editionId, label: edition.label, levels: edition.levels,
-        })),
-      ];
+      const sources = teacherSources(topic, grade.grade, measuredIds);
       // Files without measured questions are not selectable teacher sources.
       if (!sources.length) return [];
       if (sources.some(source => !source.levels.length)) throw new Error('Empty teacher source: ' + grade.grade + ':' + topic.id);
       const allLevels = sources.flatMap(source => source.levels);
       catalogEntries += allLevels.length;
       allLevels.forEach(level => pdfIds.add(level.pdfId));
-      // PDF-only may be the pupil-facing default without being a teacher-bank
-      // source. Fall back only for that explicit mode; malformed defaults fail.
-      const selectedEdition = topic.editions?.find(edition => edition.editionId === topic.defaultEditionId);
-      const canonicalDefault = selectedEdition?.publicationMode === 'pdf-only'
-        ? 'legacy' : topic.defaultEditionId || 'legacy';
-      if (!sources.some(source => source.id === canonicalDefault)) throw new Error('Unavailable teacher default edition: ' + canonicalDefault);
-      // The existing tool normalizes a single available edition to "all".
-      const defaultEditionId = sources.length === 1 ? 'all' : canonicalDefault;
+      // When the legacy default has been replaced, offer all measured editions.
+      // A student-only default can still fall back to the existing teacher bank.
+      const requested = topic.defaultEditionId || 'legacy';
+      const selectedSource = sources.find(source => source.id === requested);
+      if (!selectedSource && requested !== 'legacy' &&
+          !topic.editions?.some(edition => edition.editionId === requested && edition.publicationMode === 'pdf-only')) {
+        throw new Error('Unavailable teacher default edition: ' + requested);
+      }
+      const defaultEditionId = sources.length === 1 ? 'all'
+        : selectedSource?.id ?? sources.find(source => source.id === 'legacy')?.id ?? 'all';
       const choices = sources.length === 1
         ? [{ id: 'all', label: 'הדפים הקיימים', levels: allLevels }]
         : [{ id: 'all', label: 'כל המהדורות', levels: allLevels }, ...sources];
@@ -145,7 +134,7 @@ export function buildTeacherLandingCatalog(catalog: Pick<CatalogV1, 'grades'>): 
 
 let cached: TeacherLandingCatalog | undefined;
 export function getTeacherLandingCatalog(): TeacherLandingCatalog {
-  return cached ??= buildTeacherLandingCatalog(loadCatalog());
+  return cached ??= buildTeacherLandingCatalog(loadCatalog(), new Set(juniorPdfs));
 }
 
 /** An explicit unavailable edition/level is rejected, never silently replaced. */

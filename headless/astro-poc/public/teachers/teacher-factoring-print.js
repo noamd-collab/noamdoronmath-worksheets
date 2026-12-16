@@ -2,7 +2,7 @@ import { dismissTeacherHumanVerification, requestTeacherHumanVerification } from
 import { replaceWizardScopeUrl, wizardPrefillFromSearch } from './wizard-prefill.js?v=20261130-teacher-scope-url';
 import { expandToWholeQuestionKeys, groupWholeQuestions, mulberry32, pickWholeQuestions, randomSeed } from './teacher-question-pick.js';
 import { PICK_HEADING, SECTION_KINDS, needsSectionHeadings, pointsLabel, scoreLabel, sectionKind, sectionTitle, testPoints, TEST_TOTAL_POINTS } from './teacher-page-sections.js?v=20261103-add-topic-button';
-import { buildTeacherReview, renderTeacherReview, renderTeacherPageCount } from './teacher-review-summary.js?v=20261103-page-count';
+import { buildTeacherReview, renderTeacherReview, renderTeacherPageCount } from './teacher-review-summary.js?v=20261216-junior';
 
 /* Teacher picker for every catalog sheet, grades 1–9.
    Choose complete source questions across topic and level sheets.
@@ -469,7 +469,7 @@ async function pickWithAi(rawCount) {
       candidates: planOrder(groups, state.scenario, state.style).map((group) => ({
         id: (/^(?:[abc]|c2)$/.test(String(group.source && group.source.level)) ? group.source.level + ':' + (group.source.editionId ? group.source.pdfId + ':' : '') : '') + group.parts[0].id,
         label: group.parts[0].id,
-        text: [QUESTION_ROLES[group.role], group.source.levelLabel, group.source.editionLabel, 'שאלה ' + group.q, group.keys.length + ' סעיפים'].filter(Boolean).join(' · ').slice(0, 80),
+        text: [QUESTION_ROLES[group.role], group.source.levelLabel, group.source.editionLabel, 'שאלה ' + group.q, (group.parts[0].wholeParts?.length || group.keys.length) + ' סעיפים'].filter(Boolean).join(' · ').slice(0, 80),
       })),
     },
   };
@@ -589,7 +589,9 @@ async function pickWithAi(rawCount) {
   state.expanded = true;
   if (selectionKey() !== before) clearPreparedPrint();
   render();
-  const what = `${pickedGroups.length} שאלות (${finalPicked.length} סעיפים)`;
+  const partCount = groups.filter(group => pickedGroups.includes(group.key))
+    .reduce((sum, group) => sum + (group.parts[0].wholeParts?.length || group.keys.length), 0);
+  const what = `${pickedGroups.length} שאלות (${partCount} סעיפים)`;
   const modelCount = pickedGroups.filter((key) => modelKeys.has(key)).length;
   const outcome = modelCount === pickedGroups.length
     ? `נבחרו ${what} עם AI.`
@@ -1019,7 +1021,7 @@ function thumbAria(question) {
 
 function questionCard(group, picked) {
   group = questionPreviewGroup(group);
-  const parts = [...new Set(group.parts.map((question) => question.part || String(question.id).replace(/^\d+/, '')).filter(Boolean))];
+  const parts = group.parts[0].wholeParts || [...new Set(group.parts.map((question) => question.part || String(question.id).replace(/^\d+/, '')).filter(Boolean))];
   const partsText = parts.length > 1 ? `${parts.length} סעיפים (${parts.join(', ')})` : (parts.length === 1 ? 'סעיף אחד' : 'בלי סעיפים');
   const pages = Array.from(new Set(group.parts.flatMap((question) => [question.page, ...(question.rows || []).map((row) => row.page || question.page)]).filter(Boolean))).sort((a, b) => a - b);
   const pageText = pages.length > 1 ? `עמודים ${pages[0]}–${pages[pages.length - 1]}` : (pages.length ? `עמוד ${pages[0]}` : '');
@@ -2067,7 +2069,8 @@ function wholeQuestionSlices(chosen) {
       const key = [block, page, box.x, box.y, box.w, box.h].join(':');
       if (seen.has(key)) return;
       seen.add(key);
-      slices.push({ page, box: { ...box }, gap: 8, block, kind: 'row', pdfId: source.pdfId });
+      slices.push({ page, box: { ...box }, gap: 8, block, kind: 'row', pdfId: source.pdfId,
+        ...(source.juniorEdition ? { questionPage: question.page } : {}) });
     });
   });
   return slices;
@@ -2276,6 +2279,17 @@ function packShort(measured, options) {
   for (const block of blocks) {
     const limit = sheetContentLimit(1, false);
     const measuredLimit = sheetContentLimit(0, true);
+    // Junior PDF rows are complete bands. Keep a shared heading with the
+    // numbered question and split an oversized exercise only at an original
+    // continuation page, when both sides contain substantial content.
+    const continuation = block.items.findIndex(({ slice }) => Number.isInteger(slice.questionPage) && slice.page > slice.questionPage);
+    if (continuation > 0 && contentHeight(block.items) > measuredLimit / 0.85) {
+      const chunks = [block.items.slice(0, continuation), block.items.slice(continuation)];
+      if (chunks.every(items => contentHeight(items.filter(item => item.slice.kind === 'row')) >= limit * 0.4)) {
+        chunks.forEach(items => packedBlocks.push({ id: block.id, items }));
+        continue;
+      }
+    }
     if (!(options && options.answers) && block.items.some(item => item.slice.geometryContract === 'measured-v1')
       && contentHeight(block.items) > measuredLimit / 0.85) {
       // Continue only between complete measured fragments. Repeat the measured
@@ -3045,7 +3059,7 @@ async function answerMeasured(groups, options = {}) {
       page: crops[0].page, pdfId: group.source.pdfId, gap: 12,
       kind: 'answer-heading', block: 'answer:' + firstKey,
       label: 'תשובות לשאלות שנבחרו',
-      note: group.source.geometryContract === 'measured-v1' ? measuredSourceDescription(group.source, options)
+      note: group.source.geometryContract === 'measured-v1' || group.source.juniorEdition ? measuredSourceDescription(group.source, options)
         : [group.source.topic || group.source.title, options.showLevel !== false ? levelPrintName(group.source.level, group.source.levelLabel) : ''].filter(Boolean).join(' · '),
     });
     const labeled = new Set();
@@ -3108,7 +3122,12 @@ async function paintAllShort(root, chosen, blocks, options = {}) {
         note: test ? `${points[sectionIndex].length} שאלות · ${sectionTotal} נק׳ מתוך ${TEST_TOTAL_POINTS} בדף` : '',
       });
     }
-    if (options.showLevel !== false && question.source.level !== lastLevel) {
+    if (question.source.juniorEdition && printOptions.sourceLabels.get(question.source.pdfId)) {
+      // Two editions can have the same level and question number. Repeat the
+      // source identifier used in the answer appendix even with levels hidden.
+      slices.push({ page: part[0].page, pdfId: question.source.pdfId, block: part[0].block, gap: 8,
+        kind: 'points', label: measuredSourceDescription(question.source, printOptions) });
+    } else if (options.showLevel !== false && question.source.level !== lastLevel) {
       slices.push({
         page: part[0].page,
         pdfId: question.source.pdfId,
@@ -3239,7 +3258,8 @@ async function resolveChosen() {
 function wordFigureCount(questions) {
   // Same key as appendContent in teacher-word-export.js: one image per figure per question.
   return questions.reduce((sum, question) => sum + new Set([question, ...(question.items || [])]
-    .filter((part) => part.figure).map((part) => part.figure.binding?.figureId || part.figure.url)).size, 0);
+    .flatMap(part => [part.figure, ...(part.figures || [])])
+    .filter(Boolean).map(figure => figure.binding?.figureId || figure.url)).size, 0);
 }
 function wordElapsedLabel(seconds) {
   if (seconds < 2) return '';
@@ -3403,11 +3423,12 @@ async function prepareWordDownload(job) {
       }
       throw new Error('WORD_REQUEST');
     }
-    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261205-long-export');
+    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261216-junior-editable');
     if (signal.aborted) throw signal.reason;
     const questions = result.questions.map((question) => {
       const meta = byPdf.get(String(question.id).split(':')[0]);
-      return meta?.editionLabel ? { ...question, editionLabel: meta.editionLabel } : question;
+      // Junior bank labels already omit redundant titles and the PDF suffix.
+      return meta?.editionLabel && !meta.juniorEdition ? { ...question, editionLabel: meta.editionLabel } : question;
     });
     const figureTotal = wordFigureCount(questions);
     let figuresReady = 0;
@@ -3681,6 +3702,9 @@ async function loadExerciseSheet(pdfId) {
     source.title = source.title || meta.title;
   }
   source.questions.forEach((question) => {
+    // A junior entry represents one complete printed question. The checked
+    // answer map records its actual subparts without splitting the crop.
+    if (source.juniorEdition) question.wholeParts = source.answerMap.questions.find(item => item.q === question.q)?.parts;
     question.source = source;
     library.set(exKey(source.pdfId, question.id), question);
   });
@@ -3770,12 +3794,13 @@ function applyWizard() {
   $('wizard-next').textContent = step === 'pick' ? 'אל הדף' : 'המשך';
   const selectedKeys = allSelectedKeys();
   const selectedQuestionCount = blockQuestionCount(selectedKeys);
+  const selectedPartCount = selectedKeys.reduce((sum, key) => sum + (library.get(key)?.wholeParts?.length || 1), 0);
   $('wizard-next').disabled = wizardNavigating || (step === 'pick' && (!selectedKeys.length || aiPickPending > 0));
   const nextCta = $('wizard-next-cta');
   if (nextCta && nextCta.classList) nextCta.classList.toggle('cta-on', step === 'pick' && !$('wizard-next').hidden && !$('wizard-next').disabled);
   const selectionSummary = $('wizard-selection-summary');
   if (selectionSummary) selectionSummary.textContent = selectedKeys.length
-    ? `${selectedQuestionCount === 1 ? 'שאלה אחת' : selectedQuestionCount + ' שאלות'} · ${selectedKeys.length === 1 ? 'סעיף אחד' : selectedKeys.length + ' סעיפים'}`
+    ? `${selectedQuestionCount === 1 ? 'שאלה אחת' : selectedQuestionCount + ' שאלות'} · ${selectedPartCount === 1 ? 'סעיף אחד' : selectedPartCount + ' סעיפים'}`
     : 'עדיין לא נבחרו שאלות';
   const anchor = $('wizard-bar');
   if (stepChanged && anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'start', inline: 'nearest' });
@@ -4135,7 +4160,7 @@ async function start() {
     appBound = true;
   }
   try {
-    const response = await fetch(CATALOG_URL);
+    const response = await fetch(CATALOG_URL, { cache: 'no-cache' });
     if (!response.ok) throw new Error('CATALOG');
     CATALOG = await response.json();
     indexCatalog();

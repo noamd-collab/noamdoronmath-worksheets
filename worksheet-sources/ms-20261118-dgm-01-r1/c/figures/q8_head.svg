@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 171.87" width="152" height="171.87">
+<g data-layer="wedges">
+<path id="e0001" d="M 76 95.87 L 76 23.87 A 72 72 0 0 1 144.48 73.62 A 72 72 0 0 1 118.32 154.12 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qh:a"/>
+<path id="e0002" d="M 76 95.87 L 118.32 154.12 A 72 72 0 0 1 53.75 164.34 A 72 72 0 0 1 7.52 118.12 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qh:b"/>
+<path id="e0003" d="M 76 95.87 L 7.52 118.12 A 72 72 0 0 1 33.68 37.62 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qh:c"/>
+<path id="e0004" d="M 76 95.87 L 33.68 37.62 A 72 72 0 0 1 76 23.87 Z" fill="#b3b3b3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qh:d"/>
+</g>
+<g data-layer="lines">
+<circle id="e0005" cx="76" cy="95.87" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qh"/>
+<path id="e0006" d="M 59.98 46.56 L 49.93 15.64" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" data-pie="leader" data-for="sector:qh:d"/>
+</g>
+<g data-layer="labels">
+<text id="e0007" x="117.09" y="82.48" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qh:a">הלועפ</text>
+<text id="e0008" x="117.09" y="93.1" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qh:a">40%</text>
+<text id="e0009" x="62.65" y="134.83" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qh:b">הידמוק</text>
+<text id="e0010" x="62.65" y="147.86" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qh:b">30%</text>
+<text id="e0011" x="34.91" y="81.59" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qh:c">המרד</text>
+<text id="e0012" x="34.91" y="92.22" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qh:c">20%</text>
+<text id="e0013" x="47.88" y="13.63" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qh:d">היצמינא</text>
+</g>
+</svg>

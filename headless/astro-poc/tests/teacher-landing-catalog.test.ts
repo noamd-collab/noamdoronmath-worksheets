@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
+import { studentFacingEditions } from '../src/lib/catalog/editions';
+import juniorPdfs from '../src/data/teacher-junior-pdfs.json';
+import retired from '../src/data/retired-junior-worksheet-redirects.json';
 import {
   buildTeacherLandingCatalog, getTeacherLandingCatalog, getTeacherLandingPickerData, getTeacherLandingScope,
 } from '../src/lib/teacherLandingCatalog';
@@ -13,6 +16,7 @@ const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf
 const teacher = JSON.parse(read('../public/teachers/teacher-catalog.json'));
 const raw = JSON.parse(read('../src/data/catalog.v1.json'));
 const registry = JSON.parse(read('../../catalog/worksheet-editions.v1.json'));
+const measured = new Set(juniorPdfs);
 const projection = getTeacherLandingCatalog();
 
 // Execute the existing tool's filter, rather than reimplementing the projection
@@ -26,14 +30,38 @@ const toolSheets = new Function('topic', 'state',
 
 test('landing follows every source grade/topic in order without mutating the canonical catalog', () => {
   const source = loadCatalog(), before = JSON.stringify(source);
-  assert.deepEqual(buildTeacherLandingCatalog(source), projection);
+  assert.deepEqual(buildTeacherLandingCatalog(source, measured), projection);
   assert.equal(JSON.stringify(source), before);
   assert.deepEqual(projection.grades.map(grade => ({ grade: grade.grade, label: grade.label,
     topics: grade.topics.map(topic => ({ id: topic.id, title: topic.title })) })),
   teacher.grades.map((grade: any) => ({ grade: grade.grade, label: grade.label,
     topics: grade.topics.map((topic: any) => ({ id: topic.id, title: topic.title })) })));
-  assert.deepEqual(projection.counts, { grades: 9, topics: 332, catalogEntries: 985,
-    uniquePdfIds: 951, validScopes: 1329, topicsWithPublishedDefaultEdition: 5 });
+  assert.deepEqual(projection.counts, { grades: 9, topics: 332, catalogEntries: 1107,
+    uniquePdfIds: 1104, validScopes: 1598, topicsWithPublishedDefaultEdition: 5 });
+});
+
+test('all 158 replacements follow the same student topics and levels even after the retired rows are removed', () => {
+  const catalog = structuredClone(loadCatalog());
+  const current = new Set<string>();
+  let switched = 0;
+  for (const { grade, topics } of catalog.grades) for (const topic of topics) {
+    if (grade < 7 || (topic.levels.length && !topic.levels.some(level => Object.hasOwn(retired, level.pdfId)))) continue;
+    const levels = studentFacingEditions(topic, grade).flatMap(edition => edition.levels);
+    const input = { grade, topic: topic.id };
+    for (const level of ['a', 'b', 'c', 'all']) {
+      const expected = levels.filter(row => level === 'all' || row.key === level).map(row => row.pdfId);
+      assert.ok(expected.length);
+      assert.deepEqual(getTeacherLandingScope({ ...input, level })?.pdfIds, expected, `${grade}:${topic.id}:${level}`);
+    }
+    assert.equal(getTeacherLandingScope({ ...input, edition: 'legacy' }), null);
+    levels.forEach(level => current.add(level.pdfId));
+    topic.levels = topic.levels.filter(level => !Object.hasOwn(retired, level.pdfId));
+    switched++;
+  }
+  assert.equal(switched, 158);
+  assert.equal(current.size, 576);
+  assert.deepEqual(measured, current);
+  assert.deepEqual(buildTeacherLandingCatalog(catalog, measured), projection);
 });
 
 test('all emitted scopes round-trip and select exactly the actual teacher-tool PDFs', () => {
@@ -53,6 +81,7 @@ test('all emitted scopes round-trip and select exactly the actual teacher-tool P
       assert.equal(parsed.edition, edition.id);
       const actual = toolSheets(source, { level: parsed.level, edition: parsed.edition });
       assert.ok(actual.length > 0, level.teacherPath);
+      assert.ok(level.pdfIds.every(id => !Object.hasOwn(retired, id)), level.teacherPath);
       assert.deepEqual(level.pdfIds, [...new Set(actual.map((sheet: any) => sheet.pdfId))], level.teacherPath);
       assert.deepEqual(getTeacherLandingScope({ grade: grade.grade, topic: topic.id, level: level.value, edition: edition.id }),
         { grade: grade.grade, topic: topic.id, level: level.value, edition: edition.id,
@@ -77,26 +106,26 @@ test('published canonical defaults resolve exclusively to their own sources, inc
   assert.deepEqual(getTeacherLandingScope(projection.defaultScope)?.pdfIds, ['3d7563584d774bf5958dc6a37ef7e210']);
 });
 
-test('single sheets and c2 sources use only the levels accepted by the actual tool', () => {
-  let single = 0, enrichment = 0;
-  for (const grade of teacher.grades) for (const topic of grade.topics) {
-    if (topic.sheets.every((sheet: any) => sheet.level === 'one')) {
-      const shown = projection.grades.find(row => row.grade === grade.grade)!.topics.find(row => row.id === topic.id)!;
-      assert.deepEqual(shown.editions[0].levels.map(level => level.value), ['all']);
-      assert.equal(shown.editions[0].levels[0].label, topic.sheets[0].levelLabel);
-      assert.equal(getTeacherLandingScope({ grade: grade.grade, topic: topic.id })?.level, 'all');
-      assert.equal(getTeacherLandingScope({ grade: grade.grade, topic: topic.id, level: 'a' }), null);
-      single++;
-    }
-    if (topic.sheets.some((sheet: any) => sheet.level === 'c2')) {
-      const scope = getTeacherLandingScope({ grade: grade.grade, topic: topic.id, level: 'c' });
-      assert.deepEqual(scope?.pdfIds, topic.sheets.filter((sheet: any) => ['c', 'c2'].includes(sheet.level)).map((sheet: any) => sheet.pdfId));
-      assert.equal(getTeacherLandingScope({ grade: grade.grade, topic: topic.id, level: 'c2' }), null);
-      enrichment++;
-    }
-  }
-  assert.equal(single, 11);
-  assert.equal(enrichment, 2);
+test('missing or partially measured replacements preserve single-sheet and c2 fallback choices', () => {
+  const grade = structuredClone(loadCatalog().grades.find(row => row.grade === 7)!);
+  const topic = grade.topics.find(row => row.id === 8)!;
+  const [a, b, c] = grade.topics.find(row => row.id === 15)!.levels;
+  const input = { grade: grade.grade, topic: topic.id };
+  const partial = new Set([topic.editions![0].levels[0].pdfId]);
+  const build = () => buildTeacherLandingCatalog({ grades: [{ ...grade, topics: [topic] }] }, partial);
+  topic.levels = [{ ...a, key: 'one', label: 'דף תרגול' }];
+  const single = build();
+  const shown = single.grades[0].topics[0];
+  assert.deepEqual(shown.editions[0].levels.map(level => level.value), ['all']);
+  assert.equal(shown.editions[0].levels[0].label, topic.levels[0].label);
+  assert.deepEqual(getTeacherLandingScope(input, single)?.pdfIds, [a.pdfId]);
+  assert.equal(getTeacherLandingScope({ ...input, level: 'a' }, single), null);
+
+  delete topic.editions;
+  topic.levels = [c, { ...b, key: 'c2' }];
+  const fallback = build();
+  assert.deepEqual(getTeacherLandingScope({ ...input, level: 'c' }, fallback)?.pdfIds, [c.pdfId, b.pdfId]);
+  assert.equal(getTeacherLandingScope({ ...input, level: 'c2' }, fallback), null);
 });
 
 test('publication, withdrawal and nondefault editions follow the existing registry merger', () => {

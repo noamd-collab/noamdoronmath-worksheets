@@ -1,0 +1,55 @@
+{
+ "dialect": "wspec-pie-svg/1",
+ "display_items": [
+  {
+   "elements": [
+    "e0001"
+   ],
+   "id": "d001",
+   "role": "build_circle",
+   "source": {
+    "entity": "bcirc:qc"
+   }
+  },
+  {
+   "elements": [
+    "e0002"
+   ],
+   "id": "d002",
+   "role": "center_dot",
+   "source": {
+    "entity": "bcirc:qc"
+   }
+  }
+ ],
+ "elements": {
+  "e0001": {
+   "item": "d001",
+   "tag": "circle"
+  },
+  "e0002": {
+   "item": "d002",
+   "tag": "circle"
+  }
+ },
+ "engine": "wspec-render-pie/1.0.0",
+ "family": "pie_chart",
+ "figure": "q3_head",
+ "objects": {
+  "bcirc:qc": {
+   "kind": "build_circle",
+   "parts": [
+    {
+     "element": "e0001",
+     "span": "whole"
+    },
+    {
+     "element": "e0002",
+     "span": "whole"
+    }
+   ]
+  }
+ },
+ "public_hash": "2832cde661d327b50b95488a3909b965108ff19595bc4b3946ce3508b2cac516",
+ "settings_hash": "5a218d9377e4db6f28a294fc1c255197f28c7e5e2b411b16d42884a0224fb399"
+}

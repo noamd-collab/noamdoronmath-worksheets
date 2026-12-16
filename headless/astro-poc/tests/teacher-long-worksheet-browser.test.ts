@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import puppeteer from 'puppeteer-core';
 import { longWorksheet } from './fixtures/teacherLongWorksheet';
 import { resolveTestBrowser } from './helpers/chromium';
@@ -14,7 +14,7 @@ import { unzipStored } from './helpers/teacherWordZip';
 const require = createRequire(import.meta.url);
 const publicDir = new URL('../public/', import.meta.url);
 
-test('the teacher can print and save 100 questions across two topics with 40 figures', { timeout: 90_000 }, async t => {
+async function openWizardFixture(t: TestContext) {
   const { groups, catalog, pdfs, figures, markerColors } = longWorksheet();
   const wizard = await readFile(new URL('../src/teacher-pages/wizard.html', import.meta.url), 'utf8');
   // Serve the production wizard and modules, supplying installed PDF.js and its worker
@@ -26,6 +26,7 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
     return '';
   });
   const selected: string[] = [];
+  const wordSelections: unknown[] = [];
   let active = 0, peak = 0, requested = 0;
   let resume!: () => void;
   const figuresReady = new Promise<void>(resolve => { resume = resolve; });
@@ -46,6 +47,9 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
       if (path.startsWith('/teachers/sheets/')) return json(groups.find(g => path.includes(g.sheet.pdfId))?.sheet);
       if (path === '/api/teacherQuestionManifest') return json(groups.find(g => g.sheet.pdfId === url.searchParams.get('pdfId'))?.manifest);
       if (pdfs.has(path)) return res.writeHead(200, { 'content-type': 'application/pdf' }).end(pdfs.get(path));
+      if (/^\/noam-ai\/section-figures\/[a-f0-9]{64}\.jpg$/.test(path)) {
+        return res.writeHead(200, { 'content-type': 'image/jpeg' }).end(await readFile(new URL(path.slice(1), publicDir)));
+      }
       if (figures.has(path)) {
         active++; requested++; peak = Math.max(peak, active);
         if (active >= 2) firstPair();
@@ -57,6 +61,7 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
         let body = '';
         for await (const part of req) body += part;
         const { selection } = JSON.parse(body) as { selection: { pdfId: string; q: number }[] };
+        wordSelections.push(selection);
         return json({ questions: selection.map(({ pdfId, q }) => {
           const question = groups.find(g => g.sheet.pdfId === pdfId)!.words[q - 1];
           selected.push(question.id);
@@ -95,7 +100,74 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
       }
     });
   });
-  await page.goto(origin + '/teachers/app?grade=9&topic=2&level=a');
+  return { groups, catalog, markerColors, page, browser, errors, workers, directory, selected, wordSelections, figuresStarted, resume,
+    get peak() { return peak; }, get requested() { return requested; },
+    open: () => page.goto(origin + '/teachers/app?grade=9&topic=2&level=a') };
+}
+
+test('junior Word download uses the selected PDF identity and emits editable text and Office Math, with optional answers', async t => {
+  const { page, groups, catalog, open, wordSelections, errors } = await openWizardFixture(t);
+  const { topicId, sheet, manifest, words } = groups[0];
+  const editionLabel = 'דפים חדשים';
+  const binding = { juniorEdition: true, editionId: 'current', editionLabel: editionLabel + ' · PDF', expectedSha256: sheet.sourceSha256 };
+  Object.assign(catalog.grades[0].topics[0].sheets[0], binding);
+  Object.assign(sheet, binding, { topicId, wholeQuestionGeometry: true, exercisePageCount: 5, answerStartPage: 6 });
+  sheet.questions.forEach((q, i) => Object.assign(q, { rows: manifest.exercises[i].crops }));
+  Object.assign(sheet.answerMap.questions[0], { parts: ['א', 'ב', 'ג'] });
+  Object.assign(words[0], {
+    text: 'חשבו את ערכי הביטויים', figure: undefined, editionLabel,
+    items: [
+      { label: 'א', text: '$2 + 3$', answer: '$5$' },
+      { label: 'ב', text: '$4^2$', answer: '$16$' },
+      { label: 'ג', text: '$\\f{8}{2}$', answer: '$4$' },
+    ],
+  });
+  await page.setViewport({ width: 390, height: 844 });
+  await open();
+  await page.waitForSelector('input[data-whole-question]');
+  await page.click('input[data-whole-question]');
+  assert.match(await page.$eval('#wizard-selection-summary', el => el.textContent), /שאלה אחת · 3 סעיפים/);
+  await page.click('#wizard-next');
+  const download = '#wizard-result [data-word-download]';
+  const save = '#wizard-result [data-word-status] a[download]';
+  for (const answers of [true, false]) {
+    if (!answers) await page.click('#print-include-answers');
+    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#wizard-print')?.disabled);
+    assert.match(await page.$eval('#wizard-review-content', el => el.textContent), /3 סעיפים/);
+    assert.match(await page.$eval(download, el => el.textContent), /ל־Word לעריכה/);
+    await page.click(download);
+    await page.waitForSelector(save, { visible: true });
+    const result = await page.$eval(save, async el => {
+      const blob = await (await fetch((el as HTMLAnchorElement).href)).blob();
+      const docx = await new Promise<string>(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.readAsDataURL(blob);
+      });
+      return { docx, printPages: document.querySelectorAll('#print-area .crop-sheet canvas').length };
+    });
+    const bytes = Buffer.from(result.docx, 'base64');
+    const parts = unzipStored(bytes);
+    assert.equal(result.printPages, answers ? 2 : 1);
+    assert.equal(Object.keys(parts).filter(key => key.startsWith('word/media/')).length, 0);
+    const xml = parts['word/document.xml'];
+    assert.ok(xml.includes(words[0].text) && xml.includes(editionLabel));
+    assert.ok(!xml.includes(binding.editionLabel), 'keep the bank’s shorter edition label');
+    assert.ok(!xml.includes(words[1].text));
+    assert.equal((xml.match(/<m:oMath>/g) || []).length, answers ? 6 : 3);
+    assert.ok(xml.includes('<m:f>') && xml.includes('<m:sSup>'));
+    assert.equal(xml.includes('תשובות סופיות'), answers);
+    assert.equal(xml.includes('<w:pageBreakBefore/>'), answers);
+    assert.deepEqual(wordSelections.shift(), [{ pdfId: sheet.pdfId, q: 1, sourceSha256: sheet.sourceSha256 }]);
+    assert.equal(wordSelections.length, 0);
+    assert.deepEqual(errors, []);
+  }
+});
+
+test('the teacher can print and save 100 questions across two topics with 40 figures', { timeout: 90_000 }, async t => {
+  const fixture = await openWizardFixture(t);
+  const { groups, markerColors, page, browser, errors, workers, directory, selected, figuresStarted, resume } = fixture;
+  await fixture.open();
   for (const [index, { sheet }] of groups.entries()) {
     if (index) {
       await page.click('#add-topic');
@@ -129,8 +201,8 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
   resume();
   await page.waitForSelector(result, { visible: true });
   await page.waitForSelector('body[data-printed="yes"][data-automatic-blocked="yes"]');
-  assert.equal(requested, 40);
-  assert.ok(peak >= 2 && peak <= 4, 'bounded parallel figure requests');
+  assert.equal(fixture.requested, 40);
+  assert.ok(fixture.peak >= 2 && fixture.peak <= 4, 'bounded parallel figure requests');
   assert.deepEqual(selected, groups.flatMap(g => g.words.map(q => q.id)));
   assert.ok(workers.some(url => url.includes('teacher-word-export.js')), 'Word is built by its worker');
 
@@ -188,4 +260,22 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
   assert.deepEqual(new Set(output.found), new Set(markerColors), 'all 100 exercises and 100 answers survived printing');
   assert.deepEqual(errors, []);
   t.diagnostic(`${numberOfPages} A4 pages retained ${output.found.length} source crops, DOCX retained 40 figures`);
+});
+
+test('a tall junior diagram loads in a background tab and is encoded as a proportional PNG', async t => {
+  const { page, browser, open } = await openWizardFixture(t);
+  await open();
+  const other = await browser.newPage();
+  await other.bringToFront();
+  const result = await page.evaluate(async sha256 => {
+    const moduleUrl = '/teachers/teacher-word-export.js';
+    const { loadWordFigure } = await import(moduleUrl);
+    const url = '/noam-ai/section-figures/' + sha256 + '.jpg';
+    const { bytes, width, height } = await loadWordFigure({ url, sha256, displayWidthPx: 480 });
+    const invalid = await loadWordFigure({ url, sha256: '0'.repeat(64) }).then(() => '', (e: Error) => e.message);
+    return { signature: Array.from(bytes.slice(0, 8)), width, height, invalid };
+  }, 'cdc8f6462874bb1304cccae0243aae4ceaec63132042d97c0518077832c53d52');
+  assert.deepEqual(result.signature, [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(result.invalid, 'WORD_FIGURE_SOURCE');
+  assert.ok(result.height < 700 && Math.abs(result.width / result.height - 353 / 829) < 0.001);
 });

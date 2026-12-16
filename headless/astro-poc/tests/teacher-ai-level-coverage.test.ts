@@ -1,20 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { candidatesFor as anchors, legacyTeacherRows } from './fixtures/teacherAiCandidates';
 import { handleNoamSiteCompanion } from '../../../noam-ai/site-companion/endpoint.js';
 import { classifierRequestBody, parseClassifier, selectTeacherPicks, selectTeacherPlans } from '../../../noam-ai/site-companion/teacher-pick.js';
 
 const index = JSON.parse(readFileSync(new URL('../src/data/teacher-pick-index.json', import.meta.url), 'utf8'));
-const family = (level: string) => level === 'c2' ? 'c' : level;
-function anchors(rows: any[]) {
-  return rows.flatMap(row => {
-    const seen = new Set<number>();
-    return row.questions.filter((label: string) => {
-      const number = parseInt(label, 10); if (seen.has(number)) return false; seen.add(number); return true;
-    }).map((label: string) => ({ id: /^(?:[abc]|c2)$/.test(row.level) ? `${row.level}:${label}` : label,
-      label, family: family(row.level), key: `ex:${row.pdfId}:${label}`, text: `שאלה ${label}` }));
-  });
-}
 function inputFor(rows: any[], count = 5, candidates = anchors(rows)) {
   return { message: `בחר ${count} שאלות`, page: { kind: 'teachers', path: '/teachers', title: 'למורים' },
     teacher: { grade: String(rows[0].grade), topic: String(rows[0].topicId), level: 'all', count,
@@ -110,7 +101,7 @@ test('every cached count is checked independently and an all-a plan is omitted',
 test('partial, duplicate, ambiguous and duplicate-whole-question primary choices cannot be locally repaired', () => {
   const rows = ['a', 'b', 'c'].map((level, i) => ({ grade: 3, topicId: '11', band: 'elementary', level, pdfId: String(i + 1).repeat(32), questions: ['1א', '1ב', '2א', '3א', '4א'] }));
   const input = inputFor(rows);
-  input.teacher.candidates.push({ id: 'a:1ב', label: '1ב', family: 'a', key: `ex:${rows[0].pdfId}:1ב`, text: 'אותה שאלה' });
+  input.teacher.candidates.push({ questionKey: input.teacher.candidates[0].questionKey, id: 'a:1ב', label: '1ב', family: 'a', key: `ex:${rows[0].pdfId}:1ב`, text: 'אותה שאלה' });
   for (const labels of [
     ['a:1א', 'b:1א', 'c:1א'],
     ['a:1א', 'b:1א', 'c:1א', 'a:2א', 'a:2א'],
@@ -134,7 +125,7 @@ test('excluded or exhausted families are not required; invented candidates rejec
     assert.equal(primary.selectionSource, 'classifier'); assertCoverage(primary.modelExerciseIds, candidates);
     const plans = selectTeacherPlans(index, input, classified, 'offline-model');
     for (const count of [5, 10, 15]) assertCoverage(plans[count].modelExerciseIds, candidates);
-    input.teacher.candidates.push({ id: 'c:999', label: '999', family: 'c', key: 'invented', text: 'not available' });
+    input.teacher.candidates.push({ questionKey: 'invented:999', id: 'c:999', label: '999', family: 'c', key: 'invented', text: 'not available' });
     assert.deepEqual(selectTeacherPicks(index, input, classified).exerciseIds, []);
     assert.deepEqual(selectTeacherPlans(index, input, classified, 'offline-model'), {});
   }
@@ -154,13 +145,14 @@ test('an explicit empty or invalid candidate list cannot reopen excluded catalog
 });
 
 for (const topic of ['43', '54']) {
-  test(`G8T${topic}: c2 satisfies the c family without selecting from both excellence sources`, () => {
-    const rows = index.filter((row: any) => row.grade === 8 && row.topicId === topic);
+  test(`legacy G8T${topic}: c2 satisfies the c family without selecting from both excellence sources`, () => {
+    const rows = legacyTeacherRows(topic);
     const candidates = anchors(rows).filter(candidate => !candidate.id.startsWith('c:'));
+    assert.ok(candidates.some(item => item.id.startsWith('c2:')));
     const input = inputFor(rows, 5, candidates), classified = parseClassifier(JSON.stringify(modelFor(candidates)));
-    const primary = selectTeacherPicks(index, input, classified);
+    const primary = selectTeacherPicks(rows, input, classified);
     assert.equal(primary.selectionSource, 'classifier'); assertCoverage(primary.modelExerciseIds, candidates);
-    const plans = selectTeacherPlans(index, input, classified, 'offline-model');
+    const plans = selectTeacherPlans(rows, input, classified, 'offline-model');
     for (const count of [5, 10, 15]) assertCoverage(plans[count].modelExerciseIds, candidates);
   });
 }

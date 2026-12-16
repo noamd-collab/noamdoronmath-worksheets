@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222.46 181.86" width="222.46" height="181.86">
+<g data-layer="wedges">
+<path id="e0001" d="M 146.45 105.85 L 146.45 33.85 A 72 72 0 0 1 204.7 63.53 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:ql:a"/>
+<path id="e0002" d="M 146.45 105.85 L 204.7 63.53 A 72 72 0 0 1 188.77 164.1 A 72 72 0 0 1 88.21 148.17 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:ql:b"/>
+<path id="e0003" d="M 146.45 105.85 L 88.21 148.17 A 72 72 0 0 1 104.13 47.61 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:ql:c"/>
+<path id="e0004" d="M 146.45 105.85 L 104.13 47.61 A 72 72 0 0 1 146.45 33.85 Z" fill="#b3b3b3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:ql:d"/>
+</g>
+<g data-layer="lines">
+<circle id="e0005" cx="146.45" cy="105.85" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:ql"/>
+<path id="e0006" d="M 169.99 59.66 L 186.73 31.87" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" data-pie="leader" data-for="sector:ql:a"/>
+<path id="e0007" d="M 95.25 97.74 L 62.32 89.58" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" data-pie="leader" data-for="sector:ql:c"/>
+<path id="e0008" d="M 130.43 56.55 L 118.87 26.11" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" data-pie="leader" data-for="sector:ql:d"/>
+</g>
+<g data-layer="labels">
+<text id="e0009" x="190.04" y="19.39" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:ql:a">םימי ינש</text>
+<text id="e0010" x="190.04" y="30.02" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:ql:a">54°</text>
+<text id="e0011" x="167.61" y="134.94" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:ql:b">םימי השולש</text>
+<text id="e0012" x="167.61" y="145.56" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:ql:b">180°</text>
+<text id="e0013" x="36.82" y="87.57" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:ql:c">םימי העברא</text>
+<text id="e0014" x="36.82" y="98.19" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:ql:c">90°</text>
+<text id="e0015" x="116.79" y="13.63" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:ql:d">םימי השימח</text>
+<text id="e0016" x="116.79" y="24.25" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:ql:d">36°</text>
+</g>
+</svg>

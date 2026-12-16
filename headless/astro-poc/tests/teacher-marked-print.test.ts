@@ -4,8 +4,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
+import juniorPdfs from '../src/data/teacher-junior-pdfs.json';
+import retired from '../src/data/retired-junior-worksheet-redirects.json';
 import { TEACHER_PRIVATE_HEADERS } from '../src/lib/teacherAccess';
-import { labelAscent, labelLineBox, labelLineHeight, sheetFromManifest } from '../scripts/build-teacher-catalog.mjs';
+import { catalogSheets, labelAscent, labelLineBox, labelLineHeight, sheetFromManifest } from '../scripts/build-teacher-catalog.mjs';
+import { questionSource } from '../scripts/build-junior-teacher-sheets.mjs';
 
 function servedGaps(questions: { id: string; inkTop: number | null; inkBottom?: number }[]) {
   return Object.fromEntries(questions.map((question) => (
@@ -36,7 +39,11 @@ describe('grade 9 factoring marked source', () => {
   });
 
   it('prints marks on the original page and does not offer a link plan as the print', () => {
-    assert.match(page, /6a37fe7160324a17ad107b3dbe43c1db\.pdf/);
+    const wizard = readFileSync(new URL('../src/teacher-pages/wizard.html', import.meta.url), 'utf8');
+    for (const html of [page, wizard]) {
+      assert.match(html, /2d4ba0fc410d4aadb67c9a2caa548b02\.pdf/);
+      assert.ok(!html.includes(source.pdfId));
+    }
     assert.match(page, /הצגת הדף המסומן/);
     assert.match(page, /הדפסת הדף המסומן/);
     assert.equal(page.includes('תוכנית בחירה'), false);
@@ -180,18 +187,23 @@ describe('grade 9 factoring marked source', () => {
 
 describe('teacher catalog picker', () => {
   const catalog = loadCatalog();
-  const index = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
+  type Sheet = { level: string; juniorEdition?: boolean; sourceGrade?: number; sourcePrefix?: string; sourceTitle?: string };
+  type Grade = { grade: number; band: string; topics: { id: number; sheets: Sheet[] }[] };
+  const index: { grades: Grade[] } = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
   const page = readFileSync(new URL('../src/teacher-pages/wizard.html', import.meta.url), 'utf8');
   const printer = readFileSync(new URL('../public/teachers/teacher-factoring-print.js', import.meta.url), 'utf8');
 
-  function catalogSheets() {
+  const junior = new Set(juniorPdfs);
+
+  function expectedSheets() {
     const sheets = [];
     for (const grade of catalog.grades) {
       for (const topic of grade.topics) {
         if (topic.publicationMode === 'pdf-only') continue;
-        for (const level of [...topic.levels, ...(topic.editions || [])
-          .filter(edition => edition.status === 'published' && edition.publicationMode !== 'pdf-only')
-          .flatMap(edition => edition.levels)]) {
+        const retained = topic.levels.filter(level => !Object.hasOwn(retired, level.pdfId));
+        const editions = (topic.editions || []).filter(edition => edition.status === 'published')
+          .flatMap(edition => edition.levels.filter(level => edition.publicationMode !== 'pdf-only' || junior.has(level.pdfId)));
+        for (const level of [...retained, ...editions]) {
           sheets.push({ grade: grade.grade, topicId: topic.id, pdfId: level.pdfId, level: level.key });
         }
       }
@@ -199,22 +211,10 @@ describe('teacher catalog picker', () => {
     return sheets;
   }
 
-  function indexSheets() {
-    const sheets = [];
-    for (const grade of index.grades) {
-      for (const topic of grade.topics) {
-        for (const sheet of topic.sheets) {
-          sheets.push({ grade: grade.grade, topicId: topic.id, pdfId: sheet.pdfId, level: sheet.level, mode: sheet.mode, band: grade.band });
-        }
-      }
-    }
-    return sheets;
-  }
-
-  it('reaches every exercise-ready catalog sheet and excludes PDF-only topics and editions from the picker', () => {
-    const fromCatalog = catalogSheets();
-    const fromPicker = indexSheets();
-    assert.ok(fromCatalog.length > 0);
+  it('reaches every exercise-ready sheet and excludes unmeasured PDF-only topics and editions', () => {
+    const fromCatalog = expectedSheets();
+    const fromPicker = catalogSheets(index);
+    assert.equal(fromCatalog.length, 1107);
     assert.deepEqual(
       fromPicker.map(({ grade, topicId, pdfId, level }) => ({ grade, topicId, pdfId, level })),
       fromCatalog,
@@ -241,13 +241,14 @@ describe('teacher catalog picker', () => {
       ...(topic.editions || []).filter(edition => edition.publicationMode === 'pdf-only').flatMap(edition => edition.levels),
     ]));
     assert.ok(pdfOnly.length > 0, 'the current PDF-only publications exercise this boundary');
-    for (const level of pdfOnly) assert.ok(!fromPicker.some(sheet => sheet.pdfId === level.pdfId),
-      `PDF-only asset must not offer unavailable per-question crops: ${level.pdfId}`);
+    assert.deepEqual(new Set(fromPicker.filter(sheet => sheet.juniorEdition).map(sheet => sheet.pdfId)), junior);
+    for (const level of pdfOnly) assert.equal(fromPicker.some(sheet => sheet.pdfId === level.pdfId), junior.has(level.pdfId),
+      `Only a PDF with measured questions can offer crops: ${level.pdfId}`);
     for (const grade of catalog.grades) {
       const teacherGrade = index.grades.find((item) => item.grade === grade.grade);
       assert.ok(teacherGrade, `Teacher grade ${grade.grade} remains available`);
       for (const topic of grade.topics) {
-        const teacherTopic = teacherGrade.topics.find((item) => item.id === topic.id);
+        const teacherTopic: Grade['topics'][number] | undefined = teacherGrade.topics.find(item => item.id === topic.id);
         if (topic.publicationMode === 'pdf-only') {
           assert.equal(teacherTopic, undefined, `PDF-only topic ${grade.grade}:${topic.id} must not offer teacher questions`);
           continue;
@@ -255,17 +256,18 @@ describe('teacher catalog picker', () => {
         assert.ok(teacherTopic, `Exercise-ready topic ${grade.grade}:${topic.id} remains available`);
         for (const sheet of teacherTopic.sheets) {
           for (const key of ['sourceGrade', 'sourcePrefix', 'sourceTitle'] as const) {
-            assert.equal(sheet[key], topic.routing[key], `${grade.grade}:${topic.id} ${key}`);
+            // The new edition belongs to this grade, even where the old PDF was shared.
+            assert.equal(sheet[key], sheet.juniorEdition ? undefined : topic.routing[key], `${grade.grade}:${topic.id} ${key}`);
           }
         }
       }
     }
     assert.deepEqual(index.grades.map((grade) => grade.grade), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
     for (const grade of [1, 2, 3, 4, 5, 6]) {
-      assert.equal(index.grades.find((item) => item.grade === grade).band, 'elementary');
+      assert.equal(index.grades.find((item) => item.grade === grade)?.band, 'elementary');
     }
     for (const grade of [7, 8, 9]) {
-      assert.equal(index.grades.find((item) => item.grade === grade).band, 'middle');
+      assert.equal(index.grades.find((item) => item.grade === grade)?.band, 'middle');
     }
     for (const sheet of fromPicker) assert.equal(sheet.mode, 'exercise', `${sheet.grade}:${sheet.topicId}:${sheet.level}`);
     assert.match(page, /<option value="1">כיתה א׳<\/option>/);
@@ -282,18 +284,42 @@ describe('teacher catalog picker', () => {
     assert.equal(page.includes('teachers-demo-preview'), false);
   });
 
-  it('keeps every grade exercise file aligned with its source manifest', () => {
+  it('keeps every grade exercise file aligned with its original questions and print crops', () => {
     const rich = JSON.parse(readFileSync(new URL('../public/teachers/factoring-grade-9-a-source.json', import.meta.url), 'utf8'));
     const copied = JSON.parse(readFileSync(new URL('../public/teachers/sheets/' + rich.pdfId + '.json', import.meta.url), 'utf8'));
     assert.deepEqual(copied, rich);
-    for (const sheet of indexSheets()) {
+    for (const sheet of catalogSheets(index)) {
       assert.equal(sheet.mode, 'exercise');
-      const manifest = JSON.parse(readFileSync(new URL('../../../noam-ai/manifests/' + sheet.pdfId + '.json', import.meta.url), 'utf8'));
       const source = JSON.parse(readFileSync(new URL('../public/teachers/sheets/' + sheet.pdfId + '.json', import.meta.url), 'utf8'));
       assert.equal(source.pdfId, sheet.pdfId);
-      assert.equal(source.questions.length, manifest.exercises.length);
-      const manifestIds = manifest.exercises.map((exercise: { q: number; part: string }) => String(exercise.q) + (exercise.part || ''));
-      assert.deepEqual(source.questions.map((question: { id: string }) => question.id), manifestIds);
+      if (sheet.juniorEdition) {
+        const { questions } = questionSource(sheet);
+        assert.equal(source.sourceSha256, sheet.expectedSha256);
+        assert.equal(source.questionCount, questions.length);
+        assert.equal(source.questions.length, questions.length);
+        assert.equal(source.answerMap.questions.length, questions.length);
+        for (const [i, { q, parts, crops }] of questions.entries()) {
+          const selected = source.questions[i], answer = source.answerMap.questions[i];
+          assert.equal(selected.id, String(q));
+          assert.equal(selected.q, q);
+          assert.equal(answer.q, q);
+          assert.deepEqual(answer.parts, parts);
+          assert.ok(answer.crops.length && !answer.unavailableReason);
+          assert.equal(selected.rows.length, crops.length);
+          for (const [j, crop] of crops.entries()) {
+            const row = selected.rows[j];
+            assert.equal(row.page, crop.page);
+            assert.ok(row.page < source.answerStartPage);
+            for (const key of ['x', 'y', 'w', 'h']) {
+              assert.ok(Math.abs(row[key] - crop[key]) < 0.0001, `${sheet.pdfId}:${q}:${key}`);
+            }
+          }
+        }
+      } else {
+        const manifest = JSON.parse(readFileSync(new URL('../../../noam-ai/manifests/' + sheet.pdfId + '.json', import.meta.url), 'utf8'));
+        const manifestIds = manifest.exercises.map((exercise: { q: number; part: string }) => String(exercise.q) + (exercise.part || ''));
+        assert.deepEqual(source.questions.map((question: { id: string }) => question.id), manifestIds);
+      }
       for (const question of source.questions) {
         assert.ok(question.box.w > 0 && question.box.h > 0);
         assert.ok(question.row.w > 0 && question.row.h > 0);
@@ -625,12 +651,11 @@ describe('teacher catalog picker', () => {
     assert.match(printer, /function questionPreviewSlices/);
   });
 
-  it('never leaves 0 available exercises or 0 suggestions when filtering levels on single-level topics', () => {
-    const catalogData = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
-    const g8t26 = catalogData.grades.find((g: { grade: number }) => g.grade === 8).topics.find((t: { id: number }) => t.id === 26);
-    assert.deepEqual(g8t26.sheets.map((s: { level: string }) => s.level), ['one']);
-    const g9t43 = catalogData.grades.find((g: { grade: number }) => g.grade === 9).topics.find((t: { id: number }) => t.id === 43);
-    assert.deepEqual(g9t43.sheets.map((s: { level: string }) => s.level), ['c']);
+  it('offers the three replacement levels and still handles topics with one available level', () => {
+    const levels = (grade: number, topic: number) => index.grades.find(g => g.grade === grade)
+      ?.topics.find(t => t.id === topic)?.sheets.map(s => s.level);
+    assert.deepEqual(levels(8, 26), ['a', 'b', 'c']);
+    assert.deepEqual(levels(9, 43), ['c']);
     assert.match(printer, /function syncLevels\(\)/);
     assert.match(printer, /state\.level = resolveTopicLevel\(state\.level\)/);
     assert.doesNotMatch(printer, /return matching\.length \? matching : topic\.sheets/);

@@ -1,9 +1,19 @@
 # Editable teacher worksheets
 
-`node headless/astro-poc/scripts/build-teacher-word-bank.mjs` reproducibly builds the compressed server bank. `--check` is part of prebuild. The browser receives only requested, source-bound questions and their complete public final answers. It creates standard DOCX with RTL paragraphs and native Office Math; original illustrations remain images. No private teacher keys, OCR guesses or full-question screenshots enter the Word bank.
+Run `node headless/astro-poc/scripts/build-teacher-word-bank.mjs` from the repository root to build the compressed bank and its descriptor. Add `--check` to compare the decoded content with the committed bank. Prebuild checks the bank and seals it. Only selected questions leave the access-controlled route.
 
-`sources/*.json` contains public question text from matching native exports and public final answers. `source-proof.json` pins the native export, public FINAL source and printed answer PDF. The importer checked question structure and exact figure hashes before extraction. There are 404 complete middle-school source PDFs, 8,016 questions. The ten reviewed elementary repairs are separate in `teacher-word-approved-g6.json`; together the bank contains 8,026 questions from 411 source IDs.
+The active bank has 601 PDF IDs and 5,472 questions. The teacher catalog controls membership. Retired files in `sources/` are retained as historical proofs. The 25 other active IDs still provide 204 questions, including the ten individually approved grade 6 repairs. The junior migration does not extend Word coverage to the other elementary worksheets.
 
-Other elementary questions and eight unmatched middle-school source PDFs are not yet editable. An unsupported or stale selection returns a visible error with no partial file. Textual references to an unselected prerequisite require the teacher to select it explicitly; the export renumbers included references. This is not full-site Word coverage.
+## Current grades 7–9
 
-Validation: native OMML/RTL/selection/completeness tests, all 8,026 question and answer formula conversions, original figure digests, ordinary download UI and print metadata in desktop/mobile Brave, and rendered DOCX pages. Full test suite and live verification are recorded in the release report. Native Microsoft Word UI validation is currently unavailable (macOS automation timed out); bundled LibreOffice was used to render the actual DOCX files.
+The 576 student editions have 5,268 whole questions and 17,904 labeled parts. The [source manifest](../../worksheet-sources/manifest.json) pins every structured worksheet, original publication receipt, PDF rebuild digest and drawing asset. [Source and verification notes](../../worksheet-sources/README.md) cover the 537 complete worksheets and 39 print packages with separate question indexes and public final answers.
+
+The builder reads the questions, examples, tables and answers directly from these sources. It validates the grade, topic, level, edition and PDF digest against the registry and teacher sheets. Original section images and SVGs are used only as illustrations. The 39 print packages use isolated diagram crops. The build compares the full decoded bank, including every equation, with the checked-in artifact.
+
+`junior/context.json` contains short Hebrew reminders keyed by the cited PDF and source question number. A standalone selection receives only the cited fact or method. The renderer renumbers references when their target is selected. Explicit dependencies on older sources still require selection.
+
+## Checking output
+
+The browser writes Hebrew text as Word paragraphs, formulas as Office Math, and tables as editable cells. Original drawings alone use image relationships. The teacher can omit the final answer section. Editing a question in Word does not recalculate the supplied answer.
+
+From `headless/astro-poc`, run `npx tsx --test tests/teacher-word-*.test.ts tests/teacher-long-worksheet-browser.test.ts tests/teacher-sheet-output.test.ts`. These checks cover individual selections, source matching, editable document structure, image loading, optional answers and preservation of all active files in the build output.

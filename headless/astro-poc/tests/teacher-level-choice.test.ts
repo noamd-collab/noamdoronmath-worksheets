@@ -100,9 +100,27 @@ test('fresh startup and all real grade/topic handlers choose one available level
       topics += 1; sheetEntries += topic.sheets.length;
     }
   }
-  // +1 topic, +3 sheets: grade 8 topic 67 (Noam, 2026-11-09).
-  assert.equal(topics, 332); assert.equal(sheetEntries - catalog.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.sheets.filter((s: any) => s.editionId))).length, 970);
+  assert.equal(topics, 332);
+  assert.equal(sheetEntries, 1107);
   t.diagnostic(`Real handlers checked ${topics} topics and ${sheetEntries} catalog sheet entries.`);
+});
+
+test('every current junior edition and difficulty hands off a selectable whole question from its own PDF', async () => {
+  const app = picker();
+  let checked = 0;
+  for (const grade of catalog.grades) for (const topic of grade.topics) for (const sheet of topic.sheets) {
+    if (!sheet.juniorEdition) continue;
+    const source = sheets.get(sheet.pdfId);
+    assert.ok(source.questions.length > 0);
+    const pick = `ex:${sheet.pdfId}:${source.questions[0].id}`;
+    await app.applyWizardPrefill({ grade: grade.grade, topic: topic.id, edition: sheet.editionId,
+      level: sheet.level, exerciseIds: [pick] });
+    assert.deepEqual(app.topicSheets().map((row: any) => row.pdfId), [sheet.pdfId]);
+    assert.equal(app.currentExercises().length, source.questionCount);
+    assert.deepEqual(app.state.selected, [pick]);
+    checked++;
+  }
+  assert.equal(checked, 576);
 });
 
 test('all catalog topic deep links preserve explicit all and normalize a missing level before exposing candidates', async () => {

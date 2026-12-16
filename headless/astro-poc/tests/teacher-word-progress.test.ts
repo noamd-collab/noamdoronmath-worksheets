@@ -29,6 +29,11 @@ test('counts one image per figure per question, as the Word export does', () => 
     { items: [{ figure: { url: '/noam-ai/native/x/a/y.svg' } }, { figure: { url: '/noam-ai/native/x/a/y.svg' } }] },
     { items: [{ text: 'none' }] },
   ]), 3);
+  const diagram = { url: '/noam-ai/section-figures/' + 'a'.repeat(64) + '.jpg' };
+  assert.equal(wordFigureCount([
+    { figure: fig('a'), figures: [fig('b'), diagram], items: [{ figure: diagram }, { figures: [fig('b'), fig('c')] }] },
+    { figures: [diagram, diagram] },
+  ]), 5, 'multiple diagrams are counted once per question across both source formats');
   assert.equal(wordFigureCount([]), 0);
 });
 

@@ -1,0 +1,4762 @@
+{
+ "package": "G8-T103",
+ "level": "a",
+ "grade": "8",
+ "title": "שכיחות יחסית ודיאגרמת עיגול, מיון נתונים, ומדדי מרכז כשמשנים את הנתונים",
+ "subtitle": null,
+ "skill_version": "6.18-noam",
+ "built_at": "2026-11-18T05:27:44",
+ "source_hash": "aaeae5a28ef65a066bc6ad9e0150683e3ffa7a2553202d455259a5162046f342",
+ "questions": [
+  {
+   "id": "q1",
+   "n": 1,
+   "text": "בחנות הפרחים נרשמו כל הפרחים שנמכרו בשעה אחת (נתונים גולמיים): ורד, חבצלת, ורד, גרברה, סחלב, ורד, חבצלת, ורד, סחלב, גרברה, חבצלת, ורד, סחלב, גרברה, חבצלת, ורד. מיינים נתונים לקבוצות זרות (ללא חפיפה — כל נתון מתאים לקבוצה אחת בלבד) וממצות (מכסות את כל הנתונים שנאספו).",
+   "table": {
+    "head": [
+     "סוג הפרח",
+     "מספר פרחים"
+    ],
+    "rows": [
+     [
+      "ורד",
+      "$___$"
+     ],
+     [
+      "חבצלת",
+      "$___$"
+     ],
+     [
+      "גרברה",
+      "$___$"
+     ],
+     [
+      "סחלב",
+      "$___$"
+     ]
+    ]
+   },
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "ארגון נתונים בטבלת שכיחויות ושכיחויות יחסיות מאפשר לתאר התפלגות של משתנה כמותי או איכותי."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q1a",
+     "label": "א",
+     "text": "מיינו את הפרחים לפי סוג הפרח לארבע קבוצות, והשלימו את הטבלה: כמה פרחים מכל סוג נמכרו?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ספירת הקבוצות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ספירת הקבוצות",
+       "value": "ורד: $6$; חבצלת: $4$; גרברה: $3$; סחלב: $3$."
+      }
+     ],
+     "answer": "ורד: $6$; חבצלת: $4$; גרברה: $3$; סחלב: $3$."
+    },
+    {
+     "id": "q1b",
+     "label": "ב",
+     "text": "כמה פרחים נמכרו בסך הכול?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מספר הפרחים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מספר הפרחים",
+       "value": 16
+      }
+     ],
+     "answer": "$16$ פרחים."
+    },
+    {
+     "id": "q1c",
+     "label": "ג",
+     "text": "הסבירו מדוע ארבע הקבוצות שבטבלה הן זרות וממצות.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נימוק"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נימוק",
+       "value": "זרות וממצות"
+      }
+     ],
+     "answer": "זרות: כל פרח שייך לסוג אחד בלבד (אין חפיפה). ממצות: כל הפרחים שנמכרו נכללים באחת הקבוצות; סכום השכיחויות $6+4+3+3=16$."
+    },
+    {
+     "id": "q1d",
+     "label": "ד",
+     "text": "מוכרת מיינה את הפרחים לשתי קבוצות: \"ורדים וחבצלות\" ו\"גרברות\". האם המיון תקין? הסבירו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נימוק"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נימוק",
+       "value": "לא; לא ממצות"
+      }
+     ],
+     "answer": "לא; הקבוצות אינן ממצות: הסחלבים אינם נכללים באף קבוצה. מיון תקין דורש קבוצות זרות וממצות, כמו ארבע הקבוצות שלפי סוג הפרח."
+    },
+    {
+     "id": "q1e",
+     "label": "ה",
+     "text": "כתבו את השכיחות היחסית של הוורדים כשבר מצומצם.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך שכיחות יחסית"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "שכיחות יחסית",
+       "value": "\\f{3}{8}"
+      }
+     ],
+     "answer": "$\\f{6}{16}=\\f{3}{8}$."
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "n": 2,
+   "text": "להצגת סיום השנה נמכרו כרטיסים לפי שכבות. בטבלה שלפניכם מספר הכרטיסים שנמכרו בכל שכבה.",
+   "table": {
+    "head": [
+     "שכבה",
+     "מספר כרטיסים"
+    ],
+    "rows": [
+     [
+      "ז",
+      "40"
+     ],
+     [
+      "ח",
+      "32"
+     ],
+     [
+      "ט",
+      "8"
+     ]
+    ]
+   },
+   "example": {
+    "title": "דוגמה פתורה",
+    "lines": [
+     "שכיחות יחסית = שכיחות חלקי מספר הנתונים הכולל; הזווית המרכזית = השכיחות היחסית כפול $360$ מעלות.",
+     "למשל בחנות אופניים נמכרו השבוע $60$ אופניים, ו־$21$ מהם חשמליים: $\\f{7}{20}=0.35=35%$; הזווית המרכזית של הגזרה שלהם בדיאגרמת עיגול היא $126$ מעלות."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q2a",
+     "label": "א",
+     "text": "כמה כרטיסים נמכרו בסך הכול?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מספר הכרטיסים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מספר הכרטיסים",
+       "value": 80
+      }
+     ],
+     "answer": "$80$ כרטיסים."
+    },
+    {
+     "id": "q2b",
+     "label": "ב",
+     "text": "חשבו את השכיחות היחסית של כל שכבה באחוזים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אחוזים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "אחוזים",
+       "value": "שכבת ז $50%$, שכבת ח $40%$, שכבת ט $10%$."
+      }
+     ],
+     "answer": "שכבת ז $50%$, שכבת ח $40%$, שכבת ט $10%$."
+    },
+    {
+     "id": "q2c",
+     "label": "ג",
+     "text": "חשבו את הזווית המרכזית של הגזרה של כל שכבה בדיאגרמת עיגול.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך זוויות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "זוויות",
+       "value": "שכבת ז $180$ מעלות, שכבת ח $144$ מעלות, שכבת ט $36$ מעלות."
+      }
+     ],
+     "answer": "שכבת ז $180$ מעלות, שכבת ח $144$ מעלות, שכבת ט $36$ מעלות."
+    },
+    {
+     "id": "q2d",
+     "label": "ד",
+     "text": "בדקו שסכום הזוויות המרכזיות מכסה את העיגול השלם.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך בדיקה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "בדיקה",
+       "value": "הסכום מכסה את העיגול השלם"
+      }
+     ],
+     "answer": "$180+144+36=360$; סכום $360$ מעלות מכסה את העיגול השלם."
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "n": 3,
+   "text": "במאפייה נמכרו שלושה סוגי לחם. הנתונים: לבן $50$%, מלא $30$%, דגנים $20$%. בסך הכול $60$ כיכרות.",
+   "figure": "q3_head",
+   "given": [
+    "השלם = 60",
+    "הגזרה לבן: 50%",
+    "הגזרה מלא: 30%",
+    "הגזרה דגנים: 20%"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q3a",
+     "label": "א",
+     "text": "מכל אחוז חשבו את הזווית המרכזית של הגזרה שלו, ואז סרטטו את הגזרות בעיגול הריק שמודפס כאן: מדדו כל זווית במד־זווית וסרטטו את שוקי הגזרה בסרגל.",
+     "figure": "q3_head",
+     "given": [],
+     "to_prove": [],
+     "to_construct": [
+      "בניית דיאגרמת העוגה"
+     ],
+     "answer": "לבן $50%$ ($180$ מעלות), מלא $30%$ ($108$ מעלות), דגנים $20%$ ($72$ מעלות); גזרות לפי הזוויות."
+    },
+    {
+     "id": "q3b",
+     "label": "ב",
+     "text": "כמה כיכרות לחם לבן נמכרו?",
+     "figure": "q3_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה לבן"
+     ],
+     "to_construct": [],
+     "answer": "30 כיכרות"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "n": 4,
+   "text": "לפניכם דיאגרמת עיגול המתארת את צבעי הבלונים שקישטו את האולם. בסך הכול $90$ בלונים.",
+   "figure": "q4_head",
+   "given": [
+    "השלם = 90",
+    "הגזרה אדום: 180°",
+    "הגזרה כחול: 108°",
+    "הגזרה צהוב: 72°"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q4a",
+     "label": "א",
+     "text": "איזה אחוז מהנתונים מייצגת הגזרה של אדום?",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "האחוז של הגזרה אדום"
+     ],
+     "to_construct": [],
+     "answer": "$50%$"
+    },
+    {
+     "id": "q4b",
+     "label": "ב",
+     "text": "כמה בלונים מייצגת הגזרה של כחול?",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה כחול"
+     ],
+     "to_construct": [],
+     "answer": "27 בלונים"
+    },
+    {
+     "id": "q4c",
+     "label": "ג",
+     "text": "איזה אחוז מהנתונים מייצגת הגזרה של צהוב?",
+     "figure": "q4_head",
+     "given": [],
+     "to_prove": [
+      "האחוז של הגזרה צהוב"
+     ],
+     "to_construct": [],
+     "answer": "$20%$"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "n": 5,
+   "text": "לפניכם דיאגרמת עיגול המתארת את סוגי הדגים באקווריום של בית הספר. בסך הכול $48$ דגים.",
+   "figure": "q5_head",
+   "given": [
+    "השלם = 48",
+    "הגזרה דגי זהב: 50%",
+    "הגזרה גופים: 25%",
+    "הגזרה נאון: 25%"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q5a",
+     "label": "א",
+     "text": "כתבו את השכיחות היחסית של דגי זהב כשבר מצומצם, כשבר עשרוני ובאחוזים.",
+     "figure": "q5_head",
+     "given": [],
+     "to_prove": [
+      "האחוז של הגזרה דגי זהב"
+     ],
+     "to_construct": [],
+     "answer": "$\\f{1}{2}=0.5=50%$"
+    },
+    {
+     "id": "q5b",
+     "label": "ב",
+     "text": "כמה דגים מייצגת הגזרה של גופים?",
+     "figure": "q5_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה גופים"
+     ],
+     "to_construct": [],
+     "answer": "12 דגים"
+    },
+    {
+     "id": "q5c",
+     "label": "ג",
+     "text": "מהי הזווית המרכזית של הגזרה של נאון?",
+     "figure": "q5_head",
+     "given": [],
+     "to_prove": [
+      "גודל הזווית של הגזרה נאון"
+     ],
+     "to_construct": [],
+     "answer": "$90$ מעלות"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "n": 6,
+   "text": "לפניכם דיאגרמת עיגול של סוגי העציצים במשתלה. כתבו כמה עציצים מכל סוג יש במשתלה. בסך הכול $120$ עציצים.",
+   "figure": "q6_head",
+   "given": [
+    "השלם = 120",
+    "הגזרה פרחים: 144°",
+    "הגזרה סוקולנטים: 108°",
+    "הגזרה עשבי תיבול: 72°",
+    "הגזרה שיחים: 36°"
+   ],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q6a",
+     "label": "א",
+     "text": "כמה עציצים מייצגת הגזרה של פרחים?",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה פרחים"
+     ],
+     "to_construct": [],
+     "answer": "48 עציצים"
+    },
+    {
+     "id": "q6b",
+     "label": "ב",
+     "text": "כמה עציצים מייצגת הגזרה של סוקולנטים?",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה סוקולנטים"
+     ],
+     "to_construct": [],
+     "answer": "36 עציצים"
+    },
+    {
+     "id": "q6c",
+     "label": "ג",
+     "text": "כמה עציצים מייצגת הגזרה של עשבי תיבול?",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה עשבי תיבול"
+     ],
+     "to_construct": [],
+     "answer": "24 עציצים"
+    },
+    {
+     "id": "q6d",
+     "label": "ד",
+     "text": "כמה עציצים מייצגת הגזרה של שיחים?",
+     "figure": "q6_head",
+     "given": [],
+     "to_prove": [
+      "הכמות בגזרה שיחים"
+     ],
+     "to_construct": [],
+     "answer": "12 עציצים"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "n": 7,
+   "text": "בטבלה שלפניכם מספרי הדגים שתפסו שישה דייגים ביום אחד.",
+   "table": {
+    "head": [
+     "דייג",
+     "מספר דגים"
+    ],
+    "rows": [
+     [
+      "א׳",
+      "3"
+     ],
+     [
+      "ב׳",
+      "5"
+     ],
+     [
+      "ג׳",
+      "2"
+     ],
+     [
+      "ד׳",
+      "4"
+     ],
+     [
+      "ה׳",
+      "5"
+     ],
+     [
+      "ו׳",
+      "5"
+     ]
+    ]
+   },
+   "example": {
+    "title": "תזכורת",
+    "lines": [
+     "השכיח הוא הערך בעל השכיחות הגבוהה ביותר, החציון חוצה את הנתונים המסודרים לשני חצאים שווים בגודלם, והממוצע שווה לסכום הנתונים חלקי מספרם."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q7a",
+     "label": "א",
+     "text": "חשבו את ממוצע מספרי הדגים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ממוצע"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ממוצע",
+       "value": "4"
+      }
+     ],
+     "answer": "$4$ דגים."
+    },
+    {
+     "id": "q7b",
+     "label": "ב",
+     "text": "מצאו את החציון.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך חציון"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "חציון",
+       "value": "4.5"
+      }
+     ],
+     "answer": "$4.5$ דגים."
+    },
+    {
+     "id": "q7c",
+     "label": "ג",
+     "text": "מצאו את השכיח ואת טווח הנתונים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך שכיח",
+      "הערך טווח"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "שכיח",
+       "value": 5
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "טווח",
+       "value": 3
+      }
+     ],
+     "answer": "שכיח: $5$ דגים; טווח: $3$ דגים."
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "n": 8,
+   "text": "בטבלה שלפניכם מספר הבקבוקים שאספו חמישה תלמידים למחזור בשבוע הראשון. בשבוע השני כל תלמיד אסף פי $2$ בקבוקים.",
+   "table": {
+    "head": [
+     "תלמיד",
+     "בקבוקים בשבוע הראשון"
+    ],
+    "rows": [
+     [
+      "א׳",
+      "6"
+     ],
+     [
+      "ב׳",
+      "8"
+     ],
+     [
+      "ג׳",
+      "8"
+     ],
+     [
+      "ד׳",
+      "10"
+     ],
+     [
+      "ה׳",
+      "13"
+     ]
+    ]
+   },
+   "example": {
+    "title": "דוגמה פתורה",
+    "lines": [
+     "כדי למצוא את המדדים של רשימת נתונים: הממוצע הוא סכום הנתונים חלקי מספרם; החציון הוא הערך האמצעי ברשימה המסודרת; השכיח הוא הערך שמופיע הכי הרבה פעמים; והטווח הוא ההפרש בין הערך הגדול לערך הקטן.",
+     "למשל מספר האימונים השבועי של חמישה אתלטים: $7, 9, 9, 11, 19$. הממוצע הוא $55$ חלקי $5$, כלומר $11$; הרשימה המסודרת היא $7, 9, 9, 11, 19$ ולכן החציון הוא $9$; השכיח הוא $9$; והטווח הוא $19 − 7 = 12$."
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q8a",
+     "label": "א",
+     "text": "חשבו את הממוצע, החציון, השכיח והטווח של נתוני השבוע הראשון.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מדדי שבוע א"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מדדי שבוע א",
+       "value": "9, 8, 8, 7"
+      }
+     ],
+     "answer": "ממוצע: $9$ בקבוקים; חציון: $8$ בקבוקים; שכיח: $8$ בקבוקים; טווח: $7$ בקבוקים."
+    },
+    {
+     "id": "q8b",
+     "label": "ב",
+     "text": "כתבו את נתוני השבוע השני וחשבו את הממוצע, החציון, השכיח והטווח שלהם.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מדדי שבוע ב"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מדדי שבוע ב",
+       "value": "18, 16, 16, 14"
+      }
+     ],
+     "answer": "הנתונים: $12, 16, 16, 20, 26$; ממוצע: $18$; חציון: $16$; שכיח: $16$; טווח: $14$ בקבוקים."
+    },
+    {
+     "id": "q8c",
+     "label": "ג",
+     "text": "השוו את המדדים של שני השבועות. מה קרה לכל אחד מן המדדים כשהנתונים הוכפלו ב־$2$?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מסקנה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מסקנה",
+       "value": "כל המדדים הוכפלו"
+      }
+     ],
+     "answer": "כל המדדים הוכפלו ב־$2$: הממוצע, החציון והשכיח הוכפלו, וגם הטווח הוכפל (מ־$7$ ל־$14$ בקבוקים)."
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "n": 9,
+   "text": "בטבלה שלפניכם מדדי משקליהם של שמונה כלבים בפנסיון. המשקלים נכתבו מחדש בגרמים (כל משקל הוכפל ב־$1000$).",
+   "table": {
+    "head": [
+     "מדד",
+     "ערך (ק\"ג)"
+    ],
+    "rows": [
+     [
+      "ממוצע",
+      "12"
+     ],
+     [
+      "חציון",
+      "11"
+     ],
+     [
+      "שכיח",
+      "10"
+     ],
+     [
+      "טווח",
+      "6"
+     ]
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q9a",
+     "label": "א",
+     "text": "כתבו את הממוצע, החציון, השכיח והטווח בגרמים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מדדים בגרמים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מדדים בגרמים",
+       "value": "12000, 11000, 10000, 6000"
+      }
+     ],
+     "answer": "ממוצע: $12000$ גרם; חציון: $11000$ גרם; שכיח: $10000$ גרם; טווח: $6000$ גרם."
+    },
+    {
+     "id": "q9b",
+     "label": "ב",
+     "text": "נסחו כלל: כשכל הנתונים מוכפלים בקבוע, מה קורה לממוצע, לחציון, לשכיח ולטווח? האם צריך לדעת את הנתונים עצמם כדי לענות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך כלל"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "כלל",
+       "value": "כל המדדים מוכפלים בקבוע"
+      }
+     ],
+     "answer": "כל ארבעת המדדים מוכפלים באותו קבוע (כולל הטווח); אין צורך לדעת את הנתונים עצמם."
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "n": 10,
+   "text": "בטבלה שלפניכם מספר המבקרים בספריית העיר בחמש שעות הפתיחה. בעקבות קמפיין קריאה, בכל אחת משעות הפתיחה שלמחרת הגיעו $4$ מבקרים נוספים.",
+   "table": {
+    "head": [
+     "שעת הפתיחה",
+     "מבקרים"
+    ],
+    "rows": [
+     [
+      "ראשונה",
+      "12"
+     ],
+     [
+      "שנייה",
+      "15"
+     ],
+     [
+      "שלישית",
+      "15"
+     ],
+     [
+      "רביעית",
+      "18"
+     ],
+     [
+      "חמישית",
+      "20"
+     ]
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q10a",
+     "label": "א",
+     "text": "חשבו את הממוצע, החציון, השכיח והטווח של נתוני היום הראשון.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מדדי יום א"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מדדי יום א",
+       "value": "16, 15, 15, 8"
+      }
+     ],
+     "answer": "ממוצע: $16$ מבקרים; חציון: $15$ מבקרים; שכיח: $15$ מבקרים; טווח: $8$ מבקרים."
+    },
+    {
+     "id": "q10b",
+     "label": "ב",
+     "text": "כתבו את נתוני היום השני וחשבו את מדדיהם.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מדדי יום ב"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מדדי יום ב",
+       "value": "20, 19, 19, 8"
+      }
+     ],
+     "answer": "הנתונים: $16, 19, 19, 22, 24$; ממוצע: $20$; חציון: $19$; שכיח: $19$; טווח: $8$ מבקרים."
+    },
+    {
+     "id": "q10c",
+     "label": "ג",
+     "text": "אילו מדדים השתנו ואילו לא? הסבירו מדוע הטווח לא השתנה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מסקנה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מסקנה",
+       "value": "הטווח נשמר"
+      }
+     ],
+     "answer": "הממוצע, החציון והשכיח גדלו ב־$4$; הטווח לא השתנה, כי הערך הגדול והערך הקטן גדלו באותה מידה, ולכן ההפרש ביניהם נשאר."
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "n": 11,
+   "text": "בטבלה שלפניכם מדדי הטמפרטורות בצהריים בשבוע שעבר. השבוע כל יום היה חם ב־$2$ מעלות יותר מביום המקביל לו בשבוע שעבר.",
+   "table": {
+    "head": [
+     "מדד",
+     "ערך (מעלות)"
+    ],
+    "rows": [
+     [
+      "ממוצע",
+      "18"
+     ],
+     [
+      "חציון",
+      "17"
+     ],
+     [
+      "שכיח",
+      "16"
+     ],
+     [
+      "טווח",
+      "9"
+     ]
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q11a",
+     "label": "א",
+     "text": "מהם הממוצע, החציון, השכיח והטווח של טמפרטורות השבוע?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מדדים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מדדים",
+       "value": "20, 19, 18, 9"
+      }
+     ],
+     "answer": "ממוצע: $20$ מעלות; חציון: $19$ מעלות; שכיח: $18$ מעלות; טווח: $9$ מעלות."
+    },
+    {
+     "id": "q11b",
+     "label": "ב",
+     "text": "הסבירו מדוע הטווח לא השתנה, בלי לדעת את הטמפרטורות עצמן.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך נימוק"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "נימוק",
+       "value": "הטווח נשמר"
+      }
+     ],
+     "answer": "כשמוסיפים אותו קבוע לכל הנתונים, הערך הגדול והערך הקטן גדלים באותה מידה; ההפרש ביניהם, שהוא הטווח, נשאר כשהיה."
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "n": 12,
+   "text": "בטבלה שלפניכם חמש מדידות. (הסטייה של נתון מן הממוצע היא ערך הנתון פחות הממוצע.)",
+   "table": {
+    "head": [
+     "מדידה",
+     "ערך"
+    ],
+    "rows": [
+     [
+      "א׳",
+      "4"
+     ],
+     [
+      "ב׳",
+      "6"
+     ],
+     [
+      "ג׳",
+      "7"
+     ],
+     [
+      "ד׳",
+      "8"
+     ],
+     [
+      "ה׳",
+      "10"
+     ]
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q12a",
+     "label": "א",
+     "text": "חשבו את ממוצע הרשימה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ממוצע"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ממוצע",
+       "value": 7
+      }
+     ],
+     "answer": "$7$."
+    },
+    {
+     "id": "q12b",
+     "label": "ב",
+     "text": "חשבו את הסטייה של כל נתון מן הממוצע.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך סטיות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "סטיות",
+       "value": "−3, −1, 0, 1, 3"
+      }
+     ],
+     "answer": "הסטיות: $−3, −1, 0, 1, 3$."
+    },
+    {
+     "id": "q12c",
+     "label": "ג",
+     "text": "חשבו את סכום הסטיות שקיבלתם. מה קיבלתם?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך סכום הסטיות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "סכום הסטיות",
+       "value": 0
+      }
+     ],
+     "answer": "סכום הסטיות: $0$."
+    },
+    {
+     "id": "q12d",
+     "label": "ד",
+     "text": "התכונה שקיבלתם אינה מקרית; היא נכונה לכל קבוצת נתונים, ולכן הממוצע נקרא \"נקודת האיזון\" של הנתונים. הסבירו במילים את המשמעות.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך משמעות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "משמעות",
+       "value": "נקודת איזון"
+      }
+     ],
+     "answer": "הסטיות החיוביות מקזזות בדיוק את הסטיות השליליות; הממוצע מאזן את הנתונים שמעליו ואת הנתונים שמתחתיו."
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "n": 13,
+   "text": "בדוכן הירקות נמכרו בבוקר: $20$ עגבניות, $10$ מלפפונים ו־$10$ פלפלים.",
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q13a",
+     "label": "א",
+     "text": "חשבו את השכיחות היחסית של כל סוג ירק באחוזים.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אחוזים"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "אחוזים",
+       "value": "50, 25, 25"
+      }
+     ],
+     "answer": "עגבניות $50%$, מלפפונים $25%$, פלפלים $25%$."
+    },
+    {
+     "id": "q13b",
+     "label": "ב",
+     "text": "חשבו את הזווית המרכזית של כל גזרה בדיאגרמת עיגול המתארת את מכירות הבוקר.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך זוויות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "זוויות",
+       "value": "180, 90, 90"
+      }
+     ],
+     "answer": "עגבניות $180$ מעלות, מלפפונים $90$ מעלות, פלפלים $90$ מעלות."
+    },
+    {
+     "id": "q13c",
+     "label": "ג",
+     "text": "אחר הצהריים נמכרו שוב אותן הכמויות בדיוק (הכמויות הוכפלו). מה יקרה לאחוזים ולדיאגרמת העיגול של כלל מכירות היום? נמקו.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך מסקנה"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "מסקנה",
+       "value": "אין שינוי"
+      }
+     ],
+     "answer": "לא ישתנה דבר: כשכל השכיחויות מוכפלות באותו מספר, גם סך הנתונים מוכפל, ולכן השכיחות היחסית (המנה) נשארת; הזוויות והדיאגרמה אינן משתנות."
+    },
+    {
+     "id": "q13d",
+     "label": "ד",
+     "text": "סרטטו דיאגרמת עיגול המתאימה לנתונים: קודם סרטטו עיגול במחוגה וסמנו את מרכזו; אחר כך מדדו במד־זווית את הזווית המרכזית של כל גזרה וסרטטו את שוקי הגזרה בסרגל. לבסוף כתבו את שם כל גזרה על גזרתה.",
+     "figure": null,
+     "given": [],
+     "to_prove": [],
+     "to_construct": [
+      "סרטטו דיאגרמת עיגול המתאימה לנתונים: קודם סרטטו עיגול במחוגה וסמנו את מרכזו; אחר כך מדדו במד־זווית את הזווית המרכזית של כל גזרה וסרטטו את שוקי הגזרה בסרגל. לבסוף כתבו את שם כל גזרה על גזרתה."
+     ],
+     "answer": "גזרות: עגבניות $180$ מעלות, מלפפונים $90$ מעלות, פלפלים $90$ מעלות; שם כל גזרה על גזרתה."
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "n": 14,
+   "text": "חמישה תלמידים מדדו את אורך צעדם (בס\"מ). בטבלה שלפניכם ארבעה מן האורכים; ממוצע חמשת האורכים הוא $80$ ס\"מ.",
+   "table": {
+    "head": [
+     "תלמיד",
+     "אורך צעד (ס\"מ)"
+    ],
+    "rows": [
+     [
+      "א׳",
+      "$74$"
+     ],
+     [
+      "ב׳",
+      "$83$"
+     ],
+     [
+      "ג׳",
+      "$79$"
+     ],
+     [
+      "ד׳",
+      "$86$"
+     ],
+     [
+      "ה׳",
+      "$___$"
+     ]
+    ]
+   },
+   "figure": null,
+   "given": [],
+   "to_prove": [],
+   "to_construct": [],
+   "items": [
+    {
+     "id": "q14a",
+     "label": "א",
+     "text": "מצאו את אורך הצעד החמישי.",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך אורך חמישי"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "אורך חמישי",
+       "value": 78
+      }
+     ],
+     "answer": "$78$ ס\"מ."
+    },
+    {
+     "id": "q14b",
+     "label": "ב",
+     "text": "חשבו את הסטיות של חמש המדידות מן הממוצע, ואת סכומן. מה קיבלתם?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך סכום הסטיות"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "סכום הסטיות",
+       "value": 0
+      }
+     ],
+     "answer": "הסטיות: $−6, 3, −1, 6, −2$; הסכום: $0$."
+    },
+    {
+     "id": "q14c",
+     "label": "ג",
+     "text": "כל תלמיד מדד שוב עם נעליים, וכל המדידות גדלו ב־$2$ ס\"מ. מהם הממוצע והטווח החדשים, בלי לחשב מחדש את כל המדידות?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ממוצע חדש",
+      "הערך טווח"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ממוצע חדש",
+       "value": 82
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "טווח",
+       "value": 12
+      }
+     ],
+     "answer": "הממוצע החדש: $82$ ס\"מ (גדל ב־$2$); הטווח: $12$ ס\"מ (לא השתנה)."
+    },
+    {
+     "id": "q14d",
+     "label": "ד",
+     "text": "אם כל המדידות המקוריות יוכפלו ב־$3$, מה יהיו הממוצע והטווח?",
+     "figure": null,
+     "given": [],
+     "to_prove": [
+      "הערך ממוצע",
+      "הערך טווח"
+     ],
+     "to_construct": [],
+     "find": [
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "ממוצע",
+       "value": 240
+      },
+      {
+       "type": "find",
+       "quantity": "value",
+       "what": "טווח",
+       "value": 36
+      }
+     ],
+     "answer": "ממוצע: $240$ ס\"מ; טווח: $36$ ס\"מ (שניהם הוכפלו ב־$3$)."
+    }
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "id": "q3_head",
+   "svg": "figures/q3_head.svg",
+   "code": "figures/q3_head.py",
+   "question": "q3",
+   "kind": "wspec",
+   "fam": "wspec",
+   "view": {
+    "width_px": 234.78,
+    "height_px": 234.78,
+    "unit_px": 1.0,
+    "viewbox": [
+     234.78,
+     234.78
+    ],
+    "rotate": 0.0
+   },
+   "objects": {
+    "paths": [
+     {
+      "svg_id": "e0001",
+      "kind": "build_circle",
+      "role": "data",
+      "name": "bcirc:qc",
+      "svg_xy": [
+       117.39,
+       117.39
+      ],
+      "sheet_svg_id": "q3_head__e0001"
+     }
+    ]
+   },
+   "constraints": [],
+   "map": "figures/q3_head.map.json",
+   "engine": "wspec-render/1.0.3",
+   "sheet_id_prefix": "q3_head__",
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q3_head",
+    "kind": "pie_chart",
+    "visual_support": "full",
+    "question": "q3",
+    "svg": "figures/q3_head.svg",
+    "view": {
+     "viewbox": [
+      234.78,
+      234.78
+     ],
+     "rotate": 0.0
+    },
+    "objects": [
+     {
+      "id": "bcirc:qc",
+      "svg_id": null,
+      "type": "build_circle",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0002"
+       }
+      ],
+      "role": "context",
+      "display": "initial"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "השלם = 60",
+      "objects": [],
+      "id": "r-statement"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה לבן: 50%",
+      "objects": [],
+      "id": "r-statement-b"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה מלא: 30%",
+      "objects": [],
+      "id": "r-statement-c"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה דגנים: 20%",
+      "objects": [],
+      "id": "r-statement-d"
+     },
+     {
+      "type": "statement",
+      "role": "to_construct",
+      "text": "בניית דיאגרמת העוגה",
+      "item": "q3a",
+      "objects": [],
+      "id": "r-statement-e"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה לבן",
+      "item": "q3b",
+      "objects": [],
+      "id": "r-statement-f"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q4_head",
+   "svg": "figures/q4_head.svg",
+   "code": "figures/q4_head.py",
+   "question": "q4",
+   "kind": "wspec",
+   "fam": "wspec",
+   "view": {
+    "width_px": 152.0,
+    "height_px": 152.0,
+    "unit_px": 1.0,
+    "viewbox": [
+     152.0,
+     152.0
+    ],
+    "rotate": 0.0
+   },
+   "objects": {
+    "paths": [
+     {
+      "svg_id": "e0001",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qd:a",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q4_head__e0001"
+     },
+     {
+      "svg_id": "e0002",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qd:b",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q4_head__e0002"
+     },
+     {
+      "svg_id": "e0003",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qd:c",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q4_head__e0003"
+     },
+     {
+      "svg_id": "e0004",
+      "kind": "pie_outline",
+      "role": "data",
+      "name": "pie:qd",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q4_head__e0004"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "e0005",
+      "kind": "label",
+      "text": "אדום",
+      "role": "sector_name_label",
+      "for": "sector:qd:a",
+      "svg_xy": [
+       119.2,
+       75.08
+      ],
+      "sheet_svg_id": "q4_head__e0005"
+     },
+     {
+      "svg_id": "e0006",
+      "kind": "label",
+      "text": "180°",
+      "role": "sector_value_label",
+      "for": "sector:qd:a",
+      "svg_xy": [
+       119.2,
+       85.7
+      ],
+      "sheet_svg_id": "q4_head__e0006"
+     },
+     {
+      "svg_id": "e0007",
+      "kind": "label",
+      "text": "כחול",
+      "role": "sector_name_label",
+      "for": "sector:qd:b",
+      "svg_xy": [
+       41.05,
+       101.36
+      ],
+      "sheet_svg_id": "q4_head__e0007"
+     },
+     {
+      "svg_id": "e0008",
+      "kind": "label",
+      "text": "108°",
+      "role": "sector_value_label",
+      "for": "sector:qd:b",
+      "svg_xy": [
+       41.05,
+       111.98
+      ],
+      "sheet_svg_id": "q4_head__e0008"
+     },
+     {
+      "svg_id": "e0009",
+      "kind": "label",
+      "text": "צהוב",
+      "role": "sector_name_label",
+      "for": "sector:qd:c",
+      "svg_xy": [
+       50.61,
+       40.13
+      ],
+      "sheet_svg_id": "q4_head__e0009"
+     },
+     {
+      "svg_id": "e0010",
+      "kind": "label",
+      "text": "72°",
+      "role": "sector_value_label",
+      "for": "sector:qd:c",
+      "svg_xy": [
+       50.61,
+       50.75
+      ],
+      "sheet_svg_id": "q4_head__e0010"
+     }
+    ]
+   },
+   "constraints": [],
+   "map": "figures/q4_head.map.json",
+   "engine": "wspec-render/1.0.3",
+   "sheet_id_prefix": "q4_head__",
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q4_head",
+    "kind": "pie_chart",
+    "visual_support": "full",
+    "question": "q4",
+    "svg": "figures/q4_head.svg",
+    "view": {
+     "viewbox": [
+      152.0,
+      152.0
+     ],
+     "rotate": 0.0
+    },
+    "objects": [
+     {
+      "id": "pie:qd",
+      "svg_id": null,
+      "type": "pie",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0002"
+       },
+       {
+        "svg_id": "e0003"
+       },
+       {
+        "svg_id": "e0004"
+       },
+       {
+        "svg_id": "e0005"
+       },
+       {
+        "svg_id": "e0006"
+       },
+       {
+        "svg_id": "e0007"
+       },
+       {
+        "svg_id": "e0008"
+       },
+       {
+        "svg_id": "e0009"
+       },
+       {
+        "svg_id": "e0010"
+       }
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "sector:qd:a",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0005"
+       },
+       {
+        "svg_id": "e0006"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "אדום"
+     },
+     {
+      "id": "sector:qd:b",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0002"
+       },
+       {
+        "svg_id": "e0007"
+       },
+       {
+        "svg_id": "e0008"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "כחול"
+     },
+     {
+      "id": "sector:qd:c",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0003"
+       },
+       {
+        "svg_id": "e0009"
+       },
+       {
+        "svg_id": "e0010"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "צהוב"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "השלם = 90",
+      "objects": [],
+      "id": "r-statement"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה אדום: 180°",
+      "objects": [],
+      "id": "r-statement-b"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה כחול: 108°",
+      "objects": [],
+      "id": "r-statement-c"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה צהוב: 72°",
+      "objects": [],
+      "id": "r-statement-d"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "האחוז של הגזרה אדום",
+      "item": "q4a",
+      "objects": [],
+      "id": "r-statement-e"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה כחול",
+      "item": "q4b",
+      "objects": [],
+      "id": "r-statement-f"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "האחוז של הגזרה צהוב",
+      "item": "q4c",
+      "objects": [],
+      "id": "r-statement-g"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q5_head",
+   "svg": "figures/q5_head.svg",
+   "code": "figures/q5_head.py",
+   "question": "q5",
+   "kind": "wspec",
+   "fam": "wspec",
+   "view": {
+    "width_px": 152.0,
+    "height_px": 152.0,
+    "unit_px": 1.0,
+    "viewbox": [
+     152.0,
+     152.0
+    ],
+    "rotate": 0.0
+   },
+   "objects": {
+    "paths": [
+     {
+      "svg_id": "e0001",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qe:a",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q5_head__e0001"
+     },
+     {
+      "svg_id": "e0002",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qe:b",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q5_head__e0002"
+     },
+     {
+      "svg_id": "e0003",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qe:c",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q5_head__e0003"
+     },
+     {
+      "svg_id": "e0004",
+      "kind": "pie_outline",
+      "role": "data",
+      "name": "pie:qe",
+      "svg_xy": [
+       76.0,
+       76.0
+      ],
+      "sheet_svg_id": "q5_head__e0004"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "e0005",
+      "kind": "label",
+      "text": "דגי זהב",
+      "role": "sector_name_label",
+      "for": "sector:qe:a",
+      "svg_xy": [
+       119.2,
+       75.08
+      ],
+      "sheet_svg_id": "q5_head__e0005"
+     },
+     {
+      "svg_id": "e0006",
+      "kind": "label",
+      "text": "50%",
+      "role": "sector_value_label",
+      "for": "sector:qe:a",
+      "svg_xy": [
+       119.2,
+       85.7
+      ],
+      "sheet_svg_id": "q5_head__e0006"
+     },
+     {
+      "svg_id": "e0007",
+      "kind": "label",
+      "text": "גופים",
+      "role": "sector_name_label",
+      "for": "sector:qe:b",
+      "svg_xy": [
+       45.45,
+       105.62
+      ],
+      "sheet_svg_id": "q5_head__e0007"
+     },
+     {
+      "svg_id": "e0008",
+      "kind": "label",
+      "text": "25%",
+      "role": "sector_value_label",
+      "for": "sector:qe:b",
+      "svg_xy": [
+       45.45,
+       116.25
+      ],
+      "sheet_svg_id": "q5_head__e0008"
+     },
+     {
+      "svg_id": "e0009",
+      "kind": "label",
+      "text": "נאון",
+      "role": "sector_name_label",
+      "for": "sector:qe:c",
+      "svg_xy": [
+       45.45,
+       43.33
+      ],
+      "sheet_svg_id": "q5_head__e0009"
+     },
+     {
+      "svg_id": "e0010",
+      "kind": "label",
+      "text": "25%",
+      "role": "sector_value_label",
+      "for": "sector:qe:c",
+      "svg_xy": [
+       45.45,
+       56.36
+      ],
+      "sheet_svg_id": "q5_head__e0010"
+     }
+    ]
+   },
+   "constraints": [],
+   "map": "figures/q5_head.map.json",
+   "engine": "wspec-render/1.0.3",
+   "sheet_id_prefix": "q5_head__",
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q5_head",
+    "kind": "pie_chart",
+    "visual_support": "full",
+    "question": "q5",
+    "svg": "figures/q5_head.svg",
+    "view": {
+     "viewbox": [
+      152.0,
+      152.0
+     ],
+     "rotate": 0.0
+    },
+    "objects": [
+     {
+      "id": "pie:qe",
+      "svg_id": null,
+      "type": "pie",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0002"
+       },
+       {
+        "svg_id": "e0003"
+       },
+       {
+        "svg_id": "e0004"
+       },
+       {
+        "svg_id": "e0005"
+       },
+       {
+        "svg_id": "e0006"
+       },
+       {
+        "svg_id": "e0007"
+       },
+       {
+        "svg_id": "e0008"
+       },
+       {
+        "svg_id": "e0009"
+       },
+       {
+        "svg_id": "e0010"
+       }
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "sector:qe:a",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0005"
+       },
+       {
+        "svg_id": "e0006"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "דגי זהב"
+     },
+     {
+      "id": "sector:qe:b",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0002"
+       },
+       {
+        "svg_id": "e0007"
+       },
+       {
+        "svg_id": "e0008"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "גופים"
+     },
+     {
+      "id": "sector:qe:c",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0003"
+       },
+       {
+        "svg_id": "e0009"
+       },
+       {
+        "svg_id": "e0010"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "נאון"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "השלם = 48",
+      "objects": [],
+      "id": "r-statement"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה דגי זהב: 50%",
+      "objects": [],
+      "id": "r-statement-b"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה גופים: 25%",
+      "objects": [],
+      "id": "r-statement-c"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה נאון: 25%",
+      "objects": [],
+      "id": "r-statement-d"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "האחוז של הגזרה דגי זהב",
+      "item": "q5a",
+      "objects": [],
+      "id": "r-statement-e"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה גופים",
+      "item": "q5b",
+      "objects": [],
+      "id": "r-statement-f"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "גודל הזווית של הגזרה נאון",
+      "item": "q5c",
+      "objects": [],
+      "id": "r-statement-g"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  },
+  {
+   "id": "q6_head",
+   "svg": "figures/q6_head.svg",
+   "code": "figures/q6_head.py",
+   "question": "q6",
+   "kind": "wspec",
+   "fam": "wspec",
+   "view": {
+    "width_px": 215.58,
+    "height_px": 181.85,
+    "unit_px": 1.0,
+    "viewbox": [
+     215.58,
+     181.85
+    ],
+    "rotate": 0.0
+   },
+   "objects": {
+    "paths": [
+     {
+      "svg_id": "e0001",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qf:a",
+      "svg_xy": [
+       139.58,
+       105.85
+      ],
+      "sheet_svg_id": "q6_head__e0001"
+     },
+     {
+      "svg_id": "e0002",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qf:b",
+      "svg_xy": [
+       139.58,
+       105.85
+      ],
+      "sheet_svg_id": "q6_head__e0002"
+     },
+     {
+      "svg_id": "e0003",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qf:c",
+      "svg_xy": [
+       139.58,
+       105.85
+      ],
+      "sheet_svg_id": "q6_head__e0003"
+     },
+     {
+      "svg_id": "e0004",
+      "kind": "sector_wedge",
+      "role": "data",
+      "name": "sector:qf:d",
+      "svg_xy": [
+       139.58,
+       105.85
+      ],
+      "sheet_svg_id": "q6_head__e0004"
+     },
+     {
+      "svg_id": "e0005",
+      "kind": "pie_outline",
+      "role": "data",
+      "name": "pie:qf",
+      "svg_xy": [
+       139.58,
+       105.85
+      ],
+      "sheet_svg_id": "q6_head__e0005"
+     }
+    ],
+    "labels": [
+     {
+      "svg_id": "e0008",
+      "kind": "label",
+      "text": "פרחים",
+      "role": "sector_name_label",
+      "for": "sector:qf:a",
+      "svg_xy": [
+       180.67,
+       91.58
+      ],
+      "sheet_svg_id": "q6_head__e0008"
+     },
+     {
+      "svg_id": "e0009",
+      "kind": "label",
+      "text": "144°",
+      "role": "sector_value_label",
+      "for": "sector:qf:a",
+      "svg_xy": [
+       180.67,
+       102.2
+      ],
+      "sheet_svg_id": "q6_head__e0009"
+     },
+     {
+      "svg_id": "e0010",
+      "kind": "label",
+      "text": "סוקולנטים",
+      "role": "sector_name_label",
+      "for": "sector:qf:b",
+      "svg_xy": [
+       126.23,
+       145.7
+      ],
+      "sheet_svg_id": "q6_head__e0010"
+     },
+     {
+      "svg_id": "e0011",
+      "kind": "label",
+      "text": "108°",
+      "role": "sector_value_label",
+      "for": "sector:qf:b",
+      "svg_xy": [
+       126.23,
+       158.73
+      ],
+      "sheet_svg_id": "q6_head__e0011"
+     },
+     {
+      "svg_id": "e0012",
+      "kind": "label",
+      "text": "עשבי תיבול",
+      "role": "sector_name_label",
+      "for": "sector:qf:c",
+      "svg_xy": [
+       34.02,
+       71.52
+      ],
+      "sheet_svg_id": "q6_head__e0012"
+     },
+     {
+      "svg_id": "e0013",
+      "kind": "label",
+      "text": "72°",
+      "role": "sector_value_label",
+      "for": "sector:qf:c",
+      "svg_xy": [
+       34.02,
+       82.14
+      ],
+      "sheet_svg_id": "q6_head__e0013"
+     },
+     {
+      "svg_id": "e0014",
+      "kind": "label",
+      "text": "שיחים",
+      "role": "sector_name_label",
+      "for": "sector:qf:d",
+      "svg_xy": [
+       109.92,
+       13.63
+      ],
+      "sheet_svg_id": "q6_head__e0014"
+     },
+     {
+      "svg_id": "e0015",
+      "kind": "label",
+      "text": "36°",
+      "role": "sector_value_label",
+      "for": "sector:qf:d",
+      "svg_xy": [
+       109.92,
+       24.25
+      ],
+      "sheet_svg_id": "q6_head__e0015"
+     }
+    ]
+   },
+   "constraints": [],
+   "map": "figures/q6_head.map.json",
+   "engine": "wspec-render/1.0.3",
+   "sheet_id_prefix": "q6_head__",
+   "given_marks": [],
+   "visual_model": {
+    "schema_version": "visual-model/v1",
+    "id": "q6_head",
+    "kind": "pie_chart",
+    "visual_support": "full",
+    "question": "q6",
+    "svg": "figures/q6_head.svg",
+    "view": {
+     "viewbox": [
+      215.58,
+      181.85
+     ],
+     "rotate": 0.0
+    },
+    "objects": [
+     {
+      "id": "pie:qf",
+      "svg_id": null,
+      "type": "pie",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0002"
+       },
+       {
+        "svg_id": "e0003"
+       },
+       {
+        "svg_id": "e0004"
+       },
+       {
+        "svg_id": "e0005"
+       },
+       {
+        "svg_id": "e0006"
+       },
+       {
+        "svg_id": "e0007"
+       },
+       {
+        "svg_id": "e0008"
+       },
+       {
+        "svg_id": "e0009"
+       },
+       {
+        "svg_id": "e0010"
+       },
+       {
+        "svg_id": "e0011"
+       },
+       {
+        "svg_id": "e0012"
+       },
+       {
+        "svg_id": "e0013"
+       },
+       {
+        "svg_id": "e0014"
+       },
+       {
+        "svg_id": "e0015"
+       }
+      ],
+      "role": "context",
+      "display": "initial"
+     },
+     {
+      "id": "sector:qf:a",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0001"
+       },
+       {
+        "svg_id": "e0008"
+       },
+       {
+        "svg_id": "e0009"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "פרחים"
+     },
+     {
+      "id": "sector:qf:b",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0002"
+       },
+       {
+        "svg_id": "e0010"
+       },
+       {
+        "svg_id": "e0011"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "סוקולנטים"
+     },
+     {
+      "id": "sector:qf:c",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0003"
+       },
+       {
+        "svg_id": "e0006"
+       },
+       {
+        "svg_id": "e0012"
+       },
+       {
+        "svg_id": "e0013"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "עשבי תיבול"
+     },
+     {
+      "id": "sector:qf:d",
+      "svg_id": null,
+      "type": "sector",
+      "parts": [
+       {
+        "svg_id": "e0004"
+       },
+       {
+        "svg_id": "e0007"
+       },
+       {
+        "svg_id": "e0014"
+       },
+       {
+        "svg_id": "e0015"
+       }
+      ],
+      "role": "context",
+      "display": "initial",
+      "name": "שיחים"
+     }
+    ],
+    "relations": [
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "השלם = 120",
+      "objects": [],
+      "id": "r-statement"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה פרחים: 144°",
+      "objects": [],
+      "id": "r-statement-b"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה סוקולנטים: 108°",
+      "objects": [],
+      "id": "r-statement-c"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה עשבי תיבול: 72°",
+      "objects": [],
+      "id": "r-statement-d"
+     },
+     {
+      "type": "statement",
+      "role": "given",
+      "text": "הגזרה שיחים: 36°",
+      "objects": [],
+      "id": "r-statement-e"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה פרחים",
+      "item": "q6a",
+      "objects": [],
+      "id": "r-statement-f"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה סוקולנטים",
+      "item": "q6b",
+      "objects": [],
+      "id": "r-statement-g"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה עשבי תיבול",
+      "item": "q6c",
+      "objects": [],
+      "id": "r-statement-h"
+     },
+     {
+      "type": "statement",
+      "role": "to_prove",
+      "text": "הכמות בגזרה שיחים",
+      "item": "q6d",
+      "objects": [],
+      "id": "r-statement-i"
+     }
+    ],
+    "highlight_given": [],
+    "aux": [],
+    "actions": {
+     "allowed": [
+      "show",
+      "highlight",
+      "show_aux"
+     ],
+     "show": [],
+     "highlight": [],
+     "show_aux": []
+    }
+   },
+   "code_runnable": true
+  }
+ ],
+ "curriculum": {
+  "grade": "8",
+  "track": "ח",
+  "topic": "data_center",
+  "unit": "איסוף מידע, שכיחות, שכיחות יחסית, טווח ומדדי מרכז, שני מקורות מידע",
+  "position": 17,
+  "allowed_tools": [
+   {
+    "id": "g7.coordinate_system.1",
+    "name": "מערכת צירים והרחבתה"
+   },
+   {
+    "id": "g7.directed_numbers.1",
+    "name": "הכרה"
+   },
+   {
+    "id": "g7.directed_numbers.2",
+    "name": "חיבור"
+   },
+   {
+    "id": "g7.directed_numbers.3",
+    "name": "חיסור"
+   },
+   {
+    "id": "g7.directed_numbers.4",
+    "name": "כפל וחילוק"
+   },
+   {
+    "id": "g7.angles.1",
+    "name": "סימון"
+   },
+   {
+    "id": "g7.angles.2",
+    "name": "מדידה"
+   },
+   {
+    "id": "g7.angles.3",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "g7.angles.4",
+    "name": "סכום והפרש"
+   },
+   {
+    "id": "g7.angles.5",
+    "name": "צמודות וקודקודיות"
+   },
+   {
+    "id": "g7.angles.6",
+    "name": "זוויות במשולש ובמרובע"
+   },
+   {
+    "id": "g7.transformations.1",
+    "name": "צורות חופפות במישור וטרנספורמציות"
+   },
+   {
+    "id": "g7.powers_roots.1",
+    "name": "חזקות עם מעריך טבעי ושורש ריבועי חיובי"
+   },
+   {
+    "id": "g7.areas.1",
+    "name": "שטחים א׳"
+   },
+   {
+    "id": "g7.areas.2",
+    "name": "ב׳"
+   },
+   {
+    "id": "g7.areas.3",
+    "name": "חישוב היקפים"
+   },
+   {
+    "id": "g7.algebraic_expressions.1",
+    "name": "משתנים וביטויים אלגבריים"
+   },
+   {
+    "id": "g7.algebraic_expressions.2",
+    "name": "זהות"
+   },
+   {
+    "id": "g7.algebraic_expressions.3",
+    "name": "כינוס איברים דומים"
+   },
+   {
+    "id": "g7.algebraic_expressions.4",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "g7.solids.1",
+    "name": "גופים במרחב: קובייה"
+   },
+   {
+    "id": "g7.solids.2",
+    "name": "תיבה"
+   },
+   {
+    "id": "g7.solids.3",
+    "name": "מנסרה משולשת"
+   },
+   {
+    "id": "g7.data_frequency.1",
+    "name": "איסוף"
+   },
+   {
+    "id": "g7.data_frequency.2",
+    "name": "ייצוג וקריאת מידע"
+   },
+   {
+    "id": "g7.data_frequency.3",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g7.data_frequency.4",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g7.data_frequency.5",
+    "name": "הסתברות בהקשר של שכיחות יחסית"
+   },
+   {
+    "id": "g7.pythagoras.1",
+    "name": "משפט פיתגורס ושימושיו"
+   },
+   {
+    "id": "g7.equations.1",
+    "name": "משוואות ממעלה ראשונה ופתרונן"
+   },
+   {
+    "id": "g7.word_problems.1",
+    "name": "שאלות בהקשרים בעזרת משוואה ממעלה ראשונה"
+   },
+   {
+    "id": "g7.points_on_graph.1",
+    "name": "נקודות על גרף ברביע I"
+   },
+   {
+    "id": "g8.ratio_scale.1",
+    "name": "יחס"
+   },
+   {
+    "id": "g8.ratio_scale.2",
+    "name": "פרופורציה וקנה מידה"
+   },
+   {
+    "id": "g8.pythagoras.1",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "g8.percentages.1",
+    "name": "אחוזים"
+   },
+   {
+    "id": "g8.cylinder_cone.1",
+    "name": "גליל"
+   },
+   {
+    "id": "g8.cylinder_cone.2",
+    "name": "חרוט"
+   },
+   {
+    "id": "g8.data_center.1",
+    "name": "איסוף מידע"
+   },
+   {
+    "id": "g8.data_center.2",
+    "name": "שכיחות"
+   },
+   {
+    "id": "g8.data_center.3",
+    "name": "שכיחות יחסית"
+   },
+   {
+    "id": "g8.data_center.4",
+    "name": "טווח ומדדי מרכז"
+   },
+   {
+    "id": "g8.data_center.5",
+    "name": "שני מקורות מידע"
+   },
+   {
+    "id": "thm.adjacent_angles",
+    "name": "זוויות צמודות (סכומן 180°)"
+   },
+   {
+    "id": "thm.vertical_angles",
+    "name": "זוויות קודקודיות שוות"
+   },
+   {
+    "id": "thm.angle_bisector",
+    "name": "חוצה זווית"
+   },
+   {
+    "id": "thm.alternate_angles",
+    "name": "זוויות מתחלפות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.corresponding_angles",
+    "name": "זוויות מתאימות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.triangle_angle_sum",
+    "name": "סכום הזוויות במשולש 180°"
+   },
+   {
+    "id": "thm.quad_angle_sum",
+    "name": "סכום הזוויות במרובע 360°"
+   },
+   {
+    "id": "frm.area_rectangle",
+    "name": "שטח מלבן = אורך × רוחב"
+   },
+   {
+    "id": "frm.area_triangle",
+    "name": "שטח משולש = צלע × גובה : 2"
+   },
+   {
+    "id": "frm.area_parallelogram",
+    "name": "שטח מקבילית = צלע × גובה"
+   },
+   {
+    "id": "frm.area_trapezoid",
+    "name": "שטח טרפז = (סכום בסיסים) × גובה : 2"
+   },
+   {
+    "id": "frm.perimeter",
+    "name": "היקף מצולע"
+   },
+   {
+    "id": "frm.box_volume",
+    "name": "נפח תיבה"
+   },
+   {
+    "id": "frm.box_surface",
+    "name": "שטח פנים של תיבה"
+   },
+   {
+    "id": "thm.pythagoras",
+    "name": "משפט פיתגורס"
+   },
+   {
+    "id": "thm.pythagoras_converse",
+    "name": "המשפט ההפוך למשפט פיתגורס"
+   },
+   {
+    "id": "mth.distributive",
+    "name": "חוק הפילוג"
+   },
+   {
+    "id": "mth.first_degree_eq",
+    "name": "פתרון משוואה ממעלה ראשונה"
+   }
+  ],
+  "not_yet_allowed": [
+   {
+    "id": "g8.transformations.1",
+    "name": "טרנספורמציות וצורות חופפות"
+   },
+   {
+    "id": "g8.functions_intro.1",
+    "name": "מבוא לפונקציות"
+   },
+   {
+    "id": "g8.functions_intro.2",
+    "name": "ייצוגים"
+   },
+   {
+    "id": "g8.functions_intro.3",
+    "name": "עלייה וירידה"
+   },
+   {
+    "id": "g8.functions_intro.4",
+    "name": "גרפים לינאריים"
+   },
+   {
+    "id": "g8.slope_linear.1",
+    "name": "קצב שינוי"
+   },
+   {
+    "id": "g8.slope_linear.2",
+    "name": "שיפוע"
+   },
+   {
+    "id": "g8.slope_linear.3",
+    "name": "ייצוג אלגברי של פונקציה ליניארית"
+   },
+   {
+    "id": "g8.word_problems_eq.1",
+    "name": "שאלות מילוליות בעזרת משוואות"
+   },
+   {
+    "id": "g8.congruence.1",
+    "name": "חפיפת משולשים"
+   },
+   {
+    "id": "g8.inter_extrapolation.1",
+    "name": "אינטרפולציה"
+   },
+   {
+    "id": "g8.inter_extrapolation.2",
+    "name": "אקסטרפולציה"
+   },
+   {
+    "id": "g8.triangle_parts.1",
+    "name": "צלעות במשולש"
+   },
+   {
+    "id": "g8.triangle_parts.2",
+    "name": "תיכון"
+   },
+   {
+    "id": "g8.triangle_parts.3",
+    "name": "זווית חיצונית"
+   },
+   {
+    "id": "g8.triangle_parts.4",
+    "name": "שווה שוקיים"
+   },
+   {
+    "id": "g8.triangle_parts.5",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g8.systems_basic.1",
+    "name": "מערכות משוואות (רמה בסיסית)"
+   },
+   {
+    "id": "g8.similarity.1",
+    "name": "דמיון משולשים"
+   },
+   {
+    "id": "g8.probability.1",
+    "name": "הסתברות א"
+   },
+   {
+    "id": "g8.probability.2",
+    "name": "הסתברות ב"
+   },
+   {
+    "id": "g8.pythagoras_3d.1",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "g8.inequalities.1",
+    "name": "אי-שוויונות"
+   },
+   {
+    "id": "g9.alg_technique.1",
+    "name": "חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.2",
+    "name": "פישוט ביטויים בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.3",
+    "name": "פתרון משוואות בעזרת חוק הפילוג המורחב"
+   },
+   {
+    "id": "g9.alg_technique.4",
+    "name": "שאלות השוואת שטחים בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9.alg_technique.5",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.6",
+    "name": "פירוק לגורמים: הוצאת גורם משותף"
+   },
+   {
+    "id": "g9.alg_technique.7",
+    "name": "פירוק תלת-איבר ריבועי (מקדם 1)"
+   },
+   {
+    "id": "g9.alg_technique.8",
+    "name": "פירוק בעזרת נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "g9.alg_technique.9",
+    "name": "פתרון משוואות ריבועיות בסיסיות באמצעות פירוק לגורמים"
+   },
+   {
+    "id": "g9.alg_technique.10",
+    "name": "צמצום שברים אלגבריים"
+   },
+   {
+    "id": "g9.alg_technique.11",
+    "name": "כפל וחילוק שברים אלגבריים"
+   },
+   {
+    "id": "g9.kite.1",
+    "name": "הכרת הדלתון"
+   },
+   {
+    "id": "g9.kite.2",
+    "name": "זוויות בדלתון"
+   },
+   {
+    "id": "g9.kite.3",
+    "name": "האלכסון הראשי בדלתון"
+   },
+   {
+    "id": "g9.isosceles_converse.1",
+    "name": "משפטים הפוכים להוכחה כי משולש הוא שווה שוקיים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.1",
+    "name": "היכרות עם הגרף והביטוי האלגברי"
+   },
+   {
+    "id": "g9.quad_func_and_eq.2",
+    "name": "תכונות הפונקציה הריבועית (התייחסות איכותנית): קיצון, עלייה וירידה, חיתוך עם הצירים, חיוביות ושליליות"
+   },
+   {
+    "id": "g9.quad_func_and_eq.3",
+    "name": "הזזה אנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.4",
+    "name": "הזזה אופקית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.5",
+    "name": "שילוב הזזה אופקית ואנכית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.6",
+    "name": "הצגת פונקציה ריבועית כמכפלה"
+   },
+   {
+    "id": "g9.quad_func_and_eq.7",
+    "name": "הצגה סטנדרטית"
+   },
+   {
+    "id": "g9.quad_func_and_eq.8",
+    "name": "פתרון משוואות ריבועיות בעזרת נוסחת השורשים"
+   },
+   {
+    "id": "g9.quad_func_and_eq.9",
+    "name": "סרטוט גרף על סמך ייצוג סטנדרטי"
+   },
+   {
+    "id": "g9.side_angle_relations.1",
+    "name": "מול הצלע הגדולה ממוקמת הזווית הגדולה"
+   },
+   {
+    "id": "g9.side_angle_relations.2",
+    "name": "מול הזווית הגדולה ממוקמת הצלע הגדולה"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.1",
+    "name": "הניצב מול זווית 30° שווה למחצית היתר"
+   },
+   {
+    "id": "g9.right_triangle_30_60_90.2",
+    "name": "משפט הפוך: ניצב השווה למחצית היתר ⇒ הזווית שמולו 30°"
+   },
+   {
+    "id": "g9.parallels_trapezoid.1",
+    "name": "תכונות של הקבלה או אי-הקבלה"
+   },
+   {
+    "id": "g9.parallels_trapezoid.2",
+    "name": "משפט הפוך לישרים מקבילים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.3",
+    "name": "הכרת הטרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.4",
+    "name": "טרפז שווה שוקיים"
+   },
+   {
+    "id": "g9.parallels_trapezoid.5",
+    "name": "הוכחה שמרובע הוא טרפז"
+   },
+   {
+    "id": "g9.parallels_trapezoid.6",
+    "name": "שטח והיקף טרפז"
+   },
+   {
+    "id": "g9.quad_eq_applications.1",
+    "name": "כולל שימוש בטכניקה אלגברית"
+   },
+   {
+    "id": "g9.quad_inequalities.1",
+    "name": "פתרון אי-שוויון ריבועי בהקשר של פונקציה ריבועית"
+   },
+   {
+    "id": "g9.parallelogram.1",
+    "name": "הגדרת מקבילית"
+   },
+   {
+    "id": "g9.parallelogram.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9.parallelogram.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.rational_equations.1",
+    "name": "פתרון משוואות עם פירוק לגורמים במכנה"
+   },
+   {
+    "id": "g9.rational_equations.2",
+    "name": "תחום הצבה"
+   },
+   {
+    "id": "g9.rational_equations.3",
+    "name": "משוואות שבהן אחד הפתרונות אינו קביל"
+   },
+   {
+    "id": "g9.rectangle.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rectangle.2",
+    "name": "תכונות צלעות, זוויות, אלכסונים"
+   },
+   {
+    "id": "g9.rectangle.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.probability.1",
+    "name": "מהי הסתברות, מושגים בסיסיים (כולל השלמה של ח׳)"
+   },
+   {
+    "id": "g9.probability.2",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9.probability.3",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9.probability.4",
+    "name": "מאורעות דו-שלביים"
+   },
+   {
+    "id": "g9.probability.5",
+    "name": "ייצוגים שונים: טבלה, דיאגרמת עץ, מודל השטח"
+   },
+   {
+    "id": "g9.integrative_literacy.1",
+    "name": "שילוב אלגברה וגיאומטריה בהקשר מהעולם האמיתי"
+   },
+   {
+    "id": "g9.system_degree_2.1",
+    "name": "משמעות אלגברית ומשמעות גרפית של פתרון מערכת משוואות"
+   },
+   {
+    "id": "g9.function_properties.1",
+    "name": "תכונות של גרף: חיתוך עם הצירים, תחומי חיוביות ושליליות, נקודות קיצון, תחומי עלייה וירידה"
+   },
+   {
+    "id": "g9.function_properties.2",
+    "name": "הקשר בין משוואות לגרף של פונקציה"
+   },
+   {
+    "id": "g9.function_properties.3",
+    "name": "הזזה אנכית, הזזה אופקית"
+   },
+   {
+    "id": "g9.function_properties.4",
+    "name": "שיקוף ביחס לציר ה-x"
+   },
+   {
+    "id": "g9.rhombus.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.rhombus.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.rhombus.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.square.1",
+    "name": "הגדרה"
+   },
+   {
+    "id": "g9.square.2",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9.square.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9.right_triangle_median.1",
+    "name": "התיכון ליתר"
+   },
+   {
+    "id": "g9.right_triangle_median.2",
+    "name": "תרגול המשפט בשילוב מרובעים"
+   },
+   {
+    "id": "g9.powers.1",
+    "name": "חוקי חזקות מעריך טבעי או אפס"
+   },
+   {
+    "id": "g9.powers.2",
+    "name": "חוקי שורש ריבועי"
+   },
+   {
+    "id": "g9.word_problems.1",
+    "name": "שאלות מילוליות הנדסיות וכלליות (לרבות משוואה ריבועית או מערכת משוואות)"
+   },
+   {
+    "id": "g9.word_problems.2",
+    "name": "שאלות תנועה"
+   },
+   {
+    "id": "g9.word_problems.3",
+    "name": "שילוב אחוזים"
+   },
+   {
+    "id": "g9.word_problems.4",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9.similarity.1",
+    "name": "יחסי שטחים במשולשים דומים"
+   },
+   {
+    "id": "g9m.graph_reading.1",
+    "name": "תופעות המיוצגות באמצעות גרף במערכת צירים"
+   },
+   {
+    "id": "g9m.graph_reading.2",
+    "name": "קריאת מידע מהגרף ומענה על שאלות"
+   },
+   {
+    "id": "g9m.computational_triangle.1",
+    "name": "סכום זוויות במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.2",
+    "name": "שטח והיקף משולש"
+   },
+   {
+    "id": "g9m.computational_triangle.3",
+    "name": "קטעים מיוחדים במשולש"
+   },
+   {
+    "id": "g9m.computational_triangle.4",
+    "name": "שילוב עם מערכת צירים"
+   },
+   {
+    "id": "g9m.linear_function.1",
+    "name": "משמעות השיפוע כקצב שינוי, בשילוב אוריינות"
+   },
+   {
+    "id": "g9m.linear_function.2",
+    "name": "ייצוג אלגברי וגרפי והתאמה ביניהם"
+   },
+   {
+    "id": "g9m.linear_function.3",
+    "name": "נקודה על ישר ומשמעותה"
+   },
+   {
+    "id": "g9m.linear_function.4",
+    "name": "חיתוך עם הצירים"
+   },
+   {
+    "id": "g9m.linear_function.5",
+    "name": "ישרים מקבילים"
+   },
+   {
+    "id": "g9m.linear_function.6",
+    "name": "שטחים והיקפים במערכת צירים"
+   },
+   {
+    "id": "g9m.alg_technique_basic.1",
+    "name": "חוק הפילוג וחוק הפילוג המורחב"
+   },
+   {
+    "id": "g9m.alg_technique_basic.2",
+    "name": "פתרון משוואות פשוטות בעזרת חוק הפילוג"
+   },
+   {
+    "id": "g9m.pythagoras.1",
+    "name": "חישובי צלעות במשולשים"
+   },
+   {
+    "id": "g9m.pythagoras.2",
+    "name": "חישובי צלעות בצורות מורכבות"
+   },
+   {
+    "id": "g9m.pythagoras.3",
+    "name": "חישובי היקפים ושטחים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.1",
+    "name": "קווים מיוחדים במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.2",
+    "name": "זוויות במשולש שווה שוקיים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.3",
+    "name": "משפטים הפוכים"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.4",
+    "name": "תכונות הדלתון"
+   },
+   {
+    "id": "g9m.kite_and_isosceles.5",
+    "name": "חישובי שטחים והיקפים"
+   },
+   {
+    "id": "g9m.statistics.1",
+    "name": "איסוף וארגון נתונים בטבלה, ברשימה ובדיאגרמות"
+   },
+   {
+    "id": "g9m.statistics.2",
+    "name": "שכיחות ושכיחות יחסית"
+   },
+   {
+    "id": "g9m.statistics.3",
+    "name": "טווח נתונים"
+   },
+   {
+    "id": "g9m.statistics.4",
+    "name": "ממוצע, שכיח וחציון"
+   },
+   {
+    "id": "g9m.percentages.1",
+    "name": "החלק היחסי משלם"
+   },
+   {
+    "id": "g9m.percentages.2",
+    "name": "הגדלה והקטנה"
+   },
+   {
+    "id": "g9m.percentages.3",
+    "name": "שאלות מילוליות פשוטות ואורייניות"
+   },
+   {
+    "id": "g9m.similarity.1",
+    "name": "המושג דומים"
+   },
+   {
+    "id": "g9m.similarity.2",
+    "name": "הגדלה או הקטנה של צורות"
+   },
+   {
+    "id": "g9m.similarity.3",
+    "name": "צלעות פרופורציונליות"
+   },
+   {
+    "id": "g9m.similarity.4",
+    "name": "משפט ז.ז"
+   },
+   {
+    "id": "g9m.similarity.5",
+    "name": "חישובי צלעות וזוויות במשולשים דומים"
+   },
+   {
+    "id": "g9m.similarity.6",
+    "name": "שאלות אוריינות"
+   },
+   {
+    "id": "g9m.equations.1",
+    "name": "פתרון משוואות ממעלה ראשונה עם מכנה מספרי"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.1",
+    "name": "חזרה על ישרים מקבילים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.2",
+    "name": "הגדרת המקבילית"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.3",
+    "name": "תכונות הצלעות, הזוויות והאלכסונים"
+   },
+   {
+    "id": "g9m.parallels_and_parallelogram.4",
+    "name": "זיהוי מקבילית"
+   },
+   {
+    "id": "g9m.probability.1",
+    "name": "מהי הסתברות"
+   },
+   {
+    "id": "g9m.probability.2",
+    "name": "מושגים בסיסיים"
+   },
+   {
+    "id": "g9m.probability.3",
+    "name": "חישובי הסתברות והקשר לשכיחות יחסית"
+   },
+   {
+    "id": "g9m.probability.4",
+    "name": "מאורע משלים"
+   },
+   {
+    "id": "g9m.quad_partial.1",
+    "name": "הצבת ערכי x בביטוי של פונקציה ריבועית וחישוב ערך ה-y"
+   },
+   {
+    "id": "g9m.quad_partial.2",
+    "name": "מפונקציה ריבועית לפתרון משוואה ריבועית"
+   },
+   {
+    "id": "g9m.quad_partial.3",
+    "name": "פתרון משוואות ריבועיות ע״י נוסחת השורשים"
+   },
+   {
+    "id": "g9m.rectangle.1",
+    "name": "הגדרה של מלבן"
+   },
+   {
+    "id": "g9m.rectangle.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems.1",
+    "name": "שאלות מילוליות ושאלות אוריינות בנושאים שונים, כולל שימוש במשוואה ריבועית"
+   },
+   {
+    "id": "g9m.rhombus.1",
+    "name": "הגדרה של מעוין"
+   },
+   {
+    "id": "g9m.rhombus.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.square.1",
+    "name": "הגדרה של ריבוע"
+   },
+   {
+    "id": "g9m.square.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.word_problems_integrative.1",
+    "name": "שאלות מילוליות ואוריינות בנושאים שונים"
+   },
+   {
+    "id": "g9m.trapezoid.1",
+    "name": "הגדרה של טרפז"
+   },
+   {
+    "id": "g9m.trapezoid.2",
+    "name": "תכונות צלעות, זוויות ואלכסונים"
+   },
+   {
+    "id": "g9m.areas_and_perimeters.1",
+    "name": "שאלות אוריינות אינטגרטיביות כולל מעגל — היקף ושטח"
+   },
+   {
+    "id": "thm.co_interior_angles",
+    "name": "זוויות חד-צדדיות בין ישרים מקבילים"
+   },
+   {
+    "id": "thm.pythagoras_3d",
+    "name": "משפט פיתגורס במרחב"
+   },
+   {
+    "id": "thm.congruence_sas",
+    "name": "משפט חפיפה צ.ז.צ"
+   },
+   {
+    "id": "thm.congruence_asa",
+    "name": "משפט חפיפה ז.צ.ז"
+   },
+   {
+    "id": "thm.congruence_sss",
+    "name": "משפט חפיפה צ.צ.צ"
+   },
+   {
+    "id": "thm.congruence_ssa",
+    "name": "משפט חפיפה צ.צ.ז"
+   },
+   {
+    "id": "thm.congruent_parts",
+    "name": "במשולשים חופפים צלעות וזוויות מתאימות שוות"
+   },
+   {
+    "id": "thm.exterior_angle",
+    "name": "זווית חיצונית למשולש"
+   },
+   {
+    "id": "thm.isosceles_base_angles",
+    "name": "במשולש שווה שוקיים זוויות הבסיס שוות"
+   },
+   {
+    "id": "thm.isosceles_special_lines",
+    "name": "במשולש שווה שוקיים חוצה זווית הראש, התיכון והגובה לבסיס מתלכדים"
+   },
+   {
+    "id": "thm.isosceles_converse",
+    "name": "משפטים הפוכים: הוכחה שמשולש שווה שוקיים"
+   },
+   {
+    "id": "thm.triangle_inequality",
+    "name": "אי-שוויון המשולש"
+   },
+   {
+    "id": "thm.side_angle_order",
+    "name": "מול הצלע הגדולה הזווית הגדולה (וההפך)"
+   },
+   {
+    "id": "thm.similarity_aa",
+    "name": "משפט דמיון ז.ז"
+   },
+   {
+    "id": "thm.similarity_sas",
+    "name": "משפט דמיון צ.ז.צ"
+   },
+   {
+    "id": "thm.similarity_sss",
+    "name": "משפט דמיון צ.צ.צ"
+   },
+   {
+    "id": "thm.similar_area_ratio",
+    "name": "יחס השטחים הוא ריבוע יחס הדמיון"
+   },
+   {
+    "id": "thm.kite_main_diagonal",
+    "name": "בדלתון האלכסון הראשי חוצה את המשני, מאונך לו וחוצה את זוויות הראש"
+   },
+   {
+    "id": "thm.30_60_90",
+    "name": "במשולש ישר זווית הניצב מול 30° שווה למחצית היתר"
+   },
+   {
+    "id": "thm.parallel_converse",
+    "name": "משפטים הפוכים לישרים מקבילים"
+   },
+   {
+    "id": "thm.isosceles_trapezoid",
+    "name": "טרפז שווה שוקיים: זוויות בסיס ואלכסונים"
+   },
+   {
+    "id": "thm.parallelogram_props",
+    "name": "במקבילית צלעות נגדיות שוות, זוויות נגדיות שוות, האלכסונים חוצים זה את זה"
+   },
+   {
+    "id": "thm.parallelogram_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מקבילית"
+   },
+   {
+    "id": "thm.rectangle_props",
+    "name": "במלבן כל הזוויות ישרות והאלכסונים שווים"
+   },
+   {
+    "id": "thm.rectangle_converse",
+    "name": "משפטים הפוכים: מקבילית עם זווית ישרה או עם אלכסונים שווים היא מלבן"
+   },
+   {
+    "id": "thm.rhombus_props",
+    "name": "במעוין כל הצלעות שוות, האלכסונים מאונכים וחוצי זוויות"
+   },
+   {
+    "id": "thm.rhombus_converse",
+    "name": "משפטים הפוכים: הוכחה שמרובע מעוין"
+   },
+   {
+    "id": "thm.square_props",
+    "name": "ריבוע: מלבן שהוא גם מעוין"
+   },
+   {
+    "id": "thm.right_triangle_median",
+    "name": "התיכון ליתר שווה למחצית היתר"
+   },
+   {
+    "id": "frm.area_rhombus_diagonals",
+    "name": "שטח מעוין / דלתון = מכפלת האלכסונים : 2"
+   },
+   {
+    "id": "thm.midsegment",
+    "name": "קטע אמצעים במשולש ובטרפז"
+   },
+   {
+    "id": "frm.short_multiplication",
+    "name": "נוסחאות הכפל המקוצר"
+   },
+   {
+    "id": "mth.factoring",
+    "name": "פירוק לגורמים"
+   },
+   {
+    "id": "frm.quadratic_formula",
+    "name": "נוסחת השורשים"
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q1_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q1",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q1_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "סוג הפרח",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "מספר פרחים",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "ורד",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "$___$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "חבצלת",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "$___$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "גרברה",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "$___$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "סחלב",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q1_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "$___$",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q1_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q2_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q2",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q2_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "שכבה",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "מספר כרטיסים",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "ז",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "40",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "ח",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "32",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "ט",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q2_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "8",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q2_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q7_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q7",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q7_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "דייג",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "מספר דגים",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "א׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "3",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "ב׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "5",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "ג׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "2",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "ד׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "4",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r6c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 1,
+     "value": "ה׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r6c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 2,
+     "value": "5",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r7c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 7,
+     "col": 1,
+     "value": "ו׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q7_table-r7c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 7,
+     "col": 2,
+     "value": "5",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q7_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q8_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q8",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q8_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "תלמיד",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "בקבוקים בשבוע הראשון",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "א׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "6",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "ב׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "8",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "ג׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "8",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "ד׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "10",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r6c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 1,
+     "value": "ה׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q8_table-r6c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 2,
+     "value": "13",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q8_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q9_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q9",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q9_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "מדד",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "ערך (ק\"ג)",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "ממוצע",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "12",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "חציון",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "11",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "שכיח",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "10",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "טווח",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q9_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "6",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q9_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q10_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q10",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q10_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "שעת הפתיחה",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "מבקרים",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "ראשונה",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "12",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "שנייה",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "15",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "שלישית",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "15",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "רביעית",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "18",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r6c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 1,
+     "value": "חמישית",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q10_table-r6c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 2,
+     "value": "20",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q10_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q11_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q11",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q11_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "מדד",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "ערך (מעלות)",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "ממוצע",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "18",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "חציון",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "17",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "שכיח",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "16",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "טווח",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q11_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "9",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q11_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q12_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q12",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q12_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "מדידה",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "ערך",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "א׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "4",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "ב׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "6",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "ג׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "7",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "ד׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "8",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r6c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 1,
+     "value": "ה׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q12_table-r6c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 2,
+     "value": "10",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q12_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q13_visual",
+   "kind": "pie_chart",
+   "visual_support": "unsupported",
+   "question": "q13",
+   "svg": null,
+   "objects": [
+    {
+     "id": "s1",
+     "type": "sector",
+     "label": "עגבניות",
+     "value": 50.0,
+     "angle": 180,
+     "svg_id": null,
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "s2",
+     "type": "sector",
+     "label": "מלפפונים",
+     "value": 25.0,
+     "angle": 90,
+     "svg_id": null,
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "s3",
+     "type": "sector",
+     "label": "פלפלים",
+     "value": 25.0,
+     "angle": 90,
+     "svg_id": null,
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "reason": "no exact renderer for pie_chart yet: Noam AI explains in words or asks a sharper question",
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [],
+    "highlight": [],
+    "show_aux": []
+   }
+  },
+  {
+   "schema_version": "visual-model/v1",
+   "id": "q14_table",
+   "kind": "table",
+   "visual_support": "partial",
+   "question": "q14",
+   "svg": null,
+   "objects": [
+    {
+     "id": "q14_table-r1c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 1,
+     "value": "תלמיד",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r1c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 1,
+     "col": 2,
+     "value": "אורך צעד (ס\"מ)",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r2c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 1,
+     "value": "א׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r2c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 2,
+     "col": 2,
+     "value": "$74$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r3c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 1,
+     "value": "ב׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r3c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 3,
+     "col": 2,
+     "value": "$83$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r4c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 1,
+     "value": "ג׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r4c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 4,
+     "col": 2,
+     "value": "$79$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r5c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 1,
+     "value": "ד׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r5c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 5,
+     "col": 2,
+     "value": "$86$",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r6c1",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 1,
+     "value": "ה׳",
+     "role": "given",
+     "display": "initial"
+    },
+    {
+     "id": "q14_table-r6c2",
+     "svg_id": null,
+     "type": "cell",
+     "row": 6,
+     "col": 2,
+     "value": "$___$",
+     "role": "given",
+     "display": "initial"
+    }
+   ],
+   "relations": [],
+   "highlight_given": [],
+   "aux": [],
+   "actions": {
+    "allowed": [
+     "show",
+     "highlight",
+     "show_aux"
+    ],
+    "show": [
+     "q14_table"
+    ],
+    "highlight": [],
+    "show_aux": []
+   }
+  }
+ ]
+}

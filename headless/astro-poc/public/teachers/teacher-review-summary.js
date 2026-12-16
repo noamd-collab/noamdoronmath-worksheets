@@ -2,7 +2,7 @@
 import { groupWholeQuestions } from './teacher-question-pick.js';
 
 /** @typedef {{ pdfId?: string, topic?: string, [key: string]: unknown }} ReviewSource */
-/** @typedef {{ id?: string | number, q?: string | number, part?: string, source?: ReviewSource, [key: string]: unknown }} ReviewQuestion */
+/** @typedef {{ id?: string | number, q?: string | number, part?: string, wholeParts?: string[], source?: ReviewSource, [key: string]: unknown }} ReviewQuestion */
 /** @typedef {{ title?: string, kindLabel?: string, questions: ReviewQuestion[] }} ReviewInputSection */
 /** @typedef {{ title: string, kindLabel: string, grades: string[], levels: string[], questionCount: number, partCount: number }} ReviewSection */
 /** @typedef {{ grades: string[], questionCount: number, partCount: number, sections: ReviewSection[], scenario: string, style: string, note: string }} TeacherReview */
@@ -38,8 +38,8 @@ export function buildTeacherReview({ sections, scenario, style, note }, describe
     const partCount = groups.reduce((total, group) => {
       // Match questionCard: standalone numeric IDs have no separate subparts.
       // A repeated legacy source region must not count its part label twice.
-      const labels = new Set(group.questions.map((/** @type {ReviewQuestion} */ question) => (
-        text(question.part || text(question.id).replace(/^\d+/, ''))
+      const labels = new Set(group.questions.flatMap((/** @type {ReviewQuestion} */ question) => (
+        question.wholeParts || text(question.part || text(question.id).replace(/^\d+/, ''))
       )).filter(Boolean));
       return total + labels.size;
     }, 0);

@@ -1,20 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { type Candidate, candidatesFor, legacyTeacherRows } from './fixtures/teacherAiCandidates';
 import { handleNoamSiteCompanion } from '../../../noam-ai/site-companion/endpoint.js';
 
 const index = JSON.parse(readFileSync(new URL('../src/data/teacher-pick-index.json', import.meta.url), 'utf8'));
-type Candidate = { id: string; label: string; key: string; questionKey: string; family: string; text: string };
-function candidatesFor(rows: any[]): Candidate[] {
-  return rows.flatMap(row => {
-    const seen = new Set<number>();
-    return row.questions.filter((label: string) => {
-      const number = parseInt(label, 10); if (seen.has(number)) return false;
-      seen.add(number); return true;
-    }).map((label: string) => ({ id: /^(?:[abc]|c2)$/.test(row.level) ? `${row.level}:${label}` : label, label, key: `ex:${row.pdfId}:${label}`,
-      questionKey: `${row.pdfId}:${parseInt(label, 10)}`, family: row.level === 'c2' ? 'c' : row.level, text: `שאלה ${label}` }));
-  });
-}
 function inputFor(rows: any[], count = 5, candidates = candidatesFor(rows)): any {
   return { message: `בחר ${count} שאלות שלמות עם AI`, page: { kind: 'teachers', path: '/teachers', title: 'למורים' },
     teacher: { grade: String(rows[0].grade), topic: String(rows[0].topicId), level: 'all', count,
@@ -108,13 +98,14 @@ function assertInfrastructureFailure(body: any, code: string) {
   assert.equal(body.selectionError, undefined);
 }
 
-for (const [grade, topic] of [[7, '21'], [8, '43']] as const) for (const count of [5, 10, 15]) {
-  test(`G${grade}T${topic}: one guarded correction returns exactly the model's ${count} whole questions`, async () => {
-    const rows = index.filter((r: any) => r.grade === grade && r.topicId === topic);
+for (const [grade, topic, legacy] of [[7, '21', false], [8, '43', false], [8, '54', true]] as const) for (const count of [5, 10, 15]) {
+  test(`${legacy ? 'legacy ' : ''}G${grade}T${topic}: one guarded correction returns exactly the model's ${count} whole questions`, async () => {
+    const rows = legacy ? legacyTeacherRows(topic) : index.filter((r: any) => r.grade === grade && r.topicId === topic);
     const input = inputFor(rows, count), chosen = mixed(input.teacher.candidates, count);
     const result = await run({ rows, input });
     assert.equal(result.result.status, 200); assertCalls(result, 2); assertExact(result.body, chosen, input.teacher.candidates);
-    if (grade === 8) assert.ok(chosen.some(id => id.startsWith('c2:')));
+    if (legacy) assert.ok(chosen.some(id => id.startsWith('c2:')));
+    else for (const id of chosen) assert.match(id, /^[abc]:[0-9a-f]{32}:\d+$/);
     const prompt = result.requests[1].messages.map((m: any) => m.content).join('\n');
     assert.ok(prompt.includes(input.teacher.note));
     for (const candidate of input.teacher.candidates) assert.ok(prompt.includes(candidate.id), candidate.id);
@@ -133,7 +124,7 @@ for (const defect of ['missing family', 'short', 'extra', 'duplicate', 'unknown'
     if (defect === 'extra') labels.push(input.teacher.candidates.find((c: Candidate) => !labels.includes(c.id)).id);
     if (defect === 'duplicate') labels[4] = labels[3];
     if (defect === 'unknown') labels[4] = 'c:999';
-    if (defect === 'ambiguous') labels[4] = '1א';
+    if (defect === 'ambiguous') labels[4] = '1';
     if (defect === 'nested array') labels[4] = [labels[4]];
     const result = await run({ rows, input, responses: [{ model: invalidModel(input) }, { model: { exerciseLabels: labels } }] });
     assertCalls(result, 2); assertNoSelection(result.body);
@@ -208,9 +199,9 @@ for (const [name, spec, code] of uncorrectable) test(`a corrective ${name} stops
 });
 
 for (const level of ['a', 'c2', 'one']) test(`${level}: correction selects a complete model result without local filling`, async () => {
-  const rows = level === 'one'
-    ? [index.find((row: any) => row.level === 'one' && new Set(row.questions.map((q: string) => parseInt(q, 10))).size >= 5)]
-    : index.filter((row: any) => row.grade === 8 && row.topicId === '43' && row.level === level);
+  const rows = level === 'a'
+    ? index.filter((row: any) => row.grade === 8 && row.topicId === '43' && row.level === level)
+    : legacyTeacherRows(level === 'one' ? '1' : '43', [level]);
   assert.equal(rows.length, 1); assert.ok(rows[0]);
   const input = inputFor(rows); input.teacher.level = level;
   const labels = mixed(input.teacher.candidates, 5);

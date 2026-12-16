@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 168.65" width="324" height="168.65">
+<g data-layer="wedges">
+<path id="e0001" d="M 76 76 L 76 4 A 72 72 0 0 1 148 76 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qbb:a"/>
+<path id="e0002" d="M 76 76 L 148 76 A 72 72 0 0 1 118.32 134.25 A 72 72 0 0 1 53.75 144.48 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qbb:b"/>
+<path id="e0003" d="M 76 76 L 53.75 144.48 A 72 72 0 0 1 4.89 64.74 A 72 72 0 0 1 76 4 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qbb:c"/>
+<path id="e0004" d="M 248 76 L 248 4 A 72 72 0 0 1 316.48 53.75 A 72 72 0 0 1 290.32 134.25 Z" fill="#f2f2f2" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qba:a"/>
+<path id="e0005" d="M 248 76 L 290.32 134.25 A 72 72 0 0 1 225.75 144.48 A 72 72 0 0 1 179.52 98.25 Z" fill="#cccccc" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qba:b"/>
+<path id="e0006" d="M 248 76 L 179.52 98.25 A 72 72 0 0 1 189.75 33.68 A 72 72 0 0 1 248 4 Z" fill="#e3e3e3" stroke="#000000" stroke-width="1" stroke-linejoin="round" data-pie="wedge" data-for="sector:qba:c"/>
+</g>
+<g data-layer="lines">
+<circle id="e0007" cx="76" cy="76" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qbb"/>
+<circle id="e0008" cx="248" cy="76" r="72" fill="none" stroke="#000000" stroke-width="1" data-pie="outline" data-for="pie:qba"/>
+</g>
+<g data-layer="labels">
+<text id="e0009" x="106.55" y="45.42" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qbb:a">םידלי</text>
+<text id="e0010" x="106.55" y="56.04" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qbb:a">25%</text>
+<text id="e0011" x="101.39" y="110.03" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qbb:b">רעונ</text>
+<text id="e0012" x="101.39" y="120.65" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qbb:b">30%</text>
+<text id="e0013" x="33.33" y="68.32" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qbb:c">םירגובמ</text>
+<text id="e0014" x="33.33" y="78.94" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qbb:c">45%</text>
+<text id="e0015" x="76" y="163.63" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="cap" data-for="pie:qbb">׳ב העפוה</text>
+<text id="e0016" x="289.09" y="62.61" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qba:a">םידלי</text>
+<text id="e0017" x="289.09" y="73.24" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qba:a">40%</text>
+<text id="e0018" x="234.65" y="116.16" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qba:b">רעונ</text>
+<text id="e0019" x="234.65" y="126.78" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qba:b">30%</text>
+<text id="e0020" x="213.05" y="49.68" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="name" data-for="sector:qba:c">םירגובמ</text>
+<text id="e0021" x="213.05" y="60.31" font-size="10.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" data-pie="val" data-for="sector:qba:c">30%</text>
+<text id="e0022" x="248" y="163.63" font-size="12.67" font-family="David Libre,serif" text-anchor="middle" fill="#000000" direction="ltr" unicode-bidi="bidi-override" data-pie="cap" data-for="pie:qba">׳א העפוה</text>
+</g>
+</svg>
