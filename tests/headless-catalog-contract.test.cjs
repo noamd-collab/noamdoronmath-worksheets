@@ -47,8 +47,9 @@ test('parity with index.html: grades, topics, levels, PDF ids, parents, groups, 
   const s = result.stats;
   assert.equal(s.grades, 9);
   assert.equal(s.topics, 340);
-  assert.equal(s.levels, 994);
-  assert.equal(s.uniquePdfIds, 960);
+  // Legacy junior sheets (retired-junior-worksheet-redirects.json) are no longer catalog levels.
+  assert.equal(s.levels, 540);
+  assert.equal(s.uniquePdfIds, 537);
   assert.equal(s.childTopics, 3);
   // Grade 9 topic 21 reuses all three PDFs from grade 7 topic 15.
   assert.equal(s.withNoamTopicId, 159);

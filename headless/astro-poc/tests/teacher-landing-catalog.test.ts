@@ -28,12 +28,15 @@ test('landing follows every source grade/topic in order without mutating the can
   const source = loadCatalog(), before = JSON.stringify(source);
   assert.deepEqual(buildTeacherLandingCatalog(source), projection);
   assert.equal(JSON.stringify(source), before);
+  const shown = new Set(projection.grades.flatMap(grade => grade.topics.map(topic => grade.grade + ':' + topic.id)));
   assert.deepEqual(projection.grades.map(grade => ({ grade: grade.grade, label: grade.label,
     topics: grade.topics.map(topic => ({ id: topic.id, title: topic.title })) })),
   teacher.grades.map((grade: any) => ({ grade: grade.grade, label: grade.label,
-    topics: grade.topics.map((topic: any) => ({ id: topic.id, title: topic.title })) })));
-  assert.deepEqual(projection.counts, { grades: 9, topics: 332, catalogEntries: 985,
-    uniquePdfIds: 951, validScopes: 1329, topicsWithPublishedDefaultEdition: 5 });
+    topics: grade.topics.filter((topic: any) => shown.has(grade.grade + ':' + topic.id)).map((topic: any) => ({ id: topic.id, title: topic.title })) })));
+  // 158 junior topics have only retired legacy sheets. They stay in teacher-catalog.json and are not landing sources.
+  assert.equal(teacher.grades.reduce((n: number, grade: any) => n + grade.topics.length, 0) - shown.size, 158);
+  assert.deepEqual(projection.counts, { grades: 9, topics: 174, catalogEntries: 531,
+    uniquePdfIds: 528, validScopes: 730, topicsWithPublishedDefaultEdition: 5 });
 });
 
 test('all emitted scopes round-trip and select exactly the actual teacher-tool PDFs', () => {
@@ -81,7 +84,8 @@ test('single sheets and c2 sources use only the levels accepted by the actual to
   let single = 0, enrichment = 0;
   for (const grade of teacher.grades) for (const topic of grade.topics) {
     if (topic.sheets.every((sheet: any) => sheet.level === 'one')) {
-      const shown = projection.grades.find(row => row.grade === grade.grade)!.topics.find(row => row.id === topic.id)!;
+      const shown = projection.grades.find(row => row.grade === grade.grade)?.topics.find(row => row.id === topic.id);
+      if (!shown) continue;
       assert.deepEqual(shown.editions[0].levels.map(level => level.value), ['all']);
       assert.equal(shown.editions[0].levels[0].label, topic.sheets[0].levelLabel);
       assert.equal(getTeacherLandingScope({ grade: grade.grade, topic: topic.id })?.level, 'all');
@@ -89,14 +93,15 @@ test('single sheets and c2 sources use only the levels accepted by the actual to
       single++;
     }
     if (topic.sheets.some((sheet: any) => sheet.level === 'c2')) {
+      if (!projection.grades.find(row => row.grade === grade.grade)?.topics.some(row => row.id === topic.id)) continue;
       const scope = getTeacherLandingScope({ grade: grade.grade, topic: topic.id, level: 'c' });
       assert.deepEqual(scope?.pdfIds, topic.sheets.filter((sheet: any) => ['c', 'c2'].includes(sheet.level)).map((sheet: any) => sheet.pdfId));
       assert.equal(getTeacherLandingScope({ grade: grade.grade, topic: topic.id, level: 'c2' }), null);
       enrichment++;
     }
   }
-  assert.equal(single, 11);
-  assert.equal(enrichment, 2);
+  assert.equal(single, 0);
+  assert.equal(enrichment, 0);
 });
 
 test('publication, withdrawal and nondefault editions follow the existing registry merger', () => {
@@ -132,7 +137,7 @@ test('inline picker data includes only default editions and selectable levels, w
   assert.deepEqual(picker.defaultScope, projection.defaultScope);
   assert.equal(picker.defaultTeacherPath, projection.defaultTeacherPath);
   assert.equal(picker.grades.length, 9);
-  assert.equal(picker.grades.flatMap(grade => grade.topics).length, 332);
+  assert.equal(picker.grades.flatMap(grade => grade.topics).length, 174);
   for (const grade of picker.grades) for (const topic of grade.topics) {
     const full = projection.grades.find(row => row.grade === grade.grade)!.topics.find(row => row.id === topic.id)!;
     assert.deepEqual(Object.keys(topic), ['id', 'title', 'edition', 'defaultLevel', 'levels']);

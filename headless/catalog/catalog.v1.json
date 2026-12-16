@@ -6599,36 +6599,13 @@
           "group": "m09",
           "icon": "axes",
           "noamTopicId": "G7-T08",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b6b9bf5985484191b71c0c864fd04c31",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "c246ee5ec30f40489e3c1b6ac437c49e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "1205b8cb8ca749ca89f0d34ac8dc508c",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T08",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b6b9bf5985484191b71c0c864fd04c31",
-              "pb": "c246ee5ec30f40489e3c1b6ac437c49e",
-              "pc": "1205b8cb8ca749ca89f0d34ac8dc508c"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -6699,36 +6676,13 @@
           "group": "m09",
           "icon": "numline",
           "noamTopicId": "G7-T01",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "43054514a10645d993ce0fe08aa1d154",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "312d30c2d7764c34bd804f9b9f33fcbe",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "35202a955b8c422c84c87c99ae12f2d9",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T01",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "43054514a10645d993ce0fe08aa1d154",
-              "pb": "312d30c2d7764c34bd804f9b9f33fcbe",
-              "pc": "35202a955b8c422c84c87c99ae12f2d9"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -6799,36 +6753,13 @@
           "group": "m09",
           "icon": "angle",
           "noamTopicId": "G7-T11",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "68e8bd8d0df0479cb4f8d2f5adc21020",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "019633ff4d054eb6aa84a5c32039f501",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9b6fd164164b48848abf7aa82db2d8cc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T11",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "68e8bd8d0df0479cb4f8d2f5adc21020",
-              "pb": "019633ff4d054eb6aa84a5c32039f501",
-              "pc": "9b6fd164164b48848abf7aa82db2d8cc"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -6899,36 +6830,13 @@
           "group": "m10",
           "icon": "plusminus",
           "noamTopicId": "G7-T02",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "83a3b06973694b15802f1043da7ddabf",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "0acb5790d6d3433280de4e783969c488",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d80559e91b1e45848a6421eceb6bd24c",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T02",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "83a3b06973694b15802f1043da7ddabf",
-              "pb": "0acb5790d6d3433280de4e783969c488",
-              "pc": "d80559e91b1e45848a6421eceb6bd24c"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7096,36 +7004,13 @@
           "group": "m10",
           "icon": "quadrants",
           "noamTopicId": "G7-T09",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "43da6c9c22de432881f2e830bbcdcb0f",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "c0c6b8226a604b829276ccc30b74710d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "915c1de96cd24461944e5395a425b155",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T09",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "43da6c9c22de432881f2e830bbcdcb0f",
-              "pb": "c0c6b8226a604b829276ccc30b74710d",
-              "pc": "915c1de96cd24461944e5395a425b155"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7196,36 +7081,13 @@
           "group": "m10",
           "icon": "protractor",
           "noamTopicId": "G7-T12",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "7f227ecdd0464e9fa3d6e28c4a692135",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "9d3bdc751726416a8bedb461c5f13eb8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "cabe0ab7dd684950b6001ae73c70b70b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T12",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "7f227ecdd0464e9fa3d6e28c4a692135",
-              "pb": "9d3bdc751726416a8bedb461c5f13eb8",
-              "pc": "cabe0ab7dd684950b6001ae73c70b70b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7354,36 +7216,13 @@
           "group": "m10",
           "icon": "clipboard",
           "noamTopicId": "G7-T13",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "44f428b6cd75472988a512eea47a69fd",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "105e265953ec420494cb19d0f0ab63d6",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "29c273440e63440cbdc13c1e8daa3452",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T13",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "44f428b6cd75472988a512eea47a69fd",
-              "pb": "105e265953ec420494cb19d0f0ab63d6",
-              "pc": "29c273440e63440cbdc13c1e8daa3452"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7454,36 +7293,13 @@
           "group": "m11",
           "icon": "analytic",
           "noamTopicId": "G7-T10",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "42d14e3577194ad883c2f2bcdffb141e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bc0639f3f80341fe96a9fa8c339efe7e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ba7bca690c5d48c0a4ca00eb38ef711a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T10",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "42d14e3577194ad883c2f2bcdffb141e",
-              "pb": "bc0639f3f80341fe96a9fa8c339efe7e",
-              "pc": "ba7bca690c5d48c0a4ca00eb38ef711a"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7554,36 +7370,13 @@
           "group": "m11",
           "icon": "times",
           "noamTopicId": "G7-T03",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6f6823dd9d2040cfabc418f0443458f4",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "b189a37abff04785af77f9aec17c0b8b",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "06c31cd5853a466eb664fdf8b9174c12",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T03",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6f6823dd9d2040cfabc418f0443458f4",
-              "pb": "b189a37abff04785af77f9aec17c0b8b",
-              "pc": "06c31cd5853a466eb664fdf8b9174c12"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7654,36 +7447,13 @@
           "group": "m11",
           "icon": "divide",
           "noamTopicId": "G7-T04",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "af4c2da1ae18423087edf01b8e1f36d6",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "ba1dcfbc19a24ae19c1260227725dc42",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "3cdf0cf512904354ba68a36728f246b7",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T04",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "af4c2da1ae18423087edf01b8e1f36d6",
-              "pb": "ba1dcfbc19a24ae19c1260227725dc42",
-              "pc": "3cdf0cf512904354ba68a36728f246b7"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7754,36 +7524,13 @@
           "group": "m11",
           "icon": "parens",
           "noamTopicId": "G7-T05",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "67788949e19a4d49a98411b95f81a39d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "790ee5d372854ef3b666bcc8b1fadf80",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "13d2014e544a48fd9fb7301ee8b446e2",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T05",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "67788949e19a4d49a98411b95f81a39d",
-              "pb": "790ee5d372854ef3b666bcc8b1fadf80",
-              "pc": "13d2014e544a48fd9fb7301ee8b446e2"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -7954,36 +7701,13 @@
           "group": "m11",
           "icon": "triangle",
           "noamTopicId": "G7-T14",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "be2b444c8990401489f6b7cd5edb7e14",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "0f8f7a1ec0a246eaaf40492baf58459f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "a1d2b5ea613744d09602119effdcb48e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T14",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "be2b444c8990401489f6b7cd5edb7e14",
-              "pb": "0f8f7a1ec0a246eaaf40492baf58459f",
-              "pc": "a1d2b5ea613744d09602119effdcb48e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8054,36 +7778,13 @@
           "group": "m11",
           "icon": "twotri",
           "noamTopicId": "G7-T17",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "00469caa9cc343ab945e5a4a826b6a88",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "f07020b2f513422892b3a501513b5c34",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "7ce31c71cf7740d2b1b9452592eed853",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T17",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "00469caa9cc343ab945e5a4a826b6a88",
-              "pb": "f07020b2f513422892b3a501513b5c34",
-              "pc": "7ce31c71cf7740d2b1b9452592eed853"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8187,36 +7888,13 @@
           "group": "m12",
           "icon": "power",
           "noamTopicId": "G7-T06",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2020207d65844bf0937db0f2c1f2fac2",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "18b45f3978cd46c1ae7016c4b0027efc",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0c238e3787154354929cf137325a52ef",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T06",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2020207d65844bf0937db0f2c1f2fac2",
-              "pb": "18b45f3978cd46c1ae7016c4b0027efc",
-              "pc": "0c238e3787154354929cf137325a52ef"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8384,36 +8062,13 @@
           "group": "m12",
           "icon": "root",
           "noamTopicId": "G7-T07",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "48164ad3e5db498cae7ac08b3848816e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "7a74d131052449089d3ef56a9f9b9ec8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ecf0ddf558114847a7515eb75432f2c8",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T07",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "48164ad3e5db498cae7ac08b3848816e",
-              "pb": "7a74d131052449089d3ef56a9f9b9ec8",
-              "pc": "ecf0ddf558114847a7515eb75432f2c8"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8484,36 +8139,13 @@
           "group": "m12",
           "icon": "gridrect",
           "noamTopicId": "G7-T18",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "23c37b41a1184705974a4e6e276cf979",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "f0bddd29b1474f23bf0984116c46854d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9b91eb7cc20b4ad9bc48ac99c4ac87cc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T18",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "23c37b41a1184705974a4e6e276cf979",
-              "pb": "f0bddd29b1474f23bf0984116c46854d",
-              "pc": "9b91eb7cc20b4ad9bc48ac99c4ac87cc"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8584,36 +8216,13 @@
           "group": "m12",
           "icon": "tridash",
           "noamTopicId": "G7-T19",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "774110467ff449c7bd6b725471b735e7",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "4784c763764643fd8ff94c9af521ee85",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "35199bf6314c4a9ebbfd447b2c73a5d5",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T19",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "774110467ff449c7bd6b725471b735e7",
-              "pb": "4784c763764643fd8ff94c9af521ee85",
-              "pc": "35199bf6314c4a9ebbfd447b2c73a5d5"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8684,36 +8293,13 @@
           "group": "m12",
           "icon": "box_eq",
           "noamTopicId": "G7-T22",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "9959d7d4fb0c4d47b228e5fb9abf73e1",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "41840861c0a4494f94f3a54fbd4d9943",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "90d77da84da74766aa7d844e5fd3faaa",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T22",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "9959d7d4fb0c4d47b228e5fb9abf73e1",
-              "pb": "41840861c0a4494f94f3a54fbd4d9943",
-              "pc": "90d77da84da74766aa7d844e5fd3faaa"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8881,36 +8467,13 @@
           "group": "m12",
           "icon": "arrowbox",
           "noamTopicId": "G7-T23",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f8f637f884da4d118af1dcf13b3d688b",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "a08987eaf00849788ca1bdf0ff31692e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "c8c7308d6b5a46d18032ecacfab4fe5b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T23",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f8f637f884da4d118af1dcf13b3d688b",
-              "pb": "a08987eaf00849788ca1bdf0ff31692e",
-              "pc": "c8c7308d6b5a46d18032ecacfab4fe5b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -8981,36 +8544,13 @@
           "group": "m01",
           "icon": "steps",
           "noamTopicId": "G7-T21",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "3eea0f90115e4a3f968a2148bffca11d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "26b22710e551486d9e8b37a165d1590a",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "a78226524cf449ca955a36fc8a79ad24",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T21",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "3eea0f90115e4a3f968a2148bffca11d",
-              "pb": "26b22710e551486d9e8b37a165d1590a",
-              "pc": "a78226524cf449ca955a36fc8a79ad24"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9081,36 +8621,13 @@
           "group": "m01",
           "icon": "branch",
           "noamTopicId": "G7-T29",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "9f3745e1127746d685375613afb9f939",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "b72143228069490e8498b2efb18ead73",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "b129faaffa3a4d76a6446191a7622b14",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T29",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "9f3745e1127746d685375613afb9f939",
-              "pb": "b72143228069490e8498b2efb18ead73",
-              "pc": "b129faaffa3a4d76a6446191a7622b14"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9297,36 +8814,13 @@
           "group": "m01",
           "icon": "cube",
           "noamTopicId": "G7-T20",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b7a39ec55b5c4d0faab07eb813c275ea",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5fe8d7068852467aa1d33687fa04d391",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "cef52ae5cbb84b5eaf3acd1b9b7f5a37",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T20",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b7a39ec55b5c4d0faab07eb813c275ea",
-              "pb": "5fe8d7068852467aa1d33687fa04d391",
-              "pc": "cef52ae5cbb84b5eaf3acd1b9b7f5a37"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9455,36 +8949,13 @@
           "group": "m01",
           "icon": "table",
           "noamTopicId": "G7-T24",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b9533357a17649659afa70ad69caeb8e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "da3a3af7e9ed4aaeb5835da34a72dfab",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f2aa3600709649b887dd5c480d78e780",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T24",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b9533357a17649659afa70ad69caeb8e",
-              "pb": "da3a3af7e9ed4aaeb5835da34a72dfab",
-              "pc": "f2aa3600709649b887dd5c480d78e780"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9555,36 +9026,13 @@
           "group": "m02",
           "icon": "tally",
           "noamTopicId": "G7-T25",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b700234f94294cd0818ab1114e6cf268",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "603ae3022235401285aef9c415ec56b3",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "739a20263fb246f0b70d23a1972b9859",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T25",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b700234f94294cd0818ab1114e6cf268",
-              "pb": "603ae3022235401285aef9c415ec56b3",
-              "pc": "739a20263fb246f0b70d23a1972b9859"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9655,36 +9103,13 @@
           "group": "m02",
           "icon": "percent",
           "noamTopicId": "G7-T26",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "bc5616ef49fd42e1ae1b7d9840bd71d5",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "662bd4d64bbf461ea044fa2e125fec26",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0e23e46e04054092a612f406d2f41efd",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T26",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "bc5616ef49fd42e1ae1b7d9840bd71d5",
-              "pb": "662bd4d64bbf461ea044fa2e125fec26",
-              "pc": "0e23e46e04054092a612f406d2f41efd"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9852,36 +9277,13 @@
           "group": "m02",
           "icon": "flask",
           "noamTopicId": "G7-T27",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6b56a4db3e244387b12d7cf0bed3b55c",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "55d4e3af5dc9475280503de2dcbf4902",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f07c6f55faa6446a8bde6cf01fbf3850",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T27",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6b56a4db3e244387b12d7cf0bed3b55c",
-              "pb": "55d4e3af5dc9475280503de2dcbf4902",
-              "pc": "f07c6f55faa6446a8bde6cf01fbf3850"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -9991,36 +9393,13 @@
           "group": "m02",
           "icon": "dice",
           "noamTopicId": "G7-T28",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "cecd744033ff487bbca173c75c8d9948",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "0ad55184eb594aaf83d4306744c83891",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "e2e76a38716a443a82f0bd64d0e30556",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T28",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "cecd744033ff487bbca173c75c8d9948",
-              "pb": "0ad55184eb594aaf83d4306744c83891",
-              "pc": "e2e76a38716a443a82f0bd64d0e30556"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10091,36 +9470,13 @@
           "group": "m02",
           "icon": "factor",
           "noamTopicId": "G7-T30",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "bf2d6009810c4f878fe4d0bd655e5ccc",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "e0052363595a4c75bf227c8de2acece6",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9659a8e1478246a19b40dafe453ac531",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T30",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "bf2d6009810c4f878fe4d0bd655e5ccc",
-              "pb": "e0052363595a4c75bf227c8de2acece6",
-              "pc": "9659a8e1478246a19b40dafe453ac531"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10191,36 +9547,13 @@
           "group": "m03",
           "icon": "scale",
           "noamTopicId": "G7-T33",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d86763147b8744a9acc7ca6694c36ac8",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "b3598cacd7a242d494b63956008bd970",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "7223d2ca5a544f5ea79ce7ed5e6269ab",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T33",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d86763147b8744a9acc7ca6694c36ac8",
-              "pb": "b3598cacd7a242d494b63956008bd970",
-              "pc": "7223d2ca5a544f5ea79ce7ed5e6269ab"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10291,36 +9624,13 @@
           "group": "m03",
           "icon": "scale",
           "noamTopicId": "G7-T32",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d94c909460964143b2127be632ddf167",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "65bc6fe3c0564a31a48c1ba0583f4345",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "548d397fab67450a8b66e950ecb5dd0e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T32",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d94c909460964143b2127be632ddf167",
-              "pb": "65bc6fe3c0564a31a48c1ba0583f4345",
-              "pc": "548d397fab67450a8b66e950ecb5dd0e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10430,36 +9740,13 @@
           "group": "m03",
           "icon": "arrowbox",
           "noamTopicId": "G7-T34",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "dab269f8452c4252b7eeabe920217f9e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "d96091082589468b9d9d73a1367a3d7a",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "2a6f2841ad1d479ca7d010dd042f680d",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T34",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "dab269f8452c4252b7eeabe920217f9e",
-              "pb": "d96091082589468b9d9d73a1367a3d7a",
-              "pc": "2a6f2841ad1d479ca7d010dd042f680d"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10530,36 +9817,13 @@
           "group": "m03",
           "icon": "steps",
           "noamTopicId": "G7-T35",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2f7398bfabb04f7c92be573f222561f6",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "1c0d862537914450946324c8a145af04",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "5613be2eafda43008092bceb6c01e1cd",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T35",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2f7398bfabb04f7c92be573f222561f6",
-              "pb": "1c0d862537914450946324c8a145af04",
-              "pc": "5613be2eafda43008092bceb6c01e1cd"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10630,36 +9894,13 @@
           "group": "m03",
           "icon": "factor",
           "noamTopicId": "G7-T36",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "a17452e723ae450db74a1f9bf479af96",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "eb78ab16801b4be1a9eb12a94bc118b9",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0647e59a9dca4cb4ac22f791a98dea9f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T36",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "a17452e723ae450db74a1f9bf479af96",
-              "pb": "eb78ab16801b4be1a9eb12a94bc118b9",
-              "pc": "0647e59a9dca4cb4ac22f791a98dea9f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10730,36 +9971,13 @@
           "group": "m03",
           "icon": "braces",
           "noamTopicId": "G7-T37",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "12d520f189f84c5c93bf25a006adc09f",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "44e85ac092704347aa4b7515ba2b79c0",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "e31aa40d2c414d35adc41b1d2c120e4e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T37",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "12d520f189f84c5c93bf25a006adc09f",
-              "pb": "44e85ac092704347aa4b7515ba2b79c0",
-              "pc": "e31aa40d2c414d35adc41b1d2c120e4e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10888,36 +10106,13 @@
           "group": "m03",
           "icon": "branch",
           "noamTopicId": "G7-T38",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "707f56abd61f4003a7503d533968569d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "9ad5ade1577544418d1fa8d69ff527a4",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "402c1f3155ec4cbaac4add4ff11a4887",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T38",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "707f56abd61f4003a7503d533968569d",
-              "pb": "9ad5ade1577544418d1fa8d69ff527a4",
-              "pc": "402c1f3155ec4cbaac4add4ff11a4887"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -10988,36 +10183,13 @@
           "group": "m03",
           "icon": "range",
           "noamTopicId": "G7-T39",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "7a2e133c4b484319bbf74f918538cdf5",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "354004be379d4d8bbf19f62fbd24a58d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d74d1a63fd7a4bd59e7da3bf0fbf46aa",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T39",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "7a2e133c4b484319bbf74f918538cdf5",
-              "pb": "354004be379d4d8bbf19f62fbd24a58d",
-              "pc": "d74d1a63fd7a4bd59e7da3bf0fbf46aa"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11088,36 +10260,13 @@
           "group": "m03",
           "icon": "cycle",
           "noamTopicId": "G7-T40",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "20c94d7c0cc848cfb6419dc33c28ef16",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8bd2c48fff214a359af747207d791100",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "153a2258b3d944f8ba5e4826bc4f1a36",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T40",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "20c94d7c0cc848cfb6419dc33c28ef16",
-              "pb": "8bd2c48fff214a359af747207d791100",
-              "pc": "153a2258b3d944f8ba5e4826bc4f1a36"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11188,36 +10337,13 @@
           "group": "m03",
           "icon": "pythag",
           "noamTopicId": "G7-T42",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "4776eb8d58fd4a75b66820018b897e17",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bed47a7056dc440eae02dd5d5d34673f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d5d8a3ba151d47ef8e9159956ecb5263",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T42",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "4776eb8d58fd4a75b66820018b897e17",
-              "pb": "bed47a7056dc440eae02dd5d5d34673f",
-              "pc": "d5d8a3ba151d47ef8e9159956ecb5263"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11346,36 +10472,13 @@
           "group": "m03",
           "icon": "pythag",
           "noamTopicId": "G7-T43",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2b1d3056caa1496b863765c957d2f942",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bb0cc3bff3c6448b85bb56169ba5d1ef",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "5e2500ea4a014e849977fc098ea9a835",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T43",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2b1d3056caa1496b863765c957d2f942",
-              "pb": "bb0cc3bff3c6448b85bb56169ba5d1ef",
-              "pc": "5e2500ea4a014e849977fc098ea9a835"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11446,36 +10549,13 @@
           "group": "m04",
           "icon": "speech",
           "noamTopicId": "G7-T41",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "4658c078b87740e7a5d0a8abf3e88717",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "de46359e8a624fdfadaef12b31fd7198",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "c71d485429794a3babd539808721d40f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T41",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "4658c078b87740e7a5d0a8abf3e88717",
-              "pb": "de46359e8a624fdfadaef12b31fd7198",
-              "pc": "c71d485429794a3babd539808721d40f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11604,36 +10684,13 @@
           "group": "m04",
           "icon": "pgram",
           "noamTopicId": "G7-T45",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e5e7f80a61704a47812ad8746c596b99",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8970e00541ec4234bed08535fa14f392",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "30b21e08b07a45f5a2a78cc4b4d0a212",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T45",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e5e7f80a61704a47812ad8746c596b99",
-              "pb": "8970e00541ec4234bed08535fa14f392",
-              "pc": "30b21e08b07a45f5a2a78cc4b4d0a212"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11704,36 +10761,13 @@
           "group": "m04",
           "icon": "lshape",
           "noamTopicId": "G7-T46",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "33bb88e3144345578e4748286dabed97",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "67caa6e8341841f7acaaf83107e85f75",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "df5624fb425541a7ba62f7f9d0221683",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T46",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "33bb88e3144345578e4748286dabed97",
-              "pb": "67caa6e8341841f7acaaf83107e85f75",
-              "pc": "df5624fb425541a7ba62f7f9d0221683"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11804,36 +10838,13 @@
           "group": "m05",
           "icon": "point",
           "noamTopicId": "G7-T31",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6e50cb8780734cfa98dc9129deb75a17",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "0804b479822e45c1a7be5721b998972b",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ec2be9496a7d44c98e9ad618639b38d6",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T31",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6e50cb8780734cfa98dc9129deb75a17",
-              "pb": "0804b479822e45c1a7be5721b998972b",
-              "pc": "ec2be9496a7d44c98e9ad618639b38d6"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -11904,36 +10915,13 @@
           "group": "m05",
           "icon": "dashrect",
           "noamTopicId": "G7-T44",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d6ad7e5a5f6b4eb0b6e10d318243d5df",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "fc32a25c1b6540a98347a850013d6163",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f1615cfe97d04f13bcd9233fe93ec09b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T44",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d6ad7e5a5f6b4eb0b6e10d318243d5df",
-              "pb": "fc32a25c1b6540a98347a850013d6163",
-              "pc": "f1615cfe97d04f13bcd9233fe93ec09b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12004,36 +10992,13 @@
           "group": "m05",
           "icon": "prism",
           "noamTopicId": "G7-T47",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "022d08c41e3c4ca38122150f4bfe5fe6",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "6d05ee624f5a41ba9ee6ce6f95032c30",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "4457125905df478dbe3708b198d3f9ba",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T47",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "022d08c41e3c4ca38122150f4bfe5fe6",
-              "pb": "6d05ee624f5a41ba9ee6ce6f95032c30",
-              "pc": "4457125905df478dbe3708b198d3f9ba"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12104,36 +11069,13 @@
           "group": "m05",
           "icon": "prism",
           "noamTopicId": "G7-T48",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d11b7d930869421594088bc155e2643e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "27c5582b89174963a432a5d8c1769f9e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "460399b05e6046adbe518d2d87c32445",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T48",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d11b7d930869421594088bc155e2643e",
-              "pb": "27c5582b89174963a432a5d8c1769f9e",
-              "pc": "460399b05e6046adbe518d2d87c32445"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12204,15 +11146,7 @@
           "group": "m06",
           "icon": "star",
           "noamTopicId": "G7-T16",
-          "levels": [
-            {
-              "key": "one",
-              "label": "העמקה ורשות",
-              "pdfId": "4a4af26aaede4dc3846c78f1bd7dba31",
-              "labelSource": "link.oneLabel",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T16",
             "aiHintShown": true,
@@ -12289,36 +11223,13 @@
           "group": "m06",
           "icon": "clipboard",
           "noamTopicId": "G7-T49",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "86643d62d70443f6bef326fcbb673ab0",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "4714a6557ba249eb94bf23658ff2a239",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "b672d077ec764953b1863167e9711cdc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T49",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "86643d62d70443f6bef326fcbb673ab0",
-              "pb": "4714a6557ba249eb94bf23658ff2a239",
-              "pc": "b672d077ec764953b1863167e9711cdc"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12391,36 +11302,13 @@
           "group": "m11",
           "icon": "clipboard",
           "noamTopicId": "G7-T50",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "19e79302c61f42e69eee0ec15734dd8a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "abd0a1873cdf4a03b9864fa5e6a74b3c",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "59358f19a4b7485db687e4e35400df86",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G7-T50",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "19e79302c61f42e69eee0ec15734dd8a",
-              "pb": "abd0a1873cdf4a03b9864fa5e6a74b3c",
-              "pc": "59358f19a4b7485db687e4e35400df86"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12552,15 +11440,7 @@
           "description": "מיפוי ידע מכיתה ז׳ לפני תחילת השנה — מספרים מכוונים, ביטויים אלגבריים ושברים.",
           "group": "support",
           "icon": "magnify",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף יחיד — כל הרמות",
-              "pdfId": "f5e5da68fc91439485d53e5f68b74f0b",
-              "labelSource": "default",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T01",
             "aiHintShown": false,
@@ -12639,36 +11519,13 @@
           "group": "alg",
           "icon": "scale",
           "noamTopicId": "G8-T02",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "4d77b8a6dc9a471594f248c95a7575c0",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "7d1d4f0a117d4b1ca979c62df6b50b96",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "684eedcc41e54a71823852d043a297f6",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T02",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "4d77b8a6dc9a471594f248c95a7575c0",
-              "pb": "7d1d4f0a117d4b1ca979c62df6b50b96",
-              "pc": "684eedcc41e54a71823852d043a297f6"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12739,36 +11596,13 @@
           "group": "alg",
           "icon": "frac",
           "noamTopicId": "G8-T03",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "1890a0b2a77a48188a9a006af51d4ea6",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "1593f8a8b8dc427eb7eb2f721ac35dfb",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "a55ad4b479834389b93955264330c498",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T03",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "1890a0b2a77a48188a9a006af51d4ea6",
-              "pb": "1593f8a8b8dc427eb7eb2f721ac35dfb",
-              "pc": "a55ad4b479834389b93955264330c498"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12839,36 +11673,13 @@
           "group": "ratio",
           "icon": "ratio",
           "noamTopicId": "G8-T24",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6e8c36b1189342be8f3cea76af330590",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "cc51695c3a1241dfb660bded52e24574",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "8a9212498afb4ba78038cbf40b70052e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T24",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6e8c36b1189342be8f3cea76af330590",
-              "pb": "cc51695c3a1241dfb660bded52e24574",
-              "pc": "8a9212498afb4ba78038cbf40b70052e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -12939,36 +11750,13 @@
           "group": "ratio",
           "icon": "map",
           "noamTopicId": "G8-T25",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "79243d687e8c42a28d156ef6ecedfea8",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "e1e7cbc0db784a6bace0b86b742659a7",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "6009d89d81484f1aac92da7febec2905",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T25",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "79243d687e8c42a28d156ef6ecedfea8",
-              "pb": "e1e7cbc0db784a6bace0b86b742659a7",
-              "pc": "6009d89d81484f1aac92da7febec2905"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13039,36 +11827,13 @@
           "group": "ratio",
           "icon": "percent",
           "noamTopicId": "G8-T20",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2609ac86fb5045b59d5c9823a4cadbd9",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "54deb34c469f4ece9a2fa5093a877c5e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "73d8fa5657d64c55be52820cda5c0841",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T20",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2609ac86fb5045b59d5c9823a4cadbd9",
-              "pb": "54deb34c469f4ece9a2fa5093a877c5e",
-              "pc": "73d8fa5657d64c55be52820cda5c0841"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13139,36 +11904,13 @@
           "group": "ratio",
           "icon": "tag",
           "noamTopicId": "G8-T21",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "14dfa34d5eae41cbb4858ba36e9d492f",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "cf6e578aab7c43fa951044966badb121",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "66460dc78c48472fb6dd74e287414400",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T21",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "14dfa34d5eae41cbb4858ba36e9d492f",
-              "pb": "cf6e578aab7c43fa951044966badb121",
-              "pc": "66460dc78c48472fb6dd74e287414400"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13239,36 +11981,13 @@
           "group": "ratio",
           "icon": "updown",
           "noamTopicId": "G8-T22",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "438d52243e2c4d05818bae586f6a5f53",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "e5bdc917e16441df9503097d9be73742",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ccbe1eb738b14d3b93a272282090a21e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T22",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "438d52243e2c4d05818bae586f6a5f53",
-              "pb": "e5bdc917e16441df9503097d9be73742",
-              "pc": "ccbe1eb738b14d3b93a272282090a21e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13339,36 +12058,13 @@
           "group": "ratio",
           "icon": "steps",
           "noamTopicId": "G8-T23",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "ca05ca2f9ffd4b2f970d6dd968ffa0aa",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "09a92f73a25a4602b2d8d77a2cae6f13",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "4087b7a14e684835973ca6de0c0d0e31",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T23",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "ca05ca2f9ffd4b2f970d6dd968ffa0aa",
-              "pb": "09a92f73a25a4602b2d8d77a2cae6f13",
-              "pc": "4087b7a14e684835973ca6de0c0d0e31"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13439,36 +12135,13 @@
           "group": "solid",
           "icon": "root",
           "noamTopicId": "G8-T48",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "bde6b0bb089b4687b336fc05acb9a240",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "60f35183946a43b4b718b6863df0eb9a",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f498c239da564057983ee1c8e67dc316",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T48",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "bde6b0bb089b4687b336fc05acb9a240",
-              "pb": "60f35183946a43b4b718b6863df0eb9a",
-              "pc": "f498c239da564057983ee1c8e67dc316"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13539,36 +12212,13 @@
           "group": "solid",
           "icon": "pythag",
           "noamTopicId": "G8-T49",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "7cc070c70390453ea18611721273bfaf",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "37f44dd3595348c09f949dc6f8c33870",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "c6b776aa000041d9955788bac628e765",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T49",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "7cc070c70390453ea18611721273bfaf",
-              "pb": "37f44dd3595348c09f949dc6f8c33870",
-              "pc": "c6b776aa000041d9955788bac628e765"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13639,36 +12289,13 @@
           "group": "solid",
           "icon": "pythag",
           "noamTopicId": "G8-T50",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6dbfa3fd61df4ba9ac85b4a877daea2d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "35a2c13891bd428dbbff0882b89957e2",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "4f20a4286850488cb34785e4e04fc2dc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T50",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6dbfa3fd61df4ba9ac85b4a877daea2d",
-              "pb": "35a2c13891bd428dbbff0882b89957e2",
-              "pc": "4f20a4286850488cb34785e4e04fc2dc"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13739,36 +12366,13 @@
           "group": "solid",
           "icon": "cyl",
           "noamTopicId": "G8-T52",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "9b10c4ae6e564d4692c958b7664e6d60",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "c11b65c13a1347f3b94d13afe396748e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0b63e6ceeed343dcbd3ac394d92c58cf",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T52",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "9b10c4ae6e564d4692c958b7664e6d60",
-              "pb": "c11b65c13a1347f3b94d13afe396748e",
-              "pc": "0b63e6ceeed343dcbd3ac394d92c58cf"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13839,36 +12443,13 @@
           "group": "solid",
           "icon": "cyl",
           "noamTopicId": "G8-T53",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "ae8dc9508f084ba0ae778e158649b1f4",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "12e74a0b5da44d0f8de960e3afa996f8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d58c0aeb2208488594ec4c671d8ca7bb",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T53",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "ae8dc9508f084ba0ae778e158649b1f4",
-              "pb": "12e74a0b5da44d0f8de960e3afa996f8",
-              "pc": "d58c0aeb2208488594ec4c671d8ca7bb"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -13972,36 +12553,13 @@
           "group": "solid",
           "icon": "cyl",
           "noamTopicId": "G8-T54",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2cb11400ca46430f80b6db81fac863b5",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5cb2c229f1dd44babf5cbb92de74a70e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f246d1ff6f584f0f8023cd41a9b7099b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T54",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2cb11400ca46430f80b6db81fac863b5",
-              "pb": "5cb2c229f1dd44babf5cbb92de74a70e",
-              "pc": "f246d1ff6f584f0f8023cd41a9b7099b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14105,36 +12663,13 @@
           "group": "data",
           "icon": "bars",
           "noamTopicId": "G8-T67",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f34602adb8e048aab957308c7e8c6fcb",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "e67c24ee5b1e4f488c2241fd76d76162",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d612e5de3fd24ee1a826410e42c3cab0",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T67",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f34602adb8e048aab957308c7e8c6fcb",
-              "pb": "e67c24ee5b1e4f488c2241fd76d76162",
-              "pc": "d612e5de3fd24ee1a826410e42c3cab0"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14205,36 +12740,13 @@
           "group": "data",
           "icon": "table",
           "noamTopicId": "G8-T28",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "02042ce4c2d94a7db1af3f4e60ee3bcb",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "72ff207d5b264051b8a8a779915c4bae",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0ead0b90367f4936ab430938c48dda7c",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T28",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "02042ce4c2d94a7db1af3f4e60ee3bcb",
-              "pb": "72ff207d5b264051b8a8a779915c4bae",
-              "pc": "0ead0b90367f4936ab430938c48dda7c"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14305,36 +12817,13 @@
           "group": "data",
           "icon": "bars",
           "noamTopicId": "G8-T29",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "34fc04b2cbaa43d1ab142bf0a7f3eb3b",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "aefafd7e6c66437b98c50c44acd52c0e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "c022a2bd74204ba9a15c0923b44cb71a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T29",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "34fc04b2cbaa43d1ab142bf0a7f3eb3b",
-              "pb": "aefafd7e6c66437b98c50c44acd52c0e",
-              "pc": "c022a2bd74204ba9a15c0923b44cb71a"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14405,36 +12894,13 @@
           "group": "data",
           "icon": "pie",
           "noamTopicId": "G8-T30",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "c38e3843942346748ff8e25116b7bd6d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5da9f0651be9493dbba0016fcc9f231c",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "b52c1674413140dd8cc91f3a3920db34",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T30",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "c38e3843942346748ff8e25116b7bd6d",
-              "pb": "5da9f0651be9493dbba0016fcc9f231c",
-              "pc": "b52c1674413140dd8cc91f3a3920db34"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14505,36 +12971,13 @@
           "group": "fun",
           "icon": "machine",
           "noamTopicId": "G8-T11",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "c1091e09fd704208b64787ae52916950",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "baa03272b80f4ec0b428156dd41d337d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "45e83202136044d3871b45eefca0a8fb",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T11",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "c1091e09fd704208b64787ae52916950",
-              "pb": "baa03272b80f4ec0b428156dd41d337d",
-              "pc": "45e83202136044d3871b45eefca0a8fb"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14605,36 +13048,13 @@
           "group": "fun",
           "icon": "braces",
           "noamTopicId": "G8-T16",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e1b7865746774b6a9a8293985626c15d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8bea76e18dac4e2094313407e207141f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "57a8838fe82a4bad8efddd3053027d9e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T16",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e1b7865746774b6a9a8293985626c15d",
-              "pb": "8bea76e18dac4e2094313407e207141f",
-              "pc": "57a8838fe82a4bad8efddd3053027d9e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14705,36 +13125,13 @@
           "group": "fun",
           "icon": "cycle",
           "noamTopicId": "G8-T12",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b07b6f5dc63a4f4395030b528d6a5ccc",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bbd39bae542e4398bf25a1ed1349dbaa",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d7421f7457b54d19981e88558c6e1d8f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T12",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b07b6f5dc63a4f4395030b528d6a5ccc",
-              "pb": "bbd39bae542e4398bf25a1ed1349dbaa",
-              "pc": "d7421f7457b54d19981e88558c6e1d8f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14863,36 +13260,13 @@
           "group": "data",
           "icon": "range",
           "noamTopicId": "G8-T31",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "cf6aa8801cc240c3992d180a54189419",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "4237674f01274cbbaf7a3da6669ce9fe",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "eeb2abc7a2074cd1901c2c800cd305bb",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T31",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "cf6aa8801cc240c3992d180a54189419",
-              "pb": "4237674f01274cbbaf7a3da6669ce9fe",
-              "pc": "eeb2abc7a2074cd1901c2c800cd305bb"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -14963,36 +13337,13 @@
           "group": "data",
           "icon": "avg",
           "noamTopicId": "G8-T32",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "ab9f9a9beeae48a080936b7a305c2928",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "ee29bd2442634da0961245f24b7c0f9b",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "4732bc82d5cb4976b0413b8ac1524595",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T32",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "ab9f9a9beeae48a080936b7a305c2928",
-              "pb": "ee29bd2442634da0961245f24b7c0f9b",
-              "pc": "4732bc82d5cb4976b0413b8ac1524595"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15063,36 +13414,13 @@
           "group": "data",
           "icon": "median",
           "noamTopicId": "G8-T33",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "444185957347402095a9166d7822f136",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "befa0c8563234c71a2b22206a64ec8fd",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d657709fb27e4bc891e17d2d510c3d7f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T33",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "444185957347402095a9166d7822f136",
-              "pb": "befa0c8563234c71a2b22206a64ec8fd",
-              "pc": "d657709fb27e4bc891e17d2d510c3d7f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15163,36 +13491,13 @@
           "group": "data",
           "icon": "checklist",
           "noamTopicId": "G8-T34",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "c86ee284bbf848bc8b742c656cd058dd",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "3d9c5be33ca84b86b253f10ac08c2327",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "a7c9ee501e8e4b9fb90efd59db5bac3c",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T34",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "c86ee284bbf848bc8b742c656cd058dd",
-              "pb": "3d9c5be33ca84b86b253f10ac08c2327",
-              "pc": "a7c9ee501e8e4b9fb90efd59db5bac3c"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15262,15 +13567,7 @@
           "description": "קריאה ביקורתית של גרפים וטבלאות, זיהוי ייצוגים מטעים וניסוח מסקנות מבוססות.",
           "group": "synth",
           "icon": "magnify",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף יחיד — כל הרמות",
-              "pdfId": "2cf9913986224e839512320e23c74c82",
-              "labelSource": "default",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T35",
             "aiHintShown": false,
@@ -15347,36 +13644,13 @@
           "group": "fun",
           "icon": "steps",
           "noamTopicId": "G8-T13",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "0975cb34d4884dc384df400dd804b846",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "93be3da0abc94f6dbc606aa837e1aab2",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "c000c5af666b47758a8e83b792dc1c0d",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T13",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "0975cb34d4884dc384df400dd804b846",
-              "pb": "93be3da0abc94f6dbc606aa837e1aab2",
-              "pc": "c000c5af666b47758a8e83b792dc1c0d"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15447,36 +13721,13 @@
           "group": "fun",
           "icon": "slope",
           "noamTopicId": "G8-T14",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b646f348c297460ca440f4f84c880aa8",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "82bdf30b0a4d4e2f9fb57b80ed22f26f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9a1159da9cfa425795c48947f91d805a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T14",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b646f348c297460ca440f4f84c880aa8",
-              "pb": "82bdf30b0a4d4e2f9fb57b80ed22f26f",
-              "pc": "9a1159da9cfa425795c48947f91d805a"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15547,36 +13798,13 @@
           "group": "fun",
           "icon": "linear",
           "noamTopicId": "G8-T15",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f9d6d1792f96415f935554ec4c5d843c",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8c196cba304b43d3ac4a6eaa6ce56308",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f5b6274c0c504f12b211282c4b712c4a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T15",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f9d6d1792f96415f935554ec4c5d843c",
-              "pb": "8c196cba304b43d3ac4a6eaa6ce56308",
-              "pc": "f5b6274c0c504f12b211282c4b712c4a"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15647,36 +13875,13 @@
           "group": "fun",
           "icon": "dots2",
           "noamTopicId": "G8-T17",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b740b58f64cd4f42bfb326121421d4bf",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "3c7379ea9ff84bdd81be78dfb86e1ff3",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "a27fc25991a040b3a837ed2654639cbe",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T17",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b740b58f64cd4f42bfb326121421d4bf",
-              "pb": "3c7379ea9ff84bdd81be78dfb86e1ff3",
-              "pc": "a27fc25991a040b3a837ed2654639cbe"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15747,36 +13952,13 @@
           "group": "fun",
           "icon": "ruler",
           "noamTopicId": "G8-T18",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "25346c95494e46c795762ff4ca5813c9",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "e42b5fa2c8d44a0bb5a585f4debfe425",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "19ac66cf7499433693310f589f18d3b7",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T18",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "25346c95494e46c795762ff4ca5813c9",
-              "pb": "e42b5fa2c8d44a0bb5a585f4debfe425",
-              "pc": "19ac66cf7499433693310f589f18d3b7"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15847,36 +14029,13 @@
           "group": "fun",
           "icon": "gridlines",
           "noamTopicId": "G8-T19",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6d10415db80f47a7a1217865a8ac0b3c",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8bd67260b5584855a92d836426f843dc",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "b57712d1f0cc47d1ad85c57d2ecdb384",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T19",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6d10415db80f47a7a1217865a8ac0b3c",
-              "pb": "8bd67260b5584855a92d836426f843dc",
-              "pc": "b57712d1f0cc47d1ad85c57d2ecdb384"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -15947,36 +14106,13 @@
           "group": "model",
           "icon": "arrowr",
           "noamTopicId": "G8-T10",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "240e343ffc734a7b9ee5125fa0f9253e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "9315a3ca69b347f89fd2588efad6ac4c",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "252d99e8b51d45e58a42714dd0e90fd4",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T10",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "240e343ffc734a7b9ee5125fa0f9253e",
-              "pb": "9315a3ca69b347f89fd2588efad6ac4c",
-              "pc": "252d99e8b51d45e58a42714dd0e90fd4"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16046,15 +14182,7 @@
           "description": "בדיקת שליטה בנושאי המחצית הראשונה וזיהוי נקודות לחיזוק.",
           "group": "support",
           "icon": "magnify",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף יחיד — כל הרמות",
-              "pdfId": "6ed4ad1901ed4c89a2b7bb40247300ce",
-              "labelSource": "default",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T26",
             "aiHintShown": false,
@@ -16132,15 +14260,7 @@
           "description": "תרגול ממוקד לסגירת פערים בסיסיים לקראת המשך הנושאים.",
           "group": "support",
           "icon": "bridge",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף יחיד — כל הרמות",
-              "pdfId": "5ff9bbaff1b9498b98aa660692de2635",
-              "labelSource": "default",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T27",
             "aiHintShown": false,
@@ -16217,36 +14337,13 @@
           "group": "geo",
           "icon": "twotri",
           "noamTopicId": "G8-T38",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "790bb79fa0e140469d97e14635f9de7c",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "b26d49817e034ce0a07a79c2e28bbdd5",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "65970eb92a8d4ee28b441416fa12e1ab",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T38",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "790bb79fa0e140469d97e14635f9de7c",
-              "pb": "b26d49817e034ce0a07a79c2e28bbdd5",
-              "pc": "65970eb92a8d4ee28b441416fa12e1ab"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16317,36 +14414,13 @@
           "group": "geo",
           "icon": "twotri",
           "noamTopicId": "G8-T39",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "cd3cfcc70f6c44eca4079c8d2bb6656a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bfe91ef3c877443b882890a261763a80",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "eee73c14d4f54eb7be9ca88a003231c3",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T39",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "cd3cfcc70f6c44eca4079c8d2bb6656a",
-              "pb": "bfe91ef3c877443b882890a261763a80",
-              "pc": "eee73c14d4f54eb7be9ca88a003231c3"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16417,36 +14491,13 @@
           "group": "geo",
           "icon": "clipcheck",
           "noamTopicId": "G8-T40",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "7bc43eb6b4614db5ad88e02e6754dbcc",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "753b902248c04c0588aa93c3ed2d2961",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "c2c6c2aab67847b78d62ebe6886322aa",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T40",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "7bc43eb6b4614db5ad88e02e6754dbcc",
-              "pb": "753b902248c04c0588aa93c3ed2d2961",
-              "pc": "c2c6c2aab67847b78d62ebe6886322aa"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16517,36 +14568,13 @@
           "group": "geo",
           "icon": "clipcheck",
           "noamTopicId": "G8-T65",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "4a982d78725944ffb0a96fb4a1a35e3e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "26a801705f18420b80e3c31d29f1a983",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "341c68b3cf2d42dabe9034e085a434d6",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T65",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "4a982d78725944ffb0a96fb4a1a35e3e",
-              "pb": "26a801705f18420b80e3c31d29f1a983",
-              "pc": "341c68b3cf2d42dabe9034e085a434d6"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16617,36 +14645,13 @@
           "group": "geo",
           "icon": "angle",
           "noamTopicId": "G8-T41",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f6ab92c5999d4d00bc1704f4aa90257a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "acca66d18cdd4a66b48272218673c7b9",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "75fc6a4c5cab4610b39a708eef7909a5",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T41",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f6ab92c5999d4d00bc1704f4aa90257a",
-              "pb": "acca66d18cdd4a66b48272218673c7b9",
-              "pc": "75fc6a4c5cab4610b39a708eef7909a5"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16717,36 +14722,13 @@
           "group": "geo",
           "icon": "tritick",
           "noamTopicId": "G8-T42",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "1987889ac504482e8572217411566311",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "2a5a7daef4b14ca88d8db7fde3983a73",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "fe16c964d2a64956817e3193791a757d",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T42",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "1987889ac504482e8572217411566311",
-              "pb": "2a5a7daef4b14ca88d8db7fde3983a73",
-              "pc": "fe16c964d2a64956817e3193791a757d"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16817,36 +14799,13 @@
           "group": "geo",
           "icon": "clipcheck",
           "noamTopicId": "G8-T43",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e67e7e378ebd44af9750988b85d1295e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "29a9576b0bae44c3b6e15958af20220f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0374254c346d4fb5b1d38227cc5c0c0b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T43",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e67e7e378ebd44af9750988b85d1295e",
-              "pb": "29a9576b0bae44c3b6e15958af20220f",
-              "pc": "0374254c346d4fb5b1d38227cc5c0c0b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -16917,36 +14876,13 @@
           "group": "geo",
           "icon": "medtri",
           "noamTopicId": "G8-T44",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d86464b69435428dbd1666876f284fd1",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "a12b638b79a04d9785c8c5994760c960",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "44957ab2f8fd45279dd5b82244ebffe2",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T44",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d86464b69435428dbd1666876f284fd1",
-              "pb": "a12b638b79a04d9785c8c5994760c960",
-              "pc": "44957ab2f8fd45279dd5b82244ebffe2"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17017,43 +14953,13 @@
           "group": "geo",
           "icon": "twotri2",
           "noamTopicId": "G8-T45",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6b881f71dde74793a25ae8568c8aeeb2",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "b8da6c15d9724ac590f04d2d565a1d7a",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "df3fc7664cf64f4590cf5c5aa5482290",
-              "labelSource": "default"
-            },
-            {
-              "key": "c2",
-              "label": "מצוינות 2",
-              "pdfId": "37e09211e4dd425cbcbf5fe78eb68080",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T45",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6b881f71dde74793a25ae8568c8aeeb2",
-              "pb": "b8da6c15d9724ac590f04d2d565a1d7a",
-              "pc": "df3fc7664cf64f4590cf5c5aa5482290",
-              "pc2": "37e09211e4dd425cbcbf5fe78eb68080"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17124,36 +15030,13 @@
           "group": "geo",
           "icon": "twotri2",
           "noamTopicId": "G8-T46",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "cbd2cc183746417d85eb5e67e0af41a9",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "1cdf353258ad4ce0ba0096f31286fef5",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "3b5551fa71224d5796a2136466153d44",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T46",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "cbd2cc183746417d85eb5e67e0af41a9",
-              "pb": "1cdf353258ad4ce0ba0096f31286fef5",
-              "pc": "3b5551fa71224d5796a2136466153d44"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17224,36 +15107,13 @@
           "group": "geo",
           "icon": "sq2",
           "noamTopicId": "G8-T47",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "707297858b4842d09b69d455f5eac846",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "0da9007ec11b46e1a600689e8e91d880",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "af83bcf8e5dd4f349651356079af0a62",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T47",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "707297858b4842d09b69d455f5eac846",
-              "pb": "0da9007ec11b46e1a600689e8e91d880",
-              "pc": "af83bcf8e5dd4f349651356079af0a62"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17324,36 +15184,13 @@
           "group": "model",
           "icon": "speech",
           "noamTopicId": "G8-T09",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "c1a708894e8148d88391ac250443ee25",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "d77bea9c04b64d7a8e5f24776145ca0f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "556fbc4ef1c6405ab8b7b77486048434",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T09",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "c1a708894e8148d88391ac250443ee25",
-              "pb": "d77bea9c04b64d7a8e5f24776145ca0f",
-              "pc": "556fbc4ef1c6405ab8b7b77486048434"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17424,36 +15261,13 @@
           "group": "alg",
           "icon": "cross2",
           "noamTopicId": "G8-T06",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "1c2ce5c6f73e411196155b4df5d58c8d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "9be17796d94c40b5bbb987c4b7ef0882",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "704e6a4ddd6b43b7a7b21e18b5b60125",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T06",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "1c2ce5c6f73e411196155b4df5d58c8d",
-              "pb": "9be17796d94c40b5bbb987c4b7ef0882",
-              "pc": "704e6a4ddd6b43b7a7b21e18b5b60125"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17524,36 +15338,13 @@
           "group": "alg",
           "icon": "syseq",
           "noamTopicId": "G8-T07",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "1ef724d40dbc4df9a54379c375a552d0",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "996d8f603bbe492b9c08841b46f1bd3e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ccf868d3e4a14c67940d8a0391c56979",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T07",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "1ef724d40dbc4df9a54379c375a552d0",
-              "pb": "996d8f603bbe492b9c08841b46f1bd3e",
-              "pc": "ccf868d3e4a14c67940d8a0391c56979"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17624,36 +15415,13 @@
           "group": "alg",
           "icon": "speech",
           "noamTopicId": "G8-T08",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "863ebe2f492444358f2c9de7562084b2",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "1c552950aa7043ff8c3f108798173c46",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "70d353417c37451f8742b12fa3502850",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T08",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "863ebe2f492444358f2c9de7562084b2",
-              "pb": "1c552950aa7043ff8c3f108798173c46",
-              "pc": "70d353417c37451f8742b12fa3502850"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17724,36 +15492,13 @@
           "group": "data",
           "icon": "dice",
           "noamTopicId": "G8-T36",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "956b50af2c0c4eab94ccdf0e9332dfde",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8ca8ae2f928e40f09c0d1f2d8a13171c",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "88bd42f4b0554b10bc2970fde4ff113f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T36",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "956b50af2c0c4eab94ccdf0e9332dfde",
-              "pb": "8ca8ae2f928e40f09c0d1f2d8a13171c",
-              "pc": "88bd42f4b0554b10bc2970fde4ff113f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17824,36 +15569,13 @@
           "group": "data",
           "icon": "flask",
           "noamTopicId": "G8-T37",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "84038e7df38c4f8c870680046366059e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "60707df0a053404fba27bc66cc87432c",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "e59dd0e62b5043bf83de17f3a7b3dd7f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T37",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "84038e7df38c4f8c870680046366059e",
-              "pb": "60707df0a053404fba27bc66cc87432c",
-              "pc": "e59dd0e62b5043bf83de17f3a7b3dd7f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -17924,36 +15646,13 @@
           "group": "alg",
           "icon": "lt",
           "noamTopicId": "G8-T04",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "3d8a3b472b8d407dbf62a3a6353429b3",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5f0c31dac46445809e2bf7e85e938eab",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "2a39cae9e3374b94bbb3d980bb3c5752",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T04",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "3d8a3b472b8d407dbf62a3a6353429b3",
-              "pb": "5f0c31dac46445809e2bf7e85e938eab",
-              "pc": "2a39cae9e3374b94bbb3d980bb3c5752"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -18082,36 +15781,13 @@
           "group": "alg",
           "icon": "cross2",
           "noamTopicId": "G8-T05",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "4409b9a48eea47d48956ae7fd65cd27a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "c4255df370d54f40b9d2e8caaf5cf471",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ddd05eed197c407cbc24cd6b1c232ffe",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T05",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "4409b9a48eea47d48956ae7fd65cd27a",
-              "pb": "c4255df370d54f40b9d2e8caaf5cf471",
-              "pc": "ddd05eed197c407cbc24cd6b1c232ffe"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -18182,43 +15858,13 @@
           "group": "solid",
           "icon": "cube",
           "noamTopicId": "G8-T51",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "382b26543b294fd3b81c67b7f1d55a51",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "d282cb88e31345d5aa45093ce91a28e2",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "6b9490d9507a43359c06e8d4f1ad9946",
-              "labelSource": "default"
-            },
-            {
-              "key": "c2",
-              "label": "מצוינות 2",
-              "pdfId": "404058e8bee94abb9a2c7afc8035f316",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T51",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "382b26543b294fd3b81c67b7f1d55a51",
-              "pb": "d282cb88e31345d5aa45093ce91a28e2",
-              "pc": "6b9490d9507a43359c06e8d4f1ad9946",
-              "pc2": "404058e8bee94abb9a2c7afc8035f316"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -18289,36 +15935,13 @@
           "group": "synth",
           "icon": "triangle",
           "noamTopicId": "G8-T55",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "126561772f7a4eaf8389befee74088bf",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "a4bfca6ec5f74e638595ba8964e92354",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "192b46267db245da9bf1c7931860313a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T55",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "126561772f7a4eaf8389befee74088bf",
-              "pb": "a4bfca6ec5f74e638595ba8964e92354",
-              "pc": "192b46267db245da9bf1c7931860313a"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -18389,15 +16012,7 @@
           "group": "deep",
           "icon": "bulb",
           "noamTopicId": "G8-T56",
-          "levels": [
-            {
-              "key": "one",
-              "label": "העמקה",
-              "pdfId": "e648c67dc98342e18dacae510a233f75",
-              "labelSource": "link.oneLabel",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T56",
             "aiHintShown": true,
@@ -18474,15 +16089,7 @@
           "group": "deep",
           "icon": "flask",
           "noamTopicId": "G8-T57",
-          "levels": [
-            {
-              "key": "one",
-              "label": "העמקה",
-              "pdfId": "79cfe2e25051430f991cac0d5a8600d5",
-              "labelSource": "link.oneLabel",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T57",
             "aiHintShown": true,
@@ -18561,15 +16168,7 @@
           "group": "synth",
           "icon": "book",
           "noamTopicId": "G8-T58",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף תלמיד",
-              "pdfId": "a96a0a1a7e254c8480111c057b804f70",
-              "labelSource": "link.oneLabel",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T58",
             "aiHintShown": true,
@@ -18648,15 +16247,7 @@
           "group": "synth",
           "icon": "clipboard",
           "noamTopicId": "G8-T59",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף תלמיד",
-              "pdfId": "0d7ce70392bb4fdcbafdea71295c6b87",
-              "labelSource": "link.oneLabel",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T59",
             "aiHintShown": true,
@@ -18735,15 +16326,7 @@
           "group": "support",
           "icon": "magnify",
           "noamTopicId": "G8-T60",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף תלמיד",
-              "pdfId": "813697a12f5f4f25861be4b4ecd7df76",
-              "labelSource": "link.oneLabel",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T60",
             "aiHintShown": true,
@@ -18822,36 +16405,13 @@
           "group": "data",
           "icon": "star",
           "noamTopicId": "G8-T61",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "01976c29e6714eaea22cfe98318d7261",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "c43f7b014ac94d01949a59ccce44d7d1",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9b6d6f5976324bd79ccfaaf0ddd8fff3",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T61",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "01976c29e6714eaea22cfe98318d7261",
-              "pb": "c43f7b014ac94d01949a59ccce44d7d1",
-              "pc": "9b6d6f5976324bd79ccfaaf0ddd8fff3"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -18922,36 +16482,13 @@
           "group": "geo",
           "icon": "star",
           "noamTopicId": "G8-T62",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "551f5fac11ba48eb9380625da3114218",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "b6f44a30fc4b4090999c2fb74dbc6d3b",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "50a26e70686441ddb056a5a3a17d99ce",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T62",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "551f5fac11ba48eb9380625da3114218",
-              "pb": "b6f44a30fc4b4090999c2fb74dbc6d3b",
-              "pc": "50a26e70686441ddb056a5a3a17d99ce"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19057,36 +16594,13 @@
           "group": "solid",
           "icon": "star",
           "noamTopicId": "G8-T63",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "0436b984908b4ca8bdcd12157c512f3a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "71af6f83a413405f8be85802a15b10a8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "93d3eea6dab54bc8a1e345d4f2bb3b6b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T63",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "0436b984908b4ca8bdcd12157c512f3a",
-              "pb": "71af6f83a413405f8be85802a15b10a8",
-              "pc": "93d3eea6dab54bc8a1e345d4f2bb3b6b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19157,36 +16671,13 @@
           "group": "synth",
           "icon": "star",
           "noamTopicId": "G8-T64",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "a3d4cf8e50ee4b2ebe84504f5bf41adb",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "d8c797015d914370b0aa2de763d66192",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "497fa6cea0d54988a9357357ef0b90ab",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T64",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "a3d4cf8e50ee4b2ebe84504f5bf41adb",
-              "pb": "d8c797015d914370b0aa2de763d66192",
-              "pc": "497fa6cea0d54988a9357357ef0b90ab"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19259,36 +16750,13 @@
           "group": "data",
           "icon": "table",
           "noamTopicId": "G8-T66",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2c1a359db25f4dafa192a64440248088",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "27cce5e7983c457abda6e670a9408901",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0dfd01354d5843198c08cb6a0950e8c0",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G8-T66",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2c1a359db25f4dafa192a64440248088",
-              "pb": "27cce5e7983c457abda6e670a9408901",
-              "pc": "0dfd01354d5843198c08cb6a0950e8c0"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19423,36 +16891,13 @@
           "group": "alg",
           "icon": "branch",
           "noamTopicId": "G9-T02",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "fa1bf558e210495e98750875aa9b2d8a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "994b48f29e724eb28a13e718f821343e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "834b4889ead4449888960101f85053d4",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T02",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "fa1bf558e210495e98750875aa9b2d8a",
-              "pb": "994b48f29e724eb28a13e718f821343e",
-              "pc": "834b4889ead4449888960101f85053d4"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19678,36 +17123,13 @@
           "group": "alg",
           "icon": "power",
           "noamTopicId": "G9-T44",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b74fba1acf804f27be8dc4f785d1a002",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5be1af0651d142648da6c08d0ff028f4",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "5dbd91577b8f4ac1a94947583a6e5140",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T44",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b74fba1acf804f27be8dc4f785d1a002",
-              "pb": "5be1af0651d142648da6c08d0ff028f4",
-              "pc": "5dbd91577b8f4ac1a94947583a6e5140"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19817,36 +17239,13 @@
           "group": "alg",
           "icon": "factor",
           "noamTopicId": "G9-T45",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e411b71b6b02446ea943eef41430f56a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "7cf739195a244b8aad4a77a4a35230b8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "425c4cfaa0834530abde0f5aa8347128",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T45",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e411b71b6b02446ea943eef41430f56a",
-              "pb": "7cf739195a244b8aad4a77a4a35230b8",
-              "pc": "425c4cfaa0834530abde0f5aa8347128"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -19917,36 +17316,13 @@
           "group": "alg",
           "icon": "factor",
           "noamTopicId": "G9-T03",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2a6385d4e649433e89a2636d05be7e99",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "d30723feb0db4613bd2be70218a022fd",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "75190762fa9f4ea68781ee676892b877",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T03",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2a6385d4e649433e89a2636d05be7e99",
-              "pb": "d30723feb0db4613bd2be70218a022fd",
-              "pc": "75190762fa9f4ea68781ee676892b877"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -20134,36 +17510,13 @@
           "group": "alg",
           "icon": "frac",
           "noamTopicId": "G9-T04",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "07706ef6012b4f3487fc78a202683446",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "c3b506571f2242318be45b8d0781ef9d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d7a256871d934e509ed79e5da82d6da1",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T04",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "07706ef6012b4f3487fc78a202683446",
-              "pb": "c3b506571f2242318be45b8d0781ef9d",
-              "pc": "d7a256871d934e509ed79e5da82d6da1"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -20273,36 +17626,13 @@
           "group": "geo",
           "icon": "tritick",
           "noamTopicId": "G9-T15",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "5fd61b60905643f387e752881de3dbcf",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "d11f2f0d17b3432a92571f3b2bb805d4",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ddfdb423c2dc4e9d925ee5be56971195",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T15",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "5fd61b60905643f387e752881de3dbcf",
-              "pb": "d11f2f0d17b3432a92571f3b2bb805d4",
-              "pc": "ddfdb423c2dc4e9d925ee5be56971195"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -20373,36 +17703,13 @@
           "group": "fun",
           "icon": "parabola",
           "noamTopicId": "G9-T06",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "8f7c5c26b5f54cd88d361e85a1aa857a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "cbe4f5fa3c484b9e8f031697bf2580bc",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "68aa9ec0763c439f9dc7355620de15f9",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T06",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "8f7c5c26b5f54cd88d361e85a1aa857a",
-              "pb": "cbe4f5fa3c484b9e8f031697bf2580bc",
-              "pc": "68aa9ec0763c439f9dc7355620de15f9"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -20531,36 +17838,13 @@
           "group": "alg",
           "icon": "root",
           "noamTopicId": "G9-T31",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "15cdc869e656479e96162699e3571d49",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "633bb6f33db64de2ad892ef5fd645407",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "93dabb7c536e4aff911389c28531c691",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T31",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "15cdc869e656479e96162699e3571d49",
-              "pb": "633bb6f33db64de2ad892ef5fd645407",
-              "pc": "93dabb7c536e4aff911389c28531c691"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -20879,36 +18163,13 @@
           "group": "geo",
           "icon": "star",
           "noamTopicId": "G9-T46",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "5694f57628744ebeaa37f5eca2c92b2a",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "7500a1a23e3840af8d8effd2675eb571",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "1278606e4a8c4313a2527dd1dad05629",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T46",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "5694f57628744ebeaa37f5eca2c92b2a",
-              "pb": "7500a1a23e3840af8d8effd2675eb571",
-              "pc": "1278606e4a8c4313a2527dd1dad05629"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -20979,36 +18240,13 @@
           "group": "geo",
           "icon": "pgram",
           "noamTopicId": "G9-T17",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "963480052e8346d6a6a893b9586192f9",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "a606d9fa15bd4a94a5793fbfb6cd710d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "2704db9ce5e44645830bb3ea18fb9541",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T17",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "963480052e8346d6a6a893b9586192f9",
-              "pb": "a606d9fa15bd4a94a5793fbfb6cd710d",
-              "pc": "2704db9ce5e44645830bb3ea18fb9541"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -21461,36 +18699,13 @@
           "group": "fun",
           "icon": "lt",
           "noamTopicId": "G9-T07",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "b4335c05f6294bac8dd16b8273c8945b",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "7625185b14014f308b6befd0d27d65d8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "be641e8b5d7146c58c35d430f979352b",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T07",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "b4335c05f6294bac8dd16b8273c8945b",
-              "pb": "7625185b14014f308b6befd0d27d65d8",
-              "pc": "be641e8b5d7146c58c35d430f979352b"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -21619,36 +18834,13 @@
           "group": "stat",
           "icon": "bars",
           "noamTopicId": "G9-T10",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "ceffef76a5d54060b0a9b77fcd3f7d75",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "f403eb0517fb43b9bd6b21f5c782f2ad",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "1297fef03a1544e39c5904206c75b46a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T10",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "ceffef76a5d54060b0a9b77fcd3f7d75",
-              "pb": "f403eb0517fb43b9bd6b21f5c782f2ad",
-              "pc": "1297fef03a1544e39c5904206c75b46a"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -21719,36 +18911,13 @@
           "group": "stat",
           "icon": "dice",
           "noamTopicId": "G9-T11",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "175b22c6530447edbc183ea8589671e3",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "aafb63c1073e4cdb892782e919d65719",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "5403246d19ed4a93a8b7004cc3103243",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T11",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "175b22c6530447edbc183ea8589671e3",
-              "pb": "aafb63c1073e4cdb892782e919d65719",
-              "pc": "5403246d19ed4a93a8b7004cc3103243"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22098,36 +19267,13 @@
           "group": "geo",
           "icon": "rect2",
           "noamTopicId": "G9-T18",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "8be86fcf1a7e48ad98b2c2adc12724ab",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "543140ba72214305b7f76c4318d6c941",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "594e3b89f7194ad49c73b740f40dd37f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T18",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "8be86fcf1a7e48ad98b2c2adc12724ab",
-              "pb": "543140ba72214305b7f76c4318d6c941",
-              "pc": "594e3b89f7194ad49c73b740f40dd37f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22198,36 +19344,13 @@
           "group": "fun",
           "icon": "wave",
           "noamTopicId": "G9-T12",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f3beac1ef5ee40eeb4130b6a5fae7ad2",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "77a5d6f0999c497f8439ccbbf0036ac3",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "1cb98617c4cd472785bc6a28c35d3dec",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T12",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f3beac1ef5ee40eeb4130b6a5fae7ad2",
-              "pb": "77a5d6f0999c497f8439ccbbf0036ac3",
-              "pc": "1cb98617c4cd472785bc6a28c35d3dec"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22356,36 +19479,13 @@
           "group": "geo",
           "icon": "rhomb",
           "noamTopicId": "G9-T19",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "182025dea59f4baf8f1bc79c641c17dd",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "41d31b1a4eea4ed998ed62e362bf258c",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "8db365cde371430c9104a8b0254058fc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T19",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "182025dea59f4baf8f1bc79c641c17dd",
-              "pb": "41d31b1a4eea4ed998ed62e362bf258c",
-              "pc": "8db365cde371430c9104a8b0254058fc"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22514,36 +19614,13 @@
           "group": "geo",
           "icon": "square2",
           "noamTopicId": "G9-T20",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "128c0bb142ae4f08a58ef4a4bdd041d4",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5ad5c2be58ea41cc9fbb9ab10787f9d8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "0db5d6a3180c482e95e61dbed062fd1e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T20",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "128c0bb142ae4f08a58ef4a4bdd041d4",
-              "pb": "5ad5c2be58ea41cc9fbb9ab10787f9d8",
-              "pc": "0db5d6a3180c482e95e61dbed062fd1e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22672,36 +19749,13 @@
           "group": "geo",
           "icon": "star",
           "noamTopicId": "G9-T39",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f82fb387aa674d29b416d8cdeb8384ff",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "7eb2f143944b4a3aa8620fb81f73a8e9",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "1c676026e49d4adeae45864911235727",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T39",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f82fb387aa674d29b416d8cdeb8384ff",
-              "pb": "7eb2f143944b4a3aa8620fb81f73a8e9",
-              "pc": "1c676026e49d4adeae45864911235727"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22888,36 +19942,13 @@
           "group": "fun",
           "icon": "analytic",
           "noamTopicId": "G9-T08",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e1cb29afc9744721ad729d6d3ba956be",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5277db462624487ab9b1392973cfcdfe",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "da9cc4f6562d4612bab7dfded5c79a01",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T08",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e1cb29afc9744721ad729d6d3ba956be",
-              "pb": "5277db462624487ab9b1392973cfcdfe",
-              "pc": "da9cc4f6562d4612bab7dfded5c79a01"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -22988,36 +20019,13 @@
           "group": "alg",
           "icon": "power",
           "noamTopicId": "G9-T01",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d7871990b85b4f24b3d033d19f4de35d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "dba77d79bf104a539ed417ccfd472a35",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "307e4f57d1bf443d9d3e5d82b8c5b031",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T01",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d7871990b85b4f24b3d033d19f4de35d",
-              "pb": "dba77d79bf104a539ed417ccfd472a35",
-              "pc": "307e4f57d1bf443d9d3e5d82b8c5b031"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -23146,36 +20154,13 @@
           "group": "alg",
           "icon": "root",
           "noamTopicId": "G9-T05",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "6a42d3351d5b47eba7af9c60c5ef119c",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "a9665f8d88314a3da2e20ada5995987b",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "6f0f427e9c5646bba9ae56a0d00aa3d2",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T05",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "6a42d3351d5b47eba7af9c60c5ef119c",
-              "pb": "a9665f8d88314a3da2e20ada5995987b",
-              "pc": "6f0f427e9c5646bba9ae56a0d00aa3d2"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -23246,36 +20231,13 @@
           "group": "stat",
           "icon": "speech",
           "noamTopicId": "G9-T09",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "9c474c90282c4982858f84f9fedda98c",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "db4bd441df5a47f8bfedf6457bc0e072",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "254212e2c7c4488898d78a0f1a21e6cc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T09",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "9c474c90282c4982858f84f9fedda98c",
-              "pb": "db4bd441df5a47f8bfedf6457bc0e072",
-              "pc": "254212e2c7c4488898d78a0f1a21e6cc"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -23439,36 +20401,13 @@
           "group": "geo",
           "icon": "twotri2",
           "noamTopicId": "G9-T40",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "07a64e423dc04a5e8c1afca0e5fd2378",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "60c1d220383c413aaae3b2c75fcec769",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "72d87d8b638f4a98b5bd6a379030919f",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T40",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "07a64e423dc04a5e8c1afca0e5fd2378",
-              "pb": "60c1d220383c413aaae3b2c75fcec769",
-              "pc": "72d87d8b638f4a98b5bd6a379030919f"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -23539,36 +20478,13 @@
           "group": "geo",
           "icon": "twotri2",
           "noamTopicId": "G9-T32",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "9bb06971abc942498819b1640477546d",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "2c6b61aee35a48aa8d4a0560a3612eae",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "41d812848a9b439c8c4c330a838e6616",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T32",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "9bb06971abc942498819b1640477546d",
-              "pb": "2c6b61aee35a48aa8d4a0560a3612eae",
-              "pc": "41d812848a9b439c8c4c330a838e6616"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -23639,36 +20555,13 @@
           "group": "bridge",
           "icon": "steps",
           "noamTopicId": "G9-T13",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "020e644457d94727938bbfddfc9ac7a7",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5f4af33988bf48079a960691ef5cf371",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "f7c4144305ba48f6a401d5b69526b295",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T13",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "020e644457d94727938bbfddfc9ac7a7",
-              "pb": "5f4af33988bf48079a960691ef5cf371",
-              "pc": "f7c4144305ba48f6a401d5b69526b295"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -23785,15 +20678,7 @@
           "group": "spiral",
           "icon": "star",
           "noamTopicId": "G9-T16",
-          "levels": [
-            {
-              "key": "one",
-              "label": "דף יחיד — כל הרמות",
-              "pdfId": "4a4af26aaede4dc3846c78f1bd7dba31",
-              "labelSource": "default",
-              "viewerLevel": "one"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T16",
             "aiHintShown": true,
@@ -23874,36 +20759,13 @@
           "group": "spiral",
           "icon": "twotri",
           "noamTopicId": "G9-T21",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "00469caa9cc343ab945e5a4a826b6a88",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "f07020b2f513422892b3a501513b5c34",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "7ce31c71cf7740d2b1b9452592eed853",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T21",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "00469caa9cc343ab945e5a4a826b6a88",
-              "pb": "f07020b2f513422892b3a501513b5c34",
-              "pc": "7ce31c71cf7740d2b1b9452592eed853"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T17",
             "sourceTitle": "מצולעים חופפים וטרנספורמציות (גיאומטריה) — כיתה ז׳"
@@ -23980,36 +20842,13 @@
           "group": "spiral",
           "icon": "pythag",
           "noamTopicId": "G9-T22",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "4776eb8d58fd4a75b66820018b897e17",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bed47a7056dc440eae02dd5d5d34673f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d5d8a3ba151d47ef8e9159956ecb5263",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T22",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "4776eb8d58fd4a75b66820018b897e17",
-              "pb": "bed47a7056dc440eae02dd5d5d34673f",
-              "pc": "d5d8a3ba151d47ef8e9159956ecb5263"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T42",
             "sourceTitle": "פיתגורס — היכרות וחישוב — כיתה ז׳"
@@ -24084,36 +20923,13 @@
           "group": "spiral",
           "icon": "pythag",
           "noamTopicId": "G9-T23",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2b1d3056caa1496b863765c957d2f942",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bb0cc3bff3c6448b85bb56169ba5d1ef",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "5e2500ea4a014e849977fc098ea9a835",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T23",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2b1d3056caa1496b863765c957d2f942",
-              "pb": "bb0cc3bff3c6448b85bb56169ba5d1ef",
-              "pc": "5e2500ea4a014e849977fc098ea9a835"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T43",
             "sourceTitle": "פיתגורס חלק 2 — שימושים (גיאומטריה) — כיתה ז׳"
@@ -24188,36 +21004,13 @@
           "group": "spiral",
           "icon": "gridrect",
           "noamTopicId": "G9-T24",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "23c37b41a1184705974a4e6e276cf979",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "f0bddd29b1474f23bf0984116c46854d",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9b91eb7cc20b4ad9bc48ac99c4ac87cc",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T24",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "23c37b41a1184705974a4e6e276cf979",
-              "pb": "f0bddd29b1474f23bf0984116c46854d",
-              "pc": "9b91eb7cc20b4ad9bc48ac99c4ac87cc"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T18",
             "sourceTitle": "שטח מלבן וריבוע — העמקה — כיתה ז׳"
@@ -24292,36 +21085,13 @@
           "group": "spiral",
           "icon": "tridash",
           "noamTopicId": "G9-T25",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "774110467ff449c7bd6b725471b735e7",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "4784c763764643fd8ff94c9af521ee85",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "35199bf6314c4a9ebbfd447b2c73a5d5",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T25",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "774110467ff449c7bd6b725471b735e7",
-              "pb": "4784c763764643fd8ff94c9af521ee85",
-              "pc": "35199bf6314c4a9ebbfd447b2c73a5d5"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T19",
             "sourceTitle": "שטח משולש – העמקה"
@@ -24396,36 +21166,13 @@
           "group": "spiral",
           "icon": "pgram",
           "noamTopicId": "G9-T26",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e5e7f80a61704a47812ad8746c596b99",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8970e00541ec4234bed08535fa14f392",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "30b21e08b07a45f5a2a78cc4b4d0a212",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T26",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e5e7f80a61704a47812ad8746c596b99",
-              "pb": "8970e00541ec4234bed08535fa14f392",
-              "pc": "30b21e08b07a45f5a2a78cc4b4d0a212"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T45",
             "sourceTitle": "שטחי מקבילית וטרפז — כיתה ז׳"
@@ -24500,36 +21247,13 @@
           "group": "spiral",
           "icon": "lshape",
           "noamTopicId": "G9-T27",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "33bb88e3144345578e4748286dabed97",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "67caa6e8341841f7acaaf83107e85f75",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "df5624fb425541a7ba62f7f9d0221683",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T27",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "33bb88e3144345578e4748286dabed97",
-              "pb": "67caa6e8341841f7acaaf83107e85f75",
-              "pc": "df5624fb425541a7ba62f7f9d0221683"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T46",
             "sourceTitle": "שטחי מצולעים מורכבים — כיתה ז׳"
@@ -24604,36 +21328,13 @@
           "group": "spiral",
           "icon": "prism",
           "noamTopicId": "G9-T28",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "022d08c41e3c4ca38122150f4bfe5fe6",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "6d05ee624f5a41ba9ee6ce6f95032c30",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "4457125905df478dbe3708b198d3f9ba",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T28",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "022d08c41e3c4ca38122150f4bfe5fe6",
-              "pb": "6d05ee624f5a41ba9ee6ce6f95032c30",
-              "pc": "4457125905df478dbe3708b198d3f9ba"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T47",
             "sourceTitle": "מנסרה משולשת חלק 1 — מבנה ונפח"
@@ -24710,36 +21411,13 @@
           "group": "spiral",
           "icon": "prism",
           "noamTopicId": "G9-T29",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "d11b7d930869421594088bc155e2643e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "27c5582b89174963a432a5d8c1769f9e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "460399b05e6046adbe518d2d87c32445",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T29",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "d11b7d930869421594088bc155e2643e",
-              "pb": "27c5582b89174963a432a5d8c1769f9e",
-              "pc": "460399b05e6046adbe518d2d87c32445"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T48",
             "sourceTitle": "מנסרה משולשת חלק 2 — שטח פנים"
@@ -24816,36 +21494,13 @@
           "group": "spiral",
           "icon": "analytic",
           "noamTopicId": "G9-T30",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "42d14e3577194ad883c2f2bcdffb141e",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "bc0639f3f80341fe96a9fa8c339efe7e",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "ba7bca690c5d48c0a4ca00eb38ef711a",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T30",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "42d14e3577194ad883c2f2bcdffb141e",
-              "pb": "bc0639f3f80341fe96a9fa8c339efe7e",
-              "pc": "ba7bca690c5d48c0a4ca00eb38ef711a"
-            },
+            "siblingPdfQuery": {},
             "sourceGrade": 7,
             "sourcePrefix": "G7-T10",
             "sourceTitle": "מערכת הצירים – יישום והעמקה"
@@ -24919,36 +21574,13 @@
           "group": "r9sep",
           "icon": "star",
           "noamTopicId": "G9-T33",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "f60779646afc4c938aa62b0a6a445859",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "5ccc99853352414f9268ce277cb2f42f",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9b5d2671f12147bbb71b0411ec1daa7e",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T33",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "f60779646afc4c938aa62b0a6a445859",
-              "pb": "5ccc99853352414f9268ce277cb2f42f",
-              "pc": "9b5d2671f12147bbb71b0411ec1daa7e"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -25019,36 +21651,13 @@
           "group": "r9oct",
           "icon": "star",
           "noamTopicId": "G9-T34",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2e259f5011354d84840e15086c2672d3",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "053234fcb77840d5aa4ef6b0f98215a4",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "faa00b7dac144c1b8066ea16114df297",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T34",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2e259f5011354d84840e15086c2672d3",
-              "pb": "053234fcb77840d5aa4ef6b0f98215a4",
-              "pc": "faa00b7dac144c1b8066ea16114df297"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -25119,36 +21728,13 @@
           "group": "r9oct",
           "icon": "star",
           "noamTopicId": "G9-T35",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "e5aa2598a88943bab04b2947ff067db4",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "07ae9f4dcc5e4d1088469d8c2da07419",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "9d035a0049c2446c8767d88891e03948",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T35",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "e5aa2598a88943bab04b2947ff067db4",
-              "pb": "07ae9f4dcc5e4d1088469d8c2da07419",
-              "pc": "9d035a0049c2446c8767d88891e03948"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -25219,36 +21805,13 @@
           "group": "r9sep",
           "icon": "star",
           "noamTopicId": "G9-T36",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "92ea7c0c596845a591aca4aa03817dfc",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8324b6f336164a3baed45637499978d5",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "d87fdf568d474d92bcca752dffef36e1",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T36",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "92ea7c0c596845a591aca4aa03817dfc",
-              "pb": "8324b6f336164a3baed45637499978d5",
-              "pc": "d87fdf568d474d92bcca752dffef36e1"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -25447,36 +22010,13 @@
           "group": "spiral",
           "icon": "star",
           "noamTopicId": "G9-T37",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "2440da5aa9264f11b2e9613be35ce8be",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "8313ae1a3f6843e7b42e6613b4ec9ac8",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "1b93f94f61764dd49d69f861d9121941",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T37",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "2440da5aa9264f11b2e9613be35ce8be",
-              "pb": "8313ae1a3f6843e7b42e6613b4ec9ac8",
-              "pc": "1b93f94f61764dd49d69f861d9121941"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [
@@ -25547,36 +22087,13 @@
           "group": "spiral",
           "icon": "star",
           "noamTopicId": "G9-T38",
-          "levels": [
-            {
-              "key": "a",
-              "label": "רמה א׳",
-              "pdfId": "dbfe708e32bb40579124db1987eed6eb",
-              "labelSource": "default"
-            },
-            {
-              "key": "b",
-              "label": "רמה ב׳",
-              "pdfId": "da384a477a124b1fbfe2ec2a1c7d6971",
-              "labelSource": "default"
-            },
-            {
-              "key": "c",
-              "label": "רמת מצוינות",
-              "pdfId": "bf0b89ae4eb8453e9291d2834ab3c3f3",
-              "labelSource": "default"
-            }
-          ],
+          "levels": [],
           "routing": {
             "resolvedNoamPrefix": "G9-T38",
             "aiHintShown": true,
             "usesViewer": true,
             "viewerPath": "worksheet-viewer-noam.html",
-            "siblingPdfQuery": {
-              "pa": "dbfe708e32bb40579124db1987eed6eb",
-              "pb": "da384a477a124b1fbfe2ec2a1c7d6971",
-              "pc": "bf0b89ae4eb8453e9291d2834ab3c3f3"
-            }
+            "siblingPdfQuery": {}
           },
           "defaultEditionId": "legacy",
           "editions": [

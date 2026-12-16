@@ -49,7 +49,8 @@
   catch(e){signInPending=false;renderAuth();tell('לא הצלחנו לפתוח את הכניסה בגוגל. אפשר להמשיך ללא כניסה.');}
  }
  function openPdf(item){
-  var retiredPage = window.NOAM_RETIRED_SHEET_PAGES && window.NOAM_RETIRED_SHEET_PAGES[String(item.pdf || '').toLowerCase()];
+  var retiredPages = typeof window !== 'undefined' ? window.NOAM_RETIRED_SHEET_PAGES : null;
+  var retiredPage = retiredPages && retiredPages[String(item.pdf || '').toLowerCase()];
   if (retiredPage) return retiredPage;
   var raw=item.pdf,full=/^https:\/\//.test(raw)?raw:'https://static.wixstatic.com/ugd/d8e7ad_'+raw+'.pdf';
   if(item.g<7||!item.x)return full;

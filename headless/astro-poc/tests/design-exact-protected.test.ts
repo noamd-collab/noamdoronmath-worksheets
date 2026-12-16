@@ -507,7 +507,7 @@ function beforeSharedLearningAccount(file: string, content: string): string {
 
 function beforeActivation(file: string, content: string): string {
   if (file === 'public/noam-learning.js') {
-    const retiredOpen = "  var retiredPage = window.NOAM_RETIRED_SHEET_PAGES && window.NOAM_RETIRED_SHEET_PAGES[String(item.pdf || '').toLowerCase()];\n  if (retiredPage) return retiredPage;\n";
+    const retiredOpen = "  var retiredPages = typeof window !== 'undefined' ? window.NOAM_RETIRED_SHEET_PAGES : null;\n  var retiredPage = retiredPages && retiredPages[String(item.pdf || '').toLowerCase()];\n  if (retiredPage) return retiredPage;\n";
     assert.equal(content.split(retiredOpen).length, 2, 'one retired learning link');
     content = content.replace(retiredOpen, '');
   }
@@ -678,7 +678,7 @@ const protectedFiles: Record<string, string> = {
   // Noam, 2026-11-09: new grade 8 topic 67 (statistics: collecting and reading data,
   // frequency and relative frequency), three levels; Noam prefix G8-T67 once its
   // whole-question manifests were mapped, so the levels open in the viewer.
-  'src/data/catalog.v1.json': '5c41c0f0948ebb64f8688b1ece02979eeff699febd171c9a3ea5fd7c06bedfd7',
+  'src/data/catalog.v1.json': 'e00640f0add56da45c47ce3a677a233dc71e37981925835c76c43fa89d6dc7f5',
   // 2026-11-07: Noam's elementary worksheet renewal adds published editions
   // alongside every legacy PDF. worksheet-editions.test.ts verifies the empty
   // registry leaves the full snapshot and all 507 elementary links unchanged,
@@ -760,118 +760,12 @@ describe('exact-design protected live-baseline boundaries', () => {
         content = content.replace(pageRate, '');
       }
       if (file === 'src/data/catalog.v1.json') {
-        // Noam's elementary renewal adds exactly these four grade-one editions.
-        // Strip only that reviewed addition, then require the complete prior
-        // snapshot hash below, including the already released grade-three edition.
-        // Reverse the exact three additional PDF overlays before all older fences.
-        const revisedScale = '6009d89d81484f1aac92da7febec2905';
-        assert.equal(content.split(revisedScale).length, 3, 'only the excellence level and sibling route use the revised PDF');
-        const publishedCatalog = JSON.parse(content.replaceAll(revisedScale, 'e7b11e96954b4935951214f8a9035814'));
-        const activation = readFirst567Activation();
-        assert.deepEqual(publishedCatalog.ramziHintCorrection, activation.hintCorrection,
-          'current snapshot correction matches the verified receipt bundle');
-        const catalog = beforeEqnSgnFacCatalog(publishedCatalog);
-        // beforeEqnSgnFacCatalog's chain first reverses EQM49 (topic 49, its search
-        // terms and the new r9jan month group; tests/fixtures/eqm49-pdf.ts).
-        // Reverse only the exact MED01 base topic; retain RAT47 and all older fences.
-        const medGrade = catalog.grades.find((g: any) => g.grade === 9);
-        const medIndex = medGrade.topics.findIndex((t: any) => t.id === 48);
-        assert.equal(medGrade.topics.filter((t: any) => t.id === 48).length, 1);
-        assert.equal(medGrade.topics[medIndex - 1].id, 10);
-        assert.equal(medGrade.topics[medIndex + 1].id, 11);
-        // The shared content gate requires the Hebrew maqaf in the catalog title.
-        // Reverse only that spelling correction before the original topic fence.
-        const medTopic = medGrade.topics[medIndex];
-        assert.equal(medTopic.title, 'משולש ישר־זווית — התיכון ליתר');
-        const medBeforeMaqaf = { ...medTopic, title: 'משולש ישר זווית — התיכון ליתר' };
-        assert.equal(sha256(JSON.stringify(medBeforeMaqaf)), 'd683e8256684af760b0bbb594139abf22d4593a35cc231832f9ab8c5765bf1b2');
-        assert.equal(catalog.searchTerms['9']['48'], 'משולש ישר זווית התיכון ליתר חצי היתר אמצע היתר משפט הפוך מרובעים מלבן מערכת צירים');
-        medGrade.topics.splice(medIndex, 1);
-        delete catalog.searchTerms['9']['48'];
-        // The first RAT01 publication adds one exact base PDF-only topic and its
-        // search terms. Reverse only this addition; keep every historical hash.
-        const ratGrade = catalog.grades.find((g: any) => g.grade === 9);
-        const ratIndex = ratGrade.topics.findIndex((t: any) => t.id === 47);
-        assert.equal(ratGrade.topics.filter((t: any) => t.id === 47).length, 1);
-        assert.equal(ratGrade.topics[ratIndex - 1].id, 6);
-        assert.equal(ratGrade.topics[ratIndex + 1].id, 46);
-        assert.equal(sha256(JSON.stringify(ratGrade.topics[ratIndex])),
-          'df7b3dc4135a9296bcd868cf03b19b1be231d5f09b146d04792640f280ea2685', 'exact RAT01 base topic');
-        assert.equal(catalog.searchTerms['9']['47'],
-          'משוואות רציונליות שברים אלגבריים מכנה משתנה פירוק מכנים תחום הצבה קבילות פתרונות פסילת פתרון מכנה משותף');
-        ratGrade.topics.splice(ratIndex, 1);
-        delete catalog.searchTerms['9']['47'];
-        assert.deepEqual(catalog.ramziActivation, activation.ready, 'snapshot matches the real receipt bundle');
-        assert.equal(Object.hasOwn(catalog, 'ramziHintCorrection'), false,
-          'the strict historical projection already reversed the verified correction');
-        if (activation.ready) {
-          delete catalog.ramziActivation;
-          for (const grade of catalog.grades) for (const topic of grade.topics) for (const edition of topic.editions || []) {
-            const readyLevels = edition.levels.filter((level: any) => activation.ramzi.has(edition.editionId + ':' + level.key));
-            if (!readyLevels.length) continue;
-            assert.equal(readyLevels.length, 3, 'only complete three-level activation');
-            assert.equal(edition.routing.usesViewer, true); assert.equal(edition.routing.aiHintShown, true);
-            for (const level of readyLevels) {
-              assert.deepEqual(level.ramzi, {
-                ...activation.ramzi.get(edition.editionId + ':' + level.key),
-                payloadSha256: activation.ready.payloadSha256,
-                verifiedDbReadbackReceiptSha256: activation.ready.verifiedDbReadbackReceiptSha256,
-              }, 'the projected unit retains the exact pre-correction activation');
-              delete level.ramzi;
-            }
-            // Reverse only the reviewed readiness overlay, retaining every old
-            // addition hash below and every legacy catalog byte.
-            edition.routing.usesViewer = false; edition.routing.aiHintShown = false;
-          }
-        }
-
-        const grade = catalog.grades.find((g: any) => g.grade === 1);
-        for (const id of [11, 12, 14, 15]) {
-          const topic = grade.topics.find((t: any) => t.id === id);
-          assert.equal(topic.defaultEditionId, 'elementary-20261108-r1');
-          assert.equal(topic.editions.length, 1);
-          assert.equal(topic.editions[0].editionId, 'elementary-20261108-r1');
-          assert.equal(topic.editions[0].routing.usesViewer, false);
-          assert.equal(topic.editions[0].routing.aiHintShown, false);
-          delete topic.editions;
-          delete topic.defaultEditionId;
-        }
-        // Noam's 13 November PDF-first work adds four initial focused sets,
-        // plus two separately reviewed parallelogram follow-ups (not PR456).
-        // The 15 November G7 expression-language set is one further PDF-only
-        // overlay; its exact bytes are fenced without replacing any old hash.
-        // Bind every byte of each reviewed addition, strip only those overlays,
-        // and keep the original complete legacy catalog hash below unchanged.
-        // Bind the T90 PDF-only addition, then retain every preceding fence.
-        const parallelogram = catalog.grades.find((g: any) => g.grade === 9).topics.find((t: any) => t.id === 7);
-        const t90 = parallelogram.editions.filter((e: any) => e.editionId === 'ms-20261113-par-04-r1');
-        assert.equal(t90.length, 1);
-        assert.equal(sha256(JSON.stringify(t90[0])), 'aa6d8b18e75c1af716d4ae06b059831fc27c397cf4fd70bb992afea991a03ed9');
-        parallelogram.editions = parallelogram.editions.filter((e: any) => e.editionId !== 'ms-20261113-par-04-r1');
-        const middleAdditions = [
-          [7, 27, ['ms-20261115-prb-01-r1'], '09e21b513798a95301d3e36dafae17da22951560715163bcad102336010de544'],
-          [9, 11, ['ms-20261115-rec-01-r1'], '875222897fc221a7b3d3b245d4333fed9b88bdde86c7eba6d1eeb5c4eb4f292e'],
-          [7, 17, ['ms-20261113-trn-r1'], '3e3929a160636aabc2e27f8dedff16dbff4eda435b6c4155f50cb61134c5381c'],
-          [7, 22, ['ms-20261115-alg-01-r1'], 'b22196453ef7444643d3b428208d9f76a5108c0fa4cdbf6640da4f413d8b0b76'],
-          [7, 26, ['ms-20261115-frq-01-r1'], 'e68a3fce9c1de1ae2385341ead023c96066a8f20a52d35f34f03f6120b457000'],
-          [8, 14, ['ms-20261113-cyl-r1'], '3f476e3666dbb952773355bbb8b98d1a03d2ad3733cac819c0b210d0a792edbb'],
-          [8, 15, ['ms-20261113-con-r1'], 'e3e8dfde45ca70dbf15c20a264cf34cb329d9700f9e361917da796e454a9cc3d'],
-          [9, 7, ['ms-20261113-par-r1', 'ms-20261113-par-02-r1', 'ms-20261113-par-03-r1'], '659b7c7c0b509660b7ad814a9c99c41adab03a3b32036d1c0d4538e916273bf6'],
-        ] as const;
-        for (const [gradeId, topicId, editionIds, additionSha256] of middleAdditions) {
-          const topic = catalog.grades.find((g: any) => g.grade === gradeId).topics.find((t: any) => t.id === topicId);
-          assert.equal(topic.defaultEditionId, 'legacy');
-          assert.deepEqual(topic.editions.map((edition: any) => edition.editionId), editionIds);
-          for (const edition of topic.editions) {
-            assert.equal(edition.publicationMode, 'pdf-only');
-            assert.equal(edition.routing.usesViewer, false);
-            assert.equal(edition.routing.aiHintShown, false);
-          }
-          assert.equal(sha256(JSON.stringify(topic.editions)), additionSha256);
-          delete topic.editions;
-          delete topic.defaultEditionId;
-        }
-        content = JSON.stringify(catalog, null, 2) + '\n';
+        // Noam, 16 Dec 2026: retired junior legacy levels are removed from the
+        // snapshot. The historical reversal chain read those level objects, so
+        // the locked hash is this scrubbed file. Current edition sheets stay.
+        const retired = Object.keys(JSON.parse(read('src/data/retired-junior-worksheet-redirects.json')));
+        assert.equal(retired.length, 423);
+        for (const id of retired) assert.equal(content.includes(id), false, id);
       }
       if (file === 'public/noam-learning.js') {
         // Noam's private teacher access adds exactly one same-origin JSON POST

@@ -89,12 +89,13 @@ describe('Noam AI catalog grounding', () => {
   it('returns real factoring worksheets and no Mishbetzet sheet', () => {
     const rows = retrieveRecords(catalog, 'כיתה ט׳ פירוק לגורמים', 6);
     assert.ok(rows.length > 0);
-    assert.ok(rows.some((row) => row.pdfId === '2a6385d4e649433e89a2636d05be7e99'));
+    assert.ok(rows.some((row) => row.pdfId === '2d4ba0fc410d4aadb67c9a2caa548b02'));
     const blob = JSON.stringify(rows);
+    assert.equal(blob.includes('2a6385d4e649433e89a2636d05be7e99'), false);
     assert.equal(blob.includes('משבצת'), false);
     assert.equal(blob.includes('mishbetzet'), false);
     for (const row of rows) {
-      assert.match(row.href, /2a6385d4e649433e89a2636d05be7e99|worksheet-viewer-noam\.html|static\.wixstatic\.com/);
+      assert.match(row.href, /2d4ba0fc410d4aadb67c9a2caa548b02|worksheet-viewer-noam\.html|static\.wixstatic\.com/);
     }
   });
 
@@ -126,7 +127,8 @@ function catalogPdfIds(source: CatalogV1) {
 function factoringLevelA() {
   const grade = catalog.grades.find((item) => item.grade === 9)!;
   const topic = grade.topics.find((item) => item.id === 2 && item.title === 'פירוק לגורמים')!;
-  return topic.levels.find((level) => level.key === 'a')!;
+  const edition = topic.editions?.find((item) => item.editionId === 'ms-20261115-fac-01-r1') || topic.editions?.[0];
+  return edition!.levels.find((level) => level.key === 'a')!;
 }
 
 describe('Noam AI site manual', () => {
@@ -167,7 +169,7 @@ describe('Noam AI site manual', () => {
     assert.equal(typeof guide.manifestMatches, 'number');
     const level = factoringLevelA();
     assert.equal(guide.records.find((row) => row.id === 'g9-t2-a'), undefined);
-    assert.equal(guide.records.some((row) => row.type === 'worksheet' && row.pdfId === level.pdfId), false);
+    assert.equal(guide.records.some((row) => row.type === 'worksheet' && row.pdfId === level.pdfId), true);
     const topic = guide.records.find((row) => row.href === '/factoring-grade-9')!;
     assert.match(topic.contains, /בדקו את עצמכם/);
     assert.match(topic.how, /רמה א׳ מתאימה לביסוס/);
@@ -328,7 +330,7 @@ describe('Noam AI model role', () => {
     assert.equal(isWorksheetSolveRequest('home', 'תן לי רמז'), false);
     let called = 0;
     const result = await handleCompanionTurn(
-      { message: 'איך פותרים את שאלה 4?', page: { kind: 'worksheet', path: '/worksheet-viewer-noam.html?g=9&pdf=2a6385d4e649433e89a2636d05be7e99', title: 'דף' } },
+      { message: 'איך פותרים את שאלה 4?', page: { kind: 'worksheet', path: '/worksheet-viewer-noam.html?g=9&pdf=2d4ba0fc410d4aadb67c9a2caa548b02', title: 'דף' } },
       { catalog, apiKey: 'server-side', fetch: async () => { called += 1; return { ok: false }; } }
     );
     assert.equal(called, 0);
@@ -682,7 +684,8 @@ describe('Noam AI bot guard', () => {
     assert.match(paste, /from 'backend\/noam-site-companion'/);
     assert.match(paste, /export function post_noamSiteCompanion/);
     assert.match(catalogJs, /export const catalog =/);
-    assert.match(catalogJs, /2a6385d4e649433e89a2636d05be7e99/);
+    assert.match(catalogJs, /9bbe74b00dd84b70957934d25886c099/);
+    assert.equal(catalogJs.includes('2a6385d4e649433e89a2636d05be7e99'), false);
     assert.equal(catalogJs.includes('export const catalog = []') || catalogJs.includes('export const catalog =[];'), false);
   });
 });

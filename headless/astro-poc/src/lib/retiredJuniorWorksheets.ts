@@ -1,6 +1,7 @@
 /**
  * Replacement pages for junior-high worksheets removed from the public site.
- * The map is generated from the catalog (scripts/build-retired-junior-redirects.ts).
+ * The map was generated from the catalog, then the legacy rows were removed.
+ * Keep this file. Do not rebuild it from the cleaned catalog or the 404 list disappears.
  * A pdf stays reachable when any public list still shows it, including a topic
  * whose only sheets are the old ones.
  * The path is where an internal link should go. The old URL itself answers 404.

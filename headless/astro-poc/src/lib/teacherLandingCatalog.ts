@@ -81,7 +81,9 @@ export function buildTeacherLandingCatalog(catalog: Pick<CatalogV1, 'grades'>): 
     label: grade.label,
     topics: grade.topics.flatMap(topic => {
       const sources = [
-        ...(isPdfOnlyTopic(topic) ? [] : [{ id: 'legacy', label: 'דפים קודמים', levels: topic.levels }]),
+        // Retired junior rows leave topic.levels empty. Those topics stay on the
+        // teacher-catalog snapshot; they are not a selectable landing source.
+        ...(isPdfOnlyTopic(topic) || !topic.levels.length ? [] : [{ id: 'legacy', label: 'דפים קודמים', levels: topic.levels }]),
         ...(topic.editions || []).filter(edition =>
           edition.status === 'published' && edition.publicationMode !== 'pdf-only').map(edition => ({
           id: edition.editionId, label: edition.label, levels: edition.levels,
