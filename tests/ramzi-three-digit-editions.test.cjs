@@ -240,8 +240,9 @@ test('both viewer copies gate three-digit links on edition mode and retain grade
       vm.runInNewContext(code, c);
       assert.equal(c.okX, want, rel + ' ' + JSON.stringify(c));
     }
-    assert.ok(
-      src.includes('noam-curated-hints.js?v=20261217-classroom'),
-    );
+    const headless = rel.startsWith('headless/');
+    const version = headless ? '20261217-static' : '20261217-classroom';
+    assert.ok(src.includes('noam-curated-hints.js?v=' + version));
+    assert.equal(src.includes('NoamCuratedHints.staticManifestPath(pdf)'), headless);
   }
 });

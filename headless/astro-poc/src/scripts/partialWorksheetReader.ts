@@ -7,6 +7,7 @@ import { mountSectionGlossary } from './partialWorksheetGlossary';
 import { askPartialRamzi } from '../lib/partialRamziTutor';
 import { openSectionChat, type AskSection } from './partialWorksheetSectionChat';
 import partialRegistry from '../data/partial-worksheet-hints.v1.json';
+import sectionRegistry from '../data/ramzi-section-index.v1.json';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 
 interface SelectableSection {
@@ -314,31 +315,32 @@ export async function openPartialReader(): Promise<void> {
   const notice = recoveryNotice();
   try {
     const id = pdfId[0];
-    const expectsHints = Object.hasOwn(partialRegistry,id);
+    // The shipped registries bind the PDF independently of either network map.
+    // A throttled map must not block opening or paging through a verified PDF.
+    const hintBinding = partialRegistry[id as keyof typeof partialRegistry];
+    const binding = sectionRegistry[id as keyof typeof sectionRegistry] ?? hintBinding;
+    if (!binding || (hintBinding && hintBinding.pdfSha256 !== binding.pdfSha256)) {
+      throw new Error('Unregistered worksheet or conflicting PDF identity');
+    }
+    const expectsHints = !!hintBinding;
+    const readerWindow = window as ReaderWindow;
     const hintIndexPromise = fetchPartialHintIndex(id,notice.wait).catch(error => {
       notice.failed(error);
       return null;
     });
-    // Optional chat is fetched once. Its throttle never delays a usable hint index with retries.
-    const [hintIndex,source] = await Promise.all([hintIndexPromise,fetchSectionIndex(id).catch(() => null)]);
-    const index = source ?? hintIndex;
-    if (!index) throw new Error('Unregistered worksheet');
-    // Keep independently verified hints usable when the optional chat source cannot load.
-    const matchingHints = hintIndex && matchesHintSource(hintIndex,index) ? hintIndex : null;
-    element('sheet-title').textContent = index.title;
+    const sourcePromise = fetchSectionIndex(id).catch(() => null);
+    const verifiedPromise = hintIndexPromise.then(index => index
+      ? fetchVerifiedRows(index,readerWindow.NOAM_LEARNING_CONFIG,notice.wait)
+      : new Map<string, VerifiedHints>()).catch(error => {
+      notice.failed(error);
+      return new Map<string, VerifiedHints>();
+    });
     const pdfUrl = 'https://static.wixstatic.com/ugd/d8e7ad_'+id+'.pdf';
-    const readerWindow = window as ReaderWindow;
-    const verifiedPromise = matchingHints
-      ? fetchVerifiedRows(matchingHints,readerWindow.NOAM_LEARNING_CONFIG,notice.wait).catch(error => {
-          notice.failed(error);
-          return new Map<string, VerifiedHints>();
-        })
-      : Promise.resolve(new Map<string, VerifiedHints>());
     const bytesResponse = await retryHintGet(
       () => fetch(pdfUrl,{credentials:'omit',signal:AbortSignal.timeout(20000)}), notice.wait);
     if (!bytesResponse.ok) throw new Error('PDF unavailable');
     const bytes = await bytesResponse.arrayBuffer();
-    if (await sha256Hex(bytes) !== index.pdfSha256) throw new Error('PDF identity mismatch');
+    if (await sha256Hex(bytes) !== binding.pdfSha256) throw new Error('PDF identity mismatch');
     link.href = pdfUrl;
     link.hidden = false;
     const engine = readerWindow.pdfjsLib;
@@ -346,24 +348,19 @@ export async function openPartialReader(): Promise<void> {
     engine.GlobalWorkerOptions.workerSrc = element('partial-viewer').dataset.worker!;
     const pdf = await engine.getDocument({data:new Uint8Array(bytes),isEvalSupported:false,enableXfa:false}).promise;
 
-    const session = createRamziReaderSession({pdfId:id,pdfSha256:index.pdfSha256,editionId:index.editionId});
+    const session = createRamziReaderSession({pdfId:id,pdfSha256:binding.pdfSha256,editionId:binding.editionId});
+    const initial = session.getView();
+    let pendingSelection = initial?.exerciseId ?? null;
     let page = 1;
     let rendered = 0;
     let sequence = 0;
     status.textContent = 'טוען את הרמזים הזמינים…';
-    const verified = await verifiedPromise;
-    const unavailable = expectsHints && (!matchingHints || verified.size < matchingHints.items.length);
-    const sections = availableSections(matchingHints,verified,source);
-    if (sections.some(item => item.pin.page > pdf.numPages)) throw new Error('Pin outside PDF');
-    const byId = new Map(sections.map(item => [item.exerciseId,item]));
-    const reviewedPages = [...new Set(sections.map(item => item.pin.page))].sort((a,b) => a-b);
+    let loading = true;
+    let sections: SelectableSection[] = [];
+    const byId = new Map<string,SelectableSection>();
+    let reviewedPages: number[] = [];
     const picker = element<HTMLSelectElement>('choose-section');
-    for (const item of [...sections].sort((a,b) => a.q-b.q || a.part.localeCompare(b.part,'he'))) {
-      picker.add(new Option(label(item)+' · עמוד '+item.pin.page,item.exerciseId));
-    }
     const fallback = element<HTMLDetailsElement>('section-picker');
-    fallback.hidden = !sections.length;
-    element('reader-portrait').hidden = !sections.length;
     let active: string | null = null;
     let dismissPanel: (() => void) | undefined;
     const returnToRamzi = element<HTMLButtonElement>('return-to-ramzi');
@@ -389,12 +386,13 @@ export async function openPartialReader(): Promise<void> {
       }
     }
     function remember() {
-      session.saveView({page,exerciseId:active,zoomed:paper.classList.contains('enlarged')});
+      session.saveView({page,exerciseId:active ?? pendingSelection,zoomed:paper.classList.contains('enlarged')});
     }
     function dismiss() {
       dismissPanel?.();
       dismissPanel = undefined;
       active = null;
+      pendingSelection = null;
       picker.value = '';
       updatePanelLocation();
       markPins();
@@ -415,8 +413,7 @@ export async function openPartialReader(): Promise<void> {
       const selected = section.source;
       const grade = source?.grade ?? Number(/^G([789])-/.exec(section.exerciseId)?.[1]);
       // A missing prepared set must never turn this exercise into a chat-only exercise.
-      const missing = unavailable && !section.hints &&
-        (!matchingHints || matchingHints.items.some(item => item.exerciseId === section.exerciseId));
+      const missing = expectsHints && !section.hints;
       const ask: AskSection | null = !missing && source && selected ? (message,history,signal,challengeHost) =>
         askPartialRamzi({index:source, item:{...selected.item,q:selected.question.q}, message,history,signal,challengeHost}) : null;
       dismissPanel = showHintPanel(section,ask,session,grade,() => {
@@ -429,8 +426,6 @@ export async function openPartialReader(): Promise<void> {
       },trigger !== 'restore',missing);
     }
     const pageSelect = element<HTMLSelectElement>('reviewed-page');
-    for (const n of reviewedPages) pageSelect.add(new Option('עמוד '+n,String(n)));
-    element('reviewed-pages').hidden = reviewedPages.length === 0;
     const previous = element<HTMLButtonElement>('prev');
     const next = element<HTMLButtonElement>('next');
     const scroll = element('paper-scroll');
@@ -468,15 +463,23 @@ export async function openPartialReader(): Promise<void> {
       } catch {
         if (generation !== sequence) return;
         scroll.setAttribute('aria-busy','false');
-        fallback.open = sections.length > 0;
-        status.textContent = sections.length
-          ? 'העמוד לא נטען. אפשר לבחור סעיף ברשימה כדי לקבל עזרה מרמזי, או לפתוח את ה־PDF.'
-          : 'העמוד לא נטען. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
+        showPageFailure();
       }
     }
 
+    function showPageFailure() {
+      fallback.open = sections.length > 0;
+      status.textContent = sections.length
+        ? 'העמוד לא נטען. אפשר לבחור סעיף ברשימה כדי לקבל עזרה מרמזי, או לפתוח את ה־PDF.'
+        : 'העמוד לא נטען. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
+    }
+
     function refreshPins() {
-      if (!rendered) return;
+      if (!rendered || loading) return;
+      if (!sections.length) {
+        status.textContent = '';
+        return;
+      }
       displayPins(sections,rendered,(item,origin) => selectSection(item,'pin',origin));
       markPins();
       status.textContent = !sections.some(item => item.pin.page === rendered)
@@ -526,11 +529,43 @@ export async function openPartialReader(): Promise<void> {
       }
       await rendering;
     }
+    // Let the student turn pages and zoom while the maps and approved rows load.
+    controls.hidden = false;
+    setZoom(initial?.zoomed ?? false);
+    const painting = navigate(initial && initial.page <= pdf.numPages ? initial.page : 1);
+    const [hintIndex,source,verified] = await Promise.all([hintIndexPromise,sourcePromise,verifiedPromise,painting]);
+    const index = source ?? hintIndex;
+    if (index) element('sheet-title').textContent = index.title;
+    const matchingHints = hintIndex && matchesHintSource(hintIndex,source ?? hintIndex) ? hintIndex : null;
+    const unavailable = expectsHints && (!matchingHints || verified.size < matchingHints.items.length);
+    sections = availableSections(matchingHints,verified,source);
+    loading = false;
+    if (!sections.length || sections.some(item => item.pin.page > pdf.numPages)) {
+      sections = [];
+      refreshPins();
+      notice.finish('הרמזים לדף הזה לא נטענו.');
+      return;
+    }
+    for (const item of [...sections].sort((a,b) => a.q-b.q || a.part.localeCompare(b.part,'he'))) {
+      byId.set(item.exerciseId,item);
+      picker.add(new Option(label(item)+' · עמוד '+item.pin.page,item.exerciseId));
+    }
+    fallback.hidden = false;
+    element('reader-portrait').hidden = false;
+    reviewedPages = [...new Set(sections.map(item => item.pin.page))].sort((a,b) => a-b);
+    for (const n of reviewedPages) pageSelect.add(new Option('עמוד '+n,String(n)));
+    element('reviewed-pages').hidden = false;
+    pageSelect.value = reviewedPages.includes(page) ? String(page) : '';
+    // Never reset a page the student chose during loading.
+    if (!initial && sequence === 1 && reviewedPages[0] !== page) await navigate(reviewedPages[0]);
+    else if (rendered) refreshPins();
+    else if (scroll.getAttribute('aria-busy') === 'false') showPageFailure();
+    const selected = pendingSelection && byId.get(pendingSelection);
+    if (selected) selectSection(selected,'restore');
+
     // The chat restores its current snapshot on pageshow. Restore the reader afterwards so
     // switching cached sections cannot save a stale draft over a newer visit in the same tab.
     window.addEventListener('pageshow',e => { if (e.persisted) setTimeout(() => { void restoreView(); },0); });
-    controls.hidden = false;
-    await restoreView();
     notice.finish(unavailable
       ? verified.size ? 'חלק מהרמזים לא נטענו.' : 'הרמזים לדף הזה לא נטענו.'
       : undefined);

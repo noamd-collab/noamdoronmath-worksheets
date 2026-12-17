@@ -427,6 +427,19 @@ if (html.includes(oldBack)) {
   console.warn('WARN: back-navigation block already patched or diverged; verify manually.');
 }
 
+// The portable viewer has no generated Headless worksheet assets.
+html = html.replace('noam-curated-hints.js?v=20261217-classroom','noam-curated-hints.js?v=20261217-static').replace(
+  'var THREAD_STORAGE_KEY = "noam-static-threads-v1:" + pdf;',
+  `if (typeof HEADLESS_USE_LOCAL_MANIFESTS !== "undefined" && HEADLESS_USE_LOCAL_MANIFESTS &&
+    window.NoamCuratedHints && typeof window.NoamCuratedHints.staticManifestPath === "function"){
+  MANIFEST_PATH = window.NoamCuratedHints.staticManifestPath(pdf) || MANIFEST_PATH;
+}
+var THREAD_STORAGE_KEY = "noam-static-threads-v1:" + pdf;`
+);
+if (!html.includes('NoamCuratedHints.staticManifestPath(pdf)')) {
+  throw new Error('Failed to apply the static worksheet map adapter');
+}
+
 if (!html.includes('HEADLESS_MANIFEST_BASE + pdf')) {
   throw new Error('Failed to apply MANIFEST_PATH adapter');
 }

@@ -177,6 +177,10 @@
     "f2d78978ee4b4674868c14eca5f8e535":["711fbf5225690da99cbfb5e4cbc17489bef2d2608480f6d2be66c562133ff8e1","80daa7067d781a71a6156981fc3d3eb6b02a92e59fbef6d64917016055028bfb"],
     "fa4d110e7808468491c54abb6af38be2":["366d818a810698518fa6ee83a943fc2f07abc5d4df7a152c713ebf6e51149a9e","750c88f3e844998a3e997b5d67614fb0c2c383329ceeda899b7bae3c60d4fbd1"]
   };
+  function staticManifestPath(pdf){
+    if(!Object.prototype.hasOwnProperty.call(fullProofs,pdf))return null;
+    return "/_astro/ramzi-data/manifest-"+fullProofs[pdf][0]+".txt";
+  }
   function readManifest(pdf,request,onWait,current){
     var proof=fullProofs[pdf],key="map:"+pdf;
     return readHintJson(proof?key:null,request,function(m){return m;},onWait,async function(m){
@@ -407,7 +411,7 @@
     return entry&&entry.ready?(entry.sets[exerciseId]?"available":"missing"):"unavailable";
   }
   function invalidate(manifest){var source=scope(manifest);if(source){delete loaded[source.key];}}
-  return {readHintJson:readHintJson,retryHintGet:retryHintGet,readManifest:readManifest,retryAfterMs:retryAfterMs,isRetrying:isRetrying,
+  return {readHintJson:readHintJson,retryHintGet:retryHintGet,readManifest:readManifest,staticManifestPath:staticManifestPath,retryAfterMs:retryAfterMs,isRetrying:isRetrying,
     prefetch:prefetch,get:get,status:status,invalidate:invalidate,table:TABLE,editionTable:EDITION_TABLE,
     isEditionManifest:editionManifest,validateViewerBinding:validateViewerBinding,reviewedPriorSource:reviewedPriorSource};
 });

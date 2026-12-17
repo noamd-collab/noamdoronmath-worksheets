@@ -19,13 +19,7 @@ const read = file => readFileSync(file,'utf8');
 const parsed = file => JSON.parse(read(file));
 const sha = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export function checkProofs(approvedFile) {
-  const current = read(script);
-  if (current !== read(mirror)) throw new Error('Public hint clients differ');
-  const block = current.match(/  var fullProofs=(\{\n[^;]+\n  \});/);
-  if (!block) throw new Error('Missing full-reader approvals');
-  const previous = JSON.parse(block[1]);
-  const reviewed = approvedFile ? parsed(approvedFile) : null;
+export function activeHintPdfs() {
   const retired = parsed(join(root,'src/data/retired-junior-worksheet-redirects.json'));
   const full = new Set(), partial = new Set();
   for (const {grade,topics} of loadCatalog().grades) {
@@ -40,6 +34,17 @@ export function checkProofs(approvedFile) {
       }
     }
   }
+  return {full,partial};
+}
+
+export function checkProofs(approvedFile) {
+  const current = read(script);
+  if (current !== read(mirror)) throw new Error('Public hint clients differ');
+  const block = current.match(/  var fullProofs=(\{\n[^;]+\n  \});/);
+  if (!block) throw new Error('Missing full-reader approvals');
+  const previous = JSON.parse(block[1]);
+  const reviewed = approvedFile ? parsed(approvedFile) : null;
+  const {full,partial} = activeHintPdfs();
   const hashIndex = (kind,id) => sha(parsed(join(root,'public/noam-ai',kind,id+'.json')));
   const pairs = [...full].sort().map(id => {
     const fingerprint = reviewed ? reviewed[id] : previous[id]?.[1];

@@ -1,3 +1,4 @@
+import { fetchRamziMapping } from './ramziStaticData';
 import revisions from '../data/ramzi-reviewed-revisions.json';
 import partialRegistry from '../data/partial-worksheet-hints.v1.json';
 import hintIndexes from '../data/ramzi-index-digests.json';
@@ -83,9 +84,10 @@ export async function fetchPartialHintIndex(pdfId: string, onWait?: (ms: number)
   const digest = hintIndexes[pdfId as keyof typeof hintIndexes];
   if (!digestOk(digest)) return null;
   return readHintJson('partial-index:'+pdfId+':'+digest,
-    () => fetch('/noam-ai/partial-hints/'+pdfId+'.json', {
-      cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(12000),
-    }),
+    async () => {
+      const {response,index} = await fetchRamziMapping(pdfId);
+      return response.ok ? Response.json(index ?? null) : response;
+    },
     async value => {
       const index = parsePartialHintIndex(value,pdfId);
       if (!index || index.pdfSha256 !== binding.pdfSha256 || index.editionId !== binding.editionId ||

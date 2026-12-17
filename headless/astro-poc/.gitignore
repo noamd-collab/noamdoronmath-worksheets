@@ -57,3 +57,6 @@ public/noam-ai/section-packs/
 # Rebuilt from the checked teacher Word PNGs.
 src/generated/teacher-word-figure-packs.json
 public/teachers/word-packs/
+
+# Generated from approved student-facing maps during prebuild and predev.
+public/_astro/ramzi-data/

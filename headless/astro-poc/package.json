@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "wix dev",
-    "prebuild": "node scripts/apply-teacher-answer-maps.mjs && node scripts/build-teacher-word-bank.mjs --check && tsx scripts/seal-teacher-files.ts && node scripts/build-teacher-pick-index.mjs && node scripts/build-teacher-question-previews.mjs && tsx scripts/build-site-guide.ts && node scripts/build-companion-data.mjs && node scripts/bundle-native-svg.mjs generate",
+    "prebuild": "node scripts/apply-teacher-answer-maps.mjs && node scripts/build-teacher-word-bank.mjs --check && tsx scripts/seal-teacher-files.ts && node scripts/build-teacher-pick-index.mjs && node scripts/build-teacher-question-previews.mjs && tsx scripts/build-site-guide.ts && node scripts/build-companion-data.mjs && node scripts/bundle-native-svg.mjs generate && node --import tsx scripts/build-ramzi-data.mjs generate",
     "build": "wix build",
     "check:site-guide": "tsx scripts/build-site-guide.ts --check",
     "check:companion-data": "node scripts/build-companion-data.mjs --check",
@@ -40,8 +40,8 @@
     "generate": "wix generate",
     "env": "wix env",
     "skills": "wix skills",
-    "postbuild": "node scripts/bundle-native-svg.mjs finalize && node scripts/check-wix-worker-payload.mjs && node scripts/check-retired-junior-worker.mjs",
-    "predev": "node scripts/build-teacher-word-bank.mjs --check && tsx scripts/seal-teacher-files.ts && node scripts/build-companion-data.mjs && node scripts/bundle-native-svg.mjs generate",
+    "postbuild": "node scripts/bundle-native-svg.mjs finalize && node --import tsx scripts/build-ramzi-data.mjs check && node scripts/check-wix-worker-payload.mjs && node scripts/check-retired-junior-worker.mjs",
+    "predev": "node scripts/build-teacher-word-bank.mjs --check && tsx scripts/seal-teacher-files.ts && node scripts/build-companion-data.mjs && node scripts/bundle-native-svg.mjs generate && node --import tsx scripts/build-ramzi-data.mjs generate",
     "check:answer-maps": "node scripts/apply-teacher-answer-maps.mjs --check"
   },
   "dependencies": {

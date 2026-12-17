@@ -92,8 +92,9 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
     <script>
       import { openPartialReader } from '../scripts/partialWorksheetReader';
       function start() { void openPartialReader(); }
-      if (document.readyState === 'complete') start();
-      else window.addEventListener('load', start, {once:true});
+      // Start when the deferred PDF engine and markup are ready, independent of analytics and fonts.
+      if (document.readyState === 'complete' || (document.readyState !== 'loading' && 'pdfjsLib' in window)) start();
+      else document.addEventListener('DOMContentLoaded', start, {once:true});
     </script>
   </body>
 </html>

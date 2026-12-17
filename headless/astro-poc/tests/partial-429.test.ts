@@ -7,6 +7,9 @@ import indexes from '../src/data/ramzi-index-digests.json';
 import registry from '../src/data/partial-worksheet-hints.v1.json';
 import sections from '../src/data/ramzi-section-index.v1.json';
 import { fetchPartialHintIndex, fetchVerifiedRows, type PartialHintIndex } from '../src/lib/partialWorksheetHints';
+import { worksheetAssets } from '../scripts/build-ramzi-data.mjs';
+import { fetchSectionIndex } from '../src/lib/partialRamziSource';
+import { ramziIndexPath } from '../src/lib/ramziStaticData';
 import { openPartialReader } from '../src/scripts/partialWorksheetReader';
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -36,18 +39,32 @@ function skipBackoff(t: TestContext) {
 
 test('every approved partial map is pinned, including printed coordinates and each hint digest', async t => {
   assert.deepEqual(Object.keys(indexes).sort(), Object.keys(registry).sort());
-  let tamper = false;
+  const assets = await worksheetAssets();
+  const calls: string[] = [];
+  let tamper = '';
+  const first = Object.keys(registry)[0];
   t.mock.method(globalThis,'fetch',async (url: string) => {
-    const raw = JSON.parse(readFileSync(new URL('../public'+url,import.meta.url),'utf8'));
-    if (tamper) raw.items[0].hintSha256[0] = hash('unapproved');
-    return Response.json(raw);
+    assert.match(url,/^\/_astro\/ramzi-data\/index-[0-9a-f]{64}\.txt$/);
+    calls.push(url);
+    const packed = JSON.parse(assets.get(url.split('/').pop()!)!);
+    if (tamper === 'index') packed[first].index.items[0].hintSha256[0] = hash('unapproved');
+    if (tamper === 'questions') packed[first].questions += ' ';
+    return Response.json(packed);
   });
   for (const [id,binding] of Object.entries(registry)) {
-    const approved = await fetchPartialHintIndex(id);
+    const [approved,questions] = await Promise.all([fetchPartialHintIndex(id),fetchSectionIndex(id)]);
     assert.equal(approved?.items.length,binding.items,id);
+    assert.equal(questions?.pdfId,id);
+    assert.equal(questions?.pdfSha256,binding.pdfSha256);
+    assert.equal(calls.pop(),await ramziIndexPath(id));
+    assert.equal(calls.length,0,'one shared GET per page');
   }
-  tamper = true;
-  assert.equal(await fetchPartialHintIndex(Object.keys(registry)[0]),null);
+  tamper = 'index';
+  assert.equal(await fetchPartialHintIndex(first),null);
+  tamper = 'questions';
+  const [approved,rejected] = await Promise.all([fetchPartialHintIndex(first),fetchSectionIndex(first)]);
+  assert.ok(approved);
+  assert.equal(rejected,null);
 });
 
 test('a partial live response keeps only its verified rows and a retry never posts to a model', async t => {
@@ -114,8 +131,9 @@ test('an unavailable hint map keeps the worksheet open and offers retry instead 
   const calls: string[] = [];
   t.mock.method(globalThis,'fetch',async (url: string, init: RequestInit) => {
     calls.push((init.method ?? 'GET')+' '+url);
-    if (url === '/noam-ai/partial-hints/'+pdfId+'.json') return new Response(null,{status:429,headers:{'Retry-After':'0'}});
-    if (url === '/noam-ai/section-chat/'+pdfId+'.json') return new Response(source);
+    if (url.startsWith('/_astro/ramzi-data/index-')) {
+      return Response.json({[pdfId]:{index:null,questions:source}});
+    }
     if (url === 'https://static.wixstatic.com/ugd/d8e7ad_'+pdfId+'.pdf') return new Response(pdf);
     throw new Error('Unexpected request');
   });
@@ -153,6 +171,6 @@ test('an unavailable hint map keeps the worksheet open and offers retry instead 
   field('retry-section-hints').click();
   field('retry-hints').click();
   assert.equal(reloads,1);
-  assert.equal(calls.filter(url=>url.includes('/section-chat/')).length,1);
+  assert.equal(calls.filter(url=>url.includes('/_astro/ramzi-data/index-')).length,1);
   assert.ok(calls.every(call=>call.startsWith('GET ')&&!call.includes('/rest/v1/')));
 });
