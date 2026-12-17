@@ -18,10 +18,8 @@ import {
   GAMES_INDEX_PATH,
   GAMES_INDEX_TITLE,
   LEGACY_GAMES,
-  TEACHER_PAGE_FEATURED_SLUGS,
   findEngineGame,
   gamePath,
-  teacherPageFeaturedBands,
 } from '../src/lib/eliyahuGames';
 import { PUBLIC_LESSON_PATH } from '../src/lib/publicLesson';
 import { PUBLIC_LESSON_DESCRIPTION, PUBLIC_LESSON_TITLE } from '../src/lib/publicLesson';
@@ -126,22 +124,20 @@ describe('games corner registry', () => {
     assert.equal(pyth.h1, PYTHAGORAS_GAME_H1);
   });
 
-  it('shows live games on the teachers page without the Ribo mascot', () => {
+  it('keeps more than a hundred Eliyahu games and points the teachers card at the corner', () => {
     const specs = new Set(readdirSync(fromTest('../src/games/specs')).filter((name) => name.endsWith('.js')).map((name) => name.slice(0, -3)));
-    const bands = teacherPageFeaturedBands();
-    const shown = bands.flatMap((band) => band.games);
-    assert.deepEqual(shown.map((game) => game.slug), [...TEACHER_PAGE_FEATURED_SLUGS]);
-    for (const game of shown) assert.ok(game.kind === 'legacy' || specs.has(game.slug), game.slug);
-    assert.deepEqual(bands.map((band) => band.label), ['כיתות ג׳–ו׳', 'כיתה ז׳', 'כיתה ח׳', 'כיתה ט׳']);
-    const showcase = readFromTest('../src/components/EliyahuGamesShowcase.astro');
-    assert.equal(showcase.includes('rivo-idle'), false);
-    assert.equal(showcase.includes('mascot.html'), false);
-    assert.match(showcase, /name="game"/);
-    assert.match(showcase, /href="\/games"/);
-    assert.match(showcase, /לומדים מתמטיקה עם אליהו/);
-    assert.match(showcase, /משחק לכל נושא בחטיבת הביניים/);
-    assert.match(showcase, /@keyframes eliyahu-bob[\s\S]*transform: translateY\(0\)/);
-    assert.match(showcase, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.ok(ALL_GAMES.length >= 100, `only ${ALL_GAMES.length} games`);
+    for (const game of ALL_GAMES) assert.ok(game.kind === 'legacy' || specs.has(game.slug), game.slug);
+    assert.equal(GAMES_INDEX_PATH, '/teachers/games');
+    const card = readFromTest('../src/components/EliyahuGamesCard.astro');
+    assert.equal(card.includes('rivo-idle'), false);
+    assert.equal(card.includes('/teachers/generate'), false);
+    assert.match(card, /name="game"/);
+    assert.match(card, /GAMES_INDEX_PATH/);
+    assert.match(card, /לומדים מתמטיקה עם אליהו/);
+    assert.match(card, /משחק לכל נושא בחטיבת הביניים/);
+    assert.match(card, /@keyframes eliyahu-bob[\s\S]*transform: translateY\(0\)/);
+    assert.match(card, /@media \(prefers-reduced-motion: reduce\)/);
   });
 
   it('sorts the corner by grade and resolves paths', () => {

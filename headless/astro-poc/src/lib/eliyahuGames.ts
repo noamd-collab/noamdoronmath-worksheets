@@ -2940,35 +2940,6 @@ export function gamePath(game: EliyahuGame): string {
   return `/games/${game.slug}`;
 }
 
-/**
- * A short set of live games shown on /teachers, one or two from each
- * grade band the games corner already uses.
- */
-export const TEACHER_PAGE_FEATURED_SLUGS = [
-  'luach-hakefel',
-  'shivrim-shkulim',
-  'maznayim',
-  'tzayid-hazaviyot',
-  'eliyahu-pythagoras',
-  'nuschat-hashorashim',
-] as const;
-
-export function teacherPageFeaturedBands(): { id: string; label: string; games: EliyahuGame[] }[] {
-  const games = TEACHER_PAGE_FEATURED_SLUGS.map((slug) => {
-    const game = ALL_GAMES.find((item) => item.slug === slug);
-    if (!game) throw new Error(`Missing featured game ${slug}`);
-    return game;
-  });
-  return [
-    { id: 'grades-3-6', label: 'כיתות ג׳–ו׳', fits: (order: number) => order <= 6 },
-    { id: 'grade-7', label: 'כיתה ז׳', fits: (order: number) => order === 7 },
-    { id: 'grade-8', label: 'כיתה ח׳', fits: (order: number) => order === 8 },
-    { id: 'grade-9', label: 'כיתה ט׳', fits: (order: number) => order >= 9 },
-  ]
-    .map((band) => ({ id: band.id, label: band.label, games: games.filter((game) => band.fits(game.gradeOrder)) }))
-    .filter((band) => band.games.length > 0);
-}
-
 export function findEngineGame(slug: string): EliyahuGame | undefined {
   return ENGINE_GAMES.find((game) => game.slug === slug);
 }
