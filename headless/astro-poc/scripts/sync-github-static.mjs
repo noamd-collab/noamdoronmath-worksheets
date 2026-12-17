@@ -8,7 +8,9 @@
  *   PDF-only edition PDFs, plus legacy topics
  *   with routing.usesViewer (and siblingPdfQuery ids). PDFs are not copied.
  *
- * Source of truth: repo-root noam-ai/manifests/ (mirrors GitHub Pages).
+ * Copy only active repository mirrors. Validate frozen mirrors separately.
+ * check-junior-hints.ts verifies the actual student routes, including approved
+ * public-only releases and partial indexes, independently of mirror selection.
  *
  * Usage:
  *   node scripts/sync-github-static.mjs          # sync + write provenance
@@ -22,6 +24,7 @@ import {
   readdirSync,
   writeFileSync,
 } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,7 +75,7 @@ export function collectViewerPdfIds(catalog) {
 function loadCatalog() {
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
   return mergeWorksheetEditions(catalog,
-    JSON.parse(readFileSync(join(repoRoot, 'headless/catalog/worksheet-editions.v1.json'), 'utf8')), catalog.ramziActivation);
+    JSON.parse(readFileSync(join(repoRoot, 'headless/catalog/worksheet-editions.v1.json'), 'utf8')), catalog.ramziActivation, catalog.ramziHintCorrection);
 }
 
 function buildFileMap(pdfIds) {
@@ -104,114 +107,111 @@ function aggregateSha(files) {
   return h.digest('hex');
 }
 
-function writeProvenance(pdfIds, files, extras = {}) {
-  const provenance = {
-    contractVersion: 1,
-    purpose: 'HEADLESS-MIGRATION-13 same-origin static manifests for Wix preview',
-    sourceOfTruth: {
-      path: 'noam-ai/manifests/',
-      mirrors: 'https://noamd-collab.github.io/noamdoronmath-worksheets/noam-ai/manifests/',
-      note: 'Canonical bytes live in the repo; GitHub Pages serves the same tree. PDFs stay on Wix Media.',
-    },
-    selection: {
-      rule: 'published non-PDF-only editions unless level.aiReady=false; PDF-only editions only with validated viewer/hints routing and three ramzi-ready levels; legacy topics with routing.usesViewer (+ siblingPdfQuery)',
-      catalogPath: 'src/data/catalog.v1.json',
-      count: pdfIds.length,
-    },
-    generatedAt: new Date().toISOString(),
-    aggregateSha256: aggregateSha(files),
-    files,
-    ...extras,
-  };
-  writeFileSync(provenancePath, JSON.stringify(provenance, null, 2) + '\n');
-  return provenance;
-}
-
-function sync() {
-  if (!existsSync(sourceDir)) {
-    throw new Error('Missing source dir: ' + sourceDir);
+// Keep files (the historical mirror inventory) stable for PDF migration
+// validators. Only active mirrors may be copied. A retired source and its
+// public copy must BOTH match the previously recorded digest before any write.
+function inventory(active, retired, previous) {
+  for (const id of retired) {
+    if (!/^[a-f0-9]{32}$/.test(id) || active.has(id)) throw new Error('Invalid or active retired PDF ' + id);
+    const expected = previous?.files?.[id]?.sha256;
+    if (!expected || sha256File(join(outDir, id + '.json')) !== expected ||
+        sha256File(join(sourceDir, id + '.json')) !== expected) {
+      throw new Error('Retired manifest changed ' + id);
+    }
   }
-  const catalog = loadCatalog();
-  const pdfIds = collectViewerPdfIds(catalog);
-  const files = buildFileMap(pdfIds);
-
-  mkdirSync(outDir, { recursive: true });
-  // Existing public manifests also serve historical releases and original
-  // source references. A new edition must never prune those dependencies.
+  const files = buildFileMap([...active, ...retired].sort());
   const retainedLegacy = Object.fromEntries(readdirSync(outDir)
     .filter(name => /^[a-f0-9]{32}\.json$/.test(name) && !files[name.slice(0, -5)])
     .map(name => [name.slice(0, -5), sha256File(join(outDir, name))]));
-
-  for (const id of pdfIds) {
-    copyFileSync(join(sourceDir, id + '.json'), join(outDir, id + '.json'));
-  }
-
-  mkdirSync(dirname(legacyIndexOut), { recursive: true });
-  copyFileSync(legacyIndexSrc, legacyIndexOut);
-  const legacy = {
-    path: 'public/legacy-github/index.html',
-    source: 'index.html',
-    sha256: sha256File(legacyIndexOut),
-    bytes: readFileSync(legacyIndexOut).byteLength,
-    note: 'Sibling-level discovery fallback when pa/pb/pc are incomplete; not the Astro home route.',
-  };
-
-  const provenance = writeProvenance(pdfIds, files, { legacyIndex: legacy, retainedLegacy });
-  const bytes = Object.values(files).reduce((n, f) => n + f.bytes, 0);
-  console.log(
-    `Synced ${pdfIds.length} manifests → public/noam-ai/manifests/ (${(bytes / 1024 / 1024).toFixed(1)} MiB)`
-  );
-  console.log('aggregateSha256', provenance.aggregateSha256);
-  console.log('legacy index →', legacy.path, legacy.sha256.slice(0, 12) + '…');
+  return { files, retainedLegacy };
 }
 
-function check() {
-  if (!existsSync(provenancePath)) {
-    throw new Error('Missing provenance: ' + provenancePath + ' (run sync first)');
-  }
-  const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'));
+async function run() {
+  const previous = existsSync(provenancePath) ? JSON.parse(readFileSync(provenancePath, 'utf8')) : null;
+  if (mode === 'check' && !previous) throw new Error('Missing provenance ' + provenancePath);
   const catalog = loadCatalog();
-  const pdfIds = collectViewerPdfIds(catalog);
-  if (pdfIds.length !== provenance.selection.count) {
-    throw new Error(
-      `Selection count drift: catalog ${pdfIds.length} vs provenance ${provenance.selection.count}`
-    );
+  const active = new Set(collectViewerPdfIds(catalog));
+  const retired = new Set(Object.keys(JSON.parse(readFileSync(
+    join(pocRoot, 'src/data/retired-junior-worksheet-redirects.json'), 'utf8'))));
+  const selection = {
+    rule: 'Active repository mirrors only. Frozen mirrors stay in files for historical PDF checks.',
+    catalogPath: 'src/data/catalog.v1.json',
+    count: active.size,
+    archivedCount: retired.size,
+    archivedIdsSha256: createHash('sha256').update([...retired].sort().join('\n')).digest('hex'),
+  };
+  const savedSelection = previous?.selection;
+  if (savedSelection?.archivedIdsSha256 && (selection.archivedCount !== savedSelection.archivedCount ||
+      selection.archivedIdsSha256 !== savedSelection.archivedIdsSha256)) {
+    throw new Error('Retired PDF list changed outside the archive review');
   }
-  for (const id of pdfIds) {
-    const meta = provenance.files[id];
-    if (!meta) throw new Error('Provenance missing pdfId ' + id);
-    const pub = join(outDir, id + '.json');
-    const src = join(sourceDir, id + '.json');
-    if (!existsSync(pub)) throw new Error('Missing public manifest ' + id);
-    if (!existsSync(src)) throw new Error('Missing source manifest ' + id);
-    const pubHash = sha256File(pub);
-    const srcHash = sha256File(src);
-    if (pubHash !== meta.sha256 || srcHash !== meta.sha256) {
-      throw new Error(`Hash mismatch for ${id}: provenance=${meta.sha256} pub=${pubHash} src=${srcHash}`);
+  const { files, retainedLegacy } = inventory(active, retired, previous);
+  for (const [id, hash] of Object.entries(previous?.retainedLegacy ?? {})) {
+    if (retainedLegacy[id] !== hash) throw new Error('Retained legacy manifest changed ' + id);
+  }
+  if (catalog.grades.some(g => g.grade >= 7 && g.grade <= 9)) {
+    const { tsImport } = await import('tsx/esm/api');
+    const { checkJuniorHints } = await tsImport('./check-junior-hints.ts', import.meta.url);
+    selection.junior = checkJuniorHints(active, retired);
+  }
+  if (savedSelection?.junior && !selection.junior?.sheets) throw new Error('Empty junior catalog');
+  const aggregateSha256 = aggregateSha(files);
+
+  // The public fallback has its own retired-link guard, absent in index.html.
+  // Do not replace it with the root page or change any archived assets.
+  if (mode === 'sync' && !existsSync(legacyIndexOut) && !retired.size) {
+    mkdirSync(dirname(legacyIndexOut), {recursive:true});
+    copyFileSync(legacyIndexSrc, legacyIndexOut);
+  }
+  const index = readFileSync(legacyIndexOut);
+  if (retired.size && (!index.includes('/noam-retired-sheet-pages.js') ||
+      !index.includes('window.NOAM_RETIRED_SHEET_PAGES'))) throw new Error('Missing legacy index retirement guard');
+  const legacyIndex = {
+    path: 'public/legacy-github/index.html',
+    source: 'public/legacy-github/index.html',
+    sha256: sha256File(legacyIndexOut),
+    bytes: index.byteLength,
+    note: 'Guarded fallback for sibling levels. Maintained independently of the root index.',
+  };
+  if (mode === 'sync') {
+    for (const id of active) {
+      const dest = join(outDir, id + '.json');
+      if (!existsSync(dest) || sha256File(dest) !== files[id].sha256) {
+        copyFileSync(join(sourceDir, id + '.json'), dest);
+      }
+    }
+    const next = {
+      contractVersion: 1,
+      purpose: 'HEADLESS-MIGRATION-13 same-origin static manifests for Wix preview',
+      sourceOfTruth: {
+        path: 'noam-ai/manifests/',
+        mirrors: 'https://noamd-collab.github.io/noamdoronmath-worksheets/noam-ai/manifests/',
+        note: 'Canonical bytes live in the repo; GitHub Pages serves the same tree. PDFs stay on Wix Media.',
+      },
+      selection, generatedAt: previous?.generatedAt, aggregateSha256, files, legacyIndex, retainedLegacy,
+    };
+    if (!isDeepStrictEqual(previous, next)) {
+      next.generatedAt = new Date().toISOString();
+      writeFileSync(provenancePath, JSON.stringify(next, null, 2) + '\n');
     }
   }
-  const files = {};
-  for (const id of pdfIds) files[id] = provenance.files[id];
-  const agg = aggregateSha(files);
-  if (agg !== provenance.aggregateSha256) {
-    throw new Error('Aggregate sha mismatch');
+  const saved = JSON.parse(readFileSync(provenancePath, 'utf8'));
+  for (const [field, value] of Object.entries({selection, files, aggregateSha256, legacyIndex, retainedLegacy})) {
+    if (!isDeepStrictEqual(saved[field], value)) throw new Error('Static provenance mismatch: ' + field);
   }
-  if (provenance.legacyIndex) {
-    if (!existsSync(legacyIndexOut)) throw new Error('Missing legacy index copy');
-    const h = sha256File(legacyIndexOut);
-    if (h !== provenance.legacyIndex.sha256) {
-      throw new Error('Legacy index hash mismatch');
-    }
+  for (const id of active) {
+    if (sha256File(join(outDir, id + '.json')) !== files[id].sha256) throw new Error('Public manifest mismatch ' + id);
   }
-  for (const [id, digest] of Object.entries(provenance.retainedLegacy || {})) {
-    if (sha256File(join(outDir, id + '.json')) !== digest) throw new Error('Retained legacy manifest changed: ' + id);
+  console.log('OK: %d active mirrors, %d frozen mirrors, %d retained files',
+    active.size, retired.size, Object.keys(retainedLegacy).length);
+  if (selection.junior) {
+    const {sheets, mirrored, reviewed, partial, sections} = selection.junior;
+    console.log('Junior: %d PDFs (%d mirrored, %d reviewed, %d partial), %d hint sections',
+      sheets, mirrored, reviewed, partial, sections);
   }
-  console.log(
-    `OK: ${pdfIds.length} manifests match source+provenance ${provenance.aggregateSha256}`
-  );
 }
 
+// Avoid top-level await so CommonJS test consumers can still import the selector.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (mode === 'check') check();
-  else { sync(); check(); }
+  run().catch(error => { console.error(error); process.exitCode = 1; });
 }

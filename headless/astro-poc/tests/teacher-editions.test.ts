@@ -258,16 +258,67 @@ test('the real static-sync CLI preserves historical public manifests absent from
   put('scripts/lib/worksheet-hint-correction.mjs',read('../../../scripts/lib/worksheet-hint-correction.mjs'));
   put('headless/catalog/worksheet-ramzi-ready.v1.json',read('../../catalog/worksheet-ramzi-ready.v1.json'));
   put('headless/astro-poc/scripts/sync-github-static.mjs',read('../scripts/sync-github-static.mjs'));
-  const active='a'.repeat(32),historical='b'.repeat(32);
+  const active='a'.repeat(32),historical='b'.repeat(32),frozen='c'.repeat(32);
+  const cli=join(dir,'headless/astro-poc/scripts/sync-github-static.mjs');
+  const run=(...args:string[])=>execFileSync(process.execPath,[cli,...args],{stdio:'pipe'});
+  const archive='headless/astro-poc/src/data/retired-junior-worksheet-redirects.json';
+  const manifest=(id:string)=>'noam-ai/manifests/'+id+'.json';
+  const published=(id:string)=>'headless/astro-poc/public/'+manifest(id);
+  const proof='headless/astro-poc/public/noam-ai/sync-provenance.json';
+  const fallback='headless/astro-poc/public/legacy-github/index.html';
+  const guarded='<script src="/noam-retired-sheet-pages.js"></script>window.NOAM_RETIRED_SHEET_PAGES';
+  put(archive,JSON.stringify({[frozen]:'/old-topic'}));
+  put(fallback,guarded);
+  put(manifest(frozen),'{"frozen":true}');
+  put(published(frozen),'{"frozen":true}');
+  put(proof,JSON.stringify({files:{[frozen]:{sha256:sha('{"frozen":true}')}}}));
   put('headless/astro-poc/src/data/catalog.v1.json',JSON.stringify({config:{elementaryGrades:[1]},grades:[{grade:1,topics:[{id:1,levels:[{pdfId:active}],routing:{usesViewer:true}}]}]}));
   put('headless/catalog/worksheet-editions.v1.json',JSON.stringify({version:1,editions:[]}));
   put('noam-ai/manifests/'+active+'.json','{"active":true}');
   put('headless/astro-poc/public/noam-ai/manifests/'+historical+'.json','{"historical":"byte-exact"}');
   put('index.html','<html>legacy</html>');
-  execFileSync(process.execPath,[join(dir,'headless/astro-poc/scripts/sync-github-static.mjs')],{stdio:'pipe'});
+  run();
   assert.equal(readFileSync(join(dir,'headless/astro-poc/public/noam-ai/manifests/'+historical+'.json'),'utf8'),'{"historical":"byte-exact"}');
   const provenance=JSON.parse(readFileSync(join(dir,'headless/astro-poc/public/noam-ai/sync-provenance.json'),'utf8'));
   assert.equal(provenance.retainedLegacy[historical],sha('{"historical":"byte-exact"}'));
-  execFileSync(process.execPath,[join(dir,'headless/astro-poc/scripts/sync-github-static.mjs'),'check'],{stdio:'pipe'});
+  assert.equal(provenance.selection.count,1);
+  assert.equal(provenance.selection.archivedCount,1);
+  const contents=(file:string)=>readFileSync(join(dir,file),'utf8');
+  const pinned=contents(proof);
+  run('check');
+  run();
+  assert.equal(contents(proof),pinned);
+  assert.equal(contents(fallback),guarded);
+  const catalogFile='headless/astro-poc/src/data/catalog.v1.json';
+  const activeCatalog=contents(catalogFile);
+  put(catalogFile,activeCatalog.replace(active,frozen));
+  assert.throws(()=>run(),/Invalid or active retired PDF/);
+  put(catalogFile,activeCatalog);
+  // Any failure must precede copying the pending active change.
+  put(manifest(active),'{"active":2}');
+  for (const [file,value,reason] of [
+    [archive,'{}',/Retired PDF list changed/],
+    [published(frozen),'{}',/Retired manifest changed/],
+    [manifest(frozen),'{}',/Retired manifest changed/],
+    [published(historical),'{}',/Retained legacy manifest changed/],
+    [fallback,'<html></html>',/Missing legacy index retirement guard/],
+  ] as const) {
+    const saved=contents(file);
+    put(file,value);
+    assert.throws(()=>run(),reason);
+    assert.equal(contents(proof),pinned);
+    assert.equal(contents(published(active)),'{"active":true}');
+    put(file,saved);
+  }
+  const oldBytes=contents(published(historical));
+  rmSync(join(dir,published(historical)));
+  assert.throws(()=>run(),/Retained legacy manifest changed/);
+  assert.equal(contents(proof),pinned);
+  put(published(historical),oldBytes);
+  assert.throws(()=>run('check'),/Static provenance mismatch/);
+  run();
+  assert.equal(contents(published(active)),'{"active":2}');
+  assert.equal(contents(published(frozen)),'{"frozen":true}');
+  run('check');
  } finally {rmSync(dir,{recursive:true,force:true});}
 });

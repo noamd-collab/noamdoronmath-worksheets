@@ -3,6 +3,11 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { loadCatalog } from '../src/lib/catalog/loadCatalog';
+import { studentFacingEditions } from '../src/lib/catalog/editions';
+import { partialHintCount } from '../src/lib/catalog/partialHints';
+import retired from '../src/data/retired-junior-worksheet-redirects.json';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -20,22 +25,44 @@ describe('same-origin static manifests (HEADLESS-MIGRATION-13)', () => {
     assert.ok(html.includes('"./legacy-github/index.html"'));
   });
 
-  it('provenance exists and sample G7/G8/G9 manifests are present', () => {
-    assert.equal(existsSync(provenancePath), true);
-    const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'));
-    assert.ok(provenance.selection.count >= 400);
-    assert.equal(typeof provenance.aggregateSha256, 'string');
-    assert.equal(provenance.aggregateSha256.length, 64);
-    assert.ok(provenance.sourceOfTruth.path.includes('noam-ai/manifests'));
-    // Representative active native releases for the same G7/G8/G9 identities.
-    for (const id of [
-      'b6b9bf5985484191b71c0c864fd04c31', // G7-T08 a
-      '4d77b8a6dc9a471594f248c95a7575c0', // G8-T02 a
-      'fa1bf558e210495e98750875aa9b2d8a', // G9-T02 a
-    ]) {
-      assert.ok(provenance.files[id], 'missing provenance entry ' + id);
-      assert.equal(existsSync(join(pub, 'noam-ai', 'manifests', id + '.json')), true);
+  it('audits every student PDF independently of the legacy mirror inventory', () => {
+    const summary = execFileSync(process.execPath, [join(root, 'scripts/sync-github-static.mjs'), 'check'], {
+      encoding: 'utf8',
+    });
+    const { selection, files, retainedLegacy } = JSON.parse(readFileSync(provenancePath, 'utf8'));
+    const frozen = Object.keys(retired);
+    assert.equal(selection.archivedCount, frozen.length);
+    assert.equal(Object.keys(files).length, selection.count + frozen.length);
+    for (const id of frozen) assert.ok(files[id] && !retainedLegacy[id], id);
+
+    const seen = new Set<string>();
+    const counts = { mirrored: 0, reviewed: 0, partial: 0, sections: 0 };
+    for (const { grade, topics } of loadCatalog().grades) {
+      if (grade < 7 || grade > 9) continue;
+      for (const topic of topics) for (const edition of studentFacingEditions(topic, grade)) {
+        for (const level of edition.levels) {
+          const id = level.pdfId;
+          assert.ok(!Object.hasOwn(retired, id), id);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const n = partialHintCount(edition, level, {grade, topic});
+          if (n) {
+            counts.partial++;
+            counts.sections += n;
+          } else {
+            assert.ok(edition.routing.usesViewer && edition.routing.aiHintShown, id);
+            assert.notEqual(!!files[id], !!retainedLegacy[id], id);
+            counts[files[id] ? 'mirrored' : 'reviewed']++;
+            const bytes = readFileSync(join(pub, 'noam-ai/manifests', id + '.json'), 'utf8');
+            counts.sections += JSON.parse(bytes).exercises.length;
+          }
+        }
+      }
     }
-    assert.equal(existsSync(join(pub, 'legacy-github', 'index.html')), true);
+    const { sha256, ...actual } = selection.junior;
+    assert.match(sha256, /^[0-9a-f]{64}$/);
+    assert.deepEqual(actual, { ...counts, sheets: seen.size });
+    assert.ok(summary.includes('Junior: ' + seen.size + ' PDFs'));
+    assert.ok(existsSync(join(pub, 'legacy-github/index.html')));
   });
 });
