@@ -116,7 +116,7 @@ describe('games corner registry', () => {
     assert.ok(kefel);
     assert.equal(kefel.title, PUBLIC_LESSON_TITLE);
     assert.equal(kefel.description, PUBLIC_LESSON_DESCRIPTION);
-    assert.equal(kefel.badge, '(beta)');
+    assert.equal(kefel.badge, undefined);
     const pyth = ALL_GAMES.find((game) => game.slug === 'eliyahu-pythagoras');
     assert.ok(pyth);
     assert.equal(pyth.title, PYTHAGORAS_GAME_TITLE);
