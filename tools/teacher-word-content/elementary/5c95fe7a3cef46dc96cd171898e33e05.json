@@ -1,0 +1,374 @@
+{
+  "sourceSha256": "2f0ebfeabb0efff32b5299a03d88c8e7bfbe1efbeeb0663d63783a27508f4378",
+  "answerSourceSha256": "2f0ebfeabb0efff32b5299a03d88c8e7bfbe1efbeeb0663d63783a27508f4378",
+  "questions": {
+    "1": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מודל שטח — קראו את המערך המפוצל וחשבו $12 x 14$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e787841746084779658ba6d1dbd39cb0e59d29af728f2751d07411dde8c94f47.png",
+          "sha256": "e787841746084779658ba6d1dbd39cb0e59d29af728f2751d07411dde8c94f47",
+          "displayWidthPx": 167,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$168$"
+        }
+      ]
+    },
+    "2": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מודל שטח — קראו את המערך המפוצל וחשבו $23 x 16$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c78a9abe78e3445954554d73720464b3a43800faa85c82a0d4402633c3e5cb65.png",
+          "sha256": "c78a9abe78e3445954554d73720464b3a43800faa85c82a0d4402633c3e5cb65",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$368$"
+        }
+      ]
+    },
+    "3": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מודל שטח — קראו את המערך המפוצל וחשבו $32 x 18$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f136e26115a4d3ee9239d6c74539b67648014f3ac74131574e5cb60b514b56b9.png",
+          "sha256": "f136e26115a4d3ee9239d6c74539b67648014f3ac74131574e5cb60b514b56b9",
+          "displayWidthPx": 214,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$576$"
+        }
+      ]
+    },
+    "4": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מודל שטח — קראו את המערך המפוצל וחשבו $24 x 35$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2a381c8383e8c7e2e90461f09f52dff8a3011142d79c89c655878f68438ea5d7.png",
+          "sha256": "2a381c8383e8c7e2e90461f09f52dff8a3011142d79c89c655878f68438ea5d7",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$840$"
+        }
+      ]
+    },
+    "5": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חוק הפילוג — השלימו: $46 x 7 = 40 x 7 + ____ x 7$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$"
+        }
+      ]
+    },
+    "6": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מכפלות חלקיות — חשבו: $(20 + 4) x 6$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$144$"
+        }
+      ]
+    },
+    "7": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "התאמה — איזה פירוק מתאים ל־$35 x 8$: $A = 30 x 8 + 5 x 8$, $B = 30 x 8 + 5$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$"
+        }
+      ]
+    },
+    "8": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "היפוך — סכום המכפלות החלקיות הוא $40 x 7 + 3 x 7$. כתבו מכפלה אחת.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$43 x 7$"
+        }
+      ]
+    },
+    "9": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איתור טעות — תלמיד כתב $24 x 6 = 20 x 6 + 4$. תקנו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$20 x 6 + 4 x 6 = 144$"
+        }
+      ]
+    },
+    "10": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קריאת מודל — המערך מחולק ל־$10$ ול־$4$ עמודות. כמה נקודות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/130f9f4d2eb8b77bd31b7a280d3cd82ae92b3dc31973b026db05ed5729fa5f82.png",
+          "sha256": "130f9f4d2eb8b77bd31b7a280d3cd82ae92b3dc31973b026db05ed5729fa5f82",
+          "displayWidthPx": 351,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$70$"
+        }
+      ]
+    },
+    "11": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פירוק — פרקו את $16$ לעשרות ויחידות וחשבו $16 x 7$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$112$"
+        }
+      ]
+    },
+    "12": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ פירוק — פרקו את $25$ לעשרות ויחידות וחשבו $25 x 8$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$200$"
+        }
+      ]
+    },
+    "13": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פירוק — פרקו את $34$ לעשרות ויחידות וחשבו $34 x 6$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$204$"
+        }
+      ]
+    },
+    "14": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פירוק — פרקו את $42$ לעשרות ויחידות וחשבו $42 x 9$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$378$"
+        }
+      ]
+    },
+    "15": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלמה — השלימו: $28 x 5 = 20 x 5 + ____$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$"
+        }
+      ]
+    },
+    "16": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מערך — קראו מן המערך: $6$ שורות, $13$ עמודות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d96bb453f7ee183c1fe73cfc1677534a3a6bf04b952b8ab32f71553e61823458.png",
+          "sha256": "d96bb453f7ee183c1fe73cfc1677534a3a6bf04b952b8ab32f71553e61823458",
+          "displayWidthPx": 281,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$78$"
+        }
+      ]
+    },
+    "17": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — איזה פירוק נוח ל־$39 x 4$: $30+9$ או $40−1$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שניהם"
+        }
+      ]
+    },
+    "18": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדיקה — חשבו בשתי דרכים: $21 x 5$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$105$"
+        }
+      ]
+    },
+    "19": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מכפלה חסרה — השלימו: $7 x 16 = 7 x 10 + 7 x ____$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$"
+        }
+      ]
+    },
+    "20": {
+      "id": "5c95fe7a3cef46dc96cd171898e33e05:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "חוק הפילוג ומכפלות חלקיות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבר — הסבירו מה מייצגים שני חלקי המערך.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

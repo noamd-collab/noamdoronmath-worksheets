@@ -1,0 +1,534 @@
+{
+  "sourceSha256": "f0e5ca4e0e4fddd3554295304dd7a3a8a217bedb4060759c495863494a7fb576",
+  "answerSourceSha256": "f0e5ca4e0e4fddd3554295304dd7a3a8a217bedb4060759c495863494a7fb576",
+  "questions": {
+    "1": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַשַּׁרְשֶׁרֶת:\n$7 → +5 → ___ → −3 → ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12 ; 9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d79f44ef6c053d561fe95d75655013b682c0a23f5cccf70f61985047b6759036.png",
+          "sha256": "d79f44ef6c053d561fe95d75655013b682c0a23f5cccf70f61985047b6759036",
+          "displayWidthPx": 464,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "וְכָאן:\n$15 → −6 → ___ → +4 → ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9 ; 13"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f86316f4cdd09903382f7b2d826f22679df3e35cbe7454395622d102410d8a1b.png",
+          "sha256": "f86316f4cdd09903382f7b2d826f22679df3e35cbe7454395622d102410d8a1b",
+          "displayWidthPx": 464,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵילוּ פְעֻלּוֹת הֵן? שִׁימוּ לֵבּ לַכִּיווּן:\n$11 → ? → 15 → ? → 9$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "+4 ; −6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/950ade84cc6ab9c841a5ea17ed37836d197009dcb99ab3806fc2822409d0758b.png",
+          "sha256": "950ade84cc6ab9c841a5ea17ed37836d197009dcb99ab3806fc2822409d0758b",
+          "displayWidthPx": 464,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "4": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַפִּירָמִידָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "10 ; 9 ; 19"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/57c04b5f0cff9280414487f759bff25fa71631f76062abdda02d4d0cfcc022b0.png",
+          "sha256": "57c04b5f0cff9280414487f759bff25fa71631f76062abdda02d4d0cfcc022b0",
+          "displayWidthPx": 172,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "5": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כָּאן חָסֵר בָּאֶמְצַע שֶׁל הַשּׁוּרָה הַתַּחְתּוֹנָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2 ; 16"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5e3f15fea4701b92449f138eb94e42afd01c3a9ac38adf7e79a99942374650cd.png",
+          "sha256": "5e3f15fea4701b92449f138eb94e42afd01c3a9ac38adf7e79a99942374650cd",
+          "displayWidthPx": 172,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "6": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "עוֹד פִּירָמִידָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7 ; 5"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2e62ea315d131b72dee5de5563a1650aeb828b462e627780635273a815b79856.png",
+          "sha256": "2e62ea315d131b72dee5de5563a1650aeb828b462e627780635273a815b79856",
+          "displayWidthPx": 172,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "7": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזוּ פְעֻלָּה עָשְׂתָה הַמְּכוֹנָה?\n$8 → +? → 17$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/eed8abb663933a492cf510846cbe55f2046c1196f40eb39ed0b61b87771fc569.png",
+          "sha256": "eed8abb663933a492cf510846cbe55f2046c1196f40eb39ed0b61b87771fc569",
+          "displayWidthPx": 263,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ שִׁירָה פִּתְרָה: $10 → 13 → 9$. מָצְאוּ אֶת הַטָּעוּת וְכִתְבוּ אֶת הַמִּסְפָּר הַנָּכוֹן:\n$9 → +4 → 13 → −2 → ?$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/cca5d703f81e0b97b98b74c59a3a6c13aa6b0d8054c43198e96812218ecd4457.png",
+          "sha256": "cca5d703f81e0b97b98b74c59a3a6c13aa6b0d8054c43198e96812218ecd4457",
+          "displayWidthPx": 464,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "9": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בַּשַּׁרְשֶׁרֶת נִתְּנָה הַתּוֹצָאָה הָאַחֲרוֹנָה, וּמְבַקְשִׁים אֶת הַהַתְחָלָה. בְּאֵיזֶה כִּיווּן\nנוֹחַ לַעֲבֹד? לָמָּה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (אחורה — עם הפעולה ההפוכה)"
+        }
+      ]
+    },
+    "10": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת פִּירָמִידַת הַחִבּוּר. כָּל לְבֵנָה הִיא\nסְכוּם שְׁתֵּי הַלְּבֵנִים מִתַּחְתֶּיהָ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7 ; 9 ; 16"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/386d5141fdd0b1966140df7db8e4773c79a026a2f3476eb32b237ebb832b5298.png",
+          "sha256": "386d5141fdd0b1966140df7db8e4773c79a026a2f3476eb32b237ebb832b5298",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "11": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַשַּׁרְשֶׁרֶת: $3 + 2 = ___$; $___ − 3 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "5 ; 5 ; 2"
+        }
+      ]
+    },
+    "12": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת פִּירָמִידַת הַחִבּוּר. כָּל לְבֵנָה הִיא\nסְכוּם שְׁתֵּי הַלְּבֵנִים מִתַּחְתֶּיהָ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9 ; 5 ; 14"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/097b4d5b898ba89885a2660a77380955d6907af4ff29ec9422a473c1f1863e80.png",
+          "sha256": "097b4d5b898ba89885a2660a77380955d6907af4ff29ec9422a473c1f1863e80",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַשַּׁרְשֶׁרֶת: $3 + 2 = ___$; $___ − 2 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "5 ; 5 ; 3"
+        }
+      ]
+    },
+    "14": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת פִּירָמִידַת הַחִבּוּר. כָּל לְבֵנָה הִיא\nסְכוּם שְׁתֵּי הַלְּבֵנִים מִתַּחְתֶּיהָ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "5 ; 7 ; 12"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/97a4c1270a17b46603665fa455ac69de929eb308b4244845323012b3ad7429b6.png",
+          "sha256": "97a4c1270a17b46603665fa455ac69de929eb308b4244845323012b3ad7429b6",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַשַּׁרְשֶׁרֶת: $8 + 5 = ___$; $___ − 1 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "13 ; 13 ; 12"
+        }
+      ]
+    },
+    "16": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת פִּירָמִידַת הַחִבּוּר. כָּל לְבֵנָה הִיא\nסְכוּם שְׁתֵּי הַלְּבֵנִים מִתַּחְתֶּיהָ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "6 ; 9 ; 15"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2444acf91789838d6b74b815907fa7a93eda15e5df91d0f988c25cffe19875bf.png",
+          "sha256": "2444acf91789838d6b74b815907fa7a93eda15e5df91d0f988c25cffe19875bf",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַשַּׁרְשֶׁרֶת: $6 + 6 = ___$; $___ − 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12 ; 12 ; 8"
+        }
+      ]
+    },
+    "18": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת פִּירָמִידַת הַחִבּוּר. כָּל לְבֵנָה הִיא\nסְכוּם שְׁתֵּי הַלְּבֵנִים מִתַּחְתֶּיהָ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7 ; 5 ; 12"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a40db6df335dce3428b76c598aa8fc9ae4680f2cb4a160f8fc356d6ee5373a09.png",
+          "sha256": "a40db6df335dce3428b76c598aa8fc9ae4680f2cb4a160f8fc356d6ee5373a09",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַשַּׁרְשֶׁרֶת: $7 + 5 = ___$; $___ − 3 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12 ; 12 ; 9"
+        }
+      ]
+    },
+    "20": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַמְּכוֹנָה וְהַסְבִּירוּ אֵיזֶה שָׁלָב בָּא\n★\nקֹדֶם.\n$7 → +3 → ___ → −1 → ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "10 ; 9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2cf5ac4bd811bcc36b495109e81981963ad0895755b8f0a06aae16715b751008.png",
+          "sha256": "2cf5ac4bd811bcc36b495109e81981963ad0895755b8f0a06aae16715b751008",
+          "displayWidthPx": 217,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/85aea02c2570f83e3716ec2eb030144d5be29e3230d57b9aa06af650bcd92af3.png",
+          "sha256": "85aea02c2570f83e3716ec2eb030144d5be29e3230d57b9aa06af650bcd92af3",
+          "displayWidthPx": 315,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c.png",
+          "sha256": "980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "d9fd0dfdc28b4dbba0c299bb8aaa835a:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "שרשראות ופירמידות מספרים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 7 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b77b02d06354c29b9ca02afd8571e569337e278b7b026789d55ae09a36ed7c6d.png",
+          "sha256": "b77b02d06354c29b9ca02afd8571e569337e278b7b026789d55ae09a36ed7c6d",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

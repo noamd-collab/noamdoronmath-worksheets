@@ -1,0 +1,562 @@
+{
+  "sourceSha256": "f2f3c4e94fa35589b00492bde4cb80cf91117a976365bb67a3a40478bdbb3744",
+  "answerSourceSha256": "f2f3c4e94fa35589b00492bde4cb80cf91117a976365bb67a3a40478bdbb3744",
+  "questions": {
+    "1": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "נַחֲשׁוּ: כַּמָה בְּלוֹנִים יֵשׁ בַּקְּבוּצָה? רִשְׁמוּ אֶת הַנִּיחוּשׁ. עַכְשָׁיו סִפְרוּ וּבָדְקוּ:\nהַנִּיחוּשׁ: ___ · הַסְּפִירָה: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/41555a5175785524522f4c4c29fc443faee9052931848d175e5884a073c7db64.png",
+          "sha256": "41555a5175785524522f4c4c29fc443faee9052931848d175e5884a073c7db64",
+          "displayWidthPx": 291,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִמְּנוּ כָּל כּוֹכָב וְסִפְרוּ. שִׁימוּ לֵב: הַכּוֹכָבִים לֹא בְּשׁוּרָה אַחַת!\nכַּמָה כּוֹכָבִים? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "14"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/90cf3108be121668a8d21e194409a2c6a772332046778a9fdef65dad055238f5.png",
+          "sha256": "90cf3108be121668a8d21e194409a2c6a772332046778a9fdef65dad055238f5",
+          "displayWidthPx": 336,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "חַבְּרוּ קַו מִכָּל קְבוּצָה אֶל הַמִּסְפָּר הַמַּתְאִים:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מִשְּׂמֹאל לְיָמִין: 11; 16; 13; 12"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "12",
+          "16",
+          "11",
+          "13"
+        ],
+        "rows": []
+      },
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f457f943a948e13a1832e26cb0b689ac729c306cb6ae8878ed0686dba70679b2.png",
+          "sha256": "f457f943a948e13a1832e26cb0b689ac729c306cb6ae8878ed0686dba70679b2",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "4": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ וְרִשְׁמוּ כַּמָה לְבָבוֹת בְּכָל קְבוּצָה:\n___\n___\n___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מִשְּׂמֹאל לְיָמִין: 15; 18; 13"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ce81d27d9e5441e67f86f727452897604fa89b8e8186165d132aff5bb62acb50.png",
+          "sha256": "ce81d27d9e5441e67f86f727452897604fa89b8e8186165d132aff5bb62acb50",
+          "displayWidthPx": 403,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/c62872c4fdddd7fee749b157651e1d5926471d3d555ffda86962ef42f13f3c19.png",
+          "sha256": "c62872c4fdddd7fee749b157651e1d5926471d3d555ffda86962ef42f13f3c19",
+          "displayWidthPx": 403,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/35bb7522017960a71a0b4914c01326713b80d1cae2c545abb89305bfeb157796.png",
+          "sha256": "35bb7522017960a71a0b4914c01326713b80d1cae2c545abb89305bfeb157796",
+          "displayWidthPx": 403,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "5": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הִסְתַּכְּלוּ בְּמִסְגֶּרֶת הָעֶשְׂרִים:\nצְבוּעִים: ___ · רֵיקִים: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "17 ; 3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/03d112083da647c64c5f4e113a999e57a9797a511fcbbf931704fbd07443b076.png",
+          "sha256": "03d112083da647c64c5f4e113a999e57a9797a511fcbbf931704fbd07443b076",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "6": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כַּמָה תַּפּוּחִים? כַּמָה לְבָבוֹת? וְכַמָּה בְּסַךְ הַכֹּל?\nתַּפּוּחִים: ___ · לְבָבוֹת: ___ · בְּסַךְ הַכֹּל:\n___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8 ; 7 ; 15"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/59dbf0be19ddb4f686232f8d5c07d6e96a1ac446600eaa2768c76d5c5d9bb83a.png",
+          "sha256": "59dbf0be19ddb4f686232f8d5c07d6e96a1ac446600eaa2768c76d5c5d9bb83a",
+          "displayWidthPx": 381,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/c70cf6ea922d79f8a07a78170c2a252fc64d32156ad13671fef3c3741c725349.png",
+          "sha256": "c70cf6ea922d79f8a07a78170c2a252fc64d32156ad13671fef3c3741c725349",
+          "displayWidthPx": 336,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "7": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ שְׁתֵּי הַקְּבוּצוֹת וְהַקִיפוּ אֶת הַגְּדוֹלָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הַקְּבוּצָה עִם 13 תַּפּוּחִים (הַשֵּׁנִית מִשְּׂמֹאל)"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/299e1796db91374701457f92534acd3db7a106ca77ad0decac782146b73b0456.png",
+          "sha256": "299e1796db91374701457f92534acd3db7a106ca77ad0decac782146b73b0456",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "רוֹנִי סָפַר אֶת הַכּוֹכָבִים וְאָמַר: \"יֵשׁ 15 כּוֹכָבִים\". סִפְרוּ אַתֶּם וּבָדְקוּ אִם הוּא\nצָדַק:\nהַאִם רוֹנִי צָדַק? ___ · כַּמָה יֵשׁ בֶּאֱמֶת?\n___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא; 13"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e4c257746245576764861147cdd5da3ce3203aec2f110524c6d13eaa64d4ec1c.png",
+          "sha256": "e4c257746245576764861147cdd5da3ce3203aec2f110524c6d13eaa64d4ec1c",
+          "displayWidthPx": 336,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "9": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ הַקִיפוּ בְּדִיּוּק 15 דָּגִים מִתּוֹךְ הַקְּבוּצָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "15 דָּגִים מֻקָּפִים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c6b69b444654a57341a086e3a6b4673051bbb5dfb5ba355b93bb0357ec5c42bc.png",
+          "sha256": "c6b69b444654a57341a086e3a6b4673051bbb5dfb5ba355b93bb0357ec5c42bc",
+          "displayWidthPx": 291,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "10": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ אֵיךְ אַתֶּם יוֹדְעִים שֶׁלֹּא פִּסְפַּסְתֶּם פְּרִי וְלֹא סָפַרְתֶּם פְּרִי פַּעֲמַיִם? כִּתְבוּ אֶת\nהַדֶּרֶךְ שֶׁלָּכֶם:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (למשל: מסמנים כל פריט ועוברים בסדר)"
+        }
+      ]
+    },
+    "11": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּרִים מ־13 עַד 9 בִּסְפִירָה לְאָחוֹר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "13 ; 12 ; 11 ; 10 ; 9"
+        }
+      ]
+    },
+    "12": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת הַפְּרִיטִים וְכִתְבוּ אֶת הַמִּסְפָּר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/43494dbdb0cbe0f6c5f1758dedef7f7fb9c7c86c145f04ddf60e11290dfd6543.png",
+          "sha256": "43494dbdb0cbe0f6c5f1758dedef7f7fb9c7c86c145f04ddf60e11290dfd6543",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּרִים מ־7 עַד 3 בִּסְפִירָה לְאָחוֹר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7 ; 6 ; 5 ; 4 ; 3"
+        }
+      ]
+    },
+    "14": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת הַפְּרִיטִים וְכִתְבוּ אֶת הַמִּסְפָּר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "14"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d489651278cc2441221415ba1fec090df7aac38388a4429cc06d8ddf6cadc05e.png",
+          "sha256": "d489651278cc2441221415ba1fec090df7aac38388a4429cc06d8ddf6cadc05e",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּרִים מ־10 עַד 6 בִּסְפִירָה לְאָחוֹר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "10 ; 9 ; 8 ; 7 ; 6"
+        }
+      ]
+    },
+    "16": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת הַפְּרִיטִים וְכִתְבוּ אֶת הַמִּסְפָּר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5a080f399e78ad643f43c8eb53d5e8f213d8bb19c37bd6ddfc1bfa20d602175e.png",
+          "sha256": "5a080f399e78ad643f43c8eb53d5e8f213d8bb19c37bd6ddfc1bfa20d602175e",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּרִים מ־14 עַד 10 בִּסְפִירָה לְאָחוֹר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "14 ; 13 ; 12 ; 11 ; 10"
+        }
+      ]
+    },
+    "18": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת הַפְּרִיטִים וְכִתְבוּ אֶת הַמִּסְפָּר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0cbd2e0a1184b49b0d69fe70999c8d17adba911ef385743516e6585186dc3a3b.png",
+          "sha256": "0cbd2e0a1184b49b0d69fe70999c8d17adba911ef385743516e6585186dc3a3b",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּרִים מ־11 עַד 7 בִּסְפִירָה לְאָחוֹר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11 ; 10 ; 9 ; 8 ; 7"
+        }
+      ]
+    },
+    "20": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ בְּדֶרֶךְ שֶׁלֹּא מְפַסְפֶּסֶת: כַּמָּה תַּפּוּחִים יֵשׁ\nבִּשְׁתֵּי הַקְּבוּצוֹת? כִּתְבוּ גַּם אֵיךְ בְּדַקְתֶּם.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "15"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/024aea6fc1f8d26e2767ff12940dea013137ce85b68c35671e7b97e1de521916.png",
+          "sha256": "024aea6fc1f8d26e2767ff12940dea013137ce85b68c35671e7b97e1de521916",
+          "displayWidthPx": 223,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/85aea02c2570f83e3716ec2eb030144d5be29e3230d57b9aa06af650bcd92af3.png",
+          "sha256": "85aea02c2570f83e3716ec2eb030144d5be29e3230d57b9aa06af650bcd92af3",
+          "displayWidthPx": 315,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c.png",
+          "sha256": "980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "3b7080759e5240fe8f7faa8e0e261084:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "מונים בלי לפספס",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 7 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b77b02d06354c29b9ca02afd8571e569337e278b7b026789d55ae09a36ed7c6d.png",
+          "sha256": "b77b02d06354c29b9ca02afd8571e569337e278b7b026789d55ae09a36ed7c6d",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "sourceSha256": "79cc9739173e18c27323f2fb2429f5786102fa37aa821a32f8706c783b02344a",
+  "answerSourceSha256": "79cc9739173e18c27323f2fb2429f5786102fa37aa821a32f8706c783b02344a",
+  "questions": {
+    "1": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "זיהוי מצולע — כמה צלעות וכמה קודקודים יש במצולע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/49947c558a5031ab451cf339f002dba9171504f9dcbf224223323f53883428c9.png",
+          "sha256": "49947c558a5031ab451cf339f002dba9171504f9dcbf224223323f53883428c9",
+          "displayWidthPx": 178,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7; 7$"
+        }
+      ]
+    },
+    "2": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שם מצולע — כתבו את שם המצולע לפי מספר הצלעות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/142c87e8c92a9fc6d1c926265db0bb11da7fdd7cb2928e20e564e37a84355fc0.png",
+          "sha256": "142c87e8c92a9fc6d1c926265db0bb11da7fdd7cb2928e20e564e37a84355fc0",
+          "displayWidthPx": 174,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מחומש"
+        }
+      ]
+    },
+    "3": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אלכסון — איזה קטע מסומן באדום: צלע או אלכסון?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8b31c3459180c1e397e6a683f38d5368d6abffc9dab749490442772c0a08d752.png",
+          "sha256": "8b31c3459180c1e397e6a683f38d5368d6abffc9dab749490442772c0a08d752",
+          "displayWidthPx": 174,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "אלכסון"
+        }
+      ]
+    },
+    "4": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ צלעות סמוכות — כתבו שתי צלעות סמוכות למחומש $ABCDE$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/48c9f05e2c35f43cbeedf0be96fbd884e8b8a54131fd35d517e3241311b0a36c.png",
+          "sha256": "48c9f05e2c35f43cbeedf0be96fbd884e8b8a54131fd35d517e3241311b0a36c",
+          "displayWidthPx": 174,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ ו־$BC$"
+        }
+      ]
+    },
+    "5": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "צלעות לא סמוכות — כתבו זוג צלעות שאינן סמוכות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7d7454d47e6334bbdaa46a87b4b838cecdc3c1c799ae4929cade63a7a4807a60.png",
+          "sha256": "7d7454d47e6334bbdaa46a87b4b838cecdc3c1c799ae4929cade63a7a4807a60",
+          "displayWidthPx": 174,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ ו־$CD$"
+        }
+      ]
+    },
+    "6": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "קודקוד — אילו צלעות נפגשות בקודקוד $C$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d3e8f2bc0d42fb6351150e3350e76959e39bb99782d6f5c2f1644f28d19b3dbb.png",
+          "sha256": "d3e8f2bc0d42fb6351150e3350e76959e39bb99782d6f5c2f1644f28d19b3dbb",
+          "displayWidthPx": 174,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$BC$ ו־$CD$"
+        }
+      ]
+    },
+    "7": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנייה — כמה אלכסונים יוצאים מן הקודקוד $A$ במשושה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/72f7f4152e424e7e97c7442c24410c7ae2923d2ca28c2414ed6c77da8fd90752.png",
+          "sha256": "72f7f4152e424e7e97c7442c24410c7ae2923d2ca28c2414ed6c77da8fd90752",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "8": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מיון — איזו מן הצורות $A–C$ אינה מצולע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1b5afadd90f6e03e82d9889ee85336276cb501b7fbedcc2aa79a45c7f7e651bb.png",
+          "sha256": "1b5afadd90f6e03e82d9889ee85336276cb501b7fbedcc2aa79a45c7f7e651bb",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$C$"
+        }
+      ]
+    },
+    "9": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד קרא לכל קטע בין שני קודקודים אלכסון. מה חסר בהגדרה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0bfa6a5d28c57cbed43cc8ec0e18b8c302cafe1cd12cd8a6790dae3ac61c132c.png",
+          "sha256": "0bfa6a5d28c57cbed43cc8ec0e18b8c302cafe1cd12cd8a6790dae3ac61c132c",
+          "displayWidthPx": 174,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הקודקודים אינם סמוכים"
+        }
+      ]
+    },
+    "10": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פנים וחוץ — האם הקטע האדום נמצא כולו בתוך המצולע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b4e727a1cf7b04b0a2ad7bc64e0eb9e29fe641cb4b5d18bdc9b129407ac7f891.png",
+          "sha256": "b4e727a1cf7b04b0a2ad7bc64e0eb9e29fe641cb4b5d18bdc9b129407ac7f891",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "11": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חקר — כמה אלכסונים יש במתומן?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d51c6536c9c58d6e526036e86131f63a88764c4795ba6903e93c98623f88bab0.png",
+          "sha256": "d51c6536c9c58d6e526036e86131f63a88764c4795ba6903e93c98623f88bab0",
+          "displayWidthPx": 182,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$20$"
+        }
+      ]
+    },
+    "12": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכללה מספרית — כתבו את מספר האלכסונים במצולעים בני $4$, $5$, $6$, $7$ צלעות.",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$D$",
+          "$C$",
+          "$B$",
+          "מספר צלעות $A$"
+        ],
+        "rows": [
+          [
+            "$7$",
+            "$6$",
+            "$5$",
+            "$4$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2; 5; 9; 14$"
+        }
+      ]
+    },
+    "13": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שחזור — למצולע $14$ אלכסונים. כמה צלעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ed2d7fbbc4621b6c6ddec153166b01f9830bb04098e1a92d1c5288650a7fdd8c.png",
+          "sha256": "ed2d7fbbc4621b6c6ddec153166b01f9830bb04098e1a92d1c5288650a7fdd8c",
+          "displayWidthPx": 178,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$"
+        }
+      ]
+    },
+    "14": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אופטימיזציה — מהו המצולע הקטן ביותר שיש בו לפחות $10$ אלכסונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8103facd4bf5208df3a281ba19bd8a6714ad4a7ef0c413b917a5e2358794300e.png",
+          "sha256": "8103facd4bf5208df3a281ba19bd8a6714ad4a7ef0c413b917a5e2358794300e",
+          "displayWidthPx": 178,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "משובע"
+        }
+      ]
+    },
+    "15": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חלוקה — אלכסון אחד מחלק משושה לשני מצולעים. אילו זוגות אפשריים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7f47692767e6aee083d1fb4637ec2315c0c1b6037ceeb73d04e675c2c94255e4.png",
+          "sha256": "7f47692767e6aee083d1fb4637ec2315c0c1b6037ceeb73d04e675c2c94255e4",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "משולש ומחומש; שני מרובעים"
+        }
+      ]
+    },
+    "16": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הפרכת טענה — תלמיד טען שכל אלכסון נמצא כולו בתוך כל מצולע. הפריכו במצולע לא קמור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5835a238a5804ec622799a5dc3e67883807f3f4fa7a64e5383841301075b62b6.png",
+          "sha256": "5835a238a5804ec622799a5dc3e67883807f3f4fa7a64e5383841301075b62b6",
+          "displayWidthPx": 268,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "17": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנייה זוגית — כמה זוגות קודקודים שונים יש במשושה, וכמה מהם צלעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/00337e98b770f76aa5ee358876119d3d5a998feed1c5f73529419c7756b51759.png",
+          "sha256": "00337e98b770f76aa5ee358876119d3d5a998feed1c5f73529419c7756b51759",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$15$ זוגות; $6$ צלעות"
+        }
+      ]
+    },
+    "18": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנייה באילוץ — שרטטו מצולע לא קמור בן שש צלעות עם אלכסון שיוצא מחוץ לצורה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bb5a6bc65aca95f5c2a817bf40b268424ab443da505a58b1441774ea27574f7f.png",
+          "sha256": "bb5a6bc65aca95f5c2a817bf40b268424ab443da505a58b1441774ea27574f7f",
+          "displayWidthPx": 279,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שרטוט"
+        }
+      ]
+    },
+    "19": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד השתמש בנוסחה שכוללת גם חיבור קודקוד לעצמו. מה יש להפחית?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdc6c87e411073f18fdee990251a49cc535135155419f72768e8d6d4cab64e35.png",
+          "sha256": "bdc6c87e411073f18fdee990251a49cc535135155419f72768e8d6d4cab64e35",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "את הזוגות העצמיים ואת הצלעות"
+        }
+      ]
+    },
+    "20": {
+      "id": "5ca4a4392fc84c9496fc7e2fdbbc14da:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "מצולעים ואלכסונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכללה — הסבירו דרך לספור אלכסונים בלי לספור כל אלכסון פעמיים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ca2157d9bf877df399f41ce915084f2365cf01912ec82e9c8734223f87bc2892.png",
+          "sha256": "ca2157d9bf877df399f41ce915084f2365cf01912ec82e9c8734223f87bc2892",
+          "displayWidthPx": 178,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

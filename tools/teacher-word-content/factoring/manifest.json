@@ -1,0 +1,777 @@
+{
+  "schemaVersion": 1,
+  "method": "Manual transcription of the published PDFs and their final answer pages. Each question keeps the pick-index part order. Figure crops use PDF points from the top left (x0, y0, x1, y1).",
+  "sheets": {
+    "3f9546987fea4b9aa4294249ea017278": {
+      "topicId": 41,
+      "level": "a",
+      "pdfUrl": "https://static.wixstatic.com/ugd/d8e7ad_3f9546987fea4b9aa4294249ea017278.pdf",
+      "pdfSha256": "3a7f59bc822a17fcb59a3375499e341ef635064da6e6ed90e0b2793015d1d3ca",
+      "source": "3f9546987fea4b9aa4294249ea017278.json",
+      "sourceSha256": "766b36883cdfe9467ef2075a1e0bed25c6c06d9bd78e9bbb66d2e83d0b7a86b6",
+      "questionCount": 20,
+      "partCount": 70,
+      "questions": {
+        "1": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            1
+          ],
+          "answerPage": 8
+        },
+        "2": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            1
+          ],
+          "answerPage": 8
+        },
+        "3": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            1,
+            2
+          ],
+          "answerPage": 8
+        },
+        "4": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 8
+        },
+        "5": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 8
+        },
+        "6": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            2,
+            3
+          ],
+          "answerPage": 8
+        },
+        "7": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 8
+        },
+        "8": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 8
+        },
+        "9": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 8
+        },
+        "10": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 8
+        },
+        "11": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 8
+        },
+        "12": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 8
+        },
+        "13": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 8
+        },
+        "14": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 8
+        },
+        "15": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 8
+        },
+        "16": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 8
+        },
+        "17": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 8
+        },
+        "18": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            6,
+            7
+          ],
+          "answerPage": 8
+        },
+        "19": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 8
+        },
+        "20": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 8
+        }
+      },
+      "figures": [
+        {
+          "q": 16,
+          "page": 6,
+          "cropPt": [
+            174,
+            103,
+            362,
+            173
+          ],
+          "dpi": 260,
+          "width": 680,
+          "height": 254,
+          "sha256": "d8be401df97ab8a4b6fa99ffb3b9cbcf70104eb6792c3bbbc0cd9977eb171228"
+        }
+      ]
+    },
+    "3329215ba8e24999b3522228011baae2": {
+      "topicId": 42,
+      "level": "a",
+      "pdfUrl": "https://static.wixstatic.com/ugd/d8e7ad_3329215ba8e24999b3522228011baae2.pdf",
+      "pdfSha256": "cf4fac8d991fcfee9bf0d6f7d441f687b8ce4cdd8f6cbf70818c71c92c25c024",
+      "source": "3329215ba8e24999b3522228011baae2.json",
+      "sourceSha256": "9671933a8737d9bcbd918c6a72b5ec4ebfb4984b9d90b767f995fd7b0bce6322",
+      "questionCount": 20,
+      "partCount": 72,
+      "questions": {
+        "1": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            1
+          ],
+          "answerPage": 8
+        },
+        "2": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            1
+          ],
+          "answerPage": 8
+        },
+        "3": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 8
+        },
+        "4": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 8
+        },
+        "5": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            2,
+            3
+          ],
+          "answerPage": 8
+        },
+        "6": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 8
+        },
+        "7": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 8
+        },
+        "8": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3,
+            4
+          ],
+          "answerPage": 8
+        },
+        "9": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 8
+        },
+        "10": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 8
+        },
+        "11": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 8
+        },
+        "12": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 8
+        },
+        "13": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 8
+        },
+        "14": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            5,
+            6
+          ],
+          "answerPage": 8
+        },
+        "15": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 8
+        },
+        "16": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 8
+        },
+        "17": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 8
+        },
+        "18": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 8
+        },
+        "19": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 8
+        },
+        "20": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 8
+        }
+      },
+      "figures": [
+        {
+          "q": 3,
+          "page": 2,
+          "cropPt": [
+            197,
+            92,
+            337,
+            236
+          ],
+          "dpi": 260,
+          "width": 506,
+          "height": 521,
+          "sha256": "c3b6bc0e7d6f6182fe8b69b8d376603e23641d28c28e011179bf6a3fde399e4a"
+        }
+      ]
+    },
+    "9764420460f84628acbffb2ea2ee53a5": {
+      "topicId": 43,
+      "level": "c",
+      "pdfUrl": "https://static.wixstatic.com/ugd/d8e7ad_9764420460f84628acbffb2ea2ee53a5.pdf",
+      "pdfSha256": "68f31c80fb2466b8fa0cba0ddcf5292147f5be11460a172016e5ee055a8de679",
+      "source": "9764420460f84628acbffb2ea2ee53a5.json",
+      "sourceSha256": "4b821e7c9d01985080f76cc78f0d46098f429e904d7e10a4e22c73b6a0e1d5e9",
+      "questionCount": 20,
+      "partCount": 69,
+      "questions": {
+        "1": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            1
+          ],
+          "answerPage": 9
+        },
+        "2": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            1,
+            2
+          ],
+          "answerPage": 9
+        },
+        "3": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 9
+        },
+        "4": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 9
+        },
+        "5": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            2
+          ],
+          "answerPage": 9
+        },
+        "6": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 9
+        },
+        "7": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            3
+          ],
+          "answerPage": 9
+        },
+        "8": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            3,
+            4
+          ],
+          "answerPage": 9
+        },
+        "9": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 9
+        },
+        "10": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            4
+          ],
+          "answerPage": 9
+        },
+        "11": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            4,
+            5
+          ],
+          "answerPage": 9
+        },
+        "12": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 9
+        },
+        "13": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 9
+        },
+        "14": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            5
+          ],
+          "answerPage": 9
+        },
+        "15": {
+          "parts": [
+            "א",
+            "ב",
+            "ג",
+            "ד"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 9
+        },
+        "16": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            6
+          ],
+          "answerPage": 9
+        },
+        "17": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            6,
+            7
+          ],
+          "answerPage": 9
+        },
+        "18": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 9
+        },
+        "19": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7
+          ],
+          "answerPage": 9
+        },
+        "20": {
+          "parts": [
+            "א",
+            "ב",
+            "ג"
+          ],
+          "pages": [
+            7,
+            8
+          ],
+          "answerPage": 9
+        }
+      },
+      "figures": []
+    }
+  }
+}

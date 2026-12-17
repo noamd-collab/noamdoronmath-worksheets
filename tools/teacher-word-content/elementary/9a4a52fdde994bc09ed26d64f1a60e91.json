@@ -1,0 +1,492 @@
+{
+  "sourceSha256": "6228379b835f1a0e1a3727cca2acdc65704bb070cf030c2f76006ac4c0bd17cd",
+  "answerSourceSha256": "6228379b835f1a0e1a3727cca2acdc65704bb070cf030c2f76006ac4c0bd17cd",
+  "questions": {
+    "1": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שטח צורה מורכבת — חשבו את השטח לפי המשבצות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/aef087a67645e7e97ff8f024e74a20e17db79b2de6cbc50518077adb3b9fe7cf.png",
+          "sha256": "aef087a67645e7e97ff8f024e74a20e17db79b2de6cbc50518077adb3b9fe7cf",
+          "displayWidthPx": 207,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$52$ סמ״ר"
+        }
+      ]
+    },
+    "2": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "היקף צורה מורכבת — חשבו את היקף הצורה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0b48128bac7c5e15b8591f8d3715e197920d1166e0272b68655b968664fc7de9.png",
+          "sha256": "0b48128bac7c5e15b8591f8d3715e197920d1166e0272b68655b968664fc7de9",
+          "displayWidthPx": 231,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$36$ ס״מ"
+        }
+      ]
+    },
+    "3": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שטח צורה מורכבת — חשבו את השטח לפי המשבצות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b8a25db80ffef06258e40aa9cde02fb488bf51531d70c7330522e2ffcc4b9e06.png",
+          "sha256": "b8a25db80ffef06258e40aa9cde02fb488bf51531d70c7330522e2ffcc4b9e06",
+          "displayWidthPx": 189,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$75$ סמ״ר"
+        }
+      ]
+    },
+    "4": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ היקף צורה מורכבת — חשבו את היקף הצורה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f676fe563c95b729ff46786fbb679daeee6cfca0397188a4e84fce4b5d752016.png",
+          "sha256": "f676fe563c95b729ff46786fbb679daeee6cfca0397188a4e84fce4b5d752016",
+          "displayWidthPx": 306,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$38$ ס״מ"
+        }
+      ]
+    },
+    "5": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שתי דרכים — חשבו שטח באמצעות חיסור מלבן חסר ובאמצעות פירוק לשני מלבנים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5a39cfd0e6b73a95a1b658739e264b12672e2e2a0b7a426db720a366d707adc8.png",
+          "sha256": "5a39cfd0e6b73a95a1b658739e264b12672e2e2a0b7a426db720a366d707adc8",
+          "displayWidthPx": 231,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$74$ סמ״ר"
+        }
+      ]
+    },
+    "6": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חלק חסר — שטח המלבן החיצוני $48$ סמ״ר ושטח החלק החסר $8$ סמ״ר. מה שטח הצורה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/127ddf883a1445c3c1e5b6b67634570c0cad6ba32efd1352957b6417af5062b3.png",
+          "sha256": "127ddf883a1445c3c1e5b6b67634570c0cad6ba32efd1352957b6417af5062b3",
+          "displayWidthPx": 234,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$ סמ״ר"
+        }
+      ]
+    },
+    "7": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואה — לאיזו צורה שטח גדול יותר: $A$ או $B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1ccbcb83686faceadfae334072f367439fc74ab4c1ef3a1f0b9eda8c799a16b4.png",
+          "sha256": "1ccbcb83686faceadfae334072f367439fc74ab4c1ef3a1f0b9eda8c799a16b4",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "8": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "גבול פנימי — האם צלע החיתוך האדומה נספרת בהיקף הצורה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/54c439618c3250bd7fa1c4456813577645c2d664b332f35edb76d37eac762f6f.png",
+          "sha256": "54c439618c3250bd7fa1c4456813577645c2d664b332f35edb76d37eac762f6f",
+          "displayWidthPx": 206,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "9": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד חישב שטח צורה בצורת $L$ רק לפי המלבן החיצוני. מה שכח?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6b9589e873c93c83a8a36b4793d80086b08c23c552b4f1971ec87ea6a352425a.png",
+          "sha256": "6b9589e873c93c83a8a36b4793d80086b08c23c552b4f1971ec87ea6a352425a",
+          "displayWidthPx": 234,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "להחסיר את החלק החסר"
+        }
+      ]
+    },
+    "10": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "יחידות — כתבו את היחידה המתאימה לשטח ולהיקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ed6178788af4c2cc879c8c87ff98e19ea705d0497d4be4801615effb9fbbfc05.png",
+          "sha256": "ed6178788af4c2cc879c8c87ff98e19ea705d0497d4be4801615effb9fbbfc05",
+          "displayWidthPx": 205,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שטח: סמ״ר; היקף: ס״מ"
+        }
+      ]
+    },
+    "11": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "סינתזה — חשבו שטח והיקף של צורה מורכבת בשתי דרכים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/9596fe237ed9e6bb9fe13ab2efcd19f83fd8ec62b1b1628749763aca8008c0ea.png",
+          "sha256": "9596fe237ed9e6bb9fe13ab2efcd19f83fd8ec62b1b1628749763aca8008c0ea",
+          "displayWidthPx": 257,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שטח $66$ סמ״ר; היקף $34$ ס״מ"
+        }
+      ]
+    },
+    "12": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ אופטימיזציה — מן מלבן $10 x 8$ מסירים מלבן $2 x 3$ מפינה. היכן להסיר כדי שהשטח יישאר זהה וההיקף קטן ככל האפשר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a93d90e27911200f9112a780b92ed3ac37fdb9c877254459533b1182789ad641.png",
+          "sha256": "a93d90e27911200f9112a780b92ed3ac37fdb9c877254459533b1182789ad641",
+          "displayWidthPx": 231,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "בפינה; נימוק"
+        }
+      ]
+    },
+    "13": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שחזור מידות — שטח חיצוני $96$ סמ״ר, החסר $18$ סמ״ר, והאורך החיצוני $12$ ס״מ. מצאו רוחב ושטח צורה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ba479ac0c29e829b6e73bd6b9d4795797d2ceac7580bb05c1bf7cb59c99554ec.png",
+          "sha256": "ba479ac0c29e829b6e73bd6b9d4795797d2ceac7580bb05c1bf7cb59c99554ec",
+          "displayWidthPx": 275,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$ ס״מ; $78$ סמ״ר"
+        }
+      ]
+    },
+    "14": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואת פירוקים — הציגו שני פירוקים שונים לצורה והראו ששניהם נותנים אותו שטח.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2df05102bc31b353d1acbbbc9cca30bb6bd0328cb318efa3900fc6d4731dd6db.png",
+          "sha256": "2df05102bc31b353d1acbbbc9cca30bb6bd0328cb318efa3900fc6d4731dd6db",
+          "displayWidthPx": 257,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "15": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תרשים מידות — קראו נתונים מן הטבלה וחשבו שטח והיקף.",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "חסר בפינה",
+          "חיצוני"
+        ],
+        "rows": [
+          [
+            "$4 x 6$",
+            "$12 x 8$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שטח $72$ סמ״ר; היקף $40$ ס״מ"
+        }
+      ]
+    },
+    "16": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הפרכת טענה — תלמיד טען שחיתוך חלק מפינה תמיד מקטין היקף. הפריכו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a9e0d7a82e79b3ea00f9506e7a3341b09ae448ac63193f041335a691ff11ebfd.png",
+          "sha256": "a9e0d7a82e79b3ea00f9506e7a3341b09ae448ac63193f041335a691ff11ebfd",
+          "displayWidthPx": 234,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ההיקף יכול להישאר שווה"
+        }
+      ]
+    },
+    "17": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנייה באילוץ — בנו צורה מורכבת בשטח $40$ סמ״ר בתוך מלבן $8 x 6$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/81cbe2582c7458c3f53b15f4458a691748294f58eb6890cfb66752daa4e60571.png",
+          "sha256": "81cbe2582c7458c3f53b15f4458a691748294f58eb6890cfb66752daa4e60571",
+          "displayWidthPx": 234,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הסירו $2 x 4$"
+        }
+      ]
+    },
+    "18": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "קשר שינוי — מגדילים כל מידה פי $2$. פי כמה גדל השטח?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1355c5dd5b5ba09180c38cf95e25c80e3b8f241a4109180af20ab22544aeb743.png",
+          "sha256": "1355c5dd5b5ba09180c38cf95e25c80e3b8f241a4109180af20ab22544aeb743",
+          "displayWidthPx": 474,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "פי $4$"
+        }
+      ]
+    },
+    "19": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד חיבר שטח והיקף כי שניהם מספרים. הסבירו מדוע אסור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/017c231b6980702690cc1daf84eaa90bd1907d8be6f8791bbfa7273e08613602.png",
+          "sha256": "017c231b6980702690cc1daf84eaa90bd1907d8be6f8791bbfa7273e08613602",
+          "displayWidthPx": 206,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יחידות וגדלים שונים"
+        }
+      ]
+    },
+    "20": {
+      "id": "9a4a52fdde994bc09ed26d64f1a60e91:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "שטח והיקף של צורות מורכבות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכללה — נסחו בדיקה שמונעת ספירת צלע פנימית פעמיים בהיקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/afd2fb72c12597cefcc05c131491c2dd0698aed45d7ced69dfc727f7a8c09dea.png",
+          "sha256": "afd2fb72c12597cefcc05c131491c2dd0698aed45d7ced69dfc727f7a8c09dea",
+          "displayWidthPx": 262,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

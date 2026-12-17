@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { DOMParser } from 'linkedom';
-import { createTeacherDocx, mathXml, richXml } from '../public/teachers/teacher-word-export.js';
+import { createTeacherDocx, loadWordFigure, mathXml, richXml } from '../public/teachers/teacher-word-export.js';
 import { unzipStored } from './helpers/teacherWordZip';
 
 type Part = {
@@ -11,7 +11,7 @@ type Part = {
   example?: { title?: string; lines: string[] };
   table?: { head: string[]; rows: string[][] };
 };
-type Question = Part & { topic: string; items: (Part & { answer: string })[] };
+type Question = Part & { topic: string; items: (Part & { answer: string; answerTable?: Part['table'] })[] };
 type Sheet = { questions: Record<string, Question> };
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -38,6 +38,34 @@ function digits(text: string) {
   return text.normalize('NFKC').replace(/\D/g, '');
 }
 
+function checkEditableNumbers(id: string, xml: string, source: string[]) {
+  // Automatic question numbers in headings and page numbers in the separate
+  // footer are ordinary text. Everything else is checked per paragraph.
+  const actual: string[] = [];
+  for (const [paragraph] of xml.matchAll(/<w:p>[\s\S]*?<\/w:p>/g)) {
+    if (/<w:pStyle w:val="(?:Title|Heading1)"/.test(paragraph)) continue;
+    const plain = [...paragraph.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map(m => m[1]).join('').replace(/&(?:quot|amp|lt|gt|apos|#39);/g, " ");
+    assert.doesNotMatch(plain, /[\d%°=×←□△A-Za-z]/u, id + ' plain text: ' + plain.slice(0, 100));
+    const math = [...paragraph.matchAll(/<m:t\b[^>]*>([^<]*)<\/m:t>/g)].map(m => m[1]).join('').replace(/&(?:quot|amp|lt|gt|apos|#39);/g, " ");
+    const value = digits(math);
+    if (value) actual.push(value);
+  }
+  assert.deepEqual(actual, source.map(digits).filter(Boolean), id + ' ordered content and answers');
+  assert.doesNotMatch(xml, /[⁰¹²³⁴⁵⁶⁷⁸⁹]/u, id);
+}
+
+test('all remaining sheets keep exercise, example, table and answer digits in editable math', async () => {
+  const verifiedJunior = new Set(ids);
+  for (const [id, sheet] of Object.entries(sheets)) {
+    if (verifiedJunior.has(id)) continue;
+    const questions = Object.values(sheet.questions);
+    const body = questions.flatMap(q => [q, ...q.items].flatMap(sourceFields));
+    const answers = questions.flatMap(q => q.items.flatMap(({ answerTable, answer }) =>
+      answerTable ? [...answerTable.head, ...answerTable.rows.flat(), answer] : [answer]));
+    checkEditableNumbers(id, await documentXml(questions), [...body, ...answers]);
+  }
+});
+
 test('all 576 junior sheets keep every digit in order in editable math, including all 42 Unicode powers', async () => {
   assert.equal(ids.length, 576);
   const totals = { originalFormulas: 0, questions: 0, answers: 0, unicodePowers: 0, powers: 0, fractions: 0, radicals: 0 };
@@ -46,19 +74,7 @@ test('all 576 junior sheets keep every digit in order in editable math, includin
     const answers = questions.flatMap(q => q.items.map(item => item.answer));
     const source = [...questions.flatMap(q => [q, ...q.items].flatMap(sourceFields)), ...answers];
     const xml = await documentXml(questions);
-    // Scan just the body of each generated DOCX. Automatic question numbers
-    // in headings and page numbers in the separate footer are ordinary text.
-    const actual: string[] = [];
-    for (const [paragraph] of xml.matchAll(/<w:p>[\s\S]*?<\/w:p>/g)) {
-      if (/<w:pStyle w:val="(?:Title|Heading1)"/.test(paragraph)) continue;
-      const plain = [...paragraph.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map(m => m[1]).join('').replace(/&(?:quot|amp|lt|gt|apos|#39);/g, " ");
-      assert.doesNotMatch(plain, /[\d%°=×←□△A-Za-z]/u, id + ' plain text: ' + plain.slice(0, 100));
-      const math = [...paragraph.matchAll(/<m:t\b[^>]*>([^<]*)<\/m:t>/g)].map(m => m[1]).join('').replace(/&(?:quot|amp|lt|gt|apos|#39);/g, " ");
-      const value = digits(math);
-      if (value) actual.push(value);
-    }
-    assert.deepEqual(actual, source.map(digits).filter(Boolean), id + ' ordered content and answers');
-    assert.doesNotMatch(xml, /[⁰¹²³⁴⁵⁶⁷⁸⁹]/u, id);
+    checkEditableNumbers(id, xml, source);
     // Inference may add equations but must preserve the original tagged math in
     // source order. A numeric run such as $360$ can be part of a verbal equation.
     const angle = 'הזווית המרכזית = השכיחות היחסית כפול $360$ מעלות';
@@ -102,9 +118,70 @@ async function sample(id: string, number: number) {
   const xml = await documentXml([sheets[id].questions[number]]);
   return new DOMParser().parseFromString(xml, 'text/xml');
 }
-function equations(node: ParentNode) {
+function equations(node: Pick<ParentNode, 'querySelectorAll'>) {
   return [...node.querySelectorAll('m\\:oMath')].map(el => el.textContent);
 }
+
+test('grade 6 approved answer explanations keep all 22 previously unmarked numbers in Office Math', async () => {
+  const approved: { question: Question }[] = read('../src/data/teacher-word-approved-g6.json').questions;
+  const xml = await documentXml(approved.map(row => row.question));
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const paragraphs = [...doc.getElementsByTagName('w:p')];
+  const answers = paragraphs.slice(paragraphs.findIndex(p => p.textContent === 'תשובות סופיות') + 1)
+    .filter(p => !p.getElementsByTagName('w:pStyle').length);
+  const items = approved.flatMap(row => row.question.items);
+  assert.equal(answers.length, items.length);
+  const plainNumbers: string[] = [];
+  for (const [i, p] of answers.entries()) {
+    const { answer } = items[i];
+    const numbers = answer.replace(/\$[^$]+\$/g, '').match(/\d+(?:\.\d+)?/g) || [];
+    plainNumbers.push(...numbers);
+    const plain = [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('');
+    assert.doesNotMatch(plain, /\d/);
+    const values = equations(p);
+    assert.equal(digits(values.join('')), digits(answer));
+    assert.equal(values.length, numbers.length + (answer.match(/\$[^$]+\$/g) || []).length);
+  }
+  assert.equal(plainNumbers.length, 22);
+  assert.deepEqual(equations(answers[0]).slice(1), ['14', '28', '15', '25', '1', '3', '5', '2', '3', '10']);
+  assert.equal(answers[0].getElementsByTagName('m:f').length, 1);
+});
+
+test('elementary examples, question text, tables and solutions share editable numbers without changing notes', async () => {
+  const question = {
+    id: 'b'.repeat(32) + ':1', grade: 3, topic: 'חיסור', levelLabel: 'רמה א׳',
+    text: 'חסרו 135 מ־452.',
+    example: { title: 'דוגמה 1', lines: ['תחילה 52 יחידות.'] },
+    table: { kind: 'vertical-arithmetic', head: ['', 'מאות', 'עשרות', 'יחידות'],
+      rows: [['', '4', '5', '2'], ['−', '1', '3', '5']] },
+    items: [{ label: 'א', text: 'כמה נשאר אחרי 2 שלבים?', answer: 'נותרו 317 יחידות.' }],
+  };
+  for (const includeAnswers of [false, true]) {
+    const bytes = await createTeacherDocx({ questions: [question], note: 'לשיעור 12', includeAnswers });
+    const doc = new DOMParser().parseFromString(unzipStored(bytes)['word/document.xml'], 'text/xml');
+    assert.deepEqual(equations(doc), ['1', '52', '135', '452', '4', '5', '2', '−', '1', '3', '5', '2',
+      ...(includeAnswers ? ['317'] : [])]);
+    const plain = [...doc.getElementsByTagName('w:t')].map(t => t.textContent).join('');
+    assert.match(plain, /לשיעור 12/);
+    assert.match(plain, /שאלה 1/);
+    assert.equal(doc.getElementsByTagName('w:bidiVisual')[0].getAttribute('w:val'), '0');
+    assert.equal(plain.includes('תשובות סופיות'), includeAnswers);
+  }
+});
+
+test('Word checks the paths and content digests of elementary and factoring crops before decoding', async t => {
+  const sha256 = 'a'.repeat(64);
+  const request = t.mock.method(globalThis, 'fetch', async () => new Response('not the original crop'));
+  const url = (dir: string) => '/teachers/word-figures/' + dir + '/' + sha256 + '.png';
+  for (const dir of ['other', 'elementary/..', 'factoring/subdir']) {
+    await assert.rejects(loadWordFigure({ url: url(dir), sha256 }), /WORD_FIGURE_SOURCE/);
+  }
+  for (const dir of ['elementary', 'factoring']) {
+    await assert.rejects(loadWordFigure({ url: url(dir), sha256: 'b'.repeat(64) }), /WORD_FIGURE_SOURCE/);
+    await assert.rejects(loadWordFigure({ url: url(dir), sha256 }), /WORD_FIGURE_CHANGED/);
+  }
+  assert.equal(request.mock.callCount(), 2);
+});
 
 test('linear equations in the title and both question headings remain editable', async () => {
   const doc = await sample('6290d714f59943bfbfa4bb66afe7d110', 1);

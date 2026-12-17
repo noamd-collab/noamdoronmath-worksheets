@@ -118,7 +118,14 @@ test('every included source has every question and subpart and all public text/f
   let count = 0;
   const juniors = { sheets: 0, questions: 0, parts: 0, examples: 0, tables: 0, diagrams: 0 };
   const approved = JSON.parse(readFileSync(new URL('../src/data/teacher-word-approved-g6.json', import.meta.url), 'utf8'));
-  const partial = new Set(approved.questions.map((q:any) => q.pdfId));
+  assert.equal(approved.questions.length, 10);
+  for (const row of approved.questions) {
+    const sheet = bank.sheets[row.pdfId];
+    assert.equal(sheet.sourceSha256, row.sourceSha256);
+    const { requiredQuestions, ...question } = sheet.questions[row.question.q];
+    assert.deepEqual(question, row.question);
+    assert.deepEqual(requiredQuestions, []);
+  }
   const retired = JSON.parse(readFileSync(new URL('../src/data/retired-junior-worksheet-redirects.json', import.meta.url), 'utf8'));
   assert.ok(Object.keys(bank.sheets).every(id => !Object.hasOwn(retired, id)));
   for (const [pdfId, sheet] of Object.entries(bank.sheets) as [string, any][]) {
@@ -128,7 +135,7 @@ test('every included source has every question and subpart and all public text/f
       juniors.sheets++;
       assert.equal(sheet.answerSourceSha256, source.answerSourceSha256);
     }
-    if (!partial.has(pdfId)) assert.deepEqual(Object.keys(sheet.questions).map(Number).sort((a,b)=>a-b), [...new Set(source.questions.map((q:any)=>q.q))].sort((a:any,b:any)=>a-b));
+    assert.deepEqual(Object.keys(sheet.questions).map(Number).sort((a,b)=>a-b), [...new Set(source.questions.map((q:any)=>q.q))].sort((a:any,b:any)=>a-b));
     for (const question of Object.values(sheet.questions) as any[]) {
       if (source.juniorEdition) {
         const parts = source.answerMap.questions.find((p:any) => p.q === question.q).parts;
@@ -142,7 +149,11 @@ test('every included source has every question and subpart and all public text/f
         juniors.diagrams += question.figure ? 1 : question.figures?.length || 0;
       } else {
         const originalParts = source.questions.filter((q:any)=>q.q===question.q).map((q:any)=>q.part).filter(Boolean);
-        assert.deepEqual(new Set(question.items.map((p:any)=>p.label).filter(Boolean)), new Set(originalParts));
+        const labels = question.items.map((p:any)=>p.label).filter(Boolean);
+        if (!originalParts.length && labels.length) {
+          const answer = source.answerMap.questions.find((p:any) => p.q === question.q);
+          assert.deepEqual(labels, answer.parts);
+        } else assert.deepEqual(new Set(labels), new Set(originalParts));
       }
       for (const part of [question, ...question.items]) {
         if (part !== question) assert.ok(part.answer.trim());

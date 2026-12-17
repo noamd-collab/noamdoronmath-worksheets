@@ -1,0 +1,454 @@
+{
+  "sourceSha256": "009548efcc0f0120f90ef1cc7b0f86dddf5e87747a0c83373a1c255f7156f0b3",
+  "answerSourceSha256": "009548efcc0f0120f90ef1cc7b0f86dddf5e87747a0c83373a1c255f7156f0b3",
+  "questions": {
+    "1": {
+      "id": "1761d0555172444085209da34f977922:1",
+      "q": 1,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו את כל המלבנים השלמי־מידות ששטחם $84$ סמ״ר וחשבו את היקפיהם.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f171f3872d5c7134fee59bfe0b89bde4b3457b217fd4f8bf3f46bff6e2f622ac.png",
+          "sha256": "f171f3872d5c7134fee59bfe0b89bde4b3457b217fd4f8bf3f46bff6e2f622ac",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 84 → 170$; $2 x 42 → 88$; $3 x 28 → 62$; $4 x 21 → 50$; $6 x 14 → 40$; $7 x 12 → 38$"
+        }
+      ]
+    },
+    "2": {
+      "id": "1761d0555172444085209da34f977922:2",
+      "q": 2,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו את כל המלבנים השלמי־מידות ששטחם $96$ סמ״ר וחשבו את היקפיהם.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0956ea305b05a6f95c36993af5474cd5d3e27bb456d3b5743a4af42df08695be.png",
+          "sha256": "0956ea305b05a6f95c36993af5474cd5d3e27bb456d3b5743a4af42df08695be",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 96 → 194$; $2 x 48 → 100$; $3 x 32 → 70$; $4 x 24 → 56$; $6 x 16 → 44$; $8 x 12 → 40$"
+        }
+      ]
+    },
+    "3": {
+      "id": "1761d0555172444085209da34f977922:3",
+      "q": 3,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו את כל המלבנים השלמי־מידות ששטחם $108$ סמ״ר וחשבו את היקפיהם.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2fc9711c1b244cd3b90067bf01a11e2ff880c3dc86436bc768fdfb5270233c77.png",
+          "sha256": "2fc9711c1b244cd3b90067bf01a11e2ff880c3dc86436bc768fdfb5270233c77",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 108 → 218$; $2 x 54 → 112$; $3 x 36 → 78$; $4 x 27 → 62$; $6 x 18 → 48$; $9 x 12 → 42$"
+        }
+      ]
+    },
+    "4": {
+      "id": "1761d0555172444085209da34f977922:4",
+      "q": 4,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו את כל המלבנים השלמי־מידות ששטחם $120$ סמ״ר וחשבו את היקפיהם.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/9fd43e53f32b64d619ffda8bd92c52b3148a4e61ca373787117f10018a51571a.png",
+          "sha256": "9fd43e53f32b64d619ffda8bd92c52b3148a4e61ca373787117f10018a51571a",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 120 → 242$; $2 x 60 → 124$; $3 x 40 → 86$; $4 x 30 → 68$; $5 x 24 → 58$; $6 x 20 → 52$; $8 x 15 → 46$; $10 x 12 → 44$"
+        }
+      ]
+    },
+    "5": {
+      "id": "1761d0555172444085209da34f977922:5",
+      "q": 5,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו את המלבן שלם־המידות בעל השטח הגדול ביותר בהיקף $100$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/360be6fa1d1f7f304f2337e75f93c9b108ab47c5a26a3a9c33f61ed082eaa35b.png",
+          "sha256": "360be6fa1d1f7f304f2337e75f93c9b108ab47c5a26a3a9c33f61ed082eaa35b",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$25 x 25$"
+        }
+      ]
+    },
+    "6": {
+      "id": "1761d0555172444085209da34f977922:6",
+      "q": 6,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו את המלבן שלם־המידות בעל השטח הגדול ביותר בהיקף $104$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d3e3f45113963e4bae11d417e09aba08432470da7734d93fe555a0259abe39d7.png",
+          "sha256": "d3e3f45113963e4bae11d417e09aba08432470da7734d93fe555a0259abe39d7",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$26 x 26$"
+        }
+      ]
+    },
+    "7": {
+      "id": "1761d0555172444085209da34f977922:7",
+      "q": 7,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו את המלבן שלם־המידות בעל השטח הגדול ביותר בהיקף $108$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/eed03813f0e118d90a0f78a439535c85cc3b55c04316e3789a7f75f6a693b6a5.png",
+          "sha256": "eed03813f0e118d90a0f78a439535c85cc3b55c04316e3789a7f75f6a693b6a5",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$27 x 27$"
+        }
+      ]
+    },
+    "8": {
+      "id": "1761d0555172444085209da34f977922:8",
+      "q": 8,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ מצאו את המלבן שלם־המידות בעל השטח הגדול ביותר בהיקף $112$ ס״מ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$28 x 28$"
+        }
+      ]
+    },
+    "9": {
+      "id": "1761d0555172444085209da34f977922:9",
+      "q": 9,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו שני מלבנים בעלי אותו שטח והפרש היקפים לפחות $20$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d7eca8a059e7b34addf8bce97563702b9f3c280120be33e19015a609f2461e9e.png",
+          "sha256": "d7eca8a059e7b34addf8bce97563702b9f3c280120be33e19015a609f2461e9e",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "10": {
+      "id": "1761d0555172444085209da34f977922:10",
+      "q": 10,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו שני מלבנים בעלי אותו שטח והפרש היקפים לפחות $20$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/9a3b15d189fd6105004969f19480072f999b03ce72083bf7e2a162f48891566c.png",
+          "sha256": "9a3b15d189fd6105004969f19480072f999b03ce72083bf7e2a162f48891566c",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "11": {
+      "id": "1761d0555172444085209da34f977922:11",
+      "q": 11,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו שני מלבנים בעלי אותו שטח והפרש היקפים לפחות $20$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4413a329ed13533c602e0c9c40b945d13d30b1dc10c8257e7edce54d8fa41741.png",
+          "sha256": "4413a329ed13533c602e0c9c40b945d13d30b1dc10c8257e7edce54d8fa41741",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "12": {
+      "id": "1761d0555172444085209da34f977922:12",
+      "q": 12,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו ריבוע ומלבן שאינו ריבוע בעלי אותו היקף, והשוו שטחים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/05e95126efba37015bd397df3abfe73c19adfea8199bed47eb92740fa942e7ef.png",
+          "sha256": "05e95126efba37015bd397df3abfe73c19adfea8199bed47eb92740fa942e7ef",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "13": {
+      "id": "1761d0555172444085209da34f977922:13",
+      "q": 13,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו ריבוע ומלבן שאינו ריבוע בעלי אותו היקף, והשוו שטחים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/35339660eb1a95f24496a44c5ce8d9eda2890b22e285226898e791c001caf256.png",
+          "sha256": "35339660eb1a95f24496a44c5ce8d9eda2890b22e285226898e791c001caf256",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "14": {
+      "id": "1761d0555172444085209da34f977922:14",
+      "q": 14,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ מצאו ריבוע ומלבן שאינו ריבוע בעלי אותו היקף, והשוו שטחים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "15": {
+      "id": "1761d0555172444085209da34f977922:15",
+      "q": 15,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "האם מלבן בעל שטח מרבי בהיקף קבוע הוא תמיד ריבוע? נמקו מתוך דוגמאות שלמות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2b89ac4cd894747f5574bab396ddba0c3d967e923a57f40d5cd2e8b875e9e386.png",
+          "sha256": "2b89ac4cd894747f5574bab396ddba0c3d967e923a57f40d5cd2e8b875e9e386",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן; נימוק"
+        }
+      ]
+    },
+    "16": {
+      "id": "1761d0555172444085209da34f977922:16",
+      "q": 16,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שטח מלבן גדל פי אחד וחצי כאשר משנים רק צלע אחת. כיצד השתנתה הצלע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/467d20fa75d2843ebaf38d27651e77e1aac85282cca67a32503d3219581f631b.png",
+          "sha256": "467d20fa75d2843ebaf38d27651e77e1aac85282cca67a32503d3219581f631b",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הצלע גדלה פי אחד וחצי"
+        }
+      ]
+    },
+    "17": {
+      "id": "1761d0555172444085209da34f977922:17",
+      "q": 17,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד בלבל בין היקף לשטח. מצאו מלבן ששטחו גדול אך היקפו קטן ממלבן אחר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5eebac1f1d817c9ab66d60b357f1f673cbba52a0c822b71bcb9bd01f53b76906.png",
+          "sha256": "5eebac1f1d817c9ab66d60b357f1f673cbba52a0c822b71bcb9bd01f53b76906",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "דוגמה נגדית"
+        }
+      ]
+    },
+    "18": {
+      "id": "1761d0555172444085209da34f977922:18",
+      "q": 18,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד טען שהיקף גדול יותר מחייב שטח גדול יותר. בנו דוגמה נגדית במידות שלמות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "19": {
+      "id": "1761d0555172444085209da34f977922:19",
+      "q": 19,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו משפחה של מלבנים ששטחם קבוע ותארו כיצד ההיקף משתנה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/73af18de6a4ebc47e88d719d5683cc9f169e7813d8616301e132e42311fb816a.png",
+          "sha256": "73af18de6a4ebc47e88d719d5683cc9f169e7813d8616301e132e42311fb816a",
+          "displayWidthPx": 197,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "20": {
+      "id": "1761d0555172444085209da34f977922:20",
+      "q": 20,
+      "grade": 5,
+      "topic": "שטח והיקף של מלבנים וריבועים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ נסחו כלל לבחירת מידות שמקרבות מלבן לריבוע כאשר רוצים להקטין היקף.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

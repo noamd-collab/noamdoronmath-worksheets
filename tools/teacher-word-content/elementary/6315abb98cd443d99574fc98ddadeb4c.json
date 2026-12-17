@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "981143b93b66e2cc4e99a83ef3d46e1f115f8f9ac0e6ccae1efcf1858aa90b77",
+  "answerSourceSha256": "981143b93b66e2cc4e99a83ef3d46e1f115f8f9ac0e6ccae1efcf1858aa90b77",
+  "questions": {
+    "1": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "סוגי זוויות — מיינו את $A–D$ לפי סוג.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4eab7c42369d37f0509d9b0777f9f6a6d66b15a254b81fc1f314cb9ad2db429a.png",
+          "sha256": "4eab7c42369d37f0509d9b0777f9f6a6d66b15a254b81fc1f314cb9ad2db429a",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ קהה; $B$ ישרה; $C$ חדה; $D$ שטוחה"
+        }
+      ]
+    },
+    "2": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנחים שונים — מיינו את $A–D$ לפי סוג.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d50ad308949b01aa7435f44bb9a8a64025e9e40756318b83bab9752d0b8c422c.png",
+          "sha256": "d50ad308949b01aa7435f44bb9a8a64025e9e40756318b83bab9752d0b8c422c",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ חדה; $B$ ישרה; $C$ שטוחה; $D$ קהה"
+        }
+      ]
+    },
+    "3": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אורך שוקיים — האם שינוי אורך השוקיים משנה את סוג הזווית?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5b64bd0ac8d7897d1f8c8f53a577281375a158c271b40ca847409e176325c62e.png",
+          "sha256": "5b64bd0ac8d7897d1f8c8f53a577281375a158c271b40ca847409e176325c62e",
+          "displayWidthPx": 363,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "4": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ סיבוב — האם סיבוב הזווית משנה את סוגה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5e0d6fa317b408786ae71c2cf6e4da71abf6ef9623d85d9e8e08aa808c6baabd.png",
+          "sha256": "5e0d6fa317b408786ae71c2cf6e4da71abf6ef9623d85d9e8e08aa808c6baabd",
+          "displayWidthPx": 476,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "5": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "זווית ישרה — איזו מן הזוויות $A–C$ ישרה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/10f09f04e9819ff6ccb85db7374377e5efb6e3ef7cf8d8faf019ec8a6bcf40e8.png",
+          "sha256": "10f09f04e9819ff6ccb85db7374377e5efb6e3ef7cf8d8faf019ec8a6bcf40e8",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "6": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חדה — איזו זווית פתוחה פחות מזווית ישרה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e3050c6c46356bf8077b1995af8d0afa3207aeb20cc2212daa0d82240867eaca.png",
+          "sha256": "e3050c6c46356bf8077b1995af8d0afa3207aeb20cc2212daa0d82240867eaca",
+          "displayWidthPx": 444,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$"
+        }
+      ]
+    },
+    "7": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "קהה — איזו זווית פתוחה יותר מישרה ופחות משטוחה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c3b2c9c5e7844d95ed361ce4ab100eae311fedaa941275892bdd412fe99d0850.png",
+          "sha256": "c3b2c9c5e7844d95ed361ce4ab100eae311fedaa941275892bdd412fe99d0850",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "8": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "לא חדות — אילו זוויות אינן חדות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3d2b4d358535bfdcdfb775b6f79bfe4f77320393e177cb5667f40182f6803e93.png",
+          "sha256": "3d2b4d358535bfdcdfb775b6f79bfe4f77320393e177cb5667f40182f6803e93",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A; B; D$"
+        }
+      ]
+    },
+    "9": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד סיווג לפי אורך השוקיים. מה הטעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dee9545fb8ea75a04e2e046f90e9c832276b9cca950874ce86b85b389d7763f3.png",
+          "sha256": "dee9545fb8ea75a04e2e046f90e9c832276b9cca950874ce86b85b389d7763f3",
+          "displayWidthPx": 350,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "סוג הזווית נקבע לפי הפתיחה"
+        }
+      ]
+    },
+    "10": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואה — איזו זווית גדולה יותר: $A$ או $B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/579f8edbaca204ecbb102e169d03c32e6a0ab580ef310c3ad05a7572d2d569c3.png",
+          "sha256": "579f8edbaca204ecbb102e169d03c32e6a0ab580ef310c3ad05a7572d2d569c3",
+          "displayWidthPx": 444,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "11": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מערכת זוויות — מיינו $A–F$ וסדרו בתוך כל סוג לפי הפתיחה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/effca3db4f1d9ce79a7b7de25ae41af8813fdd40b7225611f7a38426f0039dd8.png",
+          "sha256": "effca3db4f1d9ce79a7b7de25ae41af8813fdd40b7225611f7a38426f0039dd8",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "חדות: $A,C$; ישרות: $B$; קהות: $D,E$; שטוחה: $F$"
+        }
+      ]
+    },
+    "12": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ אילוץ — בחרו שלוש זוויות: אחת מכל סוג חדה, ישרה וקהה, וסדרו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/72870ed1693a604242c138d60a1aeaedbc33da98323a893da507bd465ee7f544.png",
+          "sha256": "72870ed1693a604242c138d60a1aeaedbc33da98323a893da507bd465ee7f544",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ חדה; $B$ ישרה; $C$ קהה"
+        }
+      ]
+    },
+    "13": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חקר צורה — אילו סוגי זוויות מופיעים בטרפז המוצג?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/495894200c10a8281c267774600588d86337cf429dc1174fc32a365cd7b9d3c4.png",
+          "sha256": "495894200c10a8281c267774600588d86337cf429dc1174fc32a365cd7b9d3c4",
+          "displayWidthPx": 256,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שתיים חדות; שתיים קהות"
+        }
+      ]
+    },
+    "14": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואת סיבובים — כמה קבוצות של זוויות שוות בפתיחה יש באיור?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dc6952c8e5879596250c5c36577bd84ae6c7a92df0b48d87827d43f272ee5e93.png",
+          "sha256": "dc6952c8e5879596250c5c36577bd84ae6c7a92df0b48d87827d43f272ee5e93",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$"
+        }
+      ]
+    },
+    "15": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנייה באילוצים — שרטטו מרובע שיש בו שתי זוויות ישרות, אחת חדה ואחת קהה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/85114c5a1afd749b70667d0b01a9626526e778d15372030107d08f2c73fbf688.png",
+          "sha256": "85114c5a1afd749b70667d0b01a9626526e778d15372030107d08f2c73fbf688",
+          "displayWidthPx": 256,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שרטוט"
+        }
+      ]
+    },
+    "16": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הפרכת טענה — תלמיד טען שאם שתי זוויות מאותו סוג הן גם שוות. הפריכו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e7a0d583380921701e32ceff90223a7fe313e3722528b7ccbab6d227d7bd817b.png",
+          "sha256": "e7a0d583380921701e32ceff90223a7fe313e3722528b7ccbab6d227d7bd817b",
+          "displayWidthPx": 444,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "17": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מיקום — איזו זווית יכולה להיות סיבוב של $A$ בלי שינוי בפתיחה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/42d2637ba7568999f149302cc22d3bf9fe6da30e6deab70a254f3a0be27359da.png",
+          "sha256": "42d2637ba7568999f149302cc22d3bf9fe6da30e6deab70a254f3a0be27359da",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$C$"
+        }
+      ]
+    },
+    "18": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "קשר צורות — איזו צורה מבטיחה ארבע זוויות ישרות: מלבן או מעוין כללי? נמקו בקצרה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b9ec27fe0a4372badb76c54ce876c371fcaf9e4fa54ca38a02bc1157f46e9ad9.png",
+          "sha256": "b9ec27fe0a4372badb76c54ce876c371fcaf9e4fa54ca38a02bc1157f46e9ad9",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מלבן"
+        }
+      ]
+    },
+    "19": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד סימן $A$ כחדה ו־$B$ כקהה לפי כיוון השוק. תקנו לפי הפתיחה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1582e4a009e1d43138d0d5cf3c69a436cd241d94b846e4ad3fd1d1c67ce43c5d.png",
+          "sha256": "1582e4a009e1d43138d0d5cf3c69a436cd241d94b846e4ad3fd1d1c67ce43c5d",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ קהה; $B$ חדה"
+        }
+      ]
+    },
+    "20": {
+      "id": "6315abb98cd443d99574fc98ddadeb4c:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "סוגי זוויות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכללה — נסחו כלל סיווג באמצעות השוואה לזווית ישרה ולשטוחה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/748963e348dfc86359eb3fb4cad1f49eb2e3a1d01cee407e7063124c18ecdfa2.png",
+          "sha256": "748963e348dfc86359eb3fb4cad1f49eb2e3a1d01cee407e7063124c18ecdfa2",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

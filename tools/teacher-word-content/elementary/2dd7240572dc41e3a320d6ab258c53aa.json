@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "955b60fec4ec202bb87785a4294ddbc96901bee3b8625e4133424a44f8f745a4",
+  "answerSourceSha256": "955b60fec4ec202bb87785a4294ddbc96901bee3b8625e4133424a44f8f745a4",
+  "questions": {
+    "1": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "זיהוי — באיור $A$ הקווים מקבילים, ובאיור $B$ הקווים מאונכים. כתבו את סוג כל זוג.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0b9ff98516651bdc285cf979546edc1a4bb490a532df7e22b62a8081b78e5c76.png",
+          "sha256": "0b9ff98516651bdc285cf979546edc1a4bb490a532df7e22b62a8081b78e5c76",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$: מקבילים; $B$: מאונכים"
+        }
+      ]
+    },
+    "2": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בדיקת תנאי — האם הקווים באיור נשארים באותו מרחק לכל אורכם? האם הם מקבילים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/330eb606a399b0d34c77dd811c75750a8741969c6a808e0e282742a5ed13b7b6.png",
+          "sha256": "330eb606a399b0d34c77dd811c75750a8741969c6a808e0e282742a5ed13b7b6",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; אינם מקבילים"
+        }
+      ]
+    },
+    "3": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בתוך מרובע — כתבו את שני זוגות הצלעות הנגדיות המקבילות במרובע $ABCD$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/110a88d5226ddee64e4ed24ae6851317470ce905ae5d2cf55d4efec82c9cd7ab.png",
+          "sha256": "110a88d5226ddee64e4ed24ae6851317470ce905ae5d2cf55d4efec82c9cd7ab",
+          "displayWidthPx": 251,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ מקביל ל־$CD$; $AD$ מקביל ל־$BC$"
+        }
+      ]
+    },
+    "4": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ מאונכים — כתבו זוג צלעות מאונכות במלבן $ABCD$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1228ab8f783ba785c48110c9671cc6ee84f4fff609f6366f9be49f1a492b1960.png",
+          "sha256": "1228ab8f783ba785c48110c9671cc6ee84f4fff609f6366f9be49f1a492b1960",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ מאונך ל־$BC$"
+        }
+      ]
+    },
+    "5": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כיוון — האם שני הקווים האלכסוניים באיור מקבילים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7b2c03f8abc143e0cb54c14cb1989513734ae73f46db71e06b6add05f2b3b78b.png",
+          "sha256": "7b2c03f8abc143e0cb54c14cb1989513734ae73f46db71e06b6add05f2b3b78b",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "6": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "טרפז — כתבו את זוג הצלעות המקבילות בטרפז $ABCD$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7ca4d5b42204290d2ab41c068362946098a69a4e78ee73033dcc232e828172f9.png",
+          "sha256": "7ca4d5b42204290d2ab41c068362946098a69a4e78ee73033dcc232e828172f9",
+          "displayWidthPx": 256,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ מקביל ל־$CD$"
+        }
+      ]
+    },
+    "7": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צומת — כמה זוגות קווים מאונכים נראים באיור?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dd6e8437b59279a8284ca88b756de4247f54bdc3a23d8deda685b56cfef60dfc.png",
+          "sha256": "dd6e8437b59279a8284ca88b756de4247f54bdc3a23d8deda685b56cfef60dfc",
+          "displayWidthPx": 268,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "8": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השוואה — איזה איור מציג קווים שנפגשים אך אינם מאונכים: $A$ או $B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/df9595fa3fdf0e959fd9f02c6d9ccc9a508be4fdaed10ec69340bfee61968958.png",
+          "sha256": "df9595fa3fdf0e959fd9f02c6d9ccc9a508be4fdaed10ec69340bfee61968958",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "9": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "איתור טעות — תלמיד טען שכל שני קווים שנחתכים הם מאונכים. הפריכו בעזרת האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/445e29887941028c83ea258124a5c5d923205222df4f6e8d44de7d13db8893cf.png",
+          "sha256": "445e29887941028c83ea258124a5c5d923205222df4f6e8d44de7d13db8893cf",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "10": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סימנים חזותיים — איזה זוג צלעות במלבן אינו נפגש גם בהמשך: $AB$ ו־$CD$ או $AB$ ו־$BC$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6fc489baaf557851217f868b3fc2b1f32a920e7970802a21c9b34edab1dd2a86.png",
+          "sha256": "6fc489baaf557851217f868b3fc2b1f32a920e7970802a21c9b34edab1dd2a86",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ ו־$CD$"
+        }
+      ]
+    },
+    "11": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מסלולים — במפת הרחובות, אילו רחובות מקבילים ואילו מאונכים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3e400e62e9fc0111c7f28863542c1d3732c1206032c13d210bb26b0872d28017.png",
+          "sha256": "3e400e62e9fc0111c7f28863542c1d3732c1206032c13d210bb26b0872d28017",
+          "displayWidthPx": 289,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A–B$ מקבילים; $C$ מאונך לשניהם"
+        }
+      ]
+    },
+    "12": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ ספירה — כמה זוגות צלעות מקבילות יש במקבילית $ABCD$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1b1c335bbeab5e3620f0034897ebb1af67a28d8a43529d6b28fb613a25ce0c5f.png",
+          "sha256": "1b1c335bbeab5e3620f0034897ebb1af67a28d8a43529d6b28fb613a25ce0c5f",
+          "displayWidthPx": 251,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$"
+        }
+      ]
+    },
+    "13": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "ספירה — כמה זוגות צלעות מאונכות יש במלבן $ABCD$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868.png",
+          "sha256": "bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "14": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השוואת צורות — איזו צורה מכילה יותר זוגות מאונכים: מלבן או מקבילית נטויה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b5c5e5ac6d25002f2ddc323ecd89d9919b21f0d15d819580004b15258a9241dd.png",
+          "sha256": "b5c5e5ac6d25002f2ddc323ecd89d9919b21f0d15d819580004b15258a9241dd",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מלבן"
+        }
+      ]
+    },
+    "15": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השלמת קו — איזה מן הקווים $B$ או $C$ צריך לבחור כדי שיהיה מקביל ל־$A$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f9547ce869242013eddb2a84dbf55bc0d9d164a745f582ca1a568b55daf4a3b0.png",
+          "sha256": "f9547ce869242013eddb2a84dbf55bc0d9d164a745f582ca1a568b55daf4a3b0",
+          "displayWidthPx": 288,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "16": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "איתור טעות — תלמיד בחר קווים שנראים כמעט מקבילים. מדוע האיור מוכיח שאינם?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/fd4aae217d9babe23962b5e3795f521ada0c4d80b253e0c0531af2470af1ad5f.png",
+          "sha256": "fd4aae217d9babe23962b5e3795f521ada0c4d80b253e0c0531af2470af1ad5f",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הם נפגשים בהמשך"
+        }
+      ]
+    },
+    "17": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שרשרת יחסים — אם $A$ מקביל ל־$B$ ו־$C$ מאונך ל־$A$, מה היחס בין $C$ ל־$B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a5a216b3772e95265cb5f7efa5e1ace38c289dc3a843eaa4f05570a6ac18c88e.png",
+          "sha256": "a5a216b3772e95265cb5f7efa5e1ace38c289dc3a843eaa4f05570a6ac18c88e",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מאונך"
+        }
+      ]
+    },
+    "18": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מיון מרובעים — מיינו את הצורות לפי מספר זוגות צלעות מקבילות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/09d73c6a8be2bf41571faa78c5ceafb81dfd368a0a1fcea9c36f065c5ae82adf.png",
+          "sha256": "09d73c6a8be2bf41571faa78c5ceafb81dfd368a0a1fcea9c36f065c5ae82adf",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A: 2; B: 1; C: 2$"
+        }
+      ]
+    },
+    "19": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "תכנון — איזה קו נוסף יש להשלים כדי ליצור מלבן מן שלוש הצלעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/99d60e9e7292b79594dd6e62cc0efe964da5c846fd4b0200c070ba07816aef5b.png",
+          "sha256": "99d60e9e7292b79594dd6e62cc0efe964da5c846fd4b0200c070ba07816aef5b",
+          "displayWidthPx": 223,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "קו מקביל לצלע העליונה ומאונך לצלעות הצד"
+        }
+      ]
+    },
+    "20": {
+      "id": "2dd7240572dc41e3a320d6ab258c53aa:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "מקבילים ומאונכים בצורות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ נימוק — האם שני קווים המאונכים לאותו קו חייבים להיות מקבילים? נמקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d61430b7861ff3eec065c0c1b0e9addea15acf6aa215d1b516e6fdcdada61119.png",
+          "sha256": "d61430b7861ff3eec065c0c1b0e9addea15acf6aa215d1b516e6fdcdada61119",
+          "displayWidthPx": 307,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן, אם אלה שני ישרים שונים באותו מישור. שניהם מאונכים לאותו ישר, ולכן כיוונם זהה והם אינם נפגשים."
+        }
+      ]
+    }
+  }
+}

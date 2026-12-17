@@ -53,3 +53,7 @@ public/teachers/answers/
 # Rebuilt from the tracked per-PDF context JSON and original figure JPEGs.
 src/generated/section-asset-packs.json
 public/noam-ai/section-packs/
+
+# Rebuilt from the checked teacher Word PNGs.
+src/generated/teacher-word-figure-packs.json
+public/teachers/word-packs/

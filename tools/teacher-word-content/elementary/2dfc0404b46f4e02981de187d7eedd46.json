@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "ae5920fb44d723e31fc1533cc56ed1ee770f9b6e94ec3f059855b174a66457e3",
+  "answerSourceSha256": "ae5920fb44d723e31fc1533cc56ed1ee770f9b6e94ec3f059855b174a66457e3",
+  "questions": {
+    "1": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שטח — מלבן באורך $6$ ס״מ וברוחב $4$ ס״מ. חשבו שטח.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/62090741361db5730a537238d4f2f57454bc06999d39569e98c0155de06a9391.png",
+          "sha256": "62090741361db5730a537238d4f2f57454bc06999d39569e98c0155de06a9391",
+          "displayWidthPx": 258,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$ סמ״ר"
+        }
+      ]
+    },
+    "2": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "היקף — מלבן באורך $8$ ס״מ וברוחב $3$ ס״מ. חשבו היקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bd2c82e0c6e70dca2570e873d31b6ec27ab2f74222dd05795c5e774228db2b30.png",
+          "sha256": "bd2c82e0c6e70dca2570e873d31b6ec27ab2f74222dd05795c5e774228db2b30",
+          "displayWidthPx": 270,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$22$ ס״מ"
+        }
+      ]
+    },
+    "3": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שטח — מלבן באורך $5$ ס״מ וברוחב $5$ ס״מ. חשבו שטח.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4d3381c5e71aed9574ed895eed5febc3a117249a51acbb02367ca0827ea448ba.png",
+          "sha256": "4d3381c5e71aed9574ed895eed5febc3a117249a51acbb02367ca0827ea448ba",
+          "displayWidthPx": 182,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$25$ סמ״ר"
+        }
+      ]
+    },
+    "4": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ היקף — מלבן באורך $9$ ס״מ וברוחב $2$ ס״מ. חשבו היקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/647bc5e3e1a85678840c73d4bbcb677fdb51be7c596d7d04271e07fd084667db.png",
+          "sha256": "647bc5e3e1a85678840c73d4bbcb677fdb51be7c596d7d04271e07fd084667db",
+          "displayWidthPx": 276,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$22$ ס״מ"
+        }
+      ]
+    },
+    "5": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שטח והיקף — חשבו שטח והיקף של המלבן $7$ על $5$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/738cbed76b7472191f281c8a707c1935bc41f8346eb8a8070c5a9a54b11f697a.png",
+          "sha256": "738cbed76b7472191f281c8a707c1935bc41f8346eb8a8070c5a9a54b11f697a",
+          "displayWidthPx": 243,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$35$ סמ״ר; $24$ ס״מ"
+        }
+      ]
+    },
+    "6": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ריבוע — צלע ריבוע $6$ ס״מ. חשבו שטח והיקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/52490f01ffa996af0615092219114d5bbc23cf6d8dc3aff14cc2b25cae8af9bf.png",
+          "sha256": "52490f01ffa996af0615092219114d5bbc23cf6d8dc3aff14cc2b25cae8af9bf",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$36$ סמ״ר; $24$ ס״מ"
+        }
+      ]
+    },
+    "7": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צלע חסרה — שטח מלבן $24$ סמ״ר ורוחבו $4$ ס״מ. מה אורכו?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/642fb82c7c710ed6b2d1df438cdc0fca97f4ec460a74729b115d37d61395fdc8.png",
+          "sha256": "642fb82c7c710ed6b2d1df438cdc0fca97f4ec460a74729b115d37d61395fdc8",
+          "displayWidthPx": 258,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$ ס״מ"
+        }
+      ]
+    },
+    "8": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צלע חסרה — היקף מלבן $30$ ס״מ ואורכו $10$ ס״מ. מה רוחבו?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/76b191a17f7fd706078785e4a321be06ea09549b37e17aaf980adc5f06f411b9.png",
+          "sha256": "76b191a17f7fd706078785e4a321be06ea09549b37e17aaf980adc5f06f411b9",
+          "displayWidthPx": 276,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5$ ס״מ"
+        }
+      ]
+    },
+    "9": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איתור טעות — תלמיד חישב שטח מלבן $8$ על $5$ באמצעות $8+5$. תקנו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/cd1cac8129af11d0425c2d8dfaf980ecf29ff30de407629dbb147497beb1a907.png",
+          "sha256": "cd1cac8129af11d0425c2d8dfaf980ecf29ff30de407629dbb147497beb1a907",
+          "displayWidthPx": 270,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$ סמ״ר"
+        }
+      ]
+    },
+    "10": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השוואה — לאיזה מלבן שטח גדול יותר: $A$ או $B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/80a971e8b15462f57af673486eff53cac0ed2dd09bfd12af3f085a8804faf5e4.png",
+          "sha256": "80a971e8b15462f57af673486eff53cac0ed2dd09bfd12af3f085a8804faf5e4",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "11": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרגול — חשבו את השטח של מלבן $4$ על $3$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5f3c95b26f08ba6a26f99fa3ac2f35f39eb7accdd27d0c95e727f09558a4a39d.png",
+          "sha256": "5f3c95b26f08ba6a26f99fa3ac2f35f39eb7accdd27d0c95e727f09558a4a39d",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$12$ סמ״ר"
+        }
+      ]
+    },
+    "12": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ תרגול — חשבו את השטח של מלבן $7$ על $2$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/aeebaed751c6a6ead1520fec05e0cb9a3a6a9a0bbe15c2513520837e4a29c135.png",
+          "sha256": "aeebaed751c6a6ead1520fec05e0cb9a3a6a9a0bbe15c2513520837e4a29c135",
+          "displayWidthPx": 268,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$14$ סמ״ר"
+        }
+      ]
+    },
+    "13": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרגול — חשבו את השטח של מלבן $9$ על $4$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6991f0c38038be91583cf005764ed74cf62937aece21cae78f4596fe56ca7871.png",
+          "sha256": "6991f0c38038be91583cf005764ed74cf62937aece21cae78f4596fe56ca7871",
+          "displayWidthPx": 276,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$36$ סמ״ר"
+        }
+      ]
+    },
+    "14": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרגול — חשבו את השטח של מלבן $10$ על $5$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3815331f65030977f51383f1471e4eaafa3d19203a7dc1dbd7cc25dd1210977c.png",
+          "sha256": "3815331f65030977f51383f1471e4eaafa3d19203a7dc1dbd7cc25dd1210977c",
+          "displayWidthPx": 276,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$50$ סמ״ר"
+        }
+      ]
+    },
+    "15": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "היקף — חשבו היקף ריבוע שצלעו $8$ ס״מ.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/30adf19d5db86d0992fcaaaa0a92eab5b4a56ef742cfaf21e0d51724b710f0c2.png",
+          "sha256": "30adf19d5db86d0992fcaaaa0a92eab5b4a56ef742cfaf21e0d51724b710f0c2",
+          "displayWidthPx": 186,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$32$ ס״מ"
+        }
+      ]
+    },
+    "16": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מנייה — כמה משבצות במלבן?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/9b48ef6bb1f4e3c6983460f19d631c87ca0daf1b72f2d076571ee1cacb47d2f8.png",
+          "sha256": "9b48ef6bb1f4e3c6983460f19d631c87ca0daf1b72f2d076571ee1cacb47d2f8",
+          "displayWidthPx": 243,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$35$"
+        }
+      ]
+    },
+    "17": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — התבוננו במלבן: איזו יחידה מתאימה לשטח — ס״מ או סמ״ר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1a9f7502d8621577e35ea596f9881a4dea92f017050ee9f2a6c052f3bada9a6d.png",
+          "sha256": "1a9f7502d8621577e35ea596f9881a4dea92f017050ee9f2a6c052f3bada9a6d",
+          "displayWidthPx": 258,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "סמ״ר"
+        }
+      ]
+    },
+    "18": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — התבוננו במלבן: איזו יחידה מתאימה להיקף — ס״מ או סמ״ר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/68d2c3aa5aa03ad875ce00b7c8292cef13874f49b7d1f83caa2748982cc00272.png",
+          "sha256": "68d2c3aa5aa03ad875ce00b7c8292cef13874f49b7d1f83caa2748982cc00272",
+          "displayWidthPx": 231,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ס״מ"
+        }
+      ]
+    },
+    "19": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בעיה — גינה מלבנית $9$ מ׳ על $4$ מ׳. מה שטחה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0982d221ccec4e096d73fea5a57c876647f69e8f7b4144374f1614909eaab099.png",
+          "sha256": "0982d221ccec4e096d73fea5a57c876647f69e8f7b4144374f1614909eaab099",
+          "displayWidthPx": 276,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$36$ מ״ר"
+        }
+      ]
+    },
+    "20": {
+      "id": "2dfc0404b46f4e02981de187d7eedd46:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "שטח והיקף של מלבן וריבוע",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבר — הסבירו את ההבדל בין שטח להיקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c631dccdd4799d6bf2d7e04bcf6b292822d0773548a7fd5aa0c4ac79128883b7.png",
+          "sha256": "c631dccdd4799d6bf2d7e04bcf6b292822d0773548a7fd5aa0c4ac79128883b7",
+          "displayWidthPx": 258,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

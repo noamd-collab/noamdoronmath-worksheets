@@ -11,6 +11,13 @@ on:
       - 'docs/teacher-word-samples/**'
       - 'headless/astro-poc/scripts/lib/junior-word-sources.mjs'
       - 'headless/astro-poc/tests/teacher-word-junior.test.ts'
+      - 'headless/astro-poc/scripts/lib/teacher-word-transcriptions.mjs'
+      - 'headless/astro-poc/tests/teacher-word-transcriptions.test.ts'
+      - 'headless/astro-poc/src/lib/teacherWordSelection.ts'
+      - 'headless/astro-poc/src/data/teacher-pick-index.json'
+      - 'headless/astro-poc/public/teachers/teacher-catalog.json'
+      - 'headless/astro-poc/public/teachers/teacher-word-export.js'
+      - 'headless/astro-poc/public/teachers/word-figures/**'
       - 'headless/astro-poc/scripts/build-teacher-word-bank.mjs'
       - 'headless/astro-poc/scripts/lib/word-bank-artifact.mjs'
       - 'headless/astro-poc/tests/teacher-word-artifact.test.ts'
@@ -42,4 +49,8 @@ jobs:
       - name: Validate reviewed bank on the production runtime
         run: node headless/astro-poc/scripts/build-teacher-word-bank.mjs --check
       - name: Exercise compression portability and stale-content rejection
-        run: node --experimental-strip-types --test headless/astro-poc/tests/teacher-word-artifact.test.ts headless/astro-poc/tests/teacher-word-junior.test.ts
+        run: >-
+          node --experimental-strip-types --test
+          headless/astro-poc/tests/teacher-word-artifact.test.ts
+          headless/astro-poc/tests/teacher-word-junior.test.ts
+          headless/astro-poc/tests/teacher-word-transcriptions.test.ts

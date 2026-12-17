@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "04840bebedb6b4c43a3b9d13da182ff2d30a877e743ef9dc734260bbbe6c98aa",
+  "answerSourceSha256": "04840bebedb6b4c43a3b9d13da182ff2d30a877e743ef9dc734260bbbe6c98aa",
+  "questions": {
+    "1": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סימטריה שיקופית — האם שני חצאי הצורה משתקפים זה בזה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/727ab3b612c99f9ff88bd9ddfda90d919da3bcae46bcfffa5d4dfec26903d379.png",
+          "sha256": "727ab3b612c99f9ff88bd9ddfda90d919da3bcae46bcfffa5d4dfec26903d379",
+          "displayWidthPx": 235,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "2": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ציר סימטריה — איזה קו הוא ציר סימטריה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6e5a3cceda79c97b68e5d215aaf8fb84a008588dab1e097118970c9abab0a82d.png",
+          "sha256": "6e5a3cceda79c97b68e5d215aaf8fb84a008588dab1e097118970c9abab0a82d",
+          "displayWidthPx": 235,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הקו האדום"
+        }
+      ]
+    },
+    "3": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלמת שיקוף — איזה חלק יש להשלים בצד ימין?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ca4a9e6146c2b88310db9b0bddd3ac53736a2c22165928ad0ea72a9553d433e2.png",
+          "sha256": "ca4a9e6146c2b88310db9b0bddd3ac53736a2c22165928ad0ea72a9553d433e2",
+          "displayWidthPx": 122,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שיקוף של החלק השמאלי"
+        }
+      ]
+    },
+    "4": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ סימטריה סיבובית — כמה פעמים הצורה חופפת לעצמה בסיבוב מלא?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/94adacbe6c455332e6e08b70334b63a3d67436af8e8f52386d8cd7f8088741f2.png",
+          "sha256": "94adacbe6c455332e6e08b70334b63a3d67436af8e8f52386d8cd7f8088741f2",
+          "displayWidthPx": 164,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "5": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סיבוב — האם סיבוב חצי סיבוב מחזיר את הצורה למקומה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2b3fdce99430f4e4096e8270097930c68ef424fc88c583cba51b7a01260ca261.png",
+          "sha256": "2b3fdce99430f4e4096e8270097930c68ef424fc88c583cba51b7a01260ca261",
+          "displayWidthPx": 164,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "6": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שיקוף — איזו נקודה תהיה תמונת $A$ מעבר לציר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2a7d347b20c54f424ca81e47a352fa0e1864f670881bb41bee748e8c8da43730.png",
+          "sha256": "2a7d347b20c54f424ca81e47a352fa0e1864f670881bb41bee748e8c8da43730",
+          "displayWidthPx": 183,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "7": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מרחק לציר — האם נקודה ותמונתה נמצאות באותו מרחק מן הציר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/38c85ba25a5bd73ace22834d93b925c924db68b84ab6e41543f3000d055d9088.png",
+          "sha256": "38c85ba25a5bd73ace22834d93b925c924db68b84ab6e41543f3000d055d9088",
+          "displayWidthPx": 196,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "8": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מיון — איזו צורה $A–C$ חסרת ציר סימטריה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bf983d9cb1b28706e19fc31ce95808b266e48bf512b3bf8cf6302988b097b2b2.png",
+          "sha256": "bf983d9cb1b28706e19fc31ce95808b266e48bf512b3bf8cf6302988b097b2b2",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$C$"
+        }
+      ]
+    },
+    "9": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איתור טעות — תלמיד טען שכל קו שעובר במרכז הוא ציר סימטריה. הפריכו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868.png",
+          "sha256": "bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "10": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סיבוב או שיקוף — איזו פעולה מעבירה $A$ ל־$B$: שיקוף או סיבוב?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/992aebc03e01a38da0f8adca96f0611245e09e5da5b7508fdf14214eb5057068.png",
+          "sha256": "992aebc03e01a38da0f8adca96f0611245e09e5da5b7508fdf14214eb5057068",
+          "displayWidthPx": 235,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שיקוף"
+        }
+      ]
+    },
+    "11": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צירים — כמה צירי סימטריה יש לריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/58c009b0482d9f478161fd410f0d2a6d072721e6397802d40bcfca6eb971d77a.png",
+          "sha256": "58c009b0482d9f478161fd410f0d2a6d072721e6397802d40bcfca6eb971d77a",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "12": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ צירים — כמה צירי סימטריה יש למלבן שאינו ריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/baa6f5f7cc2ed9f5db6587e48ff8b23351eaac739fbf8c22574b7d97f03a4ae5.png",
+          "sha256": "baa6f5f7cc2ed9f5db6587e48ff8b23351eaac739fbf8c22574b7d97f03a4ae5",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$"
+        }
+      ]
+    },
+    "13": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צירים — כמה צירי סימטריה יש למשולש שווה־צלעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/34a01fb5b0d13280d4435d58afcd4663c98609723cd5877f7f3512f541def4da.png",
+          "sha256": "34a01fb5b0d13280d4435d58afcd4663c98609723cd5877f7f3512f541def4da",
+          "displayWidthPx": 238,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "14": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צירים — כמה צירי סימטריה יש למשולש שווה־שוקיים כללי?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0c51f584e2d5d3663f6bdd8f0b6039b63f000c9f7184532107f1df0366feeebe.png",
+          "sha256": "0c51f584e2d5d3663f6bdd8f0b6039b63f000c9f7184532107f1df0366feeebe",
+          "displayWidthPx": 227,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1$"
+        }
+      ]
+    },
+    "15": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלמה — השלימו את העותק החסר בסיבוב.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f26656c73c0fbcacb03a9ee78f710f034b12cdcb66502c665f1d152ed0798589.png",
+          "sha256": "f26656c73c0fbcacb03a9ee78f710f034b12cdcb66502c665f1d152ed0798589",
+          "displayWidthPx": 164,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "צורה רביעית"
+        }
+      ]
+    },
+    "16": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — איזו צורה חופפת לעצמה בחצי סיבוב: $A$ או $B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1f75a3547c6012d70bd8a9c059e772e978342e9a8f079fce3dda57a75474dc78.png",
+          "sha256": "1f75a3547c6012d70bd8a9c059e772e978342e9a8f079fce3dda57a75474dc78",
+          "displayWidthPx": 469,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$"
+        }
+      ]
+    },
+    "17": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שיקוף נקודה — נקודה $A$ במרחק $3$ משבצות מן הציר. מה מרחק תמונתה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/96a7385bb7495fc3007d2e0c134df542d272bd16deb8da0ea8295679f908edaa.png",
+          "sha256": "96a7385bb7495fc3007d2e0c134df542d272bd16deb8da0ea8295679f908edaa",
+          "displayWidthPx": 122,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "18": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מיון — מיינו $A–C$ לבעלי סימטריה שיקופית וללא.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/be67bd22afbd93a1b8b4428e85fe387e3da3566041bb9d330ac0a021b748c6e2.png",
+          "sha256": "be67bd22afbd93a1b8b4428e85fe387e3da3566041bb9d330ac0a021b748c6e2",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "בעלי: $A,B$; ללא: $C$"
+        }
+      ]
+    },
+    "19": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שרטוט — שרטטו ציר סימטריה במלבן.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d41f15c9a854f42509519c38f301bec9b03628221458fa12e118c0e7cf16e0c4.png",
+          "sha256": "d41f15c9a854f42509519c38f301bec9b03628221458fa12e118c0e7cf16e0c4",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שרטוט"
+        }
+      ]
+    },
+    "20": {
+      "id": "ba87adbaa6cf45d5bfe7580006620b0d:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "סימטריה שיקופית וסיבובית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבר — הסבירו כיצד בודקים אם קו הוא ציר סימטריה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/79bdd404fe10c4b22b6da75badd3265a5300125b9b4d224a1ff034e62263b790.png",
+          "sha256": "79bdd404fe10c4b22b6da75badd3265a5300125b9b4d224a1ff034e62263b790",
+          "displayWidthPx": 235,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

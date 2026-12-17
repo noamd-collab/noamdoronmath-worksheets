@@ -1,0 +1,534 @@
+{
+  "sourceSha256": "cbb4b6ac6be7c4775fcb244ecf2ffe94166ef5fb87881549ee810848c8b0f553",
+  "answerSourceSha256": "cbb4b6ac6be7c4775fcb244ecf2ffe94166ef5fb87881549ee810848c8b0f553",
+  "questions": {
+    "1": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לְדָנָה יֵשׁ 3 בַּלּוֹנִים, וּלְרוֹנִי יֵשׁ 1. כַּמָּה יֵשׁ\nלִשְׁתֵּיהֶן בְּיַחַד?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 + 1 = 4$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4e3cd6029f23639eb583ab95446b94f76ba2932648801da98ca775e1f164f1e7.png",
+          "sha256": "4e3cd6029f23639eb583ab95446b94f76ba2932648801da98ca775e1f164f1e7",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עַל הַדַּף צֻיְּרוּ 4 כּוֹכָבִים, וְאַחַר כָּךְ צִיְּרוּ עוֹד 6.\nכַּמָּה צִיּוּרִים יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 + 6 = 10$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/62f22875d3e6b74d8533b12d408c9bd01b731901b2261f7bca453043b91315da.png",
+          "sha256": "62f22875d3e6b74d8533b12d408c9bd01b731901b2261f7bca453043b91315da",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עַל הָעֵץ יָשְׁבוּ 8 צִפּוֹרִים. 4 פָּרְחוּ. כַּמָּה צִפּוֹרִים נִשְׁאֲרוּ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 − 4 = 4$"
+        }
+      ]
+    },
+    "4": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּקֻּפְסָה הָיוּ 6 כַּדּוּרִים. הוֹצִיאוּ 3. כַּמָּה\nנִשְׁאֲרוּ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 − 3 = 3$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f2f7d06152a80b7904bd5431ddb3f64354418317283bad6494ba9a5698e4e8ae.png",
+          "sha256": "f2f7d06152a80b7904bd5431ddb3f64354418317283bad6494ba9a5698e4e8ae",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "5": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּקְּבוּצָה יֵשׁ 17 יְלָדִים. 9 מֵהֶם לוֹבְשִׁים חֻלְצָה כְּחֻלָּה. כַּמָּה אֵינָם לוֹבְשִׁים\nחֻלְצָה כְּחֻלָּה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$17 − 9 = 8$"
+        }
+      ]
+    },
+    "6": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּסַּל הָיוּ 7 תַּפּוּחִים. הוֹסִיפוּ עוֹד 3. כַּמָּה\nתַּפּוּחִים יֵשׁ עַכְשָׁו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7 + 3 = 10$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/cc8bc9aef7c6d72cca874a15776e7ccbfe6a4cc19c48df0aa7bbbffc0bb9be99.png",
+          "sha256": "cc8bc9aef7c6d72cca874a15776e7ccbfe6a4cc19c48df0aa7bbbffc0bb9be99",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "7": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לְדָנָה יֵשׁ 6 בַּלּוֹנִים, וּלְרוֹנִי יֵשׁ 1. כַּמָּה יֵשׁ\nלִשְׁתֵּיהֶן בְּיַחַד?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 + 1 = 7$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a41543c45f56cec24b55206ca775bbb5b80fa78f385f2645aeb0509f22aacfce.png",
+          "sha256": "a41543c45f56cec24b55206ca775bbb5b80fa78f385f2645aeb0509f22aacfce",
+          "displayWidthPx": 205,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עַל הַדַּף צֻיְּרוּ 4 כּוֹכָבִים, וְאַחַר כָּךְ צִיְּרוּ עוֹד 1.\n★\nכַּמָּה צִיּוּרִים יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 + 1 = 5$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8e8470e0485cb2fe3711847ed9399c3d31c0867e2e23e06fab89cd3afb3bef00.png",
+          "sha256": "8e8470e0485cb2fe3711847ed9399c3d31c0867e2e23e06fab89cd3afb3bef00",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "9": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עַל הָעֵץ יָשְׁבוּ 6 צִפּוֹרִים. 2 פָּרְחוּ. כַּמָּה צִפּוֹרִים נִשְׁאֲרוּ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 − 2 = 4$"
+        }
+      ]
+    },
+    "10": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּקֻּפְסָה הָיוּ 11 כַּדּוּרִים. הוֹצִיאוּ 3. כַּמָּה\nנִשְׁאֲרוּ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$11 − 3 = 8$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/adf05c311a9def5c2613735900c18fe0ce3747bcab5c9496b7017c6697691cbd.png",
+          "sha256": "adf05c311a9def5c2613735900c18fe0ce3747bcab5c9496b7017c6697691cbd",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "11": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּקְּבוּצָה יֵשׁ 17 יְלָדִים. 3 מֵהֶם לוֹבְשִׁים חֻלְצָה כְּחֻלָּה. כַּמָּה אֵינָם לוֹבְשִׁים\nחֻלְצָה כְּחֻלָּה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$17 − 3 = 14$"
+        }
+      ]
+    },
+    "12": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּסַּל הָיוּ 5 תַּפּוּחִים. הוֹסִיפוּ עוֹד 5. כַּמָּה\nתַּפּוּחִים יֵשׁ עַכְשָׁו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 + 5 = 10$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a0f684e688fdd82f1f1a9289a9f7d536e8f69b6d12a7674618df2785c901fe7c.png",
+          "sha256": "a0f684e688fdd82f1f1a9289a9f7d536e8f69b6d12a7674618df2785c901fe7c",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לְדָנָה יֵשׁ 4 בַּלּוֹנִים, וּלְרוֹנִי יֵשׁ 7. כַּמָּה יֵשׁ\nלִשְׁתֵּיהֶן בְּיַחַד?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 + 7 = 11$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/9ea6be5fb1c327005acceb323bb6b82015f145bee2f1952bc8e4a9dba5175ea8.png",
+          "sha256": "9ea6be5fb1c327005acceb323bb6b82015f145bee2f1952bc8e4a9dba5175ea8",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "14": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עַל הַדַּף צֻיְּרוּ 6 כּוֹכָבִים, וְאַחַר כָּךְ צִיְּרוּ עוֹד 5.\n★\nכַּמָּה צִיּוּרִים יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 + 5 = 11$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f5af2bcab80a2f3bae4adb2f508ec4c6ddee50e4391909f06b87b61f9bc27f1b.png",
+          "sha256": "f5af2bcab80a2f3bae4adb2f508ec4c6ddee50e4391909f06b87b61f9bc27f1b",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עַל הָעֵץ יָשְׁבוּ 12 צִפּוֹרִים. 10 פָּרְחוּ. כַּמָּה צִפּוֹרִים נִשְׁאֲרוּ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$12 − 10 = 2$"
+        }
+      ]
+    },
+    "16": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּקֻּפְסָה הָיוּ 13 כַּדּוּרִים. הוֹצִיאוּ 9. כַּמָּה\nנִשְׁאֲרוּ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$13 − 9 = 4$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2940efd628ecf8e2460277dd3ad2885dea6f535936089179026093af81202ddb.png",
+          "sha256": "2940efd628ecf8e2460277dd3ad2885dea6f535936089179026093af81202ddb",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּקְּבוּצָה יֵשׁ 14 יְלָדִים. 8 מֵהֶם לוֹבְשִׁים חֻלְצָה כְּחֻלָּה. כַּמָּה אֵינָם לוֹבְשִׁים\nחֻלְצָה כְּחֻלָּה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$14 − 8 = 6$"
+        }
+      ]
+    },
+    "18": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּסַּל הָיוּ 4 תַּפּוּחִים. הוֹסִיפוּ עוֹד 1. כַּמָּה\nתַּפּוּחִים יֵשׁ עַכְשָׁו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 + 1 = 5$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d565a94dde06a4085a9a3c5abe2ba641b33c77977caf9de71b900a56021afda7.png",
+          "sha256": "d565a94dde06a4085a9a3c5abe2ba641b33c77977caf9de71b900a56021afda7",
+          "displayWidthPx": 162,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לְדָנָה יֵשׁ 5 בַּלּוֹנִים, וּלְרוֹנִי יֵשׁ 3. כַּמָּה יֵשׁ\nלִשְׁתֵּיהֶן בְּיַחַד?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 + 3 = 8$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c65a35a6ac673147fcf1533da2d2aa15f76b6ce18b2c96bc491ff27ec305471c.png",
+          "sha256": "c65a35a6ac673147fcf1533da2d2aa15f76b6ce18b2c96bc491ff27ec305471c",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "20": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּחֲצַר הָיוּ 7 בַּלּוֹנִים. הוֹסִיפוּ 4 בַּלּוֹנִים, וְאַחַר\n★ כָּךְ הוֹרִידוּ 3. כַּמָּה בַּלּוֹנִים נִשְׁאֲרוּ? כִּתְבוּ שְׁנֵי\nתַּרְגִּילִים וּמִשְׁפַּט תְּשׁוּבָה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7 + 4 = 11$ ; $11 − 3 = 8$ ; 8"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6423840da49462149906ba3aad83a0b02c92c55b53b865ca3d25c48358c55163.png",
+          "sha256": "6423840da49462149906ba3aad83a0b02c92c55b53b865ca3d25c48358c55163",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438.png",
+          "sha256": "57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438",
+          "displayWidthPx": 274,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c.png",
+          "sha256": "980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "9e8d4d3e97f2412988e5f8fed4039d04:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "בעיות מילוליות פשוטות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 6 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f.png",
+          "sha256": "f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

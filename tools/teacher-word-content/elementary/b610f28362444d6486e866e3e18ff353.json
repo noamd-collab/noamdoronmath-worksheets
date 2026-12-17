@@ -1,0 +1,831 @@
+{
+  "sourceSha256": "437309192ca01e3b5a2c931d730b0e234b3992c4dbdedb1bc6de7cfeb6fc20c5",
+  "answerSourceSha256": "437309192ca01e3b5a2c931d730b0e234b3992c4dbdedb1bc6de7cfeb6fc20c5",
+  "questions": {
+    "1": {
+      "id": "b610f28362444d6486e866e3e18ff353:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל תַּפּוּחַ אֶחָד = פְּרִיט אֶחָד.\nהַפֵּרוֹת שֶׁבַּסַּל\nתַּפּוּחַ · בָּנָנָה · אֲגָס\nהִסְתַּכְּלוּ בַּדִּיאַגְרַמָּה שֶׁלְּמַעְלָה.\nכַּמָּה תַּפּוּחַ? ___ כַּמָּה בָּנָנָה? ___ כַּמָּה אֲגָס? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. 5; ב. 3; ג. 7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453.png",
+          "sha256": "f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453",
+          "displayWidthPx": 175,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9.png",
+          "sha256": "6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb.png",
+          "sha256": "49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb",
+          "displayWidthPx": 247,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "b610f28362444d6486e866e3e18ff353:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל תַּפּוּחַ אֶחָד = פְּרִיט אֶחָד.\nהַפֵּרוֹת שֶׁבַּסַּל\nתַּפּוּחַ · בָּנָנָה · אֲגָס\nמָה יֵשׁ הֲכִי הַרְבֵּה? ___\nוּמָה הֲכִי מְעַט? ___\nאֵיךְ יָדַעְתֶּם? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. אֲגָס; ב. בָּנָנָה; ג. סָפַרְתִּי אֶת הַסְּמָלִים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453.png",
+          "sha256": "f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453",
+          "displayWidthPx": 175,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9.png",
+          "sha256": "6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb.png",
+          "sha256": "49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb",
+          "displayWidthPx": 247,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "b610f28362444d6486e866e3e18ff353:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל תַּפּוּחַ אֶחָד = פְּרִיט אֶחָד.\nהַפֵּרוֹת שֶׁבַּסַּל\nתַּפּוּחַ · בָּנָנָה · אֲגָס\nהַעֲתִיקוּ אֶת הַמִּסְפָּרִים מִן הַדִּיאַגְרַמָּה לַטַּבְלָה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. 5; ב. 3; ג. 7; ד. 15"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "כַּמָּה",
+          "פְּרִי"
+        ],
+        "rows": [
+          [
+            "___",
+            "תַּפּוּחַ"
+          ],
+          [
+            "___",
+            "בָּנָנָה"
+          ],
+          [
+            "___",
+            "אֲגָס"
+          ],
+          [
+            "___",
+            "סַךְ הַכֹּל"
+          ]
+        ]
+      },
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453.png",
+          "sha256": "f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453",
+          "displayWidthPx": 175,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9.png",
+          "sha256": "6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb.png",
+          "sha256": "49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb",
+          "displayWidthPx": 247,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "4": {
+      "id": "b610f28362444d6486e866e3e18ff353:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל תַּפּוּחַ אֶחָד = פְּרִיט אֶחָד.\nהַפֵּרוֹת שֶׁבַּסַּל\nתַּפּוּחַ · בָּנָנָה · אֲגָס\n★ לְפִי הַדִּיאַגְרַמָּה:\nבְּכַמָּה יֵשׁ יוֹתֵר אֲגָס מֵבָּנָנָה? ___\nבְּכַמָּה יֵשׁ פָּחוֹת בָּנָנָה מֵתַּפּוּחַ? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. 4; ב. 2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453.png",
+          "sha256": "f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453",
+          "displayWidthPx": 175,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9.png",
+          "sha256": "6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb.png",
+          "sha256": "49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb",
+          "displayWidthPx": 247,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "5": {
+      "id": "b610f28362444d6486e866e3e18ff353:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל בַּלּוֹן אֶחָד = פְּרִיט אֶחָד.\nבַּכִּתָּה סָפְרוּ חַיּוֹת מַחְמָד: כֶּלֶב — 6, חָתוּל — 4, דָּג — 2.\nצַיְּרוּ בַּלּוֹן אֶחָד לְכָל חַיָּה:\nכֶּלֶב   ___\nחָתוּל   ___\nדָּג   ___\nכָּךְ זֶה נִרְאֶה:\nכֶּלֶב\nחָתוּל\nדָּג",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כֶּלֶב ־ 6 בַּלּוֹנִים; חָתוּל ־ 4 בַּלּוֹנִים; דָּג ־ 2 בַּלּוֹנִים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed.png",
+          "sha256": "791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed",
+          "displayWidthPx": 207,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15.png",
+          "sha256": "a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15",
+          "displayWidthPx": 134,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1.png",
+          "sha256": "bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1",
+          "displayWidthPx": 62,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "6": {
+      "id": "b610f28362444d6486e866e3e18ff353:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל בַּלּוֹן אֶחָד = פְּרִיט אֶחָד.\nבַּכִּתָּה סָפְרוּ חַיּוֹת מַחְמָד: כֶּלֶב — 6, חָתוּל — 4, דָּג — 2.\nצַיְּרוּ בַּלּוֹן אֶחָד לְכָל חַיָּה:\nכֶּלֶב   ___\nחָתוּל   ___\nדָּג   ___\nכָּךְ זֶה נִרְאֶה:\nכֶּלֶב\nחָתוּל\nדָּג\nבִּדְקוּ אֶת הַצִּיּוּר שֶׁלָּכֶם מוּל הַדִּיאַגְרַמָּה.\nכַּמָּה חַיּוֹת בְּסַךְ הַכֹּל? ___\nאֵיזוֹ חַיָּה הֲכִי נְפוֹצָה? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. 12; ב. כֶּלֶב"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed.png",
+          "sha256": "791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed",
+          "displayWidthPx": 207,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15.png",
+          "sha256": "a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15",
+          "displayWidthPx": 134,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1.png",
+          "sha256": "bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1",
+          "displayWidthPx": 62,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "7": {
+      "id": "b610f28362444d6486e866e3e18ff353:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל תַּפּוּחַ אֶחָד = פְּרִיט אֶחָד.\nהַפֵּרוֹת שֶׁבַּסַּל\nתַּפּוּחַ · בָּנָנָה · אֲגָס\n★ תַּלְמִיד סָפַר אֶת הָאֲגָס וְקּבֵּל 9, אֲבָל בַּדִּיאַגְרַמָּה יֵשׁ רַק 7.\nכַּמָּה הוּא סָפַר פַּעֲמַיִם? ___\nאֵיךְ אֶפְשָׁר לְהִמָּנַע מִזֶּה? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. 2; ב. לְסַמֵּן כָּל סֶמֶל שֶׁסָּפַרְתִּי"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453.png",
+          "sha256": "f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453",
+          "displayWidthPx": 175,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9.png",
+          "sha256": "6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb.png",
+          "sha256": "49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb",
+          "displayWidthPx": 247,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "b610f28362444d6486e866e3e18ff353:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל בַּלּוֹן אֶחָד = פְּרִיט אֶחָד.\nבַּכִּתָּה סָפְרוּ חַיּוֹת מַחְמָד: כֶּלֶב — 6, חָתוּל — 4, דָּג — 2.\nצַיְּרוּ בַּלּוֹן אֶחָד לְכָל חַיָּה:\nכֶּלֶב   ___\nחָתוּל   ___\nדָּג   ___\nכָּךְ זֶה נִרְאֶה:\nכֶּלֶב\nחָתוּל\nדָּג\n★ תַּלְמִידָה כָּתְבָה בַּטַּבְלָה: תַּפּוּחַ וּבָּנָנָה יַחַד — 8.\nהַאִם זֶה נָכוֹן? ___ אֲבָל מָה הַבְּעָיָה בַּטַּבְלָה? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. כֵּן; ב. אָסוּר לְעַרְבֵּב שְׁתֵּי קָטֵגוֹרְיוֹת"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed.png",
+          "sha256": "791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed",
+          "displayWidthPx": 207,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15.png",
+          "sha256": "a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15",
+          "displayWidthPx": 134,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1.png",
+          "sha256": "bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1",
+          "displayWidthPx": 62,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "9": {
+      "id": "b610f28362444d6486e866e3e18ff353:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל תַּפּוּחַ אֶחָד = פְּרִיט אֶחָד.\nהַפֵּרוֹת שֶׁבַּסַּל\nתַּפּוּחַ · בָּנָנָה · אֲגָס\n★ לְכָל מִשְׁפָּט סַמְּנוּ: עֻבְדָּה (רוֹאִים בַּדִּיאַגְרַמָּה) אוֹ הַשְׁעָרָה (רַק חוֹשְׁבִים).\nא. יֵשׁ 7 אֲגָס. ___\nב. כֻּלָּם אוֹהֲבִים אֲגָס. ___\nג. יֵשׁ יוֹתֵר תַּפּוּחַ מֵבָּנָנָה. ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. עֻבְדָּה; ב. הַשְׁעָרָה; ג. עֻבְדָּה"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453.png",
+          "sha256": "f7d8571130a0832c6db4fd16625d6aac7e10d120dbd53093f01c16fd58c7d453",
+          "displayWidthPx": 175,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9.png",
+          "sha256": "6d40c092d131514a27b5bf78d55f405c28181f73208aeb3f2bc8e76e31cd9bf9",
+          "displayWidthPx": 102,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb.png",
+          "sha256": "49876bd2e6f9b28c494ea9119aba8de70341e2fd21f2e03ae4d11dff7f8b17cb",
+          "displayWidthPx": 247,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "10": {
+      "id": "b610f28362444d6486e866e3e18ff353:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מִקְרָא: כָּל בַּלּוֹן אֶחָד = פְּרִיט אֶחָד.\nבַּכִּתָּה סָפְרוּ חַיּוֹת מַחְמָד: כֶּלֶב — 6, חָתוּל — 4, דָּג — 2.\nצַיְּרוּ בַּלּוֹן אֶחָד לְכָל חַיָּה:\nכֶּלֶב   ___\nחָתוּל   ___\nדָּג   ___\nכָּךְ זֶה נִרְאֶה:\nכֶּלֶב\nחָתוּל\nדָּג\nכִּתְבוּ עֻבְדָּה אַחַת שֶׁאֶפְשָׁר לִקְרֹא מִן הַדִּיאַגְרַמָּה שֶׁל חַיּוֹת הַמַּחְמָד.\nאֵיךְ אֶפְשָׁר לִבְדֹּק שֶׁזּוֹ עֻבְדָּה? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ייתכנו תשובות נוספות; סוֹפְרִים אֶת הַסְּמָלִים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed.png",
+          "sha256": "791f6d7740ef6bf8a8e641ff03bd13129d5d9300ca8a90dcfd7d91e5fe6713ed",
+          "displayWidthPx": 207,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15.png",
+          "sha256": "a800602fe8835c92857f85295536c35e306df7217389c79bcb8bba51b3f36d15",
+          "displayWidthPx": 134,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1.png",
+          "sha256": "bbe81125ad04943ebf492e8d0da06080153d4d20db1a542224e023e128a2f3f1",
+          "displayWidthPx": 62,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "11": {
+      "id": "b610f28362444d6486e866e3e18ff353:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מָה עוֹשִׂים קֹדֶם וּמָה אַחַר כָּךְ?\nמְמַיְּנִים — סוֹפְרִים — מְצַיְּרִים. כִּתְבוּ אֶת הַסֵּדֶר: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מְמַיְּנִים, סוֹפְרִים, מְצַיְּרִים"
+        }
+      ]
+    },
+    "12": {
+      "id": "b610f28362444d6486e866e3e18ff353:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַשְׁלִימוּ:\nא. כָּל סֶמֶל בַּדִּיאַגְרַמָּה מְיַצֵּג ___\nב. בְּכָל שׁוּרָה בַּטַּבְלָה יֵשׁ ___ אַחַת.\nג. עֻבְדָּה הִיא מַשֶּׁהוּ שֶׁ ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "א. פְּרִיט אֶחָד; ב. קָטֵגוֹרְיָה; ג. רוֹאִים בַּדִּיאַגְרַמָּה"
+        }
+      ]
+    },
+    "13": {
+      "id": "b610f28362444d6486e866e3e18ff353:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה סִימָנִים יֵשׁ בְּשׁוּרָה 3?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1d8a5205972abca07be13cae913d21a5f8517536b581c327efc2e1508203ea08.png",
+          "sha256": "1d8a5205972abca07be13cae913d21a5f8517536b581c327efc2e1508203ea08",
+          "displayWidthPx": 114,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/504557c4d29392c465f8f1518c4911862d87742eb7e94a3f46fb9dcab9f02e0e.png",
+          "sha256": "504557c4d29392c465f8f1518c4911862d87742eb7e94a3f46fb9dcab9f02e0e",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/d5a6f0e7e6acecdc77c8afb16ba412afc5ff87b801c0c4c9db6940328f936738.png",
+          "sha256": "d5a6f0e7e6acecdc77c8afb16ba412afc5ff87b801c0c4c9db6940328f936738",
+          "displayWidthPx": 95,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "14": {
+      "id": "b610f28362444d6486e866e3e18ff353:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה סִימָנִים יֵשׁ בְּסַךְ הַכֹּל בִּשְׁלּשׁ הַשּׁוּרוֹת?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "14"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1d8a5205972abca07be13cae913d21a5f8517536b581c327efc2e1508203ea08.png",
+          "sha256": "1d8a5205972abca07be13cae913d21a5f8517536b581c327efc2e1508203ea08",
+          "displayWidthPx": 114,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "b610f28362444d6486e866e3e18ff353:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בְּאֵיזוֹ שׁוּרָה יֵשׁ הַכַּמּוּת הַגְּדוֹלָה בְּיוֹתֵר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/504557c4d29392c465f8f1518c4911862d87742eb7e94a3f46fb9dcab9f02e0e.png",
+          "sha256": "504557c4d29392c465f8f1518c4911862d87742eb7e94a3f46fb9dcab9f02e0e",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "16": {
+      "id": "b610f28362444d6486e866e3e18ff353:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה סִימָנִים יֵשׁ בְּשׁוּרָה 3?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d5a6f0e7e6acecdc77c8afb16ba412afc5ff87b801c0c4c9db6940328f936738.png",
+          "sha256": "d5a6f0e7e6acecdc77c8afb16ba412afc5ff87b801c0c4c9db6940328f936738",
+          "displayWidthPx": 95,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "b610f28362444d6486e866e3e18ff353:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה סִימָנִים יֵשׁ בְּסַךְ הַכֹּל בִּשְׁלּשׁ הַשּׁוּרוֹת?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bb5f30b86b7a45c738f333be43afd9637479f2a495d7244dcf093652fc6326ea.png",
+          "sha256": "bb5f30b86b7a45c738f333be43afd9637479f2a495d7244dcf093652fc6326ea",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "18": {
+      "id": "b610f28362444d6486e866e3e18ff353:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בְּאֵיזוֹ שׁוּרָה יֵשׁ הַכַּמּוּת הַגְּדוֹלָה בְּיוֹתֵר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5c698fabcde1727f5cf51d040d0b0c0b742936a4c6902223dd344b1c5d56d74f.png",
+          "sha256": "5c698fabcde1727f5cf51d040d0b0c0b742936a4c6902223dd344b1c5d56d74f",
+          "displayWidthPx": 95,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "b610f28362444d6486e866e3e18ff353:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה סִימָנִים יֵשׁ בְּשׁוּרָה 3?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bb5f30b86b7a45c738f333be43afd9637479f2a495d7244dcf093652fc6326ea.png",
+          "sha256": "bb5f30b86b7a45c738f333be43afd9637479f2a495d7244dcf093652fc6326ea",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/5c698fabcde1727f5cf51d040d0b0c0b742936a4c6902223dd344b1c5d56d74f.png",
+          "sha256": "5c698fabcde1727f5cf51d040d0b0c0b742936a4c6902223dd344b1c5d56d74f",
+          "displayWidthPx": 95,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/4a73f2d0a79e1a1ae63a882cae15103c950f5a2a64580d4aafc2be79578ec277.png",
+          "sha256": "4a73f2d0a79e1a1ae63a882cae15103c950f5a2a64580d4aafc2be79578ec277",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "20": {
+      "id": "b610f28362444d6486e866e3e18ff353:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַבְּרוּ שְׁאֵלָה אַחַת שֶׁאֶפְשָׁר לַעֲנוֹת עָלֶיהָ לְפִי\nהַתַּרְשִׁים, וְכִתְבוּ גַּם אֶת הַתְּשׁוּבָה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שְׁאֵלָה וּתְשׁוּבָה"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4a73f2d0a79e1a1ae63a882cae15103c950f5a2a64580d4aafc2be79578ec277.png",
+          "sha256": "4a73f2d0a79e1a1ae63a882cae15103c950f5a2a64580d4aafc2be79578ec277",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "b610f28362444d6486e866e3e18ff353:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dead2eb78c9d9389ffbe3d1beec79560adb2adc9db96b1581937aa4eff52b68e.png",
+          "sha256": "dead2eb78c9d9389ffbe3d1beec79560adb2adc9db96b1581937aa4eff52b68e",
+          "displayWidthPx": 274,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "b610f28362444d6486e866e3e18ff353:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3fc0e53055813f551085c3917b8ef9d4370b646b7809252dd2a8de35b8737432.png",
+          "sha256": "3fc0e53055813f551085c3917b8ef9d4370b646b7809252dd2a8de35b8737432",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "b610f28362444d6486e866e3e18ff353:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/504a094af7eae12c38fe7d9c608ef0e17e931c72ea9da3c1cef0c459a85c10f5.png",
+          "sha256": "504a094af7eae12c38fe7d9c608ef0e17e931c72ea9da3c1cef0c459a85c10f5",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "b610f28362444d6486e866e3e18ff353:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 6 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/316525f87da2ae43f4207102e949d0614f1d828f2490f7e2ab3cab5efcfe407a.png",
+          "sha256": "316525f87da2ae43f4207102e949d0614f1d828f2490f7e2ab3cab5efcfe407a",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "25": {
+      "id": "b610f28362444d6486e866e3e18ff353:25",
+      "grade": 1,
+      "q": 25,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הִסְתַּכְּלוּ בַּתַּרְשִׁים אֵיזוֹ עַמּוּדָה הִיא\nהַגְּבוֹהָה בְּיוֹתֵר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/55ecc60931dcdef957af0246a5d6d33f88a550d25c9530feb476356b92cf0438.png",
+          "sha256": "55ecc60931dcdef957af0246a5d6d33f88a550d25c9530feb476356b92cf0438",
+          "displayWidthPx": 268,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "26": {
+      "id": "b610f28362444d6486e866e3e18ff353:26",
+      "grade": 1,
+      "q": 26,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "10"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e5d3bbbb5440834be3319a881baef315de3149ff5eb7e2fb4f9b457ab21fbb49.png",
+          "sha256": "e5d3bbbb5440834be3319a881baef315de3149ff5eb7e2fb4f9b457ab21fbb49",
+          "displayWidthPx": 314,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "27": {
+      "id": "b610f28362444d6486e866e3e18ff353:27",
+      "grade": 1,
+      "q": 27,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַבְּרוּ אֶת שְׁלּשֶׁת הַנְּתוּנִים בַּתַּרְשִׁים כַּמָּה\nפְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6744577abc7d4d144d647be9edb3a37a750fa3538e2c79494904fffbd838bfe2.png",
+          "sha256": "6744577abc7d4d144d647be9edb3a37a750fa3538e2c79494904fffbd838bfe2",
+          "displayWidthPx": 268,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "28": {
+      "id": "b610f28362444d6486e866e3e18ff353:28",
+      "grade": 1,
+      "q": 28,
+      "topic": "נתונים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּתַּרְשִׁים, בְּכַמָּה עַמּוּדָה 2 גְּבוֹהָה\nמֵעַמּוּדָה 1?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8309c415e52d43d96540a28b438687cb736c0a2f9c45ade7885b434c2af50459.png",
+          "sha256": "8309c415e52d43d96540a28b438687cb736c0a2f9c45ade7885b434c2af50459",
+          "displayWidthPx": 275,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

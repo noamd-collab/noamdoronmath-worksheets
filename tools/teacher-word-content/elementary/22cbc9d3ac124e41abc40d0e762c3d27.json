@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "b0d783a49000772243fae1b2256ce01ea6df6b52302a11d579480b4b1875df52",
+  "answerSourceSha256": "b0d783a49000772243fae1b2256ce01ea6df6b52302a11d579480b4b1875df52",
+  "questions": {
+    "1": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:1",
+      "q": 1,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{1}{2}$ מתוך $20$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$10$"
+        }
+      ]
+    },
+    "2": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:2",
+      "q": 2,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{3}{5}$ מתוך $30$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$18$"
+        }
+      ]
+    },
+    "3": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:3",
+      "q": 3,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{2}{3}$ מתוך $42$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/115d5e3ae0b33791d318ba96dcb3a333e79fdd8048b3f39a9c7a8edfc2feac2c.png",
+          "sha256": "115d5e3ae0b33791d318ba96dcb3a333e79fdd8048b3f39a9c7a8edfc2feac2c",
+          "displayWidthPx": 256,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$28$"
+        }
+      ]
+    },
+    "4": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:4",
+      "q": 4,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{5}{7}$ מתוך $56$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$"
+        }
+      ]
+    },
+    "5": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:5",
+      "q": 5,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{2}{3}$ מתוך $27$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$18$"
+        }
+      ]
+    },
+    "6": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:6",
+      "q": 6,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{1}{4}$ מתוך $40$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$10$"
+        }
+      ]
+    },
+    "7": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:7",
+      "q": 7,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו $\\f{4}{5}$ מתוך $55$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/447e09c37c1ac0578802030efc9d5aa2daf133515af62d80e0e9c496d88ee06c.png",
+          "sha256": "447e09c37c1ac0578802030efc9d5aa2daf133515af62d80e0e9c496d88ee06c",
+          "displayWidthPx": 258,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$44$"
+        }
+      ]
+    },
+    "8": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:8",
+      "q": 8,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מצאו $\\f{2}{3}$ מתוך $72$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$48$"
+        }
+      ]
+    },
+    "9": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:9",
+      "q": 9,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אם $\\f{1}{7}$ מן הכמות הוא $13$, מהי הכמות השלמה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$91$"
+        }
+      ]
+    },
+    "10": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:10",
+      "q": 10,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אם $\\f{1}{3}$ מן הכמות הוא $14$, מהי הכמות השלמה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$42$"
+        }
+      ]
+    },
+    "11": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:11",
+      "q": 11,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אם $\\f{1}{4}$ מן הכמות הוא $15$, מהי הכמות השלמה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4f6cc143c5095e6d66aaba2c4aa0a469ac192368f6c20df4199112566ba36b4c.png",
+          "sha256": "4f6cc143c5095e6d66aaba2c4aa0a469ac192368f6c20df4199112566ba36b4c",
+          "displayWidthPx": 258,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$60$"
+        }
+      ]
+    },
+    "12": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:12",
+      "q": 12,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אם $\\f{1}{5}$ מן הכמות הוא $16$, מהי הכמות השלמה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$80$"
+        }
+      ]
+    },
+    "13": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:13",
+      "q": 13,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בקופסה $102$ פריטים. $\\f{2}{3}$ מהם חולקו. כמה נשארו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$34$"
+        }
+      ]
+    },
+    "14": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:14",
+      "q": 14,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ בקופסה $126$ פריטים. $\\f{3}{7}$ מהם חולקו. כמה נשארו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$72$"
+        }
+      ]
+    },
+    "15": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:15",
+      "q": 15,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בקופסה $57$ פריטים. $\\f{2}{3}$ מהם חולקו. כמה נשארו?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/65f1d04ab1a9a5a2c09c988c24ebad91686d044ad0d8a6ba8056a0248aceac6a.png",
+          "sha256": "65f1d04ab1a9a5a2c09c988c24ebad91686d044ad0d8a6ba8056a0248aceac6a",
+          "displayWidthPx": 250,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$19$"
+        }
+      ]
+    },
+    "16": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:16",
+      "q": 16,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מה גדול יותר: $\\f{1}{2}$ מתוך $30$ או $\\f{1}{3}$ מתוך $48$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שליש מתוך $48$"
+        }
+      ]
+    },
+    "17": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:17",
+      "q": 17,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "רוני טענה שכפל בכמות שברית תמיד מגדיל את המספר. בדקו את $\\f{1}{2}$ מתוך $18$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$9$; נימוק"
+        }
+      ]
+    },
+    "18": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:18",
+      "q": 18,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כתבו בעיה מילולית שהתשובה בה היא $\\f{3}{5}$ מתוך $25$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$15$"
+        }
+      ]
+    },
+    "19": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:19",
+      "q": 19,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו: $\\f{2}{7}$ מתוך ___ שווה $8$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$28$"
+        }
+      ]
+    },
+    "20": {
+      "id": "22cbc9d3ac124e41abc40d0e762c3d27:20",
+      "q": 20,
+      "grade": 5,
+      "topic": "חלק מכמות",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבירו שתי דרכים למצוא $\\f{3}{4}$ מתוך כמות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

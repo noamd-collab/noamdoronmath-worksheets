@@ -3423,7 +3423,7 @@ async function prepareWordDownload(job) {
       }
       throw new Error('WORD_REQUEST');
     }
-    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261217-word-rtl');
+    const { createTeacherDocx, loadWordFigure } = await import('./teacher-word-export.js?v=20261217-word-elementary');
     if (signal.aborted) throw signal.reason;
     const questions = result.questions.map((question) => {
       const meta = byPdf.get(String(question.id).split(':')[0]);

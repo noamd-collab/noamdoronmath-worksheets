@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "22f55420444cfeea4e316b47afa391c161ac995214b1de2543c358ee362d493c",
+  "answerSourceSha256": "22f55420444cfeea4e316b47afa391c161ac995214b1de2543c358ee362d493c",
+  "questions": {
+    "1": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַשְׁבוּ — בְּלִי מַעֲבַר עֶשֶׂר:\n$19 − 7 = ___$   $15 − 2 = ___$\n$17 − 3 = ___$   $18 − 4 = ___$\n$14 − 2 = ___$   $16 − 5 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "13 ; 14 ; 11 ; 12 ; 14 ; 12"
+        }
+      ]
+    },
+    "2": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מַחְקוּ 4 עִגּוּלִים וְכִתְבוּ כַּמָה נִשְׁאֲרוּ:\n$17 − 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$17 − 4 = 13$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7a46172d77faaa27f6c19ffaabd2a3a588a4e4a6c732f599ce1209edb48187df.png",
+          "sha256": "7a46172d77faaa27f6c19ffaabd2a3a588a4e4a6c732f599ce1209edb48187df",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הָיוּ 14 סְפָרִים עַל הַמַּדָּף. הוֹרַדְנוּ 3 סְפָרִים. כַּמָה סְפָרִים נִשְׁאֲרוּ?\n$14 − 3 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$14 − 3 = 11$"
+        }
+      ]
+    },
+    "4": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַשְׁבוּ דֶּרֶךְ הַ-10:\n$13 − 5 = ___$\nרִאשׁוֹנִית — אֶל הַ-10: $13 − 3 = 10$\nפִּרְקוּ אֶת הַ-5: $5 = 3 + ___$\nחִסְּרוּ: $10 − ___ = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3 ; 2 ; 8 — $13 − 5 = 8$"
+        }
+      ]
+    },
+    "5": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "וְעוֹד אֶחָד:\n$12 − 4 = ___$\nרִאשׁוֹנִית — אֶל הַ-10: $12 − 2 = 10$\nפִּרְקוּ אֶת הַ-4: $4 = 2 + ___$\nחִסְּרוּ: $10 − ___ = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2 ; 2 ; 8 — $12 − 4 = 8$"
+        }
+      ]
+    },
+    "6": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָה צָרִיךְ לְהוֹסִיף לְ-9 כְּדֵי לְהַגִּיעַ לְ-16? זֶה כְּמוֹ לְחַשֵּׁב $9 − 16$!\n$9 + ___ = 16$ $16 − 9 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7 ; 7"
+        }
+      ]
+    },
+    "7": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַתְחִילוּ בִּמְסְפָּר 15 וְקַפְּצוּ 4 קְפִיצוֹת אֲחוֹרָה עַל הַיָּשָׁר:\n$15 − 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$15 − 4 = 11$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7bcd4c14d92e231509d22f2d4bbc277aba88092cc65f21481348c47664a73028.png",
+          "sha256": "7bcd4c14d92e231509d22f2d4bbc277aba88092cc65f21481348c47664a73028",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אִם $9 + 7 = 16$ — אָז הַשְׁלִימוּ:\n$16 − 7 = ___$ $16 − 9 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9 ; 7"
+        }
+      ]
+    },
+    "9": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מַה יָּצָא מִן הַמְּכוֹנָה?\n$14 → −4 → ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "10"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/89ded2aefb1e0b23a1eefcfc0e578649588cee564b09af4622ca12c0f09fb82a.png",
+          "sha256": "89ded2aefb1e0b23a1eefcfc0e578649588cee564b09af4622ca12c0f09fb82a",
+          "displayWidthPx": 283,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "10": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ רוֹנִי חִשַּׁב: $14 − 6 = 9$. הַאִם הוּא צָדַק? בָּדְקוּ דֶּרֶךְ הַ-10:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא; $14 − 6 = 8$"
+        }
+      ]
+    },
+    "11": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ בַּתַּרְגִּיל $12 − 5$ פִּרַקְנוּ אֶת הַ-5 לְ-$2 + 3$. לָמָּה דַּוְקָה 2? הַסְבִּירוּ:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נִמּוּק ($12 − 2 = 10$, וְאָז $10 − 3 = 7$)"
+        }
+      ]
+    },
+    "12": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַתְחִילוּ ב־18 וּקְפְצוּ 9 קְפִיצוֹת לְאָחוֹר. לְאֵיזֶה\nמִסְפָּר הִגַּעְתֶּם?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/512759072eb768c556a253451b1130d8fcc3a2e5a905c9cd0ea03bc1bbcdb91c.png",
+          "sha256": "512759072eb768c556a253451b1130d8fcc3a2e5a905c9cd0ea03bc1bbcdb91c",
+          "displayWidthPx": 206,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַשְּבוּ: $19 − 5 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "14"
+        }
+      ]
+    },
+    "14": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַתְחִילוּ ב־5 וּקְפְצוּ 4 קְפִיצוֹת לְאָחוֹר. לְאֵיזֶה\nמִסְפָּר הִגַּעְתֶּם?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4bd23fbb826e20149fafada7310595fe72aee835d4a3c2863f2a7ac280bf3fb9.png",
+          "sha256": "4bd23fbb826e20149fafada7310595fe72aee835d4a3c2863f2a7ac280bf3fb9",
+          "displayWidthPx": 203,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַשְּבוּ: $18 − 6 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12"
+        }
+      ]
+    },
+    "16": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַתְחִילוּ ב־5 וּקְפְצוּ 1 קְפִיצוֹת לְאָחוֹר. לְאֵיזֶה\nמִסְפָּר הִגַּעְתֶּם?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8a0f94b89e18eadf36f900c9ce6b177de393d7959e178382ab4251cf9d29c9c3.png",
+          "sha256": "8a0f94b89e18eadf36f900c9ce6b177de393d7959e178382ab4251cf9d29c9c3",
+          "displayWidthPx": 203,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַשְּבוּ: $13 − 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ]
+    },
+    "18": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַתְחִילוּ ב־19 וּקְפְצוּ 14 קְפִיצוֹת לְאָחוֹר.\nלְאֵיזֶה מִסְפָּר הִגַּעְתֶּם?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "5"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/134f92cdba00303b4472e2c55446d004f62c74e91dba8b472d522b352bfc3171.png",
+          "sha256": "134f92cdba00303b4472e2c55446d004f62c74e91dba8b472d522b352bfc3171",
+          "displayWidthPx": 206,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חַשְּבוּ: $18 − 17 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1"
+        }
+      ]
+    },
+    "20": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "דָּנִי אָמַר: $20 − 17 = 4$. הַאִם הוּא צָדַק?\nתַּקְּנוּ וְהַסְבִּירוּ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא; $20 − 17 = 3$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1261a86d7a920d7ea0e17e49ceea664b8d3c263a086fb96001d0f34412f51921.png",
+          "sha256": "1261a86d7a920d7ea0e17e49ceea664b8d3c263a086fb96001d0f34412f51921",
+          "displayWidthPx": 214,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438.png",
+          "sha256": "57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438",
+          "displayWidthPx": 274,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2edc18e964050e592b178db17c451a424e91548ccf90684fd3ecd2914e1edee8.png",
+          "sha256": "2edc18e964050e592b178db17c451a424e91548ccf90684fd3ecd2914e1edee8",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "0d6aa328c2e74cc798ae04eb9c6301cf:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "חיסור בתחום 20",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 6 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f.png",
+          "sha256": "f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

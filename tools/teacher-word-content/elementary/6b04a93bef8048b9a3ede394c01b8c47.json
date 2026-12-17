@@ -1,0 +1,580 @@
+{
+  "sourceSha256": "7722fec9a9e2fd250601c2e90dbe344d8ae7ab081070f3065bd21d29dd2cb82c",
+  "answerSourceSha256": "7722fec9a9e2fd250601c2e90dbe344d8ae7ab081070f3065bd21d29dd2cb82c",
+  "questions": {
+    "1": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "רַק קְבוּצוֹת שָׁווֹת מַתְאִימוֹת לְחִבּוּר חוֹזֵר! הַקִיפוּ אֶת הַסִּידּוּר שֶׁבּוֹ הַקְּבוּצוֹת\nשָׁווֹת:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הַסִּידּוּר הָרִאשׁוֹן (3 בְּכָל אַחַת)"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0d15635b0e8cf203e098b633c5fcc3be9974a62e0b45795f2e888d4a564ac9a1.png",
+          "sha256": "0d15635b0e8cf203e098b633c5fcc3be9974a62e0b45795f2e888d4a564ac9a1",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/7650c4b7fd26e3b736dac0094382df1f62f6851a684644938c121972537b58d5.png",
+          "sha256": "7650c4b7fd26e3b736dac0094382df1f62f6851a684644938c121972537b58d5",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הִסְתַּכְּלוּ בַּדָּגִים:\nכַּמָּה קְבוּצוֹת? ___ · כַּמָּה בְּכָל אַחַת? ___\n$4 + 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2 ; 4 ; 8"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/92b3d0512363813dc11099e66635949f71199d6f53cfc9896e3c97e443efce8d.png",
+          "sha256": "92b3d0512363813dc11099e66635949f71199d6f53cfc9896e3c97e443efce8d",
+          "displayWidthPx": 413,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שָׁלֹשׁ קְבוּצוֹת שֶׁל 5 לְבָבוֹת:\n$5 + 5 + 5 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 + 5 + 5 = 15$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4588deb42a6e12eee190973401345e276aea4e805fd2c97732f92170b00855e8.png",
+          "sha256": "4588deb42a6e12eee190973401345e276aea4e805fd2c97732f92170b00855e8",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "4": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַמַּגָּשׁ — מַעְרָך שֶׁל 2 שׁוּרוֹת שֶׁל 6:\n$6 + 6 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 + 6 = 12$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8d03d25cb4e58e37b9879be2696ed7bee951819e5c26335d4872f472f84912dd.png",
+          "sha256": "8d03d25cb4e58e37b9879be2696ed7bee951819e5c26335d4872f472f84912dd",
+          "displayWidthPx": 151,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "5": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "וְכָאן:\nכַּמָּה קְבוּצוֹת? ___ · כַּמָּה בְּכָל אַחַת? ___\n$2 + 2 + 2 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3 ; 2 ; 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6dc1720d010e7b51bef85591f9c1679d01e9a06a86b4b46c50c1ec2427b4bbdd.png",
+          "sha256": "6dc1720d010e7b51bef85591f9c1679d01e9a06a86b4b46c50c1ec2427b4bbdd",
+          "displayWidthPx": 355,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "6": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אַרְבַּע קְבוּצוֹת שֶׁל 3 תַּפּוּחִים:\n$3 + 3 + 3 + 3 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 + 3 + 3 + 3 = 12$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/af3c273129437c7521077d387012318c7f335c5088f77ec113a23cad7dd9c371.png",
+          "sha256": "af3c273129437c7521077d387012318c7f335c5088f77ec113a23cad7dd9c371",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "7": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ רוֹנִי רָאָה 4 קְבוּצוֹת שֶׁל 3 כּוֹכָבִים וְכָתַב: $4 + 4 + 4 + 4$. הַאִם הוּא צָדַק? מָה\nהַתַּרְגִּיל הַנָּכוֹן?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא; $12 = 3 + 3 + 3 + 3$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/26f52d7ca802661102d03785123b2a549c32e558a9bb832bda36defbfc8a6e41.png",
+          "sha256": "26f52d7ca802661102d03785123b2a549c32e558a9bb832bda36defbfc8a6e41",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּתַּרְגִּיל $3 + 3 + 3 + 3 = 12$ — מָה מְיַצֵּגַ הַמִּסְפָּר 3? וְכַמָּה פְּעָמִים הוּא מוֹפִיעַ?\nמַדּוּעַ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (3 בכל קבוצה; 4 פעמים כי 4 קבוצות)"
+        }
+      ]
+    },
+    "9": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה פְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל? הֵעָזְרוּ בְּחִבּוּר\nחוֹזֵר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 + 2 + 2 = 6$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/20665c64b50e468a2922eafe403cf1296488e09c170bdeee45556f80a0a77ad6.png",
+          "sha256": "20665c64b50e468a2922eafe403cf1296488e09c170bdeee45556f80a0a77ad6",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "10": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה קְבוּצוֹת שָׁווֹת יֵשׁ בָּאִיּוּר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/debd2e9025a9cd768e01d0f958318f6d57f983e8c3948fad2f552e64b94f5168.png",
+          "sha256": "debd2e9025a9cd768e01d0f958318f6d57f983e8c3948fad2f552e64b94f5168",
+          "displayWidthPx": 189,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "11": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה פְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל? הֵעָזְרוּ בְּחִבּוּר\nחוֹזֵר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 + 3 + 3 + 3 = 12$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/23ad70b4988af78617f41fc93ec2a162395d4a269572a44c71c38d5e35483eaa.png",
+          "sha256": "23ad70b4988af78617f41fc93ec2a162395d4a269572a44c71c38d5e35483eaa",
+          "displayWidthPx": 223,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "12": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה קְבוּצוֹת שָׁווֹת יֵשׁ בָּאִיּוּר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c264ec263ad0505a02a45d28227caead3518318af5a9fc8bfe52c9ab0d969d73.png",
+          "sha256": "c264ec263ad0505a02a45d28227caead3518318af5a9fc8bfe52c9ab0d969d73",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה פְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל? הֵעָזְרוּ בְּחִבּוּר\nחוֹזֵר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 + 2 = 4$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4186a856046ac71014d118a5f2792b271ac2e2c00b568207be9273217d12cd7a.png",
+          "sha256": "4186a856046ac71014d118a5f2792b271ac2e2c00b568207be9273217d12cd7a",
+          "displayWidthPx": 144,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "14": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה קְבוּצוֹת שָׁווֹת יֵשׁ בָּאִיּוּר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7ef7e80c7bf11327f6e42b66210c11e3b71c9001ff3f0a08717f5c9021142078.png",
+          "sha256": "7ef7e80c7bf11327f6e42b66210c11e3b71c9001ff3f0a08717f5c9021142078",
+          "displayWidthPx": 223,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה פְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל? הֵעָזְרוּ בְּחִבּוּר\nחוֹזֵר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 + 3 = 6$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0cb937ae1ef32fb310479caf4fdb50df76a6f18d8469306aa11db2be11e7f960.png",
+          "sha256": "0cb937ae1ef32fb310479caf4fdb50df76a6f18d8469306aa11db2be11e7f960",
+          "displayWidthPx": 189,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "16": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה קְבוּצוֹת שָׁווֹת יֵשׁ בָּאִיּוּר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b7ec077a83c0f87a63f5b33a581228a9c9771cb46ecc286864daf6b761cace01.png",
+          "sha256": "b7ec077a83c0f87a63f5b33a581228a9c9771cb46ecc286864daf6b761cace01",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה פְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל? הֵעָזְרוּ בְּחִבּוּר\nחוֹזֵר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 + 2 + 2 + 2 = 8$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bb43247770d83a64427eb024933063110da120d7f21deec0111b6c1bd72bc2b1.png",
+          "sha256": "bb43247770d83a64427eb024933063110da120d7f21deec0111b6c1bd72bc2b1",
+          "displayWidthPx": 222,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "18": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה קְבוּצוֹת שָׁווֹת יֵשׁ בָּאִיּוּר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e75810492c134379a7f3ccdd60aea8c255a4a61fe3302ce0bcefb720ce1243b0.png",
+          "sha256": "e75810492c134379a7f3ccdd60aea8c255a4a61fe3302ce0bcefb720ce1243b0",
+          "displayWidthPx": 144,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כַּמָּה פְּרִיטִים יֵשׁ בְּסַךְ הַכֹּל? הֵעָזְרוּ בְּחִבּוּר\nחוֹזֵר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 + 4 + 4 = 12$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/9939f7881e32c507e837e9cd5fa1a6d2f4d7f8bf00e4c75c3018e72b1b747ff5.png",
+          "sha256": "9939f7881e32c507e837e9cd5fa1a6d2f4d7f8bf00e4c75c3018e72b1b747ff5",
+          "displayWidthPx": 223,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "20": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כִּתְבוּ תַּרְגִּיל חִבּוּר חוֹזֵר שֶׁמַּתְאִים לָאִיּוּר,\n★\nוְחַשְּׁבוּ כַּמָּה פְּרִיטִים יֵשׁ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 + 2 + 2 = 6$"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4c4ffc5e4c4b0c4d70cf35f9919b05c54a317f6a1d93dd4e3d7b242bf5d89515.png",
+          "sha256": "4c4ffc5e4c4b0c4d70cf35f9919b05c54a317f6a1d93dd4e3d7b242bf5d89515",
+          "displayWidthPx": 221,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438.png",
+          "sha256": "57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438",
+          "displayWidthPx": 274,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c.png",
+          "sha256": "980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "6b04a93bef8048b9a3ede394c01b8c47:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "קבוצות שוות וחיבור חוזר",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 6 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f.png",
+          "sha256": "f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

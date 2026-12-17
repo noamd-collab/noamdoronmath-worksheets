@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "9869ebc4cb0424ba31e91b2afa69e6630c487f44633215c5d2c76b8aee8f0c71",
+  "answerSourceSha256": "9869ebc4cb0424ba31e91b2afa69e6630c487f44633215c5d2c76b8aee8f0c71",
+  "questions": {
+    "1": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קראו מן המדיד שבשרטוט כמה ליטרים יש במכל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ff1f5031aa8e7324456638b3ce1c82869c6fb878c8b7ca43d651ecaeaf335ad8.png",
+          "sha256": "ff1f5031aa8e7324456638b3ce1c82869c6fb878c8b7ca43d651ecaeaf335ad8",
+          "displayWidthPx": 106,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1.25$ ליטר"
+        }
+      ]
+    },
+    "2": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "המירו $3$ ליטרים למיליליטרים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3,000$ מ״ל"
+        }
+      ]
+    },
+    "3": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "המירו $750$ מ״ל לליטרים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$0.75$ ליטר"
+        }
+      ]
+    },
+    "4": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה במידות $10 x 10 x 20$ ס״מ מלאה מים. כמה ליטרים היא מכילה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$ ליטר"
+        }
+      ]
+    },
+    "5": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בבקבוק מים יש $750$ מ״ל. כמה בקבוקים כאלה דרושים ל־$3$ ליטרים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$ בקבוקים"
+        }
+      ]
+    },
+    "6": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "טל טען ש־$0.50$ ליטר גדול מ־$0.5$ ליטר בגלל האפס הנוסף. מה הטעות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הכמויות שוות: $500$ מ״ל"
+        }
+      ]
+    },
+    "7": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "המדיד תומך בהשוואה: האם $2.5$ ליטר הם יותר או פחות מ־$3$ ליטרים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/47dec0957a24713c986da2b6c3f587da425d2bfe2af661db2973bcad4c362194.png",
+          "sha256": "47dec0957a24713c986da2b6c3f587da425d2bfe2af661db2973bcad4c362194",
+          "displayWidthPx": 101,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "פחות"
+        }
+      ]
+    },
+    "8": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ כד מכיל $5$ ליטרים. מוזגים ממנו $1.75$ ליטר. כמה נשאר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3.25$ ליטר"
+        }
+      ]
+    },
+    "9": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מחלקים $4$ ליטרים שווה בשווה ל־$8$ כוסות. כמה מ״ל בכל כוס?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$500$ מ״ל"
+        }
+      ]
+    },
+    "10": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מה גדול יותר: $900$ מ״ל או $1$ ליטר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1$ ליטר"
+        }
+      ]
+    },
+    "11": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מכל בנפח $6$ ליטרים מלא עד חציו. כמה ליטרים יש בו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$ ליטרים"
+        }
+      ]
+    },
+    "12": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מוסיפים $250$ מ״ל ל־$1.5$ ליטר. כמה ליטרים מתקבלים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1.75$ ליטר"
+        }
+      ]
+    },
+    "13": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קראו מן המדיד את הכמות והשלימו: ___ מ״ל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/eae7a2e82da81458285e7c36e9a8cf7c97717f29e7494a3a0f1fd73738062b72.png",
+          "sha256": "eae7a2e82da81458285e7c36e9a8cf7c97717f29e7494a3a0f1fd73738062b72",
+          "displayWidthPx": 110,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$750$ מ״ל"
+        }
+      ]
+    },
+    "14": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ $3$ בקבוקים של $600$ מ״ל ועוד בקבוק של $200$ מ״ל. כמה ליטרים בסך הכול?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$ ליטרים"
+        }
+      ]
+    },
+    "15": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אורי טען ש־$0.25$ ליטר גדול מ־$0.5$ ליטר כי $25$ גדול מ־$5$. מה הטעות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מתעלמים מערך המקום; $0.25\\text{ ליטר} < 0.5\\text{ ליטר}$"
+        }
+      ]
+    },
+    "16": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מכל מכיל $2,400$ סמ״ק. כתבו את קיבולתו בליטרים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.4$ ליטר"
+        }
+      ]
+    },
+    "17": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ברז מזרים $400$ מ״ל בדקה במשך $5$ דקות. כמה ליטרים הוזרמו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$ ליטרים"
+        }
+      ]
+    },
+    "18": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "המדיד תומך באומדן: האם הכמות קרובה יותר לליטר או ל־$2$ ליטרים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/05e770a8b4c0248330707e619afeaf695e6957ad00b64ea1a880f20cc5f63aa8.png",
+          "sha256": "05e770a8b4c0248330707e619afeaf695e6957ad00b64ea1a880f20cc5f63aa8",
+          "displayWidthPx": 106,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ל־$2$ ליטרים"
+        }
+      ]
+    },
+    "19": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "האם $1,000$ סמ״ק שווים לליטר אחד?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "20": {
+      "id": "bfd3f3ca19da48c4afb5038ff159fa7d:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "קיבול סמ״ק ליטר ומ״ק",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ חברו בעיית קיבול שהתשובה שלה $2.5$ ליטר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    }
+  }
+}

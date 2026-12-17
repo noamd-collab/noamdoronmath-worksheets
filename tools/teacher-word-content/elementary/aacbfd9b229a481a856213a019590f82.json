@@ -1,0 +1,595 @@
+{
+  "sourceSha256": "672a3f6c30bd23b8ba07240e6936438f64ba91d725477c6cbef12c704c4832b2",
+  "answerSourceSha256": "672a3f6c30bd23b8ba07240e6936438f64ba91d725477c6cbef12c704c4832b2",
+  "questions": {
+    "1": {
+      "id": "aacbfd9b229a481a856213a019590f82:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת שְׁמוֹת שְׁנֵי הַחֲלָקּים בְּכָל צוּרָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "רִבּוּעַ; מְשֻׁלָּשׁ | מַלְבֵּן; מַלְבֵּן | מְשֻׁלָּשׁ; מְשֻׁלָּשׁ | מַלְבֵּן; מַלְבֵּן | מַלְבֵּן; רִבּוּעַ"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f1d2097d663234b960d22234b43dde093ead2c9f20e26982b5ac0c7cef471f08.png",
+          "sha256": "f1d2097d663234b960d22234b43dde093ead2c9f20e26982b5ac0c7cef471f08",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/c83803c1c7cab2685340d0ad9dc9db6db216db00a698546f0aeec3af12b326b4.png",
+          "sha256": "c83803c1c7cab2685340d0ad9dc9db6db216db00a698546f0aeec3af12b326b4",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "aacbfd9b229a481a856213a019590f82:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כַּמָּה חֲלָקּים יֵשׁ בְּכָל צוּרָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3 ; 2 ; 2 ; 2"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "rows": [
+          [
+            "___",
+            "___",
+            "___",
+            "___"
+          ]
+        ]
+      },
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1f053b38554ed009ba5cf1b8ae3bfd22675a2f67a6ac8f64d058e03533f21967.png",
+          "sha256": "1f053b38554ed009ba5cf1b8ae3bfd22675a2f67a6ac8f64d058e03533f21967",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "aacbfd9b229a481a856213a019590f82:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזוֹ צוּרָה נְקַבֵּל כְּשֶׁמַּצְמִידִים אֶת שְׁנֵי הַחֲלָקּים זֶה לְיַד זֶה?\nהַשֵּׁם: ___ · מִסְפַּר הַחֲלָקּים: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מַלְבֵּן; 2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/364c4fd805aebb5fedbe5b358ae4f2d5b96d6eb2c4fe613c7c19f3f2a9376e2c.png",
+          "sha256": "364c4fd805aebb5fedbe5b358ae4f2d5b96d6eb2c4fe613c7c19f3f2a9376e2c",
+          "displayWidthPx": 161,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "4": {
+      "id": "aacbfd9b229a481a856213a019590f82:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזוֹ צוּרָה נְקַבֵּל כְּשֶׁמַּנִּיחִים אֶת שְׁנֵי הַחֲלָקּים זֶה מֵעַל זֶה?\nהַשֵּׁם: ___ · מִסְפַּר הַחֲלָקּים: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "רִבּוּעַ; 2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/12257ac5003083ef4455de2015a4b8f6912592338bb2115d28b63d044d0c428f.png",
+          "sha256": "12257ac5003083ef4455de2015a4b8f6912592338bb2115d28b63d044d0c428f",
+          "displayWidthPx": 246,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "5": {
+      "id": "aacbfd9b229a481a856213a019590f82:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ פָּרְקוּ אֶת הַמַּלְבֵּן לִשְׁנֵי מַלְבֵּנִים בִּשְׁתֵּי דְּרָכִים שׁוֹנוֹת:\nבְּכָל דֶּרֶךְ יֵשׁ ___ מַלְבֵּנִים",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שְׁתֵּי חֲלוּקוֹת שׁוֹנוֹת; 2 ־ ייתכנו תשובות נוספות"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f2bb5c82fc5e2fe3f232bf438b6c8466349649d398e07e255f670d8c8d3c4be7.png",
+          "sha256": "f2bb5c82fc5e2fe3f232bf438b6c8466349649d398e07e255f670d8c8d3c4be7",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "6": {
+      "id": "aacbfd9b229a481a856213a019590f82:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הִסְתַּכְּלוּ בַּצִּיּוּר וְהַשְׁלִימוּ אֶת מִסְפְּרֵי הַצּוּרוֹת:\nמֵעַל צוּרָה 2: ___   מִיָּמִין לְצוּרָה 2: ___\nמִשְּׂמֹאל לְצוּרָה 2: ___ מִתַּחַת לְצוּרָה 3: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3 ; 5 ; 4 ; 2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/10b5b1f74c366ee0f92125fea61723d9fa70f44047db15515d0d3befa5b4fc75.png",
+          "sha256": "10b5b1f74c366ee0f92125fea61723d9fa70f44047db15515d0d3befa5b4fc75",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/ed7407127853102d165fea66e5dbee372748c3bec6f84fce74cd636074352f2d.png",
+          "sha256": "ed7407127853102d165fea66e5dbee372748c3bec6f84fce74cd636074352f2d",
+          "displayWidthPx": 235,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "7": {
+      "id": "aacbfd9b229a481a856213a019590f82:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ מַדּוּעַ אִי אֶפְשָׁר לְהַצְמִיד אֶת שְׁנֵי הַחֲלָקּים בְּלִי רֶוַח? הַסְבִּירוּ:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (הַצְּלָעוֹת הַנִּפְגָּשׁוֹת אֵינָן שָׁווֹת ־ 3 מוּל 2)"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/496be7be4f2a371abfcc5c37e7b419fc0ac77bc43dd4c05c6b0e7bb4e2e0ace4.png",
+          "sha256": "496be7be4f2a371abfcc5c37e7b419fc0ac77bc43dd4c05c6b0e7bb4e2e0ace4",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "8": {
+      "id": "aacbfd9b229a481a856213a019590f82:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לִשְׁנֵי מַלְבֵּנִים וּמְשֻׁלָּשׁ — כַּמָּה צְלָעוֹת בְּיַחַד?\n$11 − 3 = ___$   $4 + 4 + 3 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$11 − 3 = 8$ ; $4 + 4 + 3 = 11$"
+        }
+      ]
+    },
+    "9": {
+      "id": "aacbfd9b229a481a856213a019590f82:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כִּתְבוּ אֶת שְׁמוֹת שְׁנֵי הַחֲלָקּים, וְאֶת מִסְפַּר הַמִּשְׁבָּצוֹת בְּכָל צֶלַע:\nחֵלֶק אֶחָד: ___ ___ עַל ___\nחֵלֶק שֵׁנִי: ___ ___ עַל ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מַלְבֵּן 2 עַל 3; מַלְבֵּן 3 עַל 1"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2dbaff82598dc1aeda7b9311e334249bc8549e4e7cf3dccc45a500deb105e960.png",
+          "sha256": "2dbaff82598dc1aeda7b9311e334249bc8549e4e7cf3dccc45a500deb105e960",
+          "displayWidthPx": 261,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "10": {
+      "id": "aacbfd9b229a481a856213a019590f82:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לְכָל זוּג חֲלָקּים — כַּמָּה צְלָעוֹת בְּיַחַד? הַשְׁלִימוּ:\nרִבּוּעַ וְרִבּוּעַ: $4 + 4 = ___$   מַלְבֵּן וּמַלְבֵּן: $4 + 4 = ___$\nרִבּוּעַ וּמְשֻׁלָּשׁ: $4 + 3 = ___$   מַלְבֵּן וְרִבּוּעַ: $4 + 4 = ___$\nמְשֻׁלָּשׁ וּמְשֻׁלָּשׁ: $3 + 3 = ___$   מְשֻׁלָּשׁ וּמַלְבֵּן: $3 + 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8 ; 7 ; 6 ; 8 ; 8 ; 7"
+        }
+      ]
+    },
+    "11": {
+      "id": "aacbfd9b229a481a856213a019590f82:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ בְּנוּ עַל הַמִּשְׁבָּצוֹת צוּרָה מִשְּׁלוֹשָׁה חֲלָקּים, וְצַבְּעוּ כָּל חֵלֶק בְּצֶבַע אַחֵר:\nכַּמָּה חֲלָקּים בַּצּוּרָה? ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3 ־ ייתכנו ציורים נוספים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/aee4dc8be5e6989582d8cb81eb7af41167973985e255bc141a117fcf84a42f66.png",
+          "sha256": "aee4dc8be5e6989582d8cb81eb7af41167973985e255bc141a117fcf84a42f66",
+          "displayWidthPx": 389,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "12": {
+      "id": "aacbfd9b229a481a856213a019590f82:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לְכַמָּה חֲלָקּים קַו הַחִתּוּךְ מְחַלֵּק אֶת הַצּוּרָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/026dbd7b4b946f0b7eea0e47a1d2df007b8fdd01d0cc31cf39e82c5616f6a719.png",
+          "sha256": "026dbd7b4b946f0b7eea0e47a1d2df007b8fdd01d0cc31cf39e82c5616f6a719",
+          "displayWidthPx": 93,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "aacbfd9b229a481a856213a019590f82:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵילוּ צוּרוֹת נוֹצְרוּ אַחֲרֵי הַחִתּוּךְ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שְׁנֵי מַלְבְּנִים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/af39cf4cfbb59545c00843ed4289b5e790b6eb18fd5fdba3a1592af43e0822d5.png",
+          "sha256": "af39cf4cfbb59545c00843ed4289b5e790b6eb18fd5fdba3a1592af43e0822d5",
+          "displayWidthPx": 76,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "14": {
+      "id": "aacbfd9b229a481a856213a019590f82:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לְכַמָּה חֲלָקּים קַו הַחִתּוּךְ מְחַלֵּק אֶת הַצּוּרָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/80bb0da1eafab02b032363d1db96ad59cf8bc11270f04466a40d8b28d3dd628b.png",
+          "sha256": "80bb0da1eafab02b032363d1db96ad59cf8bc11270f04466a40d8b28d3dd628b",
+          "displayWidthPx": 119,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "aacbfd9b229a481a856213a019590f82:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵילוּ צוּרוֹת נוֹצְרוּ אַחֲרֵי הַחִתּוּךְ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שְׁתֵּי צוּרוֹת"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f395f3333daf5cb59185be99f3267f8d0ce31eadf8981c15a9ec4bf22c23507b.png",
+          "sha256": "f395f3333daf5cb59185be99f3267f8d0ce31eadf8981c15a9ec4bf22c23507b",
+          "displayWidthPx": 119,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "16": {
+      "id": "aacbfd9b229a481a856213a019590f82:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לְכַמָּה חֲלָקּים קַו הַחִתּוּךְ מְחַלֵּק אֶת הַצּוּרָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/eb3e4b85f5772356f165b9c39c7136b537676ded4f4bfdcfb547ab5ff0df207c.png",
+          "sha256": "eb3e4b85f5772356f165b9c39c7136b537676ded4f4bfdcfb547ab5ff0df207c",
+          "displayWidthPx": 76,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "aacbfd9b229a481a856213a019590f82:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵילוּ צוּרוֹת נוֹצְרוּ אַחֲרֵי הַחִתּוּךְ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שְׁנֵי מְשֻׁלָּשִׁים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/29727a89cb71f445614359b67bb581049a1362bca97354cc9873f214a66aad7d.png",
+          "sha256": "29727a89cb71f445614359b67bb581049a1362bca97354cc9873f214a66aad7d",
+          "displayWidthPx": 76,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "18": {
+      "id": "aacbfd9b229a481a856213a019590f82:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לְכַמָּה חֲלָקּים קַו הַחִתּוּךְ מְחַלֵּק אֶת הַצּוּרָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/23515a180943f9954b902536f4ecf9cc35a6130eb1595fbcc9cd95670d53942e.png",
+          "sha256": "23515a180943f9954b902536f4ecf9cc35a6130eb1595fbcc9cd95670d53942e",
+          "displayWidthPx": 119,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "aacbfd9b229a481a856213a019590f82:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵילוּ צוּרוֹת נוֹצְרוּ אַחֲרֵי הַחִתּוּךְ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שְׁנֵי מְשֻׁלָּשִׁים"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b26e99ce3d963e79930cc872a52cc42a35f0e68f1e73ca76e184c47bbbb2f4e4.png",
+          "sha256": "b26e99ce3d963e79930cc872a52cc42a35f0e68f1e73ca76e184c47bbbb2f4e4",
+          "displayWidthPx": 76,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "20": {
+      "id": "aacbfd9b229a481a856213a019590f82:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צַיְּרוּ קַו חִתּוּךְ אַחֵר שֶׁיְּחַלֵּק אֶת הָרִבּוּעַ לִשְׁנֵי\nמְשֻׁלָּשִׁים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "צִיּוּר"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6825deb9532c23a3a1522f18a6a54c2183642f44e721ecac7b2a44a8eb0cbd0d.png",
+          "sha256": "6825deb9532c23a3a1522f18a6a54c2183642f44e721ecac7b2a44a8eb0cbd0d",
+          "displayWidthPx": 76,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "aacbfd9b229a481a856213a019590f82:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5392b812e69159aaf3a6fd7aab938377f757ca52cfc14ba71d1298d4da132e76.png",
+          "sha256": "5392b812e69159aaf3a6fd7aab938377f757ca52cfc14ba71d1298d4da132e76",
+          "displayWidthPx": 315,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "aacbfd9b229a481a856213a019590f82:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3fc0e53055813f551085c3917b8ef9d4370b646b7809252dd2a8de35b8737432.png",
+          "sha256": "3fc0e53055813f551085c3917b8ef9d4370b646b7809252dd2a8de35b8737432",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "aacbfd9b229a481a856213a019590f82:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/504a094af7eae12c38fe7d9c608ef0e17e931c72ea9da3c1cef0c459a85c10f5.png",
+          "sha256": "504a094af7eae12c38fe7d9c608ef0e17e931c72ea9da3c1cef0c459a85c10f5",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "aacbfd9b229a481a856213a019590f82:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "הרכבה ופירוק",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 7 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d501d992edb784c77873bdc4342df4ccbe2626d91ef899c5e0229aa3f9b87374.png",
+          "sha256": "d501d992edb784c77873bdc4342df4ccbe2626d91ef899c5e0229aa3f9b87374",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

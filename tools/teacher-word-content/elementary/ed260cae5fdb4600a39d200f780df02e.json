@@ -1,0 +1,390 @@
+{
+  "sourceSha256": "4370020503dd80801920fea7f873d0b7d5c5fe7bd2388d070ad380211f409cd1",
+  "answerSourceSha256": "4370020503dd80801920fea7f873d0b7d5c5fe7bd2388d070ad380211f409cd1",
+  "questions": {
+    "1": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קריאת ישר — איזה שבר מסומן ב־$A$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/513bcdae3f1908d3589a33ea0aa1dbb3710eb14afcfca08985ce5890939395f4.png",
+          "sha256": "513bcdae3f1908d3589a33ea0aa1dbb3710eb14afcfca08985ce5890939395f4",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{4}$"
+        }
+      ]
+    },
+    "2": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סימון — איזה סימון חסר על הישר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2731fec23048b0a198ae571f02b43ee6b0d5b9703e20c735f474a4d5028e88ef.png",
+          "sha256": "2731fec23048b0a198ae571f02b43ee6b0d5b9703e20c735f474a4d5028e88ef",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{4}$"
+        }
+      ]
+    },
+    "3": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השוואה — השוו בעזרת ישר: $\\f{1}{4}$ __ $\\f{3}{4}$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ec67c0902e2cd002c7dc5e0bcf589ca68ce56d9d89f7abb44a49553e07561a69.png",
+          "sha256": "ec67c0902e2cd002c7dc5e0bcf589ca68ce56d9d89f7abb44a49553e07561a69",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$<$"
+        }
+      ]
+    },
+    "4": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ סדר — סדרו מן הקטן לגדול: $\\f{3}{4}$, $\\f{1}{4}$, $\\f{2}{4}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{4}; \\f{2}{4}; \\f{3}{4}$"
+        }
+      ]
+    },
+    "5": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מרחק — מה המרחק בין $0$ לבין הנקודה $A$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5098317968e224cac237d24015f4cb229c647a191e8b7563dcc81701dfef3413.png",
+          "sha256": "5098317968e224cac237d24015f4cb229c647a191e8b7563dcc81701dfef3413",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{4}$"
+        }
+      ]
+    },
+    "6": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שבר שקול — כתבו שבר במכנה $8$ הנמצא באותה נקודה כמו $\\f{1}{4}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{8}$"
+        }
+      ]
+    },
+    "7": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בין שברים — כתבו שבר אחד בין $\\f{1}{4}$ ל־$\\f{3}{4}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{4}$"
+        }
+      ]
+    },
+    "8": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מעל השלם — איזה מספר מסומן ב־$B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4a6dd39a6fe4f1a55224c2db3a65b4915fa30cf1bf354fd3c3a3f1e8dbfe0314.png",
+          "sha256": "4a6dd39a6fe4f1a55224c2db3a65b4915fa30cf1bf354fd3c3a3f1e8dbfe0314",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 \\f{1}{4}$"
+        }
+      ]
+    },
+    "9": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איתור טעות — תלמיד סימן שלוש רביעיות על הסימון השלישי בישר המחולק לחמישה חלקים. מה הטעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/abfcbe39be7aa058c3adcb77af03bcc1fdf3040a8b2270ad026cbbb20d004de7.png",
+          "sha256": "abfcbe39be7aa058c3adcb77af03bcc1fdf3040a8b2270ad026cbbb20d004de7",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הישר מחולק לחמישיות"
+        }
+      ]
+    },
+    "10": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — איזה שבר קרוב יותר ל־$1$: $\\f{3}{4}$ או $\\f{5}{8}$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{4}$"
+        }
+      ]
+    },
+    "11": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קריאה — קראו את $A$ ו־$B$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1d27531b95760492a49ebc94325336177ab3bc9d5822179859142cb337b914d5.png",
+          "sha256": "1d27531b95760492a49ebc94325336177ab3bc9d5822179859142cb337b914d5",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A=\\f{1}{5}$; $B=\\f{4}{5}$"
+        }
+      ]
+    },
+    "12": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ השוואה — השלימו: $\\f{2}{6}$ __ $\\f{5}{6}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$<$"
+        }
+      ]
+    },
+    "13": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מיקום — האם חצי נמצא מימין או משמאל לשלושה רבעים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "משמאל"
+        }
+      ]
+    },
+    "14": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלמה — השלימו שבר מתאים: $0 < ____ < \\f{2}{5}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{5}$"
+        }
+      ]
+    },
+    "15": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סדר — סדרו: $\\f{4}{7}$, $\\f{2}{7}$, $\\f{6}{7}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{7}; \\f{4}{7}; \\f{6}{7}$"
+        }
+      ]
+    },
+    "16": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ישר — איזה שבר נמצא בדיוק באמצע בין $0$ ל־$1$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c563b77e200af7ad4d779a6a9913d242c9004d3843abe54f277fe4b5d5eac4b6.png",
+          "sha256": "c563b77e200af7ad4d779a6a9913d242c9004d3843abe54f277fe4b5d5eac4b6",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{2}$"
+        }
+      ]
+    },
+    "17": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שקילות — האם $\\f{2}{4}$ ו־$\\f{3}{6}$ נמצאים באותה נקודה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "18": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מרחק — מה המרחק בין $\\f{1}{8}$ ל־$\\f{5}{8}$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{4}{8}$"
+        }
+      ]
+    },
+    "19": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — מה גדול יותר: $\\f{7}{10}$ או $\\f{6}{10}$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{7}{10}$"
+        }
+      ]
+    },
+    "20": {
+      "id": "ed260cae5fdb4600a39d200f780df02e:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבר — הסבירו כיצד המכנה קובע את המרווחים על ישר השברים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

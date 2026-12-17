@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "da159bd1c77e7d53db3aa35a17f4c6bb0d864f68cedaca9ead50f87ce04bb3eb",
+  "answerSourceSha256": "da159bd1c77e7d53db3aa35a17f4c6bb0d864f68cedaca9ead50f87ce04bb3eb",
+  "questions": {
+    "1": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "קראו מן הישר כמה קטעים של $0.75$ נכנסים ב־$6.75$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1304f557e6174f025a5c31b6e0645f5c5048f8702626fdf9f540721a6de63df4.png",
+          "sha256": "1304f557e6174f025a5c31b6e0645f5c5048f8702626fdf9f540721a6de63df4",
+          "displayWidthPx": 220,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$9$"
+        }
+      ]
+    },
+    "2": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "התאימו את הנקודה העשרונית וחשבו: $15.75 : 3.5$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4.5$"
+        }
+      ]
+    },
+    "3": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "התאימו את הנקודה העשרונית וחשבו: $8.64 : 1.2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7.2$"
+        }
+      ]
+    },
+    "4": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "התאימו את הנקודה העשרונית וחשבו: $9.45 : 1.5$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6.3$"
+        }
+      ]
+    },
+    "5": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אמדו בעזרת $20 : 4$, ואז חשבו $19.9 : 4$ וקבעו את שגיאת האומדן.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4.975$; שגיאת האומדן $0.025$"
+        }
+      ]
+    },
+    "6": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "רון אמר שחילוק במספר קטן מ־$1$ מקטין. בדקו $2.4 : 0.6$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; $4$"
+        }
+      ]
+    },
+    "7": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "היעזרו בישר כדי לאמוד, ואז בדקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/78bbf1eef20d13399199a8221e40c8fdb8d19f637571156e543862bc342ceb32.png",
+          "sha256": "78bbf1eef20d13399199a8221e40c8fdb8d19f637571156e543862bc342ceb32",
+          "displayWidthPx": 220,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$"
+        }
+      ]
+    },
+    "8": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ מ־$31.5$ מטר חותכים קטעים של $1.8$ מטר. כמה קטעים מלאים ומה נשאר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$17$ קטעים; $0.9$ מ׳"
+        }
+      ]
+    },
+    "9": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מצאו מחלק חסר ובדקו בכפל.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1.2$"
+        }
+      ]
+    },
+    "10": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "פתרו בשתי דרכים שונות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5$"
+        }
+      ]
+    },
+    "11": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מסלול באורך $14.7$ ק״מ מחולק ל־$7$ קטעים שווים. מצאו אורך קטע.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.1$ ק״מ"
+        }
+      ]
+    },
+    "12": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בדקו את המנה באמצעות כפל המחלק בתוצאה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3.9$; בדיקה נכונה"
+        }
+      ]
+    },
+    "13": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "התרשים מחלק לארבע קבוצות. חשבו $18.4 : 4$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/24aa49e84a21bd9023daa6ec0b41779d4ecb222690cd4a885f6f617d16959efb.png",
+          "sha256": "24aa49e84a21bd9023daa6ec0b41779d4ecb222690cd4a885f6f617d16959efb",
+          "displayWidthPx": 218,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4.6$"
+        }
+      ]
+    },
+    "14": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ מצאו שני תרגילים שמנתם $2.5$, ובאחד המחלק מספר שלם.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית: $12.5 : 5$; $3.75 : 1.5$"
+        }
+      ]
+    },
+    "15": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בדקו אם $0.6 : 0.600$ שונה מ־$1$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; $1$"
+        }
+      ]
+    },
+    "16": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מ־$57.6$ ליטר ממלאים מנות של $2.4$ ליטר. חמש מנות נפסלו. כמה תקינות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$19$"
+        }
+      ]
+    },
+    "17": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השוו שתי מנות באמצעות שינוי קנה מידה עשרוני.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שוות; $9$"
+        }
+      ]
+    },
+    "18": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מקמו את המנה בתחום הפתוח בין $5$ ל־$6$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4f817206579bc327213f952dc9f19d64da1679878b9b1fd9fc46db49660abe1e.png",
+          "sha256": "4f817206579bc327213f952dc9f19d64da1679878b9b1fd9fc46db49660abe1e",
+          "displayWidthPx": 220,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5.5$; גדול מ־$5$ וקטן מ־$6$"
+        }
+      ]
+    },
+    "19": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אמדו בעזרת $20 : 4$, ואז חשבו במדויק.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4.995$"
+        }
+      ]
+    },
+    "20": {
+      "id": "512187a59bb74fc1aea64cc35aa5a23f:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ חלקו $6.048$ ב־$100$ וכתבו תשובה מדויקת, ללא עיגול.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$0.06048$"
+        }
+      ]
+    }
+  }
+}

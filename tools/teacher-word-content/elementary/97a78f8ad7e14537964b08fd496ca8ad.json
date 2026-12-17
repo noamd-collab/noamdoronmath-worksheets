@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "84257f3a04c368a11b6bd0437b18de006f5b067e3617de0293592dd5a8b307e0",
+  "answerSourceSha256": "84257f3a04c368a11b6bd0437b18de006f5b067e3617de0293592dd5a8b307e0",
+  "questions": {
+    "1": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "יחסי קווים — מיינו $A–C$: מקבילים, מאונכים, נחתכים לא בזווית ישרה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3ebe40ee5dbbafa0042a2d69756852893e27f10635939c03f0f03d0bb6987847.png",
+          "sha256": "3ebe40ee5dbbafa0042a2d69756852893e27f10635939c03f0f03d0bb6987847",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ מקבילים; $B$ מאונכים; $C$ נחתכים"
+        }
+      ]
+    },
+    "2": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סוג זווית — איזה סוג זווית נוצר במפגש הקווים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1e022f5b3bc75c0649b16f37aff0688d153f6d21128b47dd2992c61c3ab72491.png",
+          "sha256": "1e022f5b3bc75c0649b16f37aff0688d153f6d21128b47dd2992c61c3ab72491",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ישרה"
+        }
+      ]
+    },
+    "3": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "זוגות זוויות — כמה זוויות נוצרות משני קווים נחתכים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3b86d8599ab4970b9b3aefb22dcb91b0af20c9513ab9311f2fb01dd3c2c0efe5.png",
+          "sha256": "3b86d8599ab4970b9b3aefb22dcb91b0af20c9513ab9311f2fb01dd3c2c0efe5",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "4": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מקבילים — האם הקווים ייפגשו אם נאריך אותם?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/47f37468a7a3e6cad4e2fd134a2979edb3fff5ea2b21b1e71fd50e6db270df69.png",
+          "sha256": "47f37468a7a3e6cad4e2fd134a2979edb3fff5ea2b21b1e71fd50e6db270df69",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "5": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "זווית בנקודה — סווגו את הזווית $A$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/16e2074e082a5e0beda4a5fa8992d43acfef8f2851baa7e48d8457356fb01a41.png",
+          "sha256": "16e2074e082a5e0beda4a5fa8992d43acfef8f2851baa7e48d8457356fb01a41",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "קהה"
+        }
+      ]
+    },
+    "6": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "זווית בנקודה — סווגו את הזווית $B$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/70086297e4f9e2f61783333e4b882e3e1b8c179cc48eed96a564c8c532c33382.png",
+          "sha256": "70086297e4f9e2f61783333e4b882e3e1b8c179cc48eed96a564c8c532c33382",
+          "displayWidthPx": 112,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "חדה"
+        }
+      ]
+    },
+    "7": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מסלול — איזה שינוי כיוון מוצג בנקודה $C$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f15ffc5eda616ccea261dd78d66ac3e5faa722911d4a00646e009f98e32fbda5.png",
+          "sha256": "f15ffc5eda616ccea261dd78d66ac3e5faa722911d4a00646e009f98e32fbda5",
+          "displayWidthPx": 161,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "זווית ישרה"
+        }
+      ]
+    },
+    "8": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השוואה — איזו מערכת $A$ או $B$ מכילה קווים מקבילים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/80f5d2be7b28db15ef63c7bcf8880fe7e9d60b1b340ccd4a63d41aad7d553321.png",
+          "sha256": "80f5d2be7b28db15ef63c7bcf8880fe7e9d60b1b340ccd4a63d41aad7d553321",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$"
+        }
+      ]
+    },
+    "9": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איתור טעות — תלמיד קבע שקווים כמעט מקבילים הם מקבילים. מה הטעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/00324656ad0af883e4e7b575741021f6a54d678307e74a7998d5f649205dc582.png",
+          "sha256": "00324656ad0af883e4e7b575741021f6a54d678307e74a7998d5f649205dc582",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הם נפגשים בהמשך"
+        }
+      ]
+    },
+    "10": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מפה — אילו רחובות במפה מאונכים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a09ef608f21c3ab13a51cb66402179b5866bf895bf2982cf2d5a6be1a6e40cff.png",
+          "sha256": "a09ef608f21c3ab13a51cb66402179b5866bf895bf2982cf2d5a6be1a6e40cff",
+          "displayWidthPx": 307,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ ו־$C$"
+        }
+      ]
+    },
+    "11": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — איזה זוג קווים מקביל?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/47c751f725c33e71d122761f08cade658edcbc0692e6f8b01a7fe3c2c8d97ac4.png",
+          "sha256": "47c751f725c33e71d122761f08cade658edcbc0692e6f8b01a7fe3c2c8d97ac4",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "12": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ בחירה — איזה זוג קווים מאונך?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/00064fb5bc8edd5fa291d72941b8adfb2d4cd9f6ee0225d4000bcd26e4e516f9.png",
+          "sha256": "00064fb5bc8edd5fa291d72941b8adfb2d4cd9f6ee0225d4000bcd26e4e516f9",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$"
+        }
+      ]
+    },
+    "13": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "זוויות — מיינו $A–D$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dedea2de23e48ce1cadd205eb9034da3493f45d5a76fabfa8c0845a2a29758f6.png",
+          "sha256": "dedea2de23e48ce1cadd205eb9034da3493f45d5a76fabfa8c0845a2a29758f6",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ חדה; $B$ ישרה; $C$ קהה; $D$ שטוחה"
+        }
+      ]
+    },
+    "14": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ספירה — כמה נקודות חיתוך יש באיור?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e12ea5222a256e6da384c90482c30f476a3b26ec7ca38e3417dbb9725431511d.png",
+          "sha256": "e12ea5222a256e6da384c90482c30f476a3b26ec7ca38e3417dbb9725431511d",
+          "displayWidthPx": 298,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "15": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צורה — כתבו זוג צלעות מקבילות במלבן.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/baa6f5f7cc2ed9f5db6587e48ff8b23351eaac739fbf8c22574b7d97f03a4ae5.png",
+          "sha256": "baa6f5f7cc2ed9f5db6587e48ff8b23351eaac739fbf8c22574b7d97f03a4ae5",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB–CD$"
+        }
+      ]
+    },
+    "16": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "צורה — כתבו זוג צלעות מאונכות במלבן.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/789a80d98ef08223f4e8aac1bff8148d3ee0e9ce611e37b29705901862aea279.png",
+          "sha256": "789a80d98ef08223f4e8aac1bff8148d3ee0e9ce611e37b29705901862aea279",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB–BC$"
+        }
+      ]
+    },
+    "17": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מנח — האם סיבוב מערכת קווים משנה את היחס?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a5a216b3772e95265cb5f7efa5e1ace38c289dc3a843eaa4f05570a6ac18c88e.png",
+          "sha256": "a5a216b3772e95265cb5f7efa5e1ace38c289dc3a843eaa4f05570a6ac18c88e",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "18": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שרטוט — שרטטו שני קווים מקבילים שאינם אופקיים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/fb324780711281f6f6c302bbbc513831f66c3787441af3b3ef5058386dd326c3.png",
+          "sha256": "fb324780711281f6f6c302bbbc513831f66c3787441af3b3ef5058386dd326c3",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שרטוט"
+        }
+      ]
+    },
+    "19": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שרטוט — שרטטו קו מאונך לקו נתון.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/cab6ecc5c7d755e657bde3b65cb90c3544c2a4d1ce0ac575b097bec0aa9a5e3f.png",
+          "sha256": "cab6ecc5c7d755e657bde3b65cb90c3544c2a4d1ce0ac575b097bec0aa9a5e3f",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שרטוט"
+        }
+      ]
+    },
+    "20": {
+      "id": "97a78f8ad7e14537964b08fd496ca8ad:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "זוויות וקווים במישור",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבר — הסבירו כיצד מזהים זווית ישרה במפגש קווים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ff633941531cd4a7206774ddf23098f6f66073a849d1c87716fc03e3da7a1201.png",
+          "sha256": "ff633941531cd4a7206774ddf23098f6f66073a849d1c87716fc03e3da7a1201",
+          "displayWidthPx": 299,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { richXml, tableXml } from '../../../demos/teacher-word-export.js';
 import { buildJuniorWordSheets } from './lib/junior-word-sources.mjs';
+import { buildTranscribedWordSheets, validateTranscribedFigure } from './lib/teacher-word-transcriptions.mjs';
 import { verifyWordBankArtifact } from './lib/word-bank-artifact.mjs';
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const root = join(app, '../..'), sourceDir = join(root, 'tools/teacher-word-content/sources');
@@ -131,17 +132,23 @@ export function buildTeacherWordBank() {
     assert.ok(!sheets[pdfId], pdfId + ': duplicate junior Word source');
     sheets[pdfId] = sheet;
   }
-  // These are reviewed transcriptions of the ten explicitly approved repairs.
-  // Their neighboring elementary questions remain unavailable until transcribed.
+  const transcribed = buildTranscribedWordSheets(app, catalog);
+  for (const [pdfId, sheet] of Object.entries(transcribed)) {
+    assert.ok(!sheets[pdfId], pdfId + ': duplicate Word transcription');
+    sheets[pdfId] = sheet;
+  }
+  assert.deepEqual(new Set(Object.keys(sheets)), active, 'Word coverage must match the active teacher catalog');
+  // The complete grade 6 sources must retain all ten approved repairs exactly.
   const approved = parse(join(app, 'src/data/teacher-word-approved-g6.json'));
   const addedData = parse(join(app, 'src/data/teacher-approved-question-data.json'));
+  const approvedIds = new Set(approved.questions.map(row => row.question.id));
   assert.equal(approved.questions.length, 10);
+  assert.equal(approvedIds.size, 10);
   for (const row of approved.questions) {
     assert.ok(addedData.answers.some(a => a.pdfId === row.pdfId && a.q === row.question.q && a.sourceSha256 === row.sourceSha256));
-    const sheet = sheets[row.pdfId] ||= { sourceSha256: row.sourceSha256, questions: {} };
+    const sheet = transcribed[row.pdfId];
     assert.equal(sheet.sourceSha256, row.sourceSha256);
-    assert.ok(!sheet.questions[row.question.q]);
-    sheet.questions[row.question.q] = row.question;
+    assert.deepEqual(sheet.questions[row.question.q], row.question, row.question.id + ': approved question changed');
   }
   let count = 0;
   for (const [pdfId, sheet] of Object.entries(sheets)) {
@@ -156,13 +163,17 @@ export function buildTeacherWordBank() {
         for (const note of Object.values(q.referenceNotes || {})) richXml(note);
       } else {
         assert.equal(q.referenceNotes, undefined, q.id + ': unexpected junior notes');
-        const parts = original.questions.filter(p => p.q === q.q).map(p => p.part).filter(Boolean);
-        assert.deepEqual(new Set(q.items.map(p => p.label).filter(Boolean)), new Set(parts), q.id + ': subpart coverage');
+        // Transcriptions already checked exact item order, including answer-only labels.
+        if (!transcribed[pdfId]) {
+          const parts = original.questions.filter(p => p.q === q.q).map(p => p.part).filter(Boolean);
+          assert.deepEqual(new Set(q.items.map(p => p.label).filter(Boolean)), new Set(parts), q.id + ': subpart coverage');
+        }
       }
       for (const part of [q, ...q.items]) {
         // Validate the new explicit contract without reinterpreting legacy
         // source tables (some predate the exporter's head/rows contract).
-        if (part.table && (part.table.kind !== undefined || part.table.direction !== undefined)) tableXml(part.table);
+        if (part.table && (transcribed[pdfId] || part.table.kind !== undefined || part.table.direction !== undefined)) tableXml(part.table);
+        if (part.answerTable) tableXml(part.answerTable);
         if (part !== q) assert.ok(part.answer?.trim(), q.id + ': missing answer');
         for (const text of [part.text, part.answer, part.example?.title, ...(part.example?.lines || []), ...(part.table?.head || []), ...(part.table?.rows?.flat() || [])].filter(Boolean)) richXml(text);
         for (const figure of [part.figure, ...(part.figures || [])].filter(Boolean)) {
@@ -172,6 +183,7 @@ export function buildTeacherWordBank() {
           const base = !original.juniorEdition && url.startsWith('/noam-ai/') ? root : join(app, 'public');
           const bytes = readFileSync(join(base, url.slice(1)));
           assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, q.id + ': figure changed');
+          if (transcribed[pdfId]) validateTranscribedFigure(figure, q.grade, bytes, approvedIds.has(q.id));
         }
       }
       q.requiredQuestions = collectRequiredQuestions(q, sheet.questions);
@@ -186,6 +198,7 @@ export function buildTeacherWordBank() {
   verifyWordBankArtifact(content, bank);
   const bundleSha256 = createHash('sha256').update(content).digest('hex');
   const descriptor = { bundlePath: `/teachers/sealed/${bundleSha256}.bin`, bundleSha256, bundleBytes: Buffer.byteLength(content), sheets: bundle.sheets, questions: count };
+  assert.ok(descriptor.bundleBytes <= 8_000_000, 'Word bank exceeds the route limit');
   const descriptorFile = join(app, 'src/data/teacher-word-descriptor.json');
   const descriptorContent = JSON.stringify(descriptor) + '\n';
   if (!checking) writeFileSync(output, content);

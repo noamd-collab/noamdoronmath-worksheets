@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "b261f1859ddca665a4137678d2f65b4061d4d6aaf1714bf573463a20e1d8f682",
+  "answerSourceSha256": "b261f1859ddca665a4137678d2f65b4061d4d6aaf1714bf573463a20e1d8f682",
+  "questions": {
+    "1": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קראו את שלוש המידות מן השרטוט וחשבו את נפח התיבה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0f146b440c75a84f04986fcbd3cab64708be51dc0992a9eb948bf18f69269338.png",
+          "sha256": "0f146b440c75a84f04986fcbd3cab64708be51dc0992a9eb948bf18f69269338",
+          "displayWidthPx": 155,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$60$ סמ״ק"
+        }
+      ]
+    },
+    "2": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו את נפח התיבה שמידותיה $2$, $5$ ו־$8$ ס״מ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$80$ סמ״ק"
+        }
+      ]
+    },
+    "3": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קובייה שצלעה $4$ ס״מ: מה נפחה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$64$ סמ״ק"
+        }
+      ]
+    },
+    "4": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה קוביות יחידה דרושות למלא תיבה $2 x 3 x 4$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$"
+        }
+      ]
+    },
+    "5": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה $4 x 3 x 2$ הוגדלה כך שהגובה נעשה $4$ ס״מ והבסיס לא השתנה. מה הנפח החדש?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$48$ סמ״ק"
+        }
+      ]
+    },
+    "6": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "רוני טען: תיבה בעלת מקצוע ארוך יותר תמיד בעלת נפח גדול יותר. בדקו $1 x 1 x 20$ מול $3 x 3 x 3$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; הנפחים $20$ ו־$27$ סמ״ק"
+        }
+      ]
+    },
+    "7": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השרטוט תומך בספירת שכבות. אם בכל שכבה $12$ קוביות ויש $5$ שכבות, כמה קוביות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/46ff69f58066c53e455b85c95e49dd710cb63b64e9d1593509ab6634f8abb47c.png",
+          "sha256": "46ff69f58066c53e455b85c95e49dd710cb63b64e9d1593509ab6634f8abb47c",
+          "displayWidthPx": 155,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$60$"
+        }
+      ]
+    },
+    "8": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מחסן $6 x 4 x 3$ מטרים. מה נפחו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$72$ מ״ק"
+        }
+      ]
+    },
+    "9": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קופסה בנפח $96$ סמ״ק. בסיס $6 x 4$ ס״מ. מה הגובה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$ ס״מ"
+        }
+      ]
+    },
+    "10": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מה היחידה המתאימה לנפח תיבה שמידותיה בסנטימטרים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "סמ״ק"
+        }
+      ]
+    },
+    "11": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה $2 x 3 x 10$ מחולקת לשתי תיבות שוות לאורך הגובה. מה נפח כל חלק?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$30$ סמ״ק"
+        }
+      ]
+    },
+    "12": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה תיבות $2 x 2 x 2$ נכנסות לפי נפח בלבד בתיבה $4 x 4 x 4$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$"
+        }
+      ]
+    },
+    "13": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "המידות בשרטוט הן $4$, $5$ ו־$6$ ס״מ. חשבו את נפח התיבה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e50c3e53cd0bee4c80c442a41b02fca51f0a6d944509cd839b830b7f4c27415a.png",
+          "sha256": "e50c3e53cd0bee4c80c442a41b02fca51f0a6d944509cd839b830b7f4c27415a",
+          "displayWidthPx": 155,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$120$ סמ״ק"
+        }
+      ]
+    },
+    "14": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ ארגז $3 x 4 x 8$ סמ״ק? תקנו את היחידות ואז חשבו נפח.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$96$ סמ״ק"
+        }
+      ]
+    },
+    "15": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תלמיד חישב נפח תיבה $3 x 4 x 5$ כך: $12=3+4+5$. מה הטעות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נפח מתקבל מכפל שלוש המידות; $60$ סמ״ק"
+        }
+      ]
+    },
+    "16": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה בנפח $84$ סמ״ק, שתי מידות $3$ ו־$4$ ס״מ. מצאו את השלישית.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$ ס״מ"
+        }
+      ]
+    },
+    "17": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מיכל מלבני $10 x 5 x 4$ ס״מ מלא עד הסוף. מה נפחו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$200$ סמ״ק"
+        }
+      ]
+    },
+    "18": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השרטוט תומך בבניית תרגיל מתאים לנפח. כתבו את התרגיל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/49198d8f978e7efeafaa393e5b1841b2415cd6b954c478c71f02ce14a414c5b7.png",
+          "sha256": "49198d8f978e7efeafaa393e5b1841b2415cd6b954c478c71f02ce14a414c5b7",
+          "displayWidthPx": 155,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 x 3 x 4 = 24$"
+        }
+      ]
+    },
+    "19": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איזו תיבה גדולה יותר בנפח: $2 x 6 x 8$ או $4 x 5 x 5$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 x 5 x 5: 100$ סמ״ק לעומת $96$"
+        }
+      ]
+    },
+    "20": {
+      "id": "9afd181d018240c7a4421edf5cacf1d7:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "נפח תיבה ומבנים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ חברו בעיה מילולית שהתשובה שלה $60$ סמ״ק.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    }
+  }
+}

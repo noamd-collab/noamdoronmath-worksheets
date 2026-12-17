@@ -1,3 +1,7 @@
+## 2026-12-17 — Editable elementary and grade 9 Word exports
+
+The [teacher Word sources](../tools/teacher-word-content/README.md) now cover the full picker. The 507 elementary transcriptions add 10,417 questions while keeping ten approved corrections. Three factoring sheets add 60 grade 9 questions with 211 parts. Numeric explanations and table values use Office Math, including the 22 unmarked numbers in grade 6 answers. The student files and printed answer maps are unchanged. [Source limitations](../tools/teacher-word-content/transcriptions.md) remain visible for follow-up.
+
 ## 2026-12-17 — Hebrew equations in Word
 
 The teacher exporter keeps each Hebrew verbal equality in one right-to-left run inside an editable Word equation. This preserves the reading order across equals and multiplication signs and embedded numbers. The [regression test](../headless/astro-poc/tests/teacher-word-math-coverage.test.ts) checks the seven occurrences in the junior source bank. The exporter also preserves the en dash in ranges so Word does not display subtraction after a save. The worksheet text, student PDFs, diagrams and answer maps are unchanged.

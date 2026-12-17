@@ -1,0 +1,390 @@
+{
+  "sourceSha256": "46f45b2214afbfd65617752a87d0425d1574039cb29588e615aa13c3f846d2df",
+  "answerSourceSha256": "46f45b2214afbfd65617752a87d0425d1574039cb29588e615aa13c3f846d2df",
+  "questions": {
+    "1": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:1",
+      "q": 1,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $16 : 8 = 2$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c3c98772b698dc297e429101b21140297e4a2f88f252640e61f8844bd739f94a.png",
+          "sha256": "c3c98772b698dc297e429101b21140297e4a2f88f252640e61f8844bd739f94a",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $2 x 8 = 16$."
+        }
+      ]
+    },
+    "2": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:2",
+      "q": 2,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $40 : 8 = 5$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/02605f947028a1d12615d7753f3e38eab5e0cacbe6c79788b6ee9724fa0d56c2.png",
+          "sha256": "02605f947028a1d12615d7753f3e38eab5e0cacbe6c79788b6ee9724fa0d56c2",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $5 x 8 = 40$."
+        }
+      ]
+    },
+    "3": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:3",
+      "q": 3,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $12 : 6 = 2$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6efb1bf93a3c2fa18999635a4d87a7db589c90f0b71c1fb8a6e1206ce910b7bd.png",
+          "sha256": "6efb1bf93a3c2fa18999635a4d87a7db589c90f0b71c1fb8a6e1206ce910b7bd",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $2 x 6 = 12$."
+        }
+      ]
+    },
+    "4": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:4",
+      "q": 4,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $12 : 3 = 4$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8b5334fea0dda960c4e04357d9fe72963ed54b0d9cc509660a91d8d349833034.png",
+          "sha256": "8b5334fea0dda960c4e04357d9fe72963ed54b0d9cc509660a91d8d349833034",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $4 x 3 = 12$."
+        }
+      ]
+    },
+    "5": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:5",
+      "q": 5,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $18 : 2 = 9$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6d2109643e9a6c979d4bc40b338aa7f25b6cfdadbbd19950b6328076b4708e39.png",
+          "sha256": "6d2109643e9a6c979d4bc40b338aa7f25b6cfdadbbd19950b6328076b4708e39",
+          "displayWidthPx": 412,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $9 x 2 = 18$."
+        }
+      ]
+    },
+    "6": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:6",
+      "q": 6,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ בדקו אם $15 : 5 = 3$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/101229b9df048292d8169e64008b00fcb639cabcd8a88bc3584e2adb1b7c25c6.png",
+          "sha256": "101229b9df048292d8169e64008b00fcb639cabcd8a88bc3584e2adb1b7c25c6",
+          "displayWidthPx": 359,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $3 x 5 = 15$."
+        }
+      ]
+    },
+    "7": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:7",
+      "q": 7,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $48 : 8 = 6$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/abbfdc9831930f1b189bb60adf681d2301dadf8e124eb384b09481bfcef9cd12.png",
+          "sha256": "abbfdc9831930f1b189bb60adf681d2301dadf8e124eb384b09481bfcef9cd12",
+          "displayWidthPx": 412,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $6 x 8 = 48$."
+        }
+      ]
+    },
+    "8": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:8",
+      "q": 8,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדקו אם $18 : 6 = 3$ נכון, וכתבו בדיקת כפל.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a3be156e3e1056c516ba8f345efa7322b578ae691d091013a159aa1a83897c73.png",
+          "sha256": "a3be156e3e1056c516ba8f345efa7322b578ae691d091013a159aa1a83897c73",
+          "displayWidthPx": 359,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון; $3 x 6 = 18$."
+        }
+      ]
+    },
+    "9": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:9",
+      "q": 9,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד כתב $18 : 6 = 4$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $18 : 6 = 3$; בדיקה: $3 x 6 = 18$."
+        }
+      ]
+    },
+    "10": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:10",
+      "q": 10,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד כתב $21 : 3 = 8$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $21 : 3 = 7$; בדיקה: $7 x 3 = 21$."
+        }
+      ]
+    },
+    "11": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:11",
+      "q": 11,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד כתב $30 : 5 = 7$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $30 : 5 = 6$; בדיקה: $6 x 5 = 30$."
+        }
+      ]
+    },
+    "12": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:12",
+      "q": 12,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד כתב $16 : 2 = 9$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $16 : 2 = 8$; בדיקה: $8 x 2 = 16$."
+        }
+      ]
+    },
+    "13": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:13",
+      "q": 13,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ תלמיד כתב $24 : 4 = 7$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $24 : 4 = 6$; בדיקה: $6 x 4 = 24$."
+        }
+      ]
+    },
+    "14": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:14",
+      "q": 14,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד כתב $16 : 2 = 9$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $16 : 2 = 8$; בדיקה: $8 x 2 = 16$."
+        }
+      ]
+    },
+    "15": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:15",
+      "q": 15,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד כתב $36 : 9 = 5$. השתמשו בכפל כדי לאתר ולתקן את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תיקון: $36 : 9 = 4$; בדיקה: $4 x 9 = 36$."
+        }
+      ]
+    },
+    "16": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:16",
+      "q": 16,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "דנה אמרה שחילוק תמיד מקטין. בדקו שמונה חלקי אחד.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 : 1 = 8$; לכן חילוק אינו תמיד מקטין."
+        }
+      ]
+    },
+    "17": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:17",
+      "q": 17,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כתבו טענה נכונה וטענה שגויה על $42 : 6$ ובדקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכונה: $42 : 6 = 7$; שגויה: $42 : 6 = 8$; בדיקה: $7 x 6 = 42$."
+        }
+      ]
+    },
+    "18": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:18",
+      "q": 18,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כתבו טענה נכונה וטענה שגויה על $48 : 8$ ובדקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכונה: $48 : 8 = 6$; שגויה: $48 : 8 = 7$; בדיקה: $6 x 8 = 48$."
+        }
+      ]
+    },
+    "19": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:19",
+      "q": 19,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כתבו טענה נכונה וטענה שגויה על $56 : 8$ ובדקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכונה: $56 : 8 = 7$; שגויה: $56 : 8 = 6$; בדיקה: $7 x 8 = 56$."
+        }
+      ]
+    },
+    "20": {
+      "id": "2eb3cb61a60c45b19ead8566f7935cd2:20",
+      "q": 20,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ יובל כתב $7$ בתיבה: $63 : 7 = □ + 0$. תקנו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "בתיבה $9$; שני האגפים שווים."
+        }
+      ]
+    }
+  }
+}
