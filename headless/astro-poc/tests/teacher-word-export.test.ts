@@ -8,6 +8,11 @@ import { unzipStored } from './helpers/teacherWordZip';
 import { createTeacherDocx, mathXml, richXml, tableXml, zipFiles } from '../public/teachers/teacher-word-export.js';
 import { selectWordQuestions } from '../src/lib/teacherWordSelection';
 
+// A citation may span both text and native equation runs.
+function visibleText(xml: string) {
+  return new DOMParser().parseFromString(xml, 'text/xml').documentElement.textContent ?? '';
+}
+
 const encoded = JSON.parse(readFileSync(new URL('../src/data/teacher-word-content.json', import.meta.url), 'utf8'));
 const bank = JSON.parse(gunzipSync(Buffer.from(encoded.gzipBase64, 'base64')).toString());
 const fixture = (id = 'a'.repeat(32) + ':2') => ({ id, q: 2, topic: 'שברים', levelLabel: 'רמה א׳', text: 'חשבו $x^2 + \\f{1}{2}$.', items: [
@@ -163,8 +168,8 @@ test('a referenced exercise must be explicitly selected and its reference follow
   const selected = selectWordQuestions(proof, [request(10),request(15)]);
   assert.equal(selected.questions.length, 2);
   const files = unzipStored(await createTeacherDocx({questions:selected.questions},()=>{throw Error('no figures');}));
-  assert.ok(files['word/document.xml'].includes('בשאלה 1'));
-  assert.ok(!files['word/document.xml'].includes('בשאלה 10'));
+  assert.ok(visibleText(files['word/document.xml']).includes('בשאלה 1'));
+  assert.ok(!visibleText(files['word/document.xml']).includes('בשאלה 10'));
 });
 
 test('stored ZIP local and central records agree with the CRC-32 check value', () => {
@@ -259,19 +264,19 @@ test('a junior reference uses the cited fact alone or the new number of a select
   const source = bank.sheets['75d689c5b5a349e694c2e4f63978daac'].questions;
   const image = async () => ({ bytes: new Uint8Array([1]), width: 240, height: 120 });
   const alone = unzipStored(await createTeacherDocx({ questions: [source[4]], includeAnswers: false }, image));
-  assert.match(alone['word/document.xml'], /משאלה 3 בדף המקור/);
-  assert.match(alone['word/document.xml'], /נחצה בנקודה זו/);
-  assert.doesNotMatch(alone['word/document.xml'], /שאלה 2|תשובות סופיות/);
+  assert.match(visibleText(alone['word/document.xml']), /משאלה 3 בדף המקור/);
+  assert.match(visibleText(alone['word/document.xml']), /נחצה בנקודה זו/);
+  assert.doesNotMatch(visibleText(alone['word/document.xml']), /שאלה 2|תשובות סופיות/);
   const both = unzipStored(await createTeacherDocx({ questions: [source[3], source[4]] }, image));
-  assert.doesNotMatch(both['word/document.xml'], /בדף המקור/);
-  assert.match(both['word/document.xml'], /המסקנה של שאלה 1/);
+  assert.doesNotMatch(visibleText(both['word/document.xml']), /בדף המקור/);
+  assert.match(visibleText(both['word/document.xml']), /המסקנה של שאלה 1/);
 });
 
 test('a citation found only in an answer cannot point to an unrelated question in the new worksheet', async () => {
   const q = bank.sheets.b1e2fc9246c24ab5a2893fb47edab594.questions[3];
   const image = async () => ({ bytes: new Uint8Array([1]), width: 240, height: 120 });
   const xml = unzipStored(await createTeacherDocx({ questions: [q, fixture()] }, image))['word/document.xml'];
-  const [body, answers] = xml.split('תשובות סופיות');
+  const [body, answers] = visibleText(xml).split('תשובות סופיות');
   assert.doesNotMatch(body, /בדף המקור/);
   assert.match(answers, /שאלה 2 בדף המקור/);
 });

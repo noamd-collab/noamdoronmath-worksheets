@@ -72,7 +72,14 @@ test('teacher catalog appends only published editions and leaves every legacy fi
     assert.deepEqual({...topic,sheets:topic.sheets.filter((s: any)=>!s.editionId)}, before);
     legacy += before.sheets.length; added += topic.sheets.filter((s: any)=>s.editionId).length;
   }));
-  assert.equal(legacy, 516); assert.equal(added, 3);
+  // After #1029 the snapshot no longer includes retired student placements.
+  // Check every active placement, including grade aliases, in catalog order.
+  const legacyKeys = (catalog: any) => catalogSheets(catalog)
+    .filter(sheet => !sheet.editionId)
+    .map(({ grade, topicId, level, pdfId }) => [grade, topicId, level, pdfId]);
+  assert.equal(legacy, 516);
+  assert.deepEqual(legacyKeys(next), legacyKeys(JSON.parse(read('../public/teachers/teacher-catalog.json'))));
+  assert.equal(added, 3);
   const sheets = catalogSheets(next).filter((s: any)=>s.editionId);
   assert.deepEqual(sheets.map((s: any)=>s.level), ['a','b','c']);
   for (const s of sheets) { assert.equal(s.editionLabel,'דפים חדשים'); assert.equal(s.prefix,'G1-T05'); assert.match(s.learningId,/-e-test-renewal-r1$/); assert.ok(s.title.endsWith(' · דפים חדשים')); }
