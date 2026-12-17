@@ -747,9 +747,9 @@ test('/teachers/start includes the game library, and the generator is a link onl
   const noamDoron = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
   network(t, noamDoron, { active: false }, undefined, 'amiramnoamerhpyu@gmail.com');
   const named = await render(startPage, '/teachers/start', sessionCookie(noamDoron));
-  const namedGenerate = named.document.querySelector('nav.teacher-tiles a.teacher-tile.featured[href="/teachers/generate"]')!;
-  assert.equal(clean(namedGenerate.querySelector('strong')!.textContent), 'יוצרים שיעור עם AI');
-  assert.ok(named.document.querySelector('a[href="/teachers/generate?view=history#generation-history"]'));
+  const namedTiles = named.document.querySelector('nav.teacher-tiles')!;
+  assert.equal(namedTiles.querySelector('a[href^="/teachers/generate"]'), null, 'a signed-in owner address still has no generator link here');
+  assert.deepEqual([...namedTiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
   t.mock.restoreAll();
 
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
