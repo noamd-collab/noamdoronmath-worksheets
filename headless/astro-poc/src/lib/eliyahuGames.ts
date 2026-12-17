@@ -68,7 +68,7 @@ export type EliyahuGame = {
   kind: 'engine' | 'legacy';
   /** Path of the playable document. */
   playPath: string;
-  /** Short label kept on the corner card, such as (beta). */
+  /** Optional short label on the corner card. */
   badge?: string;
 };
 
@@ -2895,8 +2895,7 @@ export const LEGACY_GAMES: EliyahuGame[] = [
     topics: [{ grade: 9, topic: 44, coverage: 'partial' }],
     theme: TEAL,
     kind: 'legacy',
-    playPath: '/games/kefel-mekutsar-2',
-    badge: '(beta)'
+    playPath: '/games/kefel-mekutsar-2'
   },
   {
     slug: 'eliyahu-pythagoras',

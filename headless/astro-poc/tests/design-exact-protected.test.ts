@@ -301,7 +301,7 @@ function beforeTeachersNavMark(file: string, content: string): string {
   const pairs: Array<[string, string]> = [
     ['noam-learning.css?v=20261205-teachers-pill', 'noam-learning.css?v=20261129-header-launch'],
     [
-      '<a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers"><span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>',
+      '<a class="exact-nav-teachers" aria-label="למורים" href="/teachers"><span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים</a>',
       '<a class="exact-nav-teachers" aria-label="למורים, Beta" href="/teachers">למורים<span class="exact-nav-new" aria-hidden="true">Beta</span></a>',
     ],
   ];

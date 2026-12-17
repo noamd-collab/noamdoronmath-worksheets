@@ -144,9 +144,9 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
       'מתמטיקה לתיכון',
       'href="/teachers"',
       'למורים',
-      'aria-label="למורים, Beta"',
+      'aria-label="למורים"',
       'data-peek="teachers"',
-      '<span class="exact-nav-new" aria-hidden="true">Beta</span>',
+      '<span class="exact-nav-teachers__mark" aria-hidden="true">🧑‍🏫</span>למורים</a>',
     ]) {
       assert.ok(html.includes(needle), `missing ${needle}`);
     }
@@ -158,6 +158,7 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.match(html, /<button[^>]*aria-controls="primary-nav"[^>]*data-nav-toggle/,
       'mobile menu button is present');
     assert.match(html, /<nav id="primary-nav"[^>]*data-nav-panel/);
+    assert.equal(html.includes('>Beta<'), false);
   });
 
   it('explains the teachers area, editable exams and Word layout in the homepage hero', () => {
@@ -177,6 +178,7 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.match(card, /<strong>ב־Word העמוד בנוי אחרת מאשר ב־PDF[.]<\/strong>/);
     assert.match(card, /מסודרים היטב וקלים לקריאה/);
     assert.match(card, /<a[^>]+href="\/teachers"[^>]*data-peek="teachers"[^>]*>\s*<span>לכניסה לאזור המורים<\/span>/);
+    assert.equal(card.includes('בטא'), false);
     assert.match(card, /לתלונות ולהצעות/);
     assert.ok(card.includes('href={`mailto:${business.email}`} dir="ltr">{business.email}'));
     assert.equal(JSON.parse(readFileSync(join(root, 'src', 'data', 'business.json'), 'utf8')).email, home.footer.email);
