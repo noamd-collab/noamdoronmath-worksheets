@@ -16,7 +16,6 @@ import {
   WEBINAR_HIDE_AFTER_MS,
   WEBINAR_LIVE_UNTIL_MS,
   WEBINAR_MOBILE_MAX_PX,
-  WEBINAR_REGISTER_URL,
   WEBINAR_START_MS,
   webinarCountdownParts,
   webinarCountdownPhase,
@@ -173,8 +172,9 @@ describe('webinar banner markup', () => {
     assert.match(source, /לשמירת מקום בחינם/);
     assert.match(source, /מספר המקומות מוגבל/);
     assert.doesNotMatch(source, /מקומות אחרונים/);
-    assert.match(source, /target="_blank"/);
-    assert.match(source, /rel="noopener"/);
+    assert.match(source, /href="\/webinar"/);
+    assert.doesNotMatch(source, /target="_blank"/);
+    assert.doesNotMatch(source, /rel="noopener"/);
     assert.match(source, /data-hide-after=\{WEBINAR_HIDE_AFTER\}/);
     assert.doesNotMatch(source, /15\.12|20:30|בלי פאניקה|הרשמה בקרוב|#webinar-register/);
     assert.match(source, /בס\u05F4ד/);
@@ -225,9 +225,9 @@ describe('webinar banner markup', () => {
     assert.equal(banner.querySelector('.dismiss')?.getAttribute('aria-label'), 'סגירת הבאנר');
     const cta = banner.querySelector('a.cta');
     assert.equal(banner.querySelectorAll('a').length, 1);
-    assert.equal(cta?.getAttribute('href'), WEBINAR_REGISTER_URL);
-    assert.equal(cta?.getAttribute('target'), '_blank');
-    assert.equal(cta?.getAttribute('rel'), 'noopener');
+    assert.equal(cta?.getAttribute('href'), '/webinar');
+    assert.equal(cta?.getAttribute('target'), null);
+    assert.equal(cta?.getAttribute('rel'), null);
     assert.match(banner.textContent || '', /וובינר חינמי בלייב:/);
     assert.match(banner.textContent || '', /יום רביעי/);
     assert.match(banner.textContent || '', /23\.12/);
