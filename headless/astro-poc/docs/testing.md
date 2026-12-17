@@ -27,11 +27,18 @@ and the separate suite summaries are saved under ignored `reports/test-suites/`.
 The full runner isolates `drawing-hint-topic.test.ts` in its own process. Every
 child has a 2 GiB Node heap cap, one test worker, and a 45-minute timeout. Incomplete
 TAP summaries, failed or cancelled tests, and missing required suites fail the run.
-`npm run test:unit` still runs that complete suite in one process. CI passes
-`--shard 1/4` through `--shard 4/4`: the three landing-motion browser audits each
-occupy one shard, and every other unit file stays on shard 4.
+`npm run test:unit` still runs that complete suite in one process. CI passes a
+shard number to the runner: `--shard 1/N` through `--shard N/N`, where N is
+`shardCount` in `scripts/test-timings.json`. The runner deals the unit files to
+the shards from the slowest down, each to the shard with the least load, so the
+three landing-motion browser audits each occupy one shard and every other unit
+file spreads over the rest.
 `node scripts/run-tests.mjs --check-shards` fails unless those shards are a
-partition of the full unit list. The required check is an aggregator named
+partition of the full unit list and N stays within the runner's ceiling.
+`node scripts/run-tests.mjs --plan` prints the same plan as one JSON line, and
+the workflow's plan job turns it into the shard matrix. Update the table in a
+pull request when a shard takes much longer than its plan; CI never writes it.
+The required check is an aggregator named
 `canonical-unit-tests`; it fails when any shard fails or is cancelled.
 The shards and the aggregator run only when the PR has the `full-ci` label (or on
 manual dispatch); otherwise they are skipped and only `canonical-site-build` runs.
