@@ -270,14 +270,12 @@ test('/teachers shows Google sign-in before showing any offer or tool', async ()
       assert.equal(document.querySelector('meta[name="description"]')?.getAttribute('content'), 'נועם דורון מתמטיקה למורים: בוחרים שאלות לפי כיתה, נושא ורמה, ומדפיסים דף עם תשובות או מייצאים ל-Word. בחינם, אחרי התחברות עם Google.');
       const login = document.querySelector('main[data-teacher-auth="login"]');
       assert.equal(login?.querySelector('button#teacher-google-sign-in')?.textContent, 'התחברות עם Google');
-      assert.equal(document.querySelector('#pricing, .sales-choices, [data-checkout-form]'), null);
-      const games = document.querySelector('[data-eliyahu-showcase]');
+      assert.equal(document.querySelector('#pricing, [data-checkout-form]'), null);
+      assert.equal(document.querySelector('a[href="/teachers/generate"]'), null);
+      const games = document.querySelector('a.eliyahu-games-card[href="/teachers/games"]');
       assert.ok(games);
-      assert.equal(games.querySelector('a[href="/games"] .eliyahu-cta__title')?.textContent, 'לומדים מתמטיקה עם אליהו');
-      assert.equal(games.querySelector('.eliyahu-cta__sub')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
-      assert.equal(games.querySelector('svg #rivo-idle'), null);
-      assert.ok(games.querySelector('.eliyahu-cta__mark svg'));
-      assert.ok(games.querySelector('a[href="/games/luach-hakefel"]'));
+      assert.equal(games.querySelector('h2')?.textContent, 'לומדים מתמטיקה עם אליהו');
+      assert.equal(games.querySelector('p')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
       assert.equal(login?.contains(games), false);
     }
   }
@@ -337,11 +335,13 @@ test('a member sees the existing teacher page, its sales metadata, one H1 and ma
   const opening = document.querySelector('#teacher-start h1 + p');
   assert.match(opening?.textContent || '', /בחינם למורים/);
   assert.equal(document.querySelectorAll('main h1').length, 1);
-  const games = document.querySelector('main [data-eliyahu-showcase]');
+  const games = document.querySelector('main a.eliyahu-games-card[href="/teachers/games"]');
   assert.ok(games);
-  assert.equal(games.querySelector('a[href="/games"] .eliyahu-cta__title')?.textContent, 'לומדים מתמטיקה עם אליהו');
-  assert.equal(games.querySelector('.eliyahu-cta__sub')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
+  assert.equal(games.querySelector('h2')?.textContent, 'לומדים מתמטיקה עם אליהו');
+  assert.equal(games.querySelector('p')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
   assert.equal(games.closest('details'), null);
+  const note = document.querySelector('#teacher-tools-note a[href="/teachers/games"]');
+  assert.equal(note?.textContent, 'המשחקים של אליהו בחינם.');
   assert.ok(document.getElementById('teacher-start'));
   assert.equal(document.getElementById('pricing'), null);
   assert.ok(document.getElementById('teacher-tools-note'));

@@ -1,0 +1,25 @@
+---
+import Icon from './TeacherSalesIcon.astro';
+import { GAMES_INDEX_PATH } from '../lib/eliyahuGames';
+import '../styles/teacher-sales.css';
+---
+<a class="sales-choice eliyahu-games-card" href={GAMES_INDEX_PATH} data-teacher-cta="choice_games">
+  <div class="sales-choice-top"><span class="sales-iconbox games"><Icon name="game" size={26} /></span></div>
+  <h2>לומדים מתמטיקה עם אליהו</h2>
+  <p>משחק לכל נושא בחטיבת הביניים</p>
+  <span class="sales-go">לכל המשחקים <Icon name="arrow" /></span>
+</a>
+<style>
+  .eliyahu-games-card .sales-iconbox.games {
+    animation: eliyahu-bob 2.6s ease-in-out infinite;
+  }
+  @keyframes eliyahu-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eliyahu-games-card .sales-iconbox.games { animation: none; }
+  }
+  :global(html.nd-motion-off) .eliyahu-games-card .sales-iconbox.games,
+  :global(html.noam-a11y-motion) .eliyahu-games-card .sales-iconbox.games { animation: none; }
+</style>
