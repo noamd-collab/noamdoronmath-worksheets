@@ -523,3 +523,48 @@ test("the newly approved proof row contains only student-facing hints and a curr
   assert.doesNotMatch(row.hints.join(" "),/SAS|צלע.זווית.צלע|expectedStudentStep|internalMathematicalOracle|AD=BC/);
   assert.deepEqual(Object.keys(row).sort(),["exercise_id","hints","source","source_exercise_sha256","source_id","source_native_sha256","source_pdf_hash","status","topic"].sort());
 });
+
+test("printed task revisions preserve the reviewed labels only for the exact PDF and transcription",()=>{
+  const root=path.join(__dirname,"..");
+  const {priorPrintedManifest,revisions}=require("../tools/ramzi-hints/printed-task-revisions.cjs");
+  const site=build.loadSite(root);
+  const levels=new Map(site.flatMap(topic=>Object.values(topic.levels).map(level=>[level.pdfId,level])));
+  const ids=new Set();
+  const expected={"G9-T41-A":70,"G9-T42-A":72,"G9-T43-E":69};
+  const seen={};
+  const provenance=JSON.parse(fs.readFileSync(path.join(root,"headless/astro-poc/public/noam-ai/sync-provenance.json"),"utf8"));
+  assert.equal(Object.keys(revisions).length,3);
+  for(const pdf of Object.keys(revisions)){
+    const file=path.join("noam-ai","manifests",pdf+".json");
+    const raw=fs.readFileSync(path.join(root,file),"utf8");
+    assert.equal(fs.readFileSync(path.join(root,"headless/astro-poc/public",file),"utf8"),raw);
+    assert.throws(()=>priorPrintedManifest(pdf,raw+" "),/Unexpected printed task revision/);
+    const manifest=JSON.parse(raw);
+    const key=manifest.prefix+"-"+manifest.levelCode;
+    seen[key]=manifest.exercises.length;
+    assert.equal(provenance.files[pdf].sha256,createHash("sha256").update(raw).digest("hex"));
+    assert.equal(provenance.files[pdf].bytes,Buffer.byteLength(raw));
+    const old=JSON.parse(priorPrintedManifest(pdf,raw)).exercises;
+    const level=levels.get(pdf);
+    for(const [i,item] of manifest.exercises.entries()){
+      assert.equal(old[i].id,item.id);
+      assert.ok(!ids.has(item.id),item.id);
+      ids.add(item.id);
+      assert.ok(item.text.length>=12&&item.text!==old[i].text&&item.prompt.includes(item.text),item.id);
+      assert.equal(item.text.split("\n").length,2,item.id);
+      assert.ok(item.text.length<=500 && item.text.split("\n").every(s=>s.trim()),item.id);
+      const label=build.sourceTaskHash(old[i].text),current=build.sourceTaskHash(item.text);
+      const row={exercise_id:item.id,status:"verified",source_pdf_hash:pdf,
+        source_native_sha256:null,source_exercise_sha256:label};
+      assert.equal(build.boundSourceTaskHash(level,row),label);
+      for(const change of [{status:"review"},{source_native_sha256:"a".repeat(64)},
+        {source_pdf_hash:"b".repeat(32)},{source_exercise_sha256:current}]){
+        assert.equal(build.boundSourceTaskHash(level,{...row,...change}),current);
+      }
+      const changed={...level,exerciseTexts:new Map([[item.id,"x + 123"]])};
+      assert.equal(build.boundSourceTaskHash(changed,row),build.sourceTaskHash("x + 123"));
+    }
+  }
+  assert.deepEqual(seen,expected);
+  assert.equal(ids.size,211);
+});

@@ -1,3 +1,7 @@
+## 2026-12-17 — Grade 9 factoring question text
+
+Restored the shared instructions and selected task for 211 parts in the three active PDFs (G9-T41-A 70, G9-T42-A 72, G9-T43-E 69). The worksheet previews still use the original PDF crops. The question text includes the instructions for screen readers. The transcription clarifies the additive inverse in T41 question 20 and corrects grammar in T41 question 14 and T43 question 14b. The original PDFs, archived worksheets and hint records are unchanged. The hint builder checks both the reviewed transcription and the historical label against the same printed source.
+
 ## 2026-12-17 — First click on Word in the teacher wizard
 
 The [wizard](../headless/astro-poc/src/teacher-pages/wizard.html) now places the download buttons above the expanding preview. [Browser tests](../headless/astro-poc/tests/teacher-long-worksheet-browser.test.ts) hold the mouse down as the preview loads on narrow and wide screens. All [36 local Chrome downloads](../tools/teacher-word-content/transcriptions.md#chrome-mouse-check) succeeded on the first click.
