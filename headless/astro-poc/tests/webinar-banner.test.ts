@@ -170,8 +170,9 @@ describe('webinar banner markup', () => {
     assert.match(source, /<bdi dir="ltr">20:15<\/bdi>/);
     assert.match(source, /class="meet">Google Meet<\/bdi>/);
     assert.match(source, /לשמירת מקום בחינם/);
-    assert.match(source, /מספר המקומות מוגבל/);
-    assert.doesNotMatch(source, /מקומות אחרונים/);
+    assert.match(source, /נותרו מקומות אחרונים!/);
+    assert.doesNotMatch(source, /מספר המקומות מוגבל/);
+    assert.doesNotMatch(source, /נשארו\s+\d+/);
     assert.match(source, /href="\/webinar"/);
     assert.doesNotMatch(source, /target="_blank"/);
     assert.doesNotMatch(source, /rel="noopener"/);
@@ -233,8 +234,8 @@ describe('webinar banner markup', () => {
     assert.match(banner.textContent || '', /23\.12/);
     assert.match(banner.textContent || '', /20:15/);
     assert.match(banner.textContent || '', /Google Meet/);
-    assert.match(banner.textContent || '', /מספר המקומות מוגבל/);
-    assert.equal(banner.textContent?.includes('מקומות אחרונים'), false);
+    assert.match(banner.textContent || '', /נותרו מקומות אחרונים!/);
+    assert.equal(banner.textContent?.includes('מספר המקומות מוגבל'), false);
     assert.ok(banner.querySelector('.ai-badge'));
     assert.equal(document.querySelectorAll('h1').length, 0);
     const closed = await render(WEBINAR_HIDE_AFTER_MS);
