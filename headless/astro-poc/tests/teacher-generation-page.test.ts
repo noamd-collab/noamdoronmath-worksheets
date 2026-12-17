@@ -65,7 +65,7 @@ async function compileComponent(relative: string) {
 const component = compileComponent('../src/pages/teachers/generate.astro');
 const landing = compileComponent('../src/components/TeacherComingSoon.astro');
 
-test('the public landing does not link to the generator, except for Noam\'s own view', async () => {
+test('the public landing does not link to the generator, including Noam\'s own view', async () => {
   const container = await AstroContainer.create();
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   for (const active of [true, false]) {
@@ -82,9 +82,12 @@ test('the public landing does not link to the generator, except for Noam\'s own 
   const own = parseHTML(await container.renderToString(await landing, {
     props: { trial: { active: false, ...dates }, generatorTester: true },
   })).document;
-  const generate = own.querySelector('a.sales-choice.featured[href="/teachers/generate"]')!;
-  assert.match(generate.textContent!, /כניסה למחולל/);
-  assert.ok(own.querySelector('a[href="/teachers/start"]'));
+  const ownText = own.querySelector('main')!.textContent || '';
+  assert.equal(own.querySelector('a[href^="/teachers/generate"]'), null);
+  assert.equal(ownText.includes('יוצרים שיעור עם'), false);
+  assert.equal(ownText.includes('כניסה למחולל'), false);
+  assert.ok(own.querySelector('a.sales-choice.featured[href="/teachers/start"]'));
+  assert.ok(own.querySelector('a[href="/teachers/games"]'));
 });
 
 // The visible word budget includes the paid-tool description and Noam's introduction.
@@ -116,7 +119,8 @@ test('the public landing keeps both choices visible and the remaining details fo
     const pricing = document.querySelector('#teacher-tools-note')!;
     assert.equal(pricing.tagName, 'DIV');
     assert.equal(document.querySelector('#pricing'), null);
-    assert.match(pricing.textContent || '', /מחולל הדפים החדש עדיין בבדיקה/);
+    assert.equal((pricing.textContent || '').includes('מחולל'), false);
+    assert.match(pricing.textContent || '', /המשחקים של אליהו/);
     assert.equal((pricing.textContent || '').includes('מנוי'), false);
     assert.equal((pricing.textContent || '').includes('תשלום'), false);
     const faq = folded.at(-1)!;
@@ -138,12 +142,13 @@ test('the public landing keeps both choices visible and the remaining details fo
   // is the page as it will be when the generator opens again.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
   const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
-  assert.match(beforeOpen, /מחולל הדפים החדש עדיין בבדיקה/);
+  assert.equal(beforeOpen.includes('מחולל'), false);
+  assert.match(beforeOpen, /המשחקים של אליהו/);
   assert.equal(text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } })), beforeOpen, 'closed by default');
   assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
   assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
   const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
-  assert.match(text(included), /מחולל הדפים החדש עדיין בבדיקה/);
+  assert.equal(text(included).includes('מחולל'), false);
   const paid = parseHTML(included).document;
   const paidMain = paid.querySelector('main')!;
   const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
@@ -151,7 +156,8 @@ test('the public landing keeps both choices visible and the remaining details fo
   assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   assert.equal(paid.querySelector('a[href="/teachers/generate"]'), null);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
-  assert.match(paid.querySelector('#teacher-tools-note')!.textContent!, /מחולל הדפים החדש עדיין בבדיקה/);
+  assert.equal(paid.querySelector('#teacher-tools-note')!.textContent!.includes('מחולל'), false);
+  assert.match(paid.querySelector('#teacher-tools-note')!.textContent!, /המשחקים של אליהו/);
   assert.equal(paid.querySelector('#pricing'), null);
 });
 

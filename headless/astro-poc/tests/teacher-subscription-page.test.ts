@@ -734,13 +734,14 @@ test('/teachers/start includes the game library, and the generator is a link onl
 
   network(t, live.ownerUserId, () => { throw new Error('the owner is not looked up'); });
   const owner = await render(startPage, '/teachers/start', sessionCookie(live.ownerUserId));
-  const generate = owner.document.querySelector('nav.teacher-tiles a.teacher-tile.featured[href="/teachers/generate"]')!;
-  assert.equal(clean(generate.querySelector('strong')!.textContent), 'יוצרים שיעור עם AI');
-  assert.equal(clean(generate.querySelector('.tile-badge')!.textContent), 'גרסת בטא');
-  assert.match(clean(generate.textContent), /טיוטת דף עבודה.*מערך שיעור מלא עדיין בתכנון/);
-  assert.equal(generate.querySelector('.trial-limit'), null);
+  const ownerTiles = owner.document.querySelector('nav.teacher-tiles')!;
+  assert.equal(ownerTiles.querySelector('a[href^="/teachers/generate"]'), null, 'the owner opens the generator only at its direct URL');
+  assert.equal(owner.html.includes('יוצרים שיעור עם'), false);
+  assert.equal(owner.html.includes('כניסה למחולל'), false);
+  assert.equal(owner.html.includes('הדפים שלי'), false);
+  assert.deepEqual([...ownerTiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
   assert.equal(owner.document.querySelector('.teacher-tile.soon'), null);
-  assert.equal(owner.document.querySelector('a.teacher-tile[href="#teacher-start"]')!.classList.contains('featured'), false);
+  assert.ok(owner.document.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'page assembly stays the main choice');
   t.mock.restoreAll();
 
   const noamDoron = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
