@@ -168,8 +168,10 @@ test('junior Word download uses the selected PDF identity and emits editable tex
   }
 });
 
-for (const [width, height] of [[1454, 920], [1280, 650], [390, 844], [320, 568], [844, 390], [667, 375]]) {
-  test(`first Word mouse click survives print preview completion at ${width}px`, async t => {
+for (const [width, height, keepPosition] of [
+  [1454, 920, true], [1454, 920], [1280, 650], [390, 844], [320, 568], [844, 390], [667, 375],
+] as const) {
+  test(`first Word mouse click survives print preview completion at ${width}px${keepPosition ? ' with natural scroll' : ''}`, async t => {
     let releasePdf!: () => void;
     const pdfReady = new Promise<void>(resolve => { releasePdf = resolve; });
     t.after(releasePdf);
@@ -203,11 +205,14 @@ for (const [width, height] of [[1454, 920], [1280, 650], [390, 844], [320, 568],
       return bounds;
     };
     await target(selector);
-    // Safari may leave the page at its top after changing steps. Cover that position too.
-    await page.evaluate(() => {
-      window.scrollTo(0, 0);
-      document.querySelector('.app')!.scrollTop = 0;
-    });
+    // Resetting to zero suppresses browser scroll anchoring. Exercise the natural
+    // position as well as Safari's top-of-page position while the preview grows.
+    if (!keepPosition) {
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        document.querySelector('.app')!.scrollTop = 0;
+      });
+    }
     await target('#print-include-answers');
     const point = await target(selector);
     const overButton = () => page.evaluate(({ x, y }, selector) =>
