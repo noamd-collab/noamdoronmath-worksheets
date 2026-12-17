@@ -39,6 +39,37 @@ test('Word file contains editable equations and all selected answers after the q
   assert.ok(!document.includes('altChunk'));
 });
 
+test('keep compact mixed comparisons together in RTL answers without changing their editable math', async () => {
+  const long = '5 \\times 5.4 = 27 < 28.35 < 29.7 = 5.5 \\times 5.4';
+  const short = 'y=7>1';
+  const question = { ...fixture(), items: [
+    { text: 'חשבו $' + long + '$', answer: 'הבדיקה $' + long + '$ ממקמת את המנה בין האומדנים.' },
+    { text: 'בדקו $' + short + '$', answer: 'נמצאת על ההמשך שלה ($' + short + '$).' },
+  ] };
+  const exportXml = async (includeAnswers: boolean) =>
+    unzipStored(await createTeacherDocx({ questions: [question], includeAnswers }))['word/document.xml'];
+  const xml = await exportXml(true);
+  const answers = xml.slice(xml.indexOf('תשובות סופיות'));
+  assert.doesNotMatch(await exportXml(false), /<m:box>/);
+  assert.doesNotMatch(xml.slice(0, xml.indexOf('תשובות סופיות')), /<m:box>/);
+  assert.equal((answers.match(/<m:noBreak /g) || []).length, 2);
+  for (const formula of [long, short]) {
+    const runs = mathXml(formula).slice('<m:oMath>'.length, -'</m:oMath>'.length);
+    assert.ok(answers.includes('<m:oMath><m:box><m:boxPr><m:noBreak m:val="1"/></m:boxPr><m:e>'
+      + runs + '</m:e></m:box></m:oMath>'));
+  }
+  assert.ok(visibleText(xml).includes('נמצאת על ההמשך שלה (y=7>1).'));
+  assert.ok(visibleText(xml).includes('הבדיקה 5 × 5.4 = 27 < 28.35 < 29.7 = 5.5 × 5.4 ממקמת'));
+});
+
+test('leave wide formulas, structured fractions, single equations and table cells breakable', () => {
+  for (const s of ['x=1', 'x>1', 'x=y=z', 'x=\\f{3}{2}>1', 'x=1>' + '1234567890'.repeat(4)]) {
+    assert.equal(mathXml(s, { answer: true }), mathXml(s));
+  }
+  assert.doesNotMatch(tableXml({ head: ['נתון'], rows: [['$y=7>1$']] }), /<m:box>/);
+  assert.match(mathXml('x=2\\geq 1', { answer: true }), /<m:noBreak /);
+});
+
 test('legacy and explicit data tables preserve source cells and select their declared column direction', () => {
   const cells = { head: ['שם', 'מספר'], rows: [['נועם', '12']] };
   for (const [metadata, expected] of [

@@ -10,7 +10,16 @@ function mathRun(s, plain = false, size) {
   return `<m:r>${normal}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${fontSize}${direction}</w:rPr><m:t xml:space="preserve">${esc(s)}</m:t></m:r>`;
 }
 
-export function mathXml(input, { size } = {}) {
+// Word can wrap at any relation sign, leaving a single operand on the next
+// line of an RTL answer. Keep short, mixed equality/inequality chains together. Count
+// visible symbols, including operators written as macros. Leave structured math breakable.
+function shortMixedComparison(source) {
+  const linear = source.replace(/\\(times|div|cdot|leq|geq)\b/g, (_, name) => symbols[name]);
+  return /^[a-zA-Z0-9 .()+×÷·:−=<>≤≥-]{1,40}$/u.test(linear)
+    && linear.includes('=') && /[<>≤≥]/u.test(linear);
+}
+
+export function mathXml(input, { size, answer = false } = {}) {
   const mr = (s, plain = false) => mathRun(s, plain, size);
   let s = String(input), i = 0;
   if (s.length > 12000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s)) throw new Error('WORD_MATH_INVALID');
@@ -94,7 +103,11 @@ export function mathXml(input, { size } = {}) {
     return out.join('').replaceAll(suffix + prefix, (boundary, offset, xml) =>
       xml.startsWith(prefix, xml.lastIndexOf('<m:r>', offset)) ? '' : boundary);
   };
-  return `<m:oMath>${sequence()}</m:oMath>`;
+  const content = sequence();
+  if (answer && shortMixedComparison(s)) {
+    return `<m:oMath><m:box><m:boxPr><m:noBreak m:val="1"/></m:boxPr><m:e>${content}</m:e></m:box></m:oMath>`;
+  }
+  return `<m:oMath>${content}</m:oMath>`;
 }
 
 function textRun(text, { bold = false, size = 24, direction = 'rtl' } = {}) {
@@ -157,17 +170,17 @@ export function richXml(text, options = {}) {
       }
     }
   }
-  return chunks.map((s, i) => i % 2 ? mathXml(s, { size: options.mathSize }) : inlineText(s, options, i > 0)).join('');
+  return chunks.map((s, i) => i % 2 ? mathXml(s, { size: options.mathSize, answer: options.answer }) : inlineText(s, options, i > 0)).join('');
 }
 
 // Exercise text, examples, tables and explanations all use native math,
 // including unmarked numbers in elementary worksheets.
-function para(text, { heading = false, title = false, keep = false, pageBreak = false, literal = false, worksheetMath = !heading && !title, example = false, direction = 'rtl', size } = {}) {
+function para(text, { heading = false, title = false, keep = false, pageBreak = false, literal = false, worksheetMath = !heading && !title, example = false, answer = false, direction = 'rtl', size } = {}) {
   const render = worksheetMath && example ? exampleXml : richXml;
   const fontSize = size ?? (title ? 36 : heading ? 28 : 24);
   const content = literal
     ? textRun(text, { direction, ...(size === undefined ? {} : { size }) })
-    : render(text, { worksheetMath, headingMath: heading || title, bold: heading || title,
+    : render(text, { worksheetMath, answer, headingMath: heading || title, bold: heading || title,
       size: fontSize, mathSize: title || heading ? fontSize : size, direction });
   // Word interprets left/right relative to bidi. Logical left is the RTL start.
   // Avoid "start", whose compatibility behavior differs in older readers.
@@ -403,7 +416,7 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
       const q = questions[i]; body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true }));
       for (const [index, part] of q.items.entries()) {
         if (part.answerTable) body.push(tableXml(part.answerTable));
-        body.push(para((part.label ? part.label + '. ' : '') + part.answer, { keep: index < q.items.length - 1 }));
+        body.push(para((part.label ? part.label + '. ' : '') + part.answer, { answer: true, keep: index < q.items.length - 1 }));
       }
     }
   }
