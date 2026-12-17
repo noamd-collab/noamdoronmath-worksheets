@@ -13,6 +13,17 @@ import { describe, it } from 'node:test';
 const pub = new URL('../public/', import.meta.url);
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, pub), 'utf8'));
 const catalogText = readFileSync(new URL('../src/data/catalog.v1.json', import.meta.url), 'utf8');
+const retiredSheets = JSON.parse(readFileSync(new URL('../src/data/retired-junior-worksheet-redirects.json', import.meta.url), 'utf8')) as Record<string, string>;
+const catalog = JSON.parse(catalogText) as { grades: Array<{ grade: number; topics: Array<{ id: number; levels: Array<{ pdfId?: string }>; editions?: Array<{ levels: Array<{ key: string; pdfId: string }> }> }> }> };
+
+function listedReplacement(manifest: { grade: number; topicId: number; level: string }, pdfId: string): boolean {
+  if (catalogText.includes(pdfId) || Object.hasOwn(retiredSheets, pdfId)) return true;
+  const topic = catalog.grades.find((grade) => grade.grade === manifest.grade)?.topics.find((item) => item.id === manifest.topicId);
+  if (!topic || topic.levels.some((level) => level.pdfId)) return false;
+  const sheets = (topic.editions || []).flatMap((edition) => edition.levels);
+  const match = sheets.find((level) => level.key === manifest.level && level.pdfId) || sheets.find((level) => level.pdfId);
+  return !!match && catalogText.includes(match.pdfId);
+}
 const migrations = json('noam-ai/catalog-migrations.json').byPdf;
 const republished = readdirSync(new URL('noam-ai/manifests/', pub))
   .map((file) => json('noam-ai/manifests/' + file))
@@ -45,9 +56,9 @@ describe('sheets republished with final answers', () => {
     for (const m of republished) {
       const [old] = m.questionPagesIdenticalTo;
       const current = migrations[m.pdfHash]?.pdfId ?? m.pdfHash;
-      assert.ok(catalogText.includes(current), current);
+      assert.ok(listedReplacement(m, current), current);
       assert.equal(catalogText.includes(old), false, old);
-      assert.equal(migrations[old]?.pdfId, current, old);
+      if (catalogText.includes(current) || migrations[old]) assert.equal(migrations[old]?.pdfId, current, old);
       if (current !== m.pdfHash) {
         assert.equal(catalogText.includes(m.pdfHash), false, m.pdfHash);
         assert.ok(existsSync(new URL('noam-ai/manifests/' + current + '.json', pub)), current);

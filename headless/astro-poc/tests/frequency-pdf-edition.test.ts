@@ -74,7 +74,9 @@ test('FRQ cannot enter teacher choices, future progress rows, or viewer manifest
   const picker = buildTeacherLandingCatalog(catalog);
   assert.deepEqual(picker, buildTeacherLandingCatalog(before));
   assert.equal(getTeacherLandingScope({ grade: 7, topic: 26, edition: id }, picker), null);
-  assert.ok(getTeacherLandingScope({ grade: 7, topic: 26 }, picker));
+  const legacyScope = getTeacherLandingScope({ grade: 7, topic: 26 }, picker);
+  if (topic.levels.some((level) => level.pdfId)) assert.ok(legacyScope);
+  else assert.equal(legacyScope, null);
   assert.deepEqual(collectViewerPdfIds(catalog), collectViewerPdfIds(before));
   assert.ok(pdfs.every(pdf => !collectViewerPdfIds(catalog).includes(pdf)));
   const raw = loadIndexCatalog();

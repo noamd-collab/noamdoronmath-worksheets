@@ -271,7 +271,8 @@ test('catalog badges describe available tutors and PDF-only levels keep their pr
   const tutors = [...current.querySelectorAll('.level-with-ramzi a.partial-ramzi-link')];
   assert.equal(tutors.length, activation.ready ? 3 : 0);
   for (const link of tutors) assert.match(link.getAttribute('href') || '', /edition=ms-20261113-trn-r1/);
-  assert.equal(card(base).querySelector('.aihint')?.textContent, '✦ רמזי זמין בכל הדפים');
+  assert.equal(card(base).querySelector('.aihint')?.textContent,
+    topic(base, 7, 17).levels.some((level) => level.pdfId) ? '✦ רמזי זמין בכל הדפים' : undefined);
 
   // An unready PDF-only set still must not inherit legacy AI badges.
   const pdfDefault = mergeWorksheetEditions(committed, JSON.parse(readFileSync(new URL('../../catalog/worksheet-editions.v1.json', import.meta.url), 'utf8')));

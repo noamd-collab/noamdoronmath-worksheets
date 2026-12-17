@@ -13,6 +13,7 @@ import { buildTeacherLandingCatalog, getTeacherLandingScope } from '../src/lib/t
 import { collectViewerPdfIds } from '../scripts/sync-github-static.mjs';
 import { loadTopicPage, extractJsonLdFaq, synthesizeBodyFlow } from '../src/lib/topicPages';
 import { beforeEqnSgnFacCatalog, beforeEqnSgnFacCopy, reviewedEqnSgnFac as reviewed, reviewedEqnSgnFacIds as ids } from './fixtures/eqn-sgn-fac-pdf';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 import { beforeBatch09Copy, reviewedBatch09 } from './fixtures/batch09-pdf';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
 import { beforeRamziActivationCopy } from './fixtures/ramzi-activation-copy-20261119';
@@ -127,7 +128,9 @@ test('landing additions describe actual scope, retain all old CTAs and keep FAQ 
 
 test('reviewed deltas do not hide changed legacy links, wrong topic bindings or invented hint promises', () => {
   const bad = structuredClone(rawCatalog);
-  bad.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 32).levels[0].pdfId = 'unreviewed-old-link';
+  const retired = bad.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 32);
+  withRetiredLegacyLevels(7, 32, retired);
+  retired.levels[0].pdfId = 'unreviewed-old-link';
   assert.throws(() => beforeEqnSgnFacCatalog(bad));
   const moved = structuredClone(rawCatalog);
   moved.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 32).editions[0].levels[0].pdfId = 'wrong-new-pdf';
