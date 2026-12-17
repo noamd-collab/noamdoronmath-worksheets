@@ -13,6 +13,7 @@ import {
   PUBLIC_USE_HEADLESS_VIEWER,
   PUBLIC_WORKSHEETS_BASE,
 } from '../src/lib/worksheetLinks.ts';
+import { routedSheet } from './helpers/retiredLegacyLevels.ts';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const catalog = loadCatalog();
@@ -48,27 +49,34 @@ describe('guest navigation routing (HEADLESS-MIGRATION-14)', () => {
     ] as const) {
       const topic = topicByPrefix(grade, prefix);
       assert.equal(topic.routing.usesViewer, true);
-      const level = topic.levels.find((l) => l.key === 'a') || topic.levels[0];
+      assert.equal(topic.routing.resolvedNoamPrefix, prefix);
+      const sheet = routedSheet(topic, 'a') || routedSheet(topic);
+      assert.ok(sheet?.level.pdfId, prefix);
       const href = buildWorksheetHref({
         catalog,
         grade,
         topic,
-        levelKey: level.key,
+        levelKey: sheet.level.key,
+        editionId: sheet.editionId,
       });
-      // Default test env keeps rollback OFF (GitHub). Preview build flips the flag.
-      if (PUBLIC_USE_HEADLESS_VIEWER) {
-        assert.ok(
-          href.startsWith('/worksheet-viewer-noam.html') ||
-            href.includes('/worksheet-viewer-noam.html')
-        );
+      if (!sheet.editionId) {
+        // Default test env keeps rollback OFF (GitHub). Preview build flips the flag.
+        if (PUBLIC_USE_HEADLESS_VIEWER) {
+          assert.ok(
+            href.startsWith('/worksheet-viewer-noam.html') ||
+              href.includes('/worksheet-viewer-noam.html')
+          );
+        } else {
+          assert.ok(href.startsWith(PUBLIC_WORKSHEETS_BASE));
+        }
+        const u = new URL(href, 'https://headless-viewer.local/');
+        assert.equal(u.searchParams.get('g'), String(grade));
+        assert.equal(u.searchParams.get('x'), prefix);
+        assert.ok(u.searchParams.get('pdf'));
+        assert.ok(u.searchParams.get('back'));
       } else {
-        assert.ok(href.startsWith(PUBLIC_WORKSHEETS_BASE));
+        assert.ok(href.includes(sheet.level.pdfId), prefix);
       }
-      const u = new URL(href, 'https://headless-viewer.local/');
-      assert.equal(u.searchParams.get('g'), String(grade));
-      assert.equal(u.searchParams.get('x'), prefix);
-      assert.ok(u.searchParams.get('pdf'));
-      assert.ok(u.searchParams.get('back'));
     }
   });
 

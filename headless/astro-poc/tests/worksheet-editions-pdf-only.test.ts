@@ -57,8 +57,11 @@ test('PDF-only publications need only real-file provenance and keep every legacy
       assert.equal(level.pdfSha256, source.pdfSha256);
       assert.equal(buildWorksheetHref({ catalog: merged, grade: row.grade, topic: t, levelKey: level.key, editionId: row.editionId }),
         base.config.pdfBase + level.pdfId + '.pdf');
-      assert.equal(buildWorksheetHref({ catalog: merged, grade: row.grade, topic: t, levelKey: level.key }),
-        buildWorksheetHref({ catalog: base, grade: row.grade, topic: topic(base, row.grade, row.topicId), levelKey: level.key }));
+      const legacyLevel = topic(base, row.grade, row.topicId).levels.find((item) => item.key === level.key);
+      if (legacyLevel?.pdfId) {
+        assert.equal(buildWorksheetHref({ catalog: merged, grade: row.grade, topic: t, levelKey: level.key }),
+          buildWorksheetHref({ catalog: base, grade: row.grade, topic: topic(base, row.grade, row.topicId), levelKey: level.key }));
+      }
       for (const field of ['canonicalSourceSha256', 'manifestSha256', 'answerMapSha256', 'wordSourceSha256', 'hintsBundleSha256']) {
         assert.equal(Object.hasOwn(level, field), false, field);
       }
@@ -113,16 +116,28 @@ test('PDF-only downloads never enter teacher exercise sources or landing scopes,
     assert.deepEqual(landing, expectedLanding);
     for (const row of pdf.editions) {
       assert.equal(getTeacherLandingScope({ grade: row.grade, topic: row.topicId, edition: row.editionId }, landing), null);
-      const scope = getTeacherLandingScope({ grade: row.grade, topic: row.topicId }, landing)!;
-      assert.deepEqual(scope.pdfIds, [topic(base, row.grade, row.topicId).levels[0].pdfId]);
+      const legacySheet = topic(base, row.grade, row.topicId).levels[0];
+      const scope = getTeacherLandingScope({ grade: row.grade, topic: row.topicId }, landing);
+      if (legacySheet?.pdfId) {
+        assert.ok(scope);
+        assert.deepEqual(scope.pdfIds, [legacySheet.pdfId]);
+      } else {
+        assert.equal(scope, null);
+      }
       const selected = resolveEdition(topic(merged, row.grade, row.topicId), row.editionId);
       for (const level of selected.levels) assert.equal(
         buildWorksheetHref({ catalog: merged, grade: row.grade, topic: topic(merged, row.grade, row.topicId),
           levelKey: level.key, editionId: row.editionId }), base.config.pdfBase + level.pdfId + '.pdf');
     }
     assert.equal(JSON.stringify(merged), before, 'teacher projections must not alter student editions');
-    topic(merged, pdf.editions[0].grade, pdf.editions[0].topicId).defaultEditionId = 'unavailable';
-    assert.throws(() => buildTeacherLandingCatalog(merged), /Unavailable teacher default edition/);
+    const probe = pdf.editions[0];
+    topic(merged, probe.grade, probe.topicId).defaultEditionId = 'unavailable';
+    if (topic(base, probe.grade, probe.topicId).levels.some((level) => level.pdfId)) {
+      assert.throws(() => buildTeacherLandingCatalog(merged), /Unavailable teacher default edition/);
+    } else {
+      const quiet = buildTeacherLandingCatalog(merged);
+      assert.equal(quiet.grades.find((grade) => grade.grade === probe.grade)?.topics.some((item) => item.id === probe.topicId), false);
+    }
   }
 });
 
@@ -172,10 +187,11 @@ test('PDF-only mode is explicit, restricted to grades 7–9, and keeps the no-mo
 });
 
 test('PDF-only editions retain collision and complete-three-level safeguards', () => {
+  const listedPdf = base.grades.flatMap((grade) => grade.topics).flatMap((item) => item.levels).find((level) => level.pdfId)!.pdfId;
   const cases: Array<(r: ReturnType<typeof pdfOnlyFixture>) => void> = [
     r => { r.editions[0].levels.pop(); },
     r => { r.editions[0].levels[1].key = r.editions[0].levels[0].key; },
-    r => { r.editions[0].levels[0].pdfId = topic(base, 7, 17).levels[0].pdfId; },
+    r => { r.editions[0].levels[0].pdfId = listedPdf; },
     r => { r.editions[0].levels[1].pdfId = r.editions[0].levels[0].pdfId; },
     r => { r.editions[0].levels[1].pdfSha256 = r.editions[0].levels[0].pdfSha256; },
     r => { r.editions[0].levels[1].worksheetId = r.editions[0].levels[0].worksheetId; },

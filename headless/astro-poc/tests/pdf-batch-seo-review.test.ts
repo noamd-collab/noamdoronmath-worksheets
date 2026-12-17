@@ -48,5 +48,12 @@ test('the public legacy catalog retains the exact corrected MED title from the r
   const root = read('../../../index.html');
   const legacy = read('../public/legacy-github/index.html');
   assert.match(legacy, /id:48, ic:"tritick", g:"geo", t:"משולש ישר־זווית — התיכון ליתר"/);
-  assert.equal(legacy, root);
+  const retiredLines = [
+    '<script src="/noam-retired-sheet-pages.js"></script>',
+    '  var retiredPage = window.NOAM_RETIRED_SHEET_PAGES && window.NOAM_RETIRED_SHEET_PAGES[String(hex || "").toLowerCase()];',
+    '  if (retiredPage) return retiredPage;',
+  ];
+  for (const line of retiredLines) assert.equal(legacy.split('\n').filter((row) => row === line).length, 1, line);
+  const lines = (value: string) => value.split('\n').filter((row) => !retiredLines.includes(row));
+  assert.deepEqual(lines(legacy), lines(root));
 });

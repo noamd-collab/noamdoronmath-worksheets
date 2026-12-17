@@ -15,6 +15,7 @@ import { beforeBatch08Catalog, beforeBatch08Copy, beforeBatch08Registry,
 import { createRequire } from 'node:module';
 import { beforeBatch09Copy, beforeBatch09Registry, reviewedBatch09 } from './fixtures/batch09-pdf';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 import { catalogBeforeCorrections } from './fixtures/middle-090-091-094';
 
 const require = createRequire(import.meta.url);
@@ -113,7 +114,7 @@ test('five additive editions recover the pinned baseline after batch 7 (6e94a979
   assert.equal(batch08Registry.editions.length, priorRegistry.editions.length + 5);
   assert.deepEqual(batch08Registry.editions.slice(0, -5), priorRegistry.editions);
   assert.deepEqual(batch08Registry.editions.slice(-5), reviewed.additions.map(a => a.edition));
-  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 991); // NEW4 (18.11): four later base topics, +12 levels; batch 10 topic 9/53, +3
+  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 537); // NEW4 (18.11): four later base topics, +12 levels; batch 10 topic 9/53, +3; 454 retired legacy rows are gone
   assert.equal(previous.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 976);
 
   for (const [index, addition] of reviewed.additions.entries()) {
@@ -122,7 +123,8 @@ test('five additive editions recover the pinned baseline after batch 7 (6e94a979
     const edition = topic.editions!.find(e => e.editionId === addition.editionId)!;
     assert.equal(topic.defaultEditionId ?? 'legacy', oldTopic.defaultEditionId ?? 'legacy',
       `${addition.editionId}: prior default remains`);
-    assert.deepEqual(topic.levels, oldTopic.levels, `${addition.editionId}: original levels remain`);
+    assert.deepEqual(topic.levels, [], `${addition.editionId}: retired legacy rows are gone`);
+    assert.deepEqual((topic.editions!.find(e => e.editionId === topic.defaultEditionId) ?? topic.editions!.at(-1))!.levels.map(l => l.key), ['a', 'b', 'c']);
     assert.equal(edition.publicationMode, 'pdf-only');
     assert.equal(edition.status, 'published');
     assert.equal(edition.routing.resolvedNoamPrefix, addition.nativePrefix);
@@ -239,7 +241,9 @@ test('new PDFs cannot enter teacher, learning, viewer or Ramzi banks', () => {
 
 test('preservation fences reject catalog, registry and landing substitutions and misplaced shared-topic editions', () => {
   const badCatalog = structuredClone(raw);
-  badCatalog.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 4).levels[0].pdfId = 'changed-old-link';
+  const retired = badCatalog.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 4);
+  withRetiredLegacyLevels(8, 4, retired);
+  retired.levels[0].pdfId = 'changed-old-link';
   assert.throws(() => beforeBatch08Catalog(badCatalog));
   const substituted = structuredClone(raw);
   substituted.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 4)

@@ -17,6 +17,7 @@ import { catalogBeforeCorrections } from './fixtures/middle-090-091-094';
 import { beforeBatch02aRegistry } from './fixtures/batch02a-pdf';
 import { beforeLandingCorrections } from './fixtures/landing-corrections-20261118';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 
 const require = createRequire(import.meta.url);
 const { loadIndexCatalog } = require('../../../scripts/lib/headless-catalog.cjs');
@@ -89,7 +90,7 @@ test('four fixed mappings add twelve frozen PDFs and recover the independently p
   assert.deepEqual(afterBatch01Registry.editions.slice(0, 35), priorRegistry.editions);
   assert.deepEqual(afterBatch01Registry.editions.slice(35), reviewed.additions.map(a => a.edition));
   // Editions never add base levels; EQM49 (17.11, +3 levels) and NEW4 (18.11, +12 levels) are the later base topics.
-  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 991); // NEW4 (18.11): four later base topics, +12 levels; batch 10 topic 9/53, +3
+  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 537); // NEW4 (18.11): four later base topics, +12 levels; batch 10 topic 9/53, +3; 454 retired legacy rows are gone
   assert.equal(previous.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 973);
   assert.deepEqual(receipt.scope, { packages: 4, pdfs: 12, pages: 83, subitems: 372, landingRoutes: 4 });
   assert.deepEqual(receipt.packages.map((p: any) => p.editionId), ids);
@@ -142,9 +143,9 @@ test('all twelve additions open their own reviewed PDF directly while every prev
       assert.ok(pin.downloadChecks.every((d: any) => d.status === 200 && d.sha256 === (level as any).pdfSha256 && d.matchesFrozenPdf));
     }
   }
-  // Topic 8/54 keeps its four legacy levels; the reviewed edition supplies a, b and c only.
+  // Topic 8/54's four legacy levels were retired; the reviewed edition still supplies a, b and c only.
   const p3d = catalog.grades.find(g => g.grade === 8)!.topics.find(t => t.id === 54)!;
-  assert.deepEqual(p3d.levels.map(l => l.key), ['a', 'b', 'c', 'c2']);
+  assert.deepEqual(p3d.levels, []);
   assert.deepEqual(p3d.editions!.at(-1)!.levels.map(l => l.key), ['a', 'b', 'c']);
 });
 
@@ -212,7 +213,9 @@ test('four landing updates keep titles and CTAs and describe the actual series i
 
 test('preservation fences reject changed old links, substitutions, reordering, duplicates and unsupported landing claims', () => {
   const old = structuredClone(raw);
-  old.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 54).levels[3].pdfId = 'old-link-changed';
+  const retired = old.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 54);
+  withRetiredLegacyLevels(8, 54, retired);
+  retired.levels[3].pdfId = 'old-link-changed';
   assert.throws(() => beforeBatch01Catalog(old));
   const inserted = structuredClone(raw);
   const sysTopic = inserted.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 47);
@@ -222,7 +225,9 @@ test('preservation fences reject changed old links, substitutions, reordering, d
   changed.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 47).editions[0].levels[0].sourceSha256 = '0'.repeat(64);
   assert.throws(() => beforeBatch01Catalog(changed));
   const reordered = structuredClone(raw);
-  reordered.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 54).levels.reverse();
+  const reorderedTopic = reordered.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === 54);
+  withRetiredLegacyLevels(8, 54, reorderedTopic);
+  reorderedTopic.levels.reverse();
   assert.throws(() => beforeBatch01Catalog(reordered));
   const swapped = structuredClone(raw);
   const [t47, t48] = [47, 48].map(id => swapped.grades.find((g: any) => g.grade === 8).topics.find((t: any) => t.id === id));

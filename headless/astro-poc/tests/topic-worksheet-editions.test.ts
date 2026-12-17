@@ -24,6 +24,7 @@ import type { CatalogEdition, CatalogV1 } from '../src/lib/catalog/types';
 import { topicWorksheetEditionLinks, type TopicWorksheetEditionLinks } from '../src/lib/topicWorksheetEditions';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog';
 import { loadTopicPage } from '../src/lib/topicPages';
+import { presentTopicEditionCopy, topicEditionCopyFlags } from '../src/lib/topicEditionCopy';
 import { reviewedEqnSgnFac } from './fixtures/eqn-sgn-fac-pdf';
 import { reviewedBatch07 } from './fixtures/batch07-pdf';
 import { reviewedBatch08 } from './fixtures/batch08-pdf';
@@ -38,6 +39,20 @@ import { afterLandingCorrections } from './fixtures/landing-corrections-20261118
 import { afterRamziActivationCopy } from './fixtures/ramzi-activation-copy-20261119';
 
 const standardLevelLabels = ['רמה א׳', 'רמה ב׳', 'מצוינות'];
+
+function currentSectionTexts(catalog: CatalogV1, slug: string, heading: string): string[] {
+  const page = loadTopicPage(slug);
+  const flags = topicEditionCopyFlags(catalog, page.grade, page.catalogCtas.map((cta) => cta.catalogTopicId));
+  const presented = presentTopicEditionCopy(page, flags);
+  const section = presented.sections.find((row) => row.heading === heading);
+  assert.ok(section, `${slug}: ${heading}`);
+  const texts = section.blocks
+    .map((block) => ('text' in block ? block.text : undefined))
+    .filter((value): value is string => typeof value === 'string' && value.length > 0)
+    .map((value) => value.replace(/[\u2066-\u2069]/g, ''));
+  assert.ok(texts.length > 0, `${slug}: reviewed landing section`);
+  return texts;
+}
 
 function orderedWorksheetAndTutorLinks(editions: TopicWorksheetEditionLinks[]): string[] {
   const levels = editions.flatMap(edition => edition.levels);
@@ -302,7 +317,10 @@ test('real equation, signed-number and factoring landings expose nine PDF links 
     const links = [...hero.querySelectorAll(`a[data-edition-id="${addition.editionId}"]`)];
     assertEditionLinks(catalog, links, addition.editionId, addition.pdfIds);
     const text = document.querySelector('main')!.textContent.replace(/[\u2066-\u2069]/g, '');
-    assert.ok(text.includes(reviewedEqnSgnFac.landingDeltas.find(d => d.slug === addition.slug)!.appendedSection.blocks[0].text));
+    const eqnHeading = reviewedEqnSgnFac.landingDeltas.find(d => d.slug === addition.slug)!.appendedSection.heading;
+    for (const block of currentSectionTexts(catalog, addition.slug, eqnHeading)) {
+      assert.ok(text.includes(block), `${addition.slug}: reviewed landing section`);
+    }
     const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
     assert.equal(new Set(ids).size, ids.length, `${addition.slug}: unique anchors`);
     if (addition.topicId === 32) {
@@ -533,7 +551,9 @@ test('actual SAO/WPC pages expose six PDFs while preserving legacy 38 and 41/40/
     const section = (source: typeof page) => source.sections.find(row => row.heading === reviewedSection.heading)!;
     const plain = (value: string) => value.replace(/[\u2066-\u2069]/g, '');
     assert.equal(plain(section(prior).blocks[0].text!), reviewedSection.blocks[0].text);
-    assert.ok(text.includes(plain(section(page).blocks[0].text!)), addition.slug);
+    for (const block of currentSectionTexts(catalog, addition.slug, reviewedSection.heading)) {
+      assert.ok(text.includes(block), addition.slug);
+    }
   }
 });
 
@@ -894,7 +914,9 @@ test('real batch-09 pages expose all 18 direct PDFs in their mapped edition grou
     }
     const delta = reviewedBatch09.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of currentSectionTexts(loadCatalog(), slug, delta.appendedSection.heading)) {
+      assert.ok(mainText.includes(block), `${slug}: reviewed landing section`);
+    }
     assert.equal(hero.querySelectorAll('a[data-edition-id="legacy"]').length, 0, `${slug}: old downloads removed`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);
@@ -924,7 +946,9 @@ test('real batch-10 pages expose all 18 direct PDFs in their mapped edition grou
     }
     const delta = reviewedBatch10.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of currentSectionTexts(loadCatalog(), slug, delta.appendedSection.heading)) {
+      assert.ok(mainText.includes(block), `${slug}: reviewed landing section`);
+    }
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     assert.equal(hero.querySelectorAll('a[data-edition-id="legacy"]').length, 0, `${slug}: old downloads removed`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
@@ -956,7 +980,9 @@ test('real batch-11 pages expose all 12 direct PDFs after the earlier editions o
     }
     const delta = reviewedBatch11.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of currentSectionTexts(loadCatalog(), slug, delta.appendedSection.heading)) {
+      assert.ok(mainText.includes(block), `${slug}: reviewed landing section`);
+    }
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);
@@ -982,7 +1008,9 @@ test('the real batch-12 page exposes the three ANG-02 PDFs after the earlier edi
     }
     const delta = reviewedBatch12.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(afterRamziActivationCopy(slug, block.text)), `${slug}: reviewed landing section`);
+    for (const block of currentSectionTexts(loadCatalog(), slug, delta.appendedSection.heading)) {
+      assert.ok(mainText.includes(block), `${slug}: reviewed landing section`);
+    }
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);
@@ -1010,7 +1038,9 @@ test('real batch-13 pages expose all 30 direct PDFs as the first edition after t
     const delta = reviewedBatch13.landingDeltas.find(item => item.slug === slug)!;
     const mainText = document.querySelector('main')!.textContent.replace(/[⁦-⁩]/g, '');
     assert.ok(mainText.includes(delta.appendedSection.heading), `${slug}: reviewed landing heading`);
-    for (const block of delta.appendedSection.blocks) assert.ok(mainText.includes(block.text), `${slug}: reviewed landing section`);
+    for (const block of currentSectionTexts(loadCatalog(), slug, delta.appendedSection.heading)) {
+      assert.ok(mainText.includes(block), `${slug}: reviewed landing section`);
+    }
     assert.ok(!mainText.includes('נועם AI'), `${slug}: no Noam AI hint copy`);
     const anchors = [...document.querySelectorAll('[id]')].map(element => element.id);
     assert.equal(new Set(anchors).size, anchors.length, `${slug}: unique anchors`);

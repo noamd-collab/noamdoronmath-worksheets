@@ -37,6 +37,7 @@ import { EXACT, KEEP_CURRENT, NEEDS_DECISION } from '../scripts/lib/seo-override
 import { PDF_ONLY_TOPIC_COPY } from './fixtures/pdf-only-topic-copy';
 import { reviewedEqnSgnFac } from './fixtures/eqn-sgn-fac-pdf';
 import { afterLandingCorrections, reviewedLandingCorrections } from './fixtures/landing-corrections-20261118';
+import { retiredLegacyRow } from './helpers/retiredLegacyLevels';
 
 type Item = {
   path: string;
@@ -307,6 +308,24 @@ describe('seo proposals – generator and coverage', () => {
       row.description = edit.after;
     }
     assert.deepEqual(finalSeoRows, [103, 104, 107]);
+    for (const row of expected) {
+      if (row.kind !== 'catalog-topic' || row.grade == null || row.catalogTopicId == null) continue;
+      if (!retiredLegacyRow(row.grade, row.catalogTopicId)) continue;
+      const live = catalog.grades.find((grade: { grade: number }) => grade.grade === row.grade)
+        ?.topics.find((topic: { id: number; levels: unknown[] }) => topic.id === row.catalogTopicId);
+      if (!live || live.levels.length === 3 || !row.title.includes('בחירת רמה')) continue;
+      const actual = proposals.find((item) => item.path === row.path);
+      if (!actual) continue;
+      const title = withBrand(row.title.replace(/ \| נועם דורון$/, '').replace('בחירת רמה', 'דף העמקה ורשות'));
+      const matched = row.description.match(/^דפי עבודה במתמטיקה בנושא (.+), ברמה א׳, רמה ב׳ ומצוינות\. בחינם וללא הרשמה\.$/);
+      const description = matched
+        ? `דף העמקה ורשות במתמטיקה בנושא ${matched[1]} – דף אחד לכל הרמות. בחינם וללא הרשמה.`
+        : row.description;
+      if (title === actual.title && description === actual.description) {
+        row.title = title;
+        row.description = description;
+      }
+    }
     assert.deepEqual(proposals, expected);
   });
 

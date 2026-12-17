@@ -13,6 +13,7 @@ import { catalogLandingCoverage, uncoveredCatalogTopics } from '../src/lib/catal
 import { loadGradeHub } from '../src/lib/gradeHubs.ts';
 import { listMainPagePaths } from '../src/lib/siteSitemaps.ts';
 import { TOPIC_PAGE_AUTHORED_SLUGS, TOPIC_PAGE_G7_AUTHORED_SLUGS, TOPIC_PAGE_SLUGS, loadTopicPage } from '../src/lib/topicPages.ts';
+import { pdfLevels } from './helpers/retiredLegacyLevels.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
@@ -45,14 +46,15 @@ describe(`grade ${GRADE} catalog landing coverage`, () => {
         assert.equal(supplement.href, '/worksheets?grade=7&topic=26');
         assert.equal(supplement.catalogTopicTitle, topics.get(26)!.title);
         assert.equal(supplement.label, 'טבלאות שכיחות ושכיחות יחסית — תרגול נוסף');
-        assert.ok(topics.get(26)!.levels.every((level) => level.pdfId));
+        assert.ok(pdfLevels(topics.get(26)!).length > 0 && pdfLevels(topics.get(26)!).every((level) => level.pdfId));
       }
       const topicId = page.catalogCtas[0].catalogTopicId!;
       assert.equal(page.catalogCtas[0].href, `/worksheets?grade=${GRADE}&topic=${topicId}`, slug);
       const topic = topics.get(topicId);
       assert.ok(topic, `${slug}: topic ${topicId}`);
       assert.equal(page.catalogCtas[0].catalogTopicTitle, topic!.title, slug);
-      assert.ok(topic!.levels.length > 0 && topic!.levels.every((level) => level.pdfId), slug);
+      const sheets = pdfLevels(topic!);
+      assert.ok(sheets.length > 0 && sheets.every((level) => level.pdfId), slug);
       assert.equal(topicIds.has(topicId), false, `${slug}: topic ${topicId} twice`);
       topicIds.add(topicId);
       const route = read(`src/pages/${slug}.astro`);
