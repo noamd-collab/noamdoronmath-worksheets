@@ -1,3 +1,7 @@
+## 2026-12-17 — Printed questions in the junior Ramzi manifests
+
+The 16 December audit flagged 936 items on 74 sheets. We transcribed 713 label-only items from 17 printed PDFs. The other 223 already contain short signed tasks on 57 sheets. Their prompts now include the instructions or data from the page, with the signed text intact. The two manifest copies agree. Of those 936 items, 211 are in the current catalog and 725 belong to retired sheets. No catalog entry, student PDF, review record or hint seed changes.
+
 ## 2026-12-17 — Hebrew equations in Word
 
 The teacher exporter keeps each Hebrew verbal equality in one right-to-left run inside an editable Word equation. This preserves the reading order across equals and multiplication signs and embedded numbers. The [regression test](../headless/astro-poc/tests/teacher-word-math-coverage.test.ts) checks the seven occurrences in the junior source bank. The exporter also preserves the en dash in ranges so Word does not display subtraction after a save. The worksheet text, student PDFs, diagrams and answer maps are unchanged.

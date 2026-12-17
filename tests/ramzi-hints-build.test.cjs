@@ -422,6 +422,11 @@ test("T67 covers every whole-question selection with the reviewed PDF and canoni
   for(const [level,pdf,pdfBytes]of sheets){
     const raw=fs.readFileSync(path.join(root,"noam-ai/manifests",pdf+".json"));
     assert.deepEqual(fs.readFileSync(path.join(root,"headless/astro-poc/public/noam-ai/manifests",pdf+".json")),raw);
+    // The signed review is for the original label-only packet. Reconstruct
+    // those exact bytes and verify the current transcription independently.
+    const {priorPrintedManifest}=require("../tools/ramzi-hints/printed-task-revisions.cjs");
+    const previous=priorPrintedManifest(pdf,raw.toString("utf8"));
+    const oldItems=JSON.parse(previous).exercises;
     const manifest=JSON.parse(raw),ids=Array.from({length:5},(_,i)=>"G8-T67-"+level+"-Q0"+(i+1));
     assert.equal(manifest.levelCode,level);
     assert.equal(manifest.level,level==="E"?"c":level.toLowerCase(),"catalog/learning level c stays intact");
@@ -433,10 +438,11 @@ test("T67 covers every whole-question selection with the reviewed PDF and canoni
       assert.ok(row,ex.id);assert.ok(review,ex.id);
       assert.equal(row.source,"ramzi-printed-source-20261113");
       assert.equal(row.source_pdf_hash,pdf);assert.equal(row.source_native_sha256,null);
-      assert.equal(row.source_exercise_sha256,build.sourceTaskHash(ex.text));
+      assert.equal(row.source_exercise_sha256,build.sourceTaskHash(oldItems.find(i=>i.id===ex.id).text));
+      assert.ok(ex.text.length>=12&&!/^שאלה [0-9]+$/.test(ex.text)&&ex.prompt.includes(ex.text));
       assert.equal(review.review_scope,"whole_question");
       assert.equal(review.source_pdf_bytes_sha256,pdfBytes);
-      assert.equal(review.source_manifest_sha256,createHash('sha256').update(raw).digest('hex'));
+      assert.equal(review.source_manifest_sha256,createHash('sha256').update(previous).digest('hex'));
       assert.match(review.source_packet_sha256,/^[a-f0-9]{64}$/);
       assert.equal(review.question_crop_sha256.length,ex.crops.length);
       review.question_crop_sha256.forEach(digest=>assert.match(digest,/^[a-f0-9]{64}$/));
@@ -522,4 +528,38 @@ test("the newly approved proof row contains only student-facing hints and a curr
   assert.match(row.hints[2],/אם נימקתם/);
   assert.doesNotMatch(row.hints.join(" "),/SAS|צלע.זווית.צלע|expectedStudentStep|internalMathematicalOracle|AD=BC/);
   assert.deepEqual(Object.keys(row).sort(),["exercise_id","hints","source","source_exercise_sha256","source_id","source_native_sha256","source_pdf_hash","status","topic"].sort());
+});
+
+test("printed task revisions preserve the reviewed labels only for the exact PDF and transcription",()=>{
+  const root=path.join(__dirname,"..");
+  const {priorPrintedManifest,revisions}=require("../tools/ramzi-hints/printed-task-revisions.cjs");
+  const site=build.loadSite(root);
+  const levels=new Map(site.flatMap(topic=>Object.values(topic.levels).map(level=>[level.pdfId,level])));
+  const ids=new Set();
+  assert.equal(Object.keys(revisions).length,17);
+  for(const pdf of Object.keys(revisions)){
+    const file=path.join("noam-ai","manifests",pdf+".json");
+    const raw=fs.readFileSync(path.join(root,file),"utf8");
+    assert.equal(fs.readFileSync(path.join(root,"headless/astro-poc/public",file),"utf8"),raw);
+    assert.throws(()=>priorPrintedManifest(pdf,raw+" "),/Unexpected printed task revision/);
+    const old=JSON.parse(priorPrintedManifest(pdf,raw)).exercises;
+    const level=levels.get(pdf);
+    for(const [i,item] of JSON.parse(raw).exercises.entries()){
+      assert.equal(old[i].id,item.id);
+      assert.ok(!ids.has(item.id),item.id);
+      ids.add(item.id);
+      assert.ok(item.text.length>=12&&item.text!==old[i].text&&item.prompt.includes(item.text),item.id);
+      const label=build.sourceTaskHash(old[i].text),current=build.sourceTaskHash(item.text);
+      const row={exercise_id:item.id,status:"verified",source_pdf_hash:pdf,
+        source_native_sha256:null,source_exercise_sha256:label};
+      assert.equal(build.boundSourceTaskHash(level,row),label);
+      for(const change of [{status:"review"},{source_native_sha256:"a".repeat(64)},
+        {source_pdf_hash:"b".repeat(32)},{source_exercise_sha256:current}]){
+        assert.equal(build.boundSourceTaskHash(level,{...row,...change}),current);
+      }
+      const changed={...level,exerciseTexts:new Map([[item.id,"x + 123"]])};
+      assert.equal(build.boundSourceTaskHash(changed,row),build.sourceTaskHash("x + 123"));
+    }
+  }
+  assert.equal(ids.size,713);
 });

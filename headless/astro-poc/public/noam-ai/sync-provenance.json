@@ -7,12 +7,12 @@
     "note": "Canonical bytes live in the repo; GitHub Pages serves the same tree. PDFs stay on Wix Media."
   },
   "selection": {
-    "rule": "published non-PDF-only editions unless level.aiReady=false; PDF-only editions only with validated viewer/hints routing and three ramzi-ready levels; legacy topics with routing.usesViewer (+ siblingPdfQuery)",
+    "rule": "published non-PDF-only editions unless level.aiReady=false; PDF-only editions only with validated viewer/hints routing and three ramzi-ready levels; legacy topics with routing.usesViewer (+ siblingPdfQuery); archived junior PDFs retained for verified hint bindings only",
     "catalogPath": "src/data/catalog.v1.json",
     "count": 456
   },
-  "generatedAt": "2026-11-24T08:13:47.335Z",
-  "aggregateSha256": "9fbdf233b93817d1e391826d681af67f12319e93b250e5f18b3a3cc5c85d08cd",
+  "generatedAt": "2026-12-17T09:57:25.277Z",
+  "aggregateSha256": "f95194c9698b165050f2a4b58647354f4fd4049afb8a3a6c1cf13de36e45199b",
   "files": {
     "00469caa9cc343ab945e5a4a826b6a88": {
       "source": "noam-ai/manifests/00469caa9cc343ab945e5a4a826b6a88.json",
@@ -36,8 +36,8 @@
     },
     "020e644457d94727938bbfddfc9ac7a7": {
       "source": "noam-ai/manifests/020e644457d94727938bbfddfc9ac7a7.json",
-      "sha256": "f98bc89415493a90b54ed7e186955dda5ab77a6ed48c95a50862f6c581e74405",
-      "bytes": 161372
+      "sha256": "33a8dc689421a13277ae0750d08439dd762329266a400f361c7bcb8c7a8e00c0",
+      "bytes": 161183
     },
     "022d08c41e3c4ca38122150f4bfe5fe6": {
       "source": "noam-ai/manifests/022d08c41e3c4ca38122150f4bfe5fe6.json",
@@ -61,8 +61,8 @@
     },
     "0647e59a9dca4cb4ac22f791a98dea9f": {
       "source": "noam-ai/manifests/0647e59a9dca4cb4ac22f791a98dea9f.json",
-      "sha256": "324ff651f31f63a8b7c3b9d46f0223fa1b30951ee1a9639bca6be30897066115",
-      "bytes": 106850
+      "sha256": "bb0cc1d3fd58c08c3aa22154b6269628a61506ea28a013df6a09cb78cee6fce4",
+      "bytes": 107012
     },
     "06c31cd5853a466eb664fdf8b9174c12": {
       "source": "noam-ai/manifests/06c31cd5853a466eb664fdf8b9174c12.json",
@@ -71,8 +71,8 @@
     },
     "07706ef6012b4f3487fc78a202683446": {
       "source": "noam-ai/manifests/07706ef6012b4f3487fc78a202683446.json",
-      "sha256": "244c1c779be076f883465c69cb17df915c2bb5d1efcd8bbeb2f8c071d564c40b",
-      "bytes": 90551
+      "sha256": "076ed1bc8338390cf258861746943e6bfa1287b377c3983a865aef7713b31893",
+      "bytes": 90586
     },
     "07a64e423dc04a5e8c1afca0e5fd2378": {
       "source": "noam-ai/manifests/07a64e423dc04a5e8c1afca0e5fd2378.json",
@@ -101,8 +101,8 @@
     },
     "0acb5790d6d3433280de4e783969c488": {
       "source": "noam-ai/manifests/0acb5790d6d3433280de4e783969c488.json",
-      "sha256": "30502d8bbd45d11155230d04b13d4d5857e7b0a63b595b0b6775a0d3ec87bd7c",
-      "bytes": 110808
+      "sha256": "23d3ad156e08b7ebf35778632d7e4a4846e81a692110b949565c789878f33af5",
+      "bytes": 111058
     },
     "0ad55184eb594aaf83d4306744c83891": {
       "source": "noam-ai/manifests/0ad55184eb594aaf83d4306744c83891.json",
@@ -126,8 +126,8 @@
     },
     "0da9007ec11b46e1a600689e8e91d880": {
       "source": "noam-ai/manifests/0da9007ec11b46e1a600689e8e91d880.json",
-      "sha256": "9c8a7a2ce115829d3afa6dda65d4e657aeb3f409de60d2a70e2e953139cdaa25",
-      "bytes": 174882
+      "sha256": "3cf9780743137a0429e01857deb562d01199535f89f9fef6c64df8bb530ba6db",
+      "bytes": 174587
     },
     "0db5d6a3180c482e95e61dbed062fd1e": {
       "source": "noam-ai/manifests/0db5d6a3180c482e95e61dbed062fd1e.json",
@@ -211,8 +211,8 @@
     },
     "1593f8a8b8dc427eb7eb2f721ac35dfb": {
       "source": "noam-ai/manifests/1593f8a8b8dc427eb7eb2f721ac35dfb.json",
-      "sha256": "03fa6a78d4dac6d0268ace412f209e3a6ce08fe12f3b974b3fda19fb896984d0",
-      "bytes": 108987
+      "sha256": "8a6867257bcfc3a706953bdbb71ceb7a390cec8c6a491897d9d16d89eafb41bc",
+      "bytes": 108867
     },
     "15cdc869e656479e96162699e3571d49": {
       "source": "noam-ai/manifests/15cdc869e656479e96162699e3571d49.json",
@@ -236,8 +236,8 @@
     },
     "1890a0b2a77a48188a9a006af51d4ea6": {
       "source": "noam-ai/manifests/1890a0b2a77a48188a9a006af51d4ea6.json",
-      "sha256": "f9e4ebb3aa4f70500dc4be0205cfcda892fb2f5cea678d09f3fed99998b8136b",
-      "bytes": 121138
+      "sha256": "eb2907c9bdeff35de1c23fde7ceac62d61aaf4bae95787d1327e9c5781e83e7b",
+      "bytes": 120735
     },
     "18b45f3978cd46c1ae7016c4b0027efc": {
       "source": "noam-ai/manifests/18b45f3978cd46c1ae7016c4b0027efc.json",
@@ -371,8 +371,8 @@
     },
     "26a801705f18420b80e3c31d29f1a983": {
       "source": "noam-ai/manifests/26a801705f18420b80e3c31d29f1a983.json",
-      "sha256": "e09394f9b362d2ae441e89b96e66b8a1c191b55686e65429a2a1362651cb5d06",
-      "bytes": 44520
+      "sha256": "78982cb053773e556f546ee4c13f92faa391d930e195b350b338407b353408bc",
+      "bytes": 68101
     },
     "26b22710e551486d9e8b37a165d1590a": {
       "source": "noam-ai/manifests/26b22710e551486d9e8b37a165d1590a.json",
@@ -416,13 +416,13 @@
     },
     "2a6385d4e649433e89a2636d05be7e99": {
       "source": "noam-ai/manifests/2a6385d4e649433e89a2636d05be7e99.json",
-      "sha256": "fc523735972a62e0140fab73931faee6f4b320f3f57b38129e874d9d96ebfa54",
-      "bytes": 136614
+      "sha256": "08feaabe77832c3f1a9842c26a65c5ab7d269e847d556e66af541182627d921a",
+      "bytes": 136518
     },
     "2a6f2841ad1d479ca7d010dd042f680d": {
       "source": "noam-ai/manifests/2a6f2841ad1d479ca7d010dd042f680d.json",
-      "sha256": "82b486e24154dbda131ddb837a6bfe6f445000b2a9cd093588bd276c285efc4d",
-      "bytes": 122525
+      "sha256": "a2fdbee995e9649d0772682e0f48ea50f126bcfb16eab22d28470979d177eaed",
+      "bytes": 122600
     },
     "2b1d3056caa1496b863765c957d2f942": {
       "source": "noam-ai/manifests/2b1d3056caa1496b863765c957d2f942.json",
@@ -456,8 +456,8 @@
     },
     "2f7398bfabb04f7c92be573f222561f6": {
       "source": "noam-ai/manifests/2f7398bfabb04f7c92be573f222561f6.json",
-      "sha256": "675ddeaa2a7bbe93672517e7430bebc56314a0155fed9f41a6def3614dc390cc",
-      "bytes": 129346
+      "sha256": "f704316bc7b2e88ebdb02790a1715010d9fa5651d5d69a14594055d7f264d55e",
+      "bytes": 129740
     },
     "301d25fcfea24443b10c3523018325ee": {
       "source": "noam-ai/manifests/301d25fcfea24443b10c3523018325ee.json",
@@ -476,13 +476,13 @@
     },
     "312d30c2d7764c34bd804f9b9f33fcbe": {
       "source": "noam-ai/manifests/312d30c2d7764c34bd804f9b9f33fcbe.json",
-      "sha256": "aaf21d66d7aaea1134876050aa560a104403323719792df707ee638dac31e60e",
-      "bytes": 146239
+      "sha256": "1290c38b2d01f47ba4f66f901fcfafb3913a9fdc478317d8ecd2027790dcc55f",
+      "bytes": 146289
     },
     "3329215ba8e24999b3522228011baae2": {
       "source": "noam-ai/manifests/3329215ba8e24999b3522228011baae2.json",
-      "sha256": "710a691418042a1d39a3f473d78491953c180f2574e7bf514e2c27b724332f20",
-      "bytes": 108392
+      "sha256": "8f7c2617c07efdc87bf2518073d4c80e94f970eabc1955ff2b29acf9c4d38009",
+      "bytes": 119463
     },
     "33bb88e3144345578e4748286dabed97": {
       "source": "noam-ai/manifests/33bb88e3144345578e4748286dabed97.json",
@@ -491,8 +491,8 @@
     },
     "341c68b3cf2d42dabe9034e085a434d6": {
       "source": "noam-ai/manifests/341c68b3cf2d42dabe9034e085a434d6.json",
-      "sha256": "0b2105e1fe3f28010775f088e06d75e09c2fbd8e9eeab0b98e641086bf2681d5",
-      "bytes": 53554
+      "sha256": "6c7a5dafb36825ddb5847d8190a23ae011a6264efd75a343a4df82122c214326",
+      "bytes": 71475
     },
     "34814b941b9340df94756a092cfed368": {
       "source": "noam-ai/manifests/34814b941b9340df94756a092cfed368.json",
@@ -511,8 +511,8 @@
     },
     "35202a955b8c422c84c87c99ae12f2d9": {
       "source": "noam-ai/manifests/35202a955b8c422c84c87c99ae12f2d9.json",
-      "sha256": "a890d67583827794fca1b87d1d07db1c7b72eaf748aafbd95e4ae17c4ffb6422",
-      "bytes": 185406
+      "sha256": "8dbde8a5a03f3226380be3439c465062d3081705a3d56ed44099c496441d430f",
+      "bytes": 185456
     },
     "354004be379d4d8bbf19f62fbd24a58d": {
       "source": "noam-ai/manifests/354004be379d4d8bbf19f62fbd24a58d.json",
@@ -526,8 +526,8 @@
     },
     "37e09211e4dd425cbcbf5fe78eb68080": {
       "source": "noam-ai/manifests/37e09211e4dd425cbcbf5fe78eb68080.json",
-      "sha256": "f35645a071ea325b6215b924f2dc450b9bca668e2b20cae4d313bbdd13d54011",
-      "bytes": 94296
+      "sha256": "9a46f32bdc4a71b15d0c5315a326c479152cb8053820f3501a035b47b906409c",
+      "bytes": 142974
     },
     "37f44dd3595348c09f949dc6f8c33870": {
       "source": "noam-ai/manifests/37f44dd3595348c09f949dc6f8c33870.json",
@@ -551,8 +551,8 @@
     },
     "3cdf0cf512904354ba68a36728f246b7": {
       "source": "noam-ai/manifests/3cdf0cf512904354ba68a36728f246b7.json",
-      "sha256": "c4c20cc5de3e1536c3fc1146b08bf299504f9817d3aa47b239343cda8c9940bd",
-      "bytes": 135072
+      "sha256": "ec064b8bae4d71c619fbfceb8cd8eaec864f8e53222bbc93a1f6963e650ffed6",
+      "bytes": 135336
     },
     "3d7563584d774bf5958dc6a37ef7e210": {
       "source": "noam-ai/manifests/3d7563584d774bf5958dc6a37ef7e210.json",
@@ -576,8 +576,8 @@
     },
     "3f9546987fea4b9aa4294249ea017278": {
       "source": "noam-ai/manifests/3f9546987fea4b9aa4294249ea017278.json",
-      "sha256": "14cc48b28b29a83e91a95cce0e6e80c868b3c8a287e83154b5a3091d9c73801f",
-      "bytes": 103759
+      "sha256": "462e1a6c94f39d5a339fea4cea2e41bfdd0bc973687de5aaf6ebc038c92ae71f",
+      "bytes": 117333
     },
     "402c1f3155ec4cbaac4add4ff11a4887": {
       "source": "noam-ai/manifests/402c1f3155ec4cbaac4add4ff11a4887.json",
@@ -586,8 +586,8 @@
     },
     "404058e8bee94abb9a2c7afc8035f316": {
       "source": "noam-ai/manifests/404058e8bee94abb9a2c7afc8035f316.json",
-      "sha256": "4c9f426f6e49f05a3be57458eabd173e3690c0ff8d6b9806c6b7b28a772a825e",
-      "bytes": 94404
+      "sha256": "1036bf65aa6af50956813f4ab4b95a46c17338607cfe1d9f11936d79b71d109d",
+      "bytes": 137664
     },
     "4087b7a14e684835973ca6de0c0d0e31": {
       "source": "noam-ai/manifests/4087b7a14e684835973ca6de0c0d0e31.json",
@@ -621,8 +621,8 @@
     },
     "425c4cfaa0834530abde0f5aa8347128": {
       "source": "noam-ai/manifests/425c4cfaa0834530abde0f5aa8347128.json",
-      "sha256": "d01d26db8a8f5b08eea848e0499b2288088b130fc4d3e917e37bea1638aac6f8",
-      "bytes": 22371
+      "sha256": "8b22524f46ec4eae42d1a6f9fc1fe47dbabccccebf344f5ad2c05da2224bf042",
+      "bytes": 27159
     },
     "42d14e3577194ad883c2f2bcdffb141e": {
       "source": "noam-ai/manifests/42d14e3577194ad883c2f2bcdffb141e.json",
@@ -631,8 +631,8 @@
     },
     "43054514a10645d993ce0fe08aa1d154": {
       "source": "noam-ai/manifests/43054514a10645d993ce0fe08aa1d154.json",
-      "sha256": "b2793653d81548704a14d239eafe89bc07440e114820e3e52ef8590bc06bfce3",
-      "bytes": 156200
+      "sha256": "b65151b1e7136170260773781de208cb3c3c7d6dd87aecaddd61b2bb6bc4d6da",
+      "bytes": 156225
     },
     "438d52243e2c4d05818bae586f6a5f53": {
       "source": "noam-ai/manifests/438d52243e2c4d05818bae586f6a5f53.json",
@@ -726,8 +726,8 @@
     },
     "4a982d78725944ffb0a96fb4a1a35e3e": {
       "source": "noam-ai/manifests/4a982d78725944ffb0a96fb4a1a35e3e.json",
-      "sha256": "b5ee3e0d38b70ade794a9866bb6bd12e313ea8740d53b0fb6dd4555e6827c521",
-      "bytes": 47675
+      "sha256": "e8bca700ac1239fefce537106822f8af89f48eef01bbaaa1dbca64130630b185",
+      "bytes": 61566
     },
     "4d77b8a6dc9a471594f248c95a7575c0": {
       "source": "noam-ai/manifests/4d77b8a6dc9a471594f248c95a7575c0.json",
@@ -821,8 +821,8 @@
     },
     "5be1af0651d142648da6c08d0ff028f4": {
       "source": "noam-ai/manifests/5be1af0651d142648da6c08d0ff028f4.json",
-      "sha256": "e683165613c6cf21f9cb95ac615546356fa3e0e200878bc8fbb3ad77d3311304",
-      "bytes": 31221
+      "sha256": "36cc0000e033a33809f5f8eb7cecb2aa543969d93698f32f613725f210819d1c",
+      "bytes": 38978
     },
     "5cb2c229f1dd44babf5cbb92de74a70e": {
       "source": "noam-ai/manifests/5cb2c229f1dd44babf5cbb92de74a70e.json",
@@ -841,13 +841,13 @@
     },
     "5da9f0651be9493dbba0016fcc9f231c": {
       "source": "noam-ai/manifests/5da9f0651be9493dbba0016fcc9f231c.json",
-      "sha256": "bbd94e6a2887130bc5cd1a3af3ffa8f191ee08d894b3ce72aedd243b684c64d2",
-      "bytes": 152623
+      "sha256": "954395fac99635ad33c36377a43db314c4b303b0cf84d2f41ef62dee9709ba3f",
+      "bytes": 152353
     },
     "5dbd91577b8f4ac1a94947583a6e5140": {
       "source": "noam-ai/manifests/5dbd91577b8f4ac1a94947583a6e5140.json",
-      "sha256": "ab9d64c371e1b5586aafb93ca783e5930bbc0194e6f057ae34135ef3fbbdcc92",
-      "bytes": 22479
+      "sha256": "d8d741568218f7d8a0b77ff4523de664d0b4350efc2ed5408e06811cd08f3453",
+      "bytes": 26865
     },
     "5e2500ea4a014e849977fc098ea9a835": {
       "source": "noam-ai/manifests/5e2500ea4a014e849977fc098ea9a835.json",
@@ -861,8 +861,8 @@
     },
     "5f4af33988bf48079a960691ef5cf371": {
       "source": "noam-ai/manifests/5f4af33988bf48079a960691ef5cf371.json",
-      "sha256": "813b95982608e07c362a65d12a815833001815fbc96211c1da9f23d91b332f4b",
-      "bytes": 153623
+      "sha256": "464ec4a2b912f6261106e165c41cae9529e140f5d17340e809961a3f0d962305",
+      "bytes": 153627
     },
     "5fd61b60905643f387e752881de3dbcf": {
       "source": "noam-ai/manifests/5fd61b60905643f387e752881de3dbcf.json",
@@ -906,8 +906,8 @@
     },
     "60f35183946a43b4b718b6863df0eb9a": {
       "source": "noam-ai/manifests/60f35183946a43b4b718b6863df0eb9a.json",
-      "sha256": "a738ec87f4e0cc32c8343bc9d84ba2515956417dc93d99f09857cd5cb2548496",
-      "bytes": 128237
+      "sha256": "6d6ab806ce56c553cd3031f4db6f5fab9140f5dfb2fb30c5f8e9373afe441190",
+      "bytes": 128203
     },
     "6322003fe1264207a32e58f7ea094125": {
       "source": "noam-ai/manifests/6322003fe1264207a32e58f7ea094125.json",
@@ -916,8 +916,8 @@
     },
     "633bb6f33db64de2ad892ef5fd645407": {
       "source": "noam-ai/manifests/633bb6f33db64de2ad892ef5fd645407.json",
-      "sha256": "5c612bcefd3973ed4264ed190a000a66ba83e3fe8c02b341d9a23be647a1c1f5",
-      "bytes": 172595
+      "sha256": "1e00422723db4a858ef030e7c6b679fc74dfebadadb3e804715c0c485f01b2cf",
+      "bytes": 172248
     },
     "650ad39b6ea141b4b5c19e377c6e8544": {
       "source": "noam-ai/manifests/650ad39b6ea141b4b5c19e377c6e8544.json",
@@ -981,8 +981,8 @@
     },
     "6a42d3351d5b47eba7af9c60c5ef119c": {
       "source": "noam-ai/manifests/6a42d3351d5b47eba7af9c60c5ef119c.json",
-      "sha256": "e770b122dacd9555a4fd561d68c0817221f522514a6539812b176ddd0a0315bb",
-      "bytes": 91918
+      "sha256": "7a3c25f75011f2a5ebf63c1e5cf3ebbab77ea540457f472494f7a9aa804ab3f9",
+      "bytes": 91878
     },
     "6b56a4db3e244387b12d7cf0bed3b55c": {
       "source": "noam-ai/manifests/6b56a4db3e244387b12d7cf0bed3b55c.json",
@@ -1031,13 +1031,13 @@
     },
     "6f0f427e9c5646bba9ae56a0d00aa3d2": {
       "source": "noam-ai/manifests/6f0f427e9c5646bba9ae56a0d00aa3d2.json",
-      "sha256": "02f689b24e1d62e8eae6cb1b682b12775d3ccc3cc294dfd1ff39f44dcc9c04a8",
-      "bytes": 96645
+      "sha256": "5c94915295005565e6aa95cabb11c2d04b371a129fa6343f5c9306e376b8d13b",
+      "bytes": 96534
     },
     "6f6823dd9d2040cfabc418f0443458f4": {
       "source": "noam-ai/manifests/6f6823dd9d2040cfabc418f0443458f4.json",
-      "sha256": "513eb8c3f7df3f76307e1a345409f33b0516e909bd873d54e040e69ca1192b3a",
-      "bytes": 107233
+      "sha256": "904d3140456d2c869433f07a549387a44f1eb0a96b4b5117765567cb92d7ed97",
+      "bytes": 107258
     },
     "6f8b8cb06307457d8441232220d39e82": {
       "source": "noam-ai/manifests/6f8b8cb06307457d8441232220d39e82.json",
@@ -1096,8 +1096,8 @@
     },
     "73d8fa5657d64c55be52820cda5c0841": {
       "source": "noam-ai/manifests/73d8fa5657d64c55be52820cda5c0841.json",
-      "sha256": "43b2662135d76c91b3f990083214008e99b6507f0639d85b222b053584b0967b",
-      "bytes": 107173
+      "sha256": "5203c277b60bd0ce06ac4d12a368c25f250c4cb35aaf612e6ef6f39521379f67",
+      "bytes": 107523
     },
     "7500a1a23e3840af8d8effd2675eb571": {
       "source": "noam-ai/manifests/7500a1a23e3840af8d8effd2675eb571.json",
@@ -1106,8 +1106,8 @@
     },
     "75190762fa9f4ea68781ee676892b877": {
       "source": "noam-ai/manifests/75190762fa9f4ea68781ee676892b877.json",
-      "sha256": "9c3bfcc8f71d252218d4e2449d22d8f9a53bb9a0db3da6ff48d4681e84a4c8eb",
-      "bytes": 120145
+      "sha256": "347993ebd6e6cfcbfd0ded47dce01a92da052d4aa106c75b8300200ec2a0fe52",
+      "bytes": 120043
     },
     "753b902248c04c0588aa93c3ed2d2961": {
       "source": "noam-ai/manifests/753b902248c04c0588aa93c3ed2d2961.json",
@@ -1181,13 +1181,13 @@
     },
     "7cf739195a244b8aad4a77a4a35230b8": {
       "source": "noam-ai/manifests/7cf739195a244b8aad4a77a4a35230b8.json",
-      "sha256": "e7fc7ae4295d5fc49a20a616facdfe95dbb654b58d0aac0d4a890dec299ff6e3",
-      "bytes": 27869
+      "sha256": "1795d7c6bb51ac2021560dda6547af6d8667b9a82891114601ecd52d979a3b2c",
+      "bytes": 34478
     },
     "7d1d4f0a117d4b1ca979c62df6b50b96": {
       "source": "noam-ai/manifests/7d1d4f0a117d4b1ca979c62df6b50b96.json",
-      "sha256": "e4a7aeb79f2fbb7b1a89f2c9e5c0029a300f5b8ad472777deba336074db79870",
-      "bytes": 97409
+      "sha256": "6fa6c9b29299a8c85684da9b158d3f76bd1d556659a363739410a41f4062e8fb",
+      "bytes": 97827
     },
     "7eb2f143944b4a3aa8620fb81f73a8e9": {
       "source": "noam-ai/manifests/7eb2f143944b4a3aa8620fb81f73a8e9.json",
@@ -1221,13 +1221,13 @@
     },
     "834b4889ead4449888960101f85053d4": {
       "source": "noam-ai/manifests/834b4889ead4449888960101f85053d4.json",
-      "sha256": "811037434fbd687e7eac270068503773295a98566e8700ca0c18b25c6954ea78",
-      "bytes": 185037
+      "sha256": "984e3d8c96ebd4e4246aa98480da4300fbf2e2f15e12591c49fa8faad0c14720",
+      "bytes": 184830
     },
     "83a3b06973694b15802f1043da7ddabf": {
       "source": "noam-ai/manifests/83a3b06973694b15802f1043da7ddabf.json",
-      "sha256": "58ef09133fad3b3af367e88d9b311f4042c50aae579ce143c6de233a1a2787e6",
-      "bytes": 96522
+      "sha256": "b872f512743dc95a50991152e0f49000fbf9319e94b237a91ace637846b54119",
+      "bytes": 96572
     },
     "84038e7df38c4f8c870680046366059e": {
       "source": "noam-ai/manifests/84038e7df38c4f8c870680046366059e.json",
@@ -1286,8 +1286,8 @@
     },
     "8c196cba304b43d3ac4a6eaa6ce56308": {
       "source": "noam-ai/manifests/8c196cba304b43d3ac4a6eaa6ce56308.json",
-      "sha256": "8202b61133b9b25420356c09a4f470fb45f8226cd662e9e24e408d24d4010ac0",
-      "bytes": 130583
+      "sha256": "1659452e49ca90550d30cddbfd6dea242f47e488574e88834fcac603a8964bc8",
+      "bytes": 130532
     },
     "8ca8ae2f928e40f09c0d1f2d8a13171c": {
       "source": "noam-ai/manifests/8ca8ae2f928e40f09c0d1f2d8a13171c.json",
@@ -1306,8 +1306,8 @@
     },
     "90d77da84da74766aa7d844e5fd3faaa": {
       "source": "noam-ai/manifests/90d77da84da74766aa7d844e5fd3faaa.json",
-      "sha256": "5ff96aca2eb6f5e5396d8ee00312b5462e61c4853bb48aa52d97e7552c7e964e",
-      "bytes": 153954
+      "sha256": "27f45c2b351a3f802c04e84f81a78a8f09f3d59abd316c8bbdf2e2de2184ac6e",
+      "bytes": 154469
     },
     "915c1de96cd24461944e5395a425b155": {
       "source": "noam-ai/manifests/915c1de96cd24461944e5395a425b155.json",
@@ -1351,13 +1351,13 @@
     },
     "9659a8e1478246a19b40dafe453ac531": {
       "source": "noam-ai/manifests/9659a8e1478246a19b40dafe453ac531.json",
-      "sha256": "f69ef315773b64ed18341fea3373920996f3f95bc83caf95a0201d9438c15ba8",
-      "bytes": 148784
+      "sha256": "5e8fcc29e97040a0bbcab1d5fa9b1ffb38300cf36cb19dbe253667d9ae5330bf",
+      "bytes": 148859
     },
     "9764420460f84628acbffb2ea2ee53a5": {
       "source": "noam-ai/manifests/9764420460f84628acbffb2ea2ee53a5.json",
-      "sha256": "3d02a86bcf702ebd477d9db9b2dc4a06e2ac595e694f47d275d851ca32e57557",
-      "bytes": 104784
+      "sha256": "f846668b73487894b61e0e44459ec85c89290fe3e5ce6e238da5ffd258e8e17d",
+      "bytes": 115794
     },
     "98de3d9eed564ebdaea91266b3b84cca": {
       "source": "noam-ai/manifests/98de3d9eed564ebdaea91266b3b84cca.json",
@@ -1376,8 +1376,8 @@
     },
     "996d8f603bbe492b9c08841b46f1bd3e": {
       "source": "noam-ai/manifests/996d8f603bbe492b9c08841b46f1bd3e.json",
-      "sha256": "6fa4705df8054bacd681277f2c1b2810ea2f12d4664c9a6c8b65ed445b95f60b",
-      "bytes": 128681
+      "sha256": "e42699d989ee9f71a88ecc9494bd3486639507ebcf46a148b69065b7cdd813a1",
+      "bytes": 128567
     },
     "9a1159da9cfa425795c48947f91d805a": {
       "source": "noam-ai/manifests/9a1159da9cfa425795c48947f91d805a.json",
@@ -1451,13 +1451,13 @@
     },
     "9f3745e1127746d685375613afb9f939": {
       "source": "noam-ai/manifests/9f3745e1127746d685375613afb9f939.json",
-      "sha256": "d9ce1d0062df197e3ebaee2e90ab6182232eede003c197b762434e07cfb6c65f",
-      "bytes": 106983
+      "sha256": "538b6029b0bd6fc891f6d1cc80c9419bb3b912b3abb71979d110311620caf6bc",
+      "bytes": 107058
     },
     "a08987eaf00849788ca1bdf0ff31692e": {
       "source": "noam-ai/manifests/a08987eaf00849788ca1bdf0ff31692e.json",
-      "sha256": "769158019b213d432b6ee27d1457e29fa0f4198ce6173843f074a8d1f1aa5f45",
-      "bytes": 119731
+      "sha256": "64a916f0ea2fdfe4c66b028d3298320f7eab12f66b47cae5fc50a8299f473559",
+      "bytes": 120721
     },
     "a12b638b79a04d9785c8c5994760c960": {
       "source": "noam-ai/manifests/a12b638b79a04d9785c8c5994760c960.json",
@@ -1466,8 +1466,8 @@
     },
     "a17452e723ae450db74a1f9bf479af96": {
       "source": "noam-ai/manifests/a17452e723ae450db74a1f9bf479af96.json",
-      "sha256": "9299fe407c50f1b74ac8820b9a3c2a9bcafdffe3db00b257e08b115f59e5bc11",
-      "bytes": 107659
+      "sha256": "4d676abe7c44b30200b27cf3db269f31cafd3cdd103b0cc9946869c6241d2e8e",
+      "bytes": 107684
     },
     "a1d2b5ea613744d09602119effdcb48e": {
       "source": "noam-ai/manifests/a1d2b5ea613744d09602119effdcb48e.json",
@@ -1491,8 +1491,8 @@
     },
     "a55ad4b479834389b93955264330c498": {
       "source": "noam-ai/manifests/a55ad4b479834389b93955264330c498.json",
-      "sha256": "f608dd059c07271a76080c9d38ff825e3f95f8a80a94192dc6d2eb357f3fcd95",
-      "bytes": 117125
+      "sha256": "ee4732a2a01923e33f09ccd9d58c4b848fdc86bfccb1f841149bdd75b588eedd",
+      "bytes": 116630
     },
     "a606d9fa15bd4a94a5793fbfb6cd710d": {
       "source": "noam-ai/manifests/a606d9fa15bd4a94a5793fbfb6cd710d.json",
@@ -1516,8 +1516,8 @@
     },
     "a9665f8d88314a3da2e20ada5995987b": {
       "source": "noam-ai/manifests/a9665f8d88314a3da2e20ada5995987b.json",
-      "sha256": "328bd5252fe54b6d58e2b2921ed881a12eeea5d7fb9bdae9d61253d05f288128",
-      "bytes": 88480
+      "sha256": "76aff49610c61ef4e9e0230617dcb1ec73e73173ce8db343b36b4c46fb6af6ab",
+      "bytes": 88588
     },
     "a96a0a1a7e254c8480111c057b804f70": {
       "source": "noam-ai/manifests/a96a0a1a7e254c8480111c057b804f70.json",
@@ -1581,18 +1581,18 @@
     },
     "b189a37abff04785af77f9aec17c0b8b": {
       "source": "noam-ai/manifests/b189a37abff04785af77f9aec17c0b8b.json",
-      "sha256": "b320ff395c38fe62127b6359e55c47869a5bc837a6c09f20700a23788fcc98f9",
-      "bytes": 103260
+      "sha256": "aeacc39c54a7a169e58e4b1f111d38d16cb10f79888b19bfe0100a987b8c10ee",
+      "bytes": 103460
     },
     "b26d49817e034ce0a07a79c2e28bbdd5": {
       "source": "noam-ai/manifests/b26d49817e034ce0a07a79c2e28bbdd5.json",
-      "sha256": "acc33c2a717a194402ac694467e7a4e0141a144acce6ad04fec1782d1bae457d",
-      "bytes": 86170
+      "sha256": "d5962572b553d82c52387b7a850694dc3ddad5d3233b1a08f6f2d784adae692f",
+      "bytes": 86155
     },
     "b3598cacd7a242d494b63956008bd970": {
       "source": "noam-ai/manifests/b3598cacd7a242d494b63956008bd970.json",
-      "sha256": "68f8c9b6b5b4a51bdc1e6cae45dc5c65bfee904deddcfe7a3245b845dd1b405f",
-      "bytes": 137737
+      "sha256": "0a5bffdfa94db059bec9911336eddf1ae6eb789105a50c39a947abb36579d2e9",
+      "bytes": 137787
     },
     "b4335c05f6294bac8dd16b8273c8945b": {
       "source": "noam-ai/manifests/b4335c05f6294bac8dd16b8273c8945b.json",
@@ -1636,8 +1636,8 @@
     },
     "b72143228069490e8498b2efb18ead73": {
       "source": "noam-ai/manifests/b72143228069490e8498b2efb18ead73.json",
-      "sha256": "9093b9e1b856742d65f50be3d44ee6276435ce7b28cb396a44b9c917879628d5",
-      "bytes": 99472
+      "sha256": "ee98206dce1eed2f4623fd3072cc52f61e9998017a1d44186f0a4dbf416a5463",
+      "bytes": 99597
     },
     "b740b58f64cd4f42bfb326121421d4bf": {
       "source": "noam-ai/manifests/b740b58f64cd4f42bfb326121421d4bf.json",
@@ -1646,8 +1646,8 @@
     },
     "b74fba1acf804f27be8dc4f785d1a002": {
       "source": "noam-ai/manifests/b74fba1acf804f27be8dc4f785d1a002.json",
-      "sha256": "a338f50071849e2dfe452537a88cf3003de7e2e557098d318e5086bd36fce2a0",
-      "bytes": 28709
+      "sha256": "81ce139d4d36eae3e2f885948a1386831cf95de684faebe53384d337c2010ccd",
+      "bytes": 34183
     },
     "b7a39ec55b5c4d0faab07eb813c275ea": {
       "source": "noam-ai/manifests/b7a39ec55b5c4d0faab07eb813c275ea.json",
@@ -1656,8 +1656,8 @@
     },
     "b8da6c15d9724ac590f04d2d565a1d7a": {
       "source": "noam-ai/manifests/b8da6c15d9724ac590f04d2d565a1d7a.json",
-      "sha256": "7be535412b7bb4979812ec0ed8855073ce63fc34480eaa518bd92794e67c3756",
-      "bytes": 155812
+      "sha256": "432c000f2a987df1f35ea221336cdcee6bcee9f18c9660d50a08da0c7cc1f37e",
+      "bytes": 155805
     },
     "b9533357a17649659afa70ad69caeb8e": {
       "source": "noam-ai/manifests/b9533357a17649659afa70ad69caeb8e.json",
@@ -1701,8 +1701,8 @@
     },
     "bde6b0bb089b4687b336fc05acb9a240": {
       "source": "noam-ai/manifests/bde6b0bb089b4687b336fc05acb9a240.json",
-      "sha256": "d16daf1bd62422320b85e512924c7d8f8ae4b297a3757ead1311d53d5789a161",
-      "bytes": 139780
+      "sha256": "01873e2fa1cdb358965603ec29a1761dd18214b4a50ecb1a9d7f94bfe38e34b6",
+      "bytes": 139750
     },
     "be2b444c8990401489f6b7cd5edb7e14": {
       "source": "noam-ai/manifests/be2b444c8990401489f6b7cd5edb7e14.json",
@@ -1721,8 +1721,8 @@
     },
     "befa0c8563234c71a2b22206a64ec8fd": {
       "source": "noam-ai/manifests/befa0c8563234c71a2b22206a64ec8fd.json",
-      "sha256": "de9ec120db7bbc4dbd09d2a47318eae5ef4d72612de3b3dc5df35c94cd001329",
-      "bytes": 100253
+      "sha256": "9fe00e90a0f8aab3e2f5a48055ab404a75233cadf071de71626c3bb7e4183d6b",
+      "bytes": 100396
     },
     "bf0b89ae4eb8453e9291d2834ab3c3f3": {
       "source": "noam-ai/manifests/bf0b89ae4eb8453e9291d2834ab3c3f3.json",
@@ -1731,8 +1731,8 @@
     },
     "bf2d6009810c4f878fe4d0bd655e5ccc": {
       "source": "noam-ai/manifests/bf2d6009810c4f878fe4d0bd655e5ccc.json",
-      "sha256": "ac2457d1eb7b2d41d05f3cc039e18f4ef296624a1748cc7a61097d234c804b2a",
-      "bytes": 144961
+      "sha256": "3ad4fc102c1470a5de26613b81bef2714fe0b1c2a405cb8ffd5247ce377f8a86",
+      "bytes": 145036
     },
     "bf67b5305ff84bb7821cf1385c950911": {
       "source": "noam-ai/manifests/bf67b5305ff84bb7821cf1385c950911.json",
@@ -1791,8 +1791,8 @@
     },
     "c3b506571f2242318be45b8d0781ef9d": {
       "source": "noam-ai/manifests/c3b506571f2242318be45b8d0781ef9d.json",
-      "sha256": "da40e9df37ff7e6144ce2577d5ae06488644965cae5438623fb9266310f93551",
-      "bytes": 102618
+      "sha256": "1321b55967464466ce9b9a68ea15b566b2cbcaa6bfab7e53062ab1b0fc10223b",
+      "bytes": 102653
     },
     "c4255df370d54f40b9d2e8caaf5cf471": {
       "source": "noam-ai/manifests/c4255df370d54f40b9d2e8caaf5cf471.json",
@@ -1811,8 +1811,8 @@
     },
     "c71d485429794a3babd539808721d40f": {
       "source": "noam-ai/manifests/c71d485429794a3babd539808721d40f.json",
-      "sha256": "663cc2fd1d9d4de03a284b58f07a69bc72fd44e53a9fab9cc74b8147e54e201b",
-      "bytes": 121085
+      "sha256": "e1d064be81b8ccd39e74e8afd4d72494f8ac175af330e17ded00577aafffbd3f",
+      "bytes": 121891
     },
     "c86ee284bbf848bc8b742c656cd058dd": {
       "source": "noam-ai/manifests/c86ee284bbf848bc8b742c656cd058dd.json",
@@ -1821,8 +1821,8 @@
     },
     "c8c7308d6b5a46d18032ecacfab4fe5b": {
       "source": "noam-ai/manifests/c8c7308d6b5a46d18032ecacfab4fe5b.json",
-      "sha256": "057b09e8a290f168b1d056eaa29a3a013757069342bcfd40e6d57a3fbd1a0b76",
-      "bytes": 125974
+      "sha256": "09d9e72b25f02a015e2da8c0ea28b7b67690fe99474378d3069f60f6760ffffc",
+      "bytes": 126349
     },
     "ca05ca2f9ffd4b2f970d6dd968ffa0aa": {
       "source": "noam-ai/manifests/ca05ca2f9ffd4b2f970d6dd968ffa0aa.json",
@@ -1911,8 +1911,8 @@
     },
     "d30723feb0db4613bd2be70218a022fd": {
       "source": "noam-ai/manifests/d30723feb0db4613bd2be70218a022fd.json",
-      "sha256": "585b44cfc81e1d071f78692dbe69da54e5053811826f687403ee19f8d660a250",
-      "bytes": 122459
+      "sha256": "20eb87f41a7373543d1565f33c0033a12c2d52c9e36696f18bc39a49550157b5",
+      "bytes": 122347
     },
     "d58c0aeb2208488594ec4c671d8ca7bb": {
       "source": "noam-ai/manifests/d58c0aeb2208488594ec4c671d8ca7bb.json",
@@ -1926,8 +1926,8 @@
     },
     "d612e5de3fd24ee1a826410e42c3cab0": {
       "source": "noam-ai/manifests/d612e5de3fd24ee1a826410e42c3cab0.json",
-      "sha256": "d422acfbc543b5e0d80727ff1a63f3e810b8e586b07e57be152e4a2d507a2b3c",
-      "bytes": 7438
+      "sha256": "dbb570f52ffa01e4e872b1440f0c697633da8fa84e0de425bd585ac0b44517d9",
+      "bytes": 21868
     },
     "d657709fb27e4bc891e17d2d510c3d7f": {
       "source": "noam-ai/manifests/d657709fb27e4bc891e17d2d510c3d7f.json",
@@ -1966,8 +1966,8 @@
     },
     "d7a256871d934e509ed79e5da82d6da1": {
       "source": "noam-ai/manifests/d7a256871d934e509ed79e5da82d6da1.json",
-      "sha256": "37a6b100f302533fa5a92556341d8d852bd7b9f4f164238225d8cb44cc504836",
-      "bytes": 84324
+      "sha256": "2a5d7392904eaa4cfc07a8f4dfe0c231fded1cd39d1d61904de2c0c7a13d02e1",
+      "bytes": 84359
     },
     "d80559e91b1e45848a6421eceb6bd24c": {
       "source": "noam-ai/manifests/d80559e91b1e45848a6421eceb6bd24c.json",
@@ -1981,8 +1981,8 @@
     },
     "d86763147b8744a9acc7ca6694c36ac8": {
       "source": "noam-ai/manifests/d86763147b8744a9acc7ca6694c36ac8.json",
-      "sha256": "060c0568002e10fc39ce14f7ad13679b455c616bac154bdc794d85de464c1186",
-      "bytes": 128389
+      "sha256": "307ac1b392e600f540c8c319b912678d64c93ce801cafbe8b69564912bf6de47",
+      "bytes": 128414
     },
     "d87fdf568d474d92bcca752dffef36e1": {
       "source": "noam-ai/manifests/d87fdf568d474d92bcca752dffef36e1.json",
@@ -2001,8 +2001,8 @@
     },
     "d96091082589468b9d9d73a1367a3d7a": {
       "source": "noam-ai/manifests/d96091082589468b9d9d73a1367a3d7a.json",
-      "sha256": "389178262e3eba5965fe84d55c2c88c2ce866b54387152df5a4ed7484a0b7fc5",
-      "bytes": 111333
+      "sha256": "8cf137d959642dd9afb266c38677884468d5044362a5a602c93df3ba5b236a7a",
+      "bytes": 111558
     },
     "da384a477a124b1fbfe2ec2a1c7d6971": {
       "source": "noam-ai/manifests/da384a477a124b1fbfe2ec2a1c7d6971.json",
@@ -2026,8 +2026,8 @@
     },
     "dab269f8452c4252b7eeabe920217f9e": {
       "source": "noam-ai/manifests/dab269f8452c4252b7eeabe920217f9e.json",
-      "sha256": "5ce248071bfe001a48e734516bf7dd2807f212654559a64a6798f5a1591ffdd1",
-      "bytes": 120271
+      "sha256": "8ab5294be69b0a1b23bddab3afb01888c1a5ef02409ca9b0c757c214ba66eceb",
+      "bytes": 120296
     },
     "db4bd441df5a47f8bfedf6457bc0e072": {
       "source": "noam-ai/manifests/db4bd441df5a47f8bfedf6457bc0e072.json",
@@ -2071,8 +2071,8 @@
     },
     "e0052363595a4c75bf227c8de2acece6": {
       "source": "noam-ai/manifests/e0052363595a4c75bf227c8de2acece6.json",
-      "sha256": "b8b92517e9ac95ac4942fe22b44e03b84fa4cf30e640cc0af9139aaa6b8f9d10",
-      "bytes": 134259
+      "sha256": "897ace5faf4f5e8b008fa1dea0c8320c62ebad8d008dc00a7f80bd66eb729297",
+      "bytes": 134309
     },
     "e1b7865746774b6a9a8293985626c15d": {
       "source": "noam-ai/manifests/e1b7865746774b6a9a8293985626c15d.json",
@@ -2101,8 +2101,8 @@
     },
     "e411b71b6b02446ea943eef41430f56a": {
       "source": "noam-ai/manifests/e411b71b6b02446ea943eef41430f56a.json",
-      "sha256": "5ba609b917d34b9cb6027c80c4bdb2c559d8c6e0d1910f298733c2d0f0d87bbd",
-      "bytes": 29489
+      "sha256": "c08c7ab0dd175d58bc07192d3734cfaf950eeeee0f389289082090a52b012ffe",
+      "bytes": 35444
     },
     "e42b5fa2c8d44a0bb5a585f4debfe425": {
       "source": "noam-ai/manifests/e42b5fa2c8d44a0bb5a585f4debfe425.json",
@@ -2136,8 +2136,8 @@
     },
     "e67c24ee5b1e4f488c2241fd76d76162": {
       "source": "noam-ai/manifests/e67c24ee5b1e4f488c2241fd76d76162.json",
-      "sha256": "f9c0fca5a528f2c60655fd73ee71087768af3b4222f3cdac1bc4810c400cf5e5",
-      "bytes": 7962
+      "sha256": "8376ea01c96a1add640a0138ff704b37dd7a335f7c1a04d11b8e0d68c612d451",
+      "bytes": 25092
     },
     "e67e7e378ebd44af9750988b85d1295e": {
       "source": "noam-ai/manifests/e67e7e378ebd44af9750988b85d1295e.json",
@@ -2146,8 +2146,8 @@
     },
     "eb78ab16801b4be1a9eb12a94bc118b9": {
       "source": "noam-ai/manifests/eb78ab16801b4be1a9eb12a94bc118b9.json",
-      "sha256": "41af14ffa213b7149914c566724bdd7a2d79b952085d2169bbeefe1c056a13a4",
-      "bytes": 109771
+      "sha256": "1ef917de6b462b29a96eaf935f3f398655418f24edcdb076eedcc474ce615453",
+      "bytes": 109821
     },
     "ec2be9496a7d44c98e9ad618639b38d6": {
       "source": "noam-ai/manifests/ec2be9496a7d44c98e9ad618639b38d6.json",
@@ -2211,8 +2211,8 @@
     },
     "f34602adb8e048aab957308c7e8c6fcb": {
       "source": "noam-ai/manifests/f34602adb8e048aab957308c7e8c6fcb.json",
-      "sha256": "c2a095ef9df792a3c816650ddd1d2078d00b5546c620b72b4ba956c1223a131f",
-      "bytes": 7436
+      "sha256": "c130f743238442eeae0957fb00902c26bda2ef0ce626c4ecf9d6c0ca45975254",
+      "bytes": 22014
     },
     "f3beac1ef5ee40eeb4130b6a5fae7ad2": {
       "source": "noam-ai/manifests/f3beac1ef5ee40eeb4130b6a5fae7ad2.json",
@@ -2251,8 +2251,8 @@
     },
     "f7c4144305ba48f6a401d5b69526b295": {
       "source": "noam-ai/manifests/f7c4144305ba48f6a401d5b69526b295.json",
-      "sha256": "64794d8ad171404cb0d2f538acd485557933ccfcbfbe2a243f0cb19ef9e4b33e",
-      "bytes": 236068
+      "sha256": "5ae7ad354e06f39085e002e910eff9bbfa501af1b1ef1ac6af234b29086a440b",
+      "bytes": 236004
     },
     "f82fb387aa674d29b416d8cdeb8384ff": {
       "source": "noam-ai/manifests/f82fb387aa674d29b416d8cdeb8384ff.json",
@@ -2261,18 +2261,18 @@
     },
     "f8f637f884da4d118af1dcf13b3d688b": {
       "source": "noam-ai/manifests/f8f637f884da4d118af1dcf13b3d688b.json",
-      "sha256": "a46612efd844f20644cf67e44f0b5539abfed8818008026410a91983956f5036",
-      "bytes": 130186
+      "sha256": "f818c2114b8578fa6fdddfea0612d7fc6eec85bc8852f2f385c5384c8c180ce4",
+      "bytes": 130636
     },
     "f9d6d1792f96415f935554ec4c5d843c": {
       "source": "noam-ai/manifests/f9d6d1792f96415f935554ec4c5d843c.json",
-      "sha256": "a76df54d8f912ad3c1f92340c94d24d70b36249f988ad563afa6b5b72b27747c",
-      "bytes": 146108
+      "sha256": "bb5e957f595cde005b7a17a5b4260d1893e162746cd61a9b2e3b1f2f4514e1fa",
+      "bytes": 145986
     },
     "fa1bf558e210495e98750875aa9b2d8a": {
       "source": "noam-ai/manifests/fa1bf558e210495e98750875aa9b2d8a.json",
-      "sha256": "9e41cb063bc32005c9f4265309cc12ec51467c5058bf40fd3d00be0cae2fb898",
-      "bytes": 167278
+      "sha256": "613b47582957f9c12549a645896f55de1b545463525aef62553691a9331939a0",
+      "bytes": 167296
     },
     "fa4d110e7808468491c54abb6af38be2": {
       "source": "noam-ai/manifests/fa4d110e7808468491c54abb6af38be2.json",
@@ -2298,8 +2298,8 @@
   "legacyIndex": {
     "path": "public/legacy-github/index.html",
     "source": "index.html",
-    "sha256": "2b0ed61bb37b9317072794a77dfc4ea9f580491a684e7628d7fdab186766edec",
-    "bytes": 194069,
+    "sha256": "3bfeb0b5c3acaa8e8dd94302f8da2024da60e198fc6dcdcdd5b9691adb8dad44",
+    "bytes": 176689,
     "note": "Sibling-level discovery fallback when pa/pb/pc are incomplete; not the Astro home route."
   },
   "retainedLegacy": {
