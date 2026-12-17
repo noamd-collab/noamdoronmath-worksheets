@@ -168,7 +168,7 @@ test('junior Word download uses the selected PDF identity and emits editable tex
   }
 });
 
-for (const [width, height] of [[1280, 800], [390, 844]]) {
+for (const [width, height] of [[1454, 920], [1280, 650], [390, 844], [320, 568], [844, 390], [667, 375]]) {
   test(`first Word mouse click survives print preview completion at ${width}px`, async t => {
     let releasePdf!: () => void;
     const pdfReady = new Promise<void>(resolve => { releasePdf = resolve; });
@@ -178,18 +178,40 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     await page.setViewport({ width, height });
     await open();
     await page.waitForSelector('input[data-whole-question]');
-    await page.click('input[data-whole-question]');
+    // Include the private workspace strip and the signed-in account row.
+    await page.evaluate(() => {
+      const strip = document.createElement('div');
+      strip.style.height = '60px';
+      document.body.prepend(strip);
+      document.querySelector('[data-site-account]')!.innerHTML = '<button style="min-height:44px">מחובר</button>';
+    });
+    await page.$eval('input[data-whole-question]', input => (input as HTMLInputElement).click());
     await page.click('#wizard-next');
     await page.waitForSelector('#wizard-review', { visible: true });
     const selector = '#wizard-result [data-word-download]';
-    const point = await page.$eval(selector, button => {
-      button.scrollIntoView({ block: 'center' });
-      const { left, top, width, height } = button.getBoundingClientRect();
-      return { x: left + width / 2, y: top + height / 2 };
+    // A locator click would scroll the target into view and hide the Safari failure.
+    const target = async (query: string) => {
+      const bounds = await page.$eval(query, button => {
+        const { left, top, right, bottom, width, height } = button.getBoundingClientRect();
+        const x = left + width / 2, y = top + height / 2;
+        const exposed = [top + 3, y, bottom - 3].every(py =>
+          button.contains(document.elementFromPoint(x, py)));
+        return { x, y, left, right, top, bottom, exposed };
+      });
+      assert.ok(bounds.exposed && bounds.left >= 0 && bounds.right <= width &&
+        bounds.top >= 0 && bounds.bottom <= height, query + ' ' + JSON.stringify(bounds));
+      return bounds;
+    };
+    await target(selector);
+    // Safari may leave the page at its top after changing steps. Cover that position too.
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.querySelector('.app')!.scrollTop = 0;
     });
+    await target('#print-include-answers');
+    const point = await target(selector);
     const overButton = () => page.evaluate(({ x, y }, selector) =>
       Boolean(document.elementFromPoint(x, y)?.closest(selector)), point, selector);
-    assert.ok(await overButton(), 'Word is available before the print preview');
     await page.mouse.move(point.x, point.y);
     await page.mouse.down();
     releasePdf();
@@ -199,7 +221,16 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     assert.ok(stillOverButton, 'preview must not displace the mouse target');
     await page.waitForSelector('#wizard-result [data-word-status] a[download]', { visible: true });
     const { pdfId, sourceSha256 } = groups[0].sheet;
-    assert.deepEqual(wordSelections, [[{ pdfId, sourceSha256, q: 1 }]]);
+    const request = [{ pdfId, sourceSha256, q: 1 }];
+    assert.deepEqual(wordSelections, [request]);
+    const toggle = await target('#print-include-answers');
+    await page.mouse.click(toggle.x, toggle.y);
+    await page.waitForSelector('#print-include-answers:not(:checked)');
+    const student = await target(selector);
+    await page.mouse.click(student.x, student.y);
+    await page.waitForFunction(() =>
+      document.querySelector('#wizard-result [data-word-status]')?.textContent?.includes('הקובץ לתלמיד'));
+    assert.deepEqual(wordSelections, [request, request]);
   });
 }
 
