@@ -1,4 +1,7 @@
 import revisions from '../data/ramzi-reviewed-revisions.json';
+import partialRegistry from '../data/partial-worksheet-hints.v1.json';
+import hintIndexes from '../data/ramzi-index-digests.json';
+import { readHintJson } from './hintReadRecovery';
 
 /** Identity contract for PDF pins with independently verified, prewritten hints. */
 export interface PartialPin {
@@ -70,6 +73,27 @@ export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+const jsonDigest = (value: unknown) => sha256Hex(new TextEncoder().encode(JSON.stringify(value)).buffer);
+
+// Pin the entire index, including its per-item hint digests. A cached index
+// cannot supply its own approval for different content or another edition.
+export async function fetchPartialHintIndex(pdfId: string, onWait?: (ms: number) => void): Promise<PartialHintIndex | null> {
+  if (!validPdfId(pdfId) || !Object.hasOwn(partialRegistry,pdfId)) return null;
+  const binding = partialRegistry[pdfId as keyof typeof partialRegistry];
+  const digest = hintIndexes[pdfId as keyof typeof hintIndexes];
+  if (!digestOk(digest)) return null;
+  return readHintJson('partial-index:'+pdfId+':'+digest,
+    () => fetch('/noam-ai/partial-hints/'+pdfId+'.json', {
+      cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(12000),
+    }),
+    async value => {
+      const index = parsePartialHintIndex(value,pdfId);
+      if (!index || index.pdfSha256 !== binding.pdfSha256 || index.editionId !== binding.editionId ||
+          index.items.length !== binding.items || await jsonDigest(index) !== digest) return null;
+      return index;
+    }, onWait);
+}
+
 // The database and reader roll out independently. Keep the original triplet
 // valid for rollback, and accept only a complete reviewed replacement bound
 // to this exact original triplet, exercise, question, PDF and edition.
@@ -126,17 +150,34 @@ export function reviewedPageNumbers(index: PartialHintIndex, verified: ReadonlyM
 /** Shares the edition table, RLS status filter and hash predicates of noam-curated-hints.js.
  * Partial indexes omit private exercise text and classic viewer geometry, so they use
  * this narrower reader and authenticate each approved hint tier before display. */
-export async function fetchVerifiedRows(index: PartialHintIndex, config: unknown): Promise<Map<string, VerifiedHints>> {
+export async function fetchVerifiedRows(index: PartialHintIndex, config: unknown, onWait?: (ms: number) => void): Promise<Map<string, VerifiedHints>> {
   if (!isRecord(config) || !matches(config.url, /^https:\/\/[a-z0-9-]+\.supabase\.co$/) ||
       typeof config.key !== 'string' || !config.key.trim()) return new Map();
+  const key = config.key;
   const url = new URL('/rest/v1/noam_worksheet_edition_hints', config.url);
+  const select = 'edition_id,exercise_id,source_pdf_hash,source_pdf_sha256,canonical_source_sha256,canonical_question_sha256,canonical_item_id,source_exercise_sha256,hint_1,hint_2,hint_3,status';
   url.search = new URLSearchParams({
-    select: 'edition_id,exercise_id,source_pdf_hash,source_pdf_sha256,canonical_source_sha256,canonical_question_sha256,canonical_item_id,source_exercise_sha256,hint_1,hint_2,hint_3,status',
+    select,
     edition_id: 'eq.'+index.editionId, source_pdf_hash: 'eq.'+index.pdfId, source_pdf_sha256: 'eq.'+index.pdfSha256,
     canonical_source_sha256: 'eq.'+index.canonicalSourceSha256, status: 'eq.verified',
     exercise_id: 'like.'+index.nativePrefix+'-'+index.levelCode+'-Q*',
   }).toString();
-  const response = await fetch(url, {headers:{apikey:config.key, Accept:'application/json'}, credentials:'omit', cache:'no-store',signal:AbortSignal.timeout(6500)});
-  if (!response.ok) throw new Error('Verified hint read unavailable');
-  return matchVerifiedRows(index, await response.json());
+  // A revised approval also starts a new cache scope even if the PDF stays unchanged.
+  const approvals = index.items.map(item => revisions[item.exerciseId as keyof typeof revisions]);
+  const scope = await jsonDigest([config.url,index,approvals]);
+  const fields = new Set(select.split(','));
+  const result = await readHintJson('partial-rows:'+scope,
+    () => fetch(url, {
+      headers:{apikey:key, Accept:'application/json'}, credentials:'omit', cache:'no-store', signal:AbortSignal.timeout(6500),
+    }),
+    async rows => {
+      if (!Array.isArray(rows)) return null;
+      const verified = await matchVerifiedRows(index,rows);
+      // Preserve usable sections in a partial live response, but cache only
+      // complete verified sets of the public fields requested for this PDF.
+      const complete = verified.size === index.items.length && rows.length === verified.size &&
+        rows.every(row => isRecord(row) && Object.keys(row).every(field => fields.has(field)));
+      return { verified, complete };
+    }, onWait, data => data.complete);
+  return result?.verified ?? new Map();
 }

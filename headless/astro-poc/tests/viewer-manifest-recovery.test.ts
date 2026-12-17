@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test, type TestContext } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { createContext, runInContext } from 'node:vm';
+import { parseHTML } from 'linkedom';
 
 const excellence = { exercises: [{ id: 'G7-T15-E-Q01א' }] };
 const standard = { exercises: [{ id: 'G7-T15-B-Q01א' }] };
@@ -46,8 +47,92 @@ function openViewer(t: TestContext, source: string, fetchResponse: ManifestReque
   return { context, requests, effects, classes, advance };
 }
 
+// Exercise the shipped helper and both picker implementations. All GETs stay
+// inside the VM and any attempt to read another URL is visible to the test.
+function withClassroomReader(view: ReturnType<typeof openViewer>, source: string) {
+  const {context} = view;
+  const bank = context.NoamCuratedHints;
+  runInContext(readFileSync(new URL('../public/noam-curated-hints.js', import.meta.url), 'utf8'), context);
+  Object.assign(context.NoamCuratedHints, bank);
+  let now = 1_000_000;
+  const {document} = parseHTML('<html><body><div id="panel"><div id="body"></div><button id="back"></button></div></body></html>');
+  Object.assign(context, {
+    document, panel: document.querySelector('#panel'), panelBody: document.querySelector('#body'),
+    panelBack: document.querySelector('#back'), closePanelButton: {focus() {}}, selectedExercise: null,
+    clearNoamAnnouncement() {}, questionsLoading: false,
+    escAttr: String, esc: String, exerciseLabel: () => 'שאלה',
+    Date: class extends Date {static now() { return now; }},
+  });
+  runInContext('Math.random = () => 0;', context);
+  const start = source.indexOf('function loadWorksheetQuestions(');
+  const end = source.indexOf('function setNoamDiagramButtonLabel(', start);
+  assert.ok(start >= 0 && end > start);
+  runInContext(source.slice(start, end), context);
+  return { document, async tick(ms: number) { now += ms; await view.advance(ms); } };
+}
+
 for (const [name, path] of viewers) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+
+  test(name + ' waits on 429 in the open picker and recovers only the pending question map', async t => {
+    let attempts = 0;
+    const view = openViewer(t, source, async () => ++attempts === 1
+      ? new Response(null, {status: 429, headers: {'Retry-After': '3'}})
+      : Response.json(excellence));
+    const {document, tick} = withClassroomReader(view, source);
+    view.context.loadWorksheetQuestions();
+    await tick(0);
+    assert.match(document.querySelector('[role=status]')!.textContent!, /עומס.*אוטומטית/);
+    assert.equal(document.querySelector('#noamRetryQuestions'), null);
+    await tick(2999);
+    assert.equal(attempts, 1);
+    assert.deepEqual(view.effects, []);
+    await tick(1);
+    assert.deepEqual(view.requests, ['excellence.json', 'excellence.json']);
+    assert.deepEqual(view.effects, ['pins', 'hints']);
+    assert.equal(document.querySelector('[data-exercise-id]')?.getAttribute('data-exercise-id'), excellence.exercises[0].id);
+  });
+
+  test(name + ' offers a manual retry after a long Retry-After without racing the server', async t => {
+    let attempts = 0;
+    const view = openViewer(t, source, async () => ++attempts === 1
+      ? new Response(null, {status: 429, headers: {'Retry-After': '120'}})
+      : Response.json(excellence));
+    const {document, tick} = withClassroomReader(view, source);
+    view.context.loadWorksheetQuestions();
+    await tick(0);
+    const retry = document.querySelector<HTMLButtonElement>('#noamRetryQuestions')!;
+    assert.ok(retry.disabled);
+    assert.equal(view.context.manifestReady, false);
+    assert.match(document.querySelector('[role=status]')!.textContent!, /עומס/);
+    await tick(60_000);
+    await tick(59_999);
+    assert.ok(retry.disabled);
+    assert.equal(attempts, 1);
+    await tick(1);
+    assert.equal(retry.disabled, false);
+    retry.click();
+    await tick(0);
+    assert.deepEqual(view.requests, ['excellence.json', 'excellence.json']);
+    assert.deepEqual(view.effects, ['pins', 'hints']);
+  });
+
+  test(name + ' drops a superseded level during a 429 wait without any stale effects', async t => {
+    const view = openViewer(t, source, async url => url === 'excellence.json'
+      ? new Response(null, {status: 429})
+      : Response.json(standard));
+    const {tick} = withClassroomReader(view, source);
+    const older = view.context.loadStaticManifest();
+    await tick(0);
+    view.context.location.search = '?g=7&x=G7-T15&lv=b&topic=21';
+    view.context.MANIFEST_PATH = 'standard.json';
+    assert.deepEqual(await view.context.loadStaticManifest(), standard);
+    await tick(10_000);
+    assert.equal(await older, null);
+    assert.deepEqual(view.requests, ['excellence.json', 'standard.json']);
+    assert.deepEqual(view.effects, ['pins', 'hints']);
+    assert.deepEqual(view.context.manifest, standard);
+  });
 
   test(name + ' recovers initial transport failure followed by HTTP 503 on the same first open', async t => {
     let attempt = 0;

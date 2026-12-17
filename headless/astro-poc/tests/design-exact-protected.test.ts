@@ -116,7 +116,82 @@ function beforeSiteAccountShell(file: string, source: string): string {
   ]);
 }
 
+// In b74cf184 both viewers used the same bounded transport retry loop.
+// Undo only the exact new GET/notice hunks before the older release checks.
+function beforeClassroomRecovery(file: string, content: string): string {
+  const portable = file === '../../worksheet-viewer-noam.html';
+  function restore(start: string, end: string, digest: string, original = '') {
+    assert.equal(content.split(start).length, 2, 'one reviewed block ' + start);
+    const a = content.indexOf(start);
+    const b = content.indexOf(end, a + start.length);
+    assert.ok(b > a);
+    assert.equal(sha256(content.slice(a, b)), digest, 'reviewed classroom recovery ' + start);
+    content = content.slice(0, a) + original + content.slice(b);
+  }
+  restore('  // The shared reader handles', '        if (!response.ok){',
+    '5f606d511bcd25aeb49d01ec99c09b62efaf8093cfde5613c9767cb514082560',
+    `  // Recover a dropped worksheet map in the open viewer. Retry only the GET,
+  // leaving content and edition binding checks outside the retry loop.
+  async function fetchManifest(){
+    var retryDelays=[300, 900];
+    for (var attempt=0; ; attempt++){
+      if (!isCurrentLoad()){throw new Error("MANIFEST_SUPERSEDED");}
+      var controller=typeof AbortController==="function" ? new AbortController() : null;
+      var timeout=controller ? setTimeout(function(){controller.abort();},15000) : null;
+      try{
+        var response=await fetch(MANIFEST_PATH, {
+          cache:attempt===0 ? "default" : "reload",
+          signal:controller ? controller.signal : undefined
+        });
+`);
+  restore('      loadStaticManifest.rateLimited=error.status', '      manifestReady = false;',
+    '0c7bbf85d69780cd13c17b9f09077eefc3c9b21cdef1af7612affd23d5bee72e');
+  restore('  if (!manifestReady){\n    var limited=', '  }\n\n  var buttons = manifest.exercises',
+    '054c599c77ba9265665a28877227563d456037aa9cac222f94320adf46787bf6',
+    portable ? '  if (!manifestReady){\n    panelBody.innerHTML = \'<div class="note">נועם AI עדיין אינו זמין לדף הזה.</div>\';\n    return;\n'
+      : aiEntryDelta.hunks.find(h => h.after.includes('id="noamRetryQuestions"'))!.after);
+  restore('      // A stale hint button', '      retryLastNoamHelp();',
+    '47c3fead5cf6c6b63da4c9488e8bf21d00ebfb30f6867010d557d86c4183c932');
+  restore('  function unavailable(){\n    var limited=', '  if(!source||!bank||',
+    'f4b07f6946fd283f810c3da8d3254631f486768a46136b51a2c250d7242748cb',
+    '  function unavailable(){var error=new Error("הרמז המוכן עדיין לא זמין לסעיף הזה. אפשר לנסות שוב.");error.code="PREPARED_HINT_UNAVAILABLE";return error;}\n');
+  restore('    var pendingTurn=thread.messages[thread.messages.length-1];', '    var thinking=addTranscriptBubble(',
+    'c54ffa023a94bd8631e4d17f2650a23baf2916f9fdca25e8f755d63e355aec36');
+  restore('      if(operation.done||askNoam.activeRequest!==operation||operation.deadline!==deadline)', '    },remaining);',
+    '829b5abfca670619ecd9ea2beae752829d60675741478f2e75ec2275783f5b92', '      if(operation.deadline===deadline){failOperation(timeoutError());}\n');
+  if (portable) {
+    restore('function loadWorksheetQuestions(){', 'function renderExercisePicker(){',
+      'cbe26a9d91868bceb4eee204725619ca982a472372c6bedaef27b8fbc2ae56f7');
+    content = reverseAccountEdits(content, [
+      ['var questionsLoading = false;\n', ''],
+      ['fab.classList.toggle("hidden",!aiReady);', 'fab.classList.toggle("hidden",!manifestReady);'],
+      ['  loadWorksheetQuestions();\n  loadNoamGlossaryFeed();', '  loadStaticManifest();\n  loadNoamGlossaryFeed();'],
+    ]);
+  } else {
+    content = reverseAccountEdits(content, [['  loadStaticManifest.rateLimited=false;\n', '']]);
+  }
+  return reverseAccountEdits(content, [
+    ['  var hintSource=helpKind==="hint"&&typeof manifest==="object"&&manifest;\n', ''],
+    ['noam-curated-hints.js?v=20261217-classroom', 'noam-curated-hints.js?v=20261124-scale-feedback'],
+    ['  if(code==="PREPARED_HINT_UNAVAILABLE"){return "לטעון שוב את הרמז";}\n', ''],
+  ]);
+}
+
+it('limits classroom recovery to the two reviewed reader deltas', () => {
+  for (const [file, prior] of [
+    ['../../worksheet-viewer-noam.html', '4242234fc5432198d7acd5bc12ea51763a03e7c81f36b62004d45e11fab67a3d'],
+    ['public/worksheet-viewer-noam.html', '34b348c07ac45a95bcc3d1cf32cae5c91c767442f925be83f77c99e0a84b4d6b'],
+  ]) {
+    const source = read(file);
+    assert.equal(sha256(beforeClassroomRecovery(file, source)), prior, file);
+    assert.throws(() => beforeClassroomRecovery(file, source.replace('onWait,isCurrentLoad', 'onWait,null')));
+    assert.throws(() => beforeClassroomRecovery(file, source.replace('retry.disabled=remaining>0', 'retry.disabled=false')));
+    assert.throws(() => beforeClassroomRecovery(file, source.replace('bank.isRetrying(hintSource)===true', 'true')));
+  }
+});
+
 function beforeWorksheetAiEntry(file: string, content: string): string {
+  content = beforeClassroomRecovery(file, content);
   content = beforeRetiredSheetNotice(file, content);
   if (file !== aiEntryDelta.file) return content;
   // The headless viewer serves the reviewed reprints (G7-T15 and the December audit fixes) from the site.
@@ -427,7 +502,7 @@ function beforeDrawingControlPause(content: string): string {
 }
 
 it('first567 drawing policy changes only the reviewed line in the root mirror', () => {
-  const current = beforeDrawingControlPause(beforeThreeDigitEditions(beforeManifestRecovery(read('../../worksheet-viewer-noam.html'))));
+  const current = beforeDrawingControlPause(beforeThreeDigitEditions(beforeManifestRecovery(beforeClassroomRecovery('../../worksheet-viewer-noam.html', read('../../worksheet-viewer-noam.html')))));
   assert.equal(sha256(current), '232f80e06dea7d7f410c2a03ad0c09ffbd6bfb9721bd5542e2a98260d7d2d6a9', 'exact root drawing policy candidate');
   assert.equal(sha256(beforeDrawingPolicy(current)), '91433585be9d6d4ec2bf3887bbafecec5b310f235382f56ebfcbe23de645e05c');
   assert.throws(() => beforeDrawingPolicy(current.replace('G7-T86', 'G7-T99')));

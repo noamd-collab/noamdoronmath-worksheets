@@ -2726,7 +2726,7 @@ html.nd-motion-off .exact-viewer *,html.noam-a11y-motion .exact-viewer *{scroll-
 <script src="noam-source-scaffold.js?v=20261029-scaffold1"></script>
 <script src="noam-glossary-curriculum.js?v=20260927-concepts2"></script>
 <script src="noam-glossary.js?v=20261114-trapezoid-context1"></script>
-<script src="noam-curated-hints.js?v=20261124-scale-feedback"></script>
+<script src="noam-curated-hints.js?v=20261217-classroom"></script>
 <script>
 (function(){
 
@@ -4721,6 +4721,7 @@ syncMobilePanel();
 
 var manifest = null;
 var manifestReady = false;
+var questionsLoading = false;
 var selectedExercise = null;
 var selectedPin = null;
 var busy = false;
@@ -4877,7 +4878,7 @@ function closeNoamPanel(){
   if (panel.contains(document.activeElement)){document.activeElement.blur();}
   panel.classList.add("hidden");
   if (wasOpen && !mobileLayout.matches){setPdfZoom(.7);}
-  fab.classList.toggle("hidden",!manifestReady);
+  fab.classList.toggle("hidden",!aiReady);
   fab.setAttribute("aria-expanded","false");
   syncMobilePanel();
   var target=panelReturnFocus && panelReturnFocus.isConnected ? panelReturnFocus : fab;
@@ -4919,19 +4920,35 @@ function loadStaticManifest(){
     return loadVersion===noamManifestLoadVersion && requestedSearch===location.search;
   }
 
-  // Recover a dropped worksheet map in the open viewer. Retry only the GET,
-  // leaving content and edition binding checks outside the retry loop.
+  // The shared reader handles only rate limiting and the verified cache.
+  // Give each GET a fresh deadline through JSON decoding, outside backoff.
   async function fetchManifest(){
-    var retryDelays=[300, 900];
+    var retryDelays=[300, 900],requests=0,timeout=null;
+    async function request(){
+      if(!isCurrentLoad()){throw new Error("MANIFEST_SUPERSEDED");}
+      if(timeout!==null){clearTimeout(timeout);}
+      var controller=typeof AbortController==="function" ? new AbortController() : null;
+      timeout=controller ? setTimeout(function(){controller.abort();},15000) : null;
+      var response=await fetch(MANIFEST_PATH, {
+        cache:requests++===0 ? "default" : "reload",
+        signal:controller ? controller.signal : undefined
+      });
+      if(response.status===429&&timeout!==null){clearTimeout(timeout);timeout=null;}
+      return response;
+    }
+    function onWait(ms){
+      if(!ms||!isCurrentLoad()){return;}
+      loadStaticManifest.rateLimited=true;
+      if(typeof panel!=="undefined"&&!panel.classList.contains("hidden")&&!selectedExercise){renderExercisePicker();}
+    }
     for (var attempt=0; ; attempt++){
       if (!isCurrentLoad()){throw new Error("MANIFEST_SUPERSEDED");}
-      var controller=typeof AbortController==="function" ? new AbortController() : null;
-      var timeout=controller ? setTimeout(function(){controller.abort();},15000) : null;
       try{
-        var response=await fetch(MANIFEST_PATH, {
-          cache:attempt===0 ? "default" : "reload",
-          signal:controller ? controller.signal : undefined
-        });
+        var bank=window.NoamCuratedHints;
+        if(bank&&typeof bank.readManifest==="function"&&typeof pdf==="string"){
+          return await bank.readManifest(pdf,request,onWait,isCurrentLoad);
+        }
+        var response=await request();
         if (!response.ok){
           var error=new Error("manifest " + response.status);
           error.status=response.status;
@@ -4991,6 +5008,8 @@ function loadStaticManifest(){
     .catch(function(error){
       console.warn("NOAM STATIC MANIFEST:", error);
       if(!isCurrentLoad()){return null;}
+      loadStaticManifest.rateLimited=error.status===429;
+      loadStaticManifest.retryAt=error.retryAfterMs>0 ? Date.now()+error.retryAfterMs : 0;
       manifestReady = false;
       manifest = null;
       fab.classList.add("hidden");
@@ -5325,12 +5344,49 @@ function selectManifestExercise(exercise, pin){
   renderNoamChat();
 }
 
+function loadWorksheetQuestions(){
+  if (questionsLoading){return;}
+  questionsLoading = true;
+  loadStaticManifest.rateLimited=false;
+  if (!panel.classList.contains("hidden") && !selectedExercise){renderExercisePicker();}
+  loadStaticManifest().then(function(){
+    if (aiReady && panel.classList.contains("hidden")){fab.classList.remove("hidden");}
+    questionsLoading = false;
+    if (!panel.classList.contains("hidden")){
+      fab.classList.add("hidden");
+      if (!selectedExercise){renderExercisePicker();}
+    }
+  });
+}
+
 function renderExercisePicker(){
   var moveFocus = document.activeElement===panelBack || panelBody.contains(document.activeElement);
   panelBody.classList.remove("is-chat", "is-previewing");
   panelBack.hidden = true;
   if (!manifestReady){
-    panelBody.innerHTML = '<div class="note">נועם AI עדיין אינו זמין לדף הזה.</div>';
+    var limited=loadStaticManifest.rateLimited;
+    var note=questionsLoading
+      ? (limited?"יש עומס זמני. טעינת הרמזים תתחדש אוטומטית…":"טוענים את השאלות של דף העבודה…")
+      : (limited?"בגלל עומס זמני לא הצלחנו לטעון את הרמזים. נסו שוב בעוד מעט.":"לא הצלחנו לטעון את השאלות של דף העבודה.");
+    panelBody.innerHTML='<div class="note" role="status">'+note+'</div>';
+    if (!questionsLoading){
+      var retry=document.createElement("button");
+      retry.type="button";
+      retry.className="noam-link-button";
+      retry.id="noamRetryQuestions";
+      retry.textContent="לנסות שוב";
+      panelBody.appendChild(retry);
+      function unlock(){
+        var remaining=loadStaticManifest.retryAt-Date.now();
+        retry.disabled=remaining>0;
+        if(retry.disabled&&retry.isConnected){setTimeout(unlock,Math.min(remaining,60000));}
+      }
+      unlock();
+      retry.addEventListener("click",function(){
+        closePanelButton.focus({preventScroll:true});
+        loadWorksheetQuestions();
+      });
+    }
     return;
   }
 
@@ -5414,6 +5470,11 @@ function addTranscriptBubble(container, role, text, kind, visual, message, threa
       // choose an additional question; focusing the composer sends nothing.
       if(message.answerErrorCode==="PREPARED_HINT_MISSING"){
         var input=document.getElementById("noamQuestion");if(input){input.focus();}return;
+      }
+      // A stale hint button must never retry a later free-form question.
+      if(message.answerErrorCode==="PREPARED_HINT_UNAVAILABLE"){
+        var turns=thread&&thread.messages;
+        if(!turns||turns[turns.length-1]!==message||!/^רמז [123]$/.test(turns[turns.length-2]?.kind||"")){return;}
       }
       retryLastNoamHelp();
     });
@@ -5976,6 +6037,10 @@ function renderNoamChat(){
     var thinkingText=pendingExerciseId===selectedExercise.id
       ? "רמזי חושב…"
       : "נועם AI עדיין חושב על הסעיף הקודם…";
+    var pendingTurn=thread.messages[thread.messages.length-1];
+    if(pendingExerciseId===selectedExercise.id&&pendingTurn&&pendingTurn.role==="user"&&/^רמז [123]$/.test(pendingTurn.kind)){
+      thinkingText="טוענים את הרמז המוכן. במקרה של עומס ננסה שוב אוטומטית…";
+    }
     var thinking=addTranscriptBubble(transcript,"assistant",thinkingText,"");
     var thinkingBubble=thinking.querySelector(".noam-bubble");
     thinkingBubble.classList.add("thinking");
@@ -9257,7 +9322,12 @@ function noamReconcilePreparedHints(source,exercise,thread){
 
 function noamPreparedHint(exercise,thread,hintIndex,operation){
   var source=typeof manifest==="object"&&manifest,bank=window.NoamCuratedHints;
-  function unavailable(){var error=new Error("הרמז המוכן עדיין לא זמין לסעיף הזה. אפשר לנסות שוב.");error.code="PREPARED_HINT_UNAVAILABLE";return error;}
+  function unavailable(){
+    var limited=source&&bank&&typeof bank.retryAfterMs==="function"&&bank.retryAfterMs(source)>0;
+    var error=new Error(limited?"יש עומס זמני. המתינו מעט ונסו שוב לטעון את הרמז.":"הרמז המוכן עדיין לא זמין לסעיף הזה. אפשר לנסות שוב.");
+    error.code="PREPARED_HINT_UNAVAILABLE";
+    return error;
+  }
   if(!source||!bank||typeof bank.prefetch!=="function"||typeof bank.get!=="function"||
       !Number.isInteger(hintIndex)||hintIndex<0||hintIndex>2){return Promise.reject(unavailable());}
   return bank.prefetch(source).then(function(){
@@ -9350,6 +9420,7 @@ function askNoam(helpKind,studentMessage){
     if(selectedExercise&&selectedExercise.id===exercise.id){announceNoam(exerciseLabel(exercise)+". "+errorMessage);}
   }
   askNoam.activeRequest=operation;
+  var hintSource=helpKind==="hint"&&typeof manifest==="object"&&manifest;
   var deadlineTimer;
   function armDeadline(deadline){
     operation.check();
@@ -9359,7 +9430,20 @@ function askNoam(helpKind,studentMessage){
     if(remaining<=0){throw timeoutError();}
     deadlineTimer=setTimeout(function(){
       // Only this operation owns the timer and its pending work.
-      if(operation.deadline===deadline){failOperation(timeoutError());}
+      if(operation.done||askNoam.activeRequest!==operation||operation.deadline!==deadline){return;}
+      // A prepared GET may still be honoring a minute-long Retry-After.
+      // Only this same hint may wait longer. Never extend a tutor request.
+      if(hintSource&&manifest===hintSource&&selectedExercise===exercise){
+        var bank=window.NoamCuratedHints;
+        var extra=started+105000-Date.now();
+        if(extra>0&&bank&&typeof bank.isRetrying==="function"&&bank.isRetrying(hintSource)===true){
+          operation.deadline=started+105000;
+          deadlineTimer=setTimeout(function(){failOperation(timeoutError());},extra);
+          if(deadlineTimer&&typeof deadlineTimer.unref==="function"){deadlineTimer.unref();}
+          return;
+        }
+      }
+      failOperation(timeoutError());
     },remaining);
     if(deadlineTimer&&typeof deadlineTimer.unref==="function"){deadlineTimer.unref();}
   }
@@ -9481,6 +9565,7 @@ function noamRetryActionLabel(message){
   var code=String(message&&message.answerErrorCode||"");
   var text=String(message&&message.text||"");
   if(code==="PREPARED_HINT_MISSING"){return "כתבו שאלה נוספת";}
+  if(code==="PREPARED_HINT_UNAVAILABLE"){return "לטעון שוב את הרמז";}
   // Match the retry CTA to the failure that was shown — never imply a crop/read
   // problem when bot verification (or another non-vision refusal) was the cause.
   if (isBotProtectionError({code:code,message:text}) || /בדיקת האבטחה|לאמת את הבקשה/.test(text)){
@@ -9626,7 +9711,7 @@ if (!aiReady){
   panel.style.display="none";
 }else{
   fab.classList.remove("hidden");
-  loadStaticManifest();
+  loadWorksheetQuestions();
   loadNoamGlossaryFeed();
 }
 

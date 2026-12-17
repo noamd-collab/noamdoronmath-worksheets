@@ -1,5 +1,6 @@
 import { matchesHintSource } from '../lib/partialBaseHints';
-import { fetchVerifiedRows, parsePartialHintIndex, sha256Hex, validPdfId, type PartialHintIndex, type PartialPin, type VerifiedHints } from '../lib/partialWorksheetHints';
+import { retryHintGet } from '../lib/hintReadRecovery';
+import { fetchVerifiedRows, fetchPartialHintIndex, sha256Hex, validPdfId, type PartialHintIndex, type PartialPin, type VerifiedHints } from '../lib/partialWorksheetHints';
 import { fetchSectionIndex, type SectionIndex, type SectionItem, type SectionQuestion } from '../lib/partialRamziSource';
 import { createRamziReaderSession, type HintOrdinal } from '../lib/partialRamziSession';
 import { mountSectionGlossary } from './partialWorksheetGlossary';
@@ -80,7 +81,7 @@ export function appendHintText(target: HTMLElement, text: string): void {
 type ReaderSession = ReturnType<typeof createRamziReaderSession>;
 
 function showHintPanel(item: SelectableSection, ask: AskSection | null, session: ReaderSession,
-  grade: number, onClose: () => void, focus: boolean): () => void {
+  grade: number, onClose: () => void, focus: boolean, unavailable: boolean): () => void {
   const hints = item.hints;
   const chat = element('section-chat');
   const panel = element('hints');
@@ -92,6 +93,7 @@ function showHintPanel(item: SelectableSection, ask: AskSection | null, session:
   const more = element<HTMLButtonElement>('not-understood');
   panel.hidden = false;
   list.replaceChildren();
+  element('section-hint-recovery').hidden = !unavailable;
   choices.hidden = !hints;
   list.hidden = !hints;
   feedback.hidden = !hints;
@@ -256,6 +258,49 @@ async function renderPage(page: PDFPageProxy, width: number): Promise<HTMLCanvas
   return canvas;
 }
 
+// A manual retry reopens the same worksheet. The reader restores the chosen
+// section from its session without submitting any chat draft or pending message.
+function recoveryNotice() {
+  const notice = element('hint-recovery');
+  const message = element('hint-recovery-status');
+  const section = element('section-hint-status');
+  const retry = element<HTMLButtonElement>('retry-hints');
+  const sectionRetry = element<HTMLButtonElement>('retry-section-hints');
+  let complete = false;
+  let retryAt = 0;
+  const wait = () => {
+    if (complete) return;
+    notice.hidden = false;
+    message.textContent = 'יש עומס כרגע. ננסה לטעון שוב באופן אוטומטי.';
+  };
+  const failed = (error: unknown) => {
+    if (complete) return;
+    const delay = (error as { retryAfterMs?: number } | null)?.retryAfterMs;
+    if (delay && Number.isFinite(delay)) retryAt = Math.max(retryAt, Date.now()+delay);
+  };
+  const finish = (error?: string) => {
+    complete = true;
+    notice.hidden = !error;
+    if (!error) return;
+    retry.hidden = false;
+    const ready = () => {
+      const left = retryAt-Date.now();
+      const delay = left > 0 ? ' אפשר לנסות שוב בעוד '+Math.ceil(left/1000)+' שניות.' : '';
+      message.textContent = error+delay;
+      section.textContent = 'הרמזים לסעיף הזה לא נטענו.'+delay;
+      retry.disabled = sectionRetry.disabled = left > 0;
+      if (left > 0) window.setTimeout(ready, Math.min(left,1000));
+    };
+    ready();
+    retry.onclick = sectionRetry.onclick = () => {
+      if (retry.disabled || Date.now() < retryAt) return;
+      retry.disabled = sectionRetry.disabled = true;
+      window.location.reload();
+    };
+  };
+  return {wait,failed,finish};
+}
+
 export async function openPartialReader(): Promise<void> {
   const controls = element('reader');
   const status = element('status');
@@ -266,12 +311,15 @@ export async function openPartialReader(): Promise<void> {
     return;
   }
 
+  const notice = recoveryNotice();
   try {
     const id = pdfId[0];
-    const hintIndexPromise = Object.hasOwn(partialRegistry,id)
-      ? fetch('/noam-ai/partial-hints/'+id+'.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
-          .then(async r => r.ok ? parsePartialHintIndex(await r.json(),id) : null).catch(() => null)
-      : Promise.resolve(null);
+    const expectsHints = Object.hasOwn(partialRegistry,id);
+    const hintIndexPromise = fetchPartialHintIndex(id,notice.wait).catch(error => {
+      notice.failed(error);
+      return null;
+    });
+    // Optional chat is fetched once. Its throttle never delays a usable hint index with retries.
     const [hintIndex,source] = await Promise.all([hintIndexPromise,fetchSectionIndex(id).catch(() => null)]);
     const index = source ?? hintIndex;
     if (!index) throw new Error('Unregistered worksheet');
@@ -281,9 +329,13 @@ export async function openPartialReader(): Promise<void> {
     const pdfUrl = 'https://static.wixstatic.com/ugd/d8e7ad_'+id+'.pdf';
     const readerWindow = window as ReaderWindow;
     const verifiedPromise = matchingHints
-      ? fetchVerifiedRows(matchingHints,readerWindow.NOAM_LEARNING_CONFIG).catch(() => new Map<string, VerifiedHints>())
+      ? fetchVerifiedRows(matchingHints,readerWindow.NOAM_LEARNING_CONFIG,notice.wait).catch(error => {
+          notice.failed(error);
+          return new Map<string, VerifiedHints>();
+        })
       : Promise.resolve(new Map<string, VerifiedHints>());
-    const bytesResponse = await fetch(pdfUrl,{credentials:'omit',signal:AbortSignal.timeout(20000)});
+    const bytesResponse = await retryHintGet(
+      () => fetch(pdfUrl,{credentials:'omit',signal:AbortSignal.timeout(20000)}), notice.wait);
     if (!bytesResponse.ok) throw new Error('PDF unavailable');
     const bytes = await bytesResponse.arrayBuffer();
     if (await sha256Hex(bytes) !== index.pdfSha256) throw new Error('PDF identity mismatch');
@@ -300,6 +352,7 @@ export async function openPartialReader(): Promise<void> {
     let sequence = 0;
     status.textContent = 'טוען את הרמזים הזמינים…';
     const verified = await verifiedPromise;
+    const unavailable = expectsHints && (!matchingHints || verified.size < matchingHints.items.length);
     const sections = availableSections(matchingHints,verified,source);
     if (sections.some(item => item.pin.page > pdf.numPages)) throw new Error('Pin outside PDF');
     const byId = new Map(sections.map(item => [item.exerciseId,item]));
@@ -361,7 +414,10 @@ export async function openPartialReader(): Promise<void> {
       remember();
       const selected = section.source;
       const grade = source?.grade ?? Number(/^G([789])-/.exec(section.exerciseId)?.[1]);
-      const ask: AskSection | null = source && selected ? (message,history,signal,challengeHost) =>
+      // A missing prepared set must never turn this exercise into a chat-only exercise.
+      const missing = unavailable && !section.hints &&
+        (!matchingHints || matchingHints.items.some(item => item.exerciseId === section.exerciseId));
+      const ask: AskSection | null = !missing && source && selected ? (message,history,signal,challengeHost) =>
         askPartialRamzi({index:source, item:{...selected.item,q:selected.question.q}, message,history,signal,challengeHost}) : null;
       dismissPanel = showHintPanel(section,ask,session,grade,() => {
         dismiss();
@@ -370,7 +426,7 @@ export async function openPartialReader(): Promise<void> {
         const opener = trigger === 'picker' ? fallbackControl : pinOrigin?.isConnected ? pinOrigin :
           document.querySelector<HTMLButtonElement>('.hint-pin[data-exercise-id="'+section.exerciseId+'"]');
         (opener ?? fallbackControl).focus();
-      },trigger !== 'restore');
+      },trigger !== 'restore',missing);
     }
     const pageSelect = element<HTMLSelectElement>('reviewed-page');
     for (const n of reviewedPages) pageSelect.add(new Option('עמוד '+n,String(n)));
@@ -475,10 +531,14 @@ export async function openPartialReader(): Promise<void> {
     window.addEventListener('pageshow',e => { if (e.persisted) setTimeout(() => { void restoreView(); },0); });
     controls.hidden = false;
     await restoreView();
-  } catch {
+    notice.finish(unavailable
+      ? verified.size ? 'חלק מהרמזים לא נטענו.' : 'הרמזים לדף הזה לא נטענו.'
+      : undefined);
+  } catch (error) {
     controls.hidden = true;
-    status.textContent = link.hidden
-      ? 'לא הצלחנו לאמת ולטעון את דף העבודה. אפשר לרענן ולנסות שוב.'
-      : 'לא הצלחנו להציג את דף העבודה. אפשר לפתוח את קובץ ה־PDF בראש הדף.';
+    status.textContent = '';
+    notice.failed(error);
+    notice.finish(link.hidden ? 'לא הצלחנו לאמת ולטעון את דף העבודה.'
+      : 'לא הצלחנו להציג את דף העבודה. אפשר לפתוח את קובץ ה־PDF בראש הדף.');
   }
 }
