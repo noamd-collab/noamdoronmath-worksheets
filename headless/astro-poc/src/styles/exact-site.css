@@ -225,6 +225,24 @@ button.exact-doodle-btn--fill {
 .exact-home .hero-loop .concept-loop__svg {aspect-ratio:560 / 340;height:auto;}
 .exact-site .exact-footer {max-width:none;margin:24px 0 0;padding:0;}
 .exact-footer h3 {font-family:Heebo,'Heebo Fallback',sans-serif;font-weight:700;}
+/* The two link groups are <nav>. ramzi-partial.astro ships an unscoped
+   `nav { display:flex; align-items:center }` (style is:global) inside the
+   shared site CSS, so those headings sit beside their lists and "מידע נוסף"
+   wraps. Keep every heading on top of its own column. Do not edit Ramzi. */
+.exact-footer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+}
+.exact-footer nav > h3 { white-space: nowrap; }
+.exact-footer nav > div,
+.exact-footer nav a {
+  min-width: 0;
+  max-width: 100%;
+}
 /* Hero LCP stays painted without waiting for the motion module.
    Transform-only so the heading is visible on first paint. */
 @keyframes exact-lcp-rise {

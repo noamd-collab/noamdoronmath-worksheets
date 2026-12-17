@@ -93,6 +93,15 @@ describe('homepage Harmony parity (HEADLESS-MIGRATION-31)', () => {
     assert.ok(!index.includes('href="/privacy"'));
   });
 
+  it('footer nav columns keep each heading above its links', () => {
+    const css = readFileSync(join(root, 'src', 'styles', 'exact-site.css'), 'utf8');
+    assert.match(
+      css,
+      /\.exact-footer nav\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*align-items:\s*stretch;[^}]*gap:\s*0;/,
+    );
+    assert.match(css, /\.exact-footer nav > h3\s*\{\s*white-space:\s*nowrap;\s*\}/);
+  });
+
   it('BaseLayout renders the shared footer exactly once per page', () => {
     const layout = readFileSync(join(root, 'src', 'layouts', 'BaseLayout.astro'), 'utf8');
     assert.ok(layout.includes('SiteFooter'));
