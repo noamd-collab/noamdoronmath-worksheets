@@ -9,7 +9,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { resolveActiveNav } from '../src/lib/activeNav';
-import { ELIYAHU_MASCOT_IDLE } from '../src/lib/eliyahuMascotMark';
 import {
   ALL_GAMES,
   ENGINE_GAMES,
@@ -127,18 +126,17 @@ describe('games corner registry', () => {
     assert.equal(pyth.h1, PYTHAGORAS_GAME_H1);
   });
 
-  it('shows live games on the teachers page and the same mascot the games use', () => {
+  it('shows live games on the teachers page without the Ribo mascot', () => {
     const specs = new Set(readdirSync(fromTest('../src/games/specs')).filter((name) => name.endsWith('.js')).map((name) => name.slice(0, -3)));
     const bands = teacherPageFeaturedBands();
     const shown = bands.flatMap((band) => band.games);
     assert.deepEqual(shown.map((game) => game.slug), [...TEACHER_PAGE_FEATURED_SLUGS]);
     for (const game of shown) assert.ok(game.kind === 'legacy' || specs.has(game.slug), game.slug);
     assert.deepEqual(bands.map((band) => band.label), ['כיתות ג׳–ו׳', 'כיתה ז׳', 'כיתה ח׳', 'כיתה ט׳']);
-    const idleStart = mascotHtml.indexOf('<g id="rivo-idle"');
-    const idleEnd = mascotHtml.indexOf('<g id="rivo-blink"');
-    const idle = mascotHtml.slice(idleStart, idleEnd).trim().replace(/<text[\s\S]*?<\/text>/g, '');
-    assert.equal(ELIYAHU_MASCOT_IDLE, idle);
     const showcase = readFromTest('../src/components/EliyahuGamesShowcase.astro');
+    assert.equal(showcase.includes('rivo-idle'), false);
+    assert.equal(showcase.includes('mascot.html'), false);
+    assert.match(showcase, /name="game"/);
     assert.match(showcase, /href="\/games"/);
     assert.match(showcase, /לומדים מתמטיקה עם אליהו/);
     assert.match(showcase, /משחק לכל נושא בחטיבת הביניים/);

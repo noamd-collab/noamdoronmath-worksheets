@@ -275,7 +275,8 @@ test('/teachers shows Google sign-in before showing any offer or tool', async ()
       assert.ok(games);
       assert.equal(games.querySelector('a[href="/games"] .eliyahu-cta__title')?.textContent, 'לומדים מתמטיקה עם אליהו');
       assert.equal(games.querySelector('.eliyahu-cta__sub')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
-      assert.ok(games.querySelector('svg #rivo-idle'));
+      assert.equal(games.querySelector('svg #rivo-idle'), null);
+      assert.ok(games.querySelector('.eliyahu-cta__mark svg'));
       assert.ok(games.querySelector('a[href="/games/luach-hakefel"]'));
       assert.equal(login?.contains(games), false);
     }
