@@ -245,7 +245,7 @@
       panel.querySelectorAll('[data-g="' + i + '"]').forEach(function (b) {
         var on = Number(b.getAttribute('data-o')) === j;
         b.setAttribute('aria-pressed', String(on));
-        b.style.outline = on ? '3px solid ' + PAL.main : 'none';
+        b.style.outline = on ? '3px solid ' + PAL.main : '';
       });
       var right = i === 0 ? 0 : 1;
       if (j !== right) {
