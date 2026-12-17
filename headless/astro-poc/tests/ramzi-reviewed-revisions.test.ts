@@ -7,7 +7,7 @@ import { matchesHintDigests, parsePartialHintIndex } from '../src/lib/partialWor
 const otherHash = 'f'.repeat(64);
 
 test('each reviewed correction keeps the old hints visible and is bound to its printed source', async () => {
-  assert.equal(Object.keys(revisions).length, 180);
+  assert.equal(Object.keys(revisions).length, 231);
   const boundSources = new Set<string>();
   for (const [id, revision] of Object.entries(revisions)) {
     const path = new URL('../public/noam-ai/partial-hints/' + revision.pdfId + '.json', import.meta.url);
