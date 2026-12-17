@@ -231,6 +231,21 @@ describe('review gaps', () => {
       ['4: {num}/{den}'],
     );
   });
+
+  it('finds a fraction built with single quotes, String sides and templates, next to a url', () => {
+    const source = [
+      'const url = "https://example.com/a/b";',
+      "const built = String(n) + '/' + d;",
+      "const label = n + '/' + d;",
+      'const shown = `${n}/${d}`;',
+      "const joined = dir + '/' + name;",
+      '',
+    ].join('\n');
+    assert.deepEqual(
+      findBuiltSlashFractions(source).map((hit) => `${hit.line}: ${hit.text}`),
+      ['2: String(n) + "/" + d', '3: n + "/" + d', '4: ${n}/${d}'],
+    );
+  });
 });
 
 describe('repository', () => {
