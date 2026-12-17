@@ -664,15 +664,32 @@ test('paid monthly subscriber gets 3 sheets / 6 attempts per day, only the 4 mea
   await code(await handleTeacherGeneration(post(input({ lesson: mkV3(7, 'g7:equations', 'b', 20) })), f.deps), 423, 'GENERATION_ACTIVE');
 });
 
-test('the worksheet generator opens only for Noam\'s address, for both engines', () => {
+test('the worksheet generator opens only for Noam\'s addresses, for both engines', () => {
   assert.equal(worksheetGeneratorAllowed({ email: testerEmail }), true);
   assert.equal(worksheetGeneratorAllowed({ email: ' AmiramNoam@Gmail.com ' }), true);
   assert.equal(worksheetGeneratorAllowed({ email: testerEmail, entitlement: 'paid' } as any), true);
-  for (const email of ['dana.teacher@example.test', 'amiramnoam@gmail.com.evil.test', '', 'not-an-email']) {
+  // The signed-in "Noam Doron" Google account is not the owner user id and not amiramnoam@gmail.com.
+  for (const email of ['amiramnoamerhpyu@gmail.com', ' AmiramNoam1@Gmail.com ', 'NoamD@NoamDoronMath.co.il']) {
+    assert.equal(worksheetGeneratorAllowed({ email, entitlement: 'paid' } as any), true, email);
+  }
+  for (const email of ['dana.teacher@example.test', 'amiramnoam@gmail.com.evil.test', 'amiramnoamerhpyu@gmail.com.evil.test', '', 'not-an-email']) {
     assert.equal(worksheetGeneratorAllowed({ email, entitlement: 'owner' } as any), false, email);
   }
   assert.equal(worksheetGeneratorAllowed({ entitlement: 'owner' } as any), false);
   assert.equal(worksheetGeneratorAllowed(null), false);
+});
+
+test('the Google account signed in as Noam Doron can enqueue a worksheet without the owner user id', async () => {
+  const signedInAsNoamDoron = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+  const f = fixture();
+  f.deps.authorize = async () => ({ ok: true, userId: signedInAsNoamDoron, expiresAt: 2e9, email: 'amiramnoamerhpyu@gmail.com', entitlement: 'paid' });
+  f.store.enqueue = async (row: Record<string, unknown>) => {
+    f.calls.push('enqueue');
+    assert.equal(row.owner_id, signedInAsNoamDoron);
+    return job;
+  };
+  assert.equal((await handleTeacherGeneration(post(), f.deps)).status, 202);
+  assert.ok(f.calls.includes('enqueue'));
 });
 
 test('while the generator is closed, every other address is refused before any wake, including a paid or trial quota and an owner quota', async () => {

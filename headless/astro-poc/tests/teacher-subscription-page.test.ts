@@ -83,13 +83,13 @@ function sessionCookie(userId: string) {
 }
 
 /** Auth and the database for one account. `paid` is what the status functions answer. */
-function network(t: TestContext, userId: string, paid: unknown | (() => Response), marked?: unknown) {
+function network(t: TestContext, userId: string, paid: unknown | (() => Response), marked?: unknown, email?: string) {
   const calls: string[] = [];
   t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url === live.supabaseUrl + '/auth/v1/user') {
       calls.push('auth');
-      const googleEmail = userId === live.ownerUserId ? 'amiramnoam@gmail.com' : TEACHER_EMAIL;
+      const googleEmail = email ?? (userId === live.ownerUserId ? 'amiramnoam@gmail.com' : TEACHER_EMAIL);
       return Response.json({ id: userId, email: 'primary@example.test', email_confirmed_at: '2026-01-01T00:00:00Z',
         app_metadata: { provider: 'google' },
         identities: [{ provider: 'google', user_id: userId, identity_data: { email: googleEmail } }] });
@@ -741,6 +741,14 @@ test('/teachers/start includes the game library, and the generator is a link onl
   assert.equal(generate.querySelector('.trial-limit'), null);
   assert.equal(owner.document.querySelector('.teacher-tile.soon'), null);
   assert.equal(owner.document.querySelector('a.teacher-tile[href="#teacher-start"]')!.classList.contains('featured'), false);
+  t.mock.restoreAll();
+
+  const noamDoron = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+  network(t, noamDoron, { active: false }, undefined, 'amiramnoamerhpyu@gmail.com');
+  const named = await render(startPage, '/teachers/start', sessionCookie(noamDoron));
+  const namedGenerate = named.document.querySelector('nav.teacher-tiles a.teacher-tile.featured[href="/teachers/generate"]')!;
+  assert.equal(clean(namedGenerate.querySelector('strong')!.textContent), 'יוצרים שיעור עם AI');
+  assert.ok(named.document.querySelector('a[href="/teachers/generate?view=history#generation-history"]'));
   t.mock.restoreAll();
 
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
