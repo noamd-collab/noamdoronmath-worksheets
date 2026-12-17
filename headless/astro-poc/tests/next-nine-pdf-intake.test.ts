@@ -102,7 +102,12 @@ test('new PDFs do not alter teacher selection, learning IDs, or viewer dependenc
   assert.deepEqual(teacher, buildTeacherLandingCatalog(previous));
   for (const a of additions) {
     assert.equal(getTeacherLandingScope({ grade: a.grade, topic: a.topicId, ...(a.editionId ? { edition: a.editionId } : {}) }, teacher), null);
-    if (a.editionId) assert.ok(getTeacherLandingScope({ grade: a.grade, topic: a.topicId }, teacher));
+    if (a.editionId) {
+      const legacyTopic = catalog.grades.find((grade) => grade.grade === a.grade)!.topics.find((item) => item.id === a.topicId)!;
+      const legacyScope = getTeacherLandingScope({ grade: a.grade, topic: a.topicId }, teacher);
+      if (legacyTopic.levels.some((level) => level.pdfId)) assert.ok(legacyScope);
+      else assert.equal(legacyScope, null);
+    }
   }
   assert.deepEqual(collectViewerPdfIds(catalog), collectViewerPdfIds(previous));
   assert.ok(additions.flatMap(a => a.pdfs).every(pdf => !collectViewerPdfIds(catalog).includes(pdf)));

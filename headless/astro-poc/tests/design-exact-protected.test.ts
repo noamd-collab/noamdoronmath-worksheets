@@ -758,6 +758,11 @@ describe('exact-design protected live-baseline boundaries', () => {
           "      PAGE_RATE_LIMIT_PER_MINUTE: envField.string({ context: 'server', access: 'secret', optional: true }),\n";
         assert.equal(content.split(pageRate).length, 2, 'the page rate limit env is declared once');
         content = content.replace(pageRate, '');
+        // Noam, 16 Dec 2026: one stylesheet per document so the homepage logo
+        // is not waiting on several CSS files. Reverse only this exact block.
+        const cssSplit = '  // One stylesheet per document. The homepage logo was waiting on several CSS files.\n  vite: { build: { cssCodeSplit: false } },\n';
+        assert.equal(content.split(cssSplit).length, 2, 'css code splitting is switched off once');
+        content = content.replace(cssSplit, '');
       }
       if (file === 'src/data/catalog.v1.json') {
         // Noam, 16 Dec 2026: retired junior legacy levels are removed from the
@@ -821,7 +826,83 @@ describe('exact-design protected live-baseline boundaries', () => {
       '    <link rel="stylesheet" href="/site-account.css?v=20261205-g1" />\n' +
       '    <script is:inline src="/site-account-auth.js?v=20261204-2" defer></script>\n';
     assert.equal(head.split(accountAssets).length, 2, 'one account stylesheet and session bridge after the SEO slot');
-    assert.equal(sha256(head.replace(accountAssets, seoSlot)), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
+    let historical = head.replace(accountAssets, seoSlot);
+    // Noam, 16 Dec 2026: homepage speed. Reverse only these reviewed head hunks.
+    const criticalShell = [
+      '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n',
+      '    {Astro.url.pathname === \'/\' && (\n',
+      '      <style is:inline>\n',
+      '        /* Homepage critical shell. The rest of the Astro CSS is applied just after first paint. */\n',
+      '        body.exact-site{margin:0;background:#fbfaf5;color:#22305a}\n',
+      '        .exact-frame{min-height:100vh;background:#fbfaf5}\n',
+      '        .exact-header{position:sticky;top:0;z-index:20;background:rgba(251,250,245,.92);border-bottom:2px solid #22305a;padding-top:50px}\n',
+      '        .exact-header__row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;max-width:1320px;margin:0 auto;padding:8px 14px}\n',
+      '        .exact-header nav[data-nav-panel]{display:flex;align-items:center;gap:4px}\n',
+      '        .exact-header [data-exact-logo]{height:68px;width:auto;aspect-ratio:240/102;display:block}\n',
+      '        .exact-nav-toggle,.exact-nav-learn-mobile,.exact-nav-search-mobile,.exact-nav-noam-ai{display:none}\n',
+      '        @media (max-width:1023px){\n',
+      '          .exact-header [data-exact-logo]{height:52px!important}\n',
+      '          .exact-header__learn{display:none!important}\n',
+      '          .exact-header nav[data-nav-panel]{display:none}\n',
+      '          .exact-nav-toggle{display:inline-flex!important;align-items:center;min-height:44px;margin-inline-start:auto}\n',
+      '        }\n',
+      '        .exact-home .hero-loop{width:100%;min-height:220px}\n',
+      '        .exact-home .hero-loop .concept-loop__svg,.hero-loop .concept-loop__svg{display:block;width:100%;height:auto;aspect-ratio:560/340}\n',
+      '        .exact-hero{position:relative;max-width:1200px;margin-inline:auto;padding:64px 24px 80px;display:grid;grid-template-columns:minmax(0,1.08fr) 252px minmax(0,1.15fr);column-gap:28px;align-items:center}\n',
+      '        @media (max-width:980px){\n',
+      '          .exact-hero{grid-template-columns:minmax(0,1fr);row-gap:28px;padding-block:64px 132px}\n',
+      '          .exact-hero__panel{grid-column:1;grid-row:1}\n',
+      '          .exact-hero__copy{grid-column:1;grid-row:2}\n',
+      '        }\n',
+      '        .nd-webinar-slot{min-height:148px}\n',
+      '        @media (max-width:700px){.nd-webinar-slot{min-height:246px}}\n',
+      '      </style>\n',
+      '    )}\n',
+    ].join('');
+    assert.equal(historical.split(criticalShell).length, 2, 'one homepage critical shell');
+    historical = historical.replace(criticalShell, '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n');
+    const deferredAnalytics = [
+      '        {/* GA4 is queued immediately and the library loads on idle or the first gesture. */}\n',
+      '        <script is:inline>\n',
+      '          window.dataLayer = window.dataLayer || [];\n',
+      '          function gtag() {\n',
+      '            dataLayer.push(arguments);\n',
+      '          }\n',
+      '          gtag(\'js\', new Date());\n',
+      '          gtag(\'config\', \'G-6NF6B915E2\');\n',
+      '          function loadNoamAnalytics() {\n',
+      '            if (window.__noamGtag) return;\n',
+      '            window.__noamGtag = true;\n',
+      '            var script = document.createElement(\'script\');\n',
+      '            script.async = true;\n',
+      '            script.src = \'https://www.googletagmanager.com/gtag/js?id=G-6NF6B915E2\';\n',
+      '            document.head.appendChild(script);\n',
+      '          }\n',
+      '          [\'pointerdown\', \'keydown\', \'touchstart\'].forEach(function (name) {\n',
+      '            window.addEventListener(name, loadNoamAnalytics, { once: true, capture: true, passive: true });\n',
+      '          });\n',
+      '          if (\'requestIdleCallback\' in window) requestIdleCallback(loadNoamAnalytics, { timeout: 3500 });\n',
+      '          else setTimeout(loadNoamAnalytics, 3500);\n',
+      '        </script>\n',
+    ].join('');
+    const immediateAnalytics = [
+      '        {/* Google Analytics 4 (gtag.js) */}\n',
+      '        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-6NF6B915E2"></script>\n',
+      '        <script is:inline>\n',
+      '          window.dataLayer = window.dataLayer || [];\n',
+      '          function gtag() {\n',
+      '            dataLayer.push(arguments);\n',
+      '          }\n',
+      '          gtag(\'js\', new Date());\n',
+      '          gtag(\'config\', \'G-6NF6B915E2\');\n',
+      '        </script>\n',
+    ].join('');
+    assert.equal(historical.split(deferredAnalytics).length, 2, 'one deferred analytics loader');
+    historical = historical.replace(deferredAnalytics, immediateAnalytics);
+    const lowPriority = '\n      fetchpriority={Astro.url.pathname === \'/\' ? \'low\' : undefined}';
+    assert.equal(historical.split(lowPriority).length, 3, 'two homepage font preloads are low priority');
+    historical = historical.replaceAll(lowPriority, '');
+    assert.equal(sha256(historical), '244f4a856be5fb53f19478b6fe9432883216d2bfb936cf9c5790c7d1fb283e88');
   });
 
   it('preserves viewer head and every existing script, including AI answers and storage', () => {

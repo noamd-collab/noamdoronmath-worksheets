@@ -15,6 +15,7 @@ import {
   siblingGradeHubLinks,
 } from '../src/lib/gradeHubs.ts';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog.ts';
+import { topicWithRoutedSheet } from './helpers/retiredLegacyLevels.ts';
 import {
   bareTopicTitle,
   catalogQuadrilateralTitles,
@@ -106,14 +107,15 @@ describe('grade hub routes (HEADLESS-MIGRATION-16/17)', () => {
     for (const grade of MIDDLE_GRADE_HUBS) {
       const hub = loadGradeHub(grade);
       assert.equal(hub.catalogCta!.href, `/worksheets?grade=${grade}`);
-      const g = catalog.grades.find((x) => x.grade === grade)!;
-      const topic = g.topics.find((t) => t.routing?.usesViewer)!;
-      const level = topic.levels.find((l) => l.key === 'a') || topic.levels[0];
+      const routed = topicWithRoutedSheet(catalog, grade, true);
+      assert.ok(routed, `grade ${grade} viewer sheet`);
+      const { topic, level, editionId } = routed;
       const href = buildWorksheetHref({
         catalog,
         grade,
         topic,
         levelKey: level.key,
+        editionId,
         backPath: `/worksheets?grade=${grade}`,
       });
       const u = new URL(href, 'https://headless-viewer.local/');

@@ -229,8 +229,9 @@ test('the NEW4 fence reverses exactly the four topics and rejects substitutions,
   }
   gradeOf(expected, 9).groups = gradeOf(expected, 9).groups.filter((g: any) => g.key !== 'geopar');
   assert.deepEqual(restored, expected);
+  // The reversal puts the 454 retired legacy rows back, then removes NEW4 (12) and batch 10 topic 9/53 (3).
   assert.equal(restored.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length,
-    raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length - 12 - 3);
+    raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length + 454 - 12 - 3);
   // With NEW4 reversed first, the batch-09 fence recovers its independently pinned baseline.
   assert.equal(digest(beforeBatch09Catalog(raw)), reviewedBatch09.baselineCatalogSha256);
 
