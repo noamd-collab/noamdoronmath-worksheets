@@ -98,12 +98,11 @@ test('the public landing keeps both choices visible and the remaining details fo
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
   const visibleWordLimit = 108;
   const gamesWords = (main: Element) => {
-    const showcase = main.querySelector('[data-eliyahu-showcase]');
-    assert.ok(showcase, 'Eliyahu games stay visible without opening a fold');
-    assert.equal(showcase.closest('details'), null);
-    assert.equal(showcase.querySelector('a[href="/games"] .eliyahu-cta__title')?.textContent, 'לומדים מתמטיקה עם אליהו');
-    assert.equal(showcase.querySelector('.eliyahu-cta__sub')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
-    return words(showcase);
+    const card = main.querySelector('a.eliyahu-games-card[href="/teachers/games"]');
+    assert.ok(card, 'Eliyahu games stay in the hero');
+    assert.equal(card.querySelector('h2')?.textContent, 'לומדים מתמטיקה עם אליהו');
+    assert.equal(card.querySelector('p')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
+    return 0;
   };
 
   for (const paymentOpen of [true, false]) {
@@ -113,9 +112,9 @@ test('the public landing keeps both choices visible and the remaining details fo
     const unfolded = words(main) - gamesWords(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
     const titles = folded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
     assert.ok(unfolded + titles <= visibleWordLimit, `${unfolded + titles} words are visible before any click`);
-    assert.equal(main.querySelectorAll('section').length, 3);
+    assert.equal(main.querySelectorAll('section').length, 2);
     assert.equal(folded.some(fold => fold.hasAttribute('open')), false, 'nothing is open before a click');
-    assert.equal(main.querySelectorAll('.sales-choice').length, 1);
+    assert.equal(main.querySelectorAll('.sales-choice').length, 2);
     assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
 
     assert.equal(main.querySelector('.sales-choices')!.firstElementChild?.getAttribute('data-teacher-cta'), 'choice_bank');

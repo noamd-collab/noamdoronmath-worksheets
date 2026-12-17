@@ -5,7 +5,7 @@ import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import { SITE_TOOLS_FREE } from '../lib/siteAccess';
-import EliyahuGamesShowcase from './EliyahuGamesShowcase.astro';
+import EliyahuGamesCard from './EliyahuGamesCard.astro';
 import Icon from './TeacherSalesIcon.astro';
 import TeacherSalesVideo from './TeacherSalesVideo.astro';
 import '../styles/teacher-sales.css';
@@ -45,17 +45,16 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
           <p>בוחרים שאלות לפי כיתה, נושא ורמה ומרכיבים דף להדפסה.</p>
           <span class="sales-go">לבחירת שאלות <Icon name="arrow" /></span>
         </a>
+        <EliyahuGamesCard />
       </div>
       <ul class="sales-benefits" role="list">{benefits.map(label => <li><Icon name="check" size={17} />{label}</li>)}</ul>
     </div>
   </section>
 
-  <EliyahuGamesShowcase />
-
   <section class="sales-more sales-wrap" aria-label="פרטים נוספים">
     {SITE_TOOLS_FREE ? (
       <div class="sales-fold sales-free-open" id="teacher-tools-note">
-        <p><a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
+        <p><a href="/teachers/games">המשחקים של אליהו בחינם.</a></p>
       </div>
     ) : (
       <details class="sales-fold" id="pricing">
