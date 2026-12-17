@@ -78,8 +78,12 @@ export async function matchesHintDigests(index: PartialHintIndex, item: PartialP
   if (hashes.every((hash, n) => hash === item.hintSha256[n])) return true;
   if (!Object.hasOwn(revisions, item.exerciseId)) return false;
   const revision = revisions[item.exerciseId as keyof typeof revisions];
-  if (index.pdfId !== revision.pdfId ||
-      !hashes.every((hash, n) => hash === revision.hintSha256[n])) return false;
+  if (index.pdfId !== revision.pdfId) return false;
+  // A follow-up review can arrive while the previous wording is still live.
+  // Match whole triples only. Both revisions share the original source binding.
+  const matches = (approved: string[]) => approved.length === 3 && approved.every((hash, n) => hash === hashes[n]);
+  if (!matches(revision.hintSha256) &&
+      !('followupHintSha256' in revision && matches(revision.followupHintSha256))) return false;
   const binding = JSON.stringify([
     index.editionId, index.pdfId, index.pdfSha256, index.canonicalSourceSha256, item.exerciseId,
     item.canonicalQuestionSha256, item.canonicalItemId, item.sourceExerciseSha256, item.hintSha256,
