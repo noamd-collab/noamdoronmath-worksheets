@@ -120,6 +120,14 @@ function beforeSiteAccountShell(file: string, source: string): string {
 // Undo only the exact new GET/notice hunks before the older release checks.
 function beforeClassroomRecovery(file: string, content: string): string {
   const portable = file === '../../worksheet-viewer-noam.html';
+  if (!portable) content = reverseAccountEdits(content, [
+    ['noam-curated-hints.js?v=20261217-static', 'noam-curated-hints.js?v=20261217-classroom'],
+    [`if (typeof HEADLESS_USE_LOCAL_MANIFESTS !== "undefined" && HEADLESS_USE_LOCAL_MANIFESTS &&
+    window.NoamCuratedHints && typeof window.NoamCuratedHints.staticManifestPath === "function"){
+  MANIFEST_PATH = window.NoamCuratedHints.staticManifestPath(pdf) || MANIFEST_PATH;
+}
+`, ''],
+  ]);
   function restore(start: string, end: string, digest: string, original = '') {
     assert.equal(content.split(start).length, 2, 'one reviewed block ' + start);
     const a = content.indexOf(start);

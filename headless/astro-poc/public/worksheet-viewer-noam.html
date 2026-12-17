@@ -3261,7 +3261,7 @@ html.noam-a11y-motion .exact-viewer .panel-head .exact-ramzi-avatar ramzi-avatar
 <script src="noam-source-scaffold.js?v=20261029-scaffold1"></script>
 <script src="noam-glossary-curriculum.js?v=20261018-fracbar"></script>
 <script src="noam-glossary.js?v=20261114-trapezoid-context1"></script>
-<script src="noam-curated-hints.js?v=20261217-classroom"></script>
+<script src="noam-curated-hints.js?v=20261217-static"></script>
 <script>
 (function(){
 
@@ -5307,6 +5307,10 @@ var NOAM_NUMBER_SUMMARY_PDFS = [
   "ea229f9253c34ce1a0cb841e83e27a55"
 ];
 var MANIFEST_PATH = HEADLESS_MANIFEST_BASE + pdf + ".json?v=20261028-item-figure-scope-number-summary";
+if (typeof HEADLESS_USE_LOCAL_MANIFESTS !== "undefined" && HEADLESS_USE_LOCAL_MANIFESTS &&
+    window.NoamCuratedHints && typeof window.NoamCuratedHints.staticManifestPath === "function"){
+  MANIFEST_PATH = window.NoamCuratedHints.staticManifestPath(pdf) || MANIFEST_PATH;
+}
 var THREAD_STORAGE_KEY = "noam-static-threads-v1:" + pdf;
 var ANALYSIS_STORAGE_KEY = "noam-static-analysis-v3-source-bound-20261030:" + pdf +
   (NOAM_NUMBER_SUMMARY_PDFS.indexOf(pdf)>=0?":number-summary-v1":"");

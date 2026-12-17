@@ -1,3 +1,5 @@
+import { fetchRamziMapping } from './ramziStaticData';
+import digests from '../data/ramzi-index-digests.json';
 import registry from '../data/ramzi-section-index.v1.json';
 import { sha256Hex, validPdfId } from './partialWorksheetHints';
 interface SourceCrop { page:number; x:number; y:number; w:number; h:number }
@@ -76,11 +78,19 @@ export function parseSectionIndex(data: unknown, pdfId: string, binding: SourceB
 export async function fetchSectionIndex(pdfId: string): Promise<SectionIndex | null> {
   const binding = (registry as Record<string,SourceBinding>)[pdfId];
   if (!binding || !validPdfId(pdfId)) return null;
-  const response = await fetch('/noam-ai/section-chat/'+pdfId+'.json',{
-    cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(12000),
-  });
-  if (!response.ok) return null;
-  const bytes = await response.arrayBuffer();
+  let bytes: ArrayBuffer;
+  if (Object.hasOwn(digests,pdfId)) {
+    const {questions} = await fetchRamziMapping(pdfId);
+    if (typeof questions !== 'string') return null;
+    bytes = new TextEncoder().encode(questions).buffer;
+  } else {
+    // A standalone question source may have no prepared hint index.
+    const response = await fetch('/noam-ai/section-chat/'+pdfId+'.json',{
+      cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return null;
+    bytes = await response.arrayBuffer();
+  }
   if (await sha256Hex(bytes) !== binding.sha256) return null;
   return parseSectionIndex(JSON.parse(new TextDecoder().decode(bytes)),pdfId,binding);
 }
