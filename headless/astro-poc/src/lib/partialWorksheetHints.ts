@@ -1,3 +1,5 @@
+import revisions from '../data/ramzi-reviewed-revisions.json';
+
 /** Identity contract for PDF pins with independently verified, prewritten hints. */
 export interface PartialPin {
   exerciseId: string;
@@ -68,6 +70,23 @@ export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+// The database and reader roll out independently. Keep the original triplet
+// valid for rollback, and accept only a complete reviewed replacement bound
+// to this exact original triplet, exercise, question, PDF and edition.
+export async function matchesHintDigests(index: PartialHintIndex, item: PartialPin, hashes: string[]): Promise<boolean> {
+  if (hashes.length !== 3) return false;
+  if (hashes.every((hash, n) => hash === item.hintSha256[n])) return true;
+  if (!Object.hasOwn(revisions, item.exerciseId)) return false;
+  const revision = revisions[item.exerciseId as keyof typeof revisions];
+  if (index.pdfId !== revision.pdfId ||
+      !hashes.every((hash, n) => hash === revision.hintSha256[n])) return false;
+  const binding = JSON.stringify([
+    index.editionId, index.pdfId, index.pdfSha256, index.canonicalSourceSha256, item.exerciseId,
+    item.canonicalQuestionSha256, item.canonicalItemId, item.sourceExerciseSha256, item.hintSha256,
+  ]);
+  return await sha256Hex(new TextEncoder().encode(binding).buffer) === revision.bindingSha256;
+}
+
 export async function matchVerifiedRows(index: PartialHintIndex, response: unknown): Promise<Map<string, VerifiedHints>> {
   const verified = new Map<string, VerifiedHints>();
   if (!Array.isArray(response) || response.length > 1000) return verified;
@@ -87,7 +106,7 @@ export async function matchVerifiedRows(index: PartialHintIndex, response: unkno
     if (!hints.every(hint => typeof hint === 'string' && hint.trim() && hint.length <= 600)) return;
     const strings = hints as VerifiedHints;
     const hashes = await Promise.all(strings.map(text => sha256Hex(new TextEncoder().encode(text).buffer)));
-    if (hashes.every((hash, n) => hash === item.hintSha256[n])) verified.set(item.exerciseId, strings);
+    if (await matchesHintDigests(index, item, hashes)) verified.set(item.exerciseId, strings);
   }));
   return verified;
 }
