@@ -138,7 +138,10 @@ it('deferred public config is awaited and bounded without loading security or a 
 it('both viewer copies prefetch after manifest load and put prepared standard hints before any guide or AI action',()=>{
  for(const path of ['../public/worksheet-viewer-noam.html','../../../worksheet-viewer-noam.html']){
   const viewer=readFileSync(new URL(path,import.meta.url),'utf8'),ask=viewer.slice(viewer.indexOf('function askNoam('),viewer.indexOf('function noamRetryActionLabel('));
-  assert.match(viewer,/noam-curated-hints\.js\?v=20261217-classroom/);assert.match(viewer,/manifest = data;[\s\S]{0,600}NoamCuratedHints\.prefetch\(data\)/);assert.doesNotMatch(ask,/noamDidacticResponse\(|noamDidacticGuide\(|noamDidacticPrompt\(/);assert.ok(ask.indexOf('noamPreparedHint(')<ask.indexOf('noamPrepareOperationClient('));assert.doesNotMatch(viewer,/function noamFirstSourceHint\(/);
+  const headless=path.startsWith('../public/');
+  assert.ok(viewer.includes('noam-curated-hints.js?v='+(headless?'20261217-static':'20261217-classroom')));
+  assert.equal(viewer.includes('NoamCuratedHints.staticManifestPath(pdf)'),headless);
+  assert.match(viewer,/manifest = data;[\s\S]{0,600}NoamCuratedHints\.prefetch\(data\)/);assert.doesNotMatch(ask,/noamDidacticResponse\(|noamDidacticGuide\(|noamDidacticPrompt\(/);assert.ok(ask.indexOf('noamPreparedHint(')<ask.indexOf('noamPrepareOperationClient('));assert.doesNotMatch(viewer,/function noamFirstSourceHint\(/);
  }
  assert.equal(readFileSync(new URL('../../../noam-curated-hints.js',import.meta.url),'utf8'),code);
 });
