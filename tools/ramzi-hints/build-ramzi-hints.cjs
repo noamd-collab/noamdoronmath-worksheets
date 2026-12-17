@@ -24,6 +24,7 @@
 const fs=require("fs");
 const path=require("path");
 const {createHash}=require("node:crypto");
+const {priorPrintedManifest,revisions}=require("./printed-task-revisions.cjs");
 const {reviewedPriorSource}=require("../../noam-curated-hints.js");
 
 const REPO=path.resolve(__dirname,"..","..");
@@ -219,6 +220,14 @@ function addManifestLevel(levels,pdfId,manifest,prefix,manifestDir){
     pdfAliases:(Array.isArray(manifest.questionPagesIdenticalTo)?manifest.questionPagesIdenticalTo:[]).filter(id=>PDF_HASH_RE.test(id)),
     source_native_sha256:manifest.nativeExportSha256==null?null:manifest.nativeExportSha256,
     exerciseTexts:new Map((manifest.exercises||[]).map(item=>[item.id,item.text]))};
+  if(own(revisions,pdfId)){
+    const raw=fs.readFileSync(path.join(manifestDir,pdfId+".json"),"utf8");
+    const original=JSON.parse(priorPrintedManifest(pdfId,raw));
+    const printed=JSON.parse(raw).exercises;
+    binding.printedTasks=new Map(original.exercises.map((item,index)=>[item.id,{
+      label:sourceTaskHash(item.text),current:sourceTaskHash(printed[index].text)
+    }]));
+  }
   const prior=reviewedPriorSource(prefix+"-"+code,code,manifest.pdfHash,manifest.nativeExportSha256);
   if(prior){
     const old=readJson(path.join(manifestDir,prior.pdf+".json"));
@@ -414,6 +423,11 @@ function sourceBindingMatches(level,row){
 }
 
 function boundSourceTaskHash(level,row){
+  const task=level.printedTasks&&level.printedTasks.get(row.exercise_id);
+  if(task&&row.status==="verified"&&row.source_pdf_hash===level.pdfId&&row.source_native_sha256===null&&
+     row.source_exercise_sha256===task.label&&sourceTaskHash(level.exerciseTexts.get(row.exercise_id))===task.current){
+    return task.label;
+  }
   return matchesReviewedPriorSource(level,row)&&row.exercise_id===level.priorSource.changedId
     ?level.priorSource.oldTaskHash:sourceTaskHash(level.exerciseTexts.get(row.exercise_id));
 }
