@@ -68,28 +68,71 @@
   }
   return body;
  }
+ const GRADE_LABEL=['','א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳','ט׳'];
+ let teacherCatalogTask=null;
+ function loadTeacherCatalog(){
+  if(teacherCatalogTask)return teacherCatalogTask;
+  teacherCatalogTask=(async()=>{
+   try{
+    const response=await fetch('/teachers/teacher-catalog.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)return null;
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength<2 || bytes.byteLength>1024*1024)return null;
+    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    return data && Array.isArray(data.grades) ? data : null;
+   }catch(_){return null;}
+  })();
+  return teacherCatalogTask;
+ }
+ function topicsFromCurriculum(data){
+  return data.topics.map(([topicId,order,title,domain,concepts])=>{
+   const track=topicId.split(':')[0], elementary=/^[א-ו]/.test(topicId), gradeNumber=elementary?'אבגדהו'.indexOf(topicId[0])+1:data.tracks[track].gradeNumber;
+   return {topicId,order,title:gradeNumber===9?title+' · '+data.tracks[track].label:title,gradeNumber,domain,concepts,
+    levels:track==='g9m'?['b']:track==='g9r'?['a','e']:['b','a','e']};
+  });
+ }
+ async function loadPinnedCurriculum(){
+  const response=await fetch('/teachers/generation-curriculum.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error('לא הצלחנו לטעון את הנושאים. אפשר לנסות לרענן.');
+  const bytes=await response.arrayBuffer();
+  if(bytes.byteLength>100000)throw new Error('רשימת הנושאים אינה זמינה כרגע.');
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  if(hash!==curriculumHash)throw new Error('רשימת הנושאים התעדכנה. יש לרענן את הדף.');
+  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(data.version!==1 || !Array.isArray(data.topics) || data.topics.length!==232)throw new Error('רשימת הנושאים אינה זמינה כרגע.');
+  return data;
+ }
  async function loadCatalog() {
   if(catalog.length)return;
   if(catalogLoading)return catalogLoading;
   catalogLoading=(async()=>{
-   const response=await fetch('/teachers/generation-curriculum.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw new Error('לא הצלחנו לטעון את הנושאים. אפשר לנסות לרענן.');
-   const bytes=await response.arrayBuffer();
-   if(bytes.byteLength>100000)throw new Error('רשימת הנושאים אינה זמינה כרגע.');
-   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
-   if(hash!==curriculumHash)throw new Error('רשימת הנושאים התעדכנה. יש לרענן את הדף.');
-   const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-   if(data.version!==1 || !Array.isArray(data.topics) || data.topics.length!==232)throw new Error('רשימת הנושאים אינה זמינה כרגע.');
-   catalog=data.topics.map(([topicId,order,title,domain,concepts])=>{
-    const track=topicId.split(':')[0], elementary=/^[א-ו]/.test(topicId), gradeNumber=elementary?'אבגדהו'.indexOf(topicId[0])+1:data.tracks[track].gradeNumber;
-    return {topicId,order,title:gradeNumber===9?title+' · '+data.tracks[track].label:title,gradeNumber,domain,concepts,
-     levels:track==='g9m'?['b']:track==='g9r'?['a','e']:['b','a','e']};
-   });
+   const data=await loadPinnedCurriculum();
+   const fallback=topicsFromCurriculum(data);
+   let mapped=null;
+   try{
+    const teacher=await loadTeacherCatalog();
+    mapped=teacher && globalThis.NoamGenerationTopics?.mapTeacherCatalog?.(teacher,data);
+   }catch(_){mapped=null;}
+   catalog=Array.isArray(mapped) && mapped.length?mapped:fallback;
   })().finally(()=>{catalogLoading=null;});
   return catalogLoading;
  }
+ function chapterId(topic){return topic?.workerTopicId || topic?.topicId || '';}
+ function focusLesson(topic,note){
+  const title=String(topic?.focusTitle || topic?.title || '').replace(/[«»]/g,'').trim();
+  if(!title)return String(note||'').slice(0,1000);
+  const grade=GRADE_LABEL[topic.gradeNumber] || '';
+  return ('נושא הדף: «'+title+'». '+(grade?'כיתה '+grade+'. ':'')+String(note||'')).slice(0,1000);
+ }
+ function lessonTitle(lesson){
+  const named=String(lesson?.lastLesson||'').match(/נושא הדף: «([^»]{1,180})»/);
+  if(named)return named[1];
+  const topic=catalog.find(item=>(item.topicId===lesson?.topicId || item.workerTopicId===lesson?.topicId) && (!lesson?.gradeNumber || item.gradeNumber===Number(lesson.gradeNumber)));
+  return topic?.focusTitle || topic?.title || '';
+ }
  const selectedTopic=()=>catalog.find(t=>t.topicId===field('topicId').value && t.gradeNumber===Number(field('gradeNumber').value));
- const legacyTopic=()=>!generalReady && legacyReady && capabilities.some(t=>t.topicId===field('topicId').value && t.enabled===true && t.e2eVerified===true && ['ג10','g7:equations'].includes(t.topicId));
+ const selectedChapter=()=>chapterId(selectedTopic()) || field('topicId').value;
+ const legacyTopic=()=>{const id=selectedChapter();return !generalReady && legacyReady && capabilities.some(t=>t.topicId===id && t.enabled===true && t.e2eVerified===true && ['ג10','g7:equations'].includes(t.topicId));};
  function conceptGroups(topic) {
   const groups=new Map();
   for(const [index,text] of (topic?.concepts || []).entries()) {
@@ -98,7 +141,7 @@
    const triangle=key.replace(/^משפטחפיפה/,'');
    if(/^[צז]{3}$/.test(triangle))key='משפטחפיפה:'+triangle;
    if(!groups.has(key))groups.set(key,{text,ids:[]});
-   groups.get(key).ids.push(topic.topicId+'#'+index);
+   groups.get(key).ids.push(chapterId(topic)+'#'+index);
   }
   return Array.from(groups.values());
  }
@@ -157,12 +200,12 @@
  function status(text) { $('generation-status').textContent=text; }
  const CATALOG_NOTE='הנה דף מוכן מהמאגר בינתיים', LOCAL_NOTE='הנה תרגול קצר בינתיים';
  const CATALOG_PDF=/^https:\/\/static\.wixstatic\.com\/ugd\/[A-Za-z0-9_]+\.pdf$/;
- let sheetCatalog=null, sheetCatalogTask=null, fallbackShown=false, fallbackTask=null;
+ let sheetCatalog=null, fallbackShown=false, fallbackTask=null;
  function normHeb(value){return String(value||'').normalize('NFC').replace(/[\u0591-\u05c7]/g,'').replace(/[^\u0590-\u05FF0-9]/g,'');}
  function hebWords(value){return String(value||'').normalize('NFC').replace(/[\u0591-\u05c7]/g,'').split(/[^\u0590-\u05FF0-9]+/).filter(word=>word.length>=4);}
  function describeLesson(lesson){
-  const topic=catalog.find(item=>item.topicId===lesson?.topicId && (!lesson?.gradeNumber || item.gradeNumber===Number(lesson.gradeNumber)));
-  return {grade:Number(lesson?.gradeNumber)||topic?.gradeNumber||0,title:topic?.title||'',level:lesson?.level||''};
+  const topic=catalog.find(item=>(item.topicId===lesson?.topicId || item.workerTopicId===lesson?.topicId) && (!lesson?.gradeNumber || item.gradeNumber===Number(lesson.gradeNumber)));
+  return {grade:Number(lesson?.gradeNumber)||topic?.gradeNumber||0,title:lessonTitle(lesson),level:lesson?.level||''};
  }
  function closestSheet(data,grade,title,level){
   const row=(data?.grades||[]).find(item=>item?.grade===grade);
@@ -226,22 +269,9 @@
  }
  async function loadSheetCatalog(){
   if(sheetCatalog)return sheetCatalog;
-  if(sheetCatalogTask)return sheetCatalogTask;
-  sheetCatalogTask=(async()=>{
-   try{
-    const response=await fetch('/teachers/teacher-catalog.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
-    if(!response.ok)return null;
-    const bytes=await response.arrayBuffer();
-    // Includes the grade 7–9 edition IDs, level metadata and verified PDF digests.
-    if(bytes.byteLength>1024*1024)return null;
-    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-    if(!data || !Array.isArray(data.grades))return null;
-    sheetCatalog=data;
-    return data;
-   }catch(_){return null;}
-   finally{sheetCatalogTask=null;}
-  })();
-  return sheetCatalogTask;
+  const data=await loadTeacherCatalog();
+  if(data)sheetCatalog=data;
+  return sheetCatalog || null;
  }
  function serveFallback(lesson,options){
   if(fallbackShown && options?.quiet)return fallbackTask||Promise.resolve();
@@ -291,7 +321,7 @@
  function resetBoundary() {
   form.querySelectorAll('[name=learnedDivisor]').forEach(input=>{input.checked=false;});
   field('boundaryMaxDividend').value='';field('boundarySignedNumbers').value='';
-  const topic=field('topicId').value;
+  const topic=selectedChapter();
   const legacy=legacyTopic();boundaryLegacy=legacy;
   for(const [id,enabled] of [['boundary-division',legacy && topic==='ג10'],['boundary-equations',legacy && topic==='g7:equations'],['boundary-curriculum',!legacy]]) {$(id).hidden=!enabled;$(id).disabled=!enabled;}
   const choices=$('curriculum-concepts');choices.replaceChildren();
@@ -572,20 +602,27 @@
   const grade=Number(field('gradeNumber').value), select=field('topicId'); select.replaceChildren(node('option','בחירת נושא'));
   select.options[0].value='';
   const restrictTopics=currentQuota?.mode==='paid';
-  for(const topic of catalog.filter(t=>t.gradeNumber===grade && (!restrictTopics || (capabilities.length?capabilities.some(c=>c.topicId===t.topicId && c.gradeNumber===grade && c.enabled===true):paidLaunchTopics.has(t.topicId))))) { const o=node('option',topic.title);o.value=topic.topicId;select.append(o); }
+  const topics=catalog.filter(t=>t.gradeNumber===grade && (!restrictTopics || (capabilities.length?capabilities.some(c=>c.topicId===chapterId(t) && c.gradeNumber===grade && c.enabled===true):paidLaunchTopics.has(chapterId(t)))));
+  let group=null, groupLabel='';
+  for(const topic of topics) {
+   const option=node('option',topic.title);option.value=topic.topicId;
+   if(!topic.category){select.append(option);continue;}
+   if(topic.category!==groupLabel){group=node('optgroup');group.label=topic.category;group.setAttribute('label',topic.category);select.append(group);groupLabel=topic.category;}
+   group.append(option);
+  }
   select.disabled=select.options.length<2;
   $('topic-unavailable').hidden=!grade || !select.disabled;
   updateTopicSettings(false);
  }
  function updateTopicSettings(preserve) {
-  const topic=selectedTopic(), grade=Number(field('gradeNumber').value);
-  const cap=capabilities.find(t=>t.topicId===topic?.topicId && t.gradeNumber===grade && t.enabled===true);
+  const topic=selectedTopic(), grade=Number(field('gradeNumber').value), id=chapterId(topic);
+  const cap=capabilities.find(t=>t.topicId===id && t.gradeNumber===grade && t.enabled===true);
   const levels=(currentQuota?.mode==='paid' && (cap?.levels?.length || !capabilities.length))?(cap?.levels || ['b']):legacyTopic()?cap?.levels:topic?.levels;
   const level=field('level');
   for(const option of level.options)option.disabled=Boolean(option.value) && !levels?.includes(option.value);
   if(!preserve || !levels?.includes(level.value))level.value='';
   if(!preserve || boundaryLegacy!==legacyTopic())resetBoundary();
-  const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid'?(Array.isArray(cap?.goals) && cap.goals.length?cap.goals:(topic?.topicId==='ג10'?['practice','review']:['practice'])):['practice','review'];
+  const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid'?(Array.isArray(cap?.goals) && cap.goals.length?cap.goals:(id==='ג10'?['practice','review']:['practice'])):['practice','review'];
   for(const option of goalSelect.options)option.disabled=Boolean(option.value) && !allowedGoals.includes(option.value);
   if(!allowedGoals.includes(goalSelect.value))goalSelect.value=allowedGoals[0] || 'practice';
   const floor=grade<=2?8:grade<=4?12:grade<=6?14:20;
@@ -622,10 +659,10 @@
    if(!allPassed && !reviewReady)continue;
    worksheets.add(job.id);
    const article=node('article',null,'generation-job');
-   const topic=catalog.find(t=>t.topicId===job.lesson?.topicId);
-   article.append(node('h3',topic?.title || 'דף לשיעור'));
+   article.append(node('h3',lessonTitle(job.lesson) || 'דף לשיעור'));
    article.append(node('p',new Date(job.created_at).toLocaleString('he-IL')+' · '+labels.needs_review));
-   if(job.lesson?.lastLesson)article.append(node('p','נקודת העצירה: '+job.lesson.lastLesson));
+   const stop=String(job.lesson?.lastLesson||'').replace(/^נושא הדף: «[^»]*»\.\s*(?:כיתה [^.]{1,12}\.\s*)?/,'');
+   if(stop)article.append(node('p','נקודת העצירה: '+stop));
    article.append(node('p',allPassed?'הבדיקות האוטומטיות עברו. יש לעיין בטיוטה לפני שימוש בכיתה.':'טיוטה לבדיקה — חלק מההסברים או ההוכחות דורשים בדיקה שלך.'));
    const actions=node('div',null,'actions');
    for(const kind of formats) {
@@ -710,12 +747,12 @@
   return data;
  }
  function readLesson() {
-  const legacy=legacyTopic();
-  const lessonBoundary=!legacy?{version:1,kind:'curriculum_scope',curriculumSha256:curriculumHash,conceptIds:Array.from(form.querySelectorAll('[name=learnedConcept]:checked')).flatMap(input=>JSON.parse(input.dataset.conceptIds))}:field('topicId').value==='ג10'
+  const topic=selectedTopic(), id=chapterId(topic), legacy=legacyTopic();
+  const lessonBoundary=!legacy?{version:1,kind:'curriculum_scope',curriculumSha256:curriculumHash,conceptIds:Array.from(form.querySelectorAll('[name=learnedConcept]:checked')).flatMap(input=>JSON.parse(input.dataset.conceptIds))}:id==='ג10'
    ? {version:1,kind:'division_facts',allowedDivisors:Array.from(form.querySelectorAll('[name=learnedDivisor]:checked'),input=>Number(input.value)),maxDividend:Number(field('boundaryMaxDividend').value)}
    : {version:1,kind:'linear_equations',allowSignedNumbers:field('boundarySignedNumbers').value==='yes'};
-  return {version:legacy?2:3,gradeNumber:Number(field('gradeNumber').value),topicId:field('topicId').value,level:field('level').value,lessonBoundary,
-   lessonGoal:field('lessonGoal').value,lastLesson:field('lastLesson').value.trim(),alreadyLearned:field('alreadyLearned').value.split(/[\n;]/).map(x=>x.trim()).filter(Boolean),
+  return {version:legacy?2:3,gradeNumber:Number(field('gradeNumber').value),topicId:id,level:field('level').value,lessonBoundary,
+   lessonGoal:field('lessonGoal').value,lastLesson:focusLesson(topic,field('lastLesson').value.trim()),alreadyLearned:field('alreadyLearned').value.split(/[\n;]/).map(x=>x.trim()).filter(Boolean),
    minutes:Number(field('minutes').value),questionCount:Number(field('questionCount').value),explicitShortSheet:false};
  }
  field('gradeNumber').addEventListener('change',()=>{clearPlan();updateTopics();status('');});
@@ -743,7 +780,8 @@
   const topic=selectedTopic(),details=$('plan-details');details.replaceChildren();
   const boundary=planned.lessonBoundary;
   const boundaryText=boundary.kind==='curriculum_scope'?conceptGroups(topic).filter(group=>group.ids.some(id=>boundary.conceptIds.includes(id))).map(group=>group.text).join(' · '):boundary.kind==='division_facts'?'מחלקים: '+boundary.allowedDivisors.join(', ')+' · מחולק עד '+boundary.maxDividend:boundary.allowSignedNumbers?'כולל מספרים שליליים':'ללא מספרים שליליים';
-  for(const [title,value] of [['כיתה',field('gradeNumber').selectedOptions[0].textContent],['נושא',topic?.title],['רמה',field('level').selectedOptions[0].textContent],['גבולות התרגול',boundaryText],['נקודת העצירה',planned.lastLesson],['מושגים מוכרים',planned.alreadyLearned.join(' · ')||'לפי תיאור השיעור האחרון'],['היקף',planned.questionCount+' שאלות · '+planned.minutes+' דקות מבוקשות']]) details.append(node('dt',title),node('dd',value));
+  const stop=String(planned.lastLesson||'').replace(/^נושא הדף: «[^»]*»\.\s*(?:כיתה [^.]{1,12}\.\s*)?/,'');
+  for(const [title,value] of [['כיתה',field('gradeNumber').selectedOptions[0].textContent],['נושא',topic?.title],['רמה',field('level').selectedOptions[0].textContent],['גבולות התרגול',boundaryText],['נקודת העצירה',stop],['מושגים מוכרים',planned.alreadyLearned.join(' · ')||'לפי תיאור השיעור האחרון'],['היקף',planned.questionCount+' שאלות · '+planned.minutes+' דקות מבוקשות']]) details.append(node('dt',title),node('dd',value));
   form.hidden=true;$('generation-plan').hidden=false;$('create-button').disabled=!canCreate(planned);$('plan-title').tabIndex=-1;if(focus)$('plan-title').focus();status(quotaBlock || (canCreate(planned)?'':'פרטי הדף מוכנים. היצירה בנושא הזה ממתינה למנוע זמין; אפשר לרענן את המצב בלי לשנות את הבחירות.'));
   if(planned && (!online || workerDegraded) && sheetReady(planned))serveFallback(planned);
  }
