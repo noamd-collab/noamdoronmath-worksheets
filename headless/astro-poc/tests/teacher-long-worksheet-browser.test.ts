@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import puppeteer from 'puppeteer-core';
+import { DOMParser } from 'linkedom';
 import { longWorksheet } from './fixtures/teacherLongWorksheet';
 import { resolveTestBrowser } from './helpers/chromium';
 import { unzipStored } from './helpers/teacherWordZip';
@@ -219,14 +220,23 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
   const parts = unzipStored(await readFile(join(directory, filename)));
   const xml = parts['word/document.xml'];
   assert.equal(Object.keys(parts).filter(k => k.startsWith('word/media/')).length, 40);
-  let lastQuestion = -1;
-  for (const { words } of groups) for (const q of words) {
-    const position = xml.indexOf(q.text);
-    assert.ok(position > lastQuestion, 'ordered question ' + q.text);
-    lastQuestion = position;
-    assert.ok(xml.includes(q.items[0].answer), 'answer to ' + q.text);
+  // The numeric suffixes of the fixture IDs also live in Office Math.
+  // Verify the visible text in order across both Word text and math runs.
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const paragraphs = [...doc.getElementsByTagName('w:p')];
+  const words = groups.flatMap(group => group.words);
+  for (const [prefix, expected] of [
+    ['שאלה ', words.map(q => q.text)],
+    ['א. תשובה ', words.map(q => 'א. ' + q.items[0].answer)],
+  ] as const) {
+    const markers = paragraphs.filter(p => p.textContent?.startsWith(prefix) && !p.getElementsByTagName('w:pStyle').length);
+    assert.deepEqual(markers.map(p => p.textContent), expected);
+    assert.deepEqual(markers.map(p => p.getElementsByTagName('m:oMath')[0]?.textContent),
+      expected.map(text => text.slice(-3)));
   }
-  assert.equal((xml.match(/<m:oMath>/g) || []).length, 100);
+  const equations = [...doc.getElementsByTagName('m:oMath')];
+  assert.equal(equations.length, 300);
+  assert.equal(equations.filter(eq => eq.textContent === 'x+3=7').length, 100);
 
   const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   const output = await page.evaluate(async ({ base64, markers }) => {

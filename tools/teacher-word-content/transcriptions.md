@@ -28,3 +28,24 @@ These references use grade, topic, level and question number. They describe know
 | 6 | 6–8 A–C | 9 | The printed expression and wording disagree on the missing operand. The supplemental explanation is retained. |
 
 For the existing picker rules see [source audit](../../headless/astro-poc/scripts/data/elementary-source-audit.md). No new mathematical givens were supplied for underspecified cards.
+
+## Microsoft Word check on 17 December 2026
+
+The local teacher wizard used the catalog, question selection logic, local selection endpoint and PDF bytes for 18 saved selections. Each selection produced one student and one answer-key document in each browser. The check used Chrome and Safari on macOS. Two automated Chrome mouse actions did not send an export request. Keyboard activation completed the check. The run establishes document coverage and editability, without a claim that every first mouse action succeeded.
+
+Word for Mac 16.115 edited both question prompts and all equation objects in each file, saved a copy, then reopened it. The check compared the edited Word text and equation structures, mapped the equations back to their paragraphs and cells, and compared Hebrew letter order with the final pages rendered by Word. The original 72 downloads were independently compared with the final selected source records. The sample contains 120 fractions, 22 powers and 22 radicals. The answer and table columns below count subsets of the equations.
+
+| Grade | Files passed | Equations | In answers | In tables | Rendered pages |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 324 | 84 | 0 | 20 |
+| 2 | 8 | 24 | 8 | 0 | 12 |
+| 3 | 8 | 204 | 88 | 48 | 12 |
+| 4 | 8 | 40 | 8 | 8 | 12 |
+| 5 | 8 | 48 | 8 | 32 | 12 |
+| 6 | 8 | 70 | 50 | 0 | 12 |
+| 7 | 8 | 160 | 72 | 12 | 16 |
+| 8 | 8 | 216 | 44 | 0 | 12 |
+| 9 | 8 | 136 | 44 | 0 | 12 |
+| **All** | **72** | **1,222** | **406** | **100** | **120** |
+
+The grade 9 selection repeated the previous powers and word-problem sample. The separate three factoring sources went through the same automated two-mode export checks as the 507 elementary sources. These are local checks of the proposed change. They do not describe the live site.
