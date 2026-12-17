@@ -400,6 +400,9 @@ html.noam-ai-engaged .wizard-actions{position:sticky;padding-inline:16px}
 .print-options-note{font-size:14px;color:var(--muted);margin-bottom:16px}
 .q-reason{display:block;margin-top:8px;font-size:14px;line-height:1.6;color:var(--teal-dark)}
 @media(max-width:600px){.wizard-actions{gap:10px;padding-inline:16px}.wizard-actions #wizard-selection-summary{font-size:13px}.wizard-actions .primary{padding-inline:16px}.pick-level-summary{padding-inline:16px}.print-options{display:block}.wizard-bar .wizard-heading{text-align:start}}
+/* The preview grows below the controls. Keep the browser from anchoring
+   the viewport to content that moves down as the preview loads. */
+body[data-wizard="result"],body[data-wizard="result"] .app{overflow-anchor:none}
 /* On the final step Back and the count belong beside the heading.
    Keep the answer switch and export actions above all variable-length text. */
 body[data-wizard="result"] .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
