@@ -68,6 +68,23 @@ export const SYNONYMS: ReadonlyArray<{ when: string; then: string; evidence: str
     then: 'חילוק מאונך',
     evidence: '4:10 "חילוק ארוך ושארית" and 5:4 "חילוק מאונך ושארית" are the same written algorithm.',
   },
+  // QA 2.12.2026: "משוואה ממעלה ראשונה" found only 3 pages and missed the main
+  // grade 7–8 equation topics, whose titles never say "ממעלה ראשונה".
+  {
+    when: 'ממעלה ראשונה',
+    then: 'ליניאריות',
+    evidence: '/equations-advanced-grade-7 "פתרון משוואה ממעלה ראשונה"; /linear-equations-grade-8 "משוואות ליניאריות" are first-degree equations.',
+  },
+  {
+    when: 'ממעלה ראשונה',
+    then: 'חד שלביות',
+    evidence: '/one-step-equations-grade-7 and /equations-basics-grade-7 "משוואות חד־שלביות" are first-degree equations.',
+  },
+  {
+    when: 'ממעלה ראשונה',
+    then: 'דו שלביות',
+    evidence: '/two-step-equations-grade-7 and /equations-basics-grade-7 "משוואות דו־שלביות" are first-degree equations.',
+  },
 ];
 
 export interface ParsedQuery {
