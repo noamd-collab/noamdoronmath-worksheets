@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import puppeteer from 'puppeteer-core';
+import { DOMParser } from 'linkedom';
 import { longWorksheet } from './fixtures/teacherLongWorksheet';
 import { resolveTestBrowser } from './helpers/chromium';
 import { unzipStored } from './helpers/teacherWordZip';
@@ -14,7 +15,7 @@ import { unzipStored } from './helpers/teacherWordZip';
 const require = createRequire(import.meta.url);
 const publicDir = new URL('../public/', import.meta.url);
 
-async function openWizardFixture(t: TestContext) {
+async function openWizardFixture(t: TestContext, pdfReady = Promise.resolve()) {
   const { groups, catalog, pdfs, figures, markerColors } = longWorksheet();
   const wizard = await readFile(new URL('../src/teacher-pages/wizard.html', import.meta.url), 'utf8');
   // Serve the production wizard and modules, supplying installed PDF.js and its worker
@@ -46,7 +47,10 @@ async function openWizardFixture(t: TestContext) {
       if (path === '/teachers/teacher-catalog.json') return json(catalog);
       if (path.startsWith('/teachers/sheets/')) return json(groups.find(g => path.includes(g.sheet.pdfId))?.sheet);
       if (path === '/api/teacherQuestionManifest') return json(groups.find(g => g.sheet.pdfId === url.searchParams.get('pdfId'))?.manifest);
-      if (pdfs.has(path)) return res.writeHead(200, { 'content-type': 'application/pdf' }).end(pdfs.get(path));
+      if (pdfs.has(path)) {
+        await pdfReady;
+        return res.writeHead(200, { 'content-type': 'application/pdf' }).end(pdfs.get(path));
+      }
       if (/^\/noam-ai\/section-figures\/[a-f0-9]{64}\.jpg$/.test(path)) {
         return res.writeHead(200, { 'content-type': 'image/jpeg' }).end(await readFile(new URL(path.slice(1), publicDir)));
       }
@@ -164,6 +168,41 @@ test('junior Word download uses the selected PDF identity and emits editable tex
   }
 });
 
+for (const [width, height] of [[1280, 800], [390, 844]]) {
+  test(`first Word mouse click survives print preview completion at ${width}px`, async t => {
+    let releasePdf!: () => void;
+    const pdfReady = new Promise<void>(resolve => { releasePdf = resolve; });
+    t.after(releasePdf);
+    const { page, open, wordSelections, groups, resume } = await openWizardFixture(t, pdfReady);
+    resume();
+    await page.setViewport({ width, height });
+    await open();
+    await page.waitForSelector('input[data-whole-question]');
+    await page.click('input[data-whole-question]');
+    await page.click('#wizard-next');
+    await page.waitForSelector('#wizard-review', { visible: true });
+    const selector = '#wizard-result [data-word-download]';
+    const point = await page.$eval(selector, button => {
+      button.scrollIntoView({ block: 'center' });
+      const { left, top, width, height } = button.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
+    });
+    const overButton = () => page.evaluate(({ x, y }, selector) =>
+      Boolean(document.elementFromPoint(x, y)?.closest(selector)), point, selector);
+    assert.ok(await overButton(), 'Word is available before the print preview');
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    releasePdf();
+    await page.waitForSelector('#wizard-preview .crop-sheet', { visible: true });
+    const stillOverButton = await overButton();
+    await page.mouse.up();
+    assert.ok(stillOverButton, 'preview must not displace the mouse target');
+    await page.waitForSelector('#wizard-result [data-word-status] a[download]', { visible: true });
+    const { pdfId, sourceSha256 } = groups[0].sheet;
+    assert.deepEqual(wordSelections, [[{ pdfId, sourceSha256, q: 1 }]]);
+  });
+}
+
 test('the teacher can print and save 100 questions across two topics with 40 figures', { timeout: 90_000 }, async t => {
   const fixture = await openWizardFixture(t);
   const { groups, markerColors, page, browser, errors, workers, directory, selected, figuresStarted, resume } = fixture;
@@ -219,14 +258,23 @@ test('the teacher can print and save 100 questions across two topics with 40 fig
   const parts = unzipStored(await readFile(join(directory, filename)));
   const xml = parts['word/document.xml'];
   assert.equal(Object.keys(parts).filter(k => k.startsWith('word/media/')).length, 40);
-  let lastQuestion = -1;
-  for (const { words } of groups) for (const q of words) {
-    const position = xml.indexOf(q.text);
-    assert.ok(position > lastQuestion, 'ordered question ' + q.text);
-    lastQuestion = position;
-    assert.ok(xml.includes(q.items[0].answer), 'answer to ' + q.text);
+  // The numeric suffixes of the fixture IDs also live in Office Math.
+  // Verify the visible text in order across both Word text and math runs.
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const paragraphs = [...doc.getElementsByTagName('w:p')];
+  const words = groups.flatMap(group => group.words);
+  for (const [prefix, expected] of [
+    ['שאלה ', words.map(q => q.text)],
+    ['א. תשובה ', words.map(q => 'א. ' + q.items[0].answer)],
+  ] as const) {
+    const markers = paragraphs.filter(p => p.textContent?.startsWith(prefix) && !p.getElementsByTagName('w:pStyle').length);
+    assert.deepEqual(markers.map(p => p.textContent), expected);
+    assert.deepEqual(markers.map(p => p.getElementsByTagName('m:oMath')[0]?.textContent),
+      expected.map(text => text.slice(-3)));
   }
-  assert.equal((xml.match(/<m:oMath>/g) || []).length, 100);
+  const equations = [...doc.getElementsByTagName('m:oMath')];
+  assert.equal(equations.length, 300);
+  assert.equal(equations.filter(eq => eq.textContent === 'x+3=7').length, 100);
 
   const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   const output = await page.evaluate(async ({ base64, markers }) => {

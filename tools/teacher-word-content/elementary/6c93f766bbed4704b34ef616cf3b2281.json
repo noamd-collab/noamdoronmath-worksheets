@@ -1,0 +1,531 @@
+{
+  "sourceSha256": "9e6b87ccb548c36c84387cc64ac68821ffd56ac4024cb9c3b090a0a8572b1752",
+  "answerSourceSha256": "9e6b87ccb548c36c84387cc64ac68821ffd56ac4024cb9c3b090a0a8572b1752",
+  "questions": {
+    "1": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:1",
+      "q": 1,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $A$ ל־$C$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1a2ad2b88a232dce9b7a63f3626e470c2c7638ce67837fac199baae58b534480.png",
+          "sha256": "1a2ad2b88a232dce9b7a63f3626e470c2c7638ce67837fac199baae58b534480",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$; ב־$A$ יש $8$ יותר מאשר ב־$C$"
+        }
+      ]
+    },
+    "2": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:2",
+      "q": 2,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $B$ ל־$D$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1a580655c846e23f554a277cb9d92f063b11de581f952c5a1c894f2db74d48a1.png",
+          "sha256": "1a580655c846e23f554a277cb9d92f063b11de581f952c5a1c894f2db74d48a1",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$; ב־$D$ יש $7$ יותר מאשר ב־$B$"
+        }
+      ]
+    },
+    "3": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:3",
+      "q": 3,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $C$ ל־$A$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4ffe0e21e387e1f6f9100213cb9a42a906da2928a4814c1e08f3ffd6cda32ee0.png",
+          "sha256": "4ffe0e21e387e1f6f9100213cb9a42a906da2928a4814c1e08f3ffd6cda32ee0",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$; ב־$C$ יש $7$ יותר מאשר ב־$A$"
+        }
+      ]
+    },
+    "4": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:4",
+      "q": 4,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $D$ ל־$B$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c3c66d9564e4983b0229bc1ff68b096cd668edadb1e4d5b740117a4c1188007b.png",
+          "sha256": "c3c66d9564e4983b0229bc1ff68b096cd668edadb1e4d5b740117a4c1188007b",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$; ב־$B$ יש $4$ יותר מאשר ב־$D$"
+        }
+      ]
+    },
+    "5": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:5",
+      "q": 5,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $A$ ל־$C$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ea6d10a126f70f6d7a3cce92aa560c54438e874ba81db2447f561eaf1d1e0209.png",
+          "sha256": "ea6d10a126f70f6d7a3cce92aa560c54438e874ba81db2447f561eaf1d1e0209",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$; ב־$A$ יש $3$ יותר מאשר ב־$C$"
+        }
+      ]
+    },
+    "6": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:6",
+      "q": 6,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ מה ההפרש בין $B$ ל־$D$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ef4f627891bf22bf247f00be162dc6819660245422b59943498034bb7533f6de.png",
+          "sha256": "ef4f627891bf22bf247f00be162dc6819660245422b59943498034bb7533f6de",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$; ב־$D$ יש $8$ יותר מאשר ב־$B$"
+        }
+      ]
+    },
+    "7": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:7",
+      "q": 7,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $C$ ל־$A$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/71e9a4060eaf20e9775c6a7dc4208a39750c3afad0ae9e76ed6d582be3d24dba.png",
+          "sha256": "71e9a4060eaf20e9775c6a7dc4208a39750c3afad0ae9e76ed6d582be3d24dba",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$; ב־$A$ יש $4$ יותר מאשר ב־$C$"
+        }
+      ]
+    },
+    "8": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:8",
+      "q": 8,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $D$ ל־$B$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/96dae54564d44e7238845e12848553a0d1a468f0033a7d1f745372131c756146.png",
+          "sha256": "96dae54564d44e7238845e12848553a0d1a468f0033a7d1f745372131c756146",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$; ב־$D$ יש $6$ יותר מאשר ב־$B$"
+        }
+      ]
+    },
+    "9": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:9",
+      "q": 9,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $A$ ל־$C$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/97c60edb66dbdf03b89e047326d6c9d9ebaeb94e523beebeb9fae87cb7b055b9.png",
+          "sha256": "97c60edb66dbdf03b89e047326d6c9d9ebaeb94e523beebeb9fae87cb7b055b9",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5$; ב־$A$ יש $5$ יותר מאשר ב־$C$"
+        }
+      ]
+    },
+    "10": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:10",
+      "q": 10,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $B$ ל־$D$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/cc2cf8749231cc7e9a241e64c67f43ab8727ee925cdb19e7fe60902e145276ec.png",
+          "sha256": "cc2cf8749231cc7e9a241e64c67f43ab8727ee925cdb19e7fe60902e145276ec",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$; ב־$D$ יש $2$ יותר מאשר ב־$B$"
+        }
+      ]
+    },
+    "11": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:11",
+      "q": 11,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $C$ ל־$A$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a73440e6e0c131d51a5a5b2445cc1b46d6a8e8d3526513d0be10ed2cae6524cc.png",
+          "sha256": "a73440e6e0c131d51a5a5b2445cc1b46d6a8e8d3526513d0be10ed2cae6524cc",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$; ב־$C$ יש $3$ יותר מאשר ב־$A$"
+        }
+      ]
+    },
+    "12": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:12",
+      "q": 12,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מה ההפרש בין $D$ ל־$B$, ומה הוא מלמד על הנתונים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2d33cdb6175f670713ba7b14127af81800773dbccc4877291ac22f729de980bb.png",
+          "sha256": "2d33cdb6175f670713ba7b14127af81800773dbccc4877291ac22f729de980bb",
+          "displayWidthPx": 255,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$; ב־$D$ יש $3$ יותר מאשר ב־$B$"
+        }
+      ]
+    },
+    "13": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:13",
+      "q": 13,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ בנו טבלת שכיחויות קצרה לרשימה:",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$4$",
+          "$2$",
+          "$2$",
+          "$3$",
+          "$4$",
+          "$4$",
+          "$3$",
+          "$3$",
+          "$1$",
+          "$4$"
+        ],
+        "rows": []
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ערך $1$ – פעם אחת; ערך $2$ – פעמיים; ערך $3$ – $3$ פעמים; ערך $4$ – $4$ פעמים"
+        }
+      ]
+    },
+    "14": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:14",
+      "q": 14,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו טבלת שכיחויות קצרה לרשימה:",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$4$",
+          "$1$",
+          "$2$",
+          "$3$",
+          "$4$",
+          "$4$",
+          "$4$",
+          "$3$",
+          "$2$",
+          "$1$"
+        ],
+        "rows": []
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ערך $1$ – פעמיים; ערך $2$ – פעמיים; ערך $3$ – פעמיים; ערך $4$ – $4$ פעמים"
+        }
+      ]
+    },
+    "15": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:15",
+      "q": 15,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו טבלת שכיחויות קצרה לרשימה:",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$3$",
+          "$3$",
+          "$3$",
+          "$1$",
+          "$2$",
+          "$4$",
+          "$3$",
+          "$3$",
+          "$3$",
+          "$2$"
+        ],
+        "rows": []
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ערך $1$ – פעם אחת; ערך $2$ – פעמיים; ערך $3$ – $6$ פעמים; ערך $4$ – פעם אחת"
+        }
+      ]
+    },
+    "16": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:16",
+      "q": 16,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו טבלת שכיחויות קצרה לרשימה:",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$2$",
+          "$1$",
+          "$3$",
+          "$3$",
+          "$1$",
+          "$1$",
+          "$1$",
+          "$4$",
+          "$4$",
+          "$4$"
+        ],
+        "rows": []
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ערך $1$ – $4$ פעמים; ערך $2$ – פעם אחת; ערך $3$ – פעמיים; ערך $4$ – $3$ פעמים"
+        }
+      ]
+    },
+    "17": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:17",
+      "q": 17,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו טבלת שכיחויות קצרה לרשימה:",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$3$",
+          "$3$",
+          "$1$",
+          "$4$",
+          "$4$",
+          "$2$",
+          "$3$",
+          "$4$",
+          "$3$",
+          "$3$"
+        ],
+        "rows": []
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ערך $1$ – פעם אחת; ערך $2$ – פעם אחת; ערך $3$ – $5$ פעמים; ערך $4$ – $3$ פעמים"
+        }
+      ]
+    },
+    "18": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:18",
+      "q": 18,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "נתון שב־$A$ יש $5$ וב־$B$ יש $3$. השלימו: $5 = □ + 3$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ae61e2ec0912e859a5a090e9a81e9184115aab35f483899edd52f3d2d975cdbb.png",
+          "sha256": "ae61e2ec0912e859a5a090e9a81e9184115aab35f483899edd52f3d2d975cdbb",
+          "displayWidthPx": 248,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$"
+        }
+      ]
+    },
+    "19": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:19",
+      "q": 19,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איזו קטגוריה היא השכיחה ביותר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d2f3e69f59248df955a0066a9dafc544d6b808da243c9b31fd577b229710a135.png",
+          "sha256": "d2f3e69f59248df955a0066a9dafc544d6b808da243c9b31fd577b229710a135",
+          "displayWidthPx": 248,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "20": {
+      "id": "6c93f766bbed4704b34ef616cf3b2281:20",
+      "q": 20,
+      "grade": 3,
+      "topic": "אוספים נתונים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ ליאם ספר חמישה קווי רשת וטען שיש חמישה מרווחים בין $0$ ל־$4$. כמה מרווחים יש?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/de9dfccc05782e10d46cd768822129de922f0de8078aa839af5cd5f85339bf7c.png",
+          "sha256": "de9dfccc05782e10d46cd768822129de922f0de8078aa839af5cd5f85339bf7c",
+          "displayWidthPx": 248,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    }
+  }
+}

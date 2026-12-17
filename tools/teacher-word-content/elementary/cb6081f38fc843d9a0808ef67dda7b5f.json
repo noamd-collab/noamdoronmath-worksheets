@@ -1,0 +1,535 @@
+{
+  "sourceSha256": "cda0ea2007d6365a6d9ce04eba98f307316dc8610df6aec9c21dcd4b75466b48",
+  "answerSourceSha256": "cda0ea2007d6365a6d9ce04eba98f307316dc8610df6aec9c21dcd4b75466b48",
+  "questions": {
+    "1": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מַה מַּמְשִׁיךְ? הַשְׁלִימוּ אֶת שְׁנֵי הָאַחֲרוֹנִים:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כּוֹכָב; כּוֹכָב"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0f4d3d313171c5d77c3e4d7abb654ac13c2a27d30de4a52e89d5ff1c0b64d2c2.png",
+          "sha256": "0f4d3d313171c5d77c3e4d7abb654ac13c2a27d30de4a52e89d5ff1c0b64d2c2",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הַשְׁלִימוּ אֶת הַסְּדָרָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "16 ; 20"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "4",
+          "8",
+          "12",
+          "",
+          ""
+        ],
+        "rows": []
+      }
+    },
+    "3": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כָּאן קוֹפְצִים בְּ-10:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "40 ; 50"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "10",
+          "20",
+          "30",
+          "",
+          ""
+        ],
+        "rows": []
+      }
+    },
+    "4": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "יוֹרֶדֶת בְּ-5:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "35 ; 30"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "50",
+          "45",
+          "40",
+          "",
+          ""
+        ],
+        "rows": []
+      }
+    },
+    "5": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "יוֹרֶדֶת בְּ-10:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "70 ; 50"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "90",
+          "80",
+          "",
+          "60",
+          ""
+        ],
+        "rows": []
+      }
+    },
+    "6": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "יוֹרֶדֶת בְּ-2:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "14 ; 12"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "20",
+          "18",
+          "16",
+          "",
+          ""
+        ],
+        "rows": []
+      }
+    },
+    "7": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ בַּסְּדָרָה הַזֹּאת הַקְּפִיצָה גּוֹדֶלֶת בְּ-1 בְּכָל פַּעַם: 1, 2, 4, 7, ___ (מִ-1 לְ-2\nקְפִיצָה שֶׁל 1, מִ-2 לְ-4 שֶׁל 2, מִ-4 לְ-7 שֶׁל 3...). מָה הָאֵבֶר הַבָּא?\nהָאֵבֶר הַבָּא: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11"
+        }
+      ]
+    },
+    "8": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ מִשְׁהוּ לֹא הֹגֶה בַּסְּדָרָה: 20, 30, 40, 50, 65. אֵיזֶה מִסְפָּר טָעוּי? וּמָה הָיָה\nצָרִיךְ לִהְיוֹת?\nטָעוּי: ___ · צָרִיךְ לִהְיוֹת: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$65 → 60$"
+        }
+      ]
+    },
+    "9": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כִּתְבוּ סְדָרָה שֶׁמַּתְחִילָה בְ-6 וְקוֹפֶצֶת בְּ-4:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "10 ; 14 ; 18"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "6",
+          "",
+          "",
+          ""
+        ],
+        "rows": []
+      }
+    },
+    "10": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ רוֹנִי רָאָה אֶת הַסְּדָרָה 2, 4, 8 וְאָמַר: \"הָאֵבֶר הַבָּא הוּא 10\". אֵין לָנוּ אֶת\nהַחֹק. הַאִם אֶפְשָׁר לָדַעַת בְּוַדַּאי? הַסְבִּירוּ:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (בלי חוק אי אפשר לדעת; למשל אולי 10 ואולי לא)"
+        }
+      ]
+    },
+    "11": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תַּאֲרוּ בְּמִלִּים אֶת הַחֹק שֶׁל הַסְּדָרָה 45, 40, 35, 30:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (יורדת ב-5 כל פעם)"
+        }
+      ]
+    },
+    "12": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אֵיזוֹ צוּרָה צְרִיכָה לָבוֹא בַּמִּשְׁבֶּצֶת הָרֵיקָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "רִבּוּעַ"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3d79d3eb7bf83d4c428f970409a90f8f3dd0d2c3c8b7df7ba5fc90257bc771d5.png",
+          "sha256": "3d79d3eb7bf83d4c428f970409a90f8f3dd0d2c3c8b7df7ba5fc90257bc771d5",
+          "displayWidthPx": 210,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הַשְׁלִימוּ אֶת הַסִּדְרָה: 2; 3; 4; 5; ___; ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "6 ; 7"
+        }
+      ]
+    },
+    "14": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אֵיזוֹ צוּרָה צְרִיכָה לָבוֹא בַּמִּשְׁבֶּצֶת הָרֵיקָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "רִבּוּעַ"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ac3b449e78f3595acdcc28de7fed404b6277660785b807c12d1b0db472274b33.png",
+          "sha256": "ac3b449e78f3595acdcc28de7fed404b6277660785b807c12d1b0db472274b33",
+          "displayWidthPx": 210,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הַשְׁלִימוּ אֶת הַסִּדְרָה: 7; 8; 9; 10; ___; ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11 ; 12"
+        }
+      ]
+    },
+    "16": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אֵיזוֹ צוּרָה צְרִיכָה לָבוֹא בַּמִּשְׁבֶּצֶת הָרֵיקָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "רִבּוּעַ"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4978c43b348ab6ba15a73c092b6b3b3af1b293e36e9cebfca8fd9060a1484ce8.png",
+          "sha256": "4978c43b348ab6ba15a73c092b6b3b3af1b293e36e9cebfca8fd9060a1484ce8",
+          "displayWidthPx": 203,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הַשְׁלִימוּ אֶת הַסִּדְרָה: 5; 7; 9; 11; ___; ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "13 ; 15"
+        }
+      ]
+    },
+    "18": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אֵיזוֹ צוּרָה צְרִיכָה לָבוֹא בַּמִּשְׁבֶּצֶת הָרֵיקָה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "רִבּוּעַ"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c940dc90557a628d9bfeecfb74358c08e582b8a860b015ad8bf0ea59b7274b43.png",
+          "sha256": "c940dc90557a628d9bfeecfb74358c08e582b8a860b015ad8bf0ea59b7274b43",
+          "displayWidthPx": 203,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הַשְׁלִימוּ אֶת הַסִּדְרָה: 1; 4; 7; 10; ___; ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "13 ; 16"
+        }
+      ]
+    },
+    "20": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "גַּלּוּ אֶת הַחֻקִּיּוּת וְכִתְבוּ אֶת שְׁנֵי הַמִּסְפָּרִים\nהַבָּאִים: 4; 8; 12; 16; 20\n$4 → 81216 → 20$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "24 ; 28"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c5708126a1b8909b753a0f32ae1981000a734320b522abb02000a1bf819f0906.png",
+          "sha256": "c5708126a1b8909b753a0f32ae1981000a734320b522abb02000a1bf819f0906",
+          "displayWidthPx": 208,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3c5e21103b48f7b48e2923905222e71b7efd60de474a9b663e58eaaee276b2df.png",
+          "sha256": "3c5e21103b48f7b48e2923905222e71b7efd60de474a9b663e58eaaee276b2df",
+          "displayWidthPx": 315,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c.png",
+          "sha256": "980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "cb6081f38fc843d9a0808ef67dda7b5f:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "דפוסים וסדרות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 8 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/399595473c5bebe527e69b953686c0bff5de6914d1505107dbc54d9aede4fd6e.png",
+          "sha256": "399595473c5bebe527e69b953686c0bff5de6914d1505107dbc54d9aede4fd6e",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "58e8f53bc95c3d5ac1b3eecb2f67719600518b9c6f9157dfa47688d0d64fd932",
+  "answerSourceSha256": "58e8f53bc95c3d5ac1b3eecb2f67719600518b9c6f9157dfa47688d0d64fd932",
+  "questions": {
+    "1": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קראו מן השרטוט את מידות התיבה וחשבו את שטח הפנים שלה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ec31e7439fba0bb2b56357119c81922c5611de09b4d82a3cb1e588c75a893b95.png",
+          "sha256": "ec31e7439fba0bb2b56357119c81922c5611de09b4d82a3cb1e588c75a893b95",
+          "displayWidthPx": 155,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$62$ סמ״ר"
+        }
+      ]
+    },
+    "2": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לתיבה מידות $3$ ס״מ, $4$ ס״מ ו־$6$ ס״מ. חשבו את שטח הפנים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$108$ סמ״ר"
+        }
+      ]
+    },
+    "3": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לקובייה צלע $4$ ס״מ. חשבו את שטח הפנים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$96$ סמ״ר"
+        }
+      ]
+    },
+    "4": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה פאות ששטחן $15$ סמ״ר יש בתיבה שמידותיה $3$, $5$ ו־$7$ ס״מ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$"
+        }
+      ]
+    },
+    "5": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קופסה פתוחה מלמעלה במידות $4$, $3$ ו־$2$ ס״מ. מה שטח הקרטון הדרוש?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$ סמ״ר"
+        }
+      ]
+    },
+    "6": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "נועם טען: אם היקף פאה גדול יותר, גם שטח הפאה בהכרח גדול יותר. בדקו מלבנים $1 x 10$ ו־$5 x 5$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; ההיקפים $22$ ו־$20$, אך השטחים $10$ ו־$25$ סמ״ר"
+        }
+      ]
+    },
+    "7": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הפריסה תומכת בחישוב: כל ריבוע צלעו $4$ ס״מ. מה שטח הפנים של הקובייה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1bf5927859deda7372711c1484cdf2558553e920e6c625bcaf21e82baa7ba46d.png",
+          "sha256": "1bf5927859deda7372711c1484cdf2558553e920e6c625bcaf21e82baa7ba46d",
+          "displayWidthPx": 167,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$96$ סמ״ר"
+        }
+      ]
+    },
+    "8": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ לתיבה מידות $5$, $6$ ו־$8$ ס״מ. חשבו את שטח הפנים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$236$ סמ״ר"
+        }
+      ]
+    },
+    "9": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "שטח הפנים של קובייה שצלעה $3$ ס״מ הוא?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$54$ סמ״ר"
+        }
+      ]
+    },
+    "10": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה מכוסה במדבקה על כל פאה. כמה מדבקות נדרשות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$"
+        }
+      ]
+    },
+    "11": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה במידות $2$, $2$ ו־$7$ ס״מ: חשבו את שטח שתי הפאות הריבועיות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$ סמ״ר"
+        }
+      ]
+    },
+    "12": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "עטיפה מכסה ארבע פאות צד של תיבה $3 x 4 x 10$. מה שטחן יחד?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$140$ סמ״ר"
+        }
+      ]
+    },
+    "13": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קראו מן הפריסה: כל פאה היא ריבוע שצלעו $5$ ס״מ. חשבו את שטח הפריסה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3ccbc0e54f8a0ee99e03534165729b38f25c0cc2f740594cb87ffc81adca0770.png",
+          "sha256": "3ccbc0e54f8a0ee99e03534165729b38f25c0cc2f740594cb87ffc81adca0770",
+          "displayWidthPx": 167,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$150$ סמ״ר"
+        }
+      ]
+    },
+    "14": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ תיבה $3 x 4 x 5$ מצופה צבע במחיר $2$ ₪ לכל סמ״ר. מה המחיר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$188$ ₪"
+        }
+      ]
+    },
+    "15": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תלמיד חישב לתיבה $3 x 4 x 5$ רק $3 x 4 + 4 x 5 + 3 x 5$. מה חסר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יש לכפול את הסכום פי $2$; $94$ סמ״ר"
+        }
+      ]
+    },
+    "16": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איזו יחידה מתאימה לשטח פנים של קופסה שמידותיה בס״מ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "סמ״ר"
+        }
+      ]
+    },
+    "17": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לתיבה שטחי פאות סמוכות $12$, $20$ ו־$15$ סמ״ר. מה שטח הפנים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$94$ סמ״ר"
+        }
+      ]
+    },
+    "18": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השרטוט תומך בזיהוי זוגות הפאות. צבעו במחברת זוג פאות ששטחן $12$ סמ״ר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/85919630521e8c3a3e795da7fb525fea60f3c3a4342d0df932b6bca384991edb.png",
+          "sha256": "85919630521e8c3a3e795da7fb525fea60f3c3a4342d0df932b6bca384991edb",
+          "displayWidthPx": 155,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "19": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תיבה $2 x 3 x 4$ ותיבה $1 x 4 x 6$ בעלות אותו נפח. איזו בעלת שטח פנים קטן יותר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 x 3 x 4$"
+        }
+      ]
+    },
+    "20": {
+      "id": "b1e3a1e58df2423fbbe265dc84eba96d:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "שטח פנים של תיבה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ חברו תיבה שמידותיה שלמות ושטח הפנים שלה $52$ סמ״ר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית: $2 x 3 x 4$"
+        }
+      ]
+    }
+  }
+}

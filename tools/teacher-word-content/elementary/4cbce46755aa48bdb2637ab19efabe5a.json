@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "0554801050be8c0c8261b15293cb33c3c68bb7a2a5b75ce119f2bf9030dbc2fb",
+  "answerSourceSha256": "0554801050be8c0c8261b15293cb33c3c68bb7a2a5b75ce119f2bf9030dbc2fb",
+  "questions": {
+    "1": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איזו מן הפריסות $A$ או $B$ יכולה להתקפל לקובייה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bf989b686fb2cf63f5f7357a269550729b99b3f3b1d925f0905147b5d4c3d194.png",
+          "sha256": "bf989b686fb2cf63f5f7357a269550729b99b3f3b1d925f0905147b5d4c3d194",
+          "displayWidthPx": 182,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שתיהן"
+        }
+      ]
+    },
+    "2": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה ריבועים דרושים לפריסת קובייה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$"
+        }
+      ]
+    },
+    "3": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כל ריבוע בפריסה נעשה פאה. נכון או לא?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון"
+        }
+      ]
+    },
+    "4": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה צלעות יש לששת הריבועים לפני חיבור?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$"
+        }
+      ]
+    },
+    "5": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כתבו את שם הצורה של כל פאה בקובייה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ריבוע"
+        }
+      ]
+    },
+    "6": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ליאור טען שמלבן בעל היקף גדול יותר תמיד בעל שטח גדול יותר. בדקו $1$ על $9$ מול $4$ על $4$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; ההיקפים $20$ ו־$16$, אך השטחים $9$ ו־$16$ סמ״ר"
+        }
+      ]
+    },
+    "7": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "היעזרו בפריסה: מה שטח ריבוע אחד?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2ba037119a54971d550b3ff73c3f98fe16be58aeb6de32b427a453dd0e113d8d.png",
+          "sha256": "2ba037119a54971d550b3ff73c3f98fe16be58aeb6de32b427a453dd0e113d8d",
+          "displayWidthPx": 167,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$9$ סמ״ר"
+        }
+      ]
+    },
+    "8": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ תיבה במידות $2$, $3$, $4$ ס״מ. מה סכום שטחי ששת המלבנים בפריסה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$52$ סמ״ר"
+        }
+      ]
+    },
+    "9": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה זוגות של פאות שוות יש בפריסת תיבה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "10": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "האם אפשר לפרוס קובייה לרצועה ישרה של $6$ ריבועים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "11": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איזה קו בפריסה נעשה מקצוע: קו קיפול או גבול חיצוני?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שניהם יכולים"
+        }
+      ]
+    },
+    "12": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כמה פאות ייפגשו בכל קודקוד אחרי הקיפול?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "13": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בשרטוט $A$ פריסה תקינה ו־$B$ אינה תקינה. סמנו את התקינה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8ab03f48a4ea5c58d2689f5b440d1c7bab9e0fb84b26a0ff6140789cc8e77487.png",
+          "sha256": "8ab03f48a4ea5c58d2689f5b440d1c7bab9e0fb84b26a0ff6140789cc8e77487",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$"
+        }
+      ]
+    },
+    "14": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ ציירו פריסה אחרת לקובייה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "15": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדקו: כל פריסת קובייה מכילה בדיוק $6$ ריבועים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "16": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לפני קיפול, סכום היקפי ששת הריבועים שצלעם $4$ ס״מ הוא?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$96$ ס״מ"
+        }
+      ]
+    },
+    "17": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מה נשמר בקיפול: שטח הפאות או צורת הפריסה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שטח הפאות"
+        }
+      ]
+    },
+    "18": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הפריסה תומכת בספירה. כמה פינות של ריבועים מזוהות לכל קודקוד קובייה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/25428f6645d3a4ef8f08ac939fe41fb6af314d8c91e3d3031ec25a7c3b7b0020.png",
+          "sha256": "25428f6645d3a4ef8f08ac939fe41fb6af314d8c91e3d3031ec25a7c3b7b0020",
+          "displayWidthPx": 167,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "19": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "האם אפשר ליצור קובייה מפריסה של $6$ מלבנים שאינם ריבועים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "20": {
+      "id": "4cbce46755aa48bdb2637ab19efabe5a:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "תיבות ופריסות מעבר בין דו־ממד לתלת־ממד",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ כתבו הוראות קיפול קצרות לפריסה $A$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    }
+  }
+}

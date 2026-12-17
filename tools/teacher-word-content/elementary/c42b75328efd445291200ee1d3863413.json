@@ -1,0 +1,390 @@
+{
+  "sourceSha256": "74aa38564393e6a9fd1c6ab19b59a2dff4c489ed7a2a0aaa1620ac4496ece477",
+  "answerSourceSha256": "74aa38564393e6a9fd1c6ab19b59a2dff4c489ed7a2a0aaa1620ac4496ece477",
+  "questions": {
+    "1": {
+      "id": "c42b75328efd445291200ee1d3863413:1",
+      "q": 1,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $8 : 4$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/25cc8fda12f9e7b3217560f929ce31352ddbc9f80b1cffda26824f14a93c934a.png",
+          "sha256": "25cc8fda12f9e7b3217560f929ce31352ddbc9f80b1cffda26824f14a93c934a",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$; בדיקה: $2 x 4 = 8$."
+        }
+      ]
+    },
+    "2": {
+      "id": "c42b75328efd445291200ee1d3863413:2",
+      "q": 2,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $48 : 6$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8ca16ca962d40665b99fba20e3eb7a6c2d2c05cd70325fa9dbccf400a820117c.png",
+          "sha256": "8ca16ca962d40665b99fba20e3eb7a6c2d2c05cd70325fa9dbccf400a820117c",
+          "displayWidthPx": 412,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$; בדיקה: $8 x 6 = 48$."
+        }
+      ]
+    },
+    "3": {
+      "id": "c42b75328efd445291200ee1d3863413:3",
+      "q": 3,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $14 : 2$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2933b1692915a6a3ca40e3a1d01e62a9d6ddb63d5dc8a732583b5acae77c18cc.png",
+          "sha256": "2933b1692915a6a3ca40e3a1d01e62a9d6ddb63d5dc8a732583b5acae77c18cc",
+          "displayWidthPx": 412,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$; בדיקה: $7 x 2 = 14$."
+        }
+      ]
+    },
+    "4": {
+      "id": "c42b75328efd445291200ee1d3863413:4",
+      "q": 4,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $45 : 5$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/211cff688d8b1aa4903b4a51c1ff1cec655799e1405edd1b1f7d79a0e4ede6fc.png",
+          "sha256": "211cff688d8b1aa4903b4a51c1ff1cec655799e1405edd1b1f7d79a0e4ede6fc",
+          "displayWidthPx": 412,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$9$; בדיקה: $9 x 5 = 45$."
+        }
+      ]
+    },
+    "5": {
+      "id": "c42b75328efd445291200ee1d3863413:5",
+      "q": 5,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $6 : 3$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b9589f0c3e08aac1d32a9d5663f1ad4883fe4c55e52ad86c20f91cf936fe9a76.png",
+          "sha256": "b9589f0c3e08aac1d32a9d5663f1ad4883fe4c55e52ad86c20f91cf936fe9a76",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$; בדיקה: $2 x 3 = 6$."
+        }
+      ]
+    },
+    "6": {
+      "id": "c42b75328efd445291200ee1d3863413:6",
+      "q": 6,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $10 : 5$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c537efc87b12d41fd0d625b72f0b5f20b79debafd3df2218c0b86287c0af81dc.png",
+          "sha256": "c537efc87b12d41fd0d625b72f0b5f20b79debafd3df2218c0b86287c0af81dc",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$; בדיקה: $2 x 5 = 10$."
+        }
+      ]
+    },
+    "7": {
+      "id": "c42b75328efd445291200ee1d3863413:7",
+      "q": 7,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו את החלוקה ובדקו בכפל: $12 : 6$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b62f8f3e42d53eb6a6beab04933e99475696ab7b4bbffad7ecfad834701e752e.png",
+          "sha256": "b62f8f3e42d53eb6a6beab04933e99475696ab7b4bbffad7ecfad834701e752e",
+          "displayWidthPx": 237,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$; בדיקה: $2 x 6 = 12$."
+        }
+      ]
+    },
+    "8": {
+      "id": "c42b75328efd445291200ee1d3863413:8",
+      "q": 8,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ פתרו את החלוקה ובדקו בכפל: $15 : 5$",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/56850c13547aeb660de6083de2d8e7a58c8d9bfcbc29d92401ccb52787a618e9.png",
+          "sha256": "56850c13547aeb660de6083de2d8e7a58c8d9bfcbc29d92401ccb52787a618e9",
+          "displayWidthPx": 359,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$; בדיקה: $3 x 5 = 15$."
+        }
+      ]
+    },
+    "9": {
+      "id": "c42b75328efd445291200ee1d3863413:9",
+      "q": 9,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את בדיקת הכפל: $54 : 9 = 6$; $6 x 9 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 x 9 = 54$."
+        }
+      ]
+    },
+    "10": {
+      "id": "c42b75328efd445291200ee1d3863413:10",
+      "q": 10,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את בדיקת הכפל: $35 : 7 = 5$; $5 x 7 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 x 7 = 35$."
+        }
+      ]
+    },
+    "11": {
+      "id": "c42b75328efd445291200ee1d3863413:11",
+      "q": 11,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את בדיקת הכפל: $4 : 2 = 2$; $2 x 2 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2 x 2 = 4$."
+        }
+      ]
+    },
+    "12": {
+      "id": "c42b75328efd445291200ee1d3863413:12",
+      "q": 12,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את בדיקת הכפל: $21 : 7 = 3$; $3 x 7 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 x 7 = 21$."
+        }
+      ]
+    },
+    "13": {
+      "id": "c42b75328efd445291200ee1d3863413:13",
+      "q": 13,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את בדיקת הכפל: $48 : 6 = 8$; $8 x 6 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 x 6 = 48$."
+        }
+      ]
+    },
+    "14": {
+      "id": "c42b75328efd445291200ee1d3863413:14",
+      "q": 14,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את בדיקת הכפל: $12 : 4 = 3$; $3 x 4 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 x 4 = 12$."
+        }
+      ]
+    },
+    "15": {
+      "id": "c42b75328efd445291200ee1d3863413:15",
+      "q": 15,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ השלימו את בדיקת הכפל: $30 : 6 = 5$; $5 x 6 = ___$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 x 6 = 30$."
+        }
+      ]
+    },
+    "16": {
+      "id": "c42b75328efd445291200ee1d3863413:16",
+      "q": 16,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "דנה אמרה שחילוק תמיד מקטין. בדקו שמונה חלקי אחד.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 : 1 = 8$; לכן חילוק אינו תמיד מקטין."
+        }
+      ]
+    },
+    "17": {
+      "id": "c42b75328efd445291200ee1d3863413:17",
+      "q": 17,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו ובדקו: $12 : 6$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$12 : 6 = 2; 2 x 6 = 12$."
+        }
+      ]
+    },
+    "18": {
+      "id": "c42b75328efd445291200ee1d3863413:18",
+      "q": 18,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו ובדקו: $21 : 3$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$21 : 3 = 7; 7 x 3 = 21$."
+        }
+      ]
+    },
+    "19": {
+      "id": "c42b75328efd445291200ee1d3863413:19",
+      "q": 19,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "פתרו ובדקו: $14 : 2$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$14 : 2 = 7; 7 x 2 = 14$."
+        }
+      ]
+    },
+    "20": {
+      "id": "c42b75328efd445291200ee1d3863413:20",
+      "q": 20,
+      "grade": 3,
+      "topic": "חילוק ובדיקה בכפל",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ חשבו ובדקו: $54 : 9 =$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$54 : 9 = 6; 6 x 9 = 54$."
+        }
+      ]
+    }
+  }
+}

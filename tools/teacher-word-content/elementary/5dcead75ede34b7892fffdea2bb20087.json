@@ -1,0 +1,382 @@
+{
+  "sourceSha256": "abeadfcb47d18aa386d97131d32c3016211471c3f197c51aecd230a2098fa296",
+  "answerSourceSha256": "abeadfcb47d18aa386d97131d32c3016211471c3f197c51aecd230a2098fa296",
+  "questions": {
+    "1": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:1",
+      "q": 1,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הרחיבו את $\\f{3}{8}$ לשבר שמכנהו $64$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{8}$"
+        }
+      ]
+    },
+    "2": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:2",
+      "q": 2,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הרחיבו את $\\f{4}{9}$ לשבר שמכנהו $81$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{4}{9}$"
+        }
+      ]
+    },
+    "3": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:3",
+      "q": 3,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הרחיבו את $\\f{1}{2}$ לשבר שמכנהו $28$. כתבו גם עובדה אחת שאפשר לקרוא מן האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/afc1e0b0110a74623b54880b69f0292564289d8037df14de24c26cb3e0480c53.png",
+          "sha256": "afc1e0b0110a74623b54880b69f0292564289d8037df14de24c26cb3e0480c53",
+          "displayWidthPx": 252,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{2}$; תשובה אפשרית"
+        }
+      ]
+    },
+    "4": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:4",
+      "q": 4,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הרחיבו את $\\f{2}{11}$ לשבר שמכנהו $121$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{11}$"
+        }
+      ]
+    },
+    "5": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:5",
+      "q": 5,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הרחיבו את $\\f{3}{7}$ לשבר שמכנהו $42$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{7}$"
+        }
+      ]
+    },
+    "6": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:6",
+      "q": 6,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צמצמו בדרך יעילה: $\\f{9}{11}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{9}{11}$"
+        }
+      ]
+    },
+    "7": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:7",
+      "q": 7,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צמצמו בדרך יעילה: $\\f{5}{6}$. כתבו גם עובדה אחת שאפשר לקרוא מן האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e81995f150526e175a2b3cd956e1bc7967e73ec62116cff4532b30f190735981.png",
+          "sha256": "e81995f150526e175a2b3cd956e1bc7967e73ec62116cff4532b30f190735981",
+          "displayWidthPx": 252,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{5}{6}$; תשובה אפשרית"
+        }
+      ]
+    },
+    "8": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:8",
+      "q": 8,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ צמצמו בדרך יעילה: $\\f{11}{13}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{11}{13}$"
+        }
+      ]
+    },
+    "9": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:9",
+      "q": 9,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צמצמו בדרך יעילה: $\\f{6}{7}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{6}{7}$"
+        }
+      ]
+    },
+    "10": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:10",
+      "q": 10,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השלימו שתי תיבות כך שהשברים יהיו שקולים: $\\f{___}{24} = \\f{3}{8}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$9$"
+        }
+      ]
+    },
+    "11": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:11",
+      "q": 11,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השלימו שתי תיבות כך שהשברים יהיו שקולים: $\\f{___}{27} = \\f{4}{9}$. כתבו גם עובדה אחת שאפשר לקרוא מן האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8608f2c5effd619f91964955365d5eb2149d3ce22476835a802f8dccaac26555.png",
+          "sha256": "8608f2c5effd619f91964955365d5eb2149d3ce22476835a802f8dccaac26555",
+          "displayWidthPx": 252,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$12$; תשובה אפשרית"
+        }
+      ]
+    },
+    "12": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:12",
+      "q": 12,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השלימו שתי תיבות כך שהשברים יהיו שקולים: $\\f{___}{6} = \\f{1}{2}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3$"
+        }
+      ]
+    },
+    "13": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:13",
+      "q": 13,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הוכיחו בעזרת צמצום או ציור ש־$\\f{3}{8}$ ו־$\\f{3}{8}$ נמצאים באותו מקום על הישר. כתבו גם עובדה אחת שאפשר לקרוא מן האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/561da9838b27cd7b6bec084f64b205bc2b3c75a7b66b234ea98690b6d1449440.png",
+          "sha256": "561da9838b27cd7b6bec084f64b205bc2b3c75a7b66b234ea98690b6d1449440",
+          "displayWidthPx": 252,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק; תשובה אפשרית"
+        }
+      ]
+    },
+    "14": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:14",
+      "q": 14,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ הוכיחו בעזרת צמצום או ציור ש־$\\f{4}{9}$ ו־$\\f{4}{9}$ נמצאים באותו מקום על הישר. כתבו גם עובדה אחת שאפשר לקרוא מן האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ec36b8b2b6c73922a365c91de029b9362839a51e5e7b34f28967d56969d1507d.png",
+          "sha256": "ec36b8b2b6c73922a365c91de029b9362839a51e5e7b34f28967d56969d1507d",
+          "displayWidthPx": 252,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק; תשובה אפשרית"
+        }
+      ]
+    },
+    "15": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:15",
+      "q": 15,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הוכיחו בעזרת צמצום או ציור ש־$\\f{1}{2}$ ו־$\\f{1}{2}$ נמצאים באותו מקום על הישר. כתבו גם עובדה אחת שאפשר לקרוא מן האיור.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8c9b0da215c2137042978ef45d7201e7562aa75a7fe157255c76db8793fdda6a.png",
+          "sha256": "8c9b0da215c2137042978ef45d7201e7562aa75a7fe157255c76db8793fdda6a",
+          "displayWidthPx": 235,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק; תשובה אפשרית"
+        }
+      ]
+    },
+    "16": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:16",
+      "q": 16,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מצאו את כל השברים בעלי מכנה $24$ השקולים ל־$\\f{3}{8}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{8}$"
+        }
+      ]
+    },
+    "17": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:17",
+      "q": 17,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "תלמיד שינה רק את המכנה וטען ש־$\\f{1}{5} = \\f{2}{5}$. הפריכו בייצוג.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3fc384540982ff88b0680a4352a4f96b9e322952abc1537f5ed54262c6eb9f9e.png",
+          "sha256": "3fc384540982ff88b0680a4352a4f96b9e322952abc1537f5ed54262c6eb9f9e",
+          "displayWidthPx": 252,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "18": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:18",
+      "q": 18,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מצאו שבר שקול ל־$\\f{5}{12}$ שסכום המונה והמכנה שלו גדול מ־$60$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "19": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:19",
+      "q": 19,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מהו המכנה הקטן ביותר הגדול מ־$12$ שאפשר לקבל בהרחבת $\\f{5}{12}$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$"
+        }
+      ]
+    },
+    "20": {
+      "id": "5dcead75ede34b7892fffdea2bb20087:20",
+      "q": 20,
+      "grade": 5,
+      "topic": "הרחבה וצמצום שברים שקולים",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ הסבירו את הקשר בין שברים שקולים לבין כפל במספר השווה ל־$1$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

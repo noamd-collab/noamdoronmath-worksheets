@@ -1,0 +1,584 @@
+{
+  "sourceSha256": "c684393aebf751b0570cfe13d20e0d8c29fd5d444dc7240696c5e1cce9c19add",
+  "answerSourceSha256": "c684393aebf751b0570cfe13d20e0d8c29fd5d444dc7240696c5e1cce9c19add",
+  "questions": {
+    "1": {
+      "id": "e5fb1788eebf4454af724db1134864ee:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַשְׁלִימוּ אֶת הַמִּסְפָּרִים הַחֲסֵרִים עַל הַיָּשָׁר:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3 ; 6 ; 8"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/093c681ad933bdaff61bbed1fb324d669e6a8d0bf58b8e549c06911ee0c0ff45.png",
+          "sha256": "093c681ad933bdaff61bbed1fb324d669e6a8d0bf58b8e549c06911ee0c0ff45",
+          "displayWidthPx": 323,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "e5fb1788eebf4454af724db1134864ee:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "וְגַם כָּאן:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12 ; 15 ; 18"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b0981ec60b56d883073ef848cf8c63e660816e5e17aad1ac8fe93445f760f6e1.png",
+          "sha256": "b0981ec60b56d883073ef848cf8c63e660816e5e17aad1ac8fe93445f760f6e1",
+          "displayWidthPx": 325,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "3": {
+      "id": "e5fb1788eebf4454af724db1134864ee:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּר שֶׁבָּא אַחֲרָיו:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8 ; 10 ; 13 ; 16"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "הַמִּסְפָּר שֶׁבָּא אַחֲרָיו",
+          "הַמִּסְפָּר"
+        ],
+        "rows": [
+          [
+            "___",
+            "7"
+          ],
+          [
+            "___",
+            "9"
+          ],
+          [
+            "___",
+            "12"
+          ],
+          [
+            "___",
+            "15"
+          ]
+        ]
+      }
+    },
+    "4": {
+      "id": "e5fb1788eebf4454af724db1134864ee:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּר שֶׁבָּא לִפְנֵי:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 ; 9 ; 13 ; 18"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "הַמִּסְפָּר",
+          "הַמִּסְפָּר שֶׁבָּא לִפְנֵי"
+        ],
+        "rows": [
+          [
+            "5",
+            "___"
+          ],
+          [
+            "10",
+            "___"
+          ],
+          [
+            "14",
+            "___"
+          ],
+          [
+            "19",
+            "___"
+          ]
+        ]
+      }
+    },
+    "5": {
+      "id": "e5fb1788eebf4454af724db1134864ee:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כִּתְבוּ אֶת שְׁנֵי הַשְּׁכֵנִים שֶׁל כָּל מִסְפָּר:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8 , 10 ; 5 , 7 ; 12 , 14 ; 16 , 18"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "שֶׁבָּא אַחֲרָיו",
+          "הַמִּסְפָּר",
+          "שֶׁבָּא לִפְנֵי"
+        ],
+        "rows": [
+          [
+            "___",
+            "9",
+            "___"
+          ],
+          [
+            "___",
+            "6",
+            "___"
+          ],
+          [
+            "___",
+            "13",
+            "___"
+          ],
+          [
+            "___",
+            "17",
+            "___"
+          ]
+        ]
+      }
+    },
+    "6": {
+      "id": "e5fb1788eebf4454af724db1134864ee:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "כִּתְבוּ אֶת הַמִּסְפָּרִים מִן הַקָּטָן לַגָּדוֹל:\n4 , 1 , 7 , 2\n___ ___ ___ ___ ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1 , 2 , 4 , 7"
+        }
+      ]
+    },
+    "7": {
+      "id": "e5fb1788eebf4454af724db1134864ee:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "וְעַכְשָׁיו מִן הַגָּדוֹל לַקָּטָן:\n9 , 3 , 6 , 8\n___ ___ ___ ___ ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9 , 8 , 6 , 3"
+        }
+      ]
+    },
+    "8": {
+      "id": "e5fb1788eebf4454af724db1134864ee:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ שְׁתֵּי הַקְּבוּצוֹת וְהַקִיפוּ אֶת הַגְּדוֹלָה:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הַקְּבוּצָה עִם 9 כּוֹכָבִים (הַשֵּׁנִית מִשְּׂמֹאל)"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c84341558d3d835635883a06918460726af9d2a844a5ac28ffe0329ed14c8370.png",
+          "sha256": "c84341558d3d835635883a06918460726af9d2a844a5ac28ffe0329ed14c8370",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "9": {
+      "id": "e5fb1788eebf4454af724db1134864ee:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַקִיפוּ אֶת הַמִּסְפָּר הַגָּדוֹל בְּכָל תַּא:\n(הַקִיפוּ אֶת הַמִּסְפָּר הַגָּדוֹל בְּכָל תַּא)",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "8 ; 9 ; 6 ; 10"
+        }
+      ],
+      "table": {
+        "direction": "ltr",
+        "head": [
+          "8 ; 5",
+          "7 ; 9",
+          "4 ; 6",
+          "10 ; 9"
+        ],
+        "rows": []
+      }
+    },
+    "10": {
+      "id": "e5fb1788eebf4454af724db1134864ee:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ דָּנָה אוֹמֶרֶת: \"17 גָּדוֹל מִ-15\". הִסְתַּכְּלוּ עַל הַיָּשָׁר וְהַסְבִּירוּ לָמָּה הִיא\nצוֹדֶקֶת:",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (17 נמצא ימינה מ-15 על הישר)"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0e54e5977adc7357d06d8547d5d978893662b3b3ce93ed11855b756e7aabbb7a.png",
+          "sha256": "0e54e5977adc7357d06d8547d5d978893662b3b3ce93ed11855b756e7aabbb7a",
+          "displayWidthPx": 186,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "11": {
+      "id": "e5fb1788eebf4454af724db1134864ee:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ כִּתְבוּ אֶת הַמִּסְפָּר שֶׁנִּמְצָא בֵּין 12 לְ-14, וְאֶת הַמִּסְפָּר שֶׁנִּמְצָא בֵּין 6 לְ-8:\nבֵּין 12 לְ-14: ___ · בֵּין 6 לְ-8: ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "13 ; 7"
+        }
+      ]
+    },
+    "12": {
+      "id": "e5fb1788eebf4454af724db1134864ee:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַשְׁלִימוּ אֶת הַמִּסְפָּר הֶחָסֵר עַל הַיָּשָׁר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "75"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c2dde4ea6aa5c39b72be876fdcebf384c11e47f11721219e546115c951598a7f.png",
+          "sha256": "c2dde4ea6aa5c39b72be876fdcebf384c11e47f11721219e546115c951598a7f",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "e5fb1788eebf4454af724db1134864ee:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סַדְּרוּ מֵהַקָּטָן לַגָּדוֹל: 29; 7; 67",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7 ; 29 ; 67"
+        }
+      ]
+    },
+    "14": {
+      "id": "e5fb1788eebf4454af724db1134864ee:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַשְׁלִימוּ אֶת הַמִּסְפָּר הֶחָסֵר עַל הַיָּשָׁר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "51"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f7a48f01b4a195b65438a1f419ddb240e860f485e5b08ec854517f6fbfd0da17.png",
+          "sha256": "f7a48f01b4a195b65438a1f419ddb240e860f485e5b08ec854517f6fbfd0da17",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "e5fb1788eebf4454af724db1134864ee:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סַדְּרוּ מֵהַקָּטָן לַגָּדוֹל: 57; 6; 53",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "6 ; 53 ; 57"
+        }
+      ]
+    },
+    "16": {
+      "id": "e5fb1788eebf4454af724db1134864ee:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַשְׁלִימוּ אֶת הַמִּסְפָּר הֶחָסֵר עַל הַיָּשָׁר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "86"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/60e565dd12ccfdd3cdfdbb518fbc498b15610a83ec1ff7db5d54b02b900acf2f.png",
+          "sha256": "60e565dd12ccfdd3cdfdbb518fbc498b15610a83ec1ff7db5d54b02b900acf2f",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "e5fb1788eebf4454af724db1134864ee:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סַדְּרוּ מֵהַקָּטָן לַגָּדוֹל: 53; 65; 75",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "53 ; 65 ; 75"
+        }
+      ]
+    },
+    "18": {
+      "id": "e5fb1788eebf4454af724db1134864ee:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הַשְׁלִימוּ אֶת הַמִּסְפָּר הֶחָסֵר עַל הַיָּשָׁר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "34"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4496168125692e9cda99f99af22cba1b5002a06d2a8769dc7712b3ed1ac6e532.png",
+          "sha256": "4496168125692e9cda99f99af22cba1b5002a06d2a8769dc7712b3ed1ac6e532",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "e5fb1788eebf4454af724db1134864ee:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סַדְּרוּ מֵהַקָּטָן לַגָּדוֹל: 42; 12; 89",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12 ; 42 ; 89"
+        }
+      ]
+    },
+    "20": {
+      "id": "e5fb1788eebf4454af724db1134864ee:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אֵיזֶה מִסְפָּר חָסֵר עַל יְשַׁר הַמִּסְפָּרִים? הַסְבִּירוּ\nלְפִי הַשְּׁכֵנִים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "29"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/96ab347f7e4759dc9c6068419b512b47e81a9aaf9df9173da6b5c6e89521317a.png",
+          "sha256": "96ab347f7e4759dc9c6068419b512b47e81a9aaf9df9173da6b5c6e89521317a",
+          "displayWidthPx": 156,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "e5fb1788eebf4454af724db1134864ee:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "7"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438.png",
+          "sha256": "57ea3dd334a5b715a71e347af183fb24962e2418b9f3fd2fcbc30f58aef5d438",
+          "displayWidthPx": 274,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "e5fb1788eebf4454af724db1134864ee:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3.png",
+          "sha256": "bdad2e102c7a9bac8389c4258561160bda226e6e7e7b689d37b9fc90291fc3b3",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "e5fb1788eebf4454af724db1134864ee:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c.png",
+          "sha256": "980ecd82019c6819cd22a7337be397c127081b7d1bfdd756b30528e1bc77b24c",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "e5fb1788eebf4454af724db1134864ee:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "סדר שכנים והשוואה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 6 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f.png",
+          "sha256": "f24eb247984b8260f1eab26610eb946183fe2f6c149e36a33861981e4e7fb19f",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

@@ -107,7 +107,7 @@ function textRun(text, { bold = false, size = 24, direction = 'rtl' } = {}) {
 const titleEquation = /\b[A-Za-z]+ *= *[A-Za-z]+\b/g;
 // Match a complete range before ordinary number lists. A comma must
 // not attach the first endpoint of the next range to the preceding one.
-const worksheetToken = /\d+(?:\.\d+)?[%°]?–\d+(?:\.\d+)?[%°]?|\d+(?:\.\d+)?[%°]?(?:[,;] *\d+(?:\.\d+)?[%°]?(?!\d|\.\d|[%°]?–))*|\b[A-Z]+\b|[×+←□△]/gu;
+const worksheetToken = /\d+(?:\.\d+)?[%°]?–\d+(?:\.\d+)?[%°]?|\d+(?:\.\d+)?[%°]?(?:[,;] *\d+(?:\.\d+)?[%°]?(?!\d|\.\d|[%°]?–))*|\b(?:[A-Z]+|[a-z])\b|[×+←□△−=÷≤≥≠<>]/gu;
 
 // In worked examples a clause can be a verbal equality, possibly introduced
 // by "לפי". Keep the operands, operations and any marked value in one equation.
@@ -160,7 +160,9 @@ export function richXml(text, options = {}) {
   return chunks.map((s, i) => i % 2 ? mathXml(s, { size: options.mathSize }) : inlineText(s, options, i > 0)).join('');
 }
 
-function para(text, { heading = false, title = false, keep = false, pageBreak = false, literal = false, worksheetMath = false, example = false, direction = 'rtl', size } = {}) {
+// Exercise text, examples, tables and explanations all use native math,
+// including unmarked numbers in elementary worksheets.
+function para(text, { heading = false, title = false, keep = false, pageBreak = false, literal = false, worksheetMath = !heading && !title, example = false, direction = 'rtl', size } = {}) {
   const render = worksheetMath && example ? exampleXml : richXml;
   const fontSize = size ?? (title ? 36 : heading ? 28 : 24);
   const content = literal
@@ -173,7 +175,7 @@ function para(text, { heading = false, title = false, keep = false, pageBreak = 
   return `<w:p><w:pPr>${title ? '<w:pStyle w:val="Title"/>' : heading ? '<w:pStyle w:val="Heading1"/>' : ''}${keep || heading ? '<w:keepNext/>' : ''}<w:keepLines/>${pageBreak ? '<w:pageBreakBefore/>' : ''}${direction === 'ltr' ? '<w:bidi w:val="0"/>' : '<w:bidi/>'}<w:spacing w:before="${heading ? 180 : 0}" w:after="120" w:line="300" w:lineRule="auto"/><w:jc w:val="left"/>${size === undefined ? '' : `<w:rPr><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr>`}</w:pPr>${content}</w:p>`;
 }
 
-export function tableXml(table, { size, keepAfter = true, worksheetMath = false } = {}) {
+export function tableXml(table, { size, keepAfter = true, worksheetMath = true } = {}) {
   if (!table || !Array.isArray(table.head) || !Array.isArray(table.rows) || !table.head.length || table.head.length > 10) throw new Error('WORD_TABLE');
   const kind = table.kind === undefined ? 'data' : table.kind;
   if (!['data', 'vertical-arithmetic'].includes(kind)) throw new Error('WORD_TABLE_KIND');
@@ -338,11 +340,10 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
   const ids = new Set(), files = {}, images = [], body = [];
   body.push(para(title, { title: true }), para('שם התלמיד או התלמידה ____________________    תאריך ______________', { literal: true }));
   if (note) body.push(para(note, { literal: true }));
-  const isJunior = q => q.grade >= 7 && q.grade <= 9;
-  const appendContent = (part, seen, size, worksheetMath, keepAfter = true) => {
+  const appendContent = (part, seen, size, keepAfter = true) => {
     if (part.example) {
-      if (part.example.title) body.push(para(part.example.title, { keep: true, size, worksheetMath }));
-      for (const line of part.example.lines || []) body.push(para(line, { keep: true, size, worksheetMath, example: true }));
+      if (part.example.title) body.push(para(part.example.title, { keep: true, size }));
+      for (const line of part.example.lines || []) body.push(para(line, { keep: true, size, example: true }));
     }
     const figures = (part.figure ? [part.figure] : part.figures || []).filter(figure => {
       const key = figure.binding?.figureId || figure.url;
@@ -350,8 +351,8 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
       seen.add(key);
       return true;
     });
-    if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || figures.length > 0, size, worksheetMath }));
-    if (part.table) body.push(tableXml(part.table, { size, worksheetMath, keepAfter: keepAfter || figures.length > 0 }));
+    if (part.text) body.push(para(part.text, { keep: keepAfter || !!part.table || figures.length > 0, size }));
+    if (part.table) body.push(tableXml(part.table, { size, keepAfter: keepAfter || figures.length > 0 }));
     for (const [i, figure] of figures.entries()) {
       images.push({ figure, position: body.length, keepAfter: keepAfter || i < figures.length - 1 });
       body.push('');
@@ -364,26 +365,26 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     ids.add(q.id);
     const pdfId = String(q.id).split(':')[0];
     const canonical = sourceContexts.has(pdfId);
-    const worksheetMath = isJunior(q);
     const size = canonical && q.grade <= 2 ? 32 : undefined;
     if (sourceContexts.has(pdfId) && !instructedSources.has(pdfId)) {
       instructedSources.add(pdfId);
       body.push(para(['הנחיות', q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true, size }));
       const instructions = sourceContexts.get(pdfId).instructions.replace(/((?:ב|מ|ל)?שאלה\s+)(\d+)/g,
         (whole, prefix, n) => prefix + numbered.get(pdfId + ':' + Number(n)));
-      body.push(para(instructions, { keep: true, size }));
+      // These instructions also carry the renumbered question references.
+      body.push(para(instructions, { keep: true, size, worksheetMath: false }));
     }
     body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true, size }));
     for (const [n, note] of q.references) {
-      body.push(para('משאלה ' + n + ' בדף המקור — ' + note, { keep: true, size, worksheetMath }));
+      body.push(para('משאלה ' + n + ' בדף המקור — ' + note, { keep: true, size }));
     }
-    const seen = new Set(); appendContent(q, seen, size, worksheetMath);
+    const seen = new Set(); appendContent(q, seen, size);
     const figureQuestion = canonical && [q, ...q.items].some(part => part.figure);
     for (const [partIndex, part] of q.items.entries()) {
       const lines = canonical ? (part.answerLines ?? 0) : 0;
       const moreFigureItems = figureQuestion && partIndex < q.items.length - 1;
       if (pause) await pause();
-      appendContent({ ...part, text: part.label ? part.label + '. ' + part.text : part.text }, seen, size, worksheetMath,
+      appendContent({ ...part, text: part.label ? part.label + '. ' + part.text : part.text }, seen, size,
         !canonical || lines > 0 || moreFigureItems);
       if (canonical) for (let line = 0; line < lines; line++) {
         // Keep every declared writing line with this item, including text/table items.
@@ -400,7 +401,10 @@ async function buildTeacherDocx({ questions, title = 'דף עבודה במתמט
     for (let i = 0; i < questions.length; i++) {
       if (pause) await pause();
       const q = questions[i]; body.push(para([`שאלה ${i + 1}`, q.topic, showLevel ? q.levelLabel : '', q.editionLabel].filter(Boolean).join(' · '), { heading: true }));
-      for (const [index, part] of q.items.entries()) body.push(para((part.label ? part.label + '. ' : '') + part.answer, { keep: index < q.items.length - 1, worksheetMath: isJunior(q) }));
+      for (const [index, part] of q.items.entries()) {
+        if (part.answerTable) body.push(tableXml(part.answerTable));
+        body.push(para((part.label ? part.label + '. ' : '') + part.answer, { keep: index < q.items.length - 1 }));
+      }
     }
   }
   // Reserve positions and relationships in worksheet order; figure downloads
@@ -542,7 +546,7 @@ let cacheBytes = 0;
 
 export async function loadWordFigure(figure, signal = pageSignal) {
   checkAbort(signal);
-  const png = /^\/teachers\/word-figures\/([a-f0-9]{64})\.png$/.exec(figure.url);
+  const png = /^\/teachers\/word-figures\/(?:(?:elementary|factoring)\/)?([a-f0-9]{64})\.png$/.exec(figure.url);
   const jpeg = /^\/noam-ai\/section-figures\/([a-f0-9]{64})\.jpg$/.exec(figure.url);
   const svg = /^\/noam-ai\/native\/[A-Za-z0-9_-]+\/[abc]\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.svg$/.test(figure.url);
   if ((!svg && (png || jpeg)?.[1] !== figure.sha256) || !/^[a-f0-9]{64}$/.test(figure.sha256)) throw new Error('WORD_FIGURE_SOURCE');

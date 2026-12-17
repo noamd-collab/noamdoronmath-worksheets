@@ -1,0 +1,454 @@
+{
+  "sourceSha256": "49cc62ea3666b679c80566ee4814bf16cd5ccee0fd96e509e27663b81908f5b1",
+  "answerSourceSha256": "49cc62ea3666b679c80566ee4814bf16cd5ccee0fd96e509e27663b81908f5b1",
+  "questions": {
+    "1": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:1",
+      "q": 1,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו זוגות שלמים של בסיס וגובה היוצרים שטח $45$ סמ״ר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5a404dd8d4ec138fa924c73577848ac24ba4ec9133590a22c706751d5453cbc3.png",
+          "sha256": "5a404dd8d4ec138fa924c73577848ac24ba4ec9133590a22c706751d5453cbc3",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 90$; $2 x 45$; $3 x 30$; $5 x 18$; $6 x 15$; $9 x 10$; $10 x 9$; $15 x 6$"
+        }
+      ]
+    },
+    "2": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:2",
+      "q": 2,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו זוגות שלמים של בסיס וגובה היוצרים שטח $50$ סמ״ר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6d4d53728c0369d2911e754f3213b4bbc71451eff0f9e5065cc9ca9b44d47706.png",
+          "sha256": "6d4d53728c0369d2911e754f3213b4bbc71451eff0f9e5065cc9ca9b44d47706",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 100$; $2 x 50$; $4 x 25$; $5 x 20$; $10 x 10$; $20 x 5$; $25 x 4$; $50 x 2$"
+        }
+      ]
+    },
+    "3": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:3",
+      "q": 3,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו זוגות שלמים של בסיס וגובה היוצרים שטח $55$ סמ״ר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b11dff449d5172a7377723d32fe5a4e2a29c6268f31061378f023df775caccaf.png",
+          "sha256": "b11dff449d5172a7377723d32fe5a4e2a29c6268f31061378f023df775caccaf",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 110$; $2 x 55$; $5 x 22$; $10 x 11$; $11 x 10$; $22 x 5$; $55 x 2$; $110 x 1$"
+        }
+      ]
+    },
+    "4": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:4",
+      "q": 4,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מנו זוגות שלמים של בסיס וגובה היוצרים שטח $60$ סמ״ר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/54160d61c59bf6c5944d9f84e0a2edb40c0fe4e24a2332d1634daa5f296cf1da.png",
+          "sha256": "54160d61c59bf6c5944d9f84e0a2edb40c0fe4e24a2332d1634daa5f296cf1da",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 x 120$; $2 x 60$; $3 x 40$; $4 x 30$; $5 x 24$; $6 x 20$; $8 x 15$; $10 x 12$"
+        }
+      ]
+    },
+    "5": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:5",
+      "q": 5,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו שלושה משולשים שונים בעלי אותו בסיס, אותו גובה ואותו שטח.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5dd1afd0a00f543a6f90bab3c4a3ca3a2f01d35c4bd96faef59272b2c30c5795.png",
+          "sha256": "5dd1afd0a00f543a6f90bab3c4a3ca3a2f01d35c4bd96faef59272b2c30c5795",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "6": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:6",
+      "q": 6,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו שלושה משולשים שונים בעלי אותו בסיס, אותו גובה ואותו שטח.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/28ae1061966eda5c7929ceb03698100dad4088c22716d1d1d034292b1e983660.png",
+          "sha256": "28ae1061966eda5c7929ceb03698100dad4088c22716d1d1d034292b1e983660",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "7": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:7",
+      "q": 7,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו שלושה משולשים שונים בעלי אותו בסיס, אותו גובה ואותו שטח.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1dc75deaa7d7346ac4267ff913eaa45ea0dc381333b7818b6b3fef76a09d9ae1.png",
+          "sha256": "1dc75deaa7d7346ac4267ff913eaa45ea0dc381333b7818b6b3fef76a09d9ae1",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "8": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:8",
+      "q": 8,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ בנו שלושה משולשים שונים בעלי אותו בסיס, אותו גובה ואותו שטח.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "9": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:9",
+      "q": 9,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שטח משולש נשאר קבוע כאשר הבסיס מוכפל. מה חייב לקרות לגובה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/85337606a409598b8cf09b00b46ff41490ccbbfd3fc61a9dd7cf08a68baa40ab.png",
+          "sha256": "85337606a409598b8cf09b00b46ff41490ccbbfd3fc61a9dd7cf08a68baa40ab",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הגובה נחצה"
+        }
+      ]
+    },
+    "10": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:10",
+      "q": 10,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שטח משולש נשאר קבוע כאשר הבסיס מוכפל. מה חייב לקרות לגובה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3b29b9a4c9c85180afc09df82923473245ef7ba225900c4fe44343160cc9a14d.png",
+          "sha256": "3b29b9a4c9c85180afc09df82923473245ef7ba225900c4fe44343160cc9a14d",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הגובה נחצה"
+        }
+      ]
+    },
+    "11": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:11",
+      "q": 11,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שטח משולש נשאר קבוע כאשר הבסיס מוכפל. מה חייב לקרות לגובה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2e4826fb28dc43b0a3480af87a603e8ac83230be111a83334b5e9e95900a9819.png",
+          "sha256": "2e4826fb28dc43b0a3480af87a603e8ac83230be111a83334b5e9e95900a9819",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הגובה נחצה"
+        }
+      ]
+    },
+    "12": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:12",
+      "q": 12,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו בסיס וגובה שלמים לשטח $49$ סמ״ר, אם אפשר; אם לא, נמקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d5c4bbb96847fecbf8d8fb0630dc15dd0889431132c046565b29c4c4c28fbe60.png",
+          "sha256": "d5c4bbb96847fecbf8d8fb0630dc15dd0889431132c046565b29c4c4c28fbe60",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "13": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:13",
+      "q": 13,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מצאו בסיס וגובה שלמים לשטח $50$ סמ״ר, אם אפשר; אם לא, נמקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6037526798b40de1d7f9229c2fbcbad52386f921ed12893d99e5ca5cfae6e46e.png",
+          "sha256": "6037526798b40de1d7f9229c2fbcbad52386f921ed12893d99e5ca5cfae6e46e",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "14": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:14",
+      "q": 14,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ מצאו בסיס וגובה שלמים לשטח $51$ סמ״ר, אם אפשר; אם לא, נמקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית"
+        }
+      ]
+    },
+    "15": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:15",
+      "q": 15,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "האם שני משולשים שווי־שטח חייבים להיות בעלי אותו בסיס וגובה? נמקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c35fca5482bea0e86c1dd7d1cc57ad39fef1091a120eda33cccd38c5c0ef057a.png",
+          "sha256": "c35fca5482bea0e86c1dd7d1cc57ad39fef1091a120eda33cccd38c5c0ef057a",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; דוגמה נגדית"
+        }
+      ]
+    },
+    "16": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:16",
+      "q": 16,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "משולש ּומלבן חולקים אותו בסיס וגובה. מה יחס שטחיהם?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/65862c60763dd5af86399deeacec16d04367e2dfb6851051b3a612aa810589e6.png",
+          "sha256": "65862c60763dd5af86399deeacec16d04367e2dfb6851051b3a612aa810589e6",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שטח המשולש חצי משטח המלבן"
+        }
+      ]
+    },
+    "17": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:17",
+      "q": 17,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד הסיק מהיקף על שטח. בנו משולשים בעלי אותו היקף אך גבהים שונים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d290bc26a9f32c814cc3203cb11fba09176155fb3f5da83599a49663748090fa.png",
+          "sha256": "d290bc26a9f32c814cc3203cb11fba09176155fb3f5da83599a49663748090fa",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "18": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:18",
+      "q": 18,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תלמיד טען שהיקף גדול יותר מחייב שטח גדול יותר. בנו דוגמה נגדית במידות שלמות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "19": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:19",
+      "q": 19,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנו משולש שבו בחירת בסיס אחרת מקצרת את הגובה המתאים, אך השטח נשמר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c68f802beed9ccd7bde10eba477c40e63d347bfddbf8a27b4c64b87094655d81.png",
+          "sha256": "c68f802beed9ccd7bde10eba477c40e63d347bfddbf8a27b4c64b87094655d81",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ציור"
+        }
+      ]
+    },
+    "20": {
+      "id": "c3ef78e93744461bb897d2013e39bd68:20",
+      "q": 20,
+      "grade": 5,
+      "topic": "גובה במשולש חד־זווית וישר־זווית",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ נסחו כלל לבחירת בסיס וגובה המתאימים זה לזה בכל משולש.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

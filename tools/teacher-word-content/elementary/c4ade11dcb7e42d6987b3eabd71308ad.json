@@ -1,0 +1,390 @@
+{
+  "sourceSha256": "5aecf1053ecd07ac89d67328e322ba442df8299e495175a15c7fe6fdbc8759f3",
+  "answerSourceSha256": "5aecf1053ecd07ac89d67328e322ba442df8299e495175a15c7fe6fdbc8759f3",
+  "questions": {
+    "1": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "קריאת ישר — איזה שבר מסומן ב־$A$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/af7a7f00c1968ef6fd39f782adf9ba7e45e18c4ac5a1b9bcc54afbcfbbdb0fa6.png",
+          "sha256": "af7a7f00c1968ef6fd39f782adf9ba7e45e18c4ac5a1b9bcc54afbcfbbdb0fa6",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{6}$"
+        }
+      ]
+    },
+    "2": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סימון — איזה סימון חסר על הישר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/847b4f10d1b858432cf3e17628d01d6f814c7cad308faf4ef4f230de549682ee.png",
+          "sha256": "847b4f10d1b858432cf3e17628d01d6f814c7cad308faf4ef4f230de549682ee",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{6}$"
+        }
+      ]
+    },
+    "3": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "השוואה — השוו בעזרת ישר: $\\f{1}{6}$ __ $\\f{3}{6}$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2fd3dc43b0d9f395a5cb659f06ef872fb6c421674401b2bde1fe6f62e29aff4c.png",
+          "sha256": "2fd3dc43b0d9f395a5cb659f06ef872fb6c421674401b2bde1fe6f62e29aff4c",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$<$"
+        }
+      ]
+    },
+    "4": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ סדר — סדרו מן הקטן לגדול: $\\f{3}{6}$, $\\f{1}{6}$, $\\f{2}{6}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{6}; \\f{2}{6}; \\f{3}{6}$"
+        }
+      ]
+    },
+    "5": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מרחק — מה המרחק בין $0$ לבין הנקודה $A$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/52cdc6f90775326cfb4ee953422270fa781203e7b4694958ae44835fcae6aa41.png",
+          "sha256": "52cdc6f90775326cfb4ee953422270fa781203e7b4694958ae44835fcae6aa41",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{6}$"
+        }
+      ]
+    },
+    "6": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שבר שקול — כתבו שבר במכנה $12$ הנמצא באותה נקודה כמו $\\f{3}{6}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{6}{12}$"
+        }
+      ]
+    },
+    "7": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בין שברים — כתבו שבר אחד בין $\\f{1}{4}$ ל־$\\f{3}{4}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{4}$"
+        }
+      ]
+    },
+    "8": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מעל השלם — איזה מספר מסומן ב־$B$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f15a2bf180b943296f056cfb032c981f57a8233136044ed93acf6ca187973490.png",
+          "sha256": "f15a2bf180b943296f056cfb032c981f57a8233136044ed93acf6ca187973490",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 \\f{1}{6}$"
+        }
+      ]
+    },
+    "9": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "איתור טעות — תלמיד סימן שלוש רביעיות על הסימון השלישי בישר המחולק לחמישה חלקים. מה הטעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/abfcbe39be7aa058c3adcb77af03bcc1fdf3040a8b2270ad026cbbb20d004de7.png",
+          "sha256": "abfcbe39be7aa058c3adcb77af03bcc1fdf3040a8b2270ad026cbbb20d004de7",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הישר מחולק לחמישיות"
+        }
+      ]
+    },
+    "10": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בחירה — איזה שבר קרוב יותר ל־$1$: $\\f{3}{4}$ או $\\f{5}{8}$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{4}$"
+        }
+      ]
+    },
+    "11": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שני ייצוגים — סמנו במחשבה את חצי על ישר שמיניות וכתבו את הסימון.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f07a14ef829271a5f2189b87c07e367effda3da6327856a9b50b44b90502188c.png",
+          "sha256": "f07a14ef829271a5f2189b87c07e367effda3da6327856a9b50b44b90502188c",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{4}{8}$"
+        }
+      ]
+    },
+    "12": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ השוואת מכנים — השוו באמצעות נקודת חצי: $\\f{3}{8}$ __ $\\f{5}{12}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$<$"
+        }
+      ]
+    },
+    "13": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שבר חסר — כתבו שבר במכנה $12$ בין $\\f{1}{3}$ ל־$\\f{1}{2}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{5}{12}$"
+        }
+      ]
+    },
+    "14": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מרחק משלם — מה המרחק של $\\f{7}{8}$ מן השלם?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{8}$"
+        }
+      ]
+    },
+    "15": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שתי נקודות — קראו $A$ ו־$B$ ומצאו את המרחק.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8291592160d79a42d0405534e1bd3f2b3e08244710548789c619ff493119b4b1.png",
+          "sha256": "8291592160d79a42d0405534e1bd3f2b3e08244710548789c619ff493119b4b1",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{5}{10}$"
+        }
+      ]
+    },
+    "16": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "איתור טעות — תלמיד טען ש־$\\f{2}{3}$ קטן מ־$\\f{3}{5}$ כי $2 < 3$. בדקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "התלמיד טעה: $\\f{2}{3} = \\f{10}{15} > \\f{9}{15} = \\f{3}{5}$. כשיש מכנים שונים, אי אפשר להכריע לפי המונים בלבד."
+        }
+      ]
+    },
+    "17": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מעל $1$ — כתבו את $\\f{9}{6}$ כמספר שלם ושבר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1 \\f{3}{6}$"
+        }
+      ]
+    },
+    "18": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סדר מורכב — סדרו: $\\f{1}{2}$, $\\f{5}{8}$, $\\f{3}{4}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{1}{2}; \\f{5}{8}; \\f{3}{4}$"
+        }
+      ]
+    },
+    "19": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סימטריה בישר — איזה שבר רחוק מ־$\\f{1}{2}$ באותו מרחק כמו $\\f{1}{4}$? נמקו בקצרה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{4}$"
+        }
+      ]
+    },
+    "20": {
+      "id": "c4ade11dcb7e42d6987b3eabd71308ad:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "שברים על ישר והשוואה",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ נימוק — האם שני שברים שונים יכולים להיות באותה נקודה? נמקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן, בכתיבה שונה אך באותו ערך: למשל $\\f{1}{2} = \\f{2}{4}$. כל זוג שברים שקולים מתאים; שברים שערכיהם שונים אינם באותה נקודה."
+        }
+      ]
+    }
+  }
+}

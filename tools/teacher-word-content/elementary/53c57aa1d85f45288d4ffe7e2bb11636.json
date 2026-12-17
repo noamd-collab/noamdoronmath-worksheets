@@ -1,0 +1,440 @@
+{
+  "sourceSha256": "1720f7857c2f47b4ce062b613c5854bf1204b0771e60f89359a5533f49f5fa9b",
+  "answerSourceSha256": "1720f7857c2f47b4ce062b613c5854bf1204b0771e60f89359a5533f49f5fa9b",
+  "questions": {
+    "1": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חילוק — חשבו: $128 : 4 =$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$4$",
+            "$128$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$32$"
+        }
+      ]
+    },
+    "2": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חילוק — חשבו: $245 : 5 =$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$5$",
+            "$245$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$49$"
+        }
+      ]
+    },
+    "3": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חילוק — חשבו: $372 : 6 =$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$6$",
+            "$372$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$62$"
+        }
+      ]
+    },
+    "4": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ חילוק — חשבו: $515 : 8 =$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$8$",
+            "$515$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$64$; שארית $3$"
+        }
+      ]
+    },
+    "5": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חילוק — חשבו: $704 : 9 =$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$9$",
+            "$704$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$78$; שארית $2$"
+        }
+      ]
+    },
+    "6": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חילוק ארוך — קראו את המחולק והמחלק מן המבנה וחשבו.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$7$",
+            "$987$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$141$"
+        }
+      ]
+    },
+    "7": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדיקה — בדקו את $425 : 6 = 70$, שארית $5$ בעזרת כפל וחיבור.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נכון"
+        }
+      ]
+    },
+    "8": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "משמעות שארית — מחלקים $53$ פריטים לקבוצות של $8$. כמה קבוצות מלאות וכמה נשארים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/de7d9cc2c7dabc3c042f95fa18288bc947d8cab46bcc91d5c304c7a7a0e30091.png",
+          "sha256": "de7d9cc2c7dabc3c042f95fa18288bc947d8cab46bcc91d5c304c7a7a0e30091",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$ קבוצות; שארית $5$"
+        }
+      ]
+    },
+    "9": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איתור טעות — תלמיד כתב $47 : 6 = 8$, שארית $1$. תקנו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$; שארית $5$"
+        }
+      ]
+    },
+    "10": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "טבלה — קראו את מספר הפריטים וגודל הקבוצה מן הטבלה וחלקו.",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "בקבוצה",
+          "פריטים"
+        ],
+        "rows": [
+          [
+            "$8$",
+            "$195$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$; שארית $3$"
+        }
+      ]
+    },
+    "11": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרגול — חשבו: $360 : 9 =$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$"
+        }
+      ]
+    },
+    "12": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ תרגול — חשבו: $432 : 8 =$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$54$"
+        }
+      ]
+    },
+    "13": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרגול — חשבו: $625 : 5 =$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$125$"
+        }
+      ]
+    },
+    "14": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרגול — חשבו: $1,204 : 4 =$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$301$"
+        }
+      ]
+    },
+    "15": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "גורם חסר — השלימו: $7 x ____ = 294$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$42$"
+        }
+      ]
+    },
+    "16": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אריזה — יש $125$ עוגיות; בכל שקית $6$. כמה שקיות מלאות וכמה עוגיות נשארות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$20$; שארית $5$"
+        }
+      ]
+    },
+    "17": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בחירה — איזו תשובה אפשרית ל־$100 : 9$: $11$ שארית $1$; $12$ שארית $2$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$11$; שארית $1$"
+        }
+      ]
+    },
+    "18": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדיקת שארית — האם יכולה להיות שארית $7$ בחילוק ב־$7$?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "19": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "תרשים קבוצות — קראו את מספר הקבוצות והפריטים בכל קבוצה; מצאו את הסך.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4d449a3519fc5efb237c967ae1d7d8641fce488ded9b3ad225c2e188c138b5b7.png",
+          "sha256": "4d449a3519fc5efb237c967ae1d7d8641fce488ded9b3ad225c2e188c138b5b7",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$42$"
+        }
+      ]
+    },
+    "20": {
+      "id": "53c57aa1d85f45288d4ffe7e2bb11636:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "חילוק ארוך ושארית",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ הסבר — הסבירו מדוע השארית קטנה מן המחלק.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

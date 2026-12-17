@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "eb6c22b10ca6b9a862b9afdae5b3c29a815ff81ca023abaa9c515f3ed21ede2a",
+  "answerSourceSha256": "eb6c22b10ca6b9a862b9afdae5b3c29a815ff81ca023abaa9c515f3ed21ede2a",
+  "questions": {
+    "1": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "קראו מן הרשת את $45%$ מתוך $100$, ואחר כך מצאו אותו אחוז מתוך $200$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3fa5cd88e4cab23eac53e6ef49fa00c2377329c56d77f594d59135f7b8ce0026.png",
+          "sha256": "3fa5cd88e4cab23eac53e6ef49fa00c2377329c56d77f594d59135f7b8ce0026",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$45$; $90$"
+        }
+      ]
+    },
+    "2": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מצאו $35%$ מתוך $240$ בשתי דרכים.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$84$"
+        }
+      ]
+    },
+    "3": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בקבוצה $80$ תלמידים. $37.5%$ בחרו בסדנה. כמה תלמידים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$30$ תלמידים"
+        }
+      ]
+    },
+    "4": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מוצר עולה $360$ ₪. ההנחה $15%$. מצאו את סכום ההנחה ואת המחיר לאחריה.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$₪ 54$; $₪ 306$"
+        }
+      ]
+    },
+    "5": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מכל מכיל $120$ ליטר. $35%$ נשפכו. כמה נשאר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$78$ ליטר"
+        }
+      ]
+    },
+    "6": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "חולצה הוזלה ב־$25%$ ואז התייקרה ב־$25%$. מיה טענה שהמחיר חזר. בדקו $200$ ₪.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; $200 → 150 → 187.5$ ₪"
+        }
+      ]
+    },
+    "7": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "היעזרו ברשת כדי לפרק $25%$ ל־$20%$ ועוד $5%$ ולחשב $25%$ מ־$160$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7eaf0edb33bd406cca96d006a26f5acb763b04ab4e87b99a2777656647d56d75.png",
+          "sha256": "7eaf0edb33bd406cca96d006a26f5acb763b04ab4e87b99a2777656647d56d75",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$"
+        }
+      ]
+    },
+    "8": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ מצאו $5%$, $15%$ ו־$35%$ מ־$260$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$13$; $39$; $91$"
+        }
+      ]
+    },
+    "9": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בספר $480$ עמודים. דנה קראה $62.5%$. כמה נשארו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$180$ עמודים"
+        }
+      ]
+    },
+    "10": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "במבחן $80$ שאלות. $85%$ נכונות ו־$5%$ לא נענו. כמה שגויות?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$"
+        }
+      ]
+    },
+    "11": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שתלו $360$ עצים; $45%$ עצי פרי. מתוכם שליש תפוחים. כמה עצי תפוח?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$54$"
+        }
+      ]
+    },
+    "12": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מצאו $150%$ מ־$240$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$360$"
+        }
+      ]
+    },
+    "13": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הרשת מייצגת $60%$ מכמות של $420$. מצאו את החלק הצבוע והחלק הלא־צבוע.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/85e3181a154902faa2dd98779d9c375bd8e477e4cb0ab6ca9c8e4a11c8d893bd.png",
+          "sha256": "85e3181a154902faa2dd98779d9c375bd8e477e4cb0ab6ca9c8e4a11c8d893bd",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$252$; $168$"
+        }
+      ]
+    },
+    "14": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ צברו $800$ נקודות וקיבלו תוספת $17.5%$. מה הניקוד החדש?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$940$"
+        }
+      ]
+    },
+    "15": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "נועה אמרה ש־$50%$ מ־$600$ הם $150$. תקנו את החישוב והסבירו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$50%$ הם חצי; $300$"
+        }
+      ]
+    },
+    "16": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "משכורת $4,800$ ₪ עולה ב־$7.5%$. מה המשכורת החדשה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5,160$ ₪"
+        }
+      ]
+    },
+    "17": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אירוע הוזמן ל־$360$ אנשים; $82.5%$ הגיעו. כמה לא הגיעו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$63$"
+        }
+      ]
+    },
+    "18": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "היעזרו ברשת כדי למצוא $75%$ מ־$320$ בשתי דרכים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4b422c71caa16562f40d06ed181381aaf1bf9f207f7ef47cf2d7597c6183e5db.png",
+          "sha256": "4b422c71caa16562f40d06ed181381aaf1bf9f207f7ef47cf2d7597c6183e5db",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$240$; נימוק"
+        }
+      ]
+    },
+    "19": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בדקו אם $35%$ מ־$80$ שווים ל־$80%$ מ־$35$ והסבירו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן; $28$"
+        }
+      ]
+    },
+    "20": {
+      "id": "3b2a86c6eda04c9f8306847cf8b3a1b5:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "אחוז כחלק מכמות",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ הציגו שתי דרכים נכונות לחישוב $50%$ מ־$600$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$300$; שתי דרכים"
+        }
+      ]
+    }
+  }
+}

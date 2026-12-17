@@ -328,7 +328,16 @@ test('every teacher tool route asks for paid access; none opens on a Google acco
   }
   // A new route under these folders must be classified here before it ships.
   assert.match(read('middleware.ts'), /if \(gameEntry\) return withPaidGameAccess\(/);
-  const known = new Set([...tools, 'pages/teachers/games.astro', 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
+  // These public, digest-addressed PNGs previously came directly from public/.
+  // Only the existing image path can use the pack responder. Further routes in
+  // this directory must be classified explicitly, like any other teacher tool.
+  const figures = 'pages/teachers/word-figures';
+  assert.deepEqual(readdirSync(new URL('../src/' + figures, import.meta.url)), ['[...asset].ts']);
+  const imageRoute = read(figures + '/[...asset].ts');
+  assert.match(imageRoute, /createWordFigureResponder\(packs\)/);
+  assert.match(imageRoute, /export const GET: APIRoute = .*respond\(params\.asset, request\)/);
+  assert.doesNotMatch(imageRoute, /teacherWordQuestions|teacher-word-content|openTeacherFile|export const (?:POST|ALL)/);
+  const known = new Set([...tools, figures, 'pages/teachers/games.astro', 'pages/teachers/login.astro', 'pages/teachers/index.html.ts',
     'pages/api/teacherSession.ts', 'pages/api/teacherGeneration.ts', 'pages/api/teacherSubscriptionCancel.ts']);
   const found = [
     ...readdirSync(new URL('../src/pages/teachers', import.meta.url)).map((name) => 'pages/teachers/' + name),

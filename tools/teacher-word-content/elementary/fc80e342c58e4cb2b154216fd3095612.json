@@ -1,0 +1,406 @@
+{
+  "sourceSha256": "7eb08a44cb8f03e7c4fc993876b39cfb61caafde7549c6d3c9f192aa4aaf292d",
+  "answerSourceSha256": "7eb08a44cb8f03e7c4fc993876b39cfb61caafde7549c6d3c9f192aa4aaf292d",
+  "questions": {
+    "1": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:1",
+      "q": 1,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bd4affe1ed6ae3487056d8302f339c00f7ed77c5565afc85e8e7d87249333caf.png",
+          "sha256": "bd4affe1ed6ae3487056d8302f339c00f7ed77c5565afc85e8e7d87249333caf",
+          "displayWidthPx": 214,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 x 3 + 3 x 4 = 21$."
+        }
+      ]
+    },
+    "2": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:2",
+      "q": 2,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a9a8a0fac93492e02e991d0ae7e506f48dc8c16b8545aa5334f878a05afb3439.png",
+          "sha256": "a9a8a0fac93492e02e991d0ae7e506f48dc8c16b8545aa5334f878a05afb3439",
+          "displayWidthPx": 48,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 x 1 + 8 x 1 = 16$."
+        }
+      ]
+    },
+    "3": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:3",
+      "q": 3,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3deb6446b992ee466bd21cb26d6e2145c63b63e61c470e2d96554fef65b4903f.png",
+          "sha256": "3deb6446b992ee466bd21cb26d6e2145c63b63e61c470e2d96554fef65b4903f",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7 x 3 + 7 x 4 = 49$."
+        }
+      ]
+    },
+    "4": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:4",
+      "q": 4,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/95638265240b6b34daa07dac12fe03abad8036a555d0f69883e9e31dd48bd8e9.png",
+          "sha256": "95638265240b6b34daa07dac12fe03abad8036a555d0f69883e9e31dd48bd8e9",
+          "displayWidthPx": 177,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 x 3 + 4 x 4 = 28$."
+        }
+      ]
+    },
+    "5": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:5",
+      "q": 5,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d72d03070e9e6ab1bf9b168709187517fa4c6edca432235d84114488bcb35fbf.png",
+          "sha256": "d72d03070e9e6ab1bf9b168709187517fa4c6edca432235d84114488bcb35fbf",
+          "displayWidthPx": 48,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 x 1 + 8 x 2 = 24$."
+        }
+      ]
+    },
+    "6": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:6",
+      "q": 6,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2d482549d947f501d15c3c5f568975230a6da12b1a4d36979c4484866e7a7660.png",
+          "sha256": "2d482549d947f501d15c3c5f568975230a6da12b1a4d36979c4484866e7a7660",
+          "displayWidthPx": 202,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 x 4 + 4 x 4 = 32$."
+        }
+      ]
+    },
+    "7": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:7",
+      "q": 7,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/fc7aa8c987cbd7abf335fd59458b9d9960a573ccd5e5aa3ef4400b5f68785f9e.png",
+          "sha256": "fc7aa8c987cbd7abf335fd59458b9d9960a573ccd5e5aa3ef4400b5f68785f9e",
+          "displayWidthPx": 65,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 x 1 + 5 x 2 = 15$."
+        }
+      ]
+    },
+    "8": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:8",
+      "q": 8,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3f55a5a6a073a50270392925cafc136ccaa88e5252ae99b893c1362e6101fb02.png",
+          "sha256": "3f55a5a6a073a50270392925cafc136ccaa88e5252ae99b893c1362e6101fb02",
+          "displayWidthPx": 50,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 x 1 + 4 x 1 = 8$."
+        }
+      ]
+    },
+    "9": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:9",
+      "q": 9,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a3b82d113c872b3eae35d07b6f0a42b8a3cd1fcee97e34a8ef1f43477c4c9a03.png",
+          "sha256": "a3b82d113c872b3eae35d07b6f0a42b8a3cd1fcee97e34a8ef1f43477c4c9a03",
+          "displayWidthPx": 151,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 x 3 + 5 x 4 = 35$."
+        }
+      ]
+    },
+    "10": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:10",
+      "q": 10,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "פרקו את המערך לשני מלבנים, כתבו שני מכפלות וחברו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b37b5d2935c82398518fd20f6cb46c4579f0ffc174d67bfb435b4be0aceebbbd.png",
+          "sha256": "b37b5d2935c82398518fd20f6cb46c4579f0ffc174d67bfb435b4be0aceebbbd",
+          "displayWidthPx": 151,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6 x 4 + 6 x 4 = 48$."
+        }
+      ]
+    },
+    "11": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:11",
+      "q": 11,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חשבו בדרך מקוצרת: $7 x 9 + 7 x 5$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$98$"
+        }
+      ]
+    },
+    "12": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:12",
+      "q": 12,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חשבו בדרך מקוצרת: $6 x 9 + 6 x 4$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$78$"
+        }
+      ]
+    },
+    "13": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:13",
+      "q": 13,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ חשבו בדרך מקוצרת: $5 x 2 + 5 x 2$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$20$"
+        }
+      ]
+    },
+    "14": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:14",
+      "q": 14,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חשבו בדרך מקוצרת: $6 x 8 + 6 x 3$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$66$"
+        }
+      ]
+    },
+    "15": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:15",
+      "q": 15,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חשבו בדרך מקוצרת: $2 x 5 + 2 x 4$",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$18$"
+        }
+      ]
+    },
+    "16": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:16",
+      "q": 16,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "רוני אמרה שכפל תמיד מגדיל. בדקו בעזרת שבע כפול אחד.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7 x 1 = 7$; לכן הכפל לא תמיד מגדיל."
+        }
+      ]
+    },
+    "17": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:17",
+      "q": 17,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כתבו שתי דרכים שונות לחשב $9 x 8$ בלי לוח כפל מלא.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$9 x 4 + 9 x 4 = 72; 10 x 8 − 8 = 72$."
+        }
+      ]
+    },
+    "18": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:18",
+      "q": 18,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כתבו שתי דרכים שונות לחשב $5 x 8$ בלי לוח כפל מלא.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$5 x 4 + 5 x 4 = 40; 10 x 4 = 40$."
+        }
+      ]
+    },
+    "19": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:19",
+      "q": 19,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "כתבו שתי דרכים שונות לחשב $6 x 2$ בלי לוח כפל מלא.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$3 x 2 + 3 x 2 = 12; 5 x 2 + 1 x 2 = 12$."
+        }
+      ]
+    },
+    "20": {
+      "id": "fc80e342c58e4cb2b154216fd3095612:20",
+      "q": 20,
+      "grade": 3,
+      "topic": "כפל עובדות ומבנים",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ יובל כתב $18$ בתיבה: $6 x 4 = □ + 0$. תקנו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "בתיבה $24$; שני האגפים שווים."
+        }
+      ]
+    }
+  }
+}

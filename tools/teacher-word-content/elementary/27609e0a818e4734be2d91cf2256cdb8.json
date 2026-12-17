@@ -1,0 +1,554 @@
+{
+  "sourceSha256": "6c5bc376479033ed94b93e16fc6f7d3c68e42872cf5bc919331945cb6b2d5bde",
+  "answerSourceSha256": "6c5bc376479033ed94b93e16fc6f7d3c68e42872cf5bc919331945cb6b2d5bde",
+  "questions": {
+    "1": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:1",
+      "grade": 1,
+      "q": 1,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה פַּס אָרוֹךְ יוֹתֵר? הַקּיפוּ:\nהָעֶלְיוֹן · הָאֶמְצָעִי · הַתַּחְתּוֹן",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "הָעֶלְיוֹן (7 יְחִידוֹת)"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/eaf4d77c6876dd2f8a3c325641a5ab0335d13bb4770b7db2f636cba083f0e0f4.png",
+          "sha256": "eaf4d77c6876dd2f8a3c325641a5ab0335d13bb4770b7db2f636cba083f0e0f4",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/df2be67be2b0a8639f2e887745167dbc6c4ef492fb5bb4d489695df3a3e0b966.png",
+          "sha256": "df2be67be2b0a8639f2e887745167dbc6c4ef492fb5bb4d489695df3a3e0b966",
+          "displayWidthPx": 144,
+          "alt": "איור מתוך השאלה"
+        },
+        {
+          "url": "/teachers/word-figures/elementary/87470af83a464eb743dd59350c5af3ca1140e3b9724f134a715347f62541ebe4.png",
+          "sha256": "87470af83a464eb743dd59350c5af3ca1140e3b9724f134a715347f62541ebe4",
+          "displayWidthPx": 172,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "2": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:2",
+      "grade": 1,
+      "q": 2,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אַרְבָּעָה חֲבָלִים: 4,9,6,12 יְחִידוֹת. כִּתְבוּ מִן הָאָרוֹךְ לַקָּצָר:\n___ ___ ___ ___",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "12 ; 9 ; 6 ; 4"
+        }
+      ]
+    },
+    "3": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:3",
+      "grade": 1,
+      "q": 3,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "כַּמָה יְחִידוֹת אָרְכָה שֶׁל הַמִּסְרָקָה?\n___ יְחִידוֹת",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/009f110b2a22bc17914f89dedd51b70bb457a5f7b5f2eadd215cb25b0f8a6abc.png",
+          "sha256": "009f110b2a22bc17914f89dedd51b70bb457a5f7b5f2eadd215cb25b0f8a6abc",
+          "displayWidthPx": 332,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "4": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:4",
+      "grade": 1,
+      "q": 4,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "הַשְׁלִימוּ אֶת הַטַּבְלָה וְעָנוּ: הַחֶבֶל: 11 יְחִידוֹת. הַסְּרָגֶל הַקָּטָן: 7 יְחִידוֹת. מָה\nאָרוֹךְ יוֹתֵר וּבְכַמָּה?\nאָרוֹךְ יוֹתֵר: ___ · בְּ- ___ יְחִידוֹת",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "11; 7; 4 — הַחֶבֶל אָרוֹךְ בְּ-4 יְחִידוֹת"
+        }
+      ]
+    },
+    "5": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:5",
+      "grade": 1,
+      "q": 5,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "וְכָאן ־ כַּמָה יְחִידוֹת?\n___ יְחִידוֹת",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dc12ba58dbc7a58e3fcc6d4d84b8bde71edbf9ec3e2e9811e1ad86862efe255e.png",
+          "sha256": "dc12ba58dbc7a58e3fcc6d4d84b8bde71edbf9ec3e2e9811e1ad86862efe255e",
+          "displayWidthPx": 223,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "6": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:6",
+      "grade": 1,
+      "q": 6,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ אוֹתוֹ שֻׁלְחָן מִדְּדוּ פַּעַמַּיִם: עִם יְחִידוֹת גְּדוֹלוֹת יָצָא 4, וְעִם יְחִידוֹת קְטַנּוֹת\nיָצָא 8. שְׁנֵיהֶם צָדְקוּ! אֵיךְ זֶה יִכָּלֵל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (יחידה גדולה פחות יחידות)"
+        }
+      ]
+    },
+    "7": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:7",
+      "grade": 1,
+      "q": 7,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ שִׁירָה הִתְחִילָה לִמְדֹּד אֶת הָעִפָּרוֹן לּא מִן הַקָּצֶה שֶׁלּוֹ, וְיָצָא לָהּ מִסְפָּר קָטָן\nמִדַּי. מָה הַטָּעוּת?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (מתחילים בדיוק מהקצה)"
+        }
+      ]
+    },
+    "8": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:8",
+      "grade": 1,
+      "q": 8,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "נַחֲשׁוּ תְּחִילָה: כַּמָה יְחִידוֹת לְדַעְתְּכֶם אֹרֶךְ הַמִּחְבֶּרֶת? אַחַר כָּךְ מִדְּדוּ בֶּאֱמֶת\nוְכִתְבוּ אֶת שְׁנֵי הַמִּסְפָּרִים:\nנִיחוּשׁ: ___ · מְדִידָה: ___ יְחִידוֹת",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק (השוואת ניחוש למדידה)"
+        }
+      ]
+    },
+    "9": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:9",
+      "grade": 1,
+      "q": 9,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה קַו הוּא הָאָרֹךְ בְּיוֹתֵר? כִּתְבוּ אֶת מִסְפַּר\nהַקַּו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4f30b4b4a0fc34dadbb18ef8f5d79e894ed8cb5a03d9d8c8b345795feb943db3.png",
+          "sha256": "4f30b4b4a0fc34dadbb18ef8f5d79e894ed8cb5a03d9d8c8b345795feb943db3",
+          "displayWidthPx": 106,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "10": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:10",
+      "grade": 1,
+      "q": 10,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מַה אֹרֶךְ הַפַּס שֶׁמֵּעַל הַסַּרְגֵּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יְחִידוֹת 9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ff3ac8013c55fb68e449776b0c7e16aaa6c11ab7fee170d5387266a210f478ea.png",
+          "sha256": "ff3ac8013c55fb68e449776b0c7e16aaa6c11ab7fee170d5387266a210f478ea",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "11": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:11",
+      "grade": 1,
+      "q": 11,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה קַו הוּא הָאָרֹךְ בְּיוֹתֵר? כִּתְבוּ אֶת מִסְפַּר\nהַקַּו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "2"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a00d93d55959c3ac361426c691de4b543531028387d5f9a46ef7c1ae87a35882.png",
+          "sha256": "a00d93d55959c3ac361426c691de4b543531028387d5f9a46ef7c1ae87a35882",
+          "displayWidthPx": 106,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "12": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:12",
+      "grade": 1,
+      "q": 12,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מַה אֹרֶךְ הַפַּס שֶׁמֵּעַל הַסַּרְגֵּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יְחִידוֹת 9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7f32dd797f4199004bcc0c7305e9e7a6b5b789e9b4a3df836aeaa3a80bfda165.png",
+          "sha256": "7f32dd797f4199004bcc0c7305e9e7a6b5b789e9b4a3df836aeaa3a80bfda165",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "13": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:13",
+      "grade": 1,
+      "q": 13,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה קַו הוּא הָאָרֹךְ בְּיוֹתֵר? כִּתְבוּ אֶת מִסְפַּר\nהַקַּו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e9cebaf681629623b686b58cf3ee44041d7a51b0307f84ba4bc5160c4916a289.png",
+          "sha256": "e9cebaf681629623b686b58cf3ee44041d7a51b0307f84ba4bc5160c4916a289",
+          "displayWidthPx": 106,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "14": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:14",
+      "grade": 1,
+      "q": 14,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מַה אֹרֶךְ הַפַּס שֶׁמֵּעַל הַסַּרְגֵּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יְחִידוֹת 3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/cbd144db016a77302cd80082391d0fb79ee841f9f91257abad2fc19f39a63403.png",
+          "sha256": "cbd144db016a77302cd80082391d0fb79ee841f9f91257abad2fc19f39a63403",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "15": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:15",
+      "grade": 1,
+      "q": 15,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה קַו הוּא הָאָרֹךְ בְּיוֹתֵר? כִּתְבוּ אֶת מִסְפַּר\nהַקַּו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "1"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3189fe95ee43609d699f2cde220a5014c8ae3ba9a097c3ca23e23e0df8b837ff.png",
+          "sha256": "3189fe95ee43609d699f2cde220a5014c8ae3ba9a097c3ca23e23e0df8b837ff",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "16": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:16",
+      "grade": 1,
+      "q": 16,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מַה אֹרֶךְ הַפַּס שֶׁמֵּעַל הַסַּרְגֵּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יְחִידוֹת 8"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/53a807fdda04aab52601c1f30ff96b65542b5d6e756551c142003742fcbb708f.png",
+          "sha256": "53a807fdda04aab52601c1f30ff96b65542b5d6e756551c142003742fcbb708f",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "17": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:17",
+      "grade": 1,
+      "q": 17,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה קַו הוּא הָאָרֹךְ בְּיוֹתֵר? כִּתְבוּ אֶת מִסְפַּר\nהַקַּו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/7aab30c924eb600e69d0c65810f70a4def5cd28ea8b393070d6fb9c5f13202b1.png",
+          "sha256": "7aab30c924eb600e69d0c65810f70a4def5cd28ea8b393070d6fb9c5f13202b1",
+          "displayWidthPx": 118,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "18": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:18",
+      "grade": 1,
+      "q": 18,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מַה אֹרֶךְ הַפַּס שֶׁמֵּעַל הַסַּרְגֵּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יְחִידוֹת 5"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/20bd569ba4ea299d83eae2c80a76049e4d665fac2a84a16b42788c5f3dfeae24.png",
+          "sha256": "20bd569ba4ea299d83eae2c80a76049e4d665fac2a84a16b42788c5f3dfeae24",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "19": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:19",
+      "grade": 1,
+      "q": 19,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "אֵיזֶה קַו הוּא הָאָרֹךְ בְּיוֹתֵר? כִּתְבוּ אֶת מִסְפַּר\nהַקַּו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d55ab281e9700e482c62a6e22526630bc7c5ded6104db863698cbc32b93a2320.png",
+          "sha256": "d55ab281e9700e482c62a6e22526630bc7c5ded6104db863698cbc32b93a2320",
+          "displayWidthPx": 130,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "20": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:20",
+      "grade": 1,
+      "q": 20,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צַיְּרוּ מֵעַל הַסַּרְגֵּל קַו בְּאֹרֶךְ 9 יְחִידוֹת. כִּתְבוּ\nאֵיךְ וִדַּאתֶּם אֶת הָאֹרֶךְ.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "צִיּוּר"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/84b167e8b1f0762e91ce6d7c99141602afd7ebd1c045fc4e63a04a34f0233717.png",
+          "sha256": "84b167e8b1f0762e91ce6d7c99141602afd7ebd1c045fc4e63a04a34f0233717",
+          "displayWidthPx": 141,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "21": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:21",
+      "grade": 1,
+      "q": 21,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "סִפְרוּ אֶת שְׁתֵּי הַקְּבוּצוֹת. כַּמָּה פְּרִיטִים\nיֵשׁ בְּסַךְ הַכֹּל?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "9"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5392b812e69159aaf3a6fd7aab938377f757ca52cfc14ba71d1298d4da132e76.png",
+          "sha256": "5392b812e69159aaf3a6fd7aab938377f757ca52cfc14ba71d1298d4da132e76",
+          "displayWidthPx": 315,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "22": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:22",
+      "grade": 1,
+      "q": 22,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "יוּבַל כָּתַב $5 + 3 = 8 + 2$ כִּי ״אַחֲרֵי סִימַן\nהַשִּׁוְיוֹן כּוֹתְבִים אֶת הַתּוֹצָאָה״. הַאִם\nצָדַק? הַשְׁלִימוּ: $5 + 3 = ___ + 2$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לֹא. הַטָּעוּת: סִימַן הַשִּׁוְיוֹן נִקְרָא ״עַכְשָׁו חַשֵּׁב״; הוּא מַשְׁוֶה אֲגַפִּים. הַמִּסְפָּר: 6"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/3fc0e53055813f551085c3917b8ef9d4370b646b7809252dd2a8de35b8737432.png",
+          "sha256": "3fc0e53055813f551085c3917b8ef9d4370b646b7809252dd2a8de35b8737432",
+          "displayWidthPx": 297,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "23": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:23",
+      "grade": 1,
+      "q": 23,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "לִיאָם סָפַר 5 סִימּוּנִים וְאָמַר שֶׁיֵּשׁ 5\nקְפִיצוֹת. סִפְרוּ אֶת הַמִּרְוָחִים. כַּמָּה\nקְפִיצוֹת יֵשׁ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "4 קְפִיצוֹת. הַטָּעוּת: סְפִירַת סִימּוּנִים בִּמְקוֹם מִרְוָחִים."
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/504a094af7eae12c38fe7d9c608ef0e17e931c72ea9da3c1cef0c459a85c10f5.png",
+          "sha256": "504a094af7eae12c38fe7d9c608ef0e17e931c72ea9da3c1cef0c459a85c10f5",
+          "displayWidthPx": 200,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    },
+    "24": {
+      "id": "27609e0a818e4734be2d91cf2256cdb8:24",
+      "grade": 1,
+      "q": 24,
+      "topic": "מודדים ומשווים אורך",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "בַּמִּסְגֶּרֶת יֵשׁ 7 עִגּוּלִים. כַּמָּה עוֹד צָרִיךְ\nכְּדֵי לְהַגִּיעַ ל־10?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "3"
+        }
+      ],
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d501d992edb784c77873bdc4342df4ccbe2626d91ef899c5e0229aa3f9b87374.png",
+          "sha256": "d501d992edb784c77873bdc4342df4ccbe2626d91ef899c5e0229aa3f9b87374",
+          "displayWidthPx": 187,
+          "alt": "איור מתוך השאלה"
+        }
+      ]
+    }
+  }
+}

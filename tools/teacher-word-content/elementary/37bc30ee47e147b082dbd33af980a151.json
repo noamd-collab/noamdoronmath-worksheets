@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "b8186bd351c059cf3c61a5d5ff134e3d142a703e2a9e0baefe8a004211b8604a",
+  "answerSourceSha256": "b8186bd351c059cf3c61a5d5ff134e3d142a703e2a9e0baefe8a004211b8604a",
+  "questions": {
+    "1": {
+      "id": "37bc30ee47e147b082dbd33af980a151:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הישר מציג אורך $4.8$ ביחידות של $0.8$. כמה קטעים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/66c09e8132f257c28adfb7b2e019b5fd3983d64a9656d92792308cef1f92d856.png",
+          "sha256": "66c09e8132f257c28adfb7b2e019b5fd3983d64a9656d92792308cef1f92d856",
+          "displayWidthPx": 220,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$6$"
+        }
+      ]
+    },
+    "2": {
+      "id": "37bc30ee47e147b082dbd33af980a151:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו: $7.2 : 3$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.4$"
+        }
+      ]
+    },
+    "3": {
+      "id": "37bc30ee47e147b082dbd33af980a151:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו: $12.5 : 5$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.5$"
+        }
+      ]
+    },
+    "4": {
+      "id": "37bc30ee47e147b082dbd33af980a151:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו: $0.84 : 7$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$0.12$"
+        }
+      ]
+    },
+    "5": {
+      "id": "37bc30ee47e147b082dbd33af980a151:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אמדו תחילה ואז חלקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4.75$; אומדן $5$"
+        }
+      ]
+    },
+    "6": {
+      "id": "37bc30ee47e147b082dbd33af980a151:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אור אמר: ״חילוק תמיד מקטין, לכן $1.2 : 0.4$ קטן מ־$1.2$״. תקנו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "חילוק במספר קטן מ־$1$ יכול להגדיל; $3$"
+        }
+      ]
+    },
+    "7": {
+      "id": "37bc30ee47e147b082dbd33af980a151:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "היעזרו בישר: כמה חצאים יש ב־$3.5$?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b80e27bb62a8c0947b804d4535f141d66488c76e6fc98c484542356dcd4279b9.png",
+          "sha256": "b80e27bb62a8c0947b804d4535f141d66488c76e6fc98c484542356dcd4279b9",
+          "displayWidthPx": 220,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$"
+        }
+      ]
+    },
+    "8": {
+      "id": "37bc30ee47e147b082dbd33af980a151:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מ־$14.4$ ליטר ממלאים בקבוקים של $1.2$ ליטר. כמה בקבוקים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$12$"
+        }
+      ]
+    },
+    "9": {
+      "id": "37bc30ee47e147b082dbd33af980a151:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השלימו את המחלק: $3 = ___ : 7.5$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.5$"
+        }
+      ]
+    },
+    "10": {
+      "id": "37bc30ee47e147b082dbd33af980a151:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "הזיזו את הנקודה בשני המספרים באותה מידה וחשבו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$25$"
+        }
+      ]
+    },
+    "11": {
+      "id": "37bc30ee47e147b082dbd33af980a151:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מסלול באורך $10.5$ ק״מ מחולק ל־$5$ קטעים שווים. מה אורך כל קטע?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.1$ ק״מ"
+        }
+      ]
+    },
+    "12": {
+      "id": "37bc30ee47e147b082dbd33af980a151:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדקו את התוצאה בכפל.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$; $4 x 1.2 = 4.8$"
+        }
+      ]
+    },
+    "13": {
+      "id": "37bc30ee47e147b082dbd33af980a151:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חלקו $12.5$ ב־$5$, כאשר המחלק הוא מספר שלם.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/454fec7ef828be44b687a2fcf14c58d822c0a37de32b6bae874ffbbdba7c7c99.png",
+          "sha256": "454fec7ef828be44b687a2fcf14c58d822c0a37de32b6bae874ffbbdba7c7c99",
+          "displayWidthPx": 218,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2.5$"
+        }
+      ]
+    },
+    "14": {
+      "id": "37bc30ee47e147b082dbd33af980a151:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מצאו שני תרגילי חילוק עשרוניים שונים שמנתם $4$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "תשובה אפשרית: $3.2 : 0.8$; $7.2 : 1.8$"
+        }
+      ]
+    },
+    "15": {
+      "id": "37bc30ee47e147b082dbd33af980a151:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדקו: $0.5 : 0.50$ שונה מ־$1$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; המנה $1$"
+        }
+      ]
+    },
+    "16": {
+      "id": "37bc30ee47e147b082dbd33af980a151:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מ־$36$ ליטר ממלאים בקבוקים של $1.2$ ליטר. ארבעה בקבוקים נשמרים. כמה נותרו לחלוקה?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$26$"
+        }
+      ]
+    },
+    "17": {
+      "id": "37bc30ee47e147b082dbd33af980a151:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השוו שתי מנות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שוות; $7$"
+        }
+      ]
+    },
+    "18": {
+      "id": "37bc30ee47e147b082dbd33af980a151:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "האומדן מן הישר הוא $8$. בדקו בחילוק מדויק.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/550f2d9ed1103737d82d9454e2b0c32cc3b0beebd0538290369334ae790d3d67.png",
+          "sha256": "550f2d9ed1103737d82d9454e2b0c32cc3b0beebd0538290369334ae790d3d67",
+          "displayWidthPx": 220,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8$"
+        }
+      ]
+    },
+    "19": {
+      "id": "37bc30ee47e147b082dbd33af980a151:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אמדו את $4.99 : 1$ וחשבו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4.99$"
+        }
+      ]
+    },
+    "20": {
+      "id": "37bc30ee47e147b082dbd33af980a151:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "חילוק מספרים עשרוניים",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ חלקו $6.048$ ב־$100$ ללא עיגול.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$0.06048$"
+        }
+      ]
+    }
+  }
+}

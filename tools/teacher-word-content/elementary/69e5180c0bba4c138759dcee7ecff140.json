@@ -1,0 +1,518 @@
+{
+  "sourceSha256": "b7d81ecae57fe12188c118111bb5aa3a73cff74c5fae83e2ff8ebb5a4e492ff9",
+  "answerSourceSha256": "b7d81ecae57fe12188c118111bb5aa3a73cff74c5fae83e2ff8ebb5a4e492ff9",
+  "questions": {
+    "1": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "קריאת דיאגרמה — איזו קטגוריה הגדולה ביותר?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/fadac674d43f418e8eaddc381188f5478ba96b6cebdea6106808a113ff555b7d.png",
+          "sha256": "fadac674d43f418e8eaddc381188f5478ba96b6cebdea6106808a113ff555b7d",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$C$"
+        }
+      ]
+    },
+    "2": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "סך הכול — כמה פריטים בכל הקטגוריות יחד?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dd13bb1d88367a27dd9748ed2f8f51a38fda84ada6a04428815573b532f97297.png",
+          "sha256": "dd13bb1d88367a27dd9748ed2f8f51a38fda84ada6a04428815573b532f97297",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$"
+        }
+      ]
+    },
+    "3": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הפרש — מה ההפרש בין הגבוהה לנמוכה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2263522d9895de7c802d935c8cdd9f74735c76c06e46845b2b634bbef2312c79.png",
+          "sha256": "2263522d9895de7c802d935c8cdd9f74735c76c06e46845b2b634bbef2312c79",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$10$"
+        }
+      ]
+    },
+    "4": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ ערך חסר — בטבלה סך הכול $52$. הערכים $10$, $15$, $20$ ועוד ערך חסר. מהו?",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$D$",
+          "$C$",
+          "$B$",
+          "$A$"
+        ],
+        "rows": [
+          [
+            "?",
+            "$20$",
+            "$15$",
+            "$10$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7$"
+        }
+      ]
+    },
+    "5": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בדיקת טענה — האם הטענה $A$ גדול מ־$B$ נתמכת?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/da0638c4ca4ae40ad9e6197c632446d5b158cdf408aa72e1c56b0fc1595b9a5b.png",
+          "sha256": "da0638c4ca4ae40ad9e6197c632446d5b158cdf408aa72e1c56b0fc1595b9a5b",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "6": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "קנה מידה — כל משבצת מייצגת $5$ תלמידים; הגבהים $2$, $4$, $3$. כתבו ערכים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c3bdb8aece299e955709bb556c544ffec3225dce429968f388fe4255f9f915c4.png",
+          "sha256": "c3bdb8aece299e955709bb556c544ffec3225dce429968f388fe4255f9f915c4",
+          "displayWidthPx": 356,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$10; 20; 15$"
+        }
+      ]
+    },
+    "7": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנייה — קראו את הטבלה וכתבו מה גובה כל עמודה בדיאגרמה שיש לבנות.",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "$C$",
+          "$B$",
+          "$A$"
+        ],
+        "rows": [
+          [
+            "$3$",
+            "$9$",
+            "$6$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A=6; B=9; C=3$"
+        }
+      ]
+    },
+    "8": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד טען שסך העמודות הוא $45$. בדקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/5d492dc1832176de27775b08f42aa9e459619a9f17d0511f4ddae5ab749f7fda.png",
+          "sha256": "5d492dc1832176de27775b08f42aa9e459619a9f17d0511f4ddae5ab749f7fda",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40$"
+        }
+      ]
+    },
+    "9": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מסקנה — כתבו מסקנה אחת שנובעת מן הנתונים.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b4b1176e8054b875258c82a1de6f903d4887d3b6a58872b54270b7e7e4d6bd85.png",
+          "sha256": "b4b1176e8054b875258c82a1de6f903d4887d3b6a58872b54270b7e7e4d6bd85",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ גדול מ־$C$"
+        }
+      ]
+    },
+    "10": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מקרא — איזו קטגוריה מייצגת $14$ תלמידים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b60412dc3e11ffeac61e51ee8283cf4d26ce4654136d0e6179a32dcabc7f538d.png",
+          "sha256": "b60412dc3e11ffeac61e51ee8283cf4d26ce4654136d0e6179a32dcabc7f538d",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "11": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "סינתזה — חשבו סך, הפרש וממוצע של ארבע הקטגוריות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ba291eb5afe7f25dcaa30c315dfff04834dfc4cf831b4134d7e9d45d84ae6859.png",
+          "sha256": "ba291eb5afe7f25dcaa30c315dfff04834dfc4cf831b4134d7e9d45d84ae6859",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$60; 12; 15$"
+        }
+      ]
+    },
+    "12": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ אילוץ — הוסיפו ערך $E$ כך שהממוצע של חמש הקטגוריות יהיה $20$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4db07ada702119b61a78088f1b92cefd056ab9066197b3f2c0485bd8da9044cb.png",
+          "sha256": "4db07ada702119b61a78088f1b92cefd056ab9066197b3f2c0485bd8da9044cb",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$30$"
+        }
+      ]
+    },
+    "13": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואת קני מידה — שתי דיאגרמות מציגות אותם נתונים בקני מידה שונים. האם המסקנה משתנה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/4853124a565a7a4bd30f0b2097ad57d2d1f354374661351d7469563144d44e6d.png",
+          "sha256": "4853124a565a7a4bd30f0b2097ad57d2d1f354374661351d7469563144d44e6d",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "14": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "שחזור — קראו את כרטיס הנתונים ופתרו. הסך $80$, $A=18$, $B=22$, ו־$C$ גדול מ־$D$ ב־$10$. מצאו $C$ ו־$D$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$C=25; D=15$"
+        }
+      ]
+    },
+    "15": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מגמה — איזו קטגוריה גדלה בכל שלושת המדידות?",
+      "table": {
+        "kind": "data",
+        "direction": "rtl",
+        "head": [
+          "מדידה $3$",
+          "מדידה $2$",
+          "מדידה $1$",
+          "קטגוריה"
+        ],
+        "rows": [
+          [
+            "$9$",
+            "$10$",
+            "$8$",
+            "$A$"
+          ],
+          [
+            "$13$",
+            "$9$",
+            "$5$",
+            "$B$"
+          ],
+          [
+            "$10$",
+            "$11$",
+            "$12$",
+            "$C$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "16": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הפרכת טענה — תלמיד טען שעמודה כפולה בגובה תמיד מייצגת פי $2$, גם כשציר אינו מתחיל ב־$0$. הפריכו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/200bdfd7ef94f768ad4a2b26f0f877d679b69baa8adc7c263fb394458538ac5c.png",
+          "sha256": "200bdfd7ef94f768ad4a2b26f0f877d679b69baa8adc7c263fb394458538ac5c",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "17": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אופטימיזציה — העבירו $4$ יחידות מעמודה גבוהה לנמוכה כדי להקטין ככל האפשר את ההפרש. מה יהיו הערכים?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b0ee3c0bec7c8d061b7071fe23d53e441854686f103ff9b77533d8660343d7ec.png",
+          "sha256": "b0ee3c0bec7c8d061b7071fe23d53e441854686f103ff9b77533d8660343d7ec",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$16; 14$"
+        }
+      ]
+    },
+    "18": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מסקנה מרובת תנאים — בחרו את כל הטענות הנכונות: $A>B$, $C=A+B$, הסך $50$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bb6b75615952a6fbd0221d155f8ca634af3e57250ead6c7f6d8934eba6fd60e6.png",
+          "sha256": "bb6b75615952a6fbd0221d155f8ca634af3e57250ead6c7f6d8934eba6fd60e6",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A>B; C=A+B$"
+        }
+      ]
+    },
+    "19": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד חיבר גבהים במספר משבצות בלי להתחשב במקרא. תקנו את העיקרון.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/b5a386582aa566fed57a62b34178f2a11cae1ae657107de70f56506b1faa7d28.png",
+          "sha256": "b5a386582aa566fed57a62b34178f2a11cae1ae657107de70f56506b1faa7d28",
+          "displayWidthPx": 356,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "יש להמיר כל גובה לפי קנה המידה"
+        }
+      ]
+    },
+    "20": {
+      "id": "69e5180c0bba4c138759dcee7ecff140:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "דיאגרמות ומסקנות",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכללה — נסחו שלושה תנאים שדיאגרמה צריכה כדי לאפשר מסקנה אמינה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/beef0cdad0e782716cf4f9e06b526a09dd4f72ed485e865f2313c7115b24625d.png",
+          "sha256": "beef0cdad0e782716cf4f9e06b526a09dd4f72ed485e865f2313c7115b24625d",
+          "displayWidthPx": 362,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

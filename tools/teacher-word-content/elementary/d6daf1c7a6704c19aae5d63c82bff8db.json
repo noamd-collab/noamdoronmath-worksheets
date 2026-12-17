@@ -1,0 +1,358 @@
+{
+  "sourceSha256": "abe5586006890278e250b88484da75540ba2c4840563914b2cca901f86592d59",
+  "answerSourceSha256": "abe5586006890278e250b88484da75540ba2c4840563914b2cca901f86592d59",
+  "questions": {
+    "1": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:1",
+      "q": 1,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "ברשת $20$ תאים שווים. קראו את החלק הצבוע, ואז מצאו חצי ממנו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ccbb1e33bee211712b9f58bbc905bebfd5e7cbb68082f3737f5af762c91e5093.png",
+          "sha256": "ccbb1e33bee211712b9f58bbc905bebfd5e7cbb68082f3737f5af762c91e5093",
+          "displayWidthPx": 231,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{5}$; $\\f{3}{10}$"
+        }
+      ]
+    },
+    "2": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:2",
+      "q": 2,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו ובדקו סבירות: $\\f{3}{4}$ מתוך $32$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$"
+        }
+      ]
+    },
+    "3": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:3",
+      "q": 3,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו ובדקו סבירות: $\\f{5}{6}$ מתוך $42$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$35$"
+        }
+      ]
+    },
+    "4": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:4",
+      "q": 4,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו ובדקו סבירות: $\\f{7}{10}$ מתוך $60$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$42$"
+        }
+      ]
+    },
+    "5": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:5",
+      "q": 5,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו $\\f{2}{3}$ מן השבר $\\f{3}{5}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{2}{5}$"
+        }
+      ]
+    },
+    "6": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:6",
+      "q": 6,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אייל אמר: ״כפל תמיד מגדיל, לכן שלושה רבעים מתוך חצי גדולים מחצי״. מצאו את הטעות.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כפל בשבר קטן מ־$1$ מקטין; $\\f{3}{8}$"
+        }
+      ]
+    },
+    "7": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:7",
+      "q": 7,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "התרשים תומך בחלוקה לארבעה חלקים. מצאו שלושה רבעים מתוך $48$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/296b1154cf566c24a9d16d52ffa203b30c1b80ce299c19cb4bc84e8f19ee867b.png",
+          "sha256": "296b1154cf566c24a9d16d52ffa203b30c1b80ce299c19cb4bc84e8f19ee867b",
+          "displayWidthPx": 219,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$36$"
+        }
+      ]
+    },
+    "8": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:8",
+      "q": 8,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ במתכון משתמשים ב־$\\f{3}{5}$ כוס שמן לכל מגש. כמה שמן ל־$8$ מגשים?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4 \\f{4}{5}$ כוסות"
+        }
+      ]
+    },
+    "9": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:9",
+      "q": 9,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "איזו פעולה מתאימה ל״$\\f{5}{8}$ מתוך $\\f{4}{5}$״? כתבו וחשבו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{5}{8} x \\f{4}{5} = \\f{1}{2}$"
+        }
+      ]
+    },
+    "10": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:10",
+      "q": 10,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מצאו את הגורם החסר: $\\f{1}{2} = \\f{2}{3} x ____$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{4}$"
+        }
+      ]
+    },
+    "11": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:11",
+      "q": 11,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "חשבו בשתי דרכים: רבע מתוך $36$, ואז פי $3$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$27$"
+        }
+      ]
+    },
+    "12": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:12",
+      "q": 12,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "השוו: $\\f{2}{5}$ מתוך $50$ לעומת $\\f{1}{4}$ מתוך $80$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שוות; $20$"
+        }
+      ]
+    },
+    "13": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:13",
+      "q": 13,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "קראו מן הרשת את השבר הצבוע, ואז מצאו שני שלישים ממנו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e9d7258960729e3de9c1dcdae87b12992013012b1e9ad4f1a042244fcfb68d35.png",
+          "sha256": "e9d7258960729e3de9c1dcdae87b12992013012b1e9ad4f1a042244fcfb68d35",
+          "displayWidthPx": 133,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{9}{20}$; $\\f{3}{10}$"
+        }
+      ]
+    },
+    "14": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:14",
+      "q": 14,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ מצאו שתי דרכים שונות לקבל את המספר $6$ כמכפלה של מספר שלם ושבר.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$8 x \\f{3}{4}$; $9 x \\f{2}{3}$"
+        }
+      ]
+    },
+    "15": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:15",
+      "q": 15,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "בדקו: אם לוקחים חצי מתוך חצי מקבלים חצי.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; $\\f{1}{4}$"
+        }
+      ]
+    },
+    "16": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:16",
+      "q": 16,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "מתוך $120$ פריטים נבחרו $\\f{3}{4}$, ומתוכם $\\f{2}{5}$ סומנו. כמה סומנו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$36$"
+        }
+      ]
+    },
+    "17": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:17",
+      "q": 17,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "סדרו מן הקטן לגדול: $\\f{3}{8}$, $\\f{2}{5}$, $\\f{3}{5}$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$\\f{3}{8} < \\f{2}{5} < \\f{3}{5}$"
+        }
+      ]
+    },
+    "18": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:18",
+      "q": 18,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "המודל תומך באומדן. האם שלושה רבעים מן החלק הצבוע גדולים מחצי שלם? בדקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/94f2d403d811e6efd2ed3d70fcdebe7f1fd6bbcf7a1d4b15973142fc4141d446.png",
+          "sha256": "94f2d403d811e6efd2ed3d70fcdebe7f1fd6bbcf7a1d4b15973142fc4141d446",
+          "displayWidthPx": 230,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא; $\\f{15}{32}$"
+        }
+      ]
+    },
+    "19": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:19",
+      "q": 19,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "אמדו תחילה: $\\f{7}{8}$ מתוך $64$ קרוב יותר ל־$56$ או ל־$64$? חשבו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$56$; קרוב ל־$56$"
+        }
+      ]
+    },
+    "20": {
+      "id": "d6daf1c7a6704c19aae5d63c82bff8db:20",
+      "q": 20,
+      "grade": 6,
+      "topic": "כפל שברים יישום ובקרה",
+      "level": "b",
+      "levelLabel": "רמה ב׳",
+      "text": "★ במלאי $90$ ק״ג. השתמשו בשני שלישים, ואחר כך בשלושה רבעים מן הנותר. כמה ק״ג נשארו?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$7 \\f{1}{2}$ ק״ג"
+        }
+      ]
+    }
+  }
+}

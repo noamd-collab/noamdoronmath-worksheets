@@ -1,0 +1,486 @@
+{
+  "sourceSha256": "5fbdec88f216999caf87561f486fc946e9047511f8949073dbf5cc813116081e",
+  "answerSourceSha256": "5fbdec88f216999caf87561f486fc946e9047511f8949073dbf5cc813116081e",
+  "questions": {
+    "1": {
+      "id": "b2701fb979b145818365c44a71d09015:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "זיהוי — איזו צורה מוצגת: מלבן או ריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/f9b4963e5dc1a3dfe38c845a9cec0b607533aee58707866f80eb145c68db0f3c.png",
+          "sha256": "f9b4963e5dc1a3dfe38c845a9cec0b607533aee58707866f80eb145c68db0f3c",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ריבוע"
+        }
+      ]
+    },
+    "2": {
+      "id": "b2701fb979b145818365c44a71d09015:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תכונות — כמה זוויות ישרות יש במלבן?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/2b511ec5e358b91117ee438f99d9777b88441162c1aecc1cdc39abfc3cd2670d.png",
+          "sha256": "2b511ec5e358b91117ee438f99d9777b88441162c1aecc1cdc39abfc3cd2670d",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "3": {
+      "id": "b2701fb979b145818365c44a71d09015:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תכונות — כמה צלעות שוות יש בריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dc771c0a4b304453a32af08db6fb1cfb8fadffbeb63a647ee3399f086c9cba59.png",
+          "sha256": "dc771c0a4b304453a32af08db6fb1cfb8fadffbeb63a647ee3399f086c9cba59",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$4$"
+        }
+      ]
+    },
+    "4": {
+      "id": "b2701fb979b145818365c44a71d09015:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכלה — האם כל ריבוע הוא מלבן?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1435d5279b4ab0544d5e682088e1469a23c786ab95eacb43ee2878326ee51664.png",
+          "sha256": "1435d5279b4ab0544d5e682088e1469a23c786ab95eacb43ee2878326ee51664",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן"
+        }
+      ]
+    },
+    "5": {
+      "id": "b2701fb979b145818365c44a71d09015:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הכלה — האם כל מלבן הוא ריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868.png",
+          "sha256": "bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא"
+        }
+      ]
+    },
+    "6": {
+      "id": "b2701fb979b145818365c44a71d09015:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "צלעות נגדיות — כתבו זוג צלעות נגדיות במלבן $ABCD$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/6fc489baaf557851217f868b3fc2b1f32a920e7970802a21c9b34edab1dd2a86.png",
+          "sha256": "6fc489baaf557851217f868b3fc2b1f32a920e7970802a21c9b34edab1dd2a86",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$AB$ ו־$CD$"
+        }
+      ]
+    },
+    "7": {
+      "id": "b2701fb979b145818365c44a71d09015:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "אלכסונים — כמה אלכסונים יש במלבן?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c61e8c7b97abf6f7cce820bb3698060e16449cb689a1d1ea63ad8827df03f954.png",
+          "sha256": "c61e8c7b97abf6f7cce820bb3698060e16449cb689a1d1ea63ad8827df03f954",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$2$"
+        }
+      ]
+    },
+    "8": {
+      "id": "b2701fb979b145818365c44a71d09015:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מיון — איזו מן הצורות $A–C$ היא ריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d1d31c8e63f258e4c1abce50c85f10bd6bd97a5e36378be73cb50a2ccfc6844e.png",
+          "sha256": "d1d31c8e63f258e4c1abce50c85f10bd6bd97a5e36378be73cb50a2ccfc6844e",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$B$"
+        }
+      ]
+    },
+    "9": {
+      "id": "b2701fb979b145818365c44a71d09015:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד טען שריבוע אינו מלבן כי שמו שונה. תקנו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/1435d5279b4ab0544d5e682088e1469a23c786ab95eacb43ee2878326ee51664.png",
+          "sha256": "1435d5279b4ab0544d5e682088e1469a23c786ab95eacb43ee2878326ee51664",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ריבוע הוא מלבן מיוחד"
+        }
+      ]
+    },
+    "10": {
+      "id": "b2701fb979b145818365c44a71d09015:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואה — איזו תכונה משותפת למלבן ולריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/ba89d865e35c0d8060b3f9e448a7ef011c73a76c636db5c20839afca4bfaaccf.png",
+          "sha256": "ba89d865e35c0d8060b3f9e448a7ef011c73a76c636db5c20839afca4bfaaccf",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ארבע זוויות ישרות"
+        }
+      ]
+    },
+    "11": {
+      "id": "b2701fb979b145818365c44a71d09015:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "מערכת תנאים — מרובע בעל ארבע זוויות ישרות ושתי צלעות סמוכות שוות. סווגו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0564a22390026a8165d62b9ff7c9d7e3e9c7798d6d7d2953e6ab2d52a34ddb2f.png",
+          "sha256": "0564a22390026a8165d62b9ff7c9d7e3e9c7798d6d7d2953e6ab2d52a34ddb2f",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ריבוע"
+        }
+      ]
+    },
+    "12": {
+      "id": "b2701fb979b145818365c44a71d09015:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכלה מורכבת — מיינו $A–D$ בדיאגרמת הכלה מילולית: מרובע, מקבילית, מלבן, ריבוע.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/c9c7862a32ca44fff837dcc5ed852b115858fd29f7b1567683665c0b8f42431c.png",
+          "sha256": "c9c7862a32ca44fff837dcc5ed852b115858fd29f7b1567683665c0b8f42431c",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ ריבוע; $B$ מלבן; $C$ מקבילית; $D$ מרובע"
+        }
+      ]
+    },
+    "13": {
+      "id": "b2701fb979b145818365c44a71d09015:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "תנאי מינימלי — איזה תנאי אחד נוסף הופך מלבן לריבוע?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868.png",
+          "sha256": "bc4ce0a90fdf5e52f381ccf9bb5bcb52133336bec94f2e6bccf29c984dc48868",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שתי צלעות סמוכות שוות"
+        }
+      ]
+    },
+    "14": {
+      "id": "b2701fb979b145818365c44a71d09015:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "השוואת טענות — $A$: כל ריבוע מלבן. $B$: כל מלבן ריבוע. קבעו אמת/שקר.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/e9d476ed05f85510fa3c2e00505e82a7ea7ee944221fa73f5050ec823a31c125.png",
+          "sha256": "e9d476ed05f85510fa3c2e00505e82a7ea7ee944221fa73f5050ec823a31c125",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$A$ אמת; $B$ שקר"
+        }
+      ]
+    },
+    "15": {
+      "id": "b2701fb979b145818365c44a71d09015:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "בנייה באילוצים — תארו מרובע שהוא גם מלבן וגם מעוין.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/d1941d2520e26765b80deecf707660ca73ce23bc1b0690d6c3601c696af94f8a.png",
+          "sha256": "d1941d2520e26765b80deecf707660ca73ce23bc1b0690d6c3601c696af94f8a",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "ריבוע"
+        }
+      ]
+    },
+    "16": {
+      "id": "b2701fb979b145818365c44a71d09015:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "הפרכת טענה — תלמיד טען שכל מקבילית בעלת אלכסונים שווים היא ריבוע. הפריכו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/068c014fb12604232f4be3eb217350e36654dc64df0a3f0c61f6c530a865823f.png",
+          "sha256": "068c014fb12604232f4be3eb217350e36654dc64df0a3f0c61f6c530a865823f",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מלבן שאינו ריבוע"
+        }
+      ]
+    },
+    "17": {
+      "id": "b2701fb979b145818365c44a71d09015:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "חקר אלכסונים — איזו תכונה של אלכסוני ריבוע משותפת למלבן ולא בהכרח למעוין?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/bb7ea51468f38736023d5521927ca15a38061aa47eea3010ab78c37c7c8d711f.png",
+          "sha256": "bb7ea51468f38736023d5521927ca15a38061aa47eea3010ab78c37c7c8d711f",
+          "displayWidthPx": 480,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "אורכים שווים"
+        }
+      ]
+    },
+    "18": {
+      "id": "b2701fb979b145818365c44a71d09015:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "סיווג הפוך — מרובע אינו ריבוע אך כל זוויותיו ישרות. מהו?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/29cfded3c375b8260c8a472daba74e1d8020cf05a29f90c6daf0982d6276b539.png",
+          "sha256": "29cfded3c375b8260c8a472daba74e1d8020cf05a29f90c6daf0982d6276b539",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "מלבן שאינו ריבוע"
+        }
+      ]
+    },
+    "19": {
+      "id": "b2701fb979b145818365c44a71d09015:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "איתור טעות — תלמיד סיווג צורה לפי האורך הנראה בציור בלבד. מדוע זה לא מספיק?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/dc8d1e5449dced515725f5bdc9acd0933b685aa768acf9be8f8c4c5861663c90.png",
+          "sha256": "dc8d1e5449dced515725f5bdc9acd0933b685aa768acf9be8f8c4c5861663c90",
+          "displayWidthPx": 245,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    },
+    "20": {
+      "id": "b2701fb979b145818365c44a71d09015:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "מלבנים ריבועים ויחסי הכלה",
+      "level": "c",
+      "levelLabel": "רמת מצוינות",
+      "text": "★ הכללה — נסחו הגדרה לריבוע באמצעות הגדרת מלבן ותנאי נוסף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/26e4951450c4847af3bbf30f0d4faaf20c02b1b30978f7da2a16ccce7b92a90d.png",
+          "sha256": "26e4951450c4847af3bbf30f0d4faaf20c02b1b30978f7da2a16ccce7b92a90d",
+          "displayWidthPx": 199,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "נימוק"
+        }
+      ]
+    }
+  }
+}

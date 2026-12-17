@@ -2,7 +2,15 @@
 
 Run `node headless/astro-poc/scripts/build-teacher-word-bank.mjs` from the repository root to build the compressed bank and its descriptor. Add `--check` to compare the decoded content with the committed bank. Prebuild checks the bank and seals it. Only selected questions leave the access-controlled route.
 
-The active bank has 601 PDF IDs and 5,472 questions. The teacher catalog controls membership. Retired files in `sources/` are retained as historical proofs. The 25 other active IDs still provide 204 questions, including the ten individually approved grade 6 repairs. The junior migration does not extend Word coverage to the other elementary worksheets.
+The catalog lists 1,104 distinct PDF IDs with 15,949 selectable questions. The builder checks the active set against the catalog and the tests exercise the picker. Retired entries in `sources/` remain available for historical verification.
+
+## Elementary and grade 9 transcriptions
+
+The [elementary manifest](elementary/manifest.json) covers 507 existing PDFs and 10,427 questions in grades 1–6. This includes ten previously approved grade 6 repairs, which the compiler compares against the approved records verbatim. Together with the 15 existing elementary editions, these sources cover all 10,561 elementary questions. The [factoring manifest](factoring/manifest.json) covers three grade 9 PDFs, 60 questions and 211 parts.
+
+Each source is keyed by PDF ID and then the printed question number. Its digest covers the Hebrew prompts, table cells, expressions, figure references and answers. For elementary sources the manifest also pins the complete answer map, including references to supplementary answer PDFs. Use the teacher sheet's question rows, answer crops and linked supplements to verify an edit. Inspect the displayed order alongside PDF text coordinates, particularly for division, comparisons, place values and stacked fractions. See [transcription notes](transcriptions.md).
+
+The browser emits editable Word tables and Office Math in questions and solutions. Images contain the illustrations and any integral diagram labels. Prebuild groups the PNGs in 64 checked binary packs. The production build validates the matching route and the pack bytes before omitting duplicate individual PNGs from the local deployment output. The server verifies the pack and the selected PNG before returning the original URL's bytes.
 
 ## Current grades 7–9
 

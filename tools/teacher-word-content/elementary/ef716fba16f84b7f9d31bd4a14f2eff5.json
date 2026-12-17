@@ -1,0 +1,478 @@
+{
+  "sourceSha256": "d0ba59e555f4a853103024ee56b4c86c22f9938dbd206c106e94508126d324bc",
+  "answerSourceSha256": "d0ba59e555f4a853103024ee56b4c86c22f9938dbd206c106e94508126d324bc",
+  "questions": {
+    "1": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:1",
+      "q": 1,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מספרים — פרקו את $304,508$ לערכי מקום.",
+      "table": {
+        "kind": "data",
+        "direction": "ltr",
+        "head": [
+          "$3$",
+          "$0$",
+          "$4$",
+          "$5$",
+          "$0$",
+          "$8$"
+        ],
+        "rows": [
+          [
+            "$100,000$",
+            "$10,000$",
+            "$1,000$",
+            "$100$",
+            "$10$",
+            "$1$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$300,000 + 4,000 + 500 + 8$"
+        }
+      ]
+    },
+    "2": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:2",
+      "q": 2,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "חיבור — חשבו: $44,567 + 33,906$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "$44,567$"
+        ],
+        "rows": [
+          [
+            "$+$",
+            "$33,906$"
+          ],
+          [
+            "",
+            "____"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$78,473$"
+        }
+      ]
+    },
+    "3": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:3",
+      "q": 3,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "חיסור — חשבו: $110,000 − 52,678$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "$110,000$"
+        ],
+        "rows": [
+          [
+            "$−$",
+            "$52,678$"
+          ],
+          [
+            "",
+            "____"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$57,322$"
+        }
+      ]
+    },
+    "4": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:4",
+      "q": 4,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ כפל — חשבו: $30 x 7$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/115cda4904b2fe8bd34f701a97b4417aa30e472aed1d350ea6f4a14e41cb0eee.png",
+          "sha256": "115cda4904b2fe8bd34f701a97b4417aa30e472aed1d350ea6f4a14e41cb0eee",
+          "displayWidthPx": 86,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$210$"
+        }
+      ]
+    },
+    "5": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:5",
+      "q": 5,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "חילוק — חשבו: $175 : 8$.",
+      "table": {
+        "kind": "vertical-arithmetic",
+        "direction": "ltr",
+        "head": [
+          "",
+          "____"
+        ],
+        "rows": [
+          [
+            "$8$",
+            "$175$"
+          ]
+        ]
+      },
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$21$; שארית $7$"
+        }
+      ]
+    },
+    "6": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:6",
+      "q": 6,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שבר מכמות — מצאו $\\f{3}{4}$ מתוך $40$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/0773196a6d9c444e0ec1911b67787dc88548361086dbde43f6cd06863c1b2c83.png",
+          "sha256": "0773196a6d9c444e0ec1911b67787dc88548361086dbde43f6cd06863c1b2c83",
+          "displayWidthPx": 317,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$30$"
+        }
+      ]
+    },
+    "7": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:7",
+      "q": 7,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שטח והיקף — מלבן $9$ על $6$ ס״מ: חשבו שטח והיקף.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/abc7ab9f30b86d35e014c3c4c9f9ee622d53a3549d981cc6a3759c99c54f925f.png",
+          "sha256": "abc7ab9f30b86d35e014c3c4c9f9ee622d53a3549d981cc6a3759c99c54f925f",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$54$ סמ״ר; $30$ ס״מ"
+        }
+      ]
+    },
+    "8": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:8",
+      "q": 8,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "צורות — האם כל ריבוע הוא מלבן? נמקו.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/96217c0f3ee76390f98cc4f5cc89059e2852c1d68c5f2f47d42b2e848d171e1a.png",
+          "sha256": "96217c0f3ee76390f98cc4f5cc89059e2852c1d68c5f2f47d42b2e848d171e1a",
+          "displayWidthPx": 385,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "כן. ריבוע הוא מרובע שכל ארבע הזוויות שלו ישרות, ולכן הוא מקיים את הגדרת המלבן; השוויון בין כל הצלעות אינו מבטל זאת."
+        }
+      ]
+    },
+    "9": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:9",
+      "q": 9,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "נתונים — חשבו את סך הערכים בדיאגרמה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/8742f5bb4c198fce0f03e7efff28db2a49087143e7a4fd8b69af6489ecd9617c.png",
+          "sha256": "8742f5bb4c198fce0f03e7efff28db2a49087143e7a4fd8b69af6489ecd9617c",
+          "displayWidthPx": 266,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$38$"
+        }
+      ]
+    },
+    "10": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:10",
+      "q": 10,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "איתור טעות — תלמיד טען שאפשר לחבר שטח והיקף כי שניהם מספרים. מה הטעות?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/a585f0af34c5e3f767c2a514db2d5fa53cdc4eaa991d574af79614217414d4d9.png",
+          "sha256": "a585f0af34c5e3f767c2a514db2d5fa53cdc4eaa991d574af79614217414d4d9",
+          "displayWidthPx": 191,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "היחידות והגדלים שונים"
+        }
+      ]
+    },
+    "11": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:11",
+      "q": 11,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "ייצוג משולב — עגלו $468,751$ לאלף והוסיפו $10,000$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$479,000$"
+        }
+      ]
+    },
+    "12": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:12",
+      "q": 12,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ בעיה רב־שלבית — למחסן $275$ פריטים. הוציאו $83$ והיתרה נארזה בקבוצות של $8$. כמה קבוצות מלאות וכמה נשאר?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$24$; שארית $0$"
+        }
+      ]
+    },
+    "13": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:13",
+      "q": 13,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "שברים — השוו באמצעות שם שקול: $\\f{2}{3}$ __ $\\f{5}{8}$.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/439ae5460d07d47cfe36540ab13707646d04d98c3e4838d6ef9331fe0085235a.png",
+          "sha256": "439ae5460d07d47cfe36540ab13707646d04d98c3e4838d6ef9331fe0085235a",
+          "displayWidthPx": 330,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$>$"
+        }
+      ]
+    },
+    "14": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:14",
+      "q": 14,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "מדידה — חבל $3$ מ׳ ו־$45$ ס״מ ועוד $55$ ס״מ. מה האורך בס״מ?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$400$ ס״מ"
+        }
+      ]
+    },
+    "15": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:15",
+      "q": 15,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "זמן — פעילות $08:40$–$10:15$. כמה נמשכה?",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/35a3c47b32b959e7caa0f7a7e705e00d0f5d308ead962ef8d3381ae59103810b.png",
+          "sha256": "35a3c47b32b959e7caa0f7a7e705e00d0f5d308ead962ef8d3381ae59103810b",
+          "displayWidthPx": 279,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שעה ו־$35$ דקות"
+        }
+      ]
+    },
+    "16": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:16",
+      "q": 16,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "גאומטריה — סווגו משולש לפי צלעות ולפי זוויות.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/94b1ccfb3a3227022641a86472a5b8c6f1c07bac2cd9f3ef8221aff9bbd033c6.png",
+          "sha256": "94b1ccfb3a3227022641a86472a5b8c6f1c07bac2cd9f3ef8221aff9bbd033c6",
+          "displayWidthPx": 167,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "שווה־שוקיים וחד־זוויות"
+        }
+      ]
+    },
+    "17": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:17",
+      "q": 17,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "גורמים — כתבו את כל הגורמים המשותפים ל־$24$ ול־$36$.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$1; 2; 3; 4; 6; 12$"
+        }
+      ]
+    },
+    "18": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:18",
+      "q": 18,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "תקציב — יש $500$ ₪. קנו פריטים ב־$186$ ₪ וב־$239$ ₪. כמה עודף?",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$75$ ₪"
+        }
+      ]
+    },
+    "19": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:19",
+      "q": 19,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "נתונים — חשבו סך וממוצע של $A–D$. נמקו בקצרה.",
+      "figures": [
+        {
+          "url": "/teachers/word-figures/elementary/308d65e8cd97e426cbfc1c66102902b6c1df0cf4201c6c88ae7e47137e37420c.png",
+          "sha256": "308d65e8cd97e426cbfc1c66102902b6c1df0cf4201c6c88ae7e47137e37420c",
+          "displayWidthPx": 266,
+          "alt": "איור מתוך השאלה"
+        }
+      ],
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "$40; 10$"
+        }
+      ]
+    },
+    "20": {
+      "id": "ef716fba16f84b7f9d31bd4a14f2eff5:20",
+      "q": 20,
+      "grade": 4,
+      "topic": "דף סיכום אינטגרטיבי לכיתה ד׳",
+      "level": "a",
+      "levelLabel": "רמה א׳",
+      "text": "★ נימוק עצמאי — האם מלבנים בעלי אותו היקף חייבים אותו שטח? נמקו.",
+      "items": [
+        {
+          "label": "",
+          "text": "",
+          "answer": "לא. לדוגמה, מלבנים שמידותיהם $6 x 4$ ו־$8 x 2$ יחידות: לשניהם היקף $20$ יחידות אורך, אך שטחיהם $24$ ו־$16$ יחידות ריבועיות. כל זוג מלבנים בעלי אותו היקף ושטחים שונים מתאים."
+        }
+      ]
+    }
+  }
+}
