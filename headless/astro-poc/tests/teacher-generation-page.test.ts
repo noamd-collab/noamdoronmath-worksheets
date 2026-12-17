@@ -43,9 +43,9 @@ async function compileComponent(relative: string) {
         export async function requirePaidTeacher(request, options) {
           if (!options || options.bind !== true) throw new Error('The page must bind a paid row to the account');
           const result = request.headers.get('x-test-access');
-          const known = { owner: 'amiramnoam@gmail.com', tester: ' AmiramNoam@Gmail.com ', teacher: 'dana.teacher@example.test', stranger: 'owner@example.test' };
+          const known = { owner: 'amiramnoam@gmail.com', tester: ' AmiramNoam@Gmail.com ', 'noam-doron': 'amiramnoamerhpyu@gmail.com', 'noam-site': 'noamd@noamdoronmath.co.il', 'noam-he': 'amiramnoam1@gmail.com', teacher: 'dana.teacher@example.test', stranger: 'owner@example.test' };
           if (Object.hasOwn(known, result)) return {ok:true,userId:'test-'+result,expiresAt:9999999999,
-            entitlement: result === 'teacher' ? 'paid' : 'owner', email: known[result]};
+            entitlement: result === 'teacher' || String(result).startsWith('noam-') ? 'paid' : 'owner', email: known[result]};
           const status = Number(result);
           if (![401,402,403,503].includes(status)) throw new Error('Missing access fixture');
           return {ok:false,status};
@@ -181,7 +181,7 @@ test('the public landing shows that the teacher tools are free and links to no p
   assert.equal(/Grow|pay\.grow/.test(offer.outerHTML), false);
 });
 
-async function render(access: 'owner' | 'teacher' | '401' | '402' | '403' | '503', search = '') {
+async function render(access: 'owner' | 'tester' | 'noam-doron' | 'noam-site' | 'noam-he' | 'teacher' | 'stranger' | '401' | '402' | '403' | '503', search = '') {
   const container = await AstroContainer.create();
   const response = await container.renderToResponse(await component, {
     request: new Request('https://teachers.test/teachers/generate'+search, { headers: { 'x-test-access': access } }),
@@ -211,7 +211,7 @@ test('a denied identity receives a Google sign-in prompt and no private form or 
   assert.equal(document.querySelectorAll('form,script,#generation-jobs').length, 0);
 });
 
-for (const identity of ['owner', 'tester'] as const) test(identity+' can access the generator and personal history', async () => {
+for (const identity of ['owner', 'tester', 'noam-doron', 'noam-site', 'noam-he'] as const) test(identity+' can access the generator and personal history', async () => {
   const { response, document } = await render(identity,'?view=history');
   assert.equal(response.status, 200);
   assert.equal(document.querySelector('#generation-form')!.getAttribute('data-draft-owner'), 'test-'+identity);

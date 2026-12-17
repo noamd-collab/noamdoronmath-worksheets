@@ -20,17 +20,29 @@ export const TEACHER_LANDING_DESCRIPTION =
  */
 export const PAID_GENERATION_OPEN = false;
 
-/** Verified Google address that may keep using the closed worksheet generator. */
-const GENERATOR_TESTER_EMAIL = 'amiramnoam@gmail.com';
+/**
+ * Verified Google addresses that may keep using the closed worksheet generator.
+ * PR #977 allowed only amiramnoam@gmail.com. That account's Google profile name
+ * is amiramnoamdoron. The account Noam signs in with, whose profile name is
+ * "Noam Doron", is a different verified address, so the page showed «בקרוב!!!».
+ * These are his Auth-verified addresses. A display name is never enough.
+ */
+const GENERATOR_OWNER_EMAILS = [
+  'amiramnoam@gmail.com',
+  'amiramnoamerhpyu@gmail.com',
+  'amiramnoam1@gmail.com',
+  'noamd@noamdoronmath.co.il',
+];
 
 /**
- * The worksheet generator stays open only for Noam's verified Google address.
+ * The worksheet generator stays open only for Noam's verified Google addresses.
  * Owner entitlement, a paid period, and a trial do not. The address is the
  * one Auth already verified. A client flag, query, or form field never counts.
  */
 export function worksheetGeneratorAllowed(access: { email?: unknown } | null | undefined): boolean {
   if (!access || typeof access.email !== 'string') return false;
-  return access.email.trim().toLowerCase() === GENERATOR_TESTER_EMAIL;
+  const email = access.email.trim().toLowerCase();
+  return GENERATOR_OWNER_EMAILS.includes(email);
 }
 
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
