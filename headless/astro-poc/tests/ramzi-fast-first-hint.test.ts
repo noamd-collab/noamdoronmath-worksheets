@@ -14,7 +14,7 @@ function setup(source:string){
  const manifest=JSON.parse(read('noam-ai/manifests/e020549ff713406fb0c0f07443b09b18.json'));
  const exercise=manifest.exercises.find((e:any)=>e.nativeItemId==='q3b'),nativeBody=read(manifest.nativeExportUrl.slice(1));
  const {document,window}=parseHTML('<html><body></body></html>');Object.defineProperty(window,'crypto',{value:webcrypto,configurable:true});
- const calls:any[]=[],photos:any[]=[],thread={messages:[] as any[],history:[] as any[],hintIndex:0},counts={analysis:0,enrich:0,prepare:0,clients:0,repairs:0,visuals:0};
+ const calls:any[]=[],photos:any[]=[],thread:{messages:any[];history:any[];hintIndex:number;preparedHintRevision?:string}={messages:[],history:[],hintIndex:0},counts={analysis:0,enrich:0,prepare:0,clients:0,repairs:0,visuals:0};
  const c:any={document,window,AbortController,Promise,Map,WeakMap,WeakSet,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,
   manifest,pdf:manifest.pdf||'e020549ff713406fb0c0f07443b09b18',selectedExercise:exercise,panelBody:document.body,busy:false,noamDrafts:{},MIN_WAIT:0,API:'/api',TIMEOUT:20000,BOT_GUARD_ENABLED:true,g:9,lv:'c',LEVEL:{c:'מצוינות'},ttl:'טרפז',
   exerciseThread:()=>thread,saveNoamState(){},renderNoamChat(){},announceNoam(){},restoreNoamChatFocus(){},exerciseLabel:()=> '3ב',setNoamBusy:(v:boolean)=>c.busy=v,currentAttachments:()=>photos.slice(),clearNoamAttachments:()=>photos.splice(0),
@@ -55,6 +55,49 @@ for(const relative of ['../public/worksheet-viewer-noam.html','../../../workshee
    f.c.clearExerciseVisionCache=()=>{throw new Error('prepared retry must not touch OCR');};f.load('retryLastNoamHelp');
    f.c.askNoam('hint',standard);await drain();assert.equal(f.thread.hintIndex,index);f.c.retryLastNoamHelp();await drain();
    assert.equal(f.thread.hintIndex,index+1);assert.equal(f.thread.messages.at(-1).text,ladder[index]);assert.equal(f.thread.messages.length,2);assert.equal(invalidations,1);assert.equal(f.photos.length,1);assert.equal(f.calls.length,0);
+  }
+ });
+ it(label+': a rate-limited hint can complete after 60 seconds without a tutor, OCR or drawing',async()=>{
+  const f=setup(source), pending=deferred();
+  let now=0, next=0;
+  const timers=new Map<number,{at:number;fire:()=>void}>();
+  f.c.Date=class extends Date { static now(){ return now; } };
+  f.c.setTimeout=(fire:()=>void,ms:number)=>{ timers.set(++next,{at:now+ms,fire});return next; };
+  f.c.clearTimeout=(id:number)=>timers.delete(id);
+  f.c.window.NoamCuratedHints={
+   prefetch:()=>pending.promise, isRetrying:(m:unknown)=>m===f.manifest,
+   get:()=>({hints:['הכיוון','הדרך','הצעד'],revision:'same'}),
+  };
+  f.c.askNoam('hint',standard);await drain();
+  assert.equal(timers.get(1)!.at,55000);
+  now=55000;timers.get(1)!.fire();timers.delete(1);
+  assert.equal(timers.get(2)!.at,105000);assert.equal(f.c.busy,true);
+  now=62000;pending.resolve(1);await drain();
+  assert.equal(timers.size,0);assert.equal(f.c.busy,false);
+  assert.equal(f.thread.hintIndex,1);assert.equal(f.thread.messages.at(-1).text,'הכיוון');
+  assert.equal(f.calls.length+f.counts.analysis+f.counts.visuals,0);
+ });
+ it(label+': 429 extension is bounded and never applies to a changed source, stale action or paid question',async()=>{
+  for(const mode of ['cap','changed','late','question']){
+   const f=setup(source),pending=deferred();
+   let now=0;
+   const timers:Array<()=>void>=[];
+   f.c.Date=class extends Date {static now(){return now;}};
+   f.c.setTimeout=(cb:()=>void)=>timers.push(cb);f.c.clearTimeout=()=>{};
+   f.c.window.NoamCuratedHints={prefetch:()=>pending.promise,get:()=>null,isRetrying:()=>true};
+   f.c.noamQuestionAnalysis=()=>pending.promise;
+   if(mode==='question')f.c.askNoam('free_question','מה הנתון הראשון?');
+   else f.c.askNoam('hint',standard);
+   await drain();
+   if(mode==='changed')f.c.manifest={...f.manifest};
+   now=mode==='late'?106000:55000;
+   timers[0]();
+   if(mode==='cap'){assert.equal(f.c.busy,true);now=105000;timers[1]();}
+   assert.equal(timers.length,mode==='cap'?2:1,mode);
+   assert.equal(f.c.busy,false,mode);
+   assert.equal(f.thread.messages.at(-1).answerErrorCode,'HINT_REQUEST_TIMEOUT',mode);
+   pending.resolve(1);await drain();
+   assert.equal(f.thread.hintIndex,0,mode);assert.equal(f.calls.length,0,mode);
   }
  });
  it(label+': expired prepared read cannot append to or unlock a newer freeform operation',async()=>{

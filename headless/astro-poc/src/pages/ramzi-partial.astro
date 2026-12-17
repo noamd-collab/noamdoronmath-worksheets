@@ -26,6 +26,10 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
         <img id="reader-portrait" src={ramziPortrait} alt="" width="36" height="36" hidden />
         <p id="status" role="status">טוען את דף העבודה…</p>
       </div>
+      <div id="hint-recovery" class="recovery" hidden>
+        <p id="hint-recovery-status" role="status"></p>
+        <button id="retry-hints" type="button" hidden>לנסות שוב</button>
+      </div>
       <div id="reader" hidden>
         <details id="section-picker" hidden>
           <summary id="section-picker-toggle">לא מצאתם את סימן השאלה?</summary>
@@ -55,6 +59,10 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
             <div class="hint-heading">
               <div class="ramzi-identity"><img src={ramziPortrait} alt="" width="44" height="44" /><h2 id="hint-title"></h2></div>
               <button id="close-hints" type="button" aria-label="סגירת הרמזים">סגירה</button>
+            </div>
+            <div id="section-hint-recovery" class="recovery" hidden>
+              <p id="section-hint-status" role="status">הרמזים לסעיף הזה לא נטענו.</p>
+              <button id="retry-section-hints" type="button">לנסות שוב</button>
             </div>
             <div id="hint-choices" role="group" aria-label="בחירת רמז" hidden>
               {['רמז ראשון','רמז שני','רמז שלישי'].map((text,i) =>
@@ -107,6 +115,8 @@ const ramziPortrait = '/design-exact/assets/avatar/ramzi-A-idle.svg';
   .reader-intro { display:flex; align-items:center; gap:.45rem; margin-top:.4rem }
   .reader-intro img { flex:none }
   #status { margin:0; color:#3f5a62; font-size:.95rem }
+  .recovery { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; background:#fff4de; padding:.65rem; margin-block:.6rem; border-radius:.5rem }
+  .recovery p { flex:1 1 12rem; margin:0 }
   .tools { flex-wrap:wrap; justify-content:space-between; max-width:50rem; margin:.8rem 0 }
   button { border:1px solid #abc0c2; color:#173f49; border-radius:.45rem; background:white; padding:.5rem .8rem; min-height:44px; min-width:44px; font:inherit; cursor:pointer }
   #reviewed-pages,#section-picker label { display:flex; align-items:center; gap:.4rem; font-size:.9rem }
