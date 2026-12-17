@@ -69,6 +69,13 @@ export function collectViewerPdfIds(catalog) {
   return [...ids].sort();
 }
 
+// Retired junior IDs have no student route. Their mirrored files still
+// anchor frozen hint records and must keep the same integrity checks.
+function mirroredPdfIds(catalog) {
+  const archive = JSON.parse(readFileSync(join(pocRoot, 'src/data/retired-junior-worksheet-redirects.json'), 'utf8'));
+  return [...new Set([...collectViewerPdfIds(catalog), ...Object.keys(archive)])].sort();
+}
+
 function loadCatalog() {
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
   return mergeWorksheetEditions(catalog,
@@ -114,7 +121,7 @@ function writeProvenance(pdfIds, files, extras = {}) {
       note: 'Canonical bytes live in the repo; GitHub Pages serves the same tree. PDFs stay on Wix Media.',
     },
     selection: {
-      rule: 'published non-PDF-only editions unless level.aiReady=false; PDF-only editions only with validated viewer/hints routing and three ramzi-ready levels; legacy topics with routing.usesViewer (+ siblingPdfQuery)',
+      rule: 'published non-PDF-only editions unless level.aiReady=false; PDF-only editions only with validated viewer/hints routing and three ramzi-ready levels; legacy topics with routing.usesViewer (+ siblingPdfQuery); archived junior PDFs retained for verified hint bindings only',
       catalogPath: 'src/data/catalog.v1.json',
       count: pdfIds.length,
     },
@@ -132,7 +139,7 @@ function sync() {
     throw new Error('Missing source dir: ' + sourceDir);
   }
   const catalog = loadCatalog();
-  const pdfIds = collectViewerPdfIds(catalog);
+  const pdfIds = mirroredPdfIds(catalog);
   const files = buildFileMap(pdfIds);
 
   mkdirSync(outDir, { recursive: true });
@@ -171,7 +178,7 @@ function check() {
   }
   const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'));
   const catalog = loadCatalog();
-  const pdfIds = collectViewerPdfIds(catalog);
+  const pdfIds = mirroredPdfIds(catalog);
   if (pdfIds.length !== provenance.selection.count) {
     throw new Error(
       `Selection count drift: catalog ${pdfIds.length} vs provenance ${provenance.selection.count}`
