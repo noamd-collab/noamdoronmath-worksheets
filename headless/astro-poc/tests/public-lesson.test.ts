@@ -62,7 +62,7 @@ describe('public lesson menu page', () => {
     assert.ok(header.includes('href="/teachers"'));
     assert.equal(header.includes('aria-haspopup="true" aria-label="משחקים"'), false);
     assert.ok(corner.includes("slug: 'kefel-mekutsar-2'"));
-    assert.ok(corner.includes("badge: '(beta)'"));
+    assert.equal(corner.includes("badge: '(beta)'"), false);
     assert.ok(gamesPage.includes('game.badge'));
     assert.ok(gamesPage.includes('gamePath(game)'));
     assert.equal(existsSync(fromTest('../src/pages/l')), false);
