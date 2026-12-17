@@ -1,3 +1,7 @@
+## 2026-12-17 — First click on Word in the teacher wizard
+
+The [wizard](../headless/astro-poc/src/teacher-pages/wizard.html) now places the download buttons above the expanding preview. [Browser tests](../headless/astro-poc/tests/teacher-long-worksheet-browser.test.ts) hold the mouse down as the preview loads on narrow and wide screens. All [36 local Chrome downloads](../tools/teacher-word-content/transcriptions.md#chrome-mouse-check) succeeded on the first click.
+
 ## 2026-12-17 — Editable elementary and grade 9 Word exports
 
 The [teacher Word sources](../tools/teacher-word-content/README.md) now cover the full picker. The 507 elementary transcriptions add 10,417 questions while keeping ten approved corrections. Three factoring sheets add 60 grade 9 questions with 211 parts. Numeric explanations and table values use Office Math, including the 22 unmarked numbers in grade 6 answers. The student files and printed answer maps are unchanged. [Source limitations](../tools/teacher-word-content/transcriptions.md) remain visible for follow-up.

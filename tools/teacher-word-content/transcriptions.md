@@ -49,3 +49,11 @@ Word for Mac 16.115 edited both question prompts and all equation objects in eac
 | **All** | **72** | **1,222** | **406** | **100** | **120** |
 
 The grade 9 selection repeated the previous powers and word-problem sample. The separate three factoring sources went through the same automated two-mode export checks as the 507 elementary sources. These are local checks of the proposed change. They do not describe the live site.
+
+## Chrome mouse check
+
+The original two misses were the grade 3 division and grade 4 order-of-operations selections with answers. Neither sent a Word request. The original logs lack pointer coordinates, so the cause of those specific misses remains uncertain.
+
+We reproduced a lost click by completing the PDF preview between mouse down and mouse up. At viewport widths of 1280 and 390 pixels, the Word button moved down by 357 and 198 pixels respectively. Placing the controls above the summary and preview kept the button still at both widths. The [regression test](../../headless/astro-poc/tests/teacher-long-worksheet-browser.test.ts) checks that the button stays under the pointer and that a single request produces a download link.
+
+After the fix we repeated the same 18 selections in Chrome using the local wizard, once with answers and once without. All 36 exports recorded one trusted left mouse click, one successful selection request and one downloaded DOCX. No keyboard activation or second click was needed. All 36 SHA-256 hashes matched the original Chrome downloads tested in Word, including both previously affected selections. This rerun checked downloads and file identity. The Word editing results above are from the earlier run.
