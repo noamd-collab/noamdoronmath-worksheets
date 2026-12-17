@@ -400,6 +400,33 @@ html.noam-ai-engaged .wizard-actions{position:sticky;padding-inline:16px}
 .print-options-note{font-size:14px;color:var(--muted);margin-bottom:16px}
 .q-reason{display:block;margin-top:8px;font-size:14px;line-height:1.6;color:var(--teal-dark)}
 @media(max-width:600px){.wizard-actions{gap:10px;padding-inline:16px}.wizard-actions #wizard-selection-summary{font-size:13px}.wizard-actions .primary{padding-inline:16px}.pick-level-summary{padding-inline:16px}.print-options{display:block}.wizard-bar .wizard-heading{text-align:start}}
+/* On the final step Back and the count belong beside the heading.
+   Keep the answer switch and export actions above all variable-length text. */
+body[data-wizard="result"] .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+body[data-wizard="result"] .intro{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;padding:0}
+body[data-wizard="result"] .wizard-bar{grid-area:1 / 1;margin:12px 0 0;scroll-margin-top:148px}
+body[data-wizard="result"] .wizard-heading{text-align:start}
+body[data-wizard="result"] .wizard-actions{position:static;z-index:auto;grid-area:1 / 2;margin-top:12px;padding:0;box-shadow:none;border:0;background:none}
+body[data-wizard="result"] :is(.workspace,.foot){grid-column:1 / -1}
+body[data-wizard="result"] .workspace{padding-top:0}
+.wizard-result .print-download-actions{margin:0 0 16px;padding:0;border:0}
+@media(max-width:767px){
+  body[data-wizard="result"] .wizard-bar{padding:0;border:0;box-shadow:none;background:none}
+  body[data-wizard="result"] .wizard-label{font-size:20px}
+  body[data-wizard="result"] #wizard-selection-summary{max-inline-size:8ch;margin-inline-end:40px}
+  body[data-wizard="result"] .wizard-result{padding:12px;margin-top:8px}
+  .wizard-result .print-options{padding:4px 8px;margin:4px 0 8px}
+}
+@media(max-height:620px){
+  body[data-wizard="result"] .toast{bottom:auto;top:12px}
+}
+@media(min-width:600px) and (max-height:540px){
+  body[data-wizard="result"] .wizard-result{margin:4px 0 0;padding:6px 12px}
+  .wizard-result>h2{display:none}
+  .print-controls{display:flex;align-items:center;gap:12px}
+  .print-controls .print-options{flex:1;min-width:0;margin:0;padding:0 8px;row-gap:0}
+  .print-controls .print-download-actions{flex:none;margin:0}
+}
 @media print{.wizard-actions{display:none!important}}
 body[data-wizard] .setup,body[data-wizard] .results{grid-column:1 / -1}
 body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
@@ -483,6 +510,7 @@ body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
     overflow-y:auto;
     scroll-padding-bottom:calc(128px + env(safe-area-inset-bottom, 0px));
   }
+  html:not(.noam-ai-engaged) body[data-wizard="result"] .app{height:100dvh}
   html:not(.noam-ai-engaged) .foot{
     margin-bottom:calc(128px + env(safe-area-inset-bottom, 0px));
   }
@@ -688,9 +716,15 @@ body[data-wizard="result"] .wizard-result{scroll-margin-top:164px}
 <div class="prepare-bar"><div class="selection-total" aria-live="polite" aria-atomic="true"><strong id="selection-count">0 נבחרו</strong><span id="selection-composition"></span></div><button type="button" class="primary" id="prepare" title="מציג את עמודי המקור המלאים עם סימון הבחירה. כשיש קטע ממבחן או כמה נושאים, נבנה דף מצומצם." aria-describedby="help-marked"><svg aria-hidden="true"><use href="#i-print"/></svg>הצגת הדף המסומן</button><button type="button" class="text-btn" id="prepare-short" title="מרכיב דף מהשאלות שנבחרו, כפי שהן במקור, ומצרף את התשובות בסוף." aria-describedby="help-short"><svg aria-hidden="true"><use href="#i-print"/></svg>הצגת הדף המצומצם</button></div><button type="button" class="text-btn" data-word-download aria-describedby="word-export-help"><span class="word-download-label">הורדה ל־Word לעריכה</span><span class="new-badge" aria-hidden="true">חדש</span></button><p data-word-status role="status" aria-live="polite" hidden></p><p class="prepare-hint" id="prepare-hint">דף מלא עם סימון, או דף מצומצם שנחתך מהמקור</p></div>
 <div id="unavailable" class="empty" hidden><h3>אין דפים להצגה בכיתה הזו</h3><p style="margin-top:8px">אפשר לחזור לפירוק לגורמים לכיתה ט׳.</p><button type="button" class="text-btn" id="return-demo">חזרה לפירוק לגורמים</button></div>
 </section>
-<section class="panel wizard-result wiz-off" id="wizard-result" data-wiz="result" aria-label="הדף להדפסה"><h2>הדף להדפסה</h2><p>דף אחד: כותרת ושדה שם פעם אחת, בס״ד בכל עמוד, ואפשרות לצרף בסוף תשובות לשאלות שנבחרו. השאלות והתשובות נשמרות כפי שהן בדף המקור.</p><fieldset class="print-options"><legend>מה יופיע בדף התלמיד?</legend><label><input type="checkbox" id="print-show-level">הצגת שם הרמה</label><label><input type="checkbox" id="print-include-answers" checked>צירוף עמודי תשובות בסוף</label></fieldset><p class="print-options-note">הבחירות חלות גם על Word. להסתרת הרמה בדף התלמיד משתמשים בדף המצומצם; בדף המקור המלא הכותרת נשארת כפי שהיא.</p>
-<!-- Keep the download controls above both regions that grow while the print preview loads. -->
-<div class="teacher-review-actions print-download-actions"><button type="button" class="primary" id="wizard-print">הדפסה</button><button type="button" class="text-btn" data-word-download aria-describedby="word-export-help"><span class="word-download-label">הורדה ל־Word לעריכה</span><span class="new-badge" aria-hidden="true">חדש</span></button></div><p id="word-export-help">בקובץ Word אפשר לערוך את הטקסט והנוסחאות. השרטוטים נשמרים כתמונות. אפשרויות דף התלמיד חלות גם על Word.</p><p data-word-status role="status" aria-live="polite" hidden></p>
+<section class="panel wizard-result wiz-off" id="wizard-result" data-wiz="result" aria-label="הדף להדפסה"><h2>הדף להדפסה</h2>
+<div class="print-controls">
+<fieldset class="print-options"><legend>מה יופיע בדף התלמיד?</legend><label><input type="checkbox" id="print-show-level">הצגת שם הרמה</label><label><input type="checkbox" id="print-include-answers" checked>צירוף עמודי תשובות בסוף</label></fieldset>
+<div class="teacher-review-actions print-download-actions"><button type="button" class="primary" id="wizard-print">הדפסה</button><button type="button" class="text-btn" data-word-download aria-describedby="word-export-help"><span class="word-download-label">הורדה ל־Word לעריכה</span><span class="new-badge" aria-hidden="true">חדש</span></button></div>
+</div>
+<p data-word-status role="status" aria-live="polite" hidden></p>
+<p>דף אחד: כותרת ושדה שם פעם אחת, בס״ד בכל עמוד, ואפשרות לצרף בסוף תשובות לשאלות שנבחרו. השאלות והתשובות נשמרות כפי שהן בדף המקור.</p>
+<p class="print-options-note">הבחירות חלות גם על Word. להסתרת הרמה בדף התלמיד משתמשים בדף המצומצם; בדף המקור המלא הכותרת נשארת כפי שהיא.</p>
+<p id="word-export-help">בקובץ Word אפשר לערוך את הטקסט והנוסחאות. השרטוטים נשמרים כתמונות. אפשרויות דף התלמיד חלות גם על Word.</p>
 <section class="teacher-review" id="wizard-review" aria-labelledby="wizard-review-title" hidden><h3 id="wizard-review-title">סיכום הבחירות</h3><div id="wizard-review-content"></div><p class="teacher-page-count" id="wizard-page-count" hidden></p><div class="teacher-review-actions" role="group" aria-label="חזרה לעריכת הבחירות"><button type="button" class="text-btn" data-review-edit="setup">עריכת ההגדרות</button><button type="button" class="text-btn" data-review-edit="purpose">עריכת המטרה וההנחיות</button><button type="button" class="text-btn" data-review-edit="pick">עריכת בחירת השאלות</button></div></section><div id="wizard-preview"></div>
 </section>
 </div>
