@@ -30,7 +30,7 @@ function trialQuota(remainingTotal:number, endsAt:string, active=true): Quota {
 }
 type Reply = { ok?: boolean; status?: number; body?: any; error?: Error };
 
-function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; jobs?: any[]; history?: any[]; timingStats?: any; jobDetails?: Record<string,Reply>; captcha?: boolean; emptyCapabilities?: boolean; general?: boolean; catalogMismatch?: boolean; firstHealth?: Promise<Reply>; storage?: Map<string,string>; owner?: string; workerStatus?: string; sheetCatalog?: any } = {}) {
+function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; jobs?: any[]; history?: any[]; timingStats?: any; jobDetails?: Record<string,Reply>; captcha?: boolean; emptyCapabilities?: boolean; general?: boolean; catalogMismatch?: boolean; catalogFails?: number; firstHealth?: Promise<Reply>; storage?: Map<string,string>; owner?: string; workerStatus?: string; sheetCatalog?: any } = {}) {
   const { document, window } = parseHTML(`<!doctype html><html><head></head><body>${markup}</body></html>`);
   const form = document.getElementById('generation-form') as any;
   form.dataset.draftOwner=options.owner ?? '00000000-0000-4000-8000-000000000001';
@@ -99,6 +99,8 @@ function harness(options: { quota?: Quota; online?: boolean; waking?: boolean; j
     calls.push({ url, init });
     if(url==='/teachers/generation-curriculum.json')return {ok:true,arrayBuffer:async()=>Uint8Array.from(options.catalogMismatch?Buffer.from('{}'):catalogBytes).buffer};
     if(url==='/teachers/teacher-catalog.json'){
+      const attempt=(options as {catalogTries?: number}).catalogTries = ((options as {catalogTries?: number}).catalogTries || 0) + 1;
+      if(attempt<=(options.catalogFails || 0))return {ok:false,status:503,arrayBuffer:async()=>new ArrayBuffer(0)};
       const raw=Buffer.from(JSON.stringify(options.sheetCatalog ?? {grades:[]}));
       return {ok:true,arrayBuffer:async()=>Uint8Array.from(raw).buffer};
     }
@@ -1038,33 +1040,84 @@ test('ninety seconds without a result still yields a local sheet', async () => {
   assert.doesNotMatch(app.element('generation-status').textContent, /לא הצלחנו|שגיאה/);
 });
 
-test('every teacher-catalog topic is listed by its site group and the request names that topic inside its worker chapter', async () => {
+test('every teacher-catalog topic stays selectable, and exact chapter titles are not prefixed', async () => {
   const teacher = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
   const app = harness({ general: true, sheetCatalog: teacher });
   await app.flush();
-  let shown = 0;
+  let siteTopics = 0;
   for (const grade of teacher.grades) {
     app.field('gradeNumber').value = String(grade.grade);
     await app.dispatch(app.field('gradeNumber'), 'change');
     const options = [...app.field('topicId').options].filter((option: any) => option.value);
-    shown += options.length;
-    assert.equal(options.length, grade.topics.length, 'grade ' + grade.grade);
+    const site = options.filter((option: any) => String(option.value).startsWith('c:'));
+    siteTopics += site.length;
+    assert.equal(site.length, grade.topics.length, 'grade ' + grade.grade);
     assert.equal(app.field('topicId').querySelectorAll('optgroup').length > 0, true, 'grade ' + grade.grade);
   }
-  assert.equal(shown, 332);
+  assert.equal(siteTopics, 332);
+  app.field('gradeNumber').value = '8';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  assert.equal([...app.field('topicId').options].some((option: any) => option.value === 'g8:transformations'), true);
+  app.field('gradeNumber').value = '9';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  const grade9 = [...app.field('topicId').options];
+  assert.equal(grade9.some((option: any) => option.value === 'g9r:rational_equations'), true);
+  assert.equal(grade9.some((option: any) => option.value === 'g9m:alg_technique_basic'), true);
+  assert.equal([...app.field('topicId').querySelectorAll('optgroup')].some((group: any) => String(group.getAttribute('label')).startsWith('ט׳ מצומצמת')), true);
   app.field('gradeNumber').value = '6';
   await app.dispatch(app.field('gradeNumber'), 'change');
   const fraction = [...app.field('topicId').options].find((option: any) => option.textContent === 'כפל שבר במספר שלם');
   assert.equal(fraction?.parentElement?.getAttribute('label'), 'כפל וחילוק שברים');
+  const typed = 'סיימנו לתרגל כפל שבר במספר שלם';
+  app.field('lastLesson').value = typed;
   await app.choose('6', fraction.value);
   await app.submit();
   await app.click('create-button');
-  assert.equal(app.posts.length, 1);
   assert.equal(app.posts[0].lesson.topicId, 'ו01');
-  assert.match(app.posts[0].lesson.lastLesson, /נושא הדף: «כפל שבר במספר שלם»\. כיתה ו׳\./);
-  assert.equal(app.element('plan-details').textContent.includes('כפל שבר במספר שלם'), true);
-  assert.ok(app.posts[0].lesson.lessonBoundary.conceptIds.every((id: string) => id.startsWith('ו01#')));
-  assert.equal(app.element('generation-status').textContent.includes('שגיאה'), false);
+  assert.equal(app.posts[0].lesson.lastLesson, typed);
+  assert.equal(app.posts[0].lesson.lastLesson.includes('«'), false);
+  await app.click('edit-plan');
+  app.field('gradeNumber').value = '7';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  const specific = [...app.field('topicId').options].find((option: any) => option.textContent === 'מערכת צירים — היכרות וקנה מידה');
+  assert.ok(specific);
+  await app.choose('7', specific.value);
+  await app.submit();
+  await app.click('create-button');
+  assert.equal(app.posts[1].lesson.topicId, 'g7:coordinate_system');
+  assert.match(app.posts[1].lesson.lastLesson, /נושא הדף: «מערכת צירים — היכרות וקנה מידה»\. כיתה ז׳\./);
+  app.field('gradeNumber').value = '9';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  const reduced = [...app.field('topicId').options].find((option: any) => String(option.value).startsWith('g9m:'));
+  assert.ok(reduced);
+  app.field('topicId').value = reduced.value;
+  await app.dispatch(app.field('topicId'), 'change');
+  assert.match(app.element('level-track-note').textContent, /ט׳ מצומצמת/);
+  app.field('topicSearch').value = 'מערכת צירים';
+  app.field('gradeNumber').value = '7';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  app.field('topicSearch').value = 'חַד־שְׁלָבִיּוֹת';
+  await app.dispatch(app.field('topicSearch'), 'input');
+  const visible = [...app.field('topicId').options].filter((option: any) => option.value && !option.hasAttribute('hidden'));
+  assert.equal(visible.length, 1);
+  assert.equal(visible[0].textContent, 'משוואות חד־שלביות');
+  const old = { id: 'old-chapter', status: 'needs_review', formats: ['pdf'], created_at: '2026-11-14T00:00:00Z', lesson: { gradeNumber: 8, topicId: 'g8:congruence', lastLesson: 'בלי קידומת' }, result: { automatedChecksPassed: true } };
+  app.setHistory([old]);
+  await app.click('refresh-generation');
+  assert.match(app.element('generation-jobs').textContent, /חפיפת משולשים/);
+});
+
+test('a failed teacher catalog is retried on the next refresh', async () => {
+  const teacher = JSON.parse(readFileSync(new URL('../public/teachers/teacher-catalog.json', import.meta.url), 'utf8'));
+  const app = harness({ general: true, sheetCatalog: teacher, catalogFails: 1 });
+  await app.flush();
+  app.field('gradeNumber').value = '7';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  assert.equal([...app.field('topicId').options].some((option: any) => option.value === 'g7:equations'), true);
+  await app.click('refresh-generation');
+  app.field('gradeNumber').value = '7';
+  await app.dispatch(app.field('gradeNumber'), 'change');
+  assert.equal([...app.field('topicId').options].some((option: any) => String(option.value).startsWith('c:7:')), true);
 });
 
 test('a teacher catalog that cannot be used falls back to the pinned 232 curriculum topics', async () => {

@@ -31,10 +31,11 @@ test('the pinned curriculum hash and the 232-topic contract stay unchanged', () 
 
 test('all 332 teacher-catalog topics map to a same-grade worker chapter and keep their site group', () => {
   const mapped = mapTeacherCatalog(teacher, curriculum);
-  assert.equal(mapped.length, 332);
-  assert.equal(new Set(mapped.map((topic: { topicId: string }) => topic.topicId)).size, 332);
+  const siteTopics = mapped.filter((topic: { baselineChapter?: boolean }) => !topic.baselineChapter);
+  assert.equal(siteTopics.length, 332);
+  assert.equal(new Set(siteTopics.map((topic: { topicId: string }) => topic.topicId)).size, 332);
   const chapters = new Map(curriculum.topics.map((row: [string, number, string, string, string[]]) => [row[0], row]));
-  for (const topic of mapped) {
+  for (const topic of siteTopics) {
     const row = chapters.get(topic.workerTopicId);
     assert.ok(row, topic.title);
     assert.equal(gradeOf(topic.workerTopicId), topic.gradeNumber, topic.title);
@@ -44,7 +45,8 @@ test('all 332 teacher-catalog topics map to a same-grade worker chapter and keep
     const siteGrade = site.grades.find((grade: { grade: number }) => grade.grade === topic.gradeNumber);
     const siteTopic = siteGrade.topics.find((item: { id: number }) => item.id === Number(topic.topicId.split(':')[2]));
     const group = siteGrade.groups.find((item: { key: string }) => item.key === siteTopic.group);
-    assert.equal(topic.category, group.label, topic.title);
+    const track = topic.gradeNumber === 9 ? (group.reducedProgram ? 'ט׳ מצומצמת · ' : 'ט׳ רגילה · ') : '';
+    assert.equal(topic.category, track + group.label, topic.title);
   }
   const byTitle = (grade: number, title: string) => {
     const topic = mapped.find((item: { gradeNumber: number; title: string }) => item.gradeNumber === grade && item.title === title);
@@ -68,12 +70,28 @@ test('all 332 teacher-catalog topics map to a same-grade worker chapter and keep
   assert.equal(byTitle(9, 'גיאומטריה חישובית — משולש'), 'g9m:computational_triangle');
   assert.equal(byTitle(9, 'פונקציה קווית'), 'g9m:linear_function');
   assert.equal(byTitle(9, 'משפט פיתגורס'), 'g9m:pythagoras');
-  assert.equal(byTitle(9, 'קריאת גרפים'), 'g9m:graph_reading');
+  assert.equal(byTitle(9, 'משולשים מיוחדים — חזרה מכיתה ז׳'), 'g9r:isosceles_converse');
+  assert.equal(byTitle(9, 'שטחים ב׳ חלק 1 — מקבילית וטרפז — לכיתה ט׳'), 'g9r:parallels_trapezoid');
+  assert.equal(byTitle(8, 'משוואות ליניאריות'), 'g8:word_problems_eq');
+  assert.equal(byTitle(8, 'מכנים מספריים'), 'g8:word_problems_eq');
+  assert.equal(byTitle(8, 'שינויים עוקבים'), 'g8:percentages');
+  assert.equal(byTitle(8, 'אוריינות וביקורת ייצוג'), 'g8:data_center');
+  assert.equal(byTitle(2, 'מאות עשרות ויחידות'), 'ב15');
+  assert.equal(byTitle(2, 'ממיינים ומשווים מספרים עד 1000'), 'ב15');
+  assert.equal(byTitle(1, 'הרכבה ופירוק'), 'א04');
+  const reachable = new Set(mapped.flatMap((topic: { topicId: string; workerTopicId?: string }) => [topic.topicId, topic.workerTopicId].filter(Boolean)));
+  for (const row of curriculum.topics) assert.equal(reachable.has(row[0]), true, row[0]);
   for (const grade of Object.keys(SITE_GROUPS)) {
-    const labels = mapped.filter((topic: { gradeNumber: number }) => topic.gradeNumber === Number(grade)).map((topic: { category: string }) => topic.category);
-    const expected = SITE_GROUPS[grade].map(group => group.label);
-    assert.equal(JSON.stringify([...new Set(labels)]), JSON.stringify(expected), 'grade ' + grade);
+    const labels = [...new Set(mapped.filter((topic: { gradeNumber: number; baselineChapter?: boolean }) => topic.gradeNumber === Number(grade) && !topic.baselineChapter).map((topic: { category: string }) => topic.category))];
+    const expected = SITE_GROUPS[grade].map(group => Number(grade) === 9
+      ? (group.reduced ? 'ט׳ מצומצמת' : 'ט׳ רגילה') + ' · ' + group.label
+      : group.label);
+    assert.equal(JSON.stringify(labels), JSON.stringify(expected), 'grade ' + grade);
   }
+  const onlyGrade1 = mapTeacherCatalog({ grades: [{ grade: 1, topics: [{ id: 1, title: 'מונים בלי לפספס' }] }] }, curriculum);
+  const grade2 = onlyGrade1.filter((topic: { gradeNumber: number }) => topic.gradeNumber === 2);
+  assert.equal(grade2.length, curriculum.topics.filter((row: [string]) => row[0].startsWith('ב')).length);
+  assert.equal(grade2.every((topic: { baselineChapter?: boolean }) => topic.baselineChapter === true), true);
 });
 
 test('an empty or id-less catalog does not invent topics', () => {

@@ -72,17 +72,22 @@
  let teacherCatalogTask=null;
  function loadTeacherCatalog(){
   if(teacherCatalogTask)return teacherCatalogTask;
-  teacherCatalogTask=(async()=>{
+  const task=(async()=>{
    try{
     const response=await fetch('/teachers/teacher-catalog.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
-    if(!response.ok)return null;
+    if(!response.ok)throw new Error('catalog');
     const bytes=await response.arrayBuffer();
-    if(bytes.byteLength<2 || bytes.byteLength>1024*1024)return null;
+    if(bytes.byteLength<2 || bytes.byteLength>1024*1024)throw new Error('catalog');
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-    return data && Array.isArray(data.grades) ? data : null;
-   }catch(_){return null;}
+    if(!data || !Array.isArray(data.grades))throw new Error('catalog');
+    return data;
+   }catch(_){
+    if(teacherCatalogTask===task)teacherCatalogTask=null;
+    return null;
+   }
   })();
-  return teacherCatalogTask;
+  teacherCatalogTask=task;
+  return task;
  }
  function topicsFromCurriculum(data){
   return data.topics.map(([topicId,order,title,domain,concepts])=>{
@@ -102,33 +107,59 @@
   if(data.version!==1 || !Array.isArray(data.topics) || data.topics.length!==232)throw new Error('רשימת הנושאים אינה זמינה כרגע.');
   return data;
  }
+ let catalogFromSite=false, catalogDecided=false;
  async function loadCatalog() {
-  if(catalog.length)return;
+  if(catalogDecided)return;
   if(catalogLoading)return catalogLoading;
   catalogLoading=(async()=>{
+   const teacherTask=loadTeacherCatalog();
    const data=await loadPinnedCurriculum();
+   const teacher=await teacherTask;
    const fallback=topicsFromCurriculum(data);
    let mapped=null;
    try{
-    const teacher=await loadTeacherCatalog();
     mapped=teacher && globalThis.NoamGenerationTopics?.mapTeacherCatalog?.(teacher,data);
    }catch(_){mapped=null;}
-   catalog=Array.isArray(mapped) && mapped.length?mapped:fallback;
+   const ready=Array.isArray(mapped) && mapped.length;
+   if(teacher)catalogDecided=true;
+   if(ready && !catalogFromSite && !planned && !busy){
+    const keep=initialized?field('topicId').value:'';
+    catalog=mapped;
+    catalogFromSite=true;
+    if(initialized){
+     updateTopics();
+     if(keep && Array.from(field('topicId').options).some(option=>option.value===keep))field('topicId').value=keep;
+    }
+   }else if(!catalog.length)catalog=fallback;
   })().finally(()=>{catalogLoading=null;});
   return catalogLoading;
  }
+ function sameTitle(left,right){
+  const norm=value=>String(value||'').normalize('NFC').replace(/[\u0591-\u05c7]/g,'').replace(/[^\u0590-\u05FF0-9]/g,'');
+  const a=norm(left), b=norm(right);
+  return Boolean(a) && a===b;
+ }
  function chapterId(topic){return topic?.workerTopicId || topic?.topicId || '';}
  function focusLesson(topic,note){
-  const title=String(topic?.focusTitle || topic?.title || '').replace(/[«»]/g,'').trim();
-  if(!title)return String(note||'').slice(0,1000);
+  const text=String(note||'').slice(0,1000);
+  const chapter=topic?.workerTopicId;
+  // Native authors reject the guillemets. Keep their verified lesson text unchanged.
+  if(!chapter || topic.baselineChapter || chapter==='ג10' || chapter==='g7:equations')return text;
+  const site=topic.focusTitle || topic.title;
+  if(sameTitle(site, topic.chapterTitle))return text;
+  const title=String(site||'').replace(/[«»]/g,'').trim();
+  if(!title)return text;
   const grade=GRADE_LABEL[topic.gradeNumber] || '';
-  return ('נושא הדף: «'+title+'». '+(grade?'כיתה '+grade+'. ':'')+String(note||'')).slice(0,1000);
+  return ('נושא הדף: «'+title+'». '+(grade?'כיתה '+grade+'. ':'')+text).slice(0,1000);
  }
  function lessonTitle(lesson){
   const named=String(lesson?.lastLesson||'').match(/נושא הדף: «([^»]{1,180})»/);
   if(named)return named[1];
-  const topic=catalog.find(item=>(item.topicId===lesson?.topicId || item.workerTopicId===lesson?.topicId) && (!lesson?.gradeNumber || item.gradeNumber===Number(lesson.gradeNumber)));
-  return topic?.focusTitle || topic?.title || '';
+  const id=lesson?.topicId, grade=Number(lesson?.gradeNumber)||0;
+  const direct=catalog.find(item=>item.topicId===id && !item.workerTopicId && (!grade || item.gradeNumber===grade));
+  if(direct)return direct.chapterTitle || direct.title || '';
+  const chapter=catalog.find(item=>item.workerTopicId===id && item.chapterTitle && (!grade || item.gradeNumber===grade));
+  return chapter?.chapterTitle || '';
  }
  const selectedTopic=()=>catalog.find(t=>t.topicId===field('topicId').value && t.gradeNumber===Number(field('gradeNumber').value));
  const selectedChapter=()=>chapterId(selectedTopic()) || field('topicId').value;
@@ -610,9 +641,29 @@
    if(topic.category!==groupLabel){group=node('optgroup');group.label=topic.category;group.setAttribute('label',topic.category);select.append(group);groupLabel=topic.category;}
    group.append(option);
   }
+  filterTopics();
   select.disabled=select.options.length<2;
   $('topic-unavailable').hidden=!grade || !select.disabled;
   updateTopicSettings(false);
+ }
+ function searchFold(value){
+  return String(value||'').normalize('NFC').replace(/[\u0591-\u05c7]/g,'').replace(/['"׳״]/g,'').replace(/\s+/g,'').toLowerCase();
+ }
+ function filterTopics(){
+  const box=$('generation-topic-search');
+  const query=searchFold(box?.value);
+  const select=field('topicId');
+  for(const option of select.querySelectorAll('option')){
+   if(!option.value){option.hidden=false;continue;}
+   const hide=Boolean(query) && !searchFold(option.textContent).includes(query);
+   option.hidden=hide;
+   if(hide)option.setAttribute('hidden','');else option.removeAttribute('hidden');
+  }
+  for(const group of select.querySelectorAll('optgroup')){
+   const visible=[...group.querySelectorAll('option')].some(option=>!option.hidden);
+   group.hidden=!visible;
+   if(visible)group.removeAttribute('hidden');else group.setAttribute('hidden','');
+  }
  }
  function updateTopicSettings(preserve) {
   const topic=selectedTopic(), grade=Number(field('gradeNumber').value), id=chapterId(topic);
@@ -621,6 +672,12 @@
   const level=field('level');
   for(const option of level.options)option.disabled=Boolean(option.value) && !levels?.includes(option.value);
   if(!preserve || !levels?.includes(level.value))level.value='';
+  const trackNote=$('level-track-note');
+  if(trackNote)trackNote.textContent=id?.startsWith('g9r:')
+   ? 'במסלול ט׳ רגילה בוחרים רמה א׳ או מצוינות. רמה ב׳ שייכת למסלול המצומצם.'
+   : id?.startsWith('g9m:')
+   ? 'במסלול ט׳ מצומצמת בוחרים רמה ב׳. רמה א׳ ומצוינות שייכות למסלול הרגיל.'
+   : 'הרמות מתאימות לכיתה ולמסלול שנבחרו.';
   if(!preserve || boundaryLegacy!==legacyTopic())resetBoundary();
   const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid'?(Array.isArray(cap?.goals) && cap.goals.length?cap.goals:(id==='ג10'?['practice','review']:['practice'])):['practice','review'];
   for(const option of goalSelect.options)option.disabled=Boolean(option.value) && !allowedGoals.includes(option.value);
@@ -755,7 +812,8 @@
    lessonGoal:field('lessonGoal').value,lastLesson:focusLesson(topic,field('lastLesson').value.trim()),alreadyLearned:field('alreadyLearned').value.split(/[\n;]/).map(x=>x.trim()).filter(Boolean),
    minutes:Number(field('minutes').value),questionCount:Number(field('questionCount').value),explicitShortSheet:false};
  }
- field('gradeNumber').addEventListener('change',()=>{clearPlan();updateTopics();status('');});
+ field('gradeNumber').addEventListener('change',()=>{clearPlan();const search=$('generation-topic-search');if(search)search.value='';updateTopics();status('');});
+ $('generation-topic-search')?.addEventListener('input',filterTopics);
  field('topicId').addEventListener('change',()=>{
   clearPlan();updateTopicSettings(false);
  });

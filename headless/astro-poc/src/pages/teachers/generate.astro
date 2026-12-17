@@ -72,6 +72,7 @@ const locked = access.ok && !worksheetGeneratorAllowed(access);
    </fieldset>
    <fieldset data-generation-step aria-labelledby="topic-title" hidden disabled>
     <h2 id="topic-title" tabindex="-1">מה מתרגלים?</h2>
+    <label class="topic-search" for="generation-topic-search">חיפוש נושא<input id="generation-topic-search" name="topicSearch" type="search" autocomplete="off" placeholder="אפשר לחפש בלי ניקוד" /></label>
     <label for="generation-topic" class="visually-hidden">נושא התרגול</label>
     <select id="generation-topic" name="topicId" required disabled><option value="">קודם בוחרים כיתה</option></select>
     <div id="topic-unavailable" class="notice" hidden><p>רשימת הנושאים עדיין נטענת. אפשר לרענן את המצב, או להכין דף מתוך החומרים הקיימים.</p><a href="/teachers/app">לכלי המורים הקיימים</a></div>
@@ -80,7 +81,7 @@ const locked = access.ok && !worksheetGeneratorAllowed(access);
     <h2 id="level-title" tabindex="-1">באיזו רמת תרגול?</h2>
     <label for="generation-level" class="visually-hidden">רמת התרגול</label>
     <select id="generation-level" name="level" required><option value="">בחירת רמה</option><option value="b">רמה ב׳ · בסיסית</option><option value="a">רמה א׳ · מתקדמת</option><option value="e">מצוינות</option></select>
-    <p class="muted">הרמות מתאימות לכיתה ולמסלול שנבחרו.</p>
+    <p id="level-track-note" class="muted">הרמות מתאימות לכיתה ולמסלול שנבחרו.</p>
    </fieldset>
    <fieldset data-generation-step aria-labelledby="lesson-title" hidden disabled>
     <h2 id="lesson-title" tabindex="-1">עד איפה הכיתה הגיעה?</h2>

@@ -80,7 +80,7 @@
     [8, 'הסתברות', 'g8:probability'],
     [8, 'אינטרפולציה', 'g8:inter_extrapolation'],
     [8, 'אקסטרפולציה', 'g8:inter_extrapolation'],
-    [8, 'מכנים מספריים', 'g8:slope_linear'],
+    [8, 'מכנים מספריים', 'g8:word_problems_eq'],
     [8, 'ארגון נתונים', 'g8:data_center'],
     [8, 'עמודות', 'g8:data_center'],
     [8, 'פיקטוגר', 'g8:data_center'],
@@ -96,7 +96,7 @@
     [8, 'מילול', 'g8:word_problems_eq'],
     [8, 'שיפוע', 'g8:slope_linear'],
     [8, 'קצב', 'g8:slope_linear'],
-    [8, 'משוואות ליניאריות', 'g8:slope_linear'],
+    [8, 'משוואות ליניאריות', 'g8:word_problems_eq'],
     [8, 'משוואת ישר', 'g8:slope_linear'],
     [8, 'פונקציה', 'g8:functions_intro'],
     [8, 'פונקציות', 'g8:functions_intro'],
@@ -142,6 +142,7 @@
     [9, 'שווה צלעות', 'g9r:isosceles_converse'],
     [9, 'שווה־שוקיים', 'g9r:isosceles_converse'],
     [9, 'שווה שוקיים', 'g9r:isosceles_converse'],
+    [9, 'חזרה מכיתה ז', 'g9r:isosceles_converse'],
     [9, 'משולשים מיוחדים', 'g9r:right_triangle_30_60_90'],
     [9, 'חוקי חזקות', 'g9r:powers'],
     [9, 'חזקות', 'g9r:powers'],
@@ -256,7 +257,24 @@
       || pool[pool.length - 1];
   }
 
+  const TITLE_OVERRIDES = [
+    [8, 'משוואות ליניאריות', 'g8:word_problems_eq'],
+    [8, 'מכנים מספריים', 'g8:word_problems_eq'],
+    [8, 'שינויים עוקבים', 'g8:percentages'],
+    [8, 'אוריינות וביקורת ייצוג', 'g8:data_center'],
+    [2, 'מאות עשרות ויחידות', 'ב15'],
+    [2, 'ממיינים ומשווים מספרים עד 1000', 'ב15'],
+    [1, 'הרכבה ופירוק', 'א04'],
+    [9, 'משולשים מיוחדים — חזרה מכיתה ז׳', 'g9r:isosceles_converse'],
+    [9, 'שטחים ב׳ חלק 1 — מקבילית וטרפז — לכיתה ט׳', 'g9r:parallels_trapezoid'],
+  ];
+
   function chooseChapter(grade, title, pool, reduced) {
+    const forced = TITLE_OVERRIDES.find(rule => rule[0] === grade && compact(rule[1]) === compact(title));
+    if (forced) {
+      const chosen = pool.find(topic => topic.topicId === forced[2]);
+      if (chosen) return chosen;
+    }
     const exact = pool.filter(topic => compact(topic.title) === compact(title));
     if (exact.length === 1) return exact[0];
     if (exact.length > 1) {
@@ -306,6 +324,10 @@
         const limited = reduced ? pool.filter(chapter => chapter.topicId.startsWith('g9m:')) : pool;
         const chapter = chooseChapter(grade.grade, topic.title, limited.length ? limited : pool, reduced);
         if (!chapter) return;
+        const baseLabel = group?.label || 'נושאים';
+        const category = grade.grade === 9
+          ? (reduced ? 'ט׳ מצומצמת' : 'ט׳ רגילה') + ' · ' + baseLabel
+          : baseLabel;
         mapped.push({
           topicId: 'c:' + grade.grade + ':' + id,
           workerTopicId: chapter.topicId,
@@ -313,7 +335,7 @@
           title: topic.title,
           focusTitle: topic.title,
           gradeNumber: grade.grade,
-          category: group?.label || 'נושאים',
+          category,
           domain: chapter.domain,
           concepts: chapter.concepts.slice(),
           levels: chapter.levels.slice(),
@@ -321,7 +343,45 @@
         });
       });
     }
-    return mapped.length ? mapped : null;
+    if (!mapped.length) return null;
+    const used = new Set(mapped.map(topic => topic.workerTopicId));
+    const gradesWithSiteTopics = new Set(mapped.map(topic => topic.gradeNumber));
+    for (const chapter of chapters) {
+      if (used.has(chapter.topicId)) continue;
+      const prefix = chapter.topicId.split(':')[0];
+      const reduced = prefix === 'g9m';
+      const trackLabel = chapter.gradeNumber === 9 && curriculum.tracks ? curriculum.tracks[prefix]?.label : '';
+      if (!gradesWithSiteTopics.has(chapter.gradeNumber)) {
+        mapped.push({
+          topicId: chapter.topicId,
+          baselineChapter: true,
+          order: chapter.order,
+          title: trackLabel ? chapter.title + ' · ' + trackLabel : chapter.title,
+          focusTitle: chapter.title,
+          gradeNumber: chapter.gradeNumber,
+          domain: chapter.domain,
+          concepts: chapter.concepts.slice(),
+          levels: chapter.levels.slice(),
+          chapterTitle: chapter.title,
+        });
+        continue;
+      }
+      const track = chapter.gradeNumber === 9 ? (reduced ? 'ט׳ מצומצמת' : 'ט׳ רגילה') + ' · ' : '';
+      mapped.push({
+        topicId: chapter.topicId,
+        baselineChapter: true,
+        order: 1000 + chapter.order,
+        title: chapter.title,
+        focusTitle: chapter.title,
+        gradeNumber: chapter.gradeNumber,
+        category: track + 'נושאים נוספים',
+        domain: chapter.domain,
+        concepts: chapter.concepts.slice(),
+        levels: chapter.levels.slice(),
+        chapterTitle: chapter.title,
+      });
+    }
+    return mapped;
   }
 
   return { mapTeacherCatalog, SITE_GROUPS };
