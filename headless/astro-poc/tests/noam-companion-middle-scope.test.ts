@@ -10,6 +10,7 @@ import { loadCatalog } from '../src/lib/catalog/loadCatalog';
 
 const catalog = loadCatalog();
 const guide = JSON.parse(readFileSync(new URL('../src/data/site-guide.v1.json', import.meta.url), 'utf8'));
+const retiredSheets = JSON.parse(readFileSync(new URL('../src/data/retired-junior-worksheet-redirects.json', import.meta.url), 'utf8')) as Record<string, string>;
 const settings = { catalog, guide, gameGradeForPath: (path: string) => middleSchoolGameGrade(ALL_GAMES.find(game => gamePath(game) === path)) };
 const page = (path: string, grade?: number) => ({ path, grade, kind: path.startsWith('/teachers') ? 'teachers' : 'other' });
 const pdf = '2a6385d4e649433e89a2636d05be7e99';
@@ -17,7 +18,9 @@ const pdf = '2a6385d4e649433e89a2636d05be7e99';
 test('a Noam AI request needs an eligible grade context and a matching catalog PDF or game when applicable', () => {
   const allowed = ['/grade-7','/kite-grade-9','/worksheets?grade=8','/worksheets?level=hatzava',
     '/worksheet-viewer-noam.html?g=9&x=G9-T03&pdf='+pdf];
-  assert.deepEqual(allowed.map(path => companionGrade({page:page(path)}, settings)), [7,9,8,7,9]);
+  const grades = allowed.map(path => companionGrade({page:page(path)}, settings));
+  assert.deepEqual(grades.slice(0, 4), [7, 9, 8, 7]);
+  assert.equal(grades[4], Object.hasOwn(retiredSheets, pdf) ? null : 9);
   // The Triangles review is published as both grade 9 and its original grade 7 source.
   const crossListed = '650ad39b6ea141b4b5c19e377c6e8544';
   for (const [grade, prefix] of [[7, 'G7-T15'], [9, 'G9-T14']] as const) {

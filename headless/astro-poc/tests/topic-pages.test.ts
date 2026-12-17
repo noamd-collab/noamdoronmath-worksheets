@@ -31,6 +31,7 @@ import {
   loadTopicPage,
 } from '../src/lib/topicPages.ts';
 import { loadCatalog } from '../src/lib/catalog/loadCatalog.ts';
+import { routedSheet } from './helpers/retiredLegacyLevels.ts';
 import { buildWorksheetHref } from '../src/lib/worksheetLinks.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -448,12 +449,14 @@ describe('topic page routes (HEADLESS-MIGRATION-18/19/20)', () => {
       const g = catalog.grades.find((x) => x.grade === page.grade)!;
       const topic = g.topics.find((t) => t.id === page.catalogCta.catalogTopicId);
       assert.ok(topic, `missing catalog topic ${page.catalogCta.catalogTopicId}`);
-      const level = topic!.levels.find((l) => l.key === 'a') || topic!.levels[0];
+      const sheet = routedSheet(topic!, 'a') || routedSheet(topic!);
+      assert.ok(sheet?.level.pdfId, `${page.slug} topic ${topic!.id}`);
       const href = buildWorksheetHref({
         catalog,
         grade: page.grade,
         topic: topic!,
-        levelKey: level.key,
+        levelKey: sheet.level.key,
+        editionId: sheet.editionId,
         backPath: `/worksheets?grade=${page.grade}`,
       });
       assert.ok(href.includes('worksheet-viewer') || href.endsWith('.pdf'));

@@ -17,6 +17,7 @@ import { beforeBatch01Registry } from './fixtures/batch01-pdf';
 import { reviewedBatch03 } from './fixtures/batch03-pdf';
 import { reviewedBatch09 } from './fixtures/batch09-pdf';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 import { catalogBeforeCorrections } from './fixtures/middle-090-091-094';
 
 const require = createRequire(import.meta.url);
@@ -54,7 +55,7 @@ test('seven fixed mappings add twenty-one frozen PDFs and recover the independen
   assert.equal(priorRegistry.editions.length, 28);
   assert.equal(priorRegistry.editions.flatMap((e: any) => e.levels).length, 84);
   // Editions never add base levels; EQM49 (17.11, +3 levels) and NEW4 (18.11, +12 levels) are the later base topics.
-  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 991); // NEW4 (18.11): four later base topics, +12 levels; batch 10 topic 9/53, +3
+  assert.equal(raw.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 537); // live legacy rows after the 16 Dec retirement; reversal below stays 973
   assert.equal(previous.grades.flatMap((g: any) => g.topics.flatMap((t: any) => t.levels)).length, 973);
   assert.equal(receipt.scope.pages, 137);
   assert.equal(receipt.scope.subitems, 405);
@@ -131,7 +132,9 @@ test('seven scoped landing updates retain titles and CTA order and synchronize v
 
 test('preservation fences reject changed old links, substituted new provenance, duplicates and unsupported landing claims', () => {
   const old = structuredClone(raw);
-  old.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 19).levels[0].pdfId = 'old-link-changed';
+  const retired = old.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 19);
+  withRetiredLegacyLevels(7, 19, retired);
+  retired.levels[0].pdfId = 'old-link-changed';
   assert.throws(() => beforeNext21Catalog(old));
   const changed = structuredClone(raw);
   changed.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 31).editions[0].levels[0].sourceSha256 = '0'.repeat(64);

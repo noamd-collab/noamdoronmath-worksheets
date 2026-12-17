@@ -18,6 +18,7 @@ import { reviewedBatch03 } from './fixtures/batch03-pdf';
 import { reviewedBatch07 } from './fixtures/batch07-pdf';
 import { beforeLandingCorrections } from './fixtures/landing-corrections-20261118';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 import { catalogBeforeCorrections } from './fixtures/middle-090-091-094';
 
 const require = createRequire(import.meta.url);
@@ -112,7 +113,9 @@ test('three exact landing deltas preserve old H1/title/primary CTAs and synchron
 
 test('exact reversals reject altered old materials, new media/source substitutions and unsupported copy', () => {
   const altered = structuredClone(raw);
-  altered.grades.find((g: any) => g.grade === 9).topics.find((t: any) => t.id === 39).levels[0].pdfId = 'changed-old-link';
+  const retired = altered.grades.find((g: any) => g.grade === 9).topics.find((t: any) => t.id === 39);
+  withRetiredLegacyLevels(9, 39, retired);
+  retired.levels[0].pdfId = 'changed-old-link';
   assert.throws(() => beforeNext12Catalog(altered));
   const substituted = structuredClone(raw);
   substituted.grades.find((g: any) => g.grade === 9).topics.find((t: any) => t.id === 39).editions[0].levels[0].sourceSha256 = '0'.repeat(64);

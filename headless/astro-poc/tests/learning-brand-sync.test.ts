@@ -55,19 +55,30 @@ describe('site account assets during viewer sync', () => {
       const published = readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
       const standalone = readFileSync(new URL('../../../' + name, import.meta.url), 'utf8');
       assert.doesNotMatch(standalone, /data-site-account|site-account(?:-auth)?\.(?:css|js)/);
-      const head = published.slice(0, published.indexOf('</head>'));
+      const noticeMark = '<script src="/noam-retired-sheet-pages.js"></script>\n<script id="noam-retired-sheet-notice">';
+      const previewScript = '<script id="noam-preview-viewer-redirect">';
+      let comparable = published;
+      if (name === 'worksheet-viewer-noam.html') {
+        const start = published.indexOf(noticeMark);
+        const end = published.indexOf(previewScript);
+        assert.ok(start > 0 && end > start, 'one retired notice before the preview redirect');
+        assert.equal(published.indexOf(noticeMark, start + 1), -1);
+        comparable = published.slice(0, start) + published.slice(end);
+        assert.equal(comparable.slice(0, start) + published.slice(start, end) + comparable.slice(start), published);
+      }
+      const head = comparable.slice(0, comparable.indexOf('</head>'));
       assert.ok(head.includes(stylesheet + auth), 'the account session bridge loads in the head');
-      assert.ok(published.includes(menu + '</body>'), 'the menu loads after the page');
-      let withoutAccount = published;
+      assert.ok(comparable.includes(menu + '</body>'), 'the menu loads after the page');
+      let withoutAccount = comparable;
       for (const fragment of [slot, stylesheet, auth, menu]) {
-        assert.equal(count(published, fragment), 1, fragment);
+        assert.equal(count(comparable, fragment), 1, fragment);
         withoutAccount = withoutAccount.replace(fragment, '');
       }
       const currentBoot = 'noam-learning-boot.js?v=20261204-site-account-1';
       assert.equal(count(withoutAccount, currentBoot), 1);
       const upstreamBoot = withoutAccount.replace(currentBoot, 'noam-learning-boot.js?v=20261114-edition-learning1');
-      assert.equal(addHeadlessSiteAccount(upstreamBoot), published);
-      assert.equal(addHeadlessSiteAccount(published), published);
+      assert.equal(addHeadlessSiteAccount(upstreamBoot), comparable);
+      assert.equal(addHeadlessSiteAccount(comparable), comparable);
     });
   }
 });

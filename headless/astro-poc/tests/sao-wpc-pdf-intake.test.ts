@@ -13,6 +13,7 @@ import { buildTeacherCatalog } from '../scripts/build-teacher-catalog.mjs';
 import { buildTeacherLandingCatalog, getTeacherLandingScope } from '../src/lib/teacherLandingCatalog';
 import { collectViewerPdfIds } from '../scripts/sync-github-static.mjs';
 import { loadTopicPage, extractJsonLdFaq, synthesizeBodyFlow } from '../src/lib/topicPages';
+import { withRetiredLegacyLevels } from './helpers/retiredLegacyLevels';
 import { beforeSaoWpcCatalog, beforeSaoWpcCopy, reviewedSaoWpc as reviewed, reviewedSaoWpcIds as ids } from './fixtures/sao-wpc-pdf';
 import { beforeBatch05Copy, reviewedBatch05 } from './fixtures/batch05-pdf';
 import { beforeReviewedRamziActivation } from './helpers/beforeReviewedRamziActivation';
@@ -141,7 +142,9 @@ test('SAO/WPC copy preserves old CTAs, visible flow, FAQ and scoped PDF availabi
 test('review reversal rejects legacy drift, unbound PDF and false hint claims', () => {
   assert.doesNotThrow(() => beforeExtra15Catalog(rawCatalog));
   const bad = structuredClone(rawCatalog);
-  bad.grades.find((g: any) => g.grade === 9).topics.find((t: any) => t.id === 38).levels[0].pdfId = 'unreviewed-old-link';
+  const retired = bad.grades.find((g: any) => g.grade === 9).topics.find((t: any) => t.id === 38);
+  withRetiredLegacyLevels(9, 38, retired);
+  retired.levels[0].pdfId = 'unreviewed-old-link';
   assert.throws(() => beforeExtra15Catalog(bad), assert.AssertionError);
   const moved = structuredClone(rawCatalog);
   moved.grades.find((g: any) => g.grade === 7).topics.find((t: any) => t.id === 41).editions[0].levels[0].pdfId = 'wrong-new-pdf';
