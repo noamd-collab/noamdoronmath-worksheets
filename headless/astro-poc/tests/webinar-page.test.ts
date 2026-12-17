@@ -1,7 +1,7 @@
 /**
  * /webinar landing: approved copy, set date, registration form, sitemap.
  * Does not embed a second WebinarBanner; the shared header supplies the strip.
- * Does not change the banner CTA.
+ * The page buttons stay on the form. The strip button goes to this page.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -60,10 +60,11 @@ describe('/webinar landing', () => {
     assert.equal(page.includes('href="/webinar"'), false);
   });
 
-  it('joins the pages sitemap and leaves the banner button on the form', () => {
+  it('joins the pages sitemap and sends the banner button to this page', () => {
     const paths = listMainPagePaths(pageGlobKeysFromDisk());
     assert.equal(paths.includes('/webinar'), true);
-    assert.match(banner, /href=\{WEBINAR_REGISTER_URL\}/);
-    assert.equal(banner.includes('href="/webinar"'), false);
+    assert.match(banner, /href="\/webinar"/);
+    assert.equal(banner.includes('WEBINAR_REGISTER_URL'), false);
+    assert.equal(banner.includes('target="_blank"'), false);
   });
 });

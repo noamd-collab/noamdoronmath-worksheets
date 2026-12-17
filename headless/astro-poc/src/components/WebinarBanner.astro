@@ -3,7 +3,6 @@ import {
   WEBINAR_DISMISS_KEY,
   WEBINAR_HIDE_AFTER,
   WEBINAR_LIVE_UNTIL,
-  WEBINAR_REGISTER_URL,
   WEBINAR_START,
   type WebinarSurface,
   webinarExpired,
@@ -132,7 +131,7 @@ const show = !webinarExpired();
         <span class="pulse-ring" aria-hidden="true"></span>
         <img class="logo" src="/brand/meet_2026_official.svg" width="88" height="88" alt="">
       </div>
-      <a class="cta cell-c" href={WEBINAR_REGISTER_URL} target="_blank" rel="noopener">
+      <a class="cta cell-c" href="/webinar">
         <span>לשמירת מקום בחינם</span>
         <span class="arrow" dir="ltr" aria-hidden="true">←</span>
       </a>
