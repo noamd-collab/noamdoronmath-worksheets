@@ -12,15 +12,14 @@ import '../styles/teacher-sales.css';
 
 // A short page on purpose (Noam, 2 Dec 2026): many teachers have attention
 // difficulties and cannot work through a page with a lot of text. One screen,
-// two big choices, everything else folded away behind one click.
-interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; generatorTester?: boolean; }
-const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false, generatorTester = false } = Astro.props;
+// the page-assembly choice, everything else folded away behind one click.
+interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; /** Accepted so older callers compile. The page never links to the generator. */ generatorTester?: boolean; }
+const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false } = Astro.props;
 // The public trial and a paid period no longer open the generator.
+// The generator is not linked from this page, including for the owner. It stays at /teachers/generate.
 void trial;
-const showGenerator = generatorTester === true;
 const workspaceHref = '/teachers/start';
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
-const choices = showGenerator ? ['generator', 'bank'] : ['bank'];
 const benefits = ['לפי תוכנית הלימודים', 'תשובות לבחירה', 'ייצוא ל־Word בדפים נתמכים'];
 // Kept behind SITE_TOOLS_FREE so turning the switch off restores the old prices.
 // While the switch is on, this markup is not rendered.
@@ -40,24 +39,12 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
       )}
       <p>נעים מאוד, אני נועם. אני מלמד מתמטיקה מעל 10 שנים, עם ניסיון רחב בהוראה בחטיבת הביניים ובתיכון, בשיעורים פרטיים ובכיתות.</p>
       <div class="sales-choices">
-        {choices.map(choice => choice === 'generator' ? (
-          <a class="sales-choice featured" href="/teachers/generate" data-teacher-cta="choice_generate">
-            <div class="sales-choice-top">
-              <span class="sales-iconbox gold"><Icon name="spark" size={26} /></span>
-              <span class="sales-beta">גרסת בטא</span>
-            </div>
-            <h2>יוצרים שיעור עם <bdi lang="en">AI</bdi></h2>
-            <p>המחולל מכין טיוטת דף לפי מה שלימדתם. מערך שיעור מלא עדיין בתכנון.</p>
-            <span class="sales-go">כניסה למחולל <Icon name="arrow" /></span>
-          </a>
-        ) : (
-          <a class:list={['sales-choice', { featured: !showGenerator }]} href={workspaceHref} data-teacher-cta="choice_bank">
-            <div class="sales-choice-top"><span class="sales-iconbox"><Icon name="book" size={26} /></span></div>
-            <h2>בונים דף מותאם אישית</h2>
-            <p>בוחרים שאלות לפי כיתה, נושא ורמה ומרכיבים דף להדפסה.</p>
-            <span class="sales-go">לבחירת שאלות <Icon name="arrow" /></span>
-          </a>
-        ))}
+        <a class="sales-choice featured" href={workspaceHref} data-teacher-cta="choice_bank">
+          <div class="sales-choice-top"><span class="sales-iconbox"><Icon name="book" size={26} /></span></div>
+          <h2>בונים דף מותאם אישית</h2>
+          <p>בוחרים שאלות לפי כיתה, נושא ורמה ומרכיבים דף להדפסה.</p>
+          <span class="sales-go">לבחירת שאלות <Icon name="arrow" /></span>
+        </a>
       </div>
       <ul class="sales-benefits" role="list">{benefits.map(label => <li><Icon name="check" size={17} />{label}</li>)}</ul>
     </div>
@@ -68,7 +55,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
   <section class="sales-more sales-wrap" aria-label="פרטים נוספים">
     {SITE_TOOLS_FREE ? (
       <div class="sales-fold sales-free-open" id="teacher-tools-note">
-        <p>מחולל הדפים החדש עדיין בבדיקה. <a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
+        <p><a href="/teachers/games">המשחקים של אליהו</a> בחינם.</p>
       </div>
     ) : (
       <details class="sales-fold" id="pricing">
