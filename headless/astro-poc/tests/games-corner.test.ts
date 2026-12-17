@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { resolveActiveNav } from '../src/lib/activeNav';
+import { ELIYAHU_MASCOT_IDLE } from '../src/lib/eliyahuMascotMark';
 import {
   ALL_GAMES,
   ENGINE_GAMES,
@@ -18,8 +19,10 @@ import {
   GAMES_INDEX_PATH,
   GAMES_INDEX_TITLE,
   LEGACY_GAMES,
+  TEACHER_PAGE_FEATURED_SLUGS,
   findEngineGame,
   gamePath,
+  teacherPageFeaturedBands,
 } from '../src/lib/eliyahuGames';
 import { PUBLIC_LESSON_PATH } from '../src/lib/publicLesson';
 import { PUBLIC_LESSON_DESCRIPTION, PUBLIC_LESSON_TITLE } from '../src/lib/publicLesson';
@@ -122,6 +125,25 @@ describe('games corner registry', () => {
     assert.equal(pyth.title, PYTHAGORAS_GAME_TITLE);
     assert.equal(pyth.description, PYTHAGORAS_GAME_DESCRIPTION);
     assert.equal(pyth.h1, PYTHAGORAS_GAME_H1);
+  });
+
+  it('shows live games on the teachers page and the same mascot the games use', () => {
+    const specs = new Set(readdirSync(fromTest('../src/games/specs')).filter((name) => name.endsWith('.js')).map((name) => name.slice(0, -3)));
+    const bands = teacherPageFeaturedBands();
+    const shown = bands.flatMap((band) => band.games);
+    assert.deepEqual(shown.map((game) => game.slug), [...TEACHER_PAGE_FEATURED_SLUGS]);
+    for (const game of shown) assert.ok(game.kind === 'legacy' || specs.has(game.slug), game.slug);
+    assert.deepEqual(bands.map((band) => band.label), ['כיתות ג׳–ו׳', 'כיתה ז׳', 'כיתה ח׳', 'כיתה ט׳']);
+    const idleStart = mascotHtml.indexOf('<g id="rivo-idle"');
+    const idleEnd = mascotHtml.indexOf('<g id="rivo-blink"');
+    const idle = mascotHtml.slice(idleStart, idleEnd).trim().replace(/<text[\s\S]*?<\/text>/g, '');
+    assert.equal(ELIYAHU_MASCOT_IDLE, idle);
+    const showcase = readFromTest('../src/components/EliyahuGamesShowcase.astro');
+    assert.match(showcase, /href="\/games"/);
+    assert.match(showcase, /לומדים מתמטיקה עם אליהו/);
+    assert.match(showcase, /משחק לכל נושא בחטיבת הביניים/);
+    assert.match(showcase, /@keyframes eliyahu-bob[\s\S]*transform: translateY\(0\)/);
+    assert.match(showcase, /@media \(prefers-reduced-motion: reduce\)/);
   });
 
   it('sorts the corner by grade and resolves paths', () => {

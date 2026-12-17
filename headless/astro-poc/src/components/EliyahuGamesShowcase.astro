@@ -1,0 +1,193 @@
+---
+import { ELIYAHU_MASCOT_IDLE } from '../lib/eliyahuMascotMark';
+import { gamePath, teacherPageFeaturedBands } from '../lib/eliyahuGames';
+
+const bands = teacherPageFeaturedBands();
+const mascotSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 28 110 130" aria-hidden="true" focusable="false">${ELIYAHU_MASCOT_IDLE}</svg>`;
+---
+<section class="eliyahu-showcase" data-eliyahu-showcase dir="rtl" aria-labelledby="eliyahu-showcase-title">
+  <h2 class="eliyahu-showcase__heading">
+    <a class="eliyahu-cta" href="/games">
+      <span class="eliyahu-cta__mascot" set:html={mascotSvg} />
+      <span class="eliyahu-cta__copy">
+        <span id="eliyahu-showcase-title" class="eliyahu-cta__title">לומדים מתמטיקה עם אליהו</span>
+        <span class="eliyahu-cta__sub">משחק לכל נושא בחטיבת הביניים</span>
+      </span>
+    </a>
+  </h2>
+  {bands.map((band) => (
+    <div class="eliyahu-showcase__band">
+      <h3 class="eliyahu-showcase__grade" id={`eliyahu-${band.id}`}>{band.label}</h3>
+      <ul class="eliyahu-showcase__grid">
+        {band.games.map((game) => (
+          <li>
+            <a class="eliyahu-showcase__card" href={gamePath(game)} style={`--card-main:${game.theme.main};--card-soft:${game.theme.mainSoft};--card-line:${game.theme.mainLine}`}>
+              <span class="eliyahu-showcase__emoji" aria-hidden="true">{game.emoji}</span>
+              <span class="eliyahu-showcase__meta">{game.grade}</span>
+              <span class="eliyahu-showcase__name">{game.h1}</span>
+              <span class="eliyahu-showcase__short">{game.short}</span>
+              <span class="eliyahu-showcase__go">למשחק</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</section>
+<style>
+  .eliyahu-showcase {
+    width: min(920px, calc(100% - 2 * clamp(16px, 4vw, 48px)));
+    margin: 8px auto 28px;
+    color: #22305a;
+  }
+  .eliyahu-showcase__heading { margin: 0 0 18px; font-weight: 400; }
+  .eliyahu-cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    text-decoration: none;
+    color: #22305a;
+    background: #fff;
+    border: 2px solid #c92f55;
+    border-radius: 22px 8px 24px 10px / 10px 24px 8px 22px;
+    box-shadow: 4px 4px 0 #c92f55;
+  }
+  .eliyahu-cta:focus-visible {
+    outline: 3px solid #2a7c7a;
+    outline-offset: 3px;
+  }
+  .eliyahu-cta__mascot {
+    flex: none;
+    width: 76px;
+    height: 88px;
+    display: block;
+    animation: eliyahu-bob 2.6s ease-in-out infinite;
+  }
+  .eliyahu-cta__mascot :global(svg) { display: block; width: 100%; height: 100%; }
+  .eliyahu-cta__copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .eliyahu-cta__title {
+    font-family: 'Secular One', 'Secular One Fallback', sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+    line-height: 1.25;
+    color: #c92f55;
+  }
+  .eliyahu-cta__sub {
+    font-family: Heebo, 'Heebo Fallback', sans-serif;
+    font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+    font-weight: 700;
+    line-height: 1.45;
+    color: #22305a;
+  }
+  .eliyahu-showcase__band { margin: 0 0 16px; }
+  .eliyahu-showcase__grade {
+    margin: 0 0 8px;
+    font-family: 'Secular One', 'Secular One Fallback', sans-serif;
+    font-weight: 400;
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+  .eliyahu-showcase__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eliyahu-showcase__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    box-sizing: border-box;
+    min-height: 44px;
+    height: 100%;
+    padding: 14px 14px 40px;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border: 2px solid #dfe3ef;
+    border-radius: 18px 6px 20px 8px / 8px 20px 6px 18px;
+    box-shadow: 0 2px 0 #e7eaf3;
+  }
+  .eliyahu-showcase__card:focus-visible {
+    outline: 3px solid var(--card-main, #2a7c7a);
+    outline-offset: 3px;
+  }
+  .eliyahu-showcase__emoji {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    line-height: 1;
+    border-radius: 12px;
+    background: var(--card-soft, #eef2f8);
+    border: 1.5px solid var(--card-line, #cfd6e6);
+  }
+  .eliyahu-showcase__meta {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--card-main, #1e605e);
+  }
+  .eliyahu-showcase__name {
+    font-family: 'Secular One', 'Secular One Fallback', sans-serif;
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+  .eliyahu-showcase__short {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #44506f;
+  }
+  .eliyahu-showcase__go {
+    position: absolute;
+    inset-inline-start: 14px;
+    bottom: 12px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--card-main, #1e605e);
+  }
+  .eliyahu-showcase__go::after { content: ' ←'; }
+  @media (hover: hover) {
+    .eliyahu-cta:hover {
+      box-shadow: 0 0 0 4px rgba(201, 47, 85, 0.16), 4px 4px 0 #c92f55;
+    }
+    .eliyahu-cta:hover .eliyahu-cta__mascot { animation-duration: 1.15s; }
+    .eliyahu-showcase__card:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-main, #1e605e);
+    }
+  }
+  @keyframes eliyahu-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eliyahu-cta__mascot,
+    .eliyahu-showcase__card { animation: none; }
+    .eliyahu-showcase__card:hover { transform: none; }
+  }
+  html.nd-motion-off .eliyahu-cta__mascot,
+  html.noam-a11y-motion .eliyahu-cta__mascot,
+  html.nd-motion-off .eliyahu-showcase__card,
+  html.noam-a11y-motion .eliyahu-showcase__card {
+    animation: none;
+  }
+  html.nd-motion-off .eliyahu-showcase__card:hover,
+  html.noam-a11y-motion .eliyahu-showcase__card:hover { transform: none; }
+  @media (max-width: 640px) {
+    .eliyahu-showcase { margin-block: 4px 20px; }
+    .eliyahu-cta { align-items: flex-start; padding: 12px; }
+    .eliyahu-cta__mascot { width: 64px; height: 74px; }
+    .eliyahu-showcase__grid { grid-template-columns: 1fr; }
+  }
+</style>

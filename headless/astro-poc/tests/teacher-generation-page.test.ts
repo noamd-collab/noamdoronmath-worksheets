@@ -94,15 +94,23 @@ test('the public landing keeps both choices visible and the remaining details fo
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
   const visibleWordLimit = 108;
+  const gamesWords = (main: Element) => {
+    const showcase = main.querySelector('[data-eliyahu-showcase]');
+    assert.ok(showcase, 'Eliyahu games stay visible without opening a fold');
+    assert.equal(showcase.closest('details'), null);
+    assert.equal(showcase.querySelector('a[href="/games"] .eliyahu-cta__title')?.textContent, 'לומדים מתמטיקה עם אליהו');
+    assert.equal(showcase.querySelector('.eliyahu-cta__sub')?.textContent, 'משחק לכל נושא בחטיבת הביניים');
+    return words(showcase);
+  };
 
   for (const paymentOpen of [true, false]) {
     const document = parseHTML(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen, paidGeneration: false } })).document;
     const main = document.querySelector('main')!;
     const folded = [...main.querySelectorAll('details.sales-fold')];
-    const unfolded = words(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
+    const unfolded = words(main) - gamesWords(main) - folded.reduce((sum, fold) => sum + words(fold), 0);
     const titles = folded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
     assert.ok(unfolded + titles <= visibleWordLimit, `${unfolded + titles} words are visible before any click`);
-    assert.equal(main.querySelectorAll('section').length, 2);
+    assert.equal(main.querySelectorAll('section').length, 3);
     assert.equal(folded.some(fold => fold.hasAttribute('open')), false, 'nothing is open before a click');
     assert.equal(main.querySelectorAll('.sales-choice').length, 1);
     assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
@@ -147,7 +155,7 @@ test('the public landing keeps both choices visible and the remaining details fo
   const paid = parseHTML(included).document;
   const paidMain = paid.querySelector('main')!;
   const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
-  const paidVisibleWords = words(paidMain) - paidFolded.reduce((sum, fold) => sum + words(fold), 0) + paidFolded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
+  const paidVisibleWords = words(paidMain) - gamesWords(paidMain) - paidFolded.reduce((sum, fold) => sum + words(fold), 0) + paidFolded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
   assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   assert.equal(paid.querySelector('a[href="/teachers/generate"]'), null);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
