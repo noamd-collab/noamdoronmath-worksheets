@@ -5,6 +5,7 @@ import type { PublicGenerationTrial } from '../lib/teacherGenerationStore';
 import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import { SITE_TOOLS_FREE } from '../lib/siteAccess';
+import EliyahuGamesShowcase from './EliyahuGamesShowcase.astro';
 import Icon from './TeacherSalesIcon.astro';
 import TeacherSalesVideo from './TeacherSalesVideo.astro';
 import '../styles/teacher-sales.css';
@@ -48,6 +49,8 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
       <ul class="sales-benefits" role="list">{benefits.map(label => <li><Icon name="check" size={17} />{label}</li>)}</ul>
     </div>
   </section>
+
+  <EliyahuGamesShowcase />
 
   <section class="sales-more sales-wrap" aria-label="פרטים נוספים">
     {SITE_TOOLS_FREE ? (
