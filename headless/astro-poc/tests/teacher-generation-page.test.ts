@@ -65,7 +65,7 @@ async function compileComponent(relative: string) {
 const component = compileComponent('../src/pages/teachers/generate.astro');
 const landing = compileComponent('../src/components/TeacherComingSoon.astro');
 
-test('the public landing does not link to the generator, including Noam\'s own view', async () => {
+test('the public landing keeps the generator locked, and an owner gets a real link', async () => {
   const container = await AstroContainer.create();
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   for (const active of [true, false]) {
@@ -76,6 +76,11 @@ test('the public landing does not link to the generator, including Noam\'s own v
       const document = parseHTML(html).document;
       assert.ok(document.querySelector('a[href="/teachers/start"]'));
       assert.equal(document.querySelector('a[href="/teachers/generate"]'), null);
+      const locked = document.querySelector('button.generator-locked');
+      assert.equal(locked?.getAttribute('disabled'), '');
+      assert.equal(locked?.getAttribute('aria-disabled'), 'true');
+      assert.equal(locked?.tagName, 'BUTTON');
+      assert.equal(locked?.textContent?.includes('למנויים בלבד'), true);
       assert.equal(document.querySelector('a[href="/teachers/games"]') !== null || document.textContent!.includes('המשחקים של אליהו'), true);
     }
   }
@@ -83,7 +88,8 @@ test('the public landing does not link to the generator, including Noam\'s own v
     props: { trial: { active: false, ...dates }, generatorTester: true },
   })).document;
   const ownText = own.querySelector('main')!.textContent || '';
-  assert.equal(own.querySelector('a[href^="/teachers/generate"]'), null);
+  assert.equal(own.querySelector('a.sales-choice[href="/teachers/generate"]') !== null, true);
+  assert.equal(own.querySelector('button.generator-locked'), null);
   assert.equal(ownText.includes('יוצרים שיעור עם'), false);
   assert.equal(ownText.includes('כניסה למחולל'), false);
   assert.ok(own.querySelector('a.sales-choice.featured[href="/teachers/start"]'));
@@ -96,7 +102,7 @@ test('the public landing keeps both choices visible and the remaining details fo
   const Landing = await landing;
   const dates = { startsAt: '2026-11-22T15:00:00Z', endsAt: '2026-11-25T15:00:00Z' };
   const words = (root: { textContent: string | null }) => (root.textContent ?? '').trim().split(/\s+/).filter(Boolean).length;
-  const visibleWordLimit = 108;
+  const visibleWordLimit = 140;
   const gamesWords = (main: Element) => {
     const card = main.querySelector('a.eliyahu-games-card[href="/teachers/games"]');
     assert.ok(card, 'Eliyahu games stay in the hero');
@@ -114,11 +120,12 @@ test('the public landing keeps both choices visible and the remaining details fo
     assert.ok(unfolded + titles <= visibleWordLimit, `${unfolded + titles} words are visible before any click`);
     assert.equal(main.querySelectorAll('section').length, 2);
     assert.equal(folded.some(fold => fold.hasAttribute('open')), false, 'nothing is open before a click');
-    assert.equal(main.querySelectorAll('.sales-choice').length, 2);
+    assert.equal(main.querySelectorAll('.sales-choice').length, 3);
     assert.equal(main.querySelectorAll('.sales-choice.featured').length, 1, 'one main choice');
 
     assert.equal(main.querySelector('.sales-choices')!.firstElementChild?.getAttribute('data-teacher-cta'), 'choice_bank');
     assert.equal(main.querySelector('a[href^="/teachers/generate"]'), null);
+    assert.equal(main.querySelector('button.generator-locked')?.textContent?.includes('למנויים בלבד'), true);
     assert.equal(main.querySelector('.sales-choice.soon'), null);
     const bank = main.querySelector('a.sales-choice.featured[href="/teachers/start"]')!;
     assert.match(bank.textContent!, /בונים דף מותאם אישית/);
@@ -141,6 +148,7 @@ test('the public landing keeps both choices visible and the remaining details fo
   // A trial and a paid-generation flag no longer put the generator on the landing.
   const trial = parseHTML(await container.renderToString(Landing, { props: { trial: { active: true, ...dates }, paymentOpen: true, paidGeneration: false } })).document;
   assert.equal(trial.querySelector('a[href="/teachers/generate"]'), null);
+  assert.equal(trial.querySelector('button.generator-locked')?.textContent?.includes('למנויים בלבד'), true);
   assert.equal(trial.querySelector('.sales-choice.soon'), null);
   assert.equal(trial.querySelector('a.sales-choice.featured[href="/teachers/start"]') !== null, true);
 
@@ -149,19 +157,21 @@ test('the public landing keeps both choices visible and the remaining details fo
   // is the page as it will be when the generator opens again.
   const text = (html: string) => parseHTML(html).document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
   const beforeOpen = text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: false } }));
-  assert.equal(beforeOpen.includes('מחולל'), false);
+  assert.match(beforeOpen, /מחולל דפי עבודה ב־AI/);
+  assert.match(beforeOpen, /למנויים בלבד/);
   assert.match(beforeOpen, /המשחקים של אליהו/);
   assert.equal(text(await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true } })), beforeOpen, 'closed by default');
   assert.equal(beforeOpen.includes('אינה כלולה במנוי'), false);
   assert.equal(beforeOpen.includes('המנוי כולל'), false, 'no promise before the generator opens for a subscription');
   const included = await container.renderToString(Landing, { props: { trial: { active: false, ...dates }, paymentOpen: true, paidGeneration: true } });
-  assert.equal(text(included).includes('מחולל'), false);
+  assert.match(text(included), /למנויים בלבד/);
   const paid = parseHTML(included).document;
   const paidMain = paid.querySelector('main')!;
   const paidFolded = [...paidMain.querySelectorAll('details.sales-fold')];
   const paidVisibleWords = words(paidMain) - gamesWords(paidMain) - paidFolded.reduce((sum, fold) => sum + words(fold), 0) + paidFolded.reduce((sum, fold) => sum + words(fold.querySelector('summary')!), 0);
   assert.ok(paidVisibleWords <= visibleWordLimit, `${paidVisibleWords} words are visible before any click`);
   assert.equal(paid.querySelector('a[href="/teachers/generate"]'), null);
+  assert.equal(paid.querySelector('button.generator-locked')?.textContent?.includes('למנויים בלבד'), true);
   assert.equal(paid.querySelector('.sales-choice.soon'), null);
   assert.equal(paid.querySelector('#teacher-tools-note')!.textContent!.includes('מחולל'), false);
   assert.match(paid.querySelector('#teacher-tools-note')!.textContent!, /המשחקים של אליהו/);

@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { CurriculumScopeError, loadTeacherCurriculumScope, validateTeacherCurriculumScope } from '../src/lib/teacherCurriculumScope';
+import { grade9ChapterLevels } from '../src/lib/teacherGenerationContract';
 
 const path = fileURLToPath(new URL('../public/teachers/generation-curriculum.json', import.meta.url));
 const bytes = readFileSync(path), pin = '57adca1891cbc2ef333709a6adee18045da23035f9e981f091673d2f8547527b';
@@ -28,7 +29,7 @@ test('all232 pinned topics expose selected source concepts and separate grade9 l
     assert.equal(result.curriculum.officialCalendarVerified, false);
     assert.equal('enabled' in result, false);
     assert.equal('e2eVerified' in result, false);
-    assert.deepEqual(result.levels, topic.topicId.startsWith('g9m:') ? ['b'] : topic.topicId.startsWith('g9r:') ? ['a', 'e'] : ['b', 'a', 'e']);
+    assert.deepEqual(result.levels, [...grade9ChapterLevels(topic.topicId)]);
     concepts += topic.concepts.length;
   }
   assert.deepEqual(counts, [21, 26, 25, 30, 31, 27, 13, 17, 42]);

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { GENERATION_CURRICULUM_SHA256 } from '../src/lib/teacherGenerationContract';
+import { GENERATION_CURRICULUM_SHA256, GRADE9_TRACK_PAIRS, getTeacherGenerationMinimumQuestionCount, parseTeacherGenerationCurriculum, validateTeacherGenerationIntake } from '../src/lib/teacherGenerationContract';
 
 const mapSource = readFileSync(new URL('../public/teachers/generation-topic-map.js', import.meta.url), 'utf8');
 const clientSource = readFileSync(new URL('../public/teachers/generation-v3.js', import.meta.url), 'utf8');
@@ -70,6 +70,9 @@ test('all 332 teacher-catalog topics map to a same-grade worker chapter and keep
   assert.equal(byTitle(9, 'גיאומטריה חישובית — משולש'), 'g9m:computational_triangle');
   assert.equal(byTitle(9, 'פונקציה קווית'), 'g9m:linear_function');
   assert.equal(byTitle(9, 'משפט פיתגורס'), 'g9m:pythagoras');
+  assert.equal(byTitle(9, 'שטח מלבן וריבוע — העמקה — לכיתה ט׳'), 'g9r:rectangle');
+  assert.equal(byTitle(9, 'סטטיסטיקה'), 'g9m:statistics');
+  assert.equal(byTitle(9, 'שטח משולש — העמקה — לכיתה ט׳'), 'g9m:computational_triangle');
   assert.equal(byTitle(9, 'משולשים מיוחדים — חזרה מכיתה ז׳'), 'g9r:isosceles_converse');
   assert.equal(byTitle(9, 'שטחים ב׳ חלק 1 — מקבילית וטרפז — לכיתה ט׳'), 'g9r:parallels_trapezoid');
   assert.equal(byTitle(8, 'משוואות ליניאריות'), 'g8:word_problems_eq');
@@ -92,6 +95,48 @@ test('all 332 teacher-catalog topics map to a same-grade worker chapter and keep
   const grade2 = onlyGrade1.filter((topic: { gradeNumber: number }) => topic.gradeNumber === 2);
   assert.equal(grade2.length, curriculum.topics.filter((row: [string]) => row[0].startsWith('ב')).length);
   assert.equal(grade2.every((topic: { baselineChapter?: boolean }) => topic.baselineChapter === true), true);
+});
+
+test('every site topic resolves all three levels to a chapter the contract accepts', () => {
+  const py = readFileSync(new URL('../../../tools/teacher-generation/curriculum_scope.py', import.meta.url), 'utf8');
+  const listed = [...py.matchAll(/\("(g9[mr]:[a-z0-9_]+)", "(g9[mr]:[a-z0-9_]+)"\)/g)].map(match => [match[1], match[2]]);
+  assert.equal(JSON.stringify(listed), JSON.stringify(GRADE9_TRACK_PAIRS));
+  assert.equal(JSON.stringify((sandbox.NoamGenerationTopics as { GRADE9_PAIRS: unknown }).GRADE9_PAIRS), JSON.stringify(GRADE9_TRACK_PAIRS));
+  const parsed = parseTeacherGenerationCurriculum(curriculum);
+  const mapped = mapTeacherCatalog(teacher, curriculum);
+  const siteTopics = mapped.filter((topic: { baselineChapter?: boolean }) => !topic.baselineChapter);
+  assert.equal(siteTopics.length, 332);
+  const regularNine: Record<number, string> = {
+    9: 'g9m:statistics', 24: 'g9m:pythagoras', 25: 'g9m:pythagoras', 26: 'g9r:rectangle',
+    27: 'g9m:computational_triangle', 29: 'g9m:areas_and_perimeters', 30: 'g9m:areas_and_perimeters',
+    31: 'g9m:areas_and_perimeters', 32: 'g9m:graph_reading',
+  };
+  for (const [id, chapter] of Object.entries(regularNine)) {
+    const topic = siteTopics.find((item: { topicId: string }) => item.topicId === 'c:9:' + id);
+    assert.equal(topic.workerTopicId, chapter, id);
+    assert.equal(String(topic.category).startsWith('ט׳ רגילה'), true, id);
+    assert.deepEqual(topic.levelChapters.b === chapter || topic.levelChapters.a === chapter, true);
+  }
+  const rectangle = siteTopics.find((item: { topicId: string }) => item.topicId === 'c:9:26');
+  assert.equal(rectangle.levelChapters.b, 'g9m:rectangle');
+  assert.equal(rectangle.levelChapters.a, 'g9r:rectangle');
+  assert.equal(rectangle.levelChapters.e, 'g9r:rectangle');
+  for (const topic of siteTopics) {
+    assert.equal(JSON.stringify(topic.levels), JSON.stringify(['b', 'a', 'e']), topic.title);
+    for (const level of ['b', 'a', 'e'] as const) {
+      const chapter = topic.levelChapters[level];
+      const floor = getTeacherGenerationMinimumQuestionCount(topic.gradeNumber);
+      const result = validateTeacherGenerationIntake({
+        version: 3, gradeNumber: topic.gradeNumber, topicId: chapter, level,
+        lessonGoal: 'practice', lastLesson: 'סיימנו את השיעור האחרון בנושא', alreadyLearned: [],
+        minutes: 30, questionCount: floor, explicitShortSheet: false,
+        lessonBoundary: { version: 1, kind: 'curriculum_scope', curriculumSha256: GENERATION_CURRICULUM_SHA256, conceptIds: [chapter + '#0'] },
+      }, parsed);
+      const mismatch = !result.ok && result.issues.some(issue => issue.code === 'LEVEL_TRACK_MISMATCH');
+      assert.equal(mismatch, false, topic.topicId + ' ' + level + ' ' + chapter);
+      assert.equal(result.ok, true, topic.topicId + ' ' + level + ' ' + JSON.stringify(result.ok ? '' : result.issues));
+    }
+  }
 });
 
 test('an empty or id-less catalog does not invent topics', () => {

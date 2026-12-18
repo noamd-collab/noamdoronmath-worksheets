@@ -61,11 +61,17 @@ class CurriculumScopeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.catalog.topics[0]["concepts"][0]["text"] = "immutable"
 
-    def test_grade_nine_tracks_cannot_be_combined(self):
+    def test_grade_nine_pairs_keep_their_track_and_single_chapters_accept_every_level(self):
+        from curriculum_scope import grade9_levels
         for topic in self.catalog.topics:
             if topic["gradeNumber"] == 9:
                 scope = validate_curriculum_scope(self.catalog, 9, topic["topicId"], self.boundary(topic["topicId"]))
-                self.assertEqual(scope["levels"], ["b"] if topic["topicId"].startswith("g9m:") else ["a", "e"])
+                self.assertEqual(scope["levels"], grade9_levels(topic["topicId"]))
+        self.assertEqual(grade9_levels("g9m:rectangle"), ["b"])
+        self.assertEqual(grade9_levels("g9r:alg_technique"), ["a", "e"])
+        self.assertEqual(grade9_levels("g9m:statistics"), ["b", "a", "e"])
+        self.assertEqual(grade9_levels("g9r:powers"), ["b", "a", "e"])
+        self.assertEqual(grade9_levels("g8:congruence"), ["b", "a", "e"])
         self.rejects("UNKNOWN_CONCEPT", lambda: validate_curriculum_scope(self.catalog, 9, "g9m:equations",
                      self.boundary("g9m:equations", ["g9r:alg_technique#0"])))
 

@@ -49,7 +49,7 @@ class ContextTests(unittest.TestCase):
                                  ("level", "lastLesson", "lessonGoal", "questionCount", "minutes", "alreadyLearned")})
 
     def test_empty_stop_point_and_wrong_track_are_rejected_before_reading(self):
-        topic = next(t for t in self.catalog.topics if t["topicId"] == "g9m:equations")
+        topic = next(t for t in self.catalog.topics if t["topicId"] == "g9m:rectangle")
         for change in [{"lastLesson": " "}, {"level": "e"}]:
             lesson = {**self.lesson(topic), **change}
             with patch("authoring_context.read_skill_documents") as reader:

@@ -150,7 +150,8 @@
     [9, 'בריבוע', 'g9r:alg_technique'],
     [9, 'הריבועית', 'g9r:quad_func_and_eq'],
     [9, 'ריבועית', 'g9r:quad_func_and_eq'],
-    [9, 'שטח מלבן', 'g9m:areas_and_perimeters'],
+    [9, 'שטח משולש', 'g9m:computational_triangle'],
+    [9, 'שטח מלבן', 'g9r:rectangle'],
     [9, 'פירוק לגורמים', 'g9r:alg_technique'],
     [9, 'גורם משותף', 'g9r:alg_technique'],
     [9, 'פילוג', 'g9r:alg_technique'],
@@ -257,6 +258,46 @@
       || pool[pool.length - 1];
   }
 
+  // Same topic on both grade-9 tracks. Level ב׳ uses the reduced chapter.
+  // רמה א׳ and מצוינות use the regular chapter. A chapter missing from this
+  // list exists on one track and accepts all three levels.
+  const GRADE9_PAIRS = [
+    ['g9m:alg_technique_basic', 'g9r:alg_technique'],
+    ['g9m:quad_partial', 'g9r:quad_func_and_eq'],
+    ['g9m:rectangle', 'g9r:rectangle'],
+    ['g9m:rhombus', 'g9r:rhombus'],
+    ['g9m:square', 'g9r:square'],
+    ['g9m:trapezoid', 'g9r:parallels_trapezoid'],
+    ['g9m:parallels_and_parallelogram', 'g9r:parallelogram'],
+    ['g9m:kite_and_isosceles', 'g9r:kite'],
+    ['g9m:similarity', 'g9r:similarity'],
+    ['g9m:probability', 'g9r:probability'],
+    ['g9m:word_problems', 'g9r:word_problems'],
+    ['g9m:word_problems_integrative', 'g9r:integrative_literacy'],
+  ];
+
+  // Regular-track site topics whose anchor used to land on a reduced chapter.
+  // Where a regular chapter exists, it is the one sent for רמה א׳ and מצוינות.
+  // Statistics, Pythagoras, areas, prisms and coordinate graphs have no
+  // regular-track chapter, so they keep that single chapter at every level.
+  const GRADE9_REGULAR_CHAPTER = {
+    9: 'g9m:statistics',
+    24: 'g9m:pythagoras',
+    25: 'g9m:pythagoras',
+    26: 'g9r:rectangle',
+    27: 'g9m:computational_triangle',
+    29: 'g9m:areas_and_perimeters',
+    30: 'g9m:areas_and_perimeters',
+    31: 'g9m:areas_and_perimeters',
+    32: 'g9m:graph_reading',
+  };
+
+  function grade9LevelPlan(topicId) {
+    const pair = GRADE9_PAIRS.find(row => row[0] === topicId || row[1] === topicId);
+    if (pair) return { levels: ['b', 'a', 'e'], levelChapters: { b: pair[0], a: pair[1], e: pair[1] } };
+    return { levels: ['b', 'a', 'e'], levelChapters: { b: topicId, a: topicId, e: topicId } };
+  }
+
   const TITLE_OVERRIDES = [
     [8, 'משוואות ליניאריות', 'g8:word_problems_eq'],
     [8, 'מכנים מספריים', 'g8:word_problems_eq'],
@@ -303,6 +344,23 @@
   function mapTeacherCatalog(teacherCatalog, curriculum) {
     const chapters = indexCurriculum(curriculum);
     if (!chapters.length || !teacherCatalog || !Array.isArray(teacherCatalog.grades)) return null;
+    const chapterById = new Map(chapters.map(chapter => [chapter.topicId, chapter]));
+    function levelFields(chapter) {
+      const plan = grade9LevelPlan(chapter.topicId);
+      const conceptsFor = (topicId) => {
+        const row = chapterById.get(topicId);
+        return row ? row.concepts.slice() : chapter.concepts.slice();
+      };
+      return {
+        levels: plan.levels.slice(),
+        levelChapters: { b: plan.levelChapters.b, a: plan.levelChapters.a, e: plan.levelChapters.e },
+        levelConcepts: {
+          b: conceptsFor(plan.levelChapters.b),
+          a: conceptsFor(plan.levelChapters.a),
+          e: conceptsFor(plan.levelChapters.e),
+        },
+      };
+    }
     const mapped = [];
     for (const grade of teacherCatalog.grades) {
       if (!grade || !Number.isInteger(grade.grade) || !Array.isArray(grade.topics)) continue;
@@ -322,7 +380,9 @@
         const group = groupFor(grade.grade, id);
         const reduced = group?.reduced === true;
         const limited = reduced ? pool.filter(chapter => chapter.topicId.startsWith('g9m:')) : pool;
-        const chapter = chooseChapter(grade.grade, topic.title, limited.length ? limited : pool, reduced);
+        const forcedId = grade.grade === 9 && !reduced ? GRADE9_REGULAR_CHAPTER[id] : undefined;
+        const forced = forcedId ? pool.find(chapter => chapter.topicId === forcedId) : null;
+        const chapter = forced || chooseChapter(grade.grade, topic.title, limited.length ? limited : pool, reduced);
         if (!chapter) return;
         const baseLabel = group?.label || 'נושאים';
         const category = grade.grade === 9
@@ -338,7 +398,7 @@
           category,
           domain: chapter.domain,
           concepts: chapter.concepts.slice(),
-          levels: chapter.levels.slice(),
+          ...levelFields(chapter),
           chapterTitle: chapter.title,
         });
       });
@@ -361,7 +421,7 @@
           gradeNumber: chapter.gradeNumber,
           domain: chapter.domain,
           concepts: chapter.concepts.slice(),
-          levels: chapter.levels.slice(),
+          ...levelFields(chapter),
           chapterTitle: chapter.title,
         });
         continue;
@@ -377,12 +437,12 @@
         category: track + 'נושאים נוספים',
         domain: chapter.domain,
         concepts: chapter.concepts.slice(),
-        levels: chapter.levels.slice(),
+        ...levelFields(chapter),
         chapterTitle: chapter.title,
       });
     }
     return mapped;
   }
 
-  return { mapTeacherCatalog, SITE_GROUPS };
+  return { mapTeacherCatalog, SITE_GROUPS, grade9LevelPlan, GRADE9_PAIRS, GRADE9_REGULAR_CHAPTER };
 });

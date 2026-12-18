@@ -54,6 +54,10 @@ async function compilePage(relative: string, trialActive = false, paidGeneration
           contents: `export const PAID_GENERATION_OPEN = ${paidGenerationOpen};
             export function worksheetGeneratorAllowed(access) {
               return typeof access?.email === 'string' && access.email.trim().toLowerCase() === 'amiramnoam@gmail.com';
+            }
+            export function worksheetGeneratorEntryOpen(access) {
+              if (worksheetGeneratorAllowed(access)) return true;
+              return PAID_GENERATION_OPEN === true && access?.entitlement === 'paid' && access?.plan === 'yearly';
             }` }));
       }
       builder.onLoad({ filter: /\.astro$/ }, async (args) => ({
@@ -549,7 +553,7 @@ test('a visitor who may not enter is redirected exactly as /teachers/start does'
     assert.equal(unpaid.response.status, 200);
     assert.equal(unpaid.response.headers.get('location'), null);
     assertPrivate(unpaid.response);
-    assert.equal(unpaid.html.includes('מנוי'), false);
+    assert.equal(unpaid.html.replaceAll('למנויים בלבד', '').includes('מנוי'), false);
     assert.equal(unpaid.html.includes('תשלום'), false);
     assert.equal(unpaid.html.includes('data-cancel'), false);
     t.mock.restoreAll();
@@ -682,6 +686,7 @@ test('the workspace header of /teachers/start carries a short subscription line 
   assert.ok(header.querySelector('[data-teacher-logout]'), 'the header keeps its other controls');
   // Noam, 3 Dec 2026: «כרגע תנעל את איזור המחולל». While PAID_GENERATION_OPEN is false a paid teacher has no way into the generator.
   assert.equal(monthly.document.querySelector('nav.teacher-tiles a[href^="/teachers/generate"]'), null, 'a paid teacher sees no generator link while it is closed');
+  assert.equal(monthly.document.querySelector('nav.teacher-tiles button.generator-locked')?.textContent?.includes('למנויים בלבד'), true);
   assert.equal(monthly.html.includes('אפשר להכין דפים בכל נושאי הקטלוג.'), false, 'paid subscribers do not see the full-catalog sentence');
   t.mock.restoreAll();
 
@@ -710,7 +715,8 @@ test('/teachers/start includes the game library, and the generator is a link onl
   const paidOpen = await render(compilePage('../src/pages/teachers/start.astro', false, true), '/teachers/start', sessionCookie(TEACHER));
   const openTiles = paidOpen.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(openTiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(openTiles.querySelector('a[href^="/teachers/generate"]'), null, 'the old open flag does not show the generator to a paying teacher');
+  assert.equal(openTiles.querySelector('a.teacher-tile[href="/teachers/generate"]') !== null, true, 'an active yearly plan can open the generator once paid generation is on');
+  assert.equal(openTiles.querySelector('button.generator-locked'), null);
   assert.ok(openTiles.querySelector('a.teacher-tile[href="/teachers/games"]'));
   assert.ok(openTiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'));
   t.mock.restoreAll();
@@ -720,9 +726,10 @@ test('/teachers/start includes the game library, and the generator is a link onl
   const paidClosed = await render(startPage, '/teachers/start', sessionCookie(TEACHER));
   const tiles = paidClosed.document.querySelector('nav.teacher-tiles')!;
   assert.equal(clean(tiles.querySelector('#teacher-tiles-title')!.textContent), 'מה מכינים היום?');
-  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 2);
-  // The generator card is hidden. Page assembly and Eliyahu's games stay.
-  assert.deepEqual([...tiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
+  assert.equal(tiles.querySelectorAll('.teacher-tile').length, 3);
+  assert.equal(tiles.querySelector('button.generator-locked[disabled]')?.getAttribute('aria-disabled'), 'true');
+  assert.equal(tiles.querySelector('button.generator-locked')?.textContent?.includes('למנויים בלבד'), true);
+  assert.deepEqual([...tiles.querySelectorAll('a.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
   assert.equal(tiles.querySelector('a[href^="/teachers/generate"]'), null);
   assert.equal(tiles.querySelector('.teacher-tile.soon'), null);
   assert.ok(tiles.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'the bank is the main choice');
@@ -735,11 +742,12 @@ test('/teachers/start includes the game library, and the generator is a link onl
   network(t, live.ownerUserId, () => { throw new Error('the owner is not looked up'); });
   const owner = await render(startPage, '/teachers/start', sessionCookie(live.ownerUserId));
   const ownerTiles = owner.document.querySelector('nav.teacher-tiles')!;
-  assert.equal(ownerTiles.querySelector('a[href^="/teachers/generate"]'), null, 'the owner opens the generator only at its direct URL');
+  assert.equal(ownerTiles.querySelector('a.teacher-tile[href="/teachers/generate"]') !== null, true, 'the owner opens the generator from the workspace');
+  assert.equal(ownerTiles.querySelector('button.generator-locked'), null);
   assert.equal(owner.html.includes('יוצרים שיעור עם'), false);
   assert.equal(owner.html.includes('כניסה למחולל'), false);
   assert.equal(owner.html.includes('הדפים שלי'), false);
-  assert.deepEqual([...ownerTiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
+  assert.deepEqual([...ownerTiles.querySelectorAll('a.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/generate', '/teachers/games']);
   assert.equal(owner.document.querySelector('.teacher-tile.soon'), null);
   assert.ok(owner.document.querySelector('a.teacher-tile.featured[href="#teacher-start"]'), 'page assembly stays the main choice');
   t.mock.restoreAll();
@@ -748,13 +756,14 @@ test('/teachers/start includes the game library, and the generator is a link onl
   network(t, noamDoron, { active: false }, undefined, 'amiramnoamerhpyu@gmail.com');
   const named = await render(startPage, '/teachers/start', sessionCookie(noamDoron));
   const namedTiles = named.document.querySelector('nav.teacher-tiles')!;
-  assert.equal(namedTiles.querySelector('a[href^="/teachers/generate"]'), null, 'a signed-in owner address still has no generator link here');
-  assert.deepEqual([...namedTiles.querySelectorAll('.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/games']);
+  assert.equal(namedTiles.querySelector('a.teacher-tile[href="/teachers/generate"]') !== null, true, 'a signed-in owner address opens the generator');
+  assert.deepEqual([...namedTiles.querySelectorAll('a.teacher-tile')].map(tile => tile.getAttribute('href')), ['#teacher-start', '/teachers/generate', '/teachers/games']);
   t.mock.restoreAll();
 
   network(t, TEACHER, { active: true, plan: 'yearly', expiresAt: iso(Date.now() + 200 * DAY) });
   const trial = await render(compilePage('../src/pages/teachers/start.astro', true, false), '/teachers/start', sessionCookie(TEACHER));
   assert.equal(trial.document.querySelector('a[href^="/teachers/generate"]'), null, 'a trial does not open the generator');
+  assert.equal(trial.document.querySelector('button.generator-locked')?.textContent?.includes('למנויים בלבד'), true);
   assert.ok(trial.document.querySelector('a.teacher-tile[href="/teachers/games"]'));
   assert.ok(trial.document.querySelector('a.teacher-tile[href="#teacher-start"]'));
 });

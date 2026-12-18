@@ -6,6 +6,7 @@ import { teacherDemoVideo } from '../lib/teacherDemoVideo';
 import { formatTeacherPrice, PLANS, teacherOfferAt, YEARLY_SAVING_LABEL, type PlanId } from '../lib/checkout';
 import { SITE_TOOLS_FREE } from '../lib/siteAccess';
 import EliyahuGamesCard from './EliyahuGamesCard.astro';
+import TeacherGeneratorSales from './TeacherGeneratorSales.astro';
 import Icon from './TeacherSalesIcon.astro';
 import TeacherSalesVideo from './TeacherSalesVideo.astro';
 import '../styles/teacher-sales.css';
@@ -13,10 +14,8 @@ import '../styles/teacher-sales.css';
 // A short page on purpose (Noam, 2 Dec 2026): many teachers have attention
 // difficulties and cannot work through a page with a lot of text. One screen,
 // the page-assembly choice, everything else folded away behind one click.
-interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; /** Accepted so older callers compile. The page never links to the generator. */ generatorTester?: boolean; }
-const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false } = Astro.props;
-// The public trial and a paid period no longer open the generator.
-// The generator is not linked from this page, including for the owner. It stays at /teachers/generate.
+interface Props { trial: PublicGenerationTrial; paymentOpen?: boolean; paidGeneration?: boolean; availability?: Record<PlanId, boolean>; checkoutPreview?: boolean; /** Owners, and a yearly plan once paid generation is open. */ generatorTester?: boolean; }
+const { trial, paymentOpen = false, paidGeneration = PAID_GENERATION_OPEN, availability = { monthly: paymentOpen, yearly: paymentOpen }, checkoutPreview = false, generatorTester = false } = Astro.props;
 void trial;
 const workspaceHref = '/teachers/start';
 const hasVideo = Boolean(teacherDemoVideo(getSecret('TEACHERS_VIDEO_URL'), Astro.url));
@@ -45,6 +44,7 @@ const yearlySaving = 11 * PLANS.monthly.price + offer.prices.monthly - offer.pri
           <p>בוחרים שאלות לפי כיתה, נושא ורמה ומרכיבים דף להדפסה.</p>
           <span class="sales-go">לבחירת שאלות <Icon name="arrow" /></span>
         </a>
+        <TeacherGeneratorSales open={generatorTester} />
         <EliyahuGamesCard />
       </div>
       <ul class="sales-benefits" role="list">{benefits.map(label => <li><Icon name="check" size={17} />{label}</li>)}</ul>

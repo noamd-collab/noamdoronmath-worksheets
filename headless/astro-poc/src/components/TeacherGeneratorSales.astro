@@ -1,0 +1,38 @@
+---
+import Icon from './TeacherSalesIcon.astro';
+interface Props { open?: boolean; }
+const { open = false } = Astro.props;
+---
+{open ? (
+  <a class="sales-choice" href="/teachers/generate" data-teacher-cta="choice_generator">
+    <div class="sales-choice-top"><span class="sales-iconbox"><Icon name="spark" size={26} /></span></div>
+    <h2>מחולל דפי עבודה ב־AI</h2>
+    <p>דף חדש לפי כיתה, נושא ורמה.</p>
+    <span class="sales-go">למחולל <Icon name="arrow" /></span>
+  </a>
+) : (
+  <button type="button" class="sales-choice generator-locked" disabled aria-disabled="true">
+    <div class="sales-choice-top"><span class="sales-iconbox"><Icon name="spark" size={26} /></span></div>
+    <h2>מחולל דפי עבודה ב־AI</h2>
+    <p>דף חדש לפי כיתה, נושא ורמה.</p>
+    <span class="sales-go">למנויים בלבד</span>
+  </button>
+)}
+<style>
+  button.sales-choice {
+    width: 100%;
+    font: inherit;
+    text-align: start;
+  }
+  button.generator-locked {
+    cursor: not-allowed;
+    opacity: 0.78;
+    border-style: dashed;
+    background: #f4f2ea;
+    color: #4d5870;
+  }
+  button.generator-locked .sales-go {
+    background: #e7e2d6;
+    color: #4d5870;
+  }
+</style>
