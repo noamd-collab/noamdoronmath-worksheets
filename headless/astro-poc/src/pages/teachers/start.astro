@@ -5,6 +5,7 @@ import Icon from '../../components/TeacherSalesIcon.astro';
 import { TEACHER_PRIVATE_HEADERS, sanitizeTeacherReturnTo } from '../../lib/teacherAccess';
 import { requirePaidTeacher, paidTeacherPageRedirect } from '../../lib/teacherEntitlement';
 import { describeSubscription, TEACHER_SUBSCRIPTION_PATH } from '../../lib/teacherSubscription';
+import { worksheetGeneratorEntryOpen } from '../../lib/teacherLandingContent';
 
 export const prerender = false;
 // Paid area: a Google account alone opens the purchase page, not the tools.
@@ -14,9 +15,9 @@ if (!access.ok) {
     `/teachers/login?returnTo=${encodeURIComponent(sanitizeTeacherReturnTo(Astro.url.pathname + Astro.url.search))}`);
 }
 for (const [name, value] of Object.entries(TEACHER_PRIVATE_HEADERS)) Astro.response.headers.set(name, value);
-// The worksheet generator is not linked from this page. It stays at /teachers/generate.
 // A paying teacher sees where the subscription stands. A free account and the owner have none.
 const subscription = describeSubscription(access, Date.now());
+const generatorOpen = worksheetGeneratorEntryOpen(access);
 ---
 <BaseLayout companionTeacher title="אזור המורים · כלי עבודה" description="בחירת שאלות והכנת דפי עבודה לאחר התחברות עם Google." activeNav="teachers" skipHref="#teacher-tiles-title" noindex>
   <div class="teacher-private-access" data-teacher-auth="workspace">
@@ -34,6 +35,21 @@ const subscription = describeSubscription(access, Date.now());
         <p id="workspace-bank-detail">בוחרים שאלות מוכנות לפי כיתה, נושא ורמה.</p>
         <span class="tile-action" id="workspace-bank-action">לבחירת שאלות <Icon name="arrow" size={18} /></span>
       </a>
+      {generatorOpen ? (
+        <a class="teacher-tile" href="/teachers/generate" aria-labelledby="workspace-generator-title workspace-generator-action" aria-describedby="workspace-generator-detail">
+          <div class="tile-top"><Icon name="spark" size={28} /></div>
+          <strong id="workspace-generator-title">מחולל דפי עבודה ב־AI</strong>
+          <p id="workspace-generator-detail">דף חדש לפי כיתה, נושא ורמה.</p>
+          <span class="tile-action" id="workspace-generator-action">למחולל <Icon name="arrow" size={18} /></span>
+        </a>
+      ) : (
+        <button type="button" class="teacher-tile generator-locked" disabled aria-disabled="true">
+          <div class="tile-top"><Icon name="spark" size={28} /></div>
+          <strong>מחולל דפי עבודה ב־AI</strong>
+          <p>דף חדש לפי כיתה, נושא ורמה.</p>
+          <span class="tile-action">למנויים בלבד</span>
+        </button>
+      )}
       <a class="teacher-tile eliyahu-games-tile" href="/teachers/games" aria-labelledby="workspace-games-title workspace-games-action" aria-describedby="workspace-games-detail">
         <div class="tile-top"><Icon name="game" size={28} /></div>
         <strong id="workspace-games-title">לומדים מתמטיקה עם אליהו</strong>
@@ -52,7 +68,10 @@ const subscription = describeSubscription(access, Date.now());
 <style>
   .teacher-tiles { max-width: 74rem; margin: 1.6rem auto 2rem; padding-inline: clamp(1rem, 3vw, 2rem); color: #22305a; }
   .teacher-tiles h1 { width: fit-content; margin: 0 0 .9rem; font: 400 clamp(1.85rem, 4vw, 2.6rem)/1.2 'Secular One', 'Secular One Fallback', sans-serif; }
-  .teacher-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  .teacher-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+  button.teacher-tile { width: 100%; font: inherit; text-align: start; }
+  button.teacher-tile.generator-locked { cursor: not-allowed; opacity: 0.75; border-style: dashed; background: #f4f2ea; color: #4e5870; }
+  button.teacher-tile.generator-locked .tile-action { color: #4e5870; }
   .teacher-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: clamp(1rem, 2vw, 1.55rem); border: 1.5px solid #bbc5c5; border-radius: 1.25rem; background: #fff; color: #22305a; text-decoration: none; }
   .tile-top { display: flex; align-items: center; gap: .65rem; margin-bottom: .35rem; color: #256b69; }
   .teacher-tile strong { font: 400 clamp(1.25rem, 2.5vw, 1.75rem)/1.25 'Secular One', 'Secular One Fallback', sans-serif; }
@@ -66,6 +85,9 @@ const subscription = describeSubscription(access, Date.now());
   :global(html.noam-a11y-motion) .eliyahu-games-tile .tile-top { animation: none; }
   @media (hover: hover) { a.teacher-tile:hover { border-color: #326665; } a.teacher-tile:hover .tile-action { text-decoration: underline; text-underline-offset: .2em; } }
   a.teacher-tile:focus-visible, .teacher-tiles h1:focus-visible { outline: 3px solid #276e6b; outline-offset: 5px; }
+  @media (max-width: 960px) {
+    .teacher-choices { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 720px) {
     .teacher-tiles { margin-block: 1.2rem 1.7rem; }
     .teacher-choices { grid-template-columns: minmax(0, 1fr); gap: .65rem; }

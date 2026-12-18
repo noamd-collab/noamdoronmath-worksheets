@@ -351,7 +351,8 @@ test('a member sees the existing teacher page, its sales metadata, one H1 and ma
   assert.equal(faqs[0].mainEntity.length, TEACHER_FAQ.length);
   assert.equal(document.querySelector('main .sales-questions a[href="/cancellation"]'), null);
   const faqText = document.querySelector('main')!.textContent!.replace(/\s+/g, ' ');
-  for (const gone of ['מנוי', 'תשלום', 'ש״ח', 'מחיר']) assert.equal(faqText.includes(gone), false, gone);
+  const withoutLock = faqText.replaceAll('למנויים בלבד', '');
+  for (const gone of ['מנוי', 'תשלום', 'ש״ח', 'מחיר']) assert.equal(withoutLock.includes(gone), false, gone);
 });
 
 test('during a sales pause the whole checkout is visible, the terms must be accepted, and nothing can be paid', async () => {

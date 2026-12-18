@@ -5,7 +5,7 @@ import { createGenerationStore, generationSessionToken, GenerationStoreError, uu
 import { validateTeacherGenerationIntake, isTeacherGenerationDraftReady, type TeacherGenerationCurriculum } from './teacherGenerationContract';
 import { summarizeGenerationTimings } from './teacherGenerationEstimate';
 import type { TeacherWorkerWake } from './teacherWorkerWake';
-import { worksheetGeneratorAllowed } from './teacherLandingContent';
+import { worksheetGeneratorEntryOpen } from './teacherLandingContent';
 
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: TEACHER_PRIVATE_HEADERS });
 export interface GenerationDependencies {
@@ -58,8 +58,8 @@ function scopeCapabilitiesForQuota(capabilities: any, quota: GenerationQuota): a
 }
 
 /** ZCode and the previous engine both start here. Any other address is refused. */
-function generationHeld(access: { email?: unknown }): boolean {
-  return !worksheetGeneratorAllowed(access);
+function generationHeld(access: { email?: unknown; entitlement?: unknown; plan?: unknown }): boolean {
+  return !worksheetGeneratorEntryOpen(access);
 }
 function paidQuotaExhausted(quota: GenerationQuota): boolean {
   return quota.mode === 'paid' && (quota.remainingToday === 0 || quota.remainingAttemptsToday === 0);

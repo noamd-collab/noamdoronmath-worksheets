@@ -5,7 +5,7 @@
  if (!form) return;
  const api = '/api/teacherGeneration', logoutButton=document.querySelector('[data-teacher-logout]');
  const curriculumHash='57adca1891cbc2ef333709a6adee18045da23035f9e981f091673d2f8547527b';
- let catalog=[], catalogLoading=null, generalReady=false, legacyReady=false, boundaryLegacy=false, accessDenied=false;
+ let catalog=[], catalogLoading=null, generalReady=false, legacyReady=false, boundaryLegacy=false, boundaryChapter='', accessDenied=false;
  const labels = {queued:'ממתין ליצירה',authoring:'מכינים את השאלות',checking:'בודקים את התוכן והתשובות',rendering:'מפיקים PDF ו־Word',needs_review:'טיוטה מוכנה לעיון שלך',failed:'היצירה נעצרה בבדיקה'};
  const errors = {GENERATION_COMING_SOON:'יצירת דפים חדשים עם AI: בקרוב!!!',TEACHER_SIGN_IN_REQUIRED:'החיבור פג. יש להתחבר שוב עם Google.',TEACHER_PAYMENT_REQUIRED:'הגישה לכלי המורים היא בתשלום. פרטים ורכישה בעמוד המורים.',TEACHER_ACCESS_DENIED:'כדי להיכנס למחולל יש להתחבר עם חשבון Google מאומת.',GENERATOR_OFFLINE:'מנוע היצירה אינו מחובר כרגע. לא נוצרה בקשה חדשה.',GENERATOR_WAKING:'ממתינים למנוע היצירה. לא נוצרה בקשה חדשה; כשהמנוע יהיה מוכן אפשר יהיה ללחוץ שוב על יצירה.',GENERATION_UNAVAILABLE:'היצירה אינה זמינה כרגע. אפשר לנסות שוב; אותה בקשה לא תיווצר פעמיים.',GENERATION_LIMIT:'נוצלו כל 5 היצירות החינמיות בתקופת ההתנסות. הדפים שהכנתם זמינים ב„הדפים שלי”.',DAILY_GENERATION_LIMIT:'נוצלו כל היצירות היומיות להיום במסלול המנוי שלך. המכסה מתחדשת בחצות לפי שעון ישראל, והדפים שכבר הכנתם זמינים ב„הדפים שלי”.',DAILY_ATTEMPT_LIMIT:'הגעתם למכסה של 6 ניסיונות יצירה להיום. ניסיון שנכשל אינו גורע ממכסת הדפים, ואפשר לנסות שוב מחר מחצות לפי שעון ישראל.',TRIAL_CLOSED:'ההתנסות החינמית אינה פתוחה כעת. אפשר להוריד דפים שכבר הכנתם מ„הדפים שלי”.',GENERATION_ACTIVE:'כבר מכינים עבורך דף. מצב היצירה יופיע בעמוד הזה. אפשר להתחיל דף נוסף כשהוא יסתיים.',BOT_VERIFICATION_FAILED:'אימות הדפדפן לא הושלם. נסה שוב; אם הבעיה נמשכת, יש לאפשר את רכיב Google בדפדפן.',TOPIC_NOT_SUPPORTED_YET:'הנושא או סוג הדף עדיין אינם זמינים ליצירה.',REQUEST_CONFLICT:'הבקשה השתנתה. חזור לפרטים ואשר אותם מחדש.',LESSON_INVALID:'יש לתקן את פרטי השיעור לפני היצירה.'};
  let capabilities = [], online = false, planned = null, requestKey = null, polling = null, clock = null, startedAt = null, busy = false, submitting = false;
@@ -90,11 +90,22 @@
   return task;
  }
  function topicsFromCurriculum(data){
-  return data.topics.map(([topicId,order,title,domain,concepts])=>{
+  const rows=data.topics.map(([topicId,order,title,domain,concepts])=>{
    const track=topicId.split(':')[0], elementary=/^[א-ו]/.test(topicId), gradeNumber=elementary?'אבגדהו'.indexOf(topicId[0])+1:data.tracks[track].gradeNumber;
-   return {topicId,order,title:gradeNumber===9?title+' · '+data.tracks[track].label:title,gradeNumber,domain,concepts,
-    levels:track==='g9m'?['b']:track==='g9r'?['a','e']:['b','a','e']};
+   const plan=globalThis.NoamGenerationTopics?.grade9LevelPlan?.(topicId);
+   const levels=plan?.levels || (track==='g9m'?['b']:track==='g9r'?['a','e']:['b','a','e']);
+   const levelChapters=plan?.levelChapters || {b:topicId,a:topicId,e:topicId};
+   return {topicId,order,title:gradeNumber===9?title+' · '+data.tracks[track].label:title,gradeNumber,domain,concepts,levels,levelChapters};
   });
+  const byId=new Map(rows.map(row=>[row.topicId,row]));
+  for(const row of rows){
+   row.levelConcepts={
+    b:byId.get(row.levelChapters.b)?.concepts || row.concepts,
+    a:byId.get(row.levelChapters.a)?.concepts || row.concepts,
+    e:byId.get(row.levelChapters.e)?.concepts || row.concepts,
+   };
+  }
+  return rows;
  }
  async function loadPinnedCurriculum(){
   const response=await fetch('/teachers/generation-curriculum.json',{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -139,7 +150,11 @@
   const a=norm(left), b=norm(right);
   return Boolean(a) && a===b;
  }
- function chapterId(topic){return topic?.workerTopicId || topic?.topicId || '';}
+ function chapterId(topic, level){
+  const chosen=level===undefined?field('level').value:level;
+  if(chosen && topic?.levelChapters?.[chosen])return topic.levelChapters[chosen];
+  return topic?.workerTopicId || topic?.topicId || '';
+ }
  function focusLesson(topic,note){
   const text=String(note||'').slice(0,1000);
   const chapter=topic?.workerTopicId;
@@ -166,13 +181,16 @@
  const legacyTopic=()=>{const id=selectedChapter();return !generalReady && legacyReady && capabilities.some(t=>t.topicId===id && t.enabled===true && t.e2eVerified===true && ['ג10','g7:equations'].includes(t.topicId));};
  function conceptGroups(topic) {
   const groups=new Map();
-  for(const [index,text] of (topic?.concepts || []).entries()) {
+  const level=field('level').value;
+  const texts=(level && topic?.levelConcepts?.[level]) || topic?.concepts || [];
+  const prefix=chapterId(topic);
+  for(const [index,text] of texts.entries()) {
    // Merge spelling variants only, never infer a new curricular subtopic.
    let key=/\d/.test(text)?text:text.normalize('NFC').replace(/[\u0591-\u05bd\u05bf-\u05c7'"׳״.\s]/gu,'');
    const triangle=key.replace(/^משפטחפיפה/,'');
    if(/^[צז]{3}$/.test(triangle))key='משפטחפיפה:'+triangle;
    if(!groups.has(key))groups.set(key,{text,ids:[]});
-   groups.get(key).ids.push(chapterId(topic)+'#'+index);
+   groups.get(key).ids.push(prefix+'#'+index);
   }
   return Array.from(groups.values());
  }
@@ -353,7 +371,7 @@
   form.querySelectorAll('[name=learnedDivisor]').forEach(input=>{input.checked=false;});
   field('boundaryMaxDividend').value='';field('boundarySignedNumbers').value='';
   const topic=selectedChapter();
-  const legacy=legacyTopic();boundaryLegacy=legacy;
+  const legacy=legacyTopic();boundaryLegacy=legacy;boundaryChapter=topic;
   for(const [id,enabled] of [['boundary-division',legacy && topic==='ג10'],['boundary-equations',legacy && topic==='g7:equations'],['boundary-curriculum',!legacy]]) {$(id).hidden=!enabled;$(id).disabled=!enabled;}
   const choices=$('curriculum-concepts');choices.replaceChildren();
   if(!legacy)for(const group of conceptGroups(selectedTopic())) {
@@ -673,12 +691,16 @@
   for(const option of level.options)option.disabled=Boolean(option.value) && !levels?.includes(option.value);
   if(!preserve || !levels?.includes(level.value))level.value='';
   const trackNote=$('level-track-note');
-  if(trackNote)trackNote.textContent=id?.startsWith('g9r:')
-   ? 'במסלול ט׳ רגילה בוחרים רמה א׳ או מצוינות. רמה ב׳ שייכת למסלול המצומצם.'
-   : id?.startsWith('g9m:')
-   ? 'במסלול ט׳ מצומצמת בוחרים רמה ב׳. רמה א׳ ומצוינות שייכות למסלול הרגיל.'
-   : 'הרמות מתאימות לכיתה ולמסלול שנבחרו.';
-  if(!preserve || boundaryLegacy!==legacyTopic())resetBoundary();
+  const allLevels=['b','a','e'].every(level=>levels?.includes(level));
+  if(trackNote){
+   trackNote.hidden=allLevels;
+   trackNote.textContent=allLevels?'':id?.startsWith('g9r:')
+    ? 'במסלול ט׳ רגילה בוחרים רמה א׳ או מצוינות. רמה ב׳ שייכת למסלול המצומצם.'
+    : id?.startsWith('g9m:')
+    ? 'במסלול ט׳ מצומצמת בוחרים רמה ב׳. רמה א׳ ומצוינות שייכות למסלול הרגיל.'
+    : 'הרמות מתאימות לכיתה ולמסלול שנבחרו.';
+  }
+  if(!preserve || boundaryLegacy!==legacyTopic() || boundaryChapter!==chapterId(topic))resetBoundary();
   const goalSelect=field('lessonGoal'), allowedGoals=currentQuota?.mode==='paid'?(Array.isArray(cap?.goals) && cap.goals.length?cap.goals:(id==='ג10'?['practice','review']:['practice'])):['practice','review'];
   for(const option of goalSelect.options)option.disabled=Boolean(option.value) && !allowedGoals.includes(option.value);
   if(!allowedGoals.includes(goalSelect.value))goalSelect.value=allowedGoals[0] || 'practice';
@@ -817,7 +839,7 @@
  field('topicId').addEventListener('change',()=>{
   clearPlan();updateTopicSettings(false);
  });
- field('level').addEventListener('change',clearPlan);
+ field('level').addEventListener('change',()=>{clearPlan();updateTopicSettings(true);});
  $('wizard-back').addEventListener('click',()=>{if(!busy && step>0){status('');showStep(step-1);saveDraft();}});
  form.addEventListener('submit',event=>{
   event.preventDefault();if(accessDenied || busy || !initialized || !validScreen())return;

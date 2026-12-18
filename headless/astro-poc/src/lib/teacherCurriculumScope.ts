@@ -2,7 +2,7 @@
  * The exact asset path and expected hash come from reviewed caller configuration,
  * not from intake/model data. Reading bytes is injected so Wix needs no node:fs.
  */
-import { parseTeacherGenerationCurriculum, type TeacherGenerationTopic } from './teacherGenerationContract';
+import { grade9ChapterLevels, parseTeacherGenerationCurriculum, type TeacherGenerationTopic } from './teacherGenerationContract';
 
 const MAX_CATALOG_BYTES = 100_000;
 export class CurriculumScopeError extends Error {
@@ -55,7 +55,7 @@ export async function loadTeacherCurriculumScope(
         ? [...curriculum.elementaryForbiddenAll, ...curriculum.elementaryForbiddenByGrade[topic.sourceTrack], ...topic.notYetConcepts]
         : [...curriculum.middleExcludedByTrack[prefix], ...topic.notYetConcepts];
       const { allowedConcepts, notYetConcepts: _notYet, ...identity } = topic;
-      const levels: ('b' | 'a' | 'e')[] = prefix === 'g9m' ? ['b'] : prefix === 'g9r' ? ['a', 'e'] : ['b', 'a', 'e'];
+      const levels = grade9ChapterLevels(topic.topicId);
       return Object.freeze({ ...identity,
         concepts: Object.freeze(allowedConcepts.map((text, index) => Object.freeze({ id: `${topic.topicId}#${index}`, text }))),
         forbiddenConcepts: Object.freeze([...new Set(forbidden)]), levels: Object.freeze(levels),

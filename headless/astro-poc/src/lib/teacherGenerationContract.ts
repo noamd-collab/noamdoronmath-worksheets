@@ -73,6 +73,31 @@ interface CurriculumProjection {
 }
 const HEBREW_GRADES = 'אבגדהו';
 const TRACKS = { g7: ['ז', 7], g8: ['ח', 8], g9r: ['ט_רגילה', 9], g9m: ['ט_מצומצמת', 9] } as const;
+/** Reduced chapter, then the regular chapter of the same topic.
+ * Keep this list identical to GRADE9_PAIRS in generation-topic-map.js
+ * and in tools/teacher-generation/curriculum_scope.py. */
+export const GRADE9_TRACK_PAIRS: readonly (readonly [string, string])[] = [
+  ['g9m:alg_technique_basic', 'g9r:alg_technique'],
+  ['g9m:quad_partial', 'g9r:quad_func_and_eq'],
+  ['g9m:rectangle', 'g9r:rectangle'],
+  ['g9m:rhombus', 'g9r:rhombus'],
+  ['g9m:square', 'g9r:square'],
+  ['g9m:trapezoid', 'g9r:parallels_trapezoid'],
+  ['g9m:parallels_and_parallelogram', 'g9r:parallelogram'],
+  ['g9m:kite_and_isosceles', 'g9r:kite'],
+  ['g9m:similarity', 'g9r:similarity'],
+  ['g9m:probability', 'g9r:probability'],
+  ['g9m:word_problems', 'g9r:word_problems'],
+  ['g9m:word_problems_integrative', 'g9r:integrative_literacy'],
+];
+const GRADE9_PAIRED = new Set(GRADE9_TRACK_PAIRS.flat());
+/** Levels a chapter itself accepts. Paired chapters stay on their track.
+ * A chapter that exists on only one track accepts ב׳, א׳ and מצוינות. */
+export function grade9ChapterLevels(topicId: string): readonly ('b' | 'a' | 'e')[] {
+  if (!topicId.startsWith('g9m:') && !topicId.startsWith('g9r:')) return ['b', 'a', 'e'];
+  if (!GRADE9_PAIRED.has(topicId)) return ['b', 'a', 'e'];
+  return topicId.startsWith('g9m:') ? ['b'] : ['a', 'e'];
+}
 export interface TeacherGenerationCurriculum {
   readonly version: 1;
   readonly officialCalendarVerified: false;
@@ -250,8 +275,7 @@ export function validateTeacherGenerationIntake(input: unknown, curriculum: Teac
   if (raw.classLabel !== undefined && (!isText(raw.classLabel, 60) || /@|https?:\/\/|\d[\d ()+\-]{6,}\d/u.test(raw.classLabel))) {
     add('classLabel', 'INVALID_CLASS_LABEL', 'יש להזין כינוי כללי לכיתה, ללא פרטי תלמידים או פרטי קשר.');
   }
-  if (known && ((known.topicId.startsWith('g9r:') && raw.level === 'b') ||
-               (known.topicId.startsWith('g9m:') && ['a', 'e'].includes(raw.level as string)))) {
+  if (known && !grade9ChapterLevels(known.topicId).includes(raw.level as 'b' | 'a' | 'e')) {
     add('level', 'LEVEL_TRACK_MISMATCH', 'הרמה אינה תואמת למסלול כיתה ט׳ שנבחר; יש לבחור את המסלול והרמה במפורש.');
   }
   if (raw.taughtThroughTopicId !== undefined) {

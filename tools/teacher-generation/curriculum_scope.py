@@ -16,6 +16,34 @@ from types import MappingProxyType
 MAX_CATALOG_BYTES = 100_000
 TRACKS = {"g7": ("ז", 7), "g8": ("ח", 8),
           "g9r": ("ט_רגילה", 9), "g9m": ("ט_מצומצמת", 9)}
+# Reduced chapter, then the regular chapter of the same topic.
+# Keep identical to GRADE9_TRACK_PAIRS in teacherGenerationContract.ts.
+GRADE9_PAIRS = (
+    ("g9m:alg_technique_basic", "g9r:alg_technique"),
+    ("g9m:quad_partial", "g9r:quad_func_and_eq"),
+    ("g9m:rectangle", "g9r:rectangle"),
+    ("g9m:rhombus", "g9r:rhombus"),
+    ("g9m:square", "g9r:square"),
+    ("g9m:trapezoid", "g9r:parallels_trapezoid"),
+    ("g9m:parallels_and_parallelogram", "g9r:parallelogram"),
+    ("g9m:kite_and_isosceles", "g9r:kite"),
+    ("g9m:similarity", "g9r:similarity"),
+    ("g9m:probability", "g9r:probability"),
+    ("g9m:word_problems", "g9r:word_problems"),
+    ("g9m:word_problems_integrative", "g9r:integrative_literacy"),
+)
+_GRADE9_PAIRED = frozenset(topic for pair in GRADE9_PAIRS for topic in pair)
+
+
+def grade9_levels(topic_id: str):
+    """Paired chapters stay on their track. A one-track chapter accepts every level."""
+    if not (topic_id.startswith("g9m:") or topic_id.startswith("g9r:")):
+        return ["b", "a", "e"]
+    if topic_id not in _GRADE9_PAIRED:
+        return ["b", "a", "e"]
+    return ["b"] if topic_id.startswith("g9m:") else ["a", "e"]
+
+
 GRADES = "אבגדהו"
 PIN = re.compile(r"[a-f0-9]{64}\Z")
 TOPIC_ID = re.compile(r"(?:[א-ו][0-9]{2}|g(?:7|8|9r|9m):[a-z][a-z0-9_]{0,80})\Z")
@@ -148,7 +176,7 @@ def _decode(data, sha256):
             "skillId": skill_id, "skillVersion": data["sources"][skill_id]["skillVersion"],
             "concepts": [{"id": f"{topic_id}#{index}", "text": text} for index, text in enumerate(allowed)],
             "forbiddenConcepts": list(dict.fromkeys(forbidden)),
-            "levels": ["b"] if prefix == "g9m" else ["a", "e"] if prefix == "g9r" else ["b", "a", "e"],
+            "levels": grade9_levels(topic_id),
         }))
     return CurriculumScopeCatalog(sha256, tuple(topics), _freeze(data["sources"]), data["provenanceNote"])
 

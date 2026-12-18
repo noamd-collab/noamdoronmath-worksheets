@@ -659,15 +659,21 @@ test('all topics remain plannable while worker is unready, but even a direct cre
  app.setEmptyCapabilities(false);await app.click('refresh-generation');assert.equal(app.element('create-button').disabled,false);
  assert.equal(app.posts.length,0,'readiness does not auto-create');
 });
-test('grade9 tracks are distinct and only expose their own level choices',async()=>{
+test('grade9 chapters offer every level and a paired chapter follows the chosen level',async()=>{
  const app=harness({general:true});await app.flush();await app.choose('9','g9m:equations');
  assert.equal(app.field('topicId').options.length,43);
  assert.match(app.field('topicId').selectedOptions[0].textContent,/מצומצמת/);
- assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='a').disabled,true);
+ for (const value of ['b','a','e']) assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value===value).disabled,false,value);
+ assert.equal(app.element('level-track-note').hidden,true);
  await app.click('wizard-back');await app.click('wizard-back');app.field('topicId').value='g9r:alg_technique';await app.dispatch(app.field('topicId'),'change');
  assert.match(app.field('topicId').selectedOptions[0].textContent,/רגילה/);
- assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='b').disabled,true);
- assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value==='e').disabled,false);
+ for (const value of ['b','a','e']) assert.equal(Array.from(app.field('level').options).find((o:any)=>o.value===value).disabled,false,value);
+ app.field('level').value='b';await app.dispatch(app.field('level'),'change');
+ const basic=app.form.querySelector('[name=learnedConcept]') as any;
+ assert.equal(String(basic?.value||'').startsWith('g9m:alg_technique_basic#'),true);
+ app.field('level').value='a';await app.dispatch(app.field('level'),'change');
+ const regular=app.form.querySelector('[name=learnedConcept]') as any;
+ assert.equal(String(regular?.value||'').startsWith('g9r:alg_technique#'),true);
 });
 test('catalog tampering and revoked owner access fail closed before any creation',async()=>{
  const invalid=harness({general:true,catalogMismatch:true});await invalid.flush();await invalid.click('create-button');
@@ -1092,7 +1098,10 @@ test('every teacher-catalog topic stays selectable, and exact chapter titles are
   assert.ok(reduced);
   app.field('topicId').value = reduced.value;
   await app.dispatch(app.field('topicId'), 'change');
-  assert.match(app.element('level-track-note').textContent, /ט׳ מצומצמת/);
+  for (const value of ['b', 'a', 'e']) {
+    assert.equal([...app.field('level').options].find((option: any) => option.value === value)?.disabled, false, value);
+  }
+  assert.equal(app.element('level-track-note').hidden, true);
   app.field('topicSearch').value = 'מערכת צירים';
   app.field('gradeNumber').value = '7';
   await app.dispatch(app.field('gradeNumber'), 'change');

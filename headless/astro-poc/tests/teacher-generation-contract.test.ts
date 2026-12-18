@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   getTeacherGenerationMinimumQuestionCount, getTeacherGenerationTopic, getTeacherGenerationTopics,
   parseTeacherGenerationCurriculum, validateTeacherGenerationIntake, type TeacherGenerationIntake,
-  GENERATION_CURRICULUM_SHA256,
+  GENERATION_CURRICULUM_SHA256, GRADE9_TRACK_PAIRS, grade9ChapterLevels,
 } from '../src/lib/teacherGenerationContract';
 
 const json = readFileSync(new URL('../public/teachers/generation-curriculum.json', import.meta.url), 'utf8');
@@ -31,7 +31,8 @@ test('version3 rejects unpinned, empty, duplicate, cross-topic, out-of-range and
   assert.equal(check({version:3,lessonBoundary:{...boundary,...change}}).ok,false,JSON.stringify(change));
  }
  assert.equal(check({version:3,gradeNumber:4,lessonBoundary:boundary}).ok,false);
- assert.equal(check({version:3,gradeNumber:9,topicId:'g9m:equations',level:'a',questionCount:20,lessonBoundary:{...boundary,conceptIds:['g9m:equations#0']}}).ok,false);
+ assert.equal(check({version:3,gradeNumber:9,topicId:'g9m:rectangle',level:'a',questionCount:20,lessonBoundary:{...boundary,conceptIds:['g9m:rectangle#0']}}).ok,false);
+ assert.equal(check({version:3,gradeNumber:9,topicId:'g9m:equations',level:'a',questionCount:20,lessonBoundary:{...boundary,conceptIds:['g9m:equations#0']}}).ok,true);
 });
 function rejects(changes: Record<string, unknown>, code: string) {
   const result = check(changes);
@@ -140,11 +141,18 @@ test('free-text context cannot opt known future topics and forbidden concepts in
     alreadyLearned: ['משפט פיתגורס'] }).ok, true, 'earlier-grade knowledge does not become future merely because a topic recurs');
 });
 
-test('grade9 levels must match the explicitly selected track instead of silently switching it', () => {
+test('grade9 levels stay on a paired track and open fully on a one-track chapter', () => {
   rejects({ gradeNumber: 9, topicId: 'g9r:alg_technique', level: 'b', questionCount: 20 }, 'LEVEL_TRACK_MISMATCH');
-  rejects({ gradeNumber: 9, topicId: 'g9m:equations', level: 'e', questionCount: 20 }, 'LEVEL_TRACK_MISMATCH');
+  rejects({ gradeNumber: 9, topicId: 'g9m:rectangle', level: 'e', questionCount: 20 }, 'LEVEL_TRACK_MISMATCH');
   assert.equal(check({ gradeNumber: 9, topicId: 'g9r:alg_technique', level: 'a', questionCount: 20 }).ok, true);
-  assert.equal(check({ gradeNumber: 9, topicId: 'g9m:equations', level: 'b', questionCount: 20 }).ok, true);
+  assert.equal(check({ gradeNumber: 9, topicId: 'g9m:alg_technique_basic', level: 'b', questionCount: 20 }).ok, true);
+  assert.equal(check({ gradeNumber: 9, topicId: 'g9m:equations', level: 'e', questionCount: 20 }).ok, true);
+  assert.equal(check({ gradeNumber: 9, topicId: 'g9m:statistics', level: 'a', questionCount: 20 }).ok, true);
+  assert.equal(check({ gradeNumber: 9, topicId: 'g9r:powers', level: 'b', questionCount: 20 }).ok, true);
+  assert.deepEqual(grade9ChapterLevels('g9m:rectangle'), ['b']);
+  assert.deepEqual(grade9ChapterLevels('g9r:rectangle'), ['a', 'e']);
+  assert.deepEqual(grade9ChapterLevels('g9m:pythagoras'), ['b', 'a', 'e']);
+  assert.equal(GRADE9_TRACK_PAIRS.length, 12);
 });
 
 test('context fields are bounded and class label excludes contact details and display controls', () => {

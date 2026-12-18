@@ -45,6 +45,22 @@ export function worksheetGeneratorAllowed(access: { email?: unknown } | null | u
   return GENERATOR_OWNER_EMAILS.includes(email);
 }
 
+/**
+ * Who may open the generator from the teachers pages and from its API.
+ * Owners always may. An active yearly subscription may only after
+ * PAID_GENERATION_OPEN is turned on. A free tools session is not a
+ * generator subscription: complimentary access has no yearly plan.
+ */
+export function worksheetGeneratorEntryOpen(access: {
+  email?: unknown;
+  entitlement?: unknown;
+  plan?: unknown;
+} | null | undefined): boolean {
+  if (worksheetGeneratorAllowed(access)) return true;
+  if (!PAID_GENERATION_OPEN || !access) return false;
+  return access.entitlement === 'paid' && access.plan === 'yearly';
+}
+
 /** Teachers FAQ: shown on /teachers and copied once into its FAQPage JSON-LD.
  * Claims stay within what the tool does today (Noam, 19.11.2026). */
 export const TEACHER_FAQ: ReadonlyArray<{
