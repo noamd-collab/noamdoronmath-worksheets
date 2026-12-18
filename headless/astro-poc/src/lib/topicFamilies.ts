@@ -119,7 +119,7 @@ export function classifyTopicFamily(slugOrPath: string): TopicFamily {
   return 'default';
 }
 
-function toRelated(pair: readonly [string, string]): FamilyRelatedTopic {
+export function toRelated(pair: readonly [string, string]): FamilyRelatedTopic {
   return {
     path: pair[0],
     label: pair[1],
