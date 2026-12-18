@@ -10,6 +10,7 @@ export const prerender = false;
 
 /** Approved date line. The dashed slot and the “date still open” notes are gone. */
 const whenLabel = 'יום רביעי 23.12 · 20:15 · Google Meet · חינם';
+const lastSeats = 'נותרו מקומות אחרונים לשידור החי — שריינו מקום עכשיו לפני שההרשמה נסגרת';
 const whenParts = whenLabel.split(' · ');
 const ended = webinarExpired();
 const title = 'וובינר חינמי: איך עובדים עם AI כמו מקצוענים? | נועם דורון';
@@ -54,6 +55,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
         </span>
         <h1>איך עובדים עם <em>AI</em> כמו מקצוענים?</h1>
         <p class="wb-sub">וובינר חינמי בלייב למורים למתמטיקה, ישר מהשטח.</p>
+        <p class="wb-fomo">{lastSeats}</p>
         <div class="wb-cta">
           <a class="wb-btn wb-register" href={WEBINAR_REGISTER_URL} target="_blank" rel="noopener">שריינו לי מקום בחינם</a>
           <p class="wb-ended">הוובינר הסתיים</p>
@@ -158,6 +160,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
           }
         </span>
         <h2>מוכנים להתחיל?</h2>
+        <p class="wb-fomo">{lastSeats}</p>
         <div class="wb-cta">
           <a class="wb-btn wb-register" href={WEBINAR_REGISTER_URL} target="_blank" rel="noopener">שריינו לי מקום בחינם</a>
           <p class="wb-ended">הוובינר הסתיים</p>
@@ -292,6 +295,14 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
     color: var(--muted);
     max-width: 30em;
     margin: 0 auto;
+  }
+  .wb-fomo {
+    margin: 16px auto 0;
+    max-width: 28em;
+    color: var(--coral-d);
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1.4;
   }
   .wb-btn {
     display: inline-block;
@@ -507,6 +518,9 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
     font-size: 44px;
     margin-bottom: 0;
   }
+  .wb-final .wb-fomo {
+    color: var(--gold);
+  }
   .wb-final .wb-cta {
     margin-top: 34px;
   }
@@ -548,6 +562,9 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
     }
     .wb-sub {
       font-size: 19px;
+    }
+    .wb-fomo {
+      font-size: 17px;
     }
     .wb-pill {
       font-size: 15px;

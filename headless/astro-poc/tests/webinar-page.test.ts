@@ -48,13 +48,16 @@ describe('/webinar landing', () => {
     assert.match(page, /webinarExpired/);
   });
 
-  it('drops the unset-date copy and does not add prices or a last-seats line', () => {
+  it('drops the unset-date copy and keeps the last-seats line honest', () => {
     assert.equal(page.includes('המועד ייקבע בקרוב'), false);
     assert.equal(page.includes('TODO(date)'), false);
     assert.equal(page.includes('יתווספו כאן'), false);
     assert.equal(page.includes('נעדכן כשהמועד יקבע'), false);
     assert.equal(page.includes('ברגע שהמועד נקבע'), false);
-    assert.equal(page.includes('מקומות אחרונים'), false);
+    assert.match(page, /const lastSeats = 'נותרו מקומות אחרונים לשידור החי — שריינו מקום עכשיו לפני שההרשמה נסגרת'/);
+    assert.equal((page.match(/\{lastSeats\}/g) || []).length, 2);
+    assert.equal(page.includes('נשארו 3'), false);
+    assert.doesNotMatch(page, /נשארו\s+\d+/);
     assert.equal(page.includes('₪'), false);
     assert.equal(page.includes('WebinarBanner'), false);
     assert.equal(page.includes('href="/webinar"'), false);
