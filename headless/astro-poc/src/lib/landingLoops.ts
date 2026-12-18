@@ -50,7 +50,7 @@ const SLUG_CONCEPT_OVERRIDE = {
   'exterior-angle-triangle-grade-8': 'exterior',
   'linear-function-grade-8': 'slope',
   'similar-triangles-grade-8': 'similar',
-  'statistics-grade-8': 'mean-cols',
+  'statistics-grade-8': 'data',
   'triangle-congruence-grade-8': 'sas-snap',
   'linear-function-grade-9': 'slope',
   'parallelogram-trapezoid-area-grade-9': 'para-rect',

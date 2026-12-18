@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import wording from '../src/data/topic-wording-5787.json';
+import { presentPracticeCopy } from '../src/lib/topicPracticeCopy';
+import practice from '../src/data/topic-practice-copy.json';
 import { presentTopicWording } from '../src/lib/topicWording';
 import type { TopicPageContent } from '../src/lib/topicPages';
 
@@ -66,8 +68,8 @@ test('use the exact grade-specific phrase and preserve every destination and ent
 });
 
 test('keep the Ministry spelling, repeated nouns, separate routes and track scope', () => {
-  const show = (slug: string) => presentTopicWording(read(slug));
-  assert.equal(show('adjacent-vertical-angles-grade-7').h1, 'זוויות צמודות וזוויות קודקודיות לכיתה ז׳');
+  const show = (slug: string) => presentTopicWording(presentPracticeCopy(read(slug)));
+  assert.equal(show('adjacent-vertical-angles-grade-7').h1, 'זוויות צמודות וזוויות קודקודיות, חוצה זווית לכיתה ז׳');
   assert.match(show('combining-like-terms-grade-7').title, /כינוס איברים דומים וחוק הפילוג/);
   assert.match(show('linear-function-grade-8').title, /פונקציה ליניארית/);
   assert.match(show('linear-function-grade-9').title, /פונקציה קווית/);
@@ -76,4 +78,58 @@ test('keep the Ministry spelling, repeated nouns, separate routes and track scop
   assert.match(show('probability-sample-space-grade-8').h1, /הסתברות ב/);
   assert.notEqual(show('coordinate-plane-four-quadrants-grade-7').h1, show('coordinate-plane-quadrants-grade-7').h1);
   assert.notEqual(show('factoring-grade-9').h1, show('complete-factoring-grade-9').h1);
+});
+
+test('describe the exercises behind each destination, including shared sets', () => {
+  const show = (slug: string) => presentTopicWording(presentPracticeCopy(read(slug)));
+  const shape = show('compose-decompose-grade-1');
+  const otherShape = show('shapes-compose-decompose-grade-1');
+  assert.match(shape.title, /חיתוך מלבן והרכבת צורות גאומטריות/);
+  assert.doesNotMatch(shape.title + shape.intro + JSON.stringify(shape.sections), /פירוק של מספרים|לפרק מספר|5 \+ 3/);
+  assert.equal(shape.catalogCta.catalogTopicId, 19);
+  assert.equal(otherShape.catalogCta.catalogTopicId, 23);
+  assert.notEqual(shape.title, otherShape.title);
+  assert.doesNotMatch(show('numbers-operations-review-grade-2').title, /100/);
+  assert.doesNotMatch(show('clock-duration-grade-2').title, /רבע/);
+  assert.match(show('divide-decimals-grade-6').intro, /מחלקים מספרים עשרוניים/);
+  const basics = show('equations-basics-grade-7');
+  assert.deepEqual(basics.catalogCtas.map(c => c.catalogTopicId), [23, 34, 32]);
+  assert.doesNotMatch(basics.title, /דו־שלב/);
+  assert.match(basics.intro, /חזרה על הצבה/);
+  assert.match(show('equations-advanced-grade-7').intro, /מיועדת לחזרה/);
+  assert.match(show('equation-representations-grade-7').title, /מאזניים, טבלה ומשוואה/);
+  const statistics = show('statistics-grade-8');
+  assert.match(statistics.title, /שכיחות יחסית/);
+  assert.doesNotMatch(statistics.title + statistics.intro + JSON.stringify(statistics.sections), /חציון|ממוצע/);
+  assert.match(show('word-problems-choosing-unknowns-grade-8').title, /הגדרת הנעלם נתונה/);
+  const coords = show('coordinate-plane-grade-8');
+  assert.match(coords.description, /בשאלות 5 ו־7/);
+  assert.equal(coords.catalogCta.catalogTopicId, 55);
+  assert.notEqual(coords.title, show('integrated-geometry-grade-8').title);
+  const circle = show('circle-area-circumference-grade-8');
+  assert.doesNotMatch(circle.title + circle.description, /שטח עיגול/);
+  assert.match(circle.title, /מיתרים ופריסת גליל/);
+  assert.match(show('cylinder-volume-grade-8').title, /שטח עיגול/);
+  assert.doesNotMatch(JSON.stringify(show('triangle-calculations-grade-9').sections[0]), /פיתגורס/);
+  assert.doesNotMatch(show('pythagorean-theorem-grade-9').intro, /לבדיקה אם/);
+  assert.doesNotMatch(show('triangle-sides-angles-grade-9').intro, /אי־שוויון/);
+});
+
+test('every practice edit still applies to a visible sentence and preserves the original navigation', () => {
+  for (const [slug, edits] of Object.entries(practice)) {
+    const page = read(slug);
+    const original = structuredClone(page);
+    const revised = presentPracticeCopy(page);
+    assert.deepEqual(page, original, slug);
+    assert.deepEqual(revised.catalogCta, page.catalogCta, slug);
+    assert.deepEqual(revised.catalogCtas, page.catalogCtas, slug);
+    assert.deepEqual(revised.relatedTopics, page.relatedTopics, slug);
+    const ctas = (p: TopicPageContent) => p.bodyFlow?.filter(b => b.type === 'cta');
+    assert.deepEqual(ctas(revised), ctas(original), slug);
+    const sentences = (p: TopicPageContent) => plain(JSON.stringify([p.intro, p.bodyFlow ?? p.sections, p.faqGroups]));
+    for (const [from, to] of edits) {
+      assert.ok(sentences(page).includes(from), slug + ' missing source phrase ' + from);
+      assert.ok(sentences(revised).includes(to), slug + ' missing replacement ' + to);
+    }
+  }
 });

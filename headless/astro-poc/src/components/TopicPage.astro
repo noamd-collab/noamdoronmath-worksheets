@@ -30,6 +30,7 @@ import TopicInline from './TopicInline.astro';
 import { nextGradeRelatedTopics } from '../lib/topicFamilies';
 import { topicPageJsonLdBlocks } from '../lib/topicStructuredData';
 import { ctaCatalogTopicId, topicPageCtaTopicIds, topicPageCtaWalk } from '../lib/topicPageCtas';
+import { presentPracticeCopy } from '../lib/topicPracticeCopy';
 import { presentTopicWording } from '../lib/topicWording';
 import { presentTopicEditionCopy, topicEditionCopyFlags } from '../lib/topicEditionCopy';
 import PrivateLessonCta from './PrivateLessonCta.astro';
@@ -39,7 +40,7 @@ interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
-const capturedPage = loadTopicPage(slug);
+const capturedPage = presentPracticeCopy(loadTopicPage(slug));
 const catalog = loadCatalog();
 // Junior-high copy written while the old sheets were listed is rewritten from
 // what this page really lists. CTAs and level buttons stay.
