@@ -38,7 +38,7 @@ const FILMS: Record<string, string> = {
   'coordinate-plane-grade-8': 'coord-walk',
   'cylinder-volume-grade-8': 'cyl-stack',
   'similar-triangles-grade-8': 'similar',
-  'statistics-grade-8': 'mean-cols',
+  'statistics-grade-8': 'data',
   'triangle-congruence-grade-8': 'sas-snap',
   'parallelogram-trapezoid-area-grade-9': 'para-rect',
   'quadratic-function-grade-9': 'parab',

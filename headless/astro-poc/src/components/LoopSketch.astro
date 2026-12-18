@@ -48,13 +48,12 @@ const frameGrid = (x: number, y: number, cell: number) => [
 const svFrames = [{ x: 72, y: 86 }, { x: 258, y: 86 }];
 const svTen = frameCells(72, 86, 30);
 const svFive = frameCells(258, 86, 30).slice(0, 5);
-/* split-ways: 6 split three ways, from small to big. */
-const splitRows = [1, 2, 3].map((k, r) => ({
-  k,
-  y: 62 + r * 62,
-  left: Array.from({ length: k }, (_, i) => 64 + i * 34),
-  right: Array.from({ length: 6 - k }, (_, i) => 64 + (k + i) * 34 + 24),
-}));
+/* Cut the same rectangle vertically, diagonally and off centre. */
+const splitRows = [
+  { top: 66, bottom: 66 },
+  { top: 0, bottom: 132 },
+  { top: 89, bottom: 89 },
+];
 /* bonds-10-20: 6 + 4 fills one frame; 13 + 7 fills the second frame of 20,
    which sits under the first so both completed frames line up. */
 const bondFrames = [{ x: 164, y: 34 }, { x: 24, y: 122 }, { x: 164, y: 122 }];
@@ -1000,18 +999,17 @@ const bondThirteen = frameCells(164, 122, 26);
 
     {variant === 'split-ways' && (
       <>
-        {splitRows.map((row) => (
-          <g class={`sk-sw-row sk-sw-row--${row.k}`}>
-            {row.left.map((x) => (
-              <circle class="sk-dot" cx={x} cy={row.y} r="13"></circle>
-            ))}
-            <g class={`sk-sw-move sk-sw-move--${row.k}`}>
-              <rect class="sk-stage" x="0" y="0" width="480" height="280"></rect>
-              {row.right.map((x) => (
-                <circle class="sk-gift" cx={x} cy={row.y} r="13"></circle>
-              ))}
+        {splitRows.map(({ top, bottom }, i) => (
+          <g class={`sk-sw-row sk-sw-row--${i + 1}`} transform={`translate(92 ${16 + i * 62}) scale(0.8)`}>
+            <rect class="sk-box" width="132" height="60" />
+            <line x1={top} y1="0" x2={bottom} y2="60" stroke="#b24135" stroke-width="3" stroke-dasharray="6 4" />
+            <path class={`sk-ink sk-sw-eq sk-sw-eq--${i + 1}`} d="M152 30 H190 M180 21 L190 30 L180 39" />
+            <g transform="translate(214 0)">
+              <polygon class="sk-box" points={`0,0 ${top},0 ${bottom},60 0,60`} />
+              <g class={`sk-sw-move sk-sw-move--${i + 1}`}>
+                <polygon class="sk-box sk-box--gold" points={`${top + 24},0 156,0 156,60 ${bottom + 24},60`} />
+              </g>
             </g>
-            <text class={`sk-math sk-sw-eq sk-sw-eq--${row.k}`} x="300" y={row.y + 9} font-size="26">6 = {row.k} + {6 - row.k}</text>
           </g>
         ))}
       </>
@@ -1492,19 +1490,19 @@ const bondThirteen = frameCells(164, 122, 26);
     95%, 100% { opacity: 0; }
   }
   @keyframes sk-sw-move1 {
-    0%, 11% { transform: translateX(-5%); }
+    0%, 11% { transform: translateX(-24px); }
     19%, 90% { transform: translateX(0); }
-    98%, 100% { transform: translateX(-5%); }
+    98%, 100% { transform: translateX(-24px); }
   }
   @keyframes sk-sw-move2 {
-    0%, 37% { transform: translateX(-5%); }
+    0%, 37% { transform: translateX(-24px); }
     45%, 97% { transform: translateX(0); }
-    100% { transform: translateX(-5%); }
+    100% { transform: translateX(-24px); }
   }
   @keyframes sk-sw-move3 {
-    0%, 63% { transform: translateX(-5%); }
+    0%, 63% { transform: translateX(-24px); }
     71%, 97% { transform: translateX(0); }
-    100% { transform: translateX(-5%); }
+    100% { transform: translateX(-24px); }
   }
   @keyframes sk-sw-eq1 {
     0%, 17% { opacity: 0; }
