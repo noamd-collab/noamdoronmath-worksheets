@@ -348,7 +348,7 @@ import factoringIdentitiesGrade9 from '../data/topic-pages/factoring-identities-
 import completeFactoringGrade9 from '../data/topic-pages/complete-factoring-grade-9.json';
 import specialTrianglesReviewGrade9 from '../data/topic-pages/special-triangles-review-grade-9.json';
 import { isolateMathRuns } from './mathDirection';
-import { familyRelatedTopics, gradeHubRelatedTopic, type FamilyRelatedTopic } from './topicFamilies';
+import { familyRelatedTopics, gradeHubRelatedTopic, toRelated, type FamilyRelatedTopic } from './topicFamilies';
 
 /** M18 pilot (3). */
 export const TOPIC_PAGE_PILOT_SLUGS = [
@@ -1369,8 +1369,25 @@ const AUTHORED_RELATED_SLUGS = new Set<string>(['median-to-hypotenuse-grade-9', 
   ...TOPIC_PAGE_OWN_LANDING_SLUGS,
   ...TOPIC_PAGE_G9_REVIEW_SLUGS]);
 
-/** Links from a parent landing to a topic that now has its own page. */
+const counting = toRelated(['/counting-grade-1', 'ספירה ומניה של פריטים']);
+const orderOfOperations = toRelated(['/order-of-operations-grade-5', 'סדר פעולות ותכנון החישוב']);
+const operationsReview = toRelated(['/numbers-operations-review-grade-6', 'מספרים ופעולות – הרחבה והעמקה']);
+const congruenceProofs = toRelated(['/triangle-congruence-proofs-grade-8', 'חפיפת משולשים וכתיבת הוכחות']);
+
+/** Additional same-grade practice links, appended without replacing existing navigation. */
 const CHILD_LANDING_LINKS: Record<string, readonly FamilyRelatedTopic[]> = {
+  'number-neighbors-grade-1': [counting],
+  'numbers-to-100-grade-1': [counting],
+  'subtraction-to-10-grade-1': [counting],
+  'number-sense-tens-hundreds-grade-5': [orderOfOperations],
+  'multiplication-multi-digit-grade-5': [orderOfOperations],
+  'add-subtract-decimals-grade-5': [orderOfOperations],
+  'fraction-operations-choose-grade-6': [operationsReview],
+  'multiply-decimals-grade-6': [operationsReview],
+  'patterns-multistep-grade-6': [operationsReview],
+  'triangle-congruence-grade-8': [congruenceProofs],
+  'congruence-theorems-grade-8': [congruenceProofs],
+  'geometric-proof-grade-8': [congruenceProofs],
   'area-rectangle-perimeter-grade-7': [
     { path: '/rectangle-square-area-grade-7', label: 'שטח מלבן וריבוע — העמקה', productionHref: 'https://www.noamdoronmath.co.il/rectangle-square-area-grade-7' },
   ],
