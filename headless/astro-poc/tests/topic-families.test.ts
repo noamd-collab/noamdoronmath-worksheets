@@ -74,6 +74,28 @@ describe('topic family classification', () => {
     assert.equal(loadTopicPage('transition-to-high-school-grade-9').relatedTopics[0].path, '/grade-9');
   });
 
+  it('keeps distinct routes to focused practice from related lessons in the same grade', () => {
+    const pages = loadAllTopicPages();
+    for (const slug of [
+      'counting-grade-1', 'order-of-operations-grade-5',
+      'numbers-operations-review-grade-6', 'triangle-congruence-proofs-grade-8',
+    ]) {
+      const target = loadTopicPage(slug);
+      const sources = new Set<string>();
+      for (const source of pages) {
+        if (source.grade !== target.grade) continue;
+        const links = source.relatedTopics.filter((link) => link.path === target.path);
+        if (!links.length) continue;
+        assert.notEqual(source.slug, slug);
+        assert.equal(links.length, 1, source.slug);
+        assert.equal(resolveSiteHrefString(links[0].productionHref), target.path);
+        assert.ok(links[0].label.trim());
+        sources.add(source.slug);
+      }
+      assert.ok(sources.size >= 3, slug);
+    }
+  });
+
   it('links the same family in the next grade and stops after grade 9', () => {
     const next = nextGradeRelatedTopics('triangle-area-grade-7', 7);
     assert.equal(next[0]?.path, '/grade-8');
